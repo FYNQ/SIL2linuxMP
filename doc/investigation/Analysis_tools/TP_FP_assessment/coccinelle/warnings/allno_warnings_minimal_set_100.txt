@@ -1,0 +1,100 @@
+005_kfree.txt:./kernel/kthread.c:226:2-8: ERROR: reference preceded by free on line 221
+005_kfree.txt:./kernel/kthread.c:238:1-7: ERROR: reference preceded by free on line 221
+005_kfree.txt:./mm/slub.c:4700:1-2: ERROR: reference preceded by free on line 4699
+015_itnull.txt:./kernel/irq/spurious.c:128:7-8: ERROR: iterator variable bound on line 127 cannot be NULL
+015_itnull.txt:./kernel/irq/spurious.c:155:7-8: ERROR: iterator variable bound on line 152 cannot be NULL
+015_itnull.txt:./arch/x86/kernel/apic/io_apic.c:1221:6-12: ERROR: iterator variable bound on line 1213 cannot be NULL
+016_use_after_iter.txt:./kernel/exit.c:451:21-22: ERROR: invalid reference to the index variable of the iterator on line 440
+016_use_after_iter.txt:./kernel/rcu/update.c:726:29-30: ERROR: invalid reference to the index variable of the iterator on line 779
+018_atomic_as_refcounter.txt:./fs/file_table.c:331:5-29: atomic_dec_and_test variation before object free at line 346.
+018_atomic_as_refcounter.txt:./fs/super.c:326:5-24: atomic_dec_and_test variation before object free at line 336.
+018_atomic_as_refcounter.txt:./fs/super.c:358:50-51: atomic_add_unless
+018_atomic_as_refcounter.txt:./include/linux/blk-cgroup.h:439:5-24: atomic_dec_and_test variation before object free at line 440.
+018_atomic_as_refcounter.txt:./include/linux/fs.h:936:66-67: atomic_add_unless
+018_atomic_as_refcounter.txt:./include/linux/nsproxy.h:78:5-24: atomic_dec_and_test variation before object free at line 79.
+018_atomic_as_refcounter.txt:./kernel/events/core.c:5400:6-25: atomic_dec_and_test variation before object free at line 5405.
+018_atomic_as_refcounter.txt:./kernel/events/ring_buffer.c:683:5-24: atomic_dec_and_test variation before object free at line 684.
+018_atomic_as_refcounter.txt:./kernel/fork.c:651:14-33: atomic_dec_and_test variation before object free at line 653.
+018_atomic_as_refcounter.txt:./kernel/fork.c:672:5-24: atomic_dec_and_test variation before object free at line 673.
+018_atomic_as_refcounter.txt:./kernel/nsproxy.c:228:11-30: atomic_dec_and_test variation before object free at line 229.
+018_atomic_as_refcounter.txt:./mm/rmap.c:1727:25-44: atomic_dec_and_test variation before object free at line 1728.
+019_debugfs_simple_attr.txt:./kernel/panic.c:610:0-23: WARNING: clear_warn_once_fops should be defined with DEFINE_DEBUGFS_ATTRIBUTE
+021_vma_pages.txt:./include/linux/mm.h:2443:14-20: WARNING: Consider using vma_pages helper on vma
+022_resource_size.txt:./include/linux/ioport.h:198:13-16: ERROR: Missing resource_size with res
+032_ptr_ret.txt:./include/linux/err.h:59:1-3: WARNING: PTR_ERR_OR_ZERO can be used
+035_mini_lock.txt:./arch/x86/mm/pageattr.c:1404:4-10: preceding lock on line 1394
+035_mini_lock.txt:./fs/dcache.c:686:2-8: preceding lock on line 678
+035_mini_lock.txt:./fs/dcache.c:686:2-8: preceding lock on line 679
+035_mini_lock.txt:./fs/dcache.c:1038:2-8: preceding lock on line 1027
+035_mini_lock.txt:./fs/dcache.c:1038:2-8: preceding lock on line 1028
+035_mini_lock.txt:./fs/dcache.c:1049:2-8: preceding lock on line 1027
+035_mini_lock.txt:./fs/dcache.c:1054:1-7: preceding lock on line 1027
+035_mini_lock.txt:./fs/file.c:209:2-8: preceding lock on line 215
+035_mini_lock.txt:./fs/fs-writeback.c:302:3-9: preceding lock on line 297
+035_mini_lock.txt:./fs/inode.c:846:1-7: preceding lock on line 833
+035_mini_lock.txt:./fs/inode.c:1461:3-9: preceding lock on line 1448
+035_mini_lock.txt:./fs/super.c:802:3-9: preceding lock on line 794
+035_mini_lock.txt:./fs/super.c:514:3-9: preceding lock on line 501
+035_mini_lock.txt:./kernel/signal.c:1992:3-9: preceding lock on line 1990
+035_mini_lock.txt:./lib/dec_and_lock.c:30:2-8: preceding lock on line 28
+035_mini_lock.txt:./lib/dec_and_lock.c:47:2-8: preceding lock on line 45
+035_mini_lock.txt:./lib/lockref.c:129:2-8: preceding lock on line 127
+035_mini_lock.txt:./lib/lockref.c:173:2-8: preceding lock on line 171
+035_mini_lock.txt:./mm/percpu.c:1504:1-7: preceding lock on line 1393
+035_mini_lock.txt:./mm/percpu.c:1525:1-7: preceding lock on line 1393
+035_mini_lock.txt:./mm/slub.c:2855:2-8: preceding lock on line 2829
+036_double_lock.txt:./fs/dcache.c:986:1-10: second lock on line 986
+036_double_lock.txt:./fs/dcache.c:988:2-11: second lock on line 988
+036_double_lock.txt:./fs/fs-writeback.c:1541:2-11: second lock on line 1611
+036_double_lock.txt:./fs/fs-writeback.c:1404:1-10: second lock on line 1441
+036_double_lock.txt:./fs/inode.c:802:2-11: second lock on line 802
+036_double_lock.txt:./fs/super.c:501:1-10: second lock on line 501
+036_double_lock.txt:./kernel/locking/mutex.c:937:1-10: second lock on line 1027
+036_double_lock.txt:./kernel/locking/mutex.c:1025:2-11: second lock on line 1027
+036_double_lock.txt:./mm/slub.c:2077:3-12: second lock on line 2077
+036_double_lock.txt:./mm/slub.c:2077:3-12: second lock on line 2088
+036_double_lock.txt:./mm/slub.c:2088:3-12: second lock on line 2088
+038_call_kern.txt:./mm/page_alloc.c:5278:46-56: ERROR: function local_memory_node called on line 5383 inside lock on line 5354 but uses GFP_KERNEL
+040_irqf_oneshot.txt:./kernel/irq/manage.c:1911:8-28: ERROR: Threaded IRQ with no primary handler requested without IRQF_ONESHOT
+042_semicolon.txt:./include/linux/nfs4.h:297:2-3: Unneeded semicolon
+043_orplus.txt:./lib/vsprintf.c:2157:33-34: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./lib/vsprintf.c:2164:33-34: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./lib/vsprintf.c:2167:34-35: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./mm/workingset.c:158:53-54: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./arch/x86/boot/printf.c:90:23-24: WARNING: sum of probable bitmasks, consider |
+044_ifcol.txt:./fs/read_write.c:1694:2-17: code aligned with following code on line 1696
+046_boolinit.txt:./arch/x86/include/asm/desc.h:242:6-13: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./arch/x86/include/asm/desc.h:254:2-9: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./arch/x86/kernel/fpu/init.c:238:13-24: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./arch/x86/kernel/fpu/init.c:241:1-12: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./fs/ioctl.c:342:4-12: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./kernel/cpu.c:1632:5-23: WARNING: Comparison to bool
+046_boolinit.txt:./kernel/irq/spurious.c:433:1-11: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./kernel/sysctl.c:3049:6-11: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./kernel/sysctl.c:3147:3-8: WARNING: Assignment of bool to 0/1
+047_warn.txt:./fs/dcache.c:1511:1-7: SUGGESTION: printk + WARN_ON can be just WARN
+047_warn.txt:./arch/x86/mm/ioremap.c:153:2-8: SUGGESTION: printk + WARN_ON_ONCE can be just WARN_ONCE
+052_bugon.txt:./include/linux/transport_class.h:93:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./kernel/notifier.c:527:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./kernel/sched/core.c:5865:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/filemap.c:1230:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:645:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:3447:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:3546:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:3561:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/readahead.c:50:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+056_boolreturn.txt:./arch/x86/include/asm/irq_remapping.h:74:70-71: WARNING: return of 0/1 in function 'irq_remapping_cap' with return type bool
+056_boolreturn.txt:./arch/x86/include/asm/pgtable.h:1410:9-10: WARNING: return of 0/1 in function '__pte_access_permitted' with return type bool
+056_boolreturn.txt:./include/linux/crash_dump.h:93:50-51: WARNING: return of 0/1 in function 'is_kdump_kernel' with return type bool
+056_boolreturn.txt:./include/linux/ima.h:93:8-9: WARNING: return of 0/1 in function 'is_ima_appraise_enabled' with return type bool
+056_boolreturn.txt:./include/linux/mm.h:1071:8-9: WARNING: return of 0/1 in function 'cpupid_pid_unset' with return type bool
+056_boolreturn.txt:./include/linux/page-flags.h:537:8-9: WARNING: return of 0/1 in function 'page_huge_active' with return type bool
+056_boolreturn.txt:./include/linux/page-flags.h:377:8-9: WARNING: return of 0/1 in function 'set_hwpoison_free_buddy_page' with return type bool
+056_boolreturn.txt:./include/linux/random.h:174:8-9: WARNING: return of 0/1 in function 'arch_get_random_int' with return type bool
+056_boolreturn.txt:./include/linux/random.h:190:8-9: WARNING: return of 0/1 in function 'arch_has_random_seed' with return type bool
+056_boolreturn.txt:./kernel/sched/autogroup.h:46:8-9: WARNING: return of 0/1 in function 'task_group_is_autogroup' with return type bool
+057_doublebitand.txt:./arch/x86/mm/init.c:51:31-32: duplicated argument to & or |
+057_doublebitand.txt:./arch/x86/mm/init.c:61:16-17: duplicated argument to & or |
+057_doublebitand.txt:./arch/x86/mm/init.c:62:27-28: duplicated argument to & or |
+057_doublebitand.txt:./arch/x86/mm/init.c:63:16-17: duplicated argument to & or |
+057_doublebitand.txt:./arch/x86/mm/init.c:65:16-17: duplicated argument to & or |

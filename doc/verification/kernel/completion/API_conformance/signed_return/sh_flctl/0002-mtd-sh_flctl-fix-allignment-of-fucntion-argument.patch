@@ -1,0 +1,35 @@
+From ba649d1d764039d4adb0d1f8a9876668b14d84a9 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Fri, 1 May 2015 10:24:11 +0200
+Subject: [PATCH 2/2] mtd: sh_flctl: fix allignment of fucntion argument
+
+This just is a minor coding style cleanup - align the function arguments
+with the opening (.
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+Patch was compile tested with ap325rxa_defconfig (implies
+CONFIG_MTD_NAND_SH_FLCTL=y)
+
+Patch is against 4.1-rc1 (localversion-next is -next-20150501)
+
+ drivers/mtd/nand/sh_flctl.c |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/mtd/nand/sh_flctl.c b/drivers/mtd/nand/sh_flctl.c
+index 0a44b75..2640f34 100644
+--- a/drivers/mtd/nand/sh_flctl.c
++++ b/drivers/mtd/nand/sh_flctl.c
+@@ -391,7 +391,7 @@ static int flctl_dma_fifo0_transfer(struct sh_flctl *flctl, unsigned long *buf,
+ 
+ 	time_left =
+ 	wait_for_completion_timeout(&flctl->dma_complete,
+-				msecs_to_jiffies(3000));
++				    msecs_to_jiffies(3000));
+ 
+ 	if (time_left == 0) {
+ 		dmaengine_terminate_all(chan);
+-- 
+1.7.10.4
+

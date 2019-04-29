@@ -1,0 +1,170 @@
+
+Initial Requirements of Coliminder Use Case:
+
+Author: Nicholas Mc Guire
+Review: Lucas Boehm
+Date: 01.05.2017
+Expires: 
+Keywords: requirements, rational
+Status: reviewed
+Phase: design
+Ref: IEC 61508-1 Ed2 Clause 7.2-7.6
+     EN 50159 Ed 2
+QA: review
+Tracking: GIT
+
+
+
+Introduction: This set of initial requirements is derived from the
+              experience with the Coliminder prototype as well as from initial 
+              feedback from field trials. Further some are simply common-sense 
+              (e.g. security) and as such not formally traceable to any precursor.
+              Initial requirements are typically unbalanced with respect to
+              their level and complexity and may be (are always...) incomplete
+              The systematic system level, risk based, analysis process will
+              continuously consolidate these initial requirements. They will
+              though *NOT* be updated here, rather the consolidated
+              requirements will be used for any system level decisions.
+        
+Note: The Types and Checking in this document is not formalized, the
+      intuitive understanding of the meaning is considered sufficient for
+      these initial requirements. 
+
+Req: 1 
+ID: MEAS_E_COLI
+Synopsis: E.Coli activity in water sample shall be determined to detect water-born
+          disease
+Description: The Coliminder shall measure the direct specific metabolic
+             activity of E.Coli organisms within a sample. The metabolic activity
+             (target-specific enzymatic activity) is a direct measure for the
+             activity and thus number of living cells/bacteria within a given
+             sample volume.
+Rational: E.Coli is an indicator bacteria for fecal contamination in water
+          which in turn is the source of water-born disease, and that is the
+          actual target of the Coliminder: prevention of water-born disease
+Note: The E.Coli bacteria is an unspecific indicator and the actual
+      occurrence as well as activity is specific to the water-body.
+Type: Safety Functional
+Checking: overall system validation
+
+Req: 1.1
+ID: MEAS_E_COLI_Periodic
+Origin: 1
+Synopsis: E.Coli activity in water sample shall be determined at defined
+          intervals
+Description: The Coliminder shall measure the direct specific metabolic
+             activity of E.Coli organisms within a sample at periodic
+             intervals.
+Rational: Autonomous periodic E.Coli measurements by a device of sufficient
+          integrity ensures detectability of trends without elevating the
+          SIL of the initiating side unnecessarily.
+Note: It is expected that periodic intermediate results would be
+      communicated to the initiating side - if additinally
+      the full cumulative data set shall be retained locally is not yet 
+      clarified.
+      This requirement emerged from design refinment during Technology
+      aware unspecific HAZOP as a consequence of the High-Level HAZOP
+      implicidly only covering the single-measurement case.
+Type: Functional
+Checking: test-case 
+
+Req: 1.2
+ID: MEAS_E_COLI_On_demand
+Origin: 1
+Synopsis: E.Coli activity in water sample shall be determined on demand
+Description: The Coliminder shall measure the direct specific metabolic
+             activity of E.Coli organisms within a sample on request of
+             an initiating side asynchronously.
+Rational: External controlled E.Coli measurements by a initiator of 
+          sufficient integrity allows fine-grain monitoring of trends 
+          without unnecessarily increasing the complexity of the Coliminder
+          (context specific decisions for measurement).
+Type: Functional
+Checking: test-case 
+
+Req: 2
+ID: CUR_DATE_TIME
+Synopsis: Current data and time shall be provided
+Description: The control platform shall provide a service to get the current
+             date and time from NTP service and provide it internally in a
+             side-effect free manner.
+Rational: Timestamps on data are needed for checking of data properties
+          see high-level HAZOP SAC: "Timestamp must be recorded"
+Note: NTP server selection will be site-specific and is to be covered by
+      a site-configuration process under consideration of 61508-1 7.9 and to
+      some extent also 7.7
+Type: Functional
+Checking: system-test
+
+Req: 3
+ID: SEC_EXT_COM
+Synopsis: Secure communication (Class 3 in EN 50159 Ed2) communication shall
+          be provided
+Description: The control platform communicates with external entities to
+             receive command and/or provide results and data. Thus the control 
+             platform shall provide a service to communicate secure with 
+             external systems 
+Rational: For a device that is externally accessible and can be updated the
+          prerequisite is secure communication. In case of insecure
+          communication application of 61508-1 7.4.2.3 would generate the
+          formal need for protected communication (IEC 62443).
+Reference: EN 50159 Ed 2 (German edition) 7.4.2 Bedrohungs-/Schutzmaßnahmenmatrix
+Type: Safety Function
+Checking: assessment of security properties -> IEC 62443 ?
+
+Req: 4
+ID: CCP_UPDATE_SRV
+Synopsis: The control platform shall provide a update service
+Description: The control platform shall be able to update safe and non-safe
+             software elements in a controlled and verifiable manner.
+Rational: With the external communication mandated (Req 3) software
+          updates will be mandatory to ensure the security of the system
+Type: Safety Function 
+Note: Technically this might not be a safety function but as it has 
+      significant impact on safety properties of the system it is allocated
+      to the safety functional type.
+Checking: system test
+
+Req: 5
+ID: EXT_COMM_HANDL
+Synopsis: The control platform shall provide handling of external commands
+Description: The control platform shall provide a communication interface to 
+             handle external commands. This handling of external commands
+             includes receiving, verifying, executing and reporting/logging
+             of external command induced activities.
+Rational: Automation of human processes for the Coliminder device intends to
+          remove the burden of repetitive work without removing the human 
+          controllability by humans. 
+Type: Function 
+Note: verification and execution as well as, at a lower criticality,
+      reporting/logging have safety related implications
+Checking: functional test
+
+Req: 6
+ID: EXT_STAT_PROV
+Synopsis: The control platform shall provide status to external entities
+Description: The control platform shall provide a communication interface to
+             send status information to external system(s)
+Rational: see Req 5
+Note: Technically this is a sub-requirement of Req 5, it is not combined
+      deliberately as this is the way we received the initial requirements
+      from VWM
+Checking: functional test
+
+Req: 7
+ID: LOC_MASS_STORE
+Synopsis: The control platform shall provide a storage for measurement data
+Description: During the analysis of water a welth of environment and process
+             data is generated. Much of this data is relevant for long-term
+             degradation, change of water-body, fault analysis (device level)
+             and continuous validation of method. For this data storage must
+             be provided. This storage demand can be considerable (100s of
+             MB)
+Rational: Many relevant effects of water-born contamination depend on
+          trending of data to detect related diseases, this can only be
+          achieved if suitable long-term data is made available for a centralized
+          analysis. 
+Note: This may also be necessary for long-term monitoring of the underlying 
+      method (out of scope for this specification)
+Type: Functional
+Checking: functional test and monitoring 

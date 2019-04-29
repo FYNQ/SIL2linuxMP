@@ -1,0 +1,709 @@
+
+DFD0 Pspecs derived
+
+Author: Nicholas Mc Guire
+Review: 
+Date: May 18, 2017
+Expires: 
+Keywords: SASD Pspec
+Status: reviewed
+Phase: DLC phase design
+Ref: HAZOP_HighLeve, 61508-1 Ed 2 7.2-7.6, 61508-2/3 Ed 2 (TODO: specify
+     details)
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+
+Introduction:
+  The context of the coliminder is defined in the top level DCD and one of the
+  central element is the measurement process (see DFD0) for which we give
+  the initial process specification here.
+  The origin of the functions is traced back to the High-Level HAZOP and 
+  derived requirements are traced to potential hazards from the technology 
+  agnostic system analysis.
+
+   This is now extended by some of the derived requiremnts found during HL
+  and UT HAZOP
+
+Assumptions:
+  The measurements process is assumed to be encapsulated in some form so as
+  to allow analysis without taking other system components into account
+  (with respect to unintended interactions or side-effects) - this analysis
+  assumes system level isolation in place but does not cover the system level
+  isolation (this will need to be addressed at a HAZOP_Arch I guess)
+
+Definitions:
+* MEASUREMENT_CELL: volume that contains the mixture of sample
+  buffer and substrate and provided the controlled conditions needed
+  to allow for measurement
+* WASTE: a containment or output to which liquids no longer needed
+         can be discarded 
+* SAMPLE: the water that shall be analyzed
+* AQD: Distilled water for cleaning and calibration
+* WL: cleaning solution(s) "Wash LÃ¶sung" for cleaning tubing and
+      the measurement cell
+* BUFFER: defined pH stabilizing substance
+* SUBSTRATE: active enzyme component to activate E.Coli
+* COMMAND: a command of arbitrary encoding to allow selecting of
+           the desired sequence
+* CONTAINER: a unit of logically isolated resources/activities that 
+             can communicate through a defined interface(s)
+* FLUORESCENCE_RESPONSE: biochemical response of E.Coli being
+                         measured to quantify their metabolism
+                         (relative metabolic response)
+* ABSTIMESTAMP: Absolute timestamp (wallclock)
+* MEASURE_INTERVAL: Monotonically increasing relative time based intervall
+* STANDBY_INTERVAL: Time between measurements AND M_ONE_SHOT checks in 
+                    Standby
+* IDLE_MAX_TIMEOUT: maximum time the system can stay ready for measurement 
+                    without recalibrating - if this is exceeded it must go
+                    into a standby mode to ensure checking and recalibration
+
+* REACTION_TEMP: the temperature at which the reaction of the E.Coli
+                 is being measured
+* REACTION_SYSTEM: the set of interconnected elements on which the
+                   sequences operate under controlled conditions
+                   to generate the FLUORESCENCE_RESPONSE
+* for MEASUREMENT_TIME: time during measurement and recalibration for 
+                        which the fluorescence response is mreasured after
+                        reaching the REACTION_TEMP
+* STATUS: System and subsystem state information (phase, subphase, 
+          function sequence)
+* _response: a aggregation of data that is returned to the command 
+             initiating side. It contains status information and may also 
+             contain data
+* _MFU_result: an aggregation of estimated MFU value and time-stamp of
+               measurement (TODO: what timestamp ? probably from FILL ?)
+
+Abreviations:
+ MC - Measurement Cell
+ MFU - Modified Fishman Unit
+ FR - Dlourescence Response
+
+System Descriptions:
+ * WL and AQD are stored in tanks
+ * SAMPLE is available either directly from a source or in a separate sample tank
+ * WASTE is connected to a own tank
+ * BUFFER and SUBSTRATE are provided in env-controlled tanks
+ * container are connected to the measurement cell by tubes 
+ * separation of tubes is by valves [1]
+ * movement of fluids is provided by pumps
+
+Note: tanks, tubes, valves and pumps are not yet allocated and/or connected
+      in a finalized way.
+
+Nomenclature:
+ Capitalized words are processes/functions being activated
+ fully capitalized words are constants or defines from above
+ _lower case with preceding _ are variables
+ and: activities or elements/substances are both being used
+ +: the aggregation of elements/substances is used
+
+Measure Contamination:
+======================
+
+ Do_recalibration and Do_monitor_MC
+
+ Do_measurement and Do_monitor_MC
+
+ Standby and Do_monitor_MC
+
+ Wait and Do_monitor_MC
+
+FSM Measure Contamination:
+--------------------------
+
+V2: Send response AFTER recalibration
+Rational:
+
+            .-------- Standby --<---.
+            |                       |         .-------------------.
+            |                     .-+- Handle_Command <--.         |
+    .--> Check                    |                     |         |
+    |       |                   Wait             Do_recalibrate   |
+    |       |                     |                     |         |
+    |       `-> Do_recalibration -+---> Do_measurement -´        Halt
+    |                                                             |
+  Init                                                            |
+    |                                                             |
+    `----{ Power On System - Poer Off of System }-----------------´
+
+2 modes of operation
+ * periodic
+ * on demand
+ -> 
+
+V3: Send response AFTER recalibration and invoke "Send _response" alone
+    if doing pure recalibration
+Rational:
+
+            .-------- Standby --<---.
+            |                       |         .---------------->--.
+            |                     .-+- Handle_Command <--.         |
+    .--> Check                    |                     |         |
+    |       |                   Wait             Do_recalibrate   |
+    |       |                     |                     |         |
+    |       `-> Do_recalibration -+---> Do_measurement -´         |
+    |                   |                                         |
+  Init                  `----------Send _response -------------> Halt
+    |                                                             |
+    `--- { Power On System - Poer Off of System } <---------------´
+
+3 modes of operation
+ * single shot recalibration
+ * periodic
+ * on demand
+
+State transition table:
+-----------------------
+
+ Init -> Check_Status: All threads created and resources allocated
+ Check_Status -> Do_recalibration: Env_OK, PV_selfcheck, Sensor_selfcheck,
+                 Comand_received
+ Do_recalibration -> Do_measurement: System_clean (we can not get here
+                     without a measurement command - or do we need a mode
+                     where we only recalibrate and then halt again ?)
+ Do_measurement -> Handle: !Do_measurement failed, nonblock Receive
+                            COMMAND
+ Handle ->  Do_recalibrate: !Do_measurement failed
+ Do_measurement -> Halt: Command M_SINGLE_SHOT (? resonable ?)
+ Do_recalibrate -> Standby: !Do_recalibrate failed, Command was M_ONE_SHOT
+ Do_recalibrate -> Wait: !Do_recalibrate failed, Command M_PERIODIC
+ Standby -> Check_Status: Command M_ONE_SHOT
+
+ Implicid: faliure of any step results in Halting the "Measure Contamination"
+
+V4: Receiving would need to be earlier as currently
+    the system would start measurement on power-on which is
+    not resonable.
+Rational:
+
+    .-> Check --> Do_recalibration ---->-. .-> Do_recalibrate --> Send --.
+    |                                    | |                             |
+    |    .----------- Standby --<------. | |                             |
+    |    |                             | | |.------------------>--.      |
+    |    |                        .--- Handle <----------.        |      |
+    |    |                        |                      |        |      |
+    |    |                      Wait             Do_recalibrate   |      |
+    |    |                        |                      |        |      |
+    |    `----> Do_recalibration -+---> Do_measurement --´        |      |
+ Init_MC                                                         Halt <--´
+    |             |--- Safe-state ----.                           |
+    |                                 |                           |
+    `--- { Power On System - Power Off of System } <--------------´
+
+3 modes of operation
+ * single shot recalibration
+   Init_MC-Check-Do_recalibration-Handle-Do_recalibrate-Send-Halt
+ * periodic measurement
+   Init_MC-Check-Do_recalibrate-Handle-(Wait-Do_measurement-Do_recalibration)|Halt
+ * on demand measurement
+   Init_MC-Check-Do_recalibrate-Handle-(Standby-Do_recalibration-Do_measurement-Do_recalibration)|Haltyy
+
+State transition table:
+-----------------------
+
+ Init_MC -> Check_Status: All threads created and resources allocated
+ Check -> Do_recalibrate: Env_OK, PV_selfcheck, Sensor_selfcheck
+ Do_recalibrate -> Handle: unconditional
+ Hanlde -> Standby: IDLE_MAX_TIMEOUT
+ single shot recalibration:
+   Handle -> Do_recalibrate: COMMAND was RECALIBRATE
+   Do_recalibrate -> Send: unconditional (!)
+   Send -> Halt: unconditional (!)
+ periodic measurement:
+   Handle -> Wait: COMMAND was M_PERIODIC
+   Wait -> Do_measurement: period expired
+   Do_measurement -> Do_recalibration: unconditional (!) 
+   Do_recalibration -> Handle: unconditional (!)
+   Handle -> Halt: COMMAND was M_TERM
+ on-demand measurement:
+   Handle -> Standby: COMMAND was M_ON_DEMAND
+   Standby -> Do_recalibrate: Command M_ONE_SHOT
+   Do_recalibrate -> Do_measurement: !Do_recalibrate failed
+   Do_measurement -> Do_recalibrate: unconditional (!)
+   Do_recalibrate -> Handle: unconditional (!)
+   Handle -> Halt: COMMAND was M_TERM
+
+ Implicid: faliure of any step results in Halting the "Measure Contamination"
+           process via "Health Monitor"
+
+Init_MC:
+========
+
+ TODO once: Calibrate REACTION_SYSTEM - needs to be manually done !!
+ 
+ Do_Init {
+    Initialize RESOURCES
+
+    Setup PERSISTENT_DATA
+
+    Check STATUS
+    
+    while [Measure and (Record with ABSTIMESTAMP)](FLUORESCENCE_RESPONSE +
+        TEMPERATURE + pH + TURBIDITY) at MEASURE_INTERVAL for INIT_VERIFY_TIME
+    }
+    
+    Empty MEASUREMENT_CELL to WASTE
+    
+    Clean MEASUREMENT_CELL with [AQD and WL]
+    
+    Empty MEASUREMENT_CELL to WASTE
+ 
+    Send _response
+ }   
+
+ Note that Initialize RESOURCES is simply assumed to be ok at this point as
+ a HAZOP on Initialize RESOURCES in a technology aware unspecific manner
+ makes no sense, this is dered to the technology ware specific HAZOP.
+
+Function Origin:
+----------------
+Origin: Calibrate REACTION_SYSTEM: Manual ??
+  Highlevel HAZOP
+        ID 80 (Re-)Calibrate Measurement System
+             SAC ID 7: Initial Calibration done properly.
+
+Origin: Initialized RESOURCES
+  Derived for allocation to SW 
+  UT_1042 Stir Probe - Less
+          SAC ID UT_1015 SW shall conform with suitable systematic capability
+TODO: resource initialization details
+      see ID ST 3026/29
+      see SAC ID STS 3018
+   -> Initialize IPLs
+   -> IO Setup
+   -> Create Files
+   -> IPC Setup
+   -> Finalize IPLs
+   Note: Basic IO will be handled in Check (as the first
+         action in init UNDER LOPA - we probably need
+         to look at Early IO (read/write - BEFORE IPLs are
+         active !)
+   Note: IPC Setup must be partially done prior to Init_MC
+         due to namespace seperation requirements !
+
+TODO: shutdown needs to be defined !
+
+
+  To be treated during Technology ware specific analysis.
+
+Origin: Setup PERSISTENT_DATA
+  Derived for allocation to SW 
+  HL_123 Storage - As well as
+     HSD_107: Data storage in critical path must be RAM based storage.
+  ST_3030 Basic I/O - No
+  -> Load PERSISTENT_DATA via IPC
+  -> Verify PERSISTENT_DATA
+
+Origin: Check STATUS
+  Derived for allocation to SW
+  UST_1508 Do_measurement must end with Check STATUS
+
+Handle COMMAND:
+===============
+ 
+  Receive COMMAND
+  Async_notification(COMMAND)
+  Send _response 
+
+Function Origin:
+----------------
+Origin: Receive COMMAND:
+  Init requirements
+        REQ 5
+
+Origin: Send _response
+  Highlevel HAZOP
+
+Standby:
+========
+Origin: Highlevel Requirement 1.2 
+  Receive COMMAND and Do_monitor_MC 
+  Origin: on demand mode of measurement from high-level requirements
+    Unspecific Technology aware derived HAZOP
+      UD ID 10 
+      SAC: UDS_1502 "Maximum Standby-time shall be below to 24h."
+
+  Note: exitation light is off
+  Standby {
+    Clean MEASUREMENT_CELL with [AQD and WL]
+    
+    Empty MEASUREMENT_CELL to WASTE
+    
+    Fill MEASUREMENT_CELL with [AQD]
+    
+    while [(Heating to REACTION_TEMP)]
+    do {
+        if{Async_notification != SUCCESS](Handle(SIGNAL_ERROR))
+        [Measure and (Record with ABSTIMESTAMP)](FLUORESCENCE_RESPONSE +
+        TEMPERATURE + pH + TURBIDITY) at STANDBY_INTERVAL 
+    } while (COMMAND != (M_ONE_SHOT|M_TERM))
+
+    Empty MEASUREMENT_CELL to WAST
+
+    Check STATUS
+  }
+
+
+Function Origin:
+----------------
+
+See Do_measurement
+
+Do_recalibration:
+=================
+  
+  Do_recalibration {
+  Re_calibrate REACTION_SYSTEM
+    UT_1034 - implies 
+    Clean MEASUREMENT_CELL with [AQD and WL]
+    
+    Empty MEASUREMENT_CELL to WASTE
+    
+    Fill MEASUREMENT_CELL with [PROBE = (AQD(5.5ml) + SUBSTRATE(20ul) 
+                                       + BUFFER(.4ml))]
+
+    while [Stirring + (Heating to REACTION_TEMP)](PROBE in MEASUREMENT_CELL) {
+      if at REACTION_TEMP
+         [Measure and (Record with ABSTIMESTAMP)](FLUORESCENCE_RESPONSE) at
+MEASURE_INTERVAL for MEASUREMENT_TIME
+    }
+    
+    Empty MEASUREMENT_CELL to WASTE
+  }
+
+Function Origin:
+----------------
+
+See Do_measurement
+
+Check:
+======
+Origin:
+  Technology agnostic unspecific HAZOP
+        ID UT 1534 Do_measurement - Part of
+                  UTS_1503 The subprocess statemachine status must be
+                           continuously recorded
+                  UST_1508 Do_measurement must end with Check STATUS
+
+TODO: check how handshake after INIT_MC is to be handled. !!
+
+Wait:
+=====
+Origin: periodic mode of measurement from high-level requirement refinment
+        for longer on-demand mode measurements delays could be to high
+        and would violate measurement/trending needs (wait is a blocking
+        inactive state).
+  Unspecific Technology aware HAZOP
+
+ Wait and Do_monitor_MC and Timeout_Supervision
+
+Functions:
+----------
+Origin: Timeout_Supervision
+  Unspecific Technology aware HAZOP
+    ID UT_1507 Wait - Late
+       SAC: UTS_1501 "A watchdog timer shall be used for timeout supervision"
+
+
+Do_measurement:
+===============
+
+  Do_measurement{
+    Clean MEASUREMENT_CELL with [AQD and WL]
+    
+    Empty MEASUREMENT_CELL to WASTE
+
+    Fill MEASUREMENT_CELL with [PROBE = (SAMPLE(5.5ml) + SUBSTRATE(20ul) 
+                                + BUFFER(.4ml))]
+
+    while [Stirring + (Heating to REACTION_TEMP)](PROBE in MEASUREMENT_CELL) {
+      if at REACTION_TEMP
+         [Measure and (Record with ABSTIMESTAMP)](FLUORESCENCE_RESPONSE) at
+MEASURE_INTERVAL for MEASUREMENT_TIME
+    }
+
+    Empty MEASUREMENT_CELL to WASTE
+
+    Check STATUS
+  }
+
+Function Origin:
+----------------
+
+Origin: Clean MEASUREMENT_CELL:
+  Highlevel HAZOP
+        ID 3 Take Sample - As well as
+             SAC ID 1: Container has to be cleaned before taking the sample.
+        ID 11 Put 5.5ml in clean bottle - As well as
+        ID 18 Stir Sample - Less
+              SAC ID 4: Whole system has to be cleaned.
+  HAZOP on Derived Requirements
+        ID 72-79 clean System  
+  Technology agnostic unspecific HAZOP
+        ID 1010-1018 Clean MEASUREMENT_CELL
+
+  Empty MEASUREMENT_CELL to WASTE
+
+Origin: Fill MEASUREMENT_CELL:
+  Measurement process description - ref TODO 
+  design decision: for the automated device putting the sample
+    Buffer and Substrate is no longer done in separated steps
+    but rather are a concurrent process and are joined into Fill.
+  Note1: The "clean bottle" is the MEASUREMENT_CELL here.
+  Highlevel HAZOP
+        ID 8-15 Put 5.5ml in clean bottle 
+        ID 32-39 Dosage Buffer 
+        ID 40-47 Dosage Substrate 
+  Derived Requirement: 
+        Level Sensor:
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+            ID 15 Put 5.5ml in clean bottle - Before/After
+            ID 32 Dosage Buffer - No
+            ID 33 Dosage Buffer - More
+            ID 34 Dosage Buffer - Less
+            ID 38 Dosage Buffer - Early/Late
+        Level Sensor accuracy (+/- 0.1ml)
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+        high precision BUFFER pump:
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+        pH Sensor:
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+            ID 32 Dosage Buffer - No (Note 2)
+            ID 33 Dosage Buffer - More
+            ID 34 Dosage Buffer - Less
+            ID 34 Dosage Buffer - Part of
+            ID 38 Dosage Buffer - Early/Late
+        high precision SUBSTRATE pump:
+            ID 41 Dosage Substrate - More
+  Technology agnostic unspecific HAZOP
+        ID 1000-1009 Fill MEASUREMENT_CELL
+
+   
+Origin: Stirring SAMPLE:
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+        ID 16 Stir Sample - No
+        ID 18 Stir Sample - Less
+        ID 20 Stir Sample - Part of
+        ID 22 Stir Sample - Early Late
+  UT
+        ID 40-49 Stir Probe 
+        -> SPI ID 0-9 Activate Pump
+        -> SPI Other than
+
+Origin: Heating SAMPLE:
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+  Derived Requirement: 
+        Temperature Sensor:
+            ID 16 Stir Sample - No
+            ID 20 Stir Sample - Part of
+            ID 24 Heat Sample - No
+
+Origin: Measure FLUORESCENCE_RESPONSE:
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+
+Origin: Measure TEMPERATUR
+  Conditioned process on (if at REACTION_TEMP) AND Heating SAMPLE:
+  Unspecific Technology aware HAZOP  
+      ID 1003 Fill MEASUREMENT_CELL - Less 
+      ID 1040 Stir Probe - No
+      ID 1ß41 Stir Probe - Less 
+      ID 1044 Stir Probe - Part of
+      ID 1050 Heat Probe - No
+              SAC: sampling rate (HL ID 24, UT ID 1ß50) dT detectability ensured
+      ID 1051 Heat Probe - More
+              SAC   ?? trending over dT ?? -> UT_1051 TODO
+      ID 1052 Heat Probe - Less
+      ID 1057 Heat Probe - Late
+      ID 1ß58 Heat Probe - Before
+              SAC: closs proximity to heat source (UT ID 1058) 
+              SAC: atleast 2 temperature sensors (UT ID 1058 implicidly I guess))
+      ID 1ß61 Measure FR - More
+  Highlevel HAZOP
+        ID HL_26 Heat Sample - Less (formal introduces temperature sensor)
+        ID HL_0  Take Sample - No (fast heating/delta-T)
+        ID HL_6  Take Sample - Early/Late -> UT_1050
+        ID HL_16 Stir Sample - No -> UT_1040
+        ID HL_20 Stir Sample - Part of -> UT_1041
+        ID HL_24 Heat Sample - No -> UT_1050
+        ID HL_25 Heat Sample - More 
+                 SAC: sampling rate (dectetion of dT limit violation)
+        HL ID 26 -> UT_1052
+        HL ID 49 -> UT_1061
+        HL ID 61 
+                 SAC: value range seperation !!
+
+Origin: Measure PH
+  TODO: 
+
+Origin: Measure TURBIDITY
+  Unspecific Technology aware HAZOP
+        ID UT_1062 Measure FR - Less
+           SAC: measure turbidity
+  Highlevel HAZOP
+        ID HL_52 Measure FR - Less
+         critical - calibration against AQD
+  Note that HL_52 should probably have been a SAC but it actually
+       did not become clear until UT_1062 that this is mandatory
+
+Origin: Record FLUORESCENCE_RESPONSE:
+  Note: the information of interest is in the development of
+        the fluorescence not in the absolute point value thus 
+        the values must be recorded for postprocessing
+  Highlevel HAZOP
+
+Origin: Empty MEASUREMENT_CELL:
+  Highlevel HAZOP
+
+
+Data Analysis Processes:
+========================
+
+ Receive _response
+
+ Dataverification _response
+
+ Calculate from _response
+
+ Send _MFU_result
+
+Function Origin:
+----------------
+Origin: Calculate from _response
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+
+
+Data Verification Process:
+=========================
+ 
+ Receive _response
+
+ ConsistncyCheck _response[]
+ 
+ Trending over _response[]
+
+Function Origin:
+----------------
+Origin: Trending over _response[]
+  Note: ID 100 Process Sequence Specification - Part of: identifies limits of
+               trending for multi-faults (compensation of faults possible)
+  Highlevel HAZOP
+        ID 6 Take Sample - Early/Late
+             SAC 3 well defined process (+timing); monitored by trending in 
+                   Coliminder (analyze possibility based on data from existing
+                   prototype)
+        ID 16 Stir Sample - No
+        ID 20 Stir Sample - Part of
+        ID 24 Heat Sample - No (temperature curve)
+        ID 37 Dosage Puffer - Other than (
+        ID 60 Record Raw Values - Part of (trending over measurement values)
+        ID 61 Record Raw Values - Other than (trending over measurement 
+                                  values)
+        ID 64 Calculate MFU - No (trending over measurement values)
+        ID 74 Clean System - Less (trending over recalibration) 
+        ID 80 Re-Calibrate Measurement System - No
+  Derived Requirement: 
+        Timestamp:
+        88 Local relative time (sampling period) - No (trending over
+                                                   fluorescence curve)
+
+Healthmonitoring process:
+=========================
+
+  Do_healthmonitoring {
+    sync with CONTAINERS
+    while [1] at MONITOR_INTERVAL { 
+      if(!Monitor(_response) success and !Monitor(STATUS) success)
+         Halt
+    }
+  }
+
+Function Origin:
+----------------
+Origin: Monitor _response
+  Highlevel HAZOP
+        ID 0 Take Sample - No
+             SAC 3 well defined process (+timing); monitored by trending in
+             Coliminder (analyze possibility based on data from existing 
+             prototype)
+        ID 6 Take Sample - Early/Late
+        ID 24 Heat Sample - No
+        ID 60 Record Raw Values - Other than
+  Derived Requirement: 
+   120 Storage - No
+        SAC HL_15 critical data must be verified after write; 
+        SAC HLD_10 Device shall be monitor/trended.
+        SAC HLD_14 Devices (electronic units) that provide diagnostic
+                   capabilities shall be monitored trended
+   122 Storage - Less
+   123 Storage - As well as
+        SAC HLD_6 Thermal supervision by monitoring system
+  Unspecific Technology aware HAZOP
+   ID UT_1003 Fill MEASUREMENT_CELL - As well as
+        SAC UTS_1002 Perform environmental monitoring
+
+Function Origin:
+----------------
+Origin: Monitor STATUS
+  Unspecific Technology aware - derived HAZOP
+   ID UD_1515 - Standby - Other than
+        SAC UTD_15XX TODO: cant find it.
+
+ 
+Halt:
+=====
+Origin: kind of UD_1510 that the standby time may not 
+        exceed 24h - so the system must be in a defined
+        state (even when shutdown) and impact on hydraulic
+        system shall be minimized - but this probably is
+        reall originating somewhere else - and we did not 
+        find it yet !!
+  Unspecific Technology aware - derived HAZOP
+   ID UD_1515 - Standby - No
+        SAC UTD_1502 "Maximum Standby-time shall be below 24h"
+
+TODO:
+  Logically the halt request really needs to come from
+ the system monitor (context !!) so probably this should
+ be amended by a Request_Halt (lest see).
+
+ Do_Halt {
+    Clean MEASUREMENT_CELL with [AQD and WL]
+    
+    Empty MEASUREMENT_CELL to WASTE
+    
+    Fill MEASUREMENT_CELL with [AQD]
+
+    Dismantle PERSISTENT_DATA
+
+    Check STATUS
+ 
+    Send _response
+ }   
+ 
+ Note that the _response contains the measurement data of the
+ final Clean/Empty/Fill+STATUS - so in principle we could see
+ when comming back on-line if something significantly changed ! 
+
+Function Origin:
+----------------
+Origin: Dismantle PERSISTENT_DATA
+  Derived for allocation to SW 
+  HL_123 Storage - As well as
+     HSD_107: Data storage in critical path must be RAM based storage.
+  ST_3030 Basic I/O - No
+  -> Verify PERSISTENT_DATA
+  -> Store PERSISTENT_DATA via IPC
+
+[1] Note that valve-functionality can also be achieved by pumps 
+    in some cases.

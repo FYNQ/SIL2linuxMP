@@ -1,0 +1,219 @@
+
+\section{Plan}
+
+ The first phase of the SIL2LinuxMP project is focussed on technology
+investigation related to software certification in general and more 
+specifically on \acrshort{iec}~61508~Ed~2~2010 and related (derived) standards.
+
+ The investigation phase is intended to ensure that we, as a
+team, have a sufficiently robust understanding of the overall
+technologies and concepts so as to allow deriving novel mitigation
+strategies and ultimately a prototype implementation that is suitable
+to pass qualification/certification.
+
+ It is in the nature of an investigation plan for a project targeting
+novel solutions, that it will not hold for the life-time of the
+project, probably not even for the time-span of the investigation
+phase -- changes to this plan are to be put through the \gls{ccb} as
+requirements change if significant. Changes that do not de-scope any
+investigation but only add an investigation target can be added by
+\acrshort{cm}/\acrshort{qmp}/\acrshort{pm} agreement without formally invoking the \gls{ccb} (this
+simplification is limited to the investigation phase to allow
+sufficient flexibility given the relatively short running time of the
+investigation phase).
+
+\subsection{Risk management}
+
+ No specific risks of the technology investigation phase that are not
+addressed in the risks outlined in the SIL2LinuxMP project plan (\acrshort{ci}:
+\acrshort{pp}-\acrshort{sil}2-\acrshort{osadl}) are known.
+
+\subsection{Work breakdown - task set}
+
+ This section shall not be read as a linear flow of investigation,
+some of the topics are independent and may be investigated
+concurrently, others might reveal subtle dependencies only later in
+the investigation. The intent of this first course grain work
+decomposition is to allow effort planing/estimation and allocation of
+topics to team members as well as preparing any necessary resources.
+
+ Tasks 1 through 5 are actual investigation activities, Task 6 covers
+the perpetration of the workshops and Task 7, which
+will consolidate the investigation findings into the deliverable
+Technology Investigation Report (\acrshort{ci}: \acrshort{tir}-\acrshort{sil}2-\acrshort{osadl}), will be
+concurrently executed during all tasks with participation of most
+team members.
+
+\begin{itemize}
+\item Task 1 scope definition 
+   \begin{itemize}
+    \item Initial system requirement for the proposed use-cases
+    \item Derived functional requirements
+    \item Non-functional requirements (timing,tooling)
+    \item Gathering of possible evidence sources (preliminary
+          assessment of components e.g. bug-tracking)
+   \end{itemize}
+\item Task 2 overall safety requirements:
+   \begin{itemize}
+    \item Tools requirements/evaluation for CM/QA needed early in the
+          process to ensure traceability
+    \item First set of high-level requirements - mapping Use-case
+functionality (\acrshort{iec}~61508-1~7.2-7.3)
+    \item Derived high-level safety requirements - roughly 61508-1 Ed 2 7.4-7.5 
+    \item Preliminary allocation to hardware and software (61508-1
+7.6)
+   \end{itemize}
+\item Task 3 evaluation of compliance routes
+   \begin{itemize}
+    \item Overall mapping/interpretation of 61508-1 Ed 2 (focus on
+          part 1)
+    \item Detailed compliance route options evaluation/trade-offs 
+          (IEC 61508-2 7.4.2.2/61508-3 7.4.2.12) 
+    \item Develop a joined V\&V requirements for generic (non-application)
+          pre-existing software.
+    \item Mapping of Annex D (IEC 61508-2 and -3)
+   \end{itemize}
+
+\item Task 4 Development environment selection and qualification routes
+   \begin{itemize}
+    \item Definition and selection of development system 
+    \item Compliance route options evaluation/trade-offs 
+          (IEC 61508-3 7.4.4) 
+    \item Mapping and definition of acceptance and test criteria
+   \end{itemize}
+
+\item Task 5 initial safety case concept
+   \begin{itemize}
+    \item Overall approach to safety case
+    \item Layering approach
+    \item Tools issues (e.g. \gls{gsn} editor selection)
+    \item First levels of safety case layer de-composition
+   \end{itemize}
+
+\item Task 6 architecture definition - SIL2LinuxMP
+   \begin{itemize}
+    \item Combining Use-case and safety case concept to arrive at the
+          first high-level architecture definition.
+    \item Consolidated Use-case in the context of the safety concept
+    \item Initial proposal for major software components
+    \item Initial tool-set specification
+   \end{itemize}
+
+\item Task 7: Preparation of workshops
+  \begin{itemize}
+   \item Training material based on evolving needs (e.g. git details)
+   \item 1st Workshop - preliminary safety case concept review
+   \item 2nd Workshop - high level architecture and evaluation targets
+  \end{itemize}
+
+\item Task 8: Preparation of investigation report, Technology
+              Investigation Report \acrshort{ci}: \acrshort{tir}-SIL2-\acrshort{osadl}. 
+\end{itemize}
+
+\subsection{Time-Line}
+
+ The time-line of individual tasks in phase 1:
+
+\begin{itemize}
+ \item Task 1: M0-M3 Scope definition
+ \item Task 2: M0-M3 Overall safety requirements
+ \item Task 3: M1-M4 Evaluation of compliance routes
+ \item Task 4: M0-M4 Development environment selection and qualification routes
+               \footnote{the time overlap of task 4 is intentional - this is a classical henn-egg problem related to compliance routes}
+ \item Task 5: M2-M4 Initial safety case concept
+ \item Task 6: M2-M4 Architecture definition
+ \item Task 7: M3-M4 Preparation of workshops
+ \item Task 8: M2-M4 Preparation of investigation report
+\end{itemize}
+
+ This timeline is a rough estimate and changes can be expected to
+ccure, as long as none of the tasks is so far off that it can not
+be expected to complete by the termination of phase 1 it will be
+handled internally by PM/CM.
+
+\subsection{Task allocation}
+
+ Each task is assigned to a particular team member as the task lead,
+this does not mean that all of the investigation efforts must be
+conducted by this one team member but rather that she is responsible
+for reporting and consolidating the information related to the
+specific task. 
+
+ Allocation of subtasks to other team members shall be done in team
+meetings and then recorded in the meeting minutes.
+
+ If responsibilities for tasks change this is to be confirmed by \acrshort{cm}/\acrshort{qa}
+and recorded in this plan.
+
+\textbf{Allocation Table}
+
+Each task is assigned to a specific team member as responsible for the
+respective outputs, deliverables and results. Coordination of details of
+these tasks are the duty of the lead team member.
+
+\begin{table}[!ht]
+\begin{center}
+\begin{tabular*}{14.1cm}{|p{1,8cm}|p{8,6cm}|p{0,6cm}|p{1,4cm}|}
+\hline lead team member  & Task Description  & Task Nr.        & Date started \\
+\hline Nicholas Mc Guire & Scope Definition  & 1 & M0\\ 
+\hline                   &                   & 2 & M0\\ 
+\hline Nicholas Mc Guire & Compliance Route. & 3 & M0\\ 
+\hline Nicholas Mc Guire & Development Env.  & 4 & M1\\ 
+\hline Andreas Platschek & safety case conc. & 5 & M2\\ 
+\hline Andreas Platschek & architecture def. & 6 & M2\\ 
+\hline Nicholas Mc Guire & preparation of workshops & 6 & M3\\ 
+\hline Nicholas Mc Guire & preparation of Technology Investigation Report & 7 & M2 \\
+\hline \end{tabular*}
+\end{center}
+\end{table}
+
+ Status reporting during team meetings on the individual task's state
+is the responsibility of the lead team member. If a task seems
+infeasible or threatens to fall behind schedule it is the duty of the
+lead team member to notify \acrshort{pm}.
+
+\section{Transition criteria}
+
+ The investigation phase is the initial phase of the SIL2LinuxMP project,
+Transition to the process specification phase defined in the Selection 
+\& Evaluation Plan \acrshort{ci}: \acrshort{sep}-\acrshort{sil}2-\acrshort{osadl}, shall be guided by the following 
+criteria the majority of which shall be completed when the process 
+specification phase commences. For those not completed the outstanding
+efforts and results shall be known/estimated and documented - if 
+individual transition criteria are only partially satisfied this 
+may be acceptable - pending review by \acrshort{pm}, \acrshort{cm}, \acrshort{qmp} and the consortium.
+
+\begin{itemize}
+ \item Information made available to the entire team (not only the documents)
+       that is all participants have git access and established
+       work-flow.
+ \item All (more than 90\%) of inputs comply with \gls{cmp}/\gls{qmp2} (traceability, 
+       location, formats,etc.)
+ \item \gls{qms}/\gls{cms} status report for phase 1 completed and all major (or
+       above) findings have been addressed.
+ \item Base technologies understood by all team members 
+       (trainings/presentations documented)
+ \item Technology Investigation Report, \acrshort{ci}: \acrshort{tir}-\acrshort{sil}2-\acrshort{osadl}
+       completed and submitted to consortium.
+       \begin{itemize}
+        \item \acrshort{dd} draft M3 (available for 1st workshop)
+        \item \acrshort{dd} final M4 \footnote{assuming that we get review
+              comments from the majority of the participants within at
+              most two weeks after submitting the draft report}
+    \end{itemize}
+ \item Reference system at least roughly defined (\gls{cpu}, peripherals,
+       etc.)
+ \item Concepts for improvements available and realistic
+ \item Workshop 1 with SIL2LinuxMP participants engineers and \gls{ca} completed;
+       feedback available
+ \item Workshop 2 with SIL2LinuxMP participants engineers and \gls{ca}
+       \footnote{It may take a some time to get a formal go from \gls{ca} in
+       written form, thus the informal statement during the workshop of \gls{ca}
+       shall be the basis for the phase transition} completed
+       and consortium agreement that phase 1 has achieved its goals to
+       an acceptable level, allowing to continue.
+\end{itemize}
+
+ Consortium members shall formally confirm acceptance of phase 1
+results and \acrshort{ci}: \acrshort{tir}-\acrshort{sil}2-\acrshort{osadl}, which is then the beginning of phase
+2.

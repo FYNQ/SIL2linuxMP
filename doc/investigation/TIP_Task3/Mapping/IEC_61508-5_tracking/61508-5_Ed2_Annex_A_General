@@ -1,0 +1,126 @@
+SIL2Linux 61508-5 Mapping.
+
+61508-5 Examples of methods for the detrmination of safety integrity levels
+
+Annex A General
+
+Hazard and Risk analysis
+
+A.2
+
+ "...The purpose of determining the tollerable risk for a specific 
+  hazardous event is to state what deemed resonable with respect to both
+  the frequencey (or probability)  of the hazardous event and its specific 
+  consequences"
+
+Note: a per hazard approach - but including the combinatios of hazards
+      as well -> 61508-1 7.3.2.5 (dependent failures) !
+
+"Important factors will be the perception and views of those exposed to 
+ the hazardouse events."
+
+Note: And those trying to influence the views :)
+
+ This section is one key point with respect to how vague risks and
+ tollerability may be - this is one possible advantage of the NASA
+ strategy -> see SP 2010 580 2.1 (meet the minimum threshold *AND* 
+ go for the maximum possible).
+
+A.2.1 Individual Risk
+
+ "...targets are usually defined for employees and members of the public."
+
+ "..The target applies to all risks to the exposed person and to the 
+  tollerable risk for an individuals safety function will need to take 
+  account of other risks".
+
+ REQ: SM_61508-5.A.2
+      All Use-cases submitted must be evaluated based on the criteria and
+	  the overall scenario that they are embedded in.
+
+A.2.2 Societal risk
+
+ F/N Plots - societal risk of e.g. mobile cranes !
+
+A.2.3 continuous improvment
+
+ ALARP - ALARA -> NASA SP 2010 580
+
+ Interesting to see that this does NOT show up in 61508 7.3 and notabley
+ 7.4/7.5/7.6 in a prominent way.
+
+A.2.4 Risk profile
+
+ Interesting - anybody ever do a risk profile for a Nuclear power plan ?
+ I guess not as they would not exist otherwise !
+
+ "...hazard probability that can be accepted just prior to proof testing 
+ or that the PFD(t) of PFH(t) is lower than the upper SIL boundary more 
+ than a specified percentage of the time (e.g. 90%)."
+
+ THIS is strange - why can it be above the upper boundary at all ?
+ TODO: clarify what this means exactly - if it were stated as a confidence
+       intervall of 90% it would make sense but as % of time ??
+
+A.3 Role of E/E/PE safety related Systems
+
+ " - implements the required safety functions necessary to achieve a 
+   safe state for the equipment under control  or to maintain a safe 
+   state for the equipment under control..." 
+
+ Note: SIL2Linux is "just" the safety bottom halv not the actual
+       safety function!
+
+ Strategy: insert an additional allocation phase in the overall
+           flow. Roughly
+
+		   Allocate safety funciotn to HW/SW
+		   De-compose SW safety function into specific/generic functions
+		   Allocate generic functions (if appropriate and complient with 
+		   SIL) to (generic) SIL2Linux else to safety application (SAC !)
+
+ REQ: SM_61508-5.A.3.1
+      A additional iteration step in the allocation of 61508-1.7.6 shall
+	  be formally introduced and specified to perform the alloction of
+	  generic vs special-purpose functions.
+
+ REQ: SM_61508-5.A.3.2 (actually a TODO - but leave it here for now as REQ)
+      Define the term "Safety Supportive Function" (61508-1 7.6.1.2)
+	  and document the concept as an addon to 61508-5 A.3
+
+A.4 Safety Integrity
+
+ Safety integrity is considered to be composed of the following two elements
+  - hardware safety integrity: that part of the safety integrity relating 
+    to random hardware failures
+  - sytematic safety integrity: that part of safety integrity relating 
+    to systematic failures in a dangerous mode of failure...hardware 
+	safety integrity can be estimated to a reasonable level of accuracy..."
+
+ The usual simplistic model of
+  - hardware == random faults - mitigation -> replicate
+  - software == systematic faults -> replication does not help
+
+ Is there any evidence of "can be estimated to a reasonable level of 
+ accuracy" ?? Notably for current processors !
+
+ Clearly the security community has shown that randomization and
+ translators do help mitigate systematic faults (e.g. sandboxing)
+ 
+ TODO: send a "bug" report to IEC (again)
+
+A.5 Modes of operation
+
+ Modes of operatoin
+  - low demand
+  - high demand 
+  - continuous
+
+A.5.1 Safety integrity and risk reduction for low demand mode applicatoins
+
+ very little substance in A.5.1-3
+ and its actually not very clear
+ what the essential difference in
+ the modeling is...
+
+

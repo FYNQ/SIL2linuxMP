@@ -1,0 +1,144 @@
+Commit Overview Information
+---------------------------
+
+Commit
+------------------
+  ("mm: fix KSM data corruption")  
+  - URL: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/commit/?id=b3a81d0841a954a3d3e782059960f53e63b37066
+
+Author: Minchan Kim <minchan@kernel.org>
+Stat:
+  
+  fs/proc/task_mmu.c | 4 +++-
+  mm/ksm.c           | 3 ++-
+  2 files changed, 5 insertions(+), 2 deletions(-)
+
+Sources
+------------------
+
+The commit was a part of three following patchsets:
+https://patchwork.kernel.org/patch/9867885/
+https://patchwork.kernel.org/patch/9873691/
+https://patchwork.kernel.org/patch/9876111/
+
+Findings
+------------------
+  
+The commit was introduced to the prepatch release in the 4.13-rc5 release:
+https://lkml.org/lkml/2017/8/13/166
+It as included as a part of https://patchwork.kernel.org/patch/9873691/ patchset.
+
+Corresponding merge including this commit is available here:
+https://kernel.opensuse.org/cgit/kernel/commit/?h=v4.13-rc5&id=27df704d43274578ca097c8a60f265faaacee7fb
+
+It is available in the current stable release (4.3.11). Currently it is not backported to any Longterm Kernel releases.
+
+Related sources
+------------------
+
+This commit was discussed on linux-mm mailing list as a part of ``Potential race in TLB flush batching?'' discussion:
+https://marc.info/?l=linux-mm&m=150068636827169
+
+
+Analysis of Commit
+------------------
+
+The impact of the most of the commit is very local to KSM framework, as it affects only write_protect_page in ksm.c. There is the following function call chain inside the KSM module:
+
+kthread_run
+└── ksm_scan_thread
+    └── ksm_do_scan
+        └── cmp_and_merge_page 
+            ├── try to merge_two_pages
+            └───┴── try_to_merge_with_ksm 
+                    └── write_protect_page
+
+To understand the impact of this patch further, we first must describe the core functionality of KSM daemon – it is to enable dynamic sharing of identical pages found in different memory areas, which can be useful for an application that generates many instances of identical data. Memory pages sharing is only enabled when the application explicitly marked one memory it as such using the madvise() method with the flag MADV_MERGEABLE, meaning that any pages of the application can be shared only if the application explicitly supports KSM.
+
+Such memory pages:
+-- can be consolidated to a single page which is then referred to by the various processes.  
+-- are marked as copy-on-write (COW), which means that they would be split into two or more pages after one process makes a write operation.
+
+Considering above facts, the bug will not impact systems that do not have KSM enabled or do not use madvise() system call.  Considering that such feature is used on a system, the madvise() system call and page sharing can be done only for private pages (not pagecache ones), so it restricts this bug impact only on applications that deliberately use mmap for memory page accessing.
+
+In the presented example, it's also required that the used kernel is compiled with CONFIG_PROC_PAGE_MONITOR, so that /proc/[pid]/clear_refs file is present. Writing value ``4'' to this file clears the soft-dirty bit for all the pages that are associated with the process. It causes the writable bit to be cleared from PTE, which causes a PAGE FAULT after the next modifying access to the page. When the PF is handled, the kernel sets the soft-dirty bit again. This can be used as a tool for monitoring, which memory pages are accessed by a process for a given time.
+
+The main reasons for this bug are:
+-- using flush_tlb_mm in the soft-dirty bit clearing, which now is replaced with using TLB batching API. 
+-- not checking for pending TLB flushes in KSM while analysing PTE status, as a result KSM fails to flush TLB.
+
+Changes made in task_mmu.c file:
+flush_tlb_mm call was replaced by tlb_gather_mmu--tlb_finish_mmu calls. 
+
+flush_tlb_mm -- flushes TLBs for the whole mm
+tlb_gather_mmu-tlb_finish_mmu -- flushes corresponding TLB for changed PTEs (between tlb_gather_mmu and tlb_finish_mmu). It uses flush_tlb_mm implicitly, over flush_tlb_mm_range, but adds monitoring for pending flushes in other threads (via atomic increasing/decreasing variable mm->tlb_flush_pending) for each thread.
+
+Using only flush_tlb_mm without TLB batching API has the following drawback: parallel modifications done to PTEs (in thread 1) before calling TLB flush (in thread 2) can cause a fail in applying required TLB flush (in thread 2) because the checked DIRTY bit is not set. This results in failing to flush TLB and keeping writable instances that are stale.
+
+Let's go through the example provided in the commit:
+CPU0 makes a write on a memory page with with the same value -- it makes PTE dirty in TLB
+CPU1 calls madvise_free, which results in clearing the dirty-bit in madvise_free_single_vma function
+CPU2 writes 4 to /proc/PID/clear_refs -- that clears soft-dirty and write-bit
+CPU3: the following test: 
+    
+    if (pte_write(*pvmw.pte) || pte_dirty(*pvmw.pte) ||
+        (pte_protnone(*pvmw.pte) && pte_savedwrite(*pvmw.pte)))
+
+fails, as the PTE were altered by CPU1 and CPU2 and write-bit and dirty-bit were cleared. This leads to a function sequence ptep_clear_flush_notify()->ptep_clear_flush()->flush_tlb_page() *NOT* being called, so the TLB flush is avoided.
+
+Considering that CPU0 made a write with the same value, the memory page content stays the same, then pages_identical() returns true. However, PTE changes remain unnoticed. As a result, CPU0 still has stale TLB and if it makes a write operation to the page *BEFORE* replace_page() function is called in KSM, this write will be lost.
+
+However, after the patch, tlb_finish_mmu detects that parallel threads are changing PTE content on the same range and there are other TLB flushing dispositions pending. It forces to fully flush TLB for the affected range each time the parallel access is detected, so that it prevents stale TLB entries being present in other threads after this function call. Such behaviour would remove stale TLB for CPU0 via function calls: tlb_flush_mmu()->tlb_flush_mmu_tlbonly()->tlb_flush()->flush_tlb_mm_range().
+
+Wrong behaviour of madvise() was fixed in the parent commit: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/commit/?id=99baac21e4585f4258f919502c6e23f1e5edc98c . It introduced forcing TLB flush when other pending flush is detected.
+
+Considering above description of the bug and KSM functionality, I believe this bug will not affect a local thread storage anyhow. Memory corruption (not synchronized values for processes) can appear in memory shared by mmap (only anonymous VMA -- with empty vm_file). Pagecaches will remain unaffected, as those are not merged by KSM.
+
+All conditions that have to happen seem pretty strict for the example given in the commit -- parallel write to /proc/[pid]/clear_refs and madvise (FREE or DONTNEED). It's worth considering if the pre-patch implementation of KSM can be affected with this in a simpler way. It would require finding other kernel services, in which vma content is modified (PTEs dirty and write bits) and tlb are flushed with only read lock on mm->mmap_sem and without checking if there are other flush pending.
+
+Bug Introduction
+----------------
+
+Introduced: It's not clear how to determine which commit introduced the bug, as there are dependencies among 3 kernel functionalities and services: madvise, clearing soft-dirty bit from userspace and KSM.
+
+Regarding madvise:
+
+madvise_free was introduced 16.01.2016) in a commit:
+854e9ed09dedf0c19ac8640e91bcc74bc3f9e5c9 
+mm: support madvise(MADV_FREE)
+https://github.com/torvalds/linux/commit/854e9ed09dedf0c19ac8640e91bcc74bc3f9e5c9
+
+It contains a correct usage of tlb_gather_mmu-tlb_finish_mmu API.
+                                                              
+The problem with madvise was a result of wrong implementation of tlb_finish_mmu() (lack of forcing TLB flush when parallel flush was pending), which was fixed in a parent of the currently analysed commit:
+99baac21e4585f4258f919502c6e23f1e5edc98c
+mm: fix MADV_[FREE|DONTNEED] TLB flush miss problem
+https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/commit/?id=99baac21e4585f4258f919502c6e23f1e5edc98c
+
+Regarding soft-dirty bit:
+The clear_refs_write function with the internal usage of flush_tlb_mm was introduced on 5.02.2008 in the commit
+f248dcb34d7b7ac255db70071a20be9d9c6ad491
+maps4: move clear_refs code to task_mmu.c
+https://github.com/torvalds/linux/commit/f248dcb34d7b7ac255db70071a20be9d9c6ad491
+
+but that's a result of renaming and moving a function between files. This code using flush_tlb_mm() was available even earlier then. It's not strictly correlated with the clearing soft-dirty bit option, which was introduces in the 3.11 kernel version.
+
+Impact on Userspace & System
+----------------------------
+
+If no other clear situations of causing that bug can be found, I think that this bugs severity can be rated as LOW. Even if KSM is enabled and pages are marked as MADV_MERGABLE, accessing /proc/[pid]/clear_refs is just for monitoring memory pages utilization measuring purposes, I don't think that should happen in a target system.
+Possible results of the bug were explained in the commit analysis above.
+
+Measures for Detection/Avoidance
+--------------------------------
+
+Test case: Test case code for that allows to reproduce the issue was presented here: https://marc.info/?l=linux-mm&m=150109672203375&w=2
+
+This is not clear if the issue was found using static code analysis tools of was detected in a running system.
+
+Open Actions and Questions
+------------
+  - Ask for a review
+  - Are there other services that batch TLB flushes while holding mm->mmap\_sem for read only ?
+  - Would they affect pre-patch KSM implementation in a less specific way than in this commit ?
+  - How to determine which other commit introduced the bug with so many services involved ?

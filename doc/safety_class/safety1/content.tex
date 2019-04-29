@@ -1,0 +1,317 @@
+
+\section*{Preface}
+
+How to start ?\\
+
+ To start with a disappointment, I don't have an answer to - how to start with safety. Moreover I personally don't think there is an answer that will work for everyone. The key issue regarding safety is to accept that it is not just a set of facts, but rather it is a wide range of knowledge that needs to be related. This relating of different sources of information happens at multiple levels - in fact at all levels. Anybody starting into system safety will start with some more or less naive concepts of systems, safety, reliability, etc. in mind, and the longer you work your way into system safety the more you will be refining these concepts. Any term that we introduce in this manual is no more than a hopefully good, starting point for you to start developing these concepts. The key to successfully developing good concepts will be communication - with your co-workers, the safety community on mailing lists, authors of papers you read and have questions about.... Some might already ask themselves what a good concept should be (as opposed to a "bad" concept) - I would qualify a good concept as one that can be put to use for decision making in your daily work but at the same time is not rigid. Concepts, conversely to definitions, are not static, they evolve over time, a good concept is one that retains the ability to evolve while in every-day use. This is my main goal for this little manual, to help you establish the core concepts related to safety, and hopefully this will be in the form of good concepts.
+
+ A note on standards usage: at some places when key terminology is used we cite standards. These citations are there to help you put these terms into context. But standards are not a uniform body of knowledge, rather they are a large, sometimes inconsistent body of  knowledge that you must interpret. The definitions, and discussions about some of the key definitions, shall help you perform these interpretations effectively and in a consistent manner - consistent with the standard you are working with. But at no point should terminology be viewed as something immutable or static, this is a domain where even the most basic terms are sometimes still under discussion with respect to details or special case application - thus it is not only permitted to question definitions, but I would like to encourage you to do so - with the intent that the discussion while resolving the uncertainty will deepen the understanding for these key terms.
+
+\section{System and Safety}
+
+ Safety - more precisely - system safety, has the reputation of being interdisciplinary, highly complex, requiring you to be at least a system engineer. This is not quite true. System safety is as much a discipline as it is the goal of the discipline - there is no safe system, we can always improve safety related aspects of systems - in this sense system safety can start at a simple level and iteratively go deeper and deeper into the system. The term system safety:
+
+\begin{verbatim}
+  System safety. The application of engineering and management principles,
+  criteria, and techniques to achieve acceptable mishap risk, within the 
+  constraints of operational effectiveness and suitability, time, and cost, 
+  throughout all phases of the system life cycle. 
+\end{verbatim}
+\sf{[DOD MIL-STD 882D Clause 3.2.13]}
+
+ expresses strongly that safety is a system property, and its definition above expresses that system here is not simply the technical system, but the overall environment of development, use all the way to disposal. This single definition shows that the number of factors impacting system safety  seem almost uncountable (they might be countably infinite...). Lets spend some time and pick apart this definition in some detail. 
+
+\begin{itemize}
+\item The first noteworthy issue is that it joins engineering and management, many would say putting them at an equal level of importance. Why is that? Because experience has shown that many failures are not due to systems being built the wrong way but actually the wrong systems having been built. In other words, management is there to make sure that engineering actually is doing the right thing (in all aspects).
+\item Next it talks about application of principles. This is important as system safety is not just a collection of check-lists and procedures you do and all is fine, it is applying principles and that mandates interpretation of the same.
+\item Acceptable: It is not about guaranteeing anything, it is about reaching "only" acceptable levels - the acknowledgment that we are not able to provide anything with 100\% guarantee...
+\item Within the constraints: and even if we could do better from a technical point of view, sometimes we must accept that non-technical factors will significantly impact our decisions and results.
+\item Throughout all phases: Many engineers are focused on "getting the job done" - but when IS it done? System safety is done with a system when it went through all its life-cycle stages from the initial requirements and design, implementation, service all the way to decommissioning and disposal. Getting the job done from a system perspective means quite something different than we are used to looking at it from the day-to-day office perspective of approaching deadlines.
+\end{itemize}
+
+ We could, and will, spend more time with this definition, but at a later point in time. The key here is - take your time with building the concepts that are embedded in the definitions. 
+
+ The next two terms we will discuss here are directly related to systems safety, and they are "system" and "safety" themselves. We all have an intuitive idea or concept what a system is, likewise what is meant with safety. At the same time it is highly unlikely that any two people would actually have the same concept in mind - even in those cases where the definitions might seem similar.
+
+\begin{itemize}
+ \item \textbf{System:}
+  \begin{itemize}
+   \item DOD MIL-STD 882D Clause 3.2.12:\\ System. An integrated composite of
+         people, products, and processes that provide a capability to satisfy
+         a stated need or objective.
+   \item ECSS-P-001A Rev A 1997 Clause 3.144:\\
+         System: Set of interdependent elements constituted to achieve a given 
+         objective by performing a specified function (IEC 50:1992).\\
+         NOTE The system is considered to be separated from the environment 
+         and other external systems by an imaginary surface which cuts the 
+         links between them and the considered system. Through these links,
+         the system is affected by the environment, is acted upon by external
+         systems, or acts itself on the environment or the external systems.
+   \item IEC 61508-4 3.3.1:\\ system set of elements which interact according
+         to a design, where an element of a system can be another system, 
+         called a subsystem, which may be a controlling system or a controlled 
+         system and may include hardware, software and human interaction
+   \item MOD 00-58 Clause 4.1.23:\\ System Defined as a bounded physical 
+         entity that achieves in its environment a defined objective through 
+         interactions of its part.
+   \item NASA SP 6105 Rev1 2007:\\ A system is a construct or collection of 
+         different elements that together produce results not obtainable by 
+         the elements alone
+   \item RTCA DO 178C Annex B:\\ System  A collection of hardware and software
+         components organized to accomplish a specific function or set of 
+         functions.
+   \item SAE ARP 4754a RevA 2010:\\
+         SYSTEM ~A combination of inter-related items arranged to perform a
+         specific function(s) 
+  \end{itemize}
+ \item \textbf{Safety:}
+  \begin{itemize}
+  \item DOD MIL-STD 882D Clause 3.2.10:\\
+        Safety. ~Freedom from those conditions that can cause death, injury, 
+        occupational illness, damage to or loss of equipment or property, or
+        damage to the environment.
+  \item ECSS-P-001A Rev1 1997 Clause 3.124:\\
+        Safety: A State in which the risk of harm (to persons) or damage is 
+        limited to an acceptable level (ISO 8402:1994).\\
+        NOTE 1 Safety is one of the aspects of quality.
+  \item IEC 61508-4 Ed 1 Clause 3.1.8:\\
+        safety freedom from unacceptable risk
+  \item MOD 00-58 Clause 4.1.21:\\
+        Safety defined as the expectation that a system does not, under 
+        defined conditions, lead to a state in which human life is endangered. 
+        (The scope of 'safety' may be expanded by adding to this definition in 
+        the safety plan)
+  \item SAE ARP 4754a (RevA 2010):\\
+        SAFETY ~The state in which risk is acceptable
+  \end{itemize}
+\end{itemize}
+
+ Why is terminology so important here? The entire content up to now was actually just definitions and the rough, incomplete and sometimes seemingly self-contradicting "explaining" of the same? A key factor in systems safety is communication - at all levels. Customers with requirements engineers, engineers with managers, operating systems with file-servers... When we implement things we are always transforming concepts into some form of action. If the concepts differ but the actions are coupled, then that is where problems easily arise.  So all this terminology is not about agreeing on the "true meaning" of A or B - but its about learning to be sensitive to the imprecision and the dependencies that arise when we use terminology to abstract concepts - ultimately we are always communicating concepts. Some might say - well the file-server is not communicating concepts - that's well defined - but in fact the operating system designer and implementer designed the communication to fit there understanding of the protocol and the file-server designer did the same - and with a probability close to unity these two concepts did not match completely. That - at all levels - is the key problem of system safety we have set out to mitigate here.
+
+\section{Standards}
+
+ Before getting on to the exciting topic of terminology, we have to cover a boring topic - that of standards. Standards were developed to help resolve some of the problems noted above - but as usual - standards also create some problems of their own. Many of them, again, due to wrong concepts or often simply none. Who bothers to think about what a standard actually is? To pave the way, lets start with a definition again:
+
+\textbf{Standard Definition}
+\begin{itemize}
+\item DIN 820 Part 1:\\
+ "Normung ist die planmaessige, durch die interessierten Kreise gemeinschaftlich durchgefuehrte Vereinheitlichung von materiellen und immateriellen Gegenstaenden zum Nutzen der Allgemeinheit."
+\item (my translation of the above):\\ "Standardization is the collaborative unification of material and immaterial objects by interested parties for the good of the general public."
+\item DO 178C Annex B:\\
+Standard:  A rule or basis of comparison used to provide both guidance in and assessment of the performance of a given activity or the content of a specified data item.
+\end{itemize}
+
+ While the DIN (German Institute for Standardization) definition is very general the DO 178C definition is already very specific. We will get back to this point a bit later, lets look at the DIN definition first.
+
+ Standards are created by committees, sometimes initiated by industry sometime by government organizations or international bodies. The creation of a standard in general does not happen top-down but at some point there is a need for it. That need arises because some things went wrong due to incompatibility or simply non-standardized entities causing problems. In this sense standardization is a "snapshot" of the state-of-the-art ... well ideally... or only a snapshot of the technologies in use by those that bothered to participate. Standards are a, generally good, starting point. But be warned! They are by no means immutable guidelines to follow without thinking. In fact this "following without thinking" seems to have been so commonplace that some standards actually bother to include statements like:
+
+\begin{verbatim}
+e.  Compliance with this Defence Standard shall not in itself relieve 
+    any person from any legal obligations imposed upon them.  
+f.  This standard has been devised solely for the use of the Ministry of 
+    Defence (MOD) and its contractors in the execution of contracts for 
+    the MOD. To the extent permitted by law, the MOD hereby excludes all 
+    liability whatsoever and howsoever arising (including, but without 
+    limitation, liability resulting from negligence) for any loss or 
+    damage however caused when the standard is used for any other purpose.
+\end{verbatim}
+\sf{[MOD Def Stan 00-74 Part 1 Preface (or any other Def Stan)]}
+
+ The intentions of the standards may be many, notably in the specialized standards, but the commonality can be roughly summarized to:
+
+\begin{itemize}
+ \item form a common basis for inter-operation of systems and communication of humans about these systems
+ \item common basis for assessment of system implementation efforts.
+\end{itemize}
+
+ much of the seemingly clumsy way to define and hierarchically de-compose everything, that makes reading standards such a joyful task for engineers, simply has to do with the attempt to implant, ideally, the same concepts in the heads of those that read the standard. 
+
+\textbf{Engineering}
+
+ Well if it is all defined "unambiguously" and specified "rigorously" - what then, one might ask, is there for the engineer left to do?\\
+
+ That is not the job of standards to prohibit engineering creativity and hamper technological development. Quite the opposite. Standards are there to relieve the engineers of decisions that they most likely cannot make in their local context but that would significantly impact the engineering solution to be selected. Standards should ensure that there is a common body of knowledge available and common understanding that allows us to focus on the creative part of designing the bits and pieces that make up the specific qualities of our engineering solution. What we do not want to bother about is those bits and pieces that are generic, readily available to everyone else and that we want to be able to rely on so that our development can interact with other systems as we have conceived it.
+
+ Engineering at all levels is a creative process - and this does not change when you are "bound by standards". The key is to learn how to use them and work with them just like with any other tool. 
+
+I still owe you a note on why the definitions in DIN 820 and DO 178C are "so different". While DIN 820 is referring to standard in the sense of any international document describing the state-of-the-art, DO 178C is specifically focused on a relatively narrow domain as the introduction makes clear:
+
+\begin{verbatim}
+    The organization functions as a Federal Advisory Committee and develops
+   consensus-based recommendations on contemporary aviation issues. RTCAs 
+   objectives include but are not limited to: 
+   ...
+   o developing consensus on the application of pertinent technology to 
+     fulfill user and provider requirements, including development of 
+     minimum operational performance standards for electronic systems 
+     and equipment that support aviation; and 
+   ...
+\end{verbatim}
+\sf{[RTCA DO 178C Foreword]}
+
+ Aside from specialization vs. generalization they really are talking about the same concept applied at different levels. What this should show you is that you need to take time reading and understanding standards - its not enough to use them like a dictionary, look up what you need (or think to need) and read them using your own (naive) concepts. 
+
+ That does not mean that everything is defined and there are no inconsistencies - after all standards are written by humans. But standards are maintained and updated, often to remove inconsistencies or improve clarity so as to allow improved communication of the technical community. For those interested I recommend reading RTCA DO 178C Annex A-3 "Summary of Differences between DO-178C and DO-178B". What is essential though is to act on such inconsistencies and resolve them with the certification authority or your assessors as soon as they are detected. DO 333 states:
+
+"If there are any conflicts between objectives either of DO-178C and/or supplements, an approach to resolve the conflict should be included." [DO 333 2011 FM11.1 d] 
+
+\subsection{What's a standard}
+
+ A standard is providing documented/structured common understanding of the engineering community - the state-of-the-art. Standards are not intended to be cookbooks or checklists that you simply follow.
+
+ In "ECSS System - Description and implementation" ECSS-S-0A \cite{ECSS-S-0A} ESA states the purpose of their standardization:
+
+\begin{verbatim}
+  Standardization is an important tool for reducing cost and improving 
+  both quality and communication during the preparation and execution 
+  of programmes. 
+\end{verbatim}
+[ESA ECSS S 0A 2005]
+
+ which is the key motivation for more or less all standards.  
+
+ An important function of standards is to put bounds on the methods, that is declare what is seen to be suitable methods/practice and what is generally seen to be unsuitable - selection is the job of the engineering staff!
+
+\begin{verbatim}
+    The attempt is to communicate principles of good practice as well
+    as alternative approaches rather than specify a particular way to
+    accomplish a task. 
+\end{verbatim}
+\sf{[NASA SP 6105 2007]}
+
+ All standards will list alternatives at the level of methods, procedures, technologies to use and offer guidance on how to achieve the high-level goal of sufficient or acceptable safety of the system with the chosen set of techniques, but they do not actually tell you which techniques to use. They might tell you which technical solutions are recommended or even highly recommended as well as point out other techniques that are regarded to be unsuitable or not recommended. If for some reason you decide that you cannot use a recommended method or must use a method listed as not recommended then you must justify this decision - the goal is always to limit the engineering solution to an acceptable level of risk.
+
+\begin{verbatim}
+    The handbook provides top-level guidelines for good systems
+    engineering practices; it is not intended in any way to be a
+    directive. 
+\end{verbatim}
+\sf{[NASA SP 6105 2007]}
+
+\textbf{Hierarchy of standards}
+
+ Commonly standards will be viewed as documents covering some specific topic or domain, but almost none of the standards are actually self-contained documents.  Practically all of them have references to documents they depend on - be it only for terminology or because a particular topic is too complex and merits a separate document. An example of the first is IEC 61508-1 referencing IEC 61508-4 for terminology. An example of the latter is DO 178C referencing DO 333 for formal methods usage. Generally, standards are in one form or another embedded in a hierarchy. This hierarchy may be at different levels. There are basic standards like IEC 61508, sometimes referred to as Type-A. The next level of IEC standards is formally referred to as Type B standards, i.e. IEC 13849 "Safety of machinery -- Safety-related parts of control systems -- Part 1: General principles for design". While IEC 13849 is an IEC 61508 derived domain standard it references ISO 12100 and IEC 60050-191 for terminology rather than IEC 61508-4 !
+
+In the words of IEC 13849:
+
+\begin{verbatim}
+   The structure of safety standards in the field of machinery is as follows.
+
+   a)   Type-A standards (basis standards) give basic concepts, principlesa
+        for design and general aspects that can be applied to machinery.
+   b)   Type-B standards (generic safety standards) deal with one or more 
+        safety aspect(s), or one or more type(s) of safeguards that can be 
+        used across a wide range of machinery:
+
+         type-B1 standards on particular safety aspects (e.g. safety
+                 distances, surface temperature, noise);
+         type-B2 standards on safeguards (e.g. two-hands controls, 
+                 interlocking devices, pressure sensitive devices, guards).
+   c)   Type-C standards (machinery safety standards) deal with detailed 
+        safety requirements for a particular machine or group of machines.
+
+   This part of ISO 13849 is a type-B-1 standard as stated in ISO 12100-1.
+   When provisions of a type-C standard are different from those which are
+   stated in type-A or type-B standards, the provisions of the type-C standard 
+   take precedence over the provisions of the other standards for machines
+   that have been designed and built according to the provisions of the type-C 
+   standard.
+\end{verbatim}
+
+ From this statement and the above discussion of terminology, one can see that the hierarchy of standards is not necessarily expected to be contradiction free! Inconsistent terminology and competing (or contradicting requirements) may occur and need to be resolved by the engineers. For now the important part is, if you run into such a "contradiction" record it and the rationale for whatever resolution you chose - notify your certification authority of this interpretation and get a thumbs-up from them.
+
+\begin{figure}[h]
+\includegraphics[scale=0.4]{arp4754a_figure1.png}
+\caption{DO/ARP standards relation for IMA Systems}
+\label{pict:DoArpIma}
+\end{figure}
+
+\textbf{Naming}
+
+ There are unfortunately many naming conventions for standards, guidelines, guidance, handbooks... and of course numbers and dates. Be aware that there are dated and un-dated references, dated references mean "the issue with exactly this date" other references just mean the standard number, and again other will mean the most recent standard with that number. 
+
+ When looking for standards, sometimes you need to look for equivalent standards . For example EUROCAE publish the European equivalents of the RTCA DO documents with different numbers. 
+
+\begin{verbatim}
+    RTCA/DO-178B/C is ED-12B,ED-12C
+    RTCA/DO-254 is ED-80
+    RTCA/DO-297 is ED-124
+\end{verbatim}
+
+EN Standards also have IEC numbers with no apparent relation between the numbers in some cases not even the order of numbers is the same !
+
+\begin{verbatim}
+    EN 50126 is ISO/IEC 62278
+    EN 50128 is ISO/IEC 62279
+    EN 50159-2 is ISO/IEC 62280-2
+\end{verbatim}
+
+ It is advisable to check the title of documents and when you give reference to documents make sure they are sufficient - that is not DO 178C but RTCA DO 178C 2010.
+
+\textbf{Equivalence}
+
+ There are cases where there are different standards covering the same topic or domain that may be equivalent or have a very large overlap. An example of this is IEC 13849 and IEC 62061. The specifics are not so important at the moment, the important thing to remember is that there well may be alternatives, that actually are accepted to be equivalent. In the case of IEC 62061 the standard explicitly states it is equivalence with ISO 13849 (IEC 62061 2005 Foreword). 
+
+ In other cases you will know of standards that some product may be compliant with and rather than re-doing efforts in the context of a specific standard you need to follow you can argue the equivalence with respect to some particular property. As an example think of a component that was certified to IEC 61508. This component may be re-usable in a DO 178C context by assessing the equivalence of these two standards for this particular case. An interesting example of creating such an equivalence can be found in the work of Jim Alves-Foss, Bob Rinker and Carol Taylor \cite{compare2b} "Towards Common Criteria Certification for DO-178B Compliant Airborne Software Systems - Comparing Evaluation Assurance Level 5 (EAL5) to DO178". This paper shows not only how strongly safety and security are related but also that one can actually cross-map standards effectively that are fundamentally different.
+
+\section{Safety Culture}
+
+ A term you will find in discussion about safety is safety culture. It is not uncommon to "upgrade" terminology by combining it - like companies talking about design philosophy (ouch)... So what is safety culture and is it really a cultural issue? in what sense? Culture is a term that is hard to define in a sentence or two we will only look at some of its properties. One of the properties is that it provides a common set of values and attitudes. Most of the culture defining properties are implicit - that is we don't need to think about them in any way - we recognize them "automatically". And this is why it is used here - safety culture is about establishing an attitude a set of shared values and a pool of common understanding of principles related to safety to the point where they are applied automatically rather than "because the boss said so".
+
+ Safety culture is what helps resolve problems by analysis rather than just finding someone to blame (which never solves any problems). It is about openness to address errors that lie in the groups'/companies' handling of information - notably incident reports and bug findings - its not a firm set of rules - just like culture is not a firm set of rules. Safety culture is in many ways a response to the fact that many human factors impact system safety but we cannot precisely define or specify these factors - many of them being truly individual - but we can address the problems that may arise from these human factors at a general level by creating an awareness that system safety depends on each step you take, on each decision you make.
+
+ One of the key observations to understand the importance of safety culture is very simple - you can learn it from every 15 month old child - we learn from failure not from success. Safety culture is in large parts about ensuring that this learning can take place without being simply reduced to a blame-game. We all have a lack of knowledge and understanding - the ability to articulate these deficits if we discover them, is the first step toward resolution - if we hide problems they will eventually impact safety (and much more).
+
+ Here some of the (as usual many) available definitions:
+
+\begin{verbatim}
+    The product of individual and group values, attitudes, perceptions,
+    competencies, and patterns of behaviour that determine the commitment
+    to, and the style and proficiency of, an organization's health and
+    safety management.
+
+    Organisations with a positive safety culture are characterised by 
+    communications founded on mutual trust, by shared perceptions of the 
+    importance of safety and by confidence in the efficacy of preventive 
+    measures.
+\end{verbatim}
+[UK HSC, 1993a]
+
+\begin{verbatim}
+    The safety culture of an organization is the product of individual and
+    group values, attitudes, perceptions, competencies and patterns of
+    behavior that determine the commitment to, and the style and
+    proficiency of, an organization's health and safety management."
+\end{verbatim}
+IAEA Advisory Committee on the Safety of Nuclear Installations (ACSNI) (retrieved from http://www.wikipedia.org/wiki/Safety\_Culture)
+
+ For a not too long but quite complete discussion of the literature on safety culture we refer you to HSE RESEARCH REPORT 367 tiled: "A review of safety culture and safety climate literature for the development of the safety culture inspection toolkit". This toolkit was by the way requested in response to problems discovered in the UK railways sector that have been traced to safety culture failures. Not too surprisingly, the IAEA definition owes its existence to the Chernobyl accident.
+
+ Safety Culture is a quite abstract quality of an organization but there are some indicators as rr367 states:
+
+\begin{itemize}
+\item Leadership, is the management supporting safety activities? prioritizing it?
+\item Two-way communication, are safety matter communicated up or do they stay on the engineers desk ? is the top-down setting of safety targets effectively communicated in the first place ?
+\item Employee involvement, taking responsibility not waiting for the "safety management to fuss" for your actions. Ease of (sanction free) feedback, there may be no fears regarding reporting or voicing of concerns.
+\item Learning culture: lessons learned reviewed ? are incidences analyzed and tracked back to the causes or just fixed ? Are we learning from failures effectively ?
+\item Attitude towards blame: accountability is important, but blame is not a form of accountability its a form of covering up those factors that reside at the organizational level that impacted failures. 
+\end{itemize}
+
+ Building of a safety culture is something that management can support, by training, by giving room for discussion and ensuring availability of information, but ultimately you as an engineer have to build the safety culture of your company. 
+\section{Concluding Remarks and Homework}
+
+ It might seem that this first introduction is rellativating almost everything - so lets rellativate that as well. The intention is not to give you the impression everything is imprecise or could be interpreted at will, the intention is to make it very clear that you must work to build concepts, not just learn terminology - so that - in the sense of DO 178C's definition of system safety - you are able to apply principles. If you reduce standards compliance to "following rules because it said so" then they not only contribute little to safety but are not much more than a pain in the butt.
+
+ Finally, a note on safety culture - establishing the same is one of the goals of these manuals - with establishing safety culture we don't mean more rules, but that each individual engineer in the team develops a gut feeling for what they must do to achieve an adequate level of safety at every step.
+
+\subsection{homework}
+
+\begin{itemize}
+ \item Try to define: \textbf{acceptable risk}
+ \item How long (in minutes) does it take you to locate an in-house standard that defines the term risk? 
+ \item Which of the standards that you are using have you actually read start to finish? you don't need to answer this question in writing, just think about it for a moment.
+ \item Read the NASA Office of Safety and Mission Assurances report "The Davis-Besse Close Call, System Failure Case Study, 2006".
+\end{itemize}
+
+ Pleas send me your answers by e-mail to der.herr@hofr.at by Friday April 27 latest. Pleas include Safety1 in your subject line.  
+

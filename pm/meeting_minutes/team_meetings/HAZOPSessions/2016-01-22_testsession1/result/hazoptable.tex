@@ -1,0 +1,218 @@
+\begin{landscape}
+\begin{longtable}[H]{|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|}
+\hline
+HazopID &Item &Attribute &Guideword &Cause &Consequence &Indication/Protection &Note  \\
+\hline
+\hline
+0 &ADC -$>$ get sample &AD\_in &NO/NOT &Not Connected; ADC defect; ADC not/wrong configured; no adequate power; no reference voltage &wrong value leads to wrong (too high!) setpoint calculation --$>$ overheating &AD-values are not expected to be consistent on a 24bit AD -- a constant value over multiple cycles is treated as an error condition. In addition the lowest temperature value shall be mapped to $>$ 0bit set. &Safe state of the system is to just turn of the heater, as temperature too low is not critical.  \\
+\hline
+1 &ADC -$>$ get sample &AD\_in &MORE & & & &relevant, but not critical  \\
+\hline
+2 &ADC -$>$ get sample &AD\_in &LESS &bit(s) disconnected; configuration wrong; wrong reference voltage; sensor underreading (defect, isolated, not calibrated) &wrong value leads to wrong (too high!) setpoint calculation --$>$ overheating &Currently NO Indication/Protection: Independent Temperature Readings will be necessary. &relevant for deviation and for overheating (safety critical)  \\
+\hline
+3 &ADC -$>$ get sample &AD\_in &AS WELL AS &NOT APPLICABLE &NOT APPLICABLE &NOT APPLICABLE &NOT APPLICABLE  \\
+\hline
+4 &ADC -$>$ get sample &AD\_in &PART OF & & & &Same as HAZOP ID 2  \\
+\hline
+5 &ADC -$>$ get sample &AD\_in &REVERSE &faulty cabling (sensor or AD bits); AD Configuration &eventual saturation of output to maximum &Commission Tests detect faulty cabeling; SAC: use unipolar AD &No agreement on the consequences. Georg is not convinced this is correct -- this item needs another review.  \\
+\hline
+6 &ADC -$>$ get sample &AD\_in &OTHER THAN &type overflow; floating input; EMI; wrong source connected (faulty cabling); Sensor/AD drift (isolation buildup) &Output unrelated to system state --$>$ overheating possible &Commission Tests detect faulty cabeling; Currently NO Indication/Proection for most causes. A second independent sensor could protect against the other causes. &relevant for deviation and for overheating (safety critical)  \\
+\hline
+7 &HR-timer -$>$ get sample &Timer\_exp &NO/NOT & & & &  \\
+\hline
+8 &HR-timer -$>$ get sample &Timer\_exp &MORE & & & &  \\
+\hline
+9 &HR-timer -$>$ get sample &Timer\_exp &LESS & & & &  \\
+\hline
+10 &HR-timer -$>$ get sample &Timer\_exp &AS WELL AS & & & &  \\
+\hline
+11 &HR-timer -$>$ get sample &Timer\_exp &PART OF & & & &  \\
+\hline
+12 &HR-timer -$>$ get sample &Timer\_exp &REVERSE & & & &  \\
+\hline
+13 &HR-timer -$>$ get sample &Timer\_exp &OTHER THAN & & & &  \\
+\hline
+14 &get sample -$>$ calc pid &data\_rdy &NO/NOT & & & &  \\
+\hline
+15 &get sample -$>$ calc pid &data\_rdy &MORE & & & &  \\
+\hline
+16 &get sample -$>$ calc pid &data\_rdy &LESS & & & &  \\
+\hline
+17 &get sample -$>$ calc pid &data\_rdy &AS WELL AS & & & &  \\
+\hline
+18 &get sample -$>$ calc pid &data\_rdy &PART OF & & & &  \\
+\hline
+19 &get sample -$>$ calc pid &data\_rdy &REVERSE & & & &  \\
+\hline
+20 &get sample -$>$ calc pid &data\_rdy &OTHER THAN & & & &  \\
+\hline
+21 &get sample -$>$ current &put\_current &NO/NOT & & & &  \\
+\hline
+22 &get sample -$>$ current &put\_current &MORE & & & &  \\
+\hline
+23 &get sample -$>$ current &put\_current &LESS & & & &  \\
+\hline
+24 &get sample -$>$ current &put\_current &AS WELL AS & & & &  \\
+\hline
+25 &get sample -$>$ current &put\_current &PART OF & & & &  \\
+\hline
+26 &get sample -$>$ calc pid &put\_current &REVERSE & & & &  \\
+\hline
+27 &get sample -$>$ calc pid &put\_current &OTHER THAN & & & &  \\
+\hline
+28 &current -$>$ calc pid &get\_current &NO/NOT & & & &  \\
+\hline
+29 &current -$>$ calc pid &get\_current &MORE & & & &  \\
+\hline
+30 &current -$>$ calc pid &get\_current &LESS & & & &  \\
+\hline
+31 &current -$>$ calc pid &get\_current &AS WELL AS & & & &  \\
+\hline
+32 &current -$>$ calc pid &get\_current &PART OF & & & &  \\
+\hline
+33 &current -$>$ calc pid &get\_current &REVERSE & & & &  \\
+\hline
+34 &current -$>$ calc pid &get\_current &OTHER THAN & & & &  \\
+\hline
+35 &init -$>$ P,I,D &init\_pid &NO/NOT & & & &  \\
+\hline
+36 &init -$>$ P,I,D &init\_pid &MORE & & & &  \\
+\hline
+37 &init -$>$ P,I,D &init\_pid &LESS & & & &  \\
+\hline
+38 &init -$>$ P,I,D &init\_pid &AS WELL AS & & & &  \\
+\hline
+39 &init -$>$ P,I,D &init\_pid &PART OF & & & &  \\
+\hline
+40 &init -$>$ P,I,D &init\_pid &REVERSE & & & &  \\
+\hline
+41 &init -$>$ P,I,D &init\_pid &OTHER THAN & & & &  \\
+\hline
+42 &init -$>$ log &init\_log &NO/NOT & & & &  \\
+\hline
+43 &init -$>$ log &init\_log &MORE & & & &  \\
+\hline
+44 &init -$>$ log &init\_log &LESS & & & &  \\
+\hline
+45 &init -$>$ log &init\_log &AS WELL AS & & & &  \\
+\hline
+46 &init -$>$ log &init\_log &PART OF & & & &  \\
+\hline
+47 &init -$>$ log &init\_log &REVERSE & & & &  \\
+\hline
+48 &init -$>$ log &init\_log &OTHER THAN & & & &  \\
+\hline
+49 &P,I,D -$>$ calc pid &get\_conf &NO/NOT & & & &  \\
+\hline
+50 &P,I,D -$>$ calc pid &get\_conf &MORE & & & &  \\
+\hline
+51 &P,I,D -$>$ calc pid &get\_conf &LESS & & & &  \\
+\hline
+52 &P,I,D -$>$ calc pid &get\_conf &AS WELL AS & & & &  \\
+\hline
+53 &P,I,D -$>$ calc pid &get\_conf &PART OF & & & &  \\
+\hline
+54 &P,I,D -$>$ calc pid &get\_conf &REVERSE & & & &  \\
+\hline
+55 &P,I,D -$>$ calc pid &get\_conf &OTHER THAN & & & &  \\
+\hline
+56 &calc pid -$>$ put setpoint &new\_sp &NO/NOT & & & &  \\
+\hline
+57 &calc pid -$>$ put setpoint &new\_sp &MORE & & & &  \\
+\hline
+58 &calc pid -$>$ put setpoint &new\_sp &LESS & & & &  \\
+\hline
+59 &calc pid -$>$ put setpoint &new\_sp &AS WELL AS & & & &  \\
+\hline
+60 &calc pid -$>$ put setpoint &new\_sp &PART OF & & & &  \\
+\hline
+61 &calc pid -$>$ put setpoint &new\_sp &REVERSE & & & &  \\
+\hline
+62 &calc pid -$>$ put setpoint &new\_sp &OTHER THAN & & & &  \\
+\hline
+63 &calc pid -$>$ next &put\_next &NO/NOT & & & &  \\
+\hline
+64 &calc pid -$>$ next &put\_next &MORE & & & &  \\
+\hline
+65 &calc pid -$>$ next &put\_next &LESS & & & &  \\
+\hline
+66 &calc pid -$>$ next &put\_next &AS WELL AS & & & &  \\
+\hline
+67 &calc pid -$>$ next &put\_next &PART OF & & & &  \\
+\hline
+68 &calc pid -$>$ next &put\_next &REVERSE & & & &  \\
+\hline
+69 &calc pid -$>$ next &put\_next &OTHER THAN & & & &  \\
+\hline
+70 &calc pid -$>$ pid,s &put\_report &NO/NOT & & & &  \\
+\hline
+71 &calc pid -$>$ pid,s &put\_report &MORE & & & &  \\
+\hline
+72 &calc pid -$>$ pid,s &put\_report &LESS & & & &  \\
+\hline
+73 &calc pid -$>$ pid,s &put\_report &AS WELL AS & & & &  \\
+\hline
+74 &calc pid -$>$ pid,s &put\_report &PART OF & & & &  \\
+\hline
+75 &calc pid -$>$ pid,s &put\_report &REVERSE & & & &  \\
+\hline
+76 &calc pid -$>$ pid,s &put\_report &OTHER THAN & & & &  \\
+\hline
+77 &pid,s -$>$ log &get\_report &NO/NOT & & & &  \\
+\hline
+78 &pid,s -$>$ log &get\_report &MORE & & & &  \\
+\hline
+79 &pid,s -$>$ log &get\_report &LESS & & & &  \\
+\hline
+80 &pid,s -$>$ log &get\_report &AS WELL AS & & & &  \\
+\hline
+81 &pid,s -$>$ log &get\_report &PART OF & & & &  \\
+\hline
+82 &pid,s -$>$ log &get\_report &REVERSE & & & &  \\
+\hline
+83 &pid,s -$>$ log &get\_report &OTHER THAN & & & &  \\
+\hline
+84 &next -$>$ put setpoint &get\_next &NO/NOT & & & &  \\
+\hline
+85 &next -$>$ put setpoint &get\_next &MORE & & & &  \\
+\hline
+86 &next -$>$ put setpoint &get\_next &LESS & & & &  \\
+\hline
+87 &next -$>$ put setpoint &get\_next &AS WELL AS & & & &  \\
+\hline
+88 &next -$>$ put setpoint &get\_next &PART OF & & & &  \\
+\hline
+89 &next -$>$ put setpoint &get\_next &REVERSE & & & &  \\
+\hline
+90 &next -$>$ put setpoint &get\_next &OTHER THAN & & & &  \\
+\hline
+91 &put setpoint -$>$ log &io\_fail &NO/NOT & & & &  \\
+\hline
+92 &put setpoint -$>$ log &io\_fail &MORE & & & &  \\
+\hline
+93 &put setpoint -$>$ log &io\_fail &LESS & & & &  \\
+\hline
+94 &put setpoint -$>$ log &io\_fail &AS WELL AS & & & &  \\
+\hline
+95 &put setpoint -$>$ log &io\_fail &PART OF & & & &  \\
+\hline
+96 &put setpoint -$>$ log &io\_fail &REVERSE & & & &  \\
+\hline
+97 &put setpoint -$>$ log &io\_fail &OTHER THAN & & & &  \\
+\hline
+98 &put setpoint -$>$ DAC &DA\_out &NO/NOT & & & &  \\
+\hline
+99 &put setpoint -$>$ DAC &DA\_out &MORE & & & &  \\
+\hline
+100 &put setpoint -$>$ DAC &DA\_out &LESS & & & &  \\
+\hline
+101 &put setpoint -$>$ DAC &DA\_out &AS WELL AS & & & &  \\
+\hline
+102 &put setpoint -$>$ DAC &DA\_out &PART OF & & & &  \\
+\hline
+103 &put setpoint -$>$ DAC &DA\_out &REVERSE & & & &  \\
+\hline
+104 &put setpoint -$>$ DAC &DA\_out &OTHER THAN & & & &  \\
+\hline
+\end{longtable}
+\end{landscape}

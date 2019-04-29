@@ -1,0 +1,389 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux RTOS},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={LinuxRTOS, Concurrency, Non-determinism}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux RTOS - Concurrency}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Concurrency issues
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\begin{frame}[fragile]
+\frametitle{Context}
+ 
+\begin{itemize}
+ \item Concurrency
+  \begin{itemize}
+   \item Uniprocessors -$>$ pseudo-concurrency at CPU level
+   \item Multi-core -$>$ physical concurrency
+   \item All systems -$>$ physical concurrency by co-processors (DMA)
+  \end{itemize}
+ \item Consequence ?
+\pause
+  \begin{itemize}
+   \item Nondeterminism
+  \end{itemize}
+ \item Mitigation ?
+\pause
+  \begin{itemize}
+   \item Unified context -$>$ brute force linearization
+   \item Amdahl's law starts biting you
+   \item Scalability issues
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{per-cpu issues}
+
+\begin{itemize}
+ \item Linux is built for SMP even on UP
+ \item Many core structures are per-cpu including run queues
+ \item There is no one highest priority in the system 
+ \item At system level priority inversion is possible
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{cross-core}
+
+\begin{itemize}
+ \item Cross core access can be expensive (notably on NUMA)
+ \item topology in RT systems must be explicitly managed
+ \item Minimizing cross-core access at the SW-architecture level
+ \item cross-core access needs to take cache hierarchies into account
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{migration}
+
+\begin{itemize}
+    \item Migration allows load balancing over cores and NUMA nodes
+    \item Migration can be quite invasive (cache effects, change of
+          priorities)
+    \item For RT tasks you probably want to minimize - but at least control
+          migration
+    \item In RT there are limitations to migration notably during critical
+          sections (locks held)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{locking verification}
+
+\begin{itemize}
+ \item lockdep
+ \item static code-checking
+ \item locking costs 
+  \begin{itemize}
+   \item no-lock
+   \item simple-lock
+   \item safe lock
+   \item safe lock with unroling
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{independence}
+
+\begin{itemize}
+ \item Modern CPUs are non-deterministic
+  \begin{itemize}
+   \item We can fuss about it - but it will not get better in the future
+   \item How about capitalizing on it ?
+  \end{itemize}
+ \item How can we gain from non-determinism ?
+  \begin{itemize}
+   \item race probabilities
+   \item sched-rep
+   \item idempotent ops
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Racing threads}
+
+\begin{verbatim}
+#define NUM_THREADS 2
+#define N 10000
+unsigned long long cnt = 0;
+
+void * Thread(void *v)
+{
+        int n;
+        for (n = 1; n <= N; ++n) {
+                ++cnt;
+        }
+        return NULL;
+}
+\end{verbatim}
+\begin{itemize}
+ \item If cnt is 20000 at the end we had no race otherwise we had a race
+ \item What is the smallest value for cnt that \textbf{can} occur ?
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Well behaved Nondeterminism}
+
+Simple race/no-race distribution for w threads - fixed loop length
+\begin{center}
+\includegraphics[width=8cm]{E7400_dist_2t.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Controllable Nondeterminism}
+
+Simple race/no-race distribution of a concurrent thread - no lock over N
+\begin{center}
+\includegraphics[width=8cm]{2t_Q6600_race_dist.eps}
+\end{center}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{What with RT if its so random ?}
+
+i3 4 Threads, load 0,8,16,32 winner model
+
+\begin{center}
+\includegraphics[width=4.4cm]{i3_idle_log.png}
+\includegraphics[width=4.4cm]{i3_load8_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=4.4cm]{i3_load16_log.png}
+\includegraphics[width=4.4cm]{i3_load32_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...and one more for the HW folks}
+
+i3 4 Threads, load 0,8,16,32 idempotent operation
+
+\begin{center}
+\includegraphics[width=4.3cm]{1_pwm_pinned.jpg}
+\includegraphics[width=4.3cm]{2_pwm_pinned.jpg}
+\end{center}
+ 
+\begin{center}
+\includegraphics[width=4.3cm]{4_pwm_pinned.jpg}
+\end{center}
+ 
+ 54 vs 22 vs 8 microseconds worst case.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{alternatives to locking}
+
+\begin{itemize}
+ \item lockfree
+ \item probabilistic
+\end{itemize}
+
+\end{frame}
+
+\section{IPC RT to non-RT}
+
+\begin{frame}[fragile]
+\frametitle{brute-force}
+
+\begin{itemize}
+ \item PI - a fault mitigation more than a solution
+ \item but if your in the middle of...
+ \item bounded does not mean short !
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{taking advantage}
+
+\begin{itemize}
+ \item RT to non-RT gives some guarantees (asymmetric context)
+ \item Pinning to prevent true-concurrency 
+ \item atomic operations and RT-priorities
+ \item buffer swapping methods
+ \item probabilistic solutions
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Probabilistic Write Copy Select}
+
+\begin{center}
+\includegraphics[width=8cm]{read_samp.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Fast probabilistic IPC - idle }
+
+\begin{center}
+\includegraphics[width=10cm]{AMD_cmp_idle.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Fast probabilistic IPC - load }
+
+\begin{center}
+\includegraphics[width=10cm]{AMD_cmp_load.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{User-space drivers}
+
+\begin{itemize}
+ \item What is UIO
+ \item Model
+  \begin{itemize}
+   \item Interrupt handler notifies user-space
+   \item Mapping of device memory into user-space
+   \item Active data management in user-space application
+  \end{itemize}
+ \item Implications
+  \begin{itemize}
+   \item Limited change of kernel code
+   \item Elevated privileges in user-space -$>$ security implications (again)
+   \item Failure mode of device-drivers less critical
+   \item Impact of device-driver activity reduced/more controlled
+  \end{itemize}
+ \item Limitations
+  \begin{itemize}
+   \item No DMA (there are patches but not in mainline)
+   \item Infrastructure in the kernel not reusable  
+   \item Latency may increase
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Some remarks}
+
+\begin{itemize}
+ \item Multi-core systems are here to stay
+ \item Performance hinges on concurrency
+ \item Many programmers still have problems with concurrent programming...
+ \item Traditional solutions work for now - but with 8,16..1024 cores ?
+ \item Complexity can be utilized to optimize real-time systems in some
+       cases
+ \item Real-time Linux based high-performance systems will need new forms of
+       lock-free/probabilistic methods to achieve performance goals
+ \item While the examples shown here are quite speculative - we do need to
+       tackle real-time from a new direction
+\end{itemize}
+
+\begin{cetner}
+ Welcome to a probabilistic world !
+\end{cetner}
+\end{frame}
+
+\end{document}

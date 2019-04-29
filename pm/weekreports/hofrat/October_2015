@@ -1,0 +1,612 @@
+
+October 1
+
+mail: gcc-help
+      Sep 08 Mathieu Malater "Susprising behavior of gcc on x86
+        (-m32)" - thread on 32bit missbehavior with gcc (not clang)
+        also some relevant notes on how to pinpoint such issues.
+<snip>
+Ok so if I compile eveything with gcc and then only `tcd.c` using
+clang, then everything works as expected (no symptoms).
+ref: https://github.com/uclouvain/openjpeg/blob/master/src/lib/openjp2/tcd.c
+<snip>
+        ref; https://gcc.gnu.org/wiki/A_guide_to_testcase_reduction
+        -fsanitize=undefined finally did it:
+<snip>
+/home/mathieu/tmp/opj-bug/openjpeg/src/lib/openjp2/t1.c:1517:28:
+runtime error: left shift of negative value -128
+<snip>
+        implicit floating point math
+<snip>
+> Other than the `if (dd / dr >= thresh)` I do not see anything
+> obviously suspicious.
+
+I see floating point, despite your earlier denial.  :-)
+<snip>
+        added to gcc-help, tools
+      Sep 08 Mathieu Malater "-ffloat-store behavior (Re: Susprising"
+        continuation of the above thread
+<snip>
+http://stackoverflow.com/questions/31973139/gcc-m32-option-changes-floating-point-rounding-when-not-running-valgrind
+<snip>
+        fp issues - some pitfalls noted - one nice one
+<snip>
+> The manual says: "if -fexcess-precision=standard is specified then
+> excess precision follows the rules specified in ISO C99; in
+> particular, both casts and assignments cause values to be rounded to
+> their semantic types (whereas -ffloat-store only affects
+> assignments)."
+<snip>
+          thread added to gcc-help,tools
+
+  TIP Task 5 SC Concept/Task 3 Route
+    table_A.2/table_A.5 cont.
+    table_B.6 first shot done
+
+  Exida review meeting - slides summary
+    doc/other/2015-10-02_Exida/technical_status_slides
+
+
+  KLEE - cross-check of current repo
+    basic example (tutorial case) rerun
+    very brief slideset on KLEE prepared for discussion
+
+  Travel to Munich
+
+October 2
+
+  Exida meeting Munich
+
+October 3 M
+
+NOP
+
+October 4
+
+NOP
+
+mail:
+
+October 5
+
+mail: kernelnewbies
+      Oct 04 Greg KH "Logging communication with devices" - why sometimes
+        ugly code is the right thing ...kind-of
+<snip>
+So while you could work on cleaning up that crazy snprintf call to be
+"nicer", I'd just leave it alone.  It obviously must work as the
+developer used it when creating the code, so let's just trust that it is
+correct and walk away slowly...
+<snip>
+        thread added to kernelnewbies,workflow
+
+  Background: PQM system cont.
+    formal process development cycle and overall landscape
+      Chapters 5 - notes in book - no real suprises
+                   process development forms could be reused
+
+  RTLWS 17 paper - data rerun on a few systems
+    data looks good (no failures - notably under load) 
+    even though these are to be expected (but only TSO mm systems until now)
+
+  TIP Task 6 - Architecture - Component based software development
+    review of COTS patterns (IEC 61508-7 Ed 2 ref)
+    notes in book
+
+  Prep DLC details Coliminder Use-Case
+  
+  Prep STW Use-Case meeting OCt 7.
+    doc/investigation/STW_Use-Case/notes  
+
+
+October 6 M
+
+mail:
+      Andreas Platschek "Re: rmtoo + ogsn" - design discussion
+        cont. added to andi.     
+      Waibel Georg "Sil2Linux Requirements" - some Req. input
+        for Use-Case meeting tomorow.
+ 
+  TIP Task 1: Use-Case
+    OT Use-Case Coliminder
+      doc/investigation/TIP_Task1/UseCase/OT_Use_Case.txt
+      cleanup: doc/investigation/TIP_Task1/UseCase/ATC_OT/
+      first draft version indexed/linked 
+
+  TIP Task 1: SRS cleanups 
+
+  DLC Review VWM/Boehm 
+    meeting 13:00-17:00 Bullendorf
+
+
+October 7 M
+
+mail:
+
+  Georg Weibl - STW Use-Case
+    Use-Case concept
+    Discussion of actual system
+    Review of requirements
+    Next steps: 
+      * hofrat
+        - clarification of RAM scrubing (240h uptime!)
+        - shared memory options
+      * Georg
+        - write up Use-Case and scenarios
+        - review of SRS for conflicts
+
+
+October 8 M
+
+mail:
+
+   
+  Background: PQM system cont.
+    formal process development cycle and overall landscape
+      Chapters 5 - phase III process specification and approval
+                   notes in book
+
+  Background: Requirements engineering started.
+              Chapter 1-1.3 - basics - a few notes in book
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+  HAZOP for security - paper from Andi reviewed 
+    mail sent (added to andi)
+TODO: 62882 !
+
+  STW Referenz board 
+    setup of network
+    some checks with cgroups
+    TODO: 2nd network seems not to be working yet.
+
+October 9 M
+
+mail:
+
+  VWM session - V2 development issues
+    rough plans - DLC issues
+
+
+October 10 M
+
+mail:
+
+  Background: Requirements engineering started.
+              Chapter 1.4-1.6 - traceability - notes in book (not much)
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+  
+  STW Reference board 
+    basic system and network testing.
+    lmbench/posixtestsuit (some failures - most seem to be known failures)
+      see posixtestsuite (.deb package with conformance report)
+
+  DA Boehm Review DLC
+    Chapter 8 done - notes sent
+    Chapter 9 started - first blob of notes snnt
+
+  RTLWS17 paper:
+    final data runs on all systems started
+     
+
+October 11 M
+
+mail: gcc-help
+        09 Dec 2013 Bela Markus "LTO bencmarking" - a comparison of busybox
+          with and without LTO and some other programs on arm.
+<snip>
+  http://forum.tinycorelinux.net/index.php/topic,16343.0.html
+<snip>
+          added to tools,gcc-help
+
+  RTLWS17 paper/slides started.
+    Quad arm (non TSO!) some failures ! => CRC
+    X86 (TSO) no failures
+
+  Background: Requirements engineering started.
+              Chapter 1.6-1.8 - modeling and testing
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+  
+  Background:
+    Metrics and Models of SW Quality Engineering
+    1 SW Quality def/discussion - a few notes in book
+
+October 12 M
+
+mail: kernelnewbies
+      sunxj "Re: DDT" - canceled DDT work - going nowehere.
+      Oct 10 Ivan Safonov "I have a large patch in the 2000 lines..."
+        procedural issues of patch submission - answers from Greg KH -
+        thread added to kernelnewbies, workflow
+
+
+  Background:
+    Metrics and Models of SW Quality Engineering
+    2-2.4 DLC models overviw - mapping to kernel DLC
+    notes in book. 
+
+  DA Boehm Review Risk Estimation
+    Chapter 9 cont. - 9.1 blob sent.
+
+  TIR started:
+    overall structure:
+    pm/pm_docs/TIR/*
+    not indexed not linkedd yet (no content yet)
+
+October 13 M
+
+mail: cocci
+      Luis R. Rodrigu "[Cocci] Compiling latest coccinelle with..." - build
+        issues on open-suse and default Menhir -> WIP. thread added to
+        tools, cocci
+
+  RMTOO/GSN meeting with Andreas
+<snip>
+WARNING: rmtoo is case sensitive !!
+
+rmtoo install guide - hofrat
+  -> into working instructions
+
+rmtoo requirements testing
+  debug changes 
+  description: latex/requiremtns.tex top level (intro etc. manual latex
+code_)
+  ogsn requirements as play-example toolswise done - some requirements
+missing
+  autosub requirements in the works
+  TODO: directory structure - hofrat/review andi
+  subrequirements:
+     -> Topics == section
+       -> Subtopics == subsection etc.
+   encoded in toics directory e.g. topics/FunctionalRequirements.tic
+    ManagementRequirements.tic
+    Fields: Name/input/SubTopics.
+  Requiremens decription has a Topics: tag used to structure req.
+
+statistics
+  status summary of requiremnts
+  status always not done
+  priority not used -> default 10 
+
+OGSN integration 
+  Goal: bidirectional mapping req <=> GSN hyperrefs -> patch in rmtoo
+
+Req report - 1st TueV meeting
+   initial development - linear (consistency)
+   tools selection -> arg von andi (open GSN tools)
+   RMTOOS assessment against lcaus 5/6 hofrat
+   TODO: directory structure + firat blob for review
+   Qualification as T1 tool mapping/arguments
+<snip>
+   TODO: move this to proper location and clean it up
+  
+ Background:
+    Metrics and Models of SW Quality Engineering
+    2.5-2.6 Branson/Herness OO process model overview
+            (including XP) and the Cleanroom model (this
+            is quite different than the def expected - this
+            is more a "formal-development" - not license related!
+            notes in book.
+ 
+  Migration of servers (georg) due to security issues
+    with opentech.at (old debian release - no update of kernel possible
+    due to server housing company -> migrate to local server)
+    discussions about setup and container/doker concepts
+
+October 14 M
+
+mail:
+
+
+  RTLWS17 perp. working on slides - most of the day.
+
+  IRC meeting with georg andi
+
+  DA Boehm review blobs.
+
+October 15
+
+mail: gcc-help
+      Jeff Law " Re: gcc instruction cost"
+<snip>
+For this class of problems you want to be looking at target_rtx_costs,
+address_cost, const_costs, register_move_cost, memory_move_cost
+costs_n_insns as well.
+<snip>
+        thread on instruction cost handling in gcc - thread added to gc-help
+
+  Server room setup in Bullendorf
+  Migration of opentech.at to 202
+  Mail migration seems to be working smothly !
+  
+  Background: Requirements engineering started.
+              Chapter 1.9-1.10 - problem/solutin space
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+October 16 M
+
+mail: gcc-help, rt-users
+        SDS "GCC Auto-Vectorization with Strided Writes"
+          impact of volatile on auto-vectorization - added to gcc-help
+        Olivier Blin "Inconsistent printf format warnings for macro in system
+          headers" - version side-effects -added to tools,gcc-help
+        Luis Claudio R. "Lockdep splat + hardlock on 4.1.10-rt9"
+        added to rt,locking
+
+  RTLWS17 prep (data) most of the day
+
+  Background: Requirements engineering started.
+              Chapter 2 started 2-2.2 Requirements development hierarchy 
+                                      and the models.
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+  
+  TIP Task 2 - started Tools assessment report
+    pm/pm_docs/ToolsAR/
+    basis is the DebianAR
+
+October 17
+
+mail: rt-users, gcc-help
+      Thomas Gleixner "[ANNOUNCE] v4.10.10-rt10"
+<snip>
+Known issues:
+...
+ - The netlink_release() OOPS, reported by Clark, is still on the
+   list, but unsolved due to lack of information
+<snip>
+        highly relevant for SIL2 containers - added to rt, sil2 
+      VandeVondele "RE: retaining unused static functions at -O1"
+        example patch of adding an option to gcc - suprisingly simple
+        (to keep unused functions for coverage!) added to gcc-help,tools
+ 
+  Background: PQM system cont.
+    Chapter 5 done -  5.5 phase 4 realisation of improvment
+                      general infos - no notes on this (no suprises)
+ 
+  TIP Task 2
+    ToolsAR first draft done - (missing 61508 mapping)
+    RMTOO requirements
+      available requirements for RMTOO
+        Andreas Florath, 17. May 2011
+        a few not yet done requirements in there
+        otherwise quite complete.
+      RMTOOAR started.
+ 
+  Background: Requirements engineering started.
+              Chapter 2 cont 2.3-2.4 Requirements process context and
+                                     generic process without/with change
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+  Review V2 kickoff meeting
+    record review - some clarification sent to Lucas
+
+October 18
+
+mail: gcc-help
+      john.frankish@laposte.net "gcc-5.2.0 fails to compile itself"
+        report on 5.2 problems. added to gcc-help,tools
+
+  Background: CFS and rbtrees
+    good summary: https://oakbytes.wordpress.com/2012/06/08/linux-scheduler-cfs-and-red-black-tree/
+    added copy to mail:~Basics/
+
+  RTLWS17 slides 
+
+October 24
+
+mail: gcc-help,rt-users
+      Oct 22 David Kang "Is there a way not to optimize out "static const" at
+        -Os?"
+<snip>
+Did you try __attribute__((used))
+<snip>
+        thread added to gcc-help,tools
+      Martin Sebor "Re: Inconsistent printf format warnings for macro in
+        system headers" -> looks like a bug in 4.8++
+        added to gcc-help, tools
+      Oct 22 Thomas Schwinge "Re: [OpenACC] libgomp:
+        cuMemHostGetDevicePointer error: invalid device"
+<snip>
+> using the instructions from
+> http://scelementary.com/2015/04/25/openacc-in-gcc.html
+> in order to enable the OpenACC support in gcc.
+<snip>
+        added to gpu,gcc-help
+      Oct 21 Jonathan David "[RFC] e1000e: Add delays after writing to
+        registers" - random delays -> symetry breaking ?
+TODO: get details of the actual problem.
+        added to rt.
+
+  pBSEQ for ARM 
+    tests with SDBM look good on imx 6 quad.
+TODO: DJB/AP.
+
+October 25
+
+mail: gcc-help
+      Ian Lance Taylor "Re: gcc Export Control ECCN number if covered under
+        EAR"
+<snip>
+> What is the ECCN number for the following open source software:
+> gcc-4.2.0
+> gdb-6.6
+> binutils-2.17
+<snip>
+      Ivan Kulagin "Re: How to find function_decl by identifier in plugin"
+        use of -fdump-tree-all-all to get a complete translation unit symbol
+        set (including external declarations and the type declarations).
+        thread added to gcc-help, tols
+
+gcc is free software (described by the government as open source) and
+contain no cryptographic code.  As such it does not require ECCN or
+CCATS numbers.
+<snip>
+        added to gcc-help,tools,legal
+
+  RTLWS 17 article for LWN
+
+  pBseq - tests on PPC/ARM cont.
+    TODO: change hash to volatile type
+    TODO: fix alignment to CACHELINE_SIZE
+    TODO: reactivate HP 4100 and DP 264 (quad/dual alpha) for testing
+         
+  TIP Task3 subtask 1 - initial requirements management requirements
+    subset of CM requirements.
+    doc/investigation/TIP_Task3/Mapping/CM/CM_Management.txt started.
+    Note: this is going to be used in TIP Task 2 subtask 1 "Tools
+          requirements/evaluation for CM/QA:"
+
+
+October 27
+
+mail: rtai, rt
+      Roland Hopferwieser "[Rtai] Solution to connect RTAI-Lab with ROS"
+        see https://github.com/rhopfer/rtairos - added to rtai,tools
+      Eric Dumazet "Re: [PATCH -rt] Revert "net: use
+        synchronize_rcu_expedited()" - documentation hiding in
+        checkpatch.pl... added to rt, tools
+
+
+  Background: Requirements engineering cont.
+              Chapter 2 cont 2.5-2.7 Requirements process models
+                                     Information models and generic
+                                     processes. Selection not really
+                                     covered - but some parts of the models
+                                     could be re-used.
+                                     generic process without/with change
+                                     notes in book
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+  
+  TIP Task3 subtask 1 - initial requirements management requirements
+    rmtoo testing
+        git clone http://github.com/florath/rmtoo                               
+	cd rmtoo
+        patch -p1 < ../0001-remove-html-all.patch
+        export LANG=en_US
+        export RMTOO_BASE_PATH=$PWD
+        export PYTHONPATH=$PYTHONPATH:$RMTOO_BASE_PATH
+        export PATH=$PATH:~/rmtoo/rmtoo/bin/
+        source setenv.sh ~/rmtoo/rmtoo/
+        make -> failed with
+<snip>
+...
+"../contrib/gnuplot_stats_burndown.inc", line 8: warning: Skipping
+unreadable
++file "stats_burndown.csv"
+"../contrib/gnuplot_stats_burndown.inc", line 8: warning: Skipping
+unreadable
++file "stats_burndown.csv.est"
+"../contrib/gnuplot_stats_burndown.inc", line 8: No data in plot
+
+Makefile:41: recipe for target 'artifacts/requirements.pdf' failed
+make: *** [artifacts/requirements.pdf] Error 1
+<snip>
+
+  switch to last stable release v23 
+        git checkout v23
+        make -> builds without problems
+  make tests 
+    bash: nosetests: No such file or directory "
+  make tests -> depends on nose !
+    apt-get install python3-nose
+<snip>
+nosetests -w rmtoo -v --with-coverage -s \
+ --testmatch ".*[tT]est.*" \
+ --cover-package=rmtoo.lib,rmtoo.output,rmtoo.inputs
+nose.plugins.cover: ERROR: Coverage not available: unable to import coverage
+module
+<snip>
+    apt-get install python3-coverage
+    coverage is now produced the failure rate is still 
+    v23 tests results checked in
+
+    test procedure rmtoo:
+      git clone http://github.com/florath/rmtoo
+      cd rmtoo
+      git checkout v23
+      export RMTOO_BASE_PATH=$PWD
+      export PYTHONPATH=$PYTHONPATH:$RMTOO_BASE_PATH
+      export PATH=$PATH:~/rmtoo/rmtoo/bin/
+      source setenv.sh ~/rmtoo/rmtoo/
+      make
+      xpdf -z 800 artifacts/requirements.pdf (works)
+
+    test procedure rmtoo builtin tests:
+      make tests > /tmp/v23_tests.log 2>&1 (done)
+           TOTAL    3226    217 93%  Coverage 
+TODO: check if this is expected
+
+    test procedure ogsn
+      cd /usr/local/src/SIL2LinuxMP/doc/investigation/TIP_Task5/Tools/ogsn_requirements
+      export RMTOO_BASE_PATH=~/rmtoo/rmtoo/
+      export PATH=$PATH:$RMTOO_BASE_PATH/bin/
+      export PYTHONPATH=$PYTHONPATH:$RMTOO_BASE_PATH
+      source setenv.sh $RMTOO_BASE_PATH
+
+  resent mail to andreas@florath.net (andi found that email in use
+    on other git hub project as of 9.10.2015)
+    response <= 1h
+  
+  pBseq: hash tests on ARM (32 bit quad-core)
+         using slightly modified SDBMHash
+         simple interface testing.
+
+  Kernel cleanup:
+    add missing source to generated files
+    patchset in ~/Patches/generator_notes
+    
+
+October 28 M
+
+mail: sig-safety-critical
+      Jack Weast "Re: PSU CS Capstone Questions"
+        discussion on git data mining project proposal
+      Jeremiah Foster "Re: [Sig-safety-critical] Software for regenerative 
+        braking." - added to sig-safety-critical
+
+  Background:
+    Metrics and Models of SW Quality Engineering
+    2.7 DPP - workflow model - notes in book.
+  
+  Background: Requirements engineering started.
+              Chapter 3-3.1 - models for requirements (system level)
+                              data-flow diagrams (subset - no full SASD)
+                              TODO: fig 3.9 "transaction" extension -
+                                    formalized anywhere ? 
+              (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+  
+  DA Boehm Review HW DLC/review issues
+    notes sent
+  
+  TIP Task3 - initial requirements management requirements cont.
+    subset of CM requirements.
+    doc/investigation/TIP_Task3/Mapping/CM/CM_Management.txt Clause 5
+      comleted, Clause 6 started.
+    Note: this is also to be used in TIP Task 2 subtask 1 "Tools
+          requirements/evaluation for CM/QA:" -> RMTOOAR !
+
+  OSADL: travel to heidelberg
+
+October 29
+
+  OSADL board meeting Heidelberg
+
+October 30
+
+mail:
+
+  OSADL: travel back to .at
+
+October 31
+
+mail: gcc-help,rt-users
+      Oct 29 staticx "pass bash variable as argument to gcc" thread on
+        pasing gcc arguments via bash environment - relevant for automation of
+        testing - added to tools, gcc-help
+      Alexei Starovoitov "Re: [PATCH] bpf: convert hashtab lock to raw lock"
+<snip>
+I'd hate to lose the benefits of lockdep of non-raw spin_lock
+just to make rt happy.
+<snip>
+        -> policy needed. thread added to rt
+
+  Travel to LZU

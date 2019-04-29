@@ -1,0 +1,403 @@
+Slides: Introduction to 61508 - part I - Terminology
+Date: 25. April 2016
+
+Page 1: Why bother with Terminology ?
+
+Página 1: ¿Por qué molestarse con la terminología?
+
+- Algunos simplemente no son correctos o sólo se puede adivinar
+
+- Ejemplo de mal llano:
+
+   EN 50128 Ed 2 2012 / Capítulo 3.1.18
+
+     software de código abierto
+        código fuente a disposición del público en general
+        restricciones de derechos de autor relajadas o inexistentes
+
+   En abierto Souce Software (OSS) muchos tipos diferentes de licencias se pueden 
+   encontrar.Los siguientes licencias aprobadas por la OSI son populares y 
+   ampliamente utilizado, o tienen fuertes comunidades:
+
+    Apache License 2.0
+    BSD 3-Clause "New" or "Revised" license
+    BSD 2-Clause "Simplified" or "FreeBSD" license
+    GNU General Public License (GPL)
+    GNU Library or "Lesser" General Public License (LGPL)
+    MIT license
+    Mozilla Public License 2.0
+    Common Development and Distribution License
+    Eclipse Public License
+
+  
+
+	Para ver de cerca la licencia GPLv2:
+     	http://www.gnu.org/licenses/old-licenses/gpl-2.0.de.html
+
+   	El kernel de Linux tiene 16 979 330 líneas de código con licencia GPLv2. 
+	La distribución Jessie debian distribución has aproximadamente 828,041,687 de 
+    líneas de código.
+
+     https://sources.debian.net/stats/
+
+   y los licenes se listend:
+
+     https://www.debian.org/legal/licenses/
+
+
+-- Ejemplo de una manera vaga sólo puede adivinar:
+
+  3.8 Confirmation of safety measures
+   3.8.1 verification
+
+    confirmation by examination and provision of objective evidence that the 
+    requirements have been fulfilled
+
+   3.8.2 validation
+
+	confirmation by examination and provision of objective evidence that the 
+    particular requirements for a specific intended use are fulfilled
+
+- Naive las definiciones de safety: no hay peligros que siguen en la mente
+
+- CS definiciones centradas en: enfoque la función -> Laprie
+
+
+   Este tipo de pensamiento ve ver sistemas sin limites cortantes. 
+   sistemas operativas igual que Linux no son 100% diseñado de esta manera. 
+   glibc seguro que es una interfaz capa para el kernel, pero hay cosas como el 
+   system call también. 
+
+
+- Ingeniería de sistemas: sistema de punto de vista -> Leveson
+
+   otro punta de vista del sistema. Hace el sistema  sólo para ciertos problemas.
+
+   Esto hace que sea difícil de reutilizar soluciones para diferentes cosas 
+   (sistema operativo)
+
+- Normas: objetivos numéricos muy abstractos -> IEC 61508-1
+
+   Los estándares recommendes o da directrices (ciclo de organización / vida) a
+   desarrollo de aplicaciones. Esto termina en una numero de una probabilidad de 
+   fallo a demanda.
+
+- Esencialmente significa safety, operar en un mundo probabilístico.
+
+   Hoy en día los sistemas de conseguir muy complejo. Muchos tipos diferentes de 
+   paquetes de software, bibliotecas y herramientas forman parte de este sistema. 
+   Para estimar herramientas / juez cierta o un compilador estadísticas disponibles 
+   se pueden utilizar como métricas. Por ejemplo el registro de errores
+   seguimiento de debian cómo muchos errores son causados por gcc en paquetes x.
+
+Una de las principales razones por las fallas relacionadas con la safety son 
+problemas Comunicación. Ciertos aspectos no hayan sido comunicted de la manera 
+correcta y se perdió.
+
+
+
+- Tipos de Safety
+
+La safety como un enfoque de sistema debe particionar el problema para que sea 
+manejable. Esto significa que hace que sea más fácil seguir los contornos y trabajar 
+en sistemática, manera reproducible.
+
+
+- ¿Por qué utilizar las computadoras para la safety funcional?
+
+- Los sistemas mecánicos llegaron a sus límites con su capacidades.
+
+- Sistemas están creciendo, por ejemplo, una estación de ferrocarril tiene que 
+  manejar más trenes en más carriles en un tiempo más corto.
+
+- Adaptación,
+
+
+- Demandas Alogrithmic, por ejemplo Los sistemas tienen que manejar más entradas en 
+  el tiempo más corto, el espacio de estados es signicant superior y cambia más 
+  rápidamente.
+
+- Además, no hay manera de observar el comportamiento de un sistema durante un
+  largo tiempo
+
+   -> Hay manera de predecir un fallo del sistema.
+   -> aguja de cambio de vía (Weiche) 
+
+- Dedection causa en caso de que algo ha ido mal.
+
+- Condiciones generales de discusión
+
+- Safety vs Security
+   La safety va con la corrección de la operación, el riesgo residual tolerable
+   Security va con la privacidad, integridad y autenticación
+    - Sistemas inseguros pueden ser segura y
+    - Sistemas un safe pueden ser perfectamente secure
+
+    Las cosas están cambiando, cuando los sistemas de safety son remotly acessable 
+    por ejemplo, actualizaciones de software.
+
+Pagina 11: Disponibilidad vs Safety
+
+ - La función de non-safety puede ser altamente disponible 
+    (por ejemplo, un servidor web
+
+ - Poca disponibilidad se puede tolerar desde una perspectiva de safety si el 
+   sistema entra  inherentemente en un estado safe en caso de error 
+   - por ejemplo, un semáforo con todas las luces apagadas es safe!
+
+En la literatura técnica hay una tendencia a identificar la disponibilidad
+con safety, porque los sistemas de safety se centran en proporcionar
+funciones de safety que mitigan los hazards.
+
+
+
+Pagina 12:  Los fallos de los sistemas safe
+
+-- A prueba de fallos:
+
+    A prueba de fallos significa que un dispositivo entrará en un estado safe 
+    sin causar peligro.
+
+    Falla de funcionamiento un dispositivo de no entrar en un estado de fallo y lo ha 
+	seguido trabajando en caso de un fallo.
+
+- Modos de funcionamiento degradados
+
+    - Dispositivo de modo de operación (por ejemplo, mantiene avión se rompe uno de 
+	  turbinas, unidades de tren con el límite de velocidad en el modo manual, 
+      la luz amarilla traffice abrir y cerrar)
+
+- Entrada de leer de la salida equivocada de nuevo, mal servicio / mantenimiento
+
+
+- Averías que no sean de safety: bootlogo, velocidad de transmisión,
+
+
+Slide 13: La falta Camino
+
+- Fault: componente o evento que introduce la posibilidad de llegar a un failure
+
+- Error: la activación de la ruta que contiene un fault
+
+- Failure: estado del sistema asociado con un riesgo inaceptable
+
+- Hazzard: activado ruta que contiene un failure
+
+- Accident: la exposición a un hazzard  que resulta en una pérdida 
+
+- Response: La contención de peligro / limitar el impacto del hazzard
+
+
+
+Slide 15: Propagación  
+
+
+- Propagation
+
+  Safe System
+   << 1.0 -> Fault
+     << 1.0 -> Error
+       << 1.0 -> Failure
+         << 1.0 -> Hazard
+           << 1.0 -> Accident
+             >> 0 -> Accident Response
+
+Sistema de safety nos da objetivos de failure rates, pero no lo hace
+cubrir la propagación, las normas de safety están tratando cualitativamente a
+reducir al mínimo la probabilidad de propagación, además de maximizar
+la capacidad de respuesta, pero no definen objetivos de propagación.
+
+
+Significa que cada tasa de fallo hasta que el accidente debe ser mucho menor que 1. 
+Cuanto más tarde algo está pasando en la cadena del esfuerzo por compensar el evento 
+crece de forma exponencial.
+
+
+Slide 15:  Causalidad
+
+A la causalidad puede ser mono-causal - pero esto es en realidad rara vez es el
+caso - en la mayoría (posiblemente en total) un accidente es multi-causal.
+
+a) Interna - causa:
+	Error: la activación de la ruta de acceso que contiene una, componente o evento
+	que introduce la posibilidad de alcanzar un estado del sistema asociado con el 
+	riesgo inaceptable.
+
+b) Externo - consecuencia:
+
+	- incidente: la exposición a, ruta activa que contiene un sistema de
+	  estado asociado con riesgo inaceptable, que se detecta
+      sin pérdida
+
+    - Accidente: la exposición a, ruta activa que contiene un sistema de
+      estado asociado con un riesgo inaceptable, que resulta en la pérdida
+
+Ejemblo: 
+
+a) non-initialized page (contains random garbage vom previous use)
+
+el error fue causado sobre los requisitos o plan de diseño y prácticamente y se
+expresa internamente - incluso si no tendría ningún impacto.
+
+External: 
+
+- Incidente nuclear: una fuga de agua contaminada
+- Accidentes nucleares: pérdida de personas civiles
+
+Slide 16: tipos of Failures
+
+-- Systematic Failures
+  -- Common Cause Failures: e.g. software of two channel system is developed by
+     the same person.
+
+-- Concurrency relaited failures:
+  Failures caused by concurrency patterns.
+
+-- Aging related failures
+  - Hardware : predictions units, delays 
+  - Software : Running system, changing ethernet adapter 100M -> 1G
+
+-- True stochastic errors:
+  - Transient: electro magnetic, transient talk
+  - Accumulateed errors: stuck at (failing transistor)
+
+Slide 17: 
+
+- Probabilidad
+
+ Two type of interpretation/metigation
+
+   - Frequencia -> valores FIT  or SSF  (Failure in time)
+   - Conocimiento -> bayesian probability
+
+
+- La gravedad va desde - Catástrofe a - Insignificante
+
+  --> fuertemente dependiente de la percepción
+
+
+Principalmente definición de Riesgo = Probabilidad Severidad
+
+   Yendo a través de mesas de probabilidad y severidad y crear productos
+
+Pero !!
+
+   Riesgo depenends fuertemente del contexto -> donde cosas estan pasando.
+
+   NASA definición: Riesgo = Probabilidad * Severidad *  Contexto
+
+
+
+Slide 18:  Riesgo tolerable
+
+
+ALARP dice "tan bajo como eran razonables práctica" - cuando ya no es práctico?
+cuando se pone demasiado caro. 
+¿Le requieren que las personas usen cinturones de safety en los trenes? 
+que mejoraría la safety! pero sería caro y por lo que no invconvenient
+      
+
+Slide 19: High-Level errors / errores de alto nivel
+
+IEC 61508 está muy preocupada por los errores de alto nivel!
+
+Los errores de organización
+Errores de comunicación
+requisitos errores
+Los errores de especificación
+Los errores de diseño
+... Y el resto del ciclo de vida de los sistemas
+
+Los errores en las etapas tempranos del ciclo de vida no sólo son los más safety
+crítica que también son los más difíciles de detectar en la gestión
+
+
+
+-> ¿Por qué: porque no se puede descubrirlos a través de pruebas
+         -> Que nunca se prueba contra ellos
+
+
+
+
+
+Slide 20:  Determinism vs Non-determinism
+
+Los sistemas complejos no son deterministas - El determinismo es una
+abstracción que usamos para manejar la complejidad de sistemas físicas
+
+- Fuentes de no determinismo
+
+- La divergencia de los sistemas
+     --> Los sistemas que trabajan en las condiciones no normales, tienden 
+         a la divergencia
+
+
+- Las limitaciones de los sistemas de re-sincronización
+     --> Arranque de una estación de tren entero después de una ruptura de la 
+         energía abajo, toma un par de horas.
+
+Tenemos que tener cuidado de no sobre-estrés este modelo abstracto -
+Las computadoras son animales altamente no deterministas!
+
+
+
+Slide 21: Modos de Operation
+
+Continuous mode/High demand mode
+
+Diferentes modos de la demanda en las funciones relacionadas con la safety
+profundamente cambiado la forma en que tenemos que ver las funciones y
+Componentes del sistema.
+
+
+Low demand mode
+
+ less than 1 a year. e.g. telefon highway, hard to test function
+
+Slide 22: Modeling
+
+
+ - Complejidad Liminting -> quita sólo los cornercase que son importantes para
+                            la safety
+
+ - Limitaciones de las abstracciones -> siempre tienden a reducir la 
+                                        complejidad y crear sistemas internos con 
+							            funciones afilados (Lavrie)
+
+ - Los modelos jerárquicos de sistemas -> visión estática de un problema, 
+										   no hay información dinámica
+                                           comienza con un estado inicial limpio.
+
+
+ - Todos los procedimientos de desarrollo son esencialmente jerárquica
+   modelos
+
+A modelar a los diferentes niveles es nuestro método principal para
+gestión cada vez mayor complejidad de los sistemas.
+
+    
+Slide  23: Problemas sistemáticos de alta complejidad sistemática de 
+           la safety en sí
+
+- Es de ausencia puede introducir peligros
+
+   Es difícil de entrenar requird acciones en situaciones de safety.
+			-> Statium de fútbol 
+            -> aviones en situaciones de emergencia 
+            -> reactor nuclear
+
+
+- Abstracción limita el alcance de la respuesta humana
+
+- La aceptación del riesgo creciente debido a la safety
+
+- Orden de consecuencias cada vez mayor (tren de alta velocidad, A380 ...
+  Plantas de energía nuclear...)
+
+La safety funcional es una respuesta razonable a las crecientes necesidades 
+de safety - pero la primera opción debe ser el diseño de sistemas simples y 
+limpias desde el principio.  
+
+Hay que decir no donde la safe razonable que no es posible! 
+
+

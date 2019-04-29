@@ -1,0 +1,42 @@
+
+script: 
+
+config:
+CONFIG_IPW2100
+
+commit: commit 2c86c275015c ("Add ipw2100 wireless driver.") 
+
+confirmed: Stanislav Yakovlev <stas.yakovlev@gmail.com>
+
+file:
+ 0001-wireless-ipw2100-fix-timeout-bug-always-evaluated-to.patch 
+
+mail:  wireless: ipw2100:
+ --to="Stanislav Yakovlev <stas.yakovlev@gmail.com>" --cc="Kalle Valo <kvalo@codeaurora.org>" --cc="James Ketrenos <jketreno@linux.intel.com>" --cc="linux-wireless@vger.kernel.org" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 15 2015
+
+findigns:
+
+drivers/net/wireless/ipw2x00/ipw2100.c: In function
+'isr_indicate_associated':
+drivers/net/wireless/ipw2x00/ipw2100.c:2006:8: warning: variable
+'txratename' set but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ipw2x00/ipw2100.c: In function 'ipw2100_set_channel':
+drivers/net/wireless/ipw2x00/ipw2100.c:4797:6: warning: comparison of
+unsigned expression < 0 is always false [-Wtype-limits]
+drivers/net/wireless/ipw2x00/ipw2100.c: In function
+'ipw2100_disassociate_bssid':
+drivers/net/wireless/ipw2x00/ipw2100.c:5110:6: warning: variable 'len' set
+but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ipw2x00/ipw2100.c: In function 'shim__set_security':
+drivers/net/wireless/ipw2x00/ipw2100.c:5579:9: warning: variable
+'force_update' set but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ipw2x00/ipw2100.c: In function 'ipw2100_wx_get_auth':
+drivers/net/wireless/ipw2x00/ipw2100.c:7720:6: warning: variable 'ret' set
+but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ipw2x00/ipw2100.c: In function 'ipw2100_wx_set_mlme':
+drivers/net/wireless/ipw2x00/ipw2100.c:7798:9: warning: variable 'reason'
+set but not used [-Wunused-but-set-variable]
+

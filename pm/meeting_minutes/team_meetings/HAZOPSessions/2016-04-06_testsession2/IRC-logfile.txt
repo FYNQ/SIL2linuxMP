@@ -1,0 +1,406 @@
+**** BEGIN LOGGING AT Wed Apr  6 07:22:18 2016
+
+Apr 06 07:22:18 *	Now talking on #HAZOP
+Apr 06 07:23:06 <andi>	testing if logger is running.
+Apr 06 07:50:11 *	khashimoto (khashimoto@i.love.debian.org) has joined #HAZOP
+Apr 06 07:51:53 <khashimoto>	krishnaji: Hello Krishnaji san
+Apr 06 07:56:36 *	khashimoto (khashimoto@i.love.debian.org) has left #HAZOP
+Apr 06 07:57:05 *	khashimoto (khashimoto@i.love.debian.org) has joined #HAZOP
+Apr 06 07:58:46 *	khashimoto (khashimoto@i.love.debian.org) has left #HAZOP
+Apr 06 08:00:10 *	khashimoto (khashimoto@i.love.debian.org) has joined #HAZOP
+Apr 06 08:03:02 <krishnaji>	hi
+Apr 06 08:03:23 <krishnaji>	Hello Hashimoto san welcome !
+Apr 06 08:05:07 *	geet (geet@i.love.debian.org) has joined #HAZOP
+Apr 06 08:05:23 <khashimoto>	krishnaji: Hello Krishnaji san
+Apr 06 08:05:33 <khashimoto>	geet: Hello Geet san
+Apr 06 08:11:42 *	hofrat (hofrat@i.love.debian.org) has joined #HAZOP
+Apr 06 08:29:05 <andi>	Hello everyone!
+Apr 06 08:29:19 <andi>	Is already everyone present, or are we waiting for someone else?
+Apr 06 08:29:20 <khashimoto>	Hello
+Apr 06 08:31:42 <hofrat>	I´m online
+Apr 06 08:31:43 <geet>	Hello Everyone
+Apr 06 08:31:52 <krishnaji>	Is Sekiyama san joining ? Hello All
+Apr 06 08:35:00 <krishnaji>	Hashimoto san, do you know if Sekiyama san joins ?
+Apr 06 08:35:43 <khashimoto>	I don't think he does. I'll check now.
+Apr 06 08:39:04 <krishnaji>	We are checking, another 2 mins please
+Apr 06 08:39:09 <krishnaji>	sorry
+Apr 06 08:39:36 <andi>	Not a problem, I just don't want anyone to miss anything :-)
+Apr 06 08:42:23 <krishnaji>	Sekiyama san is joining and he is having some trouble connecting
+Apr 06 08:42:34 <khashimoto>	Sekiyama-san is supposedly on another meeting.
+Apr 06 08:42:37 <krishnaji>	Better to wait for some more minutes
+Apr 06 08:43:18 <andi>	ok. anything we can do to resolve his problems with the connection?
+Apr 06 08:45:54 <khashimoto>	I think he has not registered his key yet.
+Apr 06 08:47:13 <andi>	oh... that is a problem, as I don't have the permissions to add his key -- @hofrat: do you?
+Apr 06 08:48:11 <khashimoto>	krishhnaji: did you got a reply from Sekiyama san ??
+Apr 06 08:48:11 <hofrat>	nop - I think only georg and carsten can add the key on the OSADL side
+Apr 06 08:48:44 <krishnaji>	yes, he says problem with connection -- may be key issue
+Apr 06 08:49:03 <khashimoto>	krishnaji: Even Sekiyama san has not sent key registration request
+Apr 06 08:49:15 <andi>	I just checked the users in the repository... If I did not overlook his name, he is not on that list.
+Apr 06 08:49:24 <krishnaji>	I will check with Sekiyama san whether we can get started
+Apr 06 08:51:03 <krishnaji>	he is trying with shimosawa san's port forwarding but unsuccessful
+Apr 06 08:52:38 *	sekiyama (sekiyama@i.love.debian.org) has joined #HAZOP
+Apr 06 08:52:59 <krishnaji>	All of us from Hitachi joined
+Apr 06 08:53:06 <krishnaji>	Welcome Sekiyama san
+Apr 06 08:53:31 <sekiyama>	Hi
+Apr 06 08:53:38 <sekiyama>	Sorry to be late.
+Apr 06 08:53:45 <andi>	Hello! perfect. Then lets get started.
+Apr 06 08:54:05 <hofrat>	great - so we can start ? web-access is working ?
+Apr 06 08:54:20 <andi>	The agenda for todays meeting are 3 main points:
+Apr 06 08:54:31 <andi>	1) a short intro to HAZOP 
+Apr 06 08:54:39 <andi>	2) An intro to the example we will use today (AD/DA Example)
+Apr 06 08:54:52 <andi>	3) The actual HAZOP session on the AD/DA example
+Apr 06 08:56:07 <geet>	Hazop tool (opentech.at:8000/HAZOPtool) working fine for me.
+Apr 06 08:56:36 <andi>	In the last part we will use the tool we hacked together to perform a HAZOP in an online meeting. I am aware that this is not a "product ready for shipping" but it is a tool that works well enough to try and find out if doing HAZOP session online actually makes sense.
+Apr 06 08:57:09 <andi>	We already had one earlier session which went really well, but I am eager to get your opinion after todays session.
+Apr 06 08:57:47 <andi>	So, if there aren't any questions for know, I'll immediately dive into 1) .
+Apr 06 08:58:39 <krishnaji>	yes
+Apr 06 08:58:57 <khashimoto>	Yes, I've already read the logs of the first HAZOP session.
+Apr 06 08:59:03 <andi>	If there are any questions along the way, feel free to just ask at any point
+Apr 06 08:59:26 <andi>	@khashimoto: ok, so you will already now the first part :-)
+Apr 06 08:59:45 <andi>	The goal of a Hazard and Operability Study (HAZOP) is to identfy hazards in a (sub-) system.
+Apr 06 09:00:28 <andi>	The idea is to have an input document that describes this (sub)-subsystem and analyze it in a systematic way.
+Apr 06 09:01:23 <andi>	Depending on the point in time of the development were the HAZOP is conducted, the input document varies. Early on this may be a very course grain block diagram of the system and its environment. In later stages a block diagram of the sub-systems and the interactions between the subsystems.
+Apr 06 09:01:54 <andi>	Later on, if a detailed environment is available, it may also be an RTSAD (Real-Time structured analysis and Design) or even more detailed a state transition diagram.
+Apr 06 09:02:58 <krishnaji>	Will there be any reuse of previous HAZOP in the subesquent HAZOP for detailed design
+Apr 06 09:03:01 <krishnaji>	?
+Apr 06 09:03:16 <andi>	Which notation is used does not really matter, the important thing is, that all participants know and understand the notation.
+Apr 06 09:04:37 <andi>	The ouput of the previouis (more high level) HAZOP is probably a good preparation document for the analysis on the detailed design, but there is no actual re-use.
+Apr 06 09:04:54 <hofrat>	I would expect that HAZOP findings would go via some form of CCB if they induce design level changes and for that a HAZOP is a good documentation of rational and intent.
+Apr 06 09:04:54 <krishnaji>	ok
+Apr 06 09:05:45 <andi>	For todays session we will have an example design presented as a high-level block diagram and an RTSAD -- the actual HAZOP will be conducted on the RTSAD the block diagram is just for context (more on that later).
+Apr 06 09:06:20 <andi>	The input document is analyzed in a systematic manner. Specifically a set of guidewords as well as their meaning are defined. These guidewords are then applied to each item(+attribute) in the input document, and an entry for each item(+attribute)/guideword pair is then entered into a form that documents the HAZOP.
+Apr 06 09:07:02 <andi>	You can find the guidewords for today session here: https://opentech.at:8000/HAZOPtool/static/hazopexplained.html
+Apr 06 09:07:33 <krishnaji>	what are examples for item/attribute, are these functions of the system or parameters of the system ?
+Apr 06 09:07:50 <andi>	This depends on the representation/notation that is used.
+Apr 06 09:08:21 <andi>	in example if a state-transition diagram is used, the states + transitions are the items + attributes
+Apr 06 09:09:32 <krishnaji>	ok 
+Apr 06 09:09:36 <andi>	In the RTSAD we use the data flow (from entity A to B) as item, and the name of that dataflow  as attributes.
+Apr 06 09:10:39 <andi>	Also, above I wrote "item(+attribute)" -- this already shows that the HAZOP form is not always the same and will depend a little bit on the level of abstraction at which the HAZOP is performed. Today we will use both, an item and an attribute, on other occasions (again depending on the representation) it may make sense to only have items.
+Apr 06 09:11:23 <andi>	Now let's have a short intro to the guidewords. For today we will stick to the functional guidwords NO/NOT, MORE, LESS, AS WELL AS, PART OF, REVERSE and OTHER THAN. In most HAZOPs it will make sense to also add some more guidwords that work on temporal properties like TOO EARLY, TOO LATE, NEVER, etc. -- for today we will stick to the functional ones.
+Apr 06 09:12:26 <andi>	I also added the table to https://opentech.at:8000/HAZOPtool/static/hazopexplained.html so you can check at any point in time during the session what the meaning of this guideword is, and how it is defined.
+Apr 06 09:12:47 <andi>	NO/NOT is a complete negation of the design intent -- e.g. no part of the intention is achieved and nothing else happens.
+Apr 06 09:13:19 <andi>	MORE -- is a quantitative increase
+Apr 06 09:13:35 <andi>	LESS -- is a quantitative decrease
+Apr 06 09:13:52 <andi>	AS WELL AS -- the system is doing what it is expected to plus something else.
+Apr 06 09:14:02 <andi>	PART Of -- the system does only part of what it should do.
+Apr 06 09:14:18 <andi>	REVERSE -- Logical opposite of the stated design intent.
+Apr 06 09:14:38 <andi>	OTHER THAN -- Complete substitution, where no part of the original intention is achieved but something quite different happens.
+Apr 06 09:15:18 <andi>	While some of these guidewords seem to be redundant at first glance, (and may have the same meaning in some situations), in some cases they may mean something different. You will see some examples of this during the HAZOP studies we are going to have today.
+Apr 06 09:16:00 <andi>	The HAZOP form itself is just a big-fat table were all the analysis goes into. So basically one line for eacht itm(+attribute)/guidword pair. For today I prepared such a table in a webbased form, you may access it here:
+Apr 06 09:16:05 <andi>	https://opentech.at:8000/HAZOPtool/hazopform/index
+Apr 06 09:16:38 <andi>	This table will be used during todays session so everyone can see the latest state of our HAZOP, but there will be only one person allowed to write to it.
+Apr 06 09:17:17 <andi>	This brings us to the next part of the HAZOP intro: Roles
+Apr 06 09:17:42 <andi>	During a HAZOP study, a certain set of Roles are defined. Each role has a different purpose and some of these roles require people to have different view at the system
+Apr 06 09:18:31 <andi>	The roles that are assigned/needed depend on the exact needs, so for example a security expert may be necessary in some cases -- today we do not have one.
+Apr 06 09:19:05 <andi>	As you may have already seen, there are names assigned to the roles in hazopexplained.html
+Apr 06 09:19:30 <andi>	Nicholas came up with the AD/DA example, so he will be our Designer / Expert
+Apr 06 09:20:32 <andi>	For now I put own name next to the role of the Recorder -- does someone else want to take this role?
+Apr 06 09:21:11 <andi>	The recorders task is to summarize the discussions output and write it into the HAZOP form. the recorder is the only person allowed to write into that form.
+Apr 06 09:22:26 <sekiyama>	Is there any reason the only single person can write it?
+Apr 06 09:22:55 <andi>	yes. Otherwise we would probably end up in chaos :-)
+Apr 06 09:23:01 <sekiyama>	OK.
+Apr 06 09:23:05 <hofrat>	...and you want a consensus
+Apr 06 09:23:13 <hofrat>	so you need one to take the role of summarizing 
+Apr 06 09:23:29 <hofrat>	or you could end up with some statements that only the one author understood and the other did not
+Apr 06 09:23:52 <andi>	exactly. this also brings us to the next role: the study leader.
+Apr 06 09:25:25 <andi>	the study leaders task is to moderate the discussion, try to find the consense between all study members and, bring the discussion back on track if it drifts off and -- if necessary just break up the discussion and leave the point open for further discussion at a later point in time.
+Apr 06 09:26:59 <andi>	About the tool itself - the most important part that is visible to you is the HAZOP form:
+Apr 06 09:27:05 <andi>	https://opentech.at:8000/HAZOPtool/hazopform/index
+Apr 06 09:27:08 <khashimoto>	Is it allowed if one person takes multiple role ?
+Apr 06 09:27:14 <khashimoto>	like "Recorder and Designer must be different person"
+Apr 06 09:28:15 <andi>	In principle I don't see a problem with that, BUT the recorder job takes up a lot of time, and if the recorder is also the designer (who will be heavily involved in the discussions), then everything will slow down significantly.
+Apr 06 09:29:07 <hofrat>	There is some level of independence though that should be retained - I would say that depends also on the criticality of the component - so no general rule here.
+Apr 06 09:29:25 <andi>	Even the double role of recorder and study leader (which I assigned to myself now) is sometimes a problem -- last time @hofrat silently took over most of the discussion moderation because I was busy recording.
+Apr 06 09:29:27 <hofrat>	You would need to justify the results in the light of joined roles if you used them as safety argument
+Apr 06 09:31:23 <andi>	The recorder will write our discussion results into the HAZOP form. Probably the more interesting part is the backend of this. Every time data is saved in the form, the data is added to text-files which are committed into a git repository. This way the full history of the individual HAZOP items is recorded automatically.
+Apr 06 09:31:48 <andi>	In example the history of Item2 from our first session looks like this:
+Apr 06 09:31:55 <andi>	sil4@SIL4DB6:~/testsession1$ git log --pretty=format:"%H %ad %s" 2
+Apr 06 09:32:03 <andi>	8004de0382d9d2e9fd6edb46076610f2851ac16c Fri Jan 22 13:42:15 2016 +0100 Edit Hazop Item 2
+Apr 06 09:32:08 <andi>	58049128505b6f94b0290d13e11f9d47c35285e8 Fri Jan 22 13:36:01 2016 +0100 Edit Hazop Item 2
+Apr 06 09:32:14 <andi>	0e47860a0d56da3ca314b4f0f133950ea208c4d6 Fri Jan 22 13:33:53 2016 +0100 Edit Hazop Item 2
+Apr 06 09:32:20 <andi>	692f4dcaab4cfbd6a7d96df9a11dc47178f2b712 Fri Jan 22 13:26:54 2016 +0100 Edit Hazop Item 2
+Apr 06 09:32:26 <andi>	72568748d26536f9d2bdf215e8cf450db4117f69 Fri Jan 22 12:59:34 2016 +0100 Edit Hazop Item 2
+Apr 06 09:32:32 <andi>	7cdfb7857dd310582cb13a102a041da340d0b042 Thu Jan 21 13:29:31 2016 +0100 New Hazop Item 2
+Apr 06 09:33:21 <andi>	so you get a timestamp for every change, and if you  look at the diffs you can even see (git log -p) the full history (I am not going to dump that into IRC now :-) ). After the session, it is then possible to generate a pdf that contains the full table.
+Apr 06 09:33:53 <andi>	This, together with the logs of the IRC gives us a really good documentation of everything that is going on during the HAZOP sessions -- not only the changes but also the full discussions.
+Apr 06 09:34:09 <khashimoto>	Okay, I thought the IRC server is a automatic Recorder. however Recorder should summarize the discussion.
+Apr 06 09:35:25 <hofrat>	khashimoto: IRC is the raw data and it is good to have it to understand results - but the tables really need consolidationg by a human to be meaningful
+Apr 06 09:35:35 <andi>	Well, the discussion can be rather "chaotic", going into different directions, back and forth, ... so reading this afterwards will be not very interessting (at least not all of it -- just looking up the discussion a specific point will of course be possible and interessting)
+Apr 06 09:35:58 <krishnaji>	Recorder will summarize and update into the HAZOP form based on IRC discussion
+Apr 06 09:35:58 <andi>	Usually you will only be interessted int he HAZOP table -- the result of the discussion afterwards.
+Apr 06 09:37:26 <andi>	exactly -- The IRC is the full discussion, the HAZOP form is the result -- the consensus of the whole team.
+Apr 06 09:38:13 <geet>	I can try to be the recorder, so that multitasking for @andi can be less. :-)
+Apr 06 09:38:54 <andi>	@geet: perfect: I was going to ask once more later, but now you offically are the recorder now.
+Apr 06 09:39:29 <andi>	But first (if there are no more questions), I would ask @hofrat to give us an introduction to the AD/DA example 
+Apr 06 09:40:00 <hofrat>	ok
+Apr 06 09:40:24 <hofrat>	so as HAZOP assigns roles - I´m going to take my role as designer of the system 
+Apr 06 09:40:34 <hofrat>	the system here is an absolute minimum system
+Apr 06 09:41:52 <hofrat>	basically it would be easy to determin all fault modes by experience of developers - but an exploratory method like HAZOP has some specific advantages - notably that of being context aware and thus preventing issues like inadequate reuse (e.g. ARIANE 5 accident)
+Apr 06 09:42:14 <hofrat>	The context of this example is a simple AD-> controler -> DA loop
+Apr 06 09:42:27 <hofrat>	this loop is in the context of a Linux platform 
+Apr 06 09:43:00 <hofrat>	which is represented by the layering model transiting the kernel and libc into the safety application
+Apr 06 09:43:41 <hofrat>	Tha analysis concentrates on the user-space side here but we need the context to be able to explore the potetial faults and consequences
+Apr 06 09:43:49 <hofrat>	The goal is resonable compelteness
+Apr 06 09:44:30 <hofrat>	to achieve that a first decomposition of the design is done ad-hoc - and the HAZOP session then can be used to refine the design as well as transit to detailed design
+Apr 06 09:45:11 <hofrat>	So the prime inputs are the DFD0 showing the main compoents of the conrol loop and the constraints listed in the table
+Apr 06 09:45:47 <hofrat>	These constraints will significantly impact results and as the question for re-use was raised before - a note of warning 
+Apr 06 09:46:20 <andi>	just in case someone hast not found it yet -- the description of the example is here:
+Apr 06 09:46:22 <andi>	https://opentech.at:8000/HAZOPtool/static/example.html
+Apr 06 09:46:24 <hofrat>	re-use of HAZOP is of course possible but only if the constraints apply - this is much like a SEooC approach where assumptions and constrains need to be evaluated if reuse is intended
+Apr 06 09:47:24 <hofrat>	So for this system (or rather subsystem) we are assuming that we have a 20bit AD and a 20bit DA and a PID control loop 
+Apr 06 09:47:53 <hofrat>	This conrol loop needs some generic functionality from the system, e.g. timers
+Apr 06 09:47:58 <hofrat>	or storage
+Apr 06 09:48:03 <hofrat>	or I/O functions
+Apr 06 09:48:18 <hofrat>	and these are the initial target of the HAZOP
+Apr 06 09:48:42 <hofrat>	implicitly one is assuming a resonable behavior of the PID loop (which is not yet designed)
+Apr 06 09:49:01 <hofrat>	but the HAZOP can/will deliver additional context for this detailed design e.g.
+Apr 06 09:49:08 <hofrat>	 necessary runtime checking
+Apr 06 09:49:19 <hofrat>	 bounds on inputs/outputs that might be necessary
+Apr 06 09:49:28 <hofrat>	 loging needs to detect tendencies 
+Apr 06 09:49:44 <hofrat>	 detailed requirements on the system components
+Apr 06 09:49:50 <hofrat>	.
+Apr 06 09:50:23 <hofrat>	The system I think is simpe enough so that it should be clear from the diagrams and the constraint table
+Apr 06 09:50:52 <krishnaji>	where is the constraints table ?
+Apr 06 09:50:56 <hofrat>	even if the details of e.g. init are not avaialble I guess one has some intuitive expectation of what init would be doing
+Apr 06 09:51:14 <hofrat>	krishnaji: at the end of the exampel.html there should be a table with the assumptions
+Apr 06 09:51:26 <krishnaji>	okay assumptions, yes
+Apr 06 09:51:50 <hofrat>	for this example we did not explicitly split assumptions and constraints - for larger system one would probably do that to improve readability
+Apr 06 09:52:41 <hofrat>	The goal of the HAZOP for today would be to cover the timer related attributes 
+Apr 06 09:52:51 <hofrat>	this will emit additinal assumptions 
+Apr 06 09:53:11 <hofrat>	and it will emit requirements on off-line and runtime checking
+Apr 06 09:53:30 <hofrat>	so if there are any questions to the AD -> control -> DA loop
+Apr 06 09:53:47 <hofrat>	let me know - if not we could jump into the first keyword for HR-timer
+Apr 06 09:54:06 <hofrat>	.
+Apr 06 09:54:20 <hofrat>	ok - if questions do pop up later - just ask
+Apr 06 09:54:21 <hofrat>	. 
+Apr 06 09:54:36 <hofrat>	HR-timer role here is to ensure periodic sampling of data
+Apr 06 09:54:57 <hofrat>	as well as periodic execution and provision of outputs
+Apr 06 09:55:01 <andi>	ok, so the hazop form already contains some data in the first 7 (0-6) HAZOP items, because we used it during the last session.
+Apr 06 09:55:14 <hofrat>	this can directly impact signal quality as well as control loop output behavior
+Apr 06 09:55:22 <andi>	So we will start with item 7 now.
+Apr 06 09:55:38 <andi>	(actually hofrat already started :-) )
+Apr 06 09:55:55 <hofrat>	I´ll hand it off to you then ...
+Apr 06 09:56:40 <krishnaji>	i have basic question
+Apr 06 09:57:16 <krishnaji>	this analysis is top down (inductive) or bottom up (deductive) because the table has both causes and consequences
+Apr 06 09:57:35 <hofrat>	It is essentially both 
+Apr 06 09:57:56 <hofrat>	it is top down as it is (in this case) going from a high-level design to a detailed design
+Apr 06 09:58:45 <hofrat>	but it is bottom-up in the sense that we are taking the context to deduce initiating event that we then can explore (using the avaialble detail of design representation)
+Apr 06 09:59:16 <hofrat>	which is maybe why HAZOP is often called an explorative method rather than inductive/deductive 
+Apr 06 09:59:37 <krishnaji>	ok thanks
+Apr 06 09:59:40 <andi>	The first item is "HR-timer -> get sample" and the attribute "Timer_exp" -- so in DFD0 ( the second image in the AD/DA example) this is the dashed arrow coming from the left border going to the "get sample" bubble.
+Apr 06 10:00:22 <andi>	starting with HAZOP item 7, the question is, what happens if we apply the keyword NO/NOT
+Apr 06 10:00:27 <khashimoto>	krishnaji: sorry I have to leave in 15 minutes.
+Apr 06 10:01:34 <krishnaji>	sample is not read
+Apr 06 10:01:58 <andi>	What could be a cause that this Timer expired signal does not happen?
+Apr 06 10:02:04 <krishnaji>	@hashimoto: no problem
+Apr 06 10:02:26 <hofrat>	sample is not read and PID loop is not activated - so effectively no action in the control loop
+Apr 06 10:02:56 <hofrat>	priority of task is incorrect/insufficient at system level
+Apr 06 10:04:06 <krishnaji>	What if the periodicity of timer is incorrect ?
+Apr 06 10:04:12 <hofrat>	timer infrastructure not monotonic (e.g. HW clocks going backwards on some x86)
+Apr 06 10:04:32 <andi>	ok, so that was already cause and consequence ...
+Apr 06 10:05:10 <andi>	@krishnaji -- that would be another keyword -- probably MORE and LESS here
+Apr 06 10:05:45 <hofrat>	timer singal blocked
+Apr 06 10:06:14 <geet>	so cause for NO/NOT is priority of task is incorrect, timer signal blocked? 
+Apr 06 10:06:40 <hofrat>	and non-monotonic clock also could be a cuase
+Apr 06 10:06:55 <andi>	yes.
+Apr 06 10:07:02 <geet>	Right!!!
+Apr 06 10:07:30 <geet>	And this can be recorded in the table??? 
+Apr 06 10:07:35 <krishnaji>	IO function for read() blocked
+Apr 06 10:08:19 <andi>	@geet: yes, you can start recording. just use the Edit on the right side of the row to get into editing mode, type and save :-9
+Apr 06 10:08:28 <hofrat>	krishnaji: that would not impact the timer signal delivery ?
+Apr 06 10:09:30 <geet>	Right
+Apr 06 10:09:30 <hofrat>	but one could add that as an assumption/constraint that read is non-blocking (or the reliance on sampling by timer would not really make much sense)
+Apr 06 10:11:10 <hofrat>	a further cause could be a type error for timer offset - so if that would be a signed type that overflowed to a negative value and then is added resulting in a past time 
+Apr 06 10:12:44 <hofrat>	it would return a EINVAL (had to check the manpage) but would thus require that EINVAL is actually checked in the code (so that would be a emitted requirement to mitigate this case)
+Apr 06 10:12:56 <geet>	@hofrat: type error for timer offset! Could this be consequence as well?
+Apr 06 10:14:10 <hofrat>	geet: not really a consequence - I was refering to the period or offset being a signed type and being incremented so it overflows (though unlikely)
+Apr 06 10:15:10 <geet>	ok.
+Apr 06 10:15:28 <hofrat>	regarding the last case - this is assuming clock_nanosleep being used and would not apply if itimer were used
+Apr 06 10:17:07 <andi>	ok, so the usage of itimer is already be a possible protection against that problem.
+Apr 06 10:17:42 <krishnaji>	how about the runtime bounds for timer delays not met ?
+Apr 06 10:18:49 <krishnaji>	basically, cause of timer expired signal not satisfied due to boundary condition with HR-timer ?
+Apr 06 10:20:01 <hofrat>	krishnaji: I think that is not a suitable case for NO/NOT but would be more suitable for "too little/less"
+Apr 06 10:21:02 <hofrat>	andi: it could be but itimer has different jitter behavior - actually for a thermal PWM it could be a mitigation
+Apr 06 10:22:15 <hofrat>	..should we move on to the conseuquences ?
+Apr 06 10:22:39 <andi>	jup. I think you alread had "sample is not read and PID loop is not activated"
+Apr 06 10:23:35 <andi>	that already sums it up nicely...
+Apr 06 10:24:11 <hofrat>	ok - if all agree then on to indication/protection ?
+Apr 06 10:24:42 <geet>	yes
+Apr 06 10:25:26 <khashimoto>	krishnaji: Sorry I must leave the desk now. But I'm staying logged in.
+Apr 06 10:26:34 <hofrat>	thanks for joining in - and your feedback on the records would be much appreciated - if you cant follow the discussion from the record then we are doing something wrong.
+Apr 06 10:26:36 <krishnaji>	Using itimer is one of the mitigation?
+Apr 06 10:28:00 <hofrat>	krishnaji: it would be for the value underflow issue - the alterative would be to mandate checking of EINVAL in the return (clock_nanosleep would return imediately with EINVAL if negative values are passed - but Im not sure if it on behavior if values in the past are passed)
+Apr 06 10:28:26 <hofrat>	So the later might be put in as a TODO ?
+Apr 06 10:28:45 <hofrat>	...in the Note section
+Apr 06 10:29:17 <andi>	inidcation/protection for "Priority of task incorrect" -- is the priority incorrect as result of a configuration error or because the prio is corrupted later on?
+Apr 06 10:29:29 <hofrat>	a possible indication/protection could be a WDT - but of xourse with the constraint that it does not use the same HR-timer infrastructure
+Apr 06 10:30:36 <andi>	yes, that would of course mitigate all the causes -- monitor whether the Timer_exp signal fires
+Apr 06 10:30:38 <hofrat>	andi: i assume we are only covering systematic faults at the moment - so I would say "by incorrect configuration" BUT that also could mean that an independent module is added later that overrides the priority and induces the proboelm
+Apr 06 10:30:54 <hofrat>	so it need not be the PID related config - its at system level
+Apr 06 10:32:50 <andi>	thats what I meant with "corrupted" ... could also be some systematic fault in the kernel
+Apr 06 10:33:44 <hofrat>	I would prefere staying at the design level of the PID loop
+Apr 06 10:33:50 <andi>	so should we go for the WDT as protection?
+Apr 06 10:34:44 <hofrat>	I think that would cover all cases - including arbitrary kernel side corruptions
+Apr 06 10:34:58 <krishnaji>	from user space application scope WDT is fine with additional HR timer constraints met
+Apr 06 10:36:13 <hofrat>	In the consequence field I think we should also include "heater would be uncontrolled"
+Apr 06 10:36:28 <hofrat>	as the target is the thermal stability of the heater
+Apr 06 10:36:50 <andi>	yes. so "independent WDT and review of task priority configuration" -- the latter one does not cost much and could find a problem early on and could prevent unnecessary downtime?
+Apr 06 10:37:06 <hofrat>	basically if the PWN is no longer being updated it can go anywhere
+Apr 06 10:37:35 <hofrat>	andi: I would agree to that - early measures as indication are always good 
+Apr 06 10:38:23 <hofrat>	we might also add "review of parameters at deployment/commisioning" - e.g. that is what brought the M400 down - the design was correct but the config data was lost during software update
+Apr 06 10:40:48 <hofrat>	I would consider the NO/NOT case sufficiently compete - any objections ?
+Apr 06 10:40:55 <krishnaji>	no
+Apr 06 10:41:14 <andi>	none.
+Apr 06 10:41:31 <geet>	none from my side too
+Apr 06 10:41:34 <andi>	So we stay with the same item, next guideword is MORE.
+Apr 06 10:42:11 <krishnaji>	periodicity of timer incorrect
+Apr 06 10:42:24 <hofrat>	Interpretation: the timer runs longer that intended - longer meaning more than the usual system jitter
+Apr 06 10:42:44 <hofrat>	system jitter of a real-time task that is...
+Apr 06 10:43:08 <andi>	interpretation could also be, that the timer fires more often than it should...
+Apr 06 10:43:37 <hofrat>	right - which is the inverse - but then less becomes my case - ither way - we just need to agree
+Apr 06 10:44:22 <hofrat>	andi: which interpretation should we go for ?
+Apr 06 10:44:29 <geet>	runs longer than intended seems much appropriate
+Apr 06 10:44:46 <andi>	yes. I just braught it up. to show that the guidewords sometimes need some interpretation/discussion.
+Apr 06 10:45:01 <andi>	ok lets stick with your interpretation.
+Apr 06 10:45:06 <krishnaji>	as it is MORE, the timer firing faster rate looks suitable
+Apr 06 10:45:51 <krishnaji>	then, timing skew can result in MORE delayed timer signal
+Apr 06 10:47:24 <hofrat>	krishnaji: hrtimers are one-shot timers so the parameter is the next wakeup not a frequency (like a 8259
+Apr 06 10:47:43 <hofrat>	so I think that more should imply a longer than intended delay
+Apr 06 10:48:43 <andi>	well, it could also mean shorter deadline to be given resulting in more timer events :-) but we will stick with the interpretation given by @hofrat now.
+Apr 06 10:49:01 <andi>	as a reminder: Interpretation: the timer runs longer that intended - longer meaning more than the usual system jitter
+Apr 06 10:49:16 <hofrat>	geet: can you record that in the notes so it is clear ?
+Apr 06 10:49:35 <geet>	sure
+Apr 06 10:49:36 <hofrat>	possible cause: wrong scheduling policy (SCHED_OTHER/RR rather than SCHED_FIFO)
+Apr 06 10:50:03 <andi>	he already recorded it into the cause.
+Apr 06 10:51:26 <geet>	does it make sense as an appropriate cause? Or shall it go to notes column?
+Apr 06 10:51:33 <hofrat>	andi: maybe we should add an "interpretaton field ?
+Apr 06 10:52:21 <andi>	@hofrat: for future session that may make sense, I am not 100% sure what happens if I add that field now :-)
+Apr 06 10:52:41 <hofrat>	ok - then lets try that off-line
+Apr 06 10:53:10 <andi>	btw. for everyone else -- the columns are configurable and can be changed here:
+Apr 06 10:53:13 <andi>	https://opentech.at:8000/HAZOPtool/toolconfig/index
+Apr 06 10:53:56 <krishnaji>	okay, btw is there no standard format for HAZOP
+Apr 06 10:54:02 <andi>	I just never tried to change them afterwards and it will probably cause problems if a new column is added now, as the new column is not in the old data sets.
+Apr 06 10:54:18 <hofrat>	a furst cause could be system overload -> higher than expecte jitter
+Apr 06 10:54:50 <hofrat>	krishnaji: there are standards for HAZOP but I do not think they define the format 
+Apr 06 10:55:24 <krishnaji>	then it is free format generally ?
+Apr 06 10:55:33 <hofrat>	for the records HAZOP is IEC 61882:2001
+Apr 06 10:55:33 <andi>	@krishnaji : no that depends on your needs.  I is the job of the study leader to define this in advance of the first session
+Apr 06 10:55:42 <krishnaji>	ok
+Apr 06 10:56:44 <andi>	there are some columns that are used in all forms I have ever seen (cause, consequence) but sometimes there is a separate inidcation and a separate protection column, sometimes it is just one indication/protection columen...
+Apr 06 10:57:08 <andi>	That is a matter of need and taste...
+Apr 06 10:57:25 <krishnaji>	right got it
+Apr 06 10:57:54 <hofrat>	krishnaji: just check 61882 Clause 6.6.2 "Styles of recording" - it does not specify any details of the format
+Apr 06 10:58:13 <krishnaji>	sure, will check it
+Apr 06 10:59:23 <andi>	ok, back to MORE ... 
+Apr 06 10:59:42 <hofrat>	So asside from "wrong sched policy" and "system overload" I think the other causes are the same as for NO/NOT just with the impact being < infinite - we probably can thus ref those
+Apr 06 11:02:20 <andi>	ok, so the consequence being "heater responds too slow" ?
+Apr 06 11:03:02 <krishnaji>	Underheating
+Apr 06 11:04:18 <andi>	well, it could also be overheating ...
+Apr 06 11:04:30 <hofrat>	it could even result in oszilation 
+Apr 06 11:04:42 <krishnaji>	sampling rate of analog input is reduced and result in less samples/accuracy ?
+Apr 06 11:06:32 <hofrat>	good point - could break Nyquist frequency constrains
+Apr 06 11:07:36 <krishnaji>	overheating is safety critical as per the assumptions/constraints
+Apr 06 11:07:44 <andi>	jup. so I would suggest to note this as "sampling rate of analog input is reduced and result in less samples leading to slow heater response (underheating/overheating/oscillation)"
+Apr 06 11:10:01 <hofrat>	if it broke anti-aliasing assumptions it could result in completely incorrect results -> loss of control
+Apr 06 11:11:05 <andi>	point taken, so not just "slow" but "not at all" 
+Apr 06 11:12:16 <hofrat>	yup - sounds good to me
+Apr 06 11:12:38 <andi>	but didn't we handle that already with the NO/NOT guideword?
+Apr 06 11:13:12 <geet>	yes in NO/NOT we noted heater would be uncontrolled 
+Apr 06 11:13:25 <geet>	somewhat implies the same
+Apr 06 11:14:37 <hofrat>	ok - so effectively the consequences are the same - except for the oszilation which can not happen in the NO/NOT case
+Apr 06 11:14:58 <hofrat>	so should we reduce the consequence to that case for MORE + ref ?
+Apr 06 11:16:06 <andi>	jup. so lets rephrase the consequence: "sampling rate of analog input is reduced and result in arbitrary less samples leading to arbitrary slow heater response (underheating/overheating/oscillation)"
+Apr 06 11:16:45 <andi>	now the nr. of samples can go to 0 and the response time to inifinity
+Apr 06 11:19:07 <krishnaji>	some constraint on minimum and maximum samples might be required that should be added to assumptions -- Indication/Protection
+Apr 06 11:19:39 <andi>	yes, if everyone agrees on the consequence, we can go on to indication/protection.
+Apr 06 11:20:41 <hofrat>	krishnaji: how about putting that into notes that "upper and lower bounds of sampling shall be specified"
+Apr 06 11:21:32 <krishnaji>	yes
+Apr 06 11:22:54 <hofrat>	indication: timestamp AD readings -> detect sampling constraint violation
+Apr 06 11:23:16 <krishnaji>	Can there be additional standby HR-timer that kicks in on slowdown
+Apr 06 11:24:03 <hofrat>	krishnaji: one could have a software WDT running at the highest prio in the system - that could provide such checking
+Apr 06 11:25:12 <krishnaji>	yes, that can be one corrective protection mechanism
+Apr 06 11:25:13 <hofrat>	there could be some CCF there though (if its a systematic fault in the kernle)
+Apr 06 11:25:15 <geet>	but shouldn't the indication/protection be on the timers as that being the cause?
+Apr 06 11:26:57 <andi>	but the timers are not the only cause why the Timer_exp signal may not arrive ... it may also be that the timer works perfectly fine, but due to a systematic error in the kernel the application is not notified that the timer expired.
+Apr 06 11:29:31 <krishnaji>	another basic question:
+Apr 06 11:30:05 <krishnaji>	Indication means: detect the consequence and Protection means: mitigation for the consequence ?
+Apr 06 11:31:14 <hofrat>	indication could be to enable tracers in the kernel for timer-offset (CONFIG_MISSED_TIMER_OFFSETS_HIST) and have a monitoring task on the system
+Apr 06 11:31:54 <hofrat>	krishnaji: basically yes just that indication can also be detecting the cause (e.g. incorrect configuration)
+Apr 06 11:33:48 <krishnaji>	ok got it
+Apr 06 11:35:05 <andi>	ok, but we already got a WDT -- couldn't we offload this monitoring to the WDT?
+Apr 06 11:36:40 <hofrat>	if the WDT should cover HW/Kernel faults then not as that is a external (dumb) WDT I guess 
+Apr 06 11:38:01 <hofrat>	I would say that WDT is really the last line of defence - the PID loop must pat the WDT if not -> pull the plug
+Apr 06 11:38:07 <andi>	hmmm. It probably would not need that much more info -- the application generates the heartbeats for the WDT who does the boundary checks...
+Apr 06 11:38:13 <hofrat>	monitoring can be a bit smarter (including SW WDT)
+Apr 06 11:39:25 <andi>	ok.
+Apr 06 11:39:28 <hofrat>	well if its a safety related WDT it would need an independent time-base so some external WDT or atleast a second timer running on a different core (could be argued I think)
+Apr 06 11:40:17 <krishnaji>	yes safe SW WDT may go into protection
+Apr 06 11:40:26 <krishnaji>	with additional timer
+Apr 06 11:40:26 <andi>	ok. 
+Apr 06 11:41:05 <hofrat>	ok - and any CCF/problems would pop up when the HAZOP of the SW-WDT is done :)
+Apr 06 11:41:22 <hofrat>	on to LESS ?
+Apr 06 11:41:38 <andi>	So we started alread 3h ago -- in .jp its alread 18:30
+Apr 06 11:42:07 <andi>	should we go on to LESS or do you already have enough? :-) 
+Apr 06 11:43:03 <hofrat>	ok - well as the intent is to show how HAZOP works I think we would be good for a first session - I would like to briefly do LESS as it is a quite typical "no consequence" case (unless I overlooked something) but if its enough Im good with it as well.
+Apr 06 11:43:23 <andi>	Unfortunately the first item are always really slow, but once everyone gets accustomed to the guidewords things should get faster.
+Apr 06 11:44:02 <andi>	yes, I don't have a problem doing LESS -- I just wanted to make sure people still have time for this.
+Apr 06 11:44:11 <krishnaji>	yes if it is okay for you guys we can quickly look at the LESS
+Apr 06 11:44:32 <andi>	ok then: LESS
+Apr 06 11:44:45 <hofrat>	ok - so the interpretation would be that the timer expires faster than it should
+Apr 06 11:44:52 <andi>	causes?
+Apr 06 11:44:58 <hofrat>	the consequences are an oversampling
+Apr 06 11:45:12 <hofrat>	causes - HW timer drift
+Apr 06 11:45:13 <andi>	yes, I guess the interpretation was clear now -- the opposite of MORE.
+Apr 06 11:46:20 <hofrat>	I dont think there are other resonable causes (other than of course any other kernel level corruptions)
+Apr 06 11:46:29 <hofrat>	...and application level corruptions...
+Apr 06 11:47:06 <krishnaji>	time between two samples > time between timer exp condition needs to hold,, otherwise same samples will be read
+Apr 06 11:47:11 <krishnaji>	twice
+Apr 06 11:47:33 <krishnaji>	i think same as oversampling
+Apr 06 11:47:41 <hofrat>	a resonably bounded oversampling should not result in the conrol loop going out of control even for re-sampling
+Apr 06 11:48:54 <andi>	you probably would just read the value multiple times. I guess the bigger problem (out of scope here) would be if the driver tried to read from the AD converter too early (AD converter not done)
+Apr 06 11:49:24 <hofrat>	so unless the timer fires extremly fast (e.g. control loop no longer exectued) the consequence should not be critical 
+Apr 06 11:49:38 <krishnaji>	ok
+Apr 06 11:50:52 <hofrat>	if one can put a resonable bounds on timer drift (e.g. a factor of 2) then I think LESS effectively is a NOP
+Apr 06 11:51:12 <hofrat>	and no mitigation would be needed for this simple system
+Apr 06 11:51:16 <andi>	agreed.
+Apr 06 11:51:31 <krishnaji>	yes
+Apr 06 11:52:11 <hofrat>	detection (for availability) of timer drivts could be done by NTP (and it could ensure the factor 2 assumption)
+Apr 06 11:53:12 <andi>	is ntp sufficient? that probably depends on the period!??
+Apr 06 11:54:47 <krishnaji>	sntp could be more accurate
+Apr 06 11:55:10 <hofrat>	if we asume timer drift and not timer jumps I think it would be sufficient - not sure that a resonable HW timer drift factor is - but assuming 1%/h is probably already conservative
+Apr 06 11:56:09 <andi>	yes, but the connection to the NTP server could be not available for some time ...
+Apr 06 11:56:53 <hofrat>	hmmm - I thought SNTP ignores drift factors ?
+Apr 06 11:57:38 <andi>	so probably we need some other clock source like GPS?
+Apr 06 11:58:06 <hofrat>	andi: right but if its a safety related mitigation then loss of connection would probably simply ither trigger a fault reaction (if risk is relevant) or be in the tollerable range - you would already need a double fault - extensive drift AND NTP failure
+Apr 06 11:58:57 <andi>	ok.
+Apr 06 11:58:58 <hofrat>	so "other clock source" dependes on the risk assigned to "drift AND NTP failure"
+Apr 06 11:59:37 <hofrat>	I would put that into the note section so it is not lost but not consider it here
+Apr 06 12:00:28 <krishnaji>	need to check on SNTP, it says drifs are handled, need to check
+Apr 06 12:02:02 <hofrat>	krishnaji: ok - thanks
+Apr 06 12:02:43 <andi>	ok, so thats already it for LESS then. wanna do AS WELL AS ?
+Apr 06 12:03:40 <krishnaji>	thanks, we are good
+Apr 06 12:03:47 <hofrat>	I would call it for today and prefere that we schedule a further session after we merged feedback
+Apr 06 12:03:56 <krishnaji>	yes, that is better
+Apr 06 12:04:14 <krishnaji>	thank you very much for your valuable time
+Apr 06 12:04:25 <krishnaji>	we will share our experiences later
+Apr 06 12:04:33 <geet>	Before signing off may we please check HAZOP form has been updated?
+Apr 06 12:04:41 <krishnaji>	sure
+Apr 06 12:05:09 <hofrat>	geet: seems to be up to date - atleast on the web inerface
+Apr 06 12:05:24 <geet>	Great....
+Apr 06 12:05:30 <andi>	yes, so I see a full line for HAZOP Id9 (LESS)
+Apr 06 12:05:50 <krishnaji>	we covered 7,8,9
+Apr 06 12:05:54 <hofrat>	thanks for your time especially given the time zone !
+Apr 06 12:06:16 <andi>	I will check the log as well as the pdf version into SIL2LinuxMP and send it out via e-mail to all participants!
+Apr 06 12:06:49 <krishnaji>	great and thanks gain, we hope for another session with possibly Hitachi Use case
+Apr 06 12:06:55 <geet>	Thank you very much for this valuable session
+Apr 06 12:06:59 <hofrat>	we might schedule it a bit earlier then next time - starting at 7:00 .at tiem would atleast be doable
+Apr 06 12:07:29 <hofrat>	ok - then have a nice evening !
+Apr 06 12:07:33 <krishnaji>	Sure, and thank you again
+Apr 06 12:07:35 <andi>	yes, I did not account for summer time when we set the date/time so back then I though we would start at 7:30 .at time -- now it was 8:30...
+Apr 06 12:07:42 <andi>	ok, thanks everyone!
+Apr 06 12:08:00 <andi>	it was  a pleasure 
+Apr 06 12:08:01 <geet>	Great day ahead!!! Bbyee
+Apr 06 12:08:33 *	sekiyama (sekiyama@i.love.debian.org) has left #HAZOP (Leaving)
+Apr 06 12:08:41 *	hofrat has quit (Quit: hofrats caffeen level is critical...)
+Apr 06 12:08:53 *	geet has quit (Quit: Leaving)
+Apr 06 12:09:30 *	krishnaji has quit (Quit: Leaving)

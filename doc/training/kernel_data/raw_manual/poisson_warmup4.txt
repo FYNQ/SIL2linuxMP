@@ -1,0 +1,143 @@
+
+4 Prediction - what we really want to be able to do:
+####################################################
+
+ Predition is a dangorous business - there are many pitfalls and many ways
+ to gererate a warm cosy feeling of assurance based on a large and complex
+ set of totally unsound data and models. Lets see how good our models are
+ and how convincing our preditions seem...
+
+ Prediction is actually based on almost the same functions we just used for
+ estimating the confidence intervals. But rather than using a estimated data
+ set of the same lenth we had we simply extend it to the lenth of interest.
+ Prediction is not just something to use to get hold of the future, its a
+ general method for unobserveable data points. Unobservability can be due 
+ to them not having occured yet or simply not having been observed or not
+ being observeable due to phyiscal constraints. In those cases prediction
+ can be of interest. 
+ 
+ Prediction again can use the two methods for generating confidence intevals
+ and again we start with bootstraping, following this by a simulatin based
+ approach.
+
+ In predicting software bug rates of open-source projects we are in the
+ extremly lucky position to have
+
+ * Large data samples - git meta-data, bug-tracking, kernel-ci, etc.
+ * We can "test" our models on previous kernel versions and verify them
+   based on known developments
+ * We can predict the next few sublevel releases of LTS kernels and then
+   see if the predicted confidence itnervals hold or not - adding strength
+   to our models along the way.
+ * Finally we can "borrow" strength from trending over kernel patchlevels
+   and get a grasp on our model uncertainty.
+
+ To do all that we need to introduce prediction - and we will do that on our
+ "clean" poisson data sample that we used before. So the focus here is on 
+ the process and R-handling again. Essentially its the same procedure as above
+ but now with an extended vector so we need to change our funciont a bit.
+ 
+ While at it let also add in the configurable confidence itnerval.
+ So we end up with this modified function and essentially it has three lines
+ changes - those that carry comments above - the rest is unchanged.
+
+bootstrap_pm <- function(model, newd, n, p) {
+   orgd <- model$data
+   set.seed(1234)
+   seeds <- round(runif(n, 1, 1000), 0)
+   boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+     set.seed(seeds[i])
+     bd <- orgd[sample(seq(nrow(orgd)), size = nrow(orgd), replace = TRUE),]
+     # prediction based on a resampling from original data. The new data here 
+     # is our empty data frame (empty with respect to response that is).
+     bp <- predict(update(model, data = bd), type = "response", newdata = newd)
+     rpois(length(bp), lambda = bp)
+   }
+   # add in the confidence interval as function argument
+   boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+   # add in the new data frame to extend the prediction data
+   return(data.frame(pred = predict(model, newdata = newd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+ This time we need a data.frame for the prediction scope - as we have 
+ 39 data points in our current data set, we will simply go for twice the
+ range and initialize it for 78 data points.
+> newd <- data.frame(seq(78))
+
+ Check the names ! and see that the data frame was initialized with a random
+ name for the factor so we need to fix it up.
+> names(newd)
+[1] "seq.78."
+> colname 
+> colnames(newd) <- c("x")
+
+ We could have done it in one fell swoop with
+> newd <- data.frame(x = seq(78)) 
+
+ With that in place we now can go for a interval prediction at 95% confidence
+ interval. 10k bootstraping iterations take about 30 seconds on my i7 920 
+ octocore.
+> p95 <- bootstrap_pm(p, newd, 10000, 0.95)
+
+ Before we can plot the data we have to extend the plot frame to the new xlimit
+ and will also extend the ylimit from 0 (just for consistncy with later plots)
+> plot(x,y, xlim = c(0,80), ylim = c(0,250))
+
+ Add in the original fitted line from the model of the original data
+> lines(x, fitted(p), lty = 1, lwd = 3)
+
+ Next extend it by the prediction line
+> lines(newd$x, p95$pred, lty = 2, lwd = 1)
+
+ ... and the predicted confidence intervals
+> lines(newd$x, p95$upper, lty = 2, lwd = 1)
+> lines(newd$x, p95$lower, lty = 2, lwd = 1)
+
+ Looking at the data we can see that the prediction is best (the narowest)
+ at the end of the actual data and then it diverges again slightly
+ this is not really unusual - but it depends *a lot* on properties of the
+ data sample we started with - as we will see when applied to real data.
+
+ last thing up for here is now a minor rewrite of the simulation function
+ to accomodate the new data vector and rerun the simulation.
+ The change is really analogous to the bootstrap function changes so nothing
+ to comment - just check for newd in the function.
+
+sim_pm <- function(model, newd, n, p) {
+  od <- model$data
+  bhat <- predict(model, type = "response")
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    sim_b <- rpois(length(bhat), lambda = bhat)
+    sdata <- data.frame(y = sim_b, od[names(model$data)])
+    refit <- glm(model$formula, data = sdata, family = model$family)
+    bpred <- predict(refit, type = "response", newdata = newd)
+    rpois(length(bpred),lambda = bpred)
+  }
+  sim_ci <- t(apply(bsim, 2, quantile, c((1-p)/2, (1+p)/2)))
+  return(data.frame(pred = predict(model, newdata = newd, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))
+}
+
+ running 10k for a 90% confidence and a 99% confidence interval
+> sp90 <- sim_pm(p, newd, 10000, 0.90)
+> sp98 <- sim_pm(p, newd, 10000, 0.99)
+
+ ...and add the simulation intervalls to the plot
+ lines(newd$x, sp90$upper, lty = 3, lwd = 1)
+ lines(newd$x, sp90$lower, lty = 3, lwd = 1)
+ lines(newd$x, sp99$upper, lty = 3, lwd = 1)
+ lines(newd$x, sp99$lower, lty = 3, lwd = 1)
+
+ Looking at the plot the simulation and the bootstraping seem to agree well 
+ The simulation is "confirming the model" not actually the data, and the
+ bootstraping in some way is "confirming the data given the model" - with
+ the two in agreement we can feel quite confident that the model faithfully
+ describes the presumed underlaying population and thus trust the prediction.
+
+ So now you saw the bright shiny side of statistical prediction - since we
+ started with simulated data from the known (infinite !) population of a
+ poisson distribution. The point is to clarify the handling and procedures
+ now we can turn to real data - and to the first real problems...
+

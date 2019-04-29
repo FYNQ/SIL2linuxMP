@@ -1,0 +1,14 @@
+stretchtime <- function(d) {
+    # stretch by a factor of 2
+    stretch <- 2
+    # stretch starting at the first time point
+    newd <- d - min(d)
+    newd <- newd * stretch
+    res <- vector()
+    for(i in seq(length(newd)-1)) {
+       res <- append(res, newd[i] + min(d))
+       res <- append(res, ((newd[i]+newd[i+1])/2) + min(d))
+    }
+    res <- append(res, (newd[length(newd)] + min(d)))
+    return(res)
+}

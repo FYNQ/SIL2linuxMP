@@ -1,0 +1,73 @@
+23.11: 
+	-> Setup APT repository
+
+	what keys should be used for gpg? (signing of the .deb packages)
+	important links:
+
+	https://help.riseup.net/en/security/message-security/openpgp/best-practices#refresh-your-keys-slowly-and-one-at-a-time
+	https://wiki.debian.org/SettingUpSignedAptRepositoryWithReprepro
+	https://www.gnupg.org/gph/en/manual.pdf
+
+	apt repo running fine here on my "test machine" -- should be moved to 
+	a real server tomorrow!?? the only problem I see is, when this thin is
+	running in a docker container, will everything (keys, etc. ) work
+	proberly?
+
+
+	-> Reliablity Growth Theroy -- read through some stuff, to get an idea
+		on the topic
+
+	-> possible frameworks for code-review?
+	A List of tools:
+		https://en.wikipedia.org/wiki/List_of_tools_for_code_review
+
+	chef.io:
+		https://www.chef.io/
+		https://en.wikipedia.org/wiki/Chef_%28software%29
+
+	Ansible:
+		http://www.ansible.com/
+		https://en.wikipedia.org/wiki/Ansible_%28software%29
+24.11.:
+	-> new script to build the rmtoo .deb package
+
+	session @Bullendorf:
+
+	-> SIL4DB -- available data can be found here:
+		ssh hofrat@192.168.1.205
+		cd /home/long/project/result/trace-4.1.0-1000-voluntary-python.10000times/system_calls
+		in example for the write system call:
+		cd SyS_write/sys_tree
+		for each trace that was discovered a log file was created, the
+		one that happened the most is called 1_log, the second 2_log
+		and so on. to get how often it happened:
+		cat 1_log | wc -l
+
+	-> setup the APT repository for the SIL2LinuxMP project
+
+25.11.:
+	-> live-DVD:
+		.) add the new APT repository to the live-DVD scripts
+		.) add ogsn and rmtoo to the package list
+		.) make it possible to build the live-dvd image with static
+		   network config (aka. the Carsten Special)
+
+	-> curve fitting with R -- tried to find out about the basics on how to
+	do that, the biggest problem was install the mosaic package, because a
+	lot of dependencies popped up. Just type
+		install.packages("mosaic")
+	and enjoy resolving the missing depenencies...
+
+	after it was installed, the most important commands were:
+
+		> library(mosaic)
+		> u=read.table("/home/andi/SIL4DB_data/syspipe.dat")
+		> f=fitModel(V2~A*(1/V1)+B+C*(1/sqrt(V1)),data=u)
+		> plot(f(u$V1))
+		> points(u$V2~u$V1,col="red")
+		> coef(f)
+		         A          B          C 
+		 8905.7934   275.8368 -3614.0631 
+
+	this already fits a function to our measured SIL4DB data, The function
+	might need more work, but the principle should be ok.

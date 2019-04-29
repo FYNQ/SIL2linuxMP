@@ -1,0 +1,193 @@
+
+Proposed extension to IEC 61508-3 Ed 2 
+Annex Q Methods tailoring
+
+Author: Nicholas Mc Guire
+Review: Andreas Platschek
+Date: May 26, 2017 
+Expires: 
+Keywords: Method tailoring
+Status: initial unreviewed draft
+Phase: all
+Ref: IEC 61508 Ed 2
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+TODO: add workflow description as informal part 
+      add workflow figure (once it is usable) 
+
+ Q.1 Objectives
+
+ Q.1.1 The first objective of the requirements of this sub-clause is to
+ specify the requirements for tailoring of safety-related measures
+ and techniques in terms of the requirements for software safety
+ and the requirements for assurance capability.
+
+ Q.1.2 The second objective of the requirements of this sub-clause is to
+ specify the requirements for tailored safety-related measures and 
+ techniques to achieve the objectives of the respective phase in terms
+ of systematic capabilities and evidence assurance.
+
+ Q.1.3 The third objective of the requirements of this sub-clause is to
+ specify the requirements for determining the rigor levels of tailored
+ methods and techniques in terms of achieving the overall objectives
+ of suitable sets of measures and techniques.
+
+ Q.2 Requirements
+ 
+ Q.2.1 If the property coverage for safety-related software have not 
+ been specified for the phase of the E/E/PE safety-related system,
+ the properties as specified in Annex C for the respective phases set
+ of measures and techniques shall apply.
+
+ Note: where a software element can not address the set of properties
+       as outlined in Annex C of IEC 61508 Ed 2 part 3, this method
+       tailoring process shall not be applied.
+
+ Q.2.2 If the properties coverage for safety-related software have already
+ been specified for the phase by means of a reference matrix of the E/E/PE
+ safety-related system (see Annex C in conjunction with Annex A and B) the
+ requirements of this sub-clause shall be applied to justify the selected
+ measure and/or technique.
+
+ Q.2.3 The initial specification of the measure or technique (see the
+ respective clause in IEC 61508-7 Ed 2) shall be the basis for assessing
+ the context and intent of the measure or technique. Depending on the
+ level of recommendation:
+ - measures and techniques marked as -- do not need a specific tailoring
+   the adjustment can be limited to recording the perceived differences
+   without formality (see 61508-3 Ed 2 Clause 5 and 6 for Documentation
+   and general traceability respectively)
+ - measures and techniques marked as R shall be based on determining the
+   initial rational for recommendation based on documented statement of
+   intent and the changes to this perceived intent for the adjusted usage.
+   If such changes are significant the changes shall be made visible by
+   renaming the method. 
+ - measures and techniques marked as HR shall be based on determining the
+   initial rational for recommendation based on analysis of referenced
+   standards and/or literature, and where this is not available by 
+   reference and documentation of available literature demonstrating that
+   the tailoring does not conflict with the current state-of-the-art. 
+   Any such changes shall be made visible by renaming the method. The
+   entire tailored measure or technique is to be subjected to review in 
+   conjunction with the phases overall set of measures and techniques.
+
+   Note: When applying measures/techniques in the context of pre-existing
+         software (see IEC 61508-3 Ed 2 7.4.2.13 a-i) the initially 
+         listed properties/rigours of IEC 61508-3 Ed 2 Annex-C may need to
+         be re-evaluted. In the case of pre-existing software some
+         properties may not be achieveable or not provide full coverage
+         with respect to a particular element.
+ 
+
+ Q.2.3 The tailored specification of the measure or technique shall be
+ documented by specifying the:
+ - Aim: a short concise description of the intent
+ - Description: the detailed description of the measure or technique, its
+   intended scope, context, intent with respect to the systematic faults
+   it is addressing and any limitations and finally a rational for why this
+   fault detecting capability is attributed to this measure or technique
+   (rational).
+ - Limitations and Assumptions: Context that is assumed (e.g. related 
+   tools) and known limitations.
+ - References: to the respective phase (clause) or tables shall be given
+ - Technical References: the scientific and engineering basis for tailoring the 
+   measure or technique.
+
+ Note: this minimum description shall make prominent notice of any
+       limitations assumed with respect to the phases in which the tailored 
+       method is seen to be applicable. 
+
+ Q.2.4 Changes are to be reviewed and the review documented including the
+ documentation (by inclusion of reference) of the competence of the
+ reviewing person.
+
+ Note: this may also suggest submitting any such change to the respective
+       certification authority or internal audit process.
+
+ Q.2.5 Measure/technique change shall be run through an impact analysis 
+ against all SIL/SC levels - defining
+   - method level (-/R/HR/NR/NA)
+   - rigor limit changes (SIL/SC limit)
+   - other dependent methods
+   - impact on competence needs
+
+ Note: Where tailoring changes the level of automation compared to the
+       initial method/technique possible impact on initial verification 
+       efforts, maintainability and modification should be considered.
+
+ Q.2.6 Update of measures and techniques as sets in context of Annex 
+ A/B/C shall be performed.
+  - if a tailored measure or technique impact analysis is limited to 
+    a particular SIL/SC then the method shall be marked as NR for any 
+    higher SIL/SC.
+  - if a tailored measure or technique impact analysis is limited to
+    a particular phase then the method shall be marked as NR for all
+    other phases that may reference this method.
+ 
+ Note: A method may be marked NR (not recommended) for higher SIL/SC
+       if analysis shows its limits, for cases where higher SIL/SC were
+       simply excluded from analysis NA (not applicable) should be used to
+       indicate the lack of analysis rather than the principle 
+       unsuitability of method.
+ 
+ Q.2.7 The impact of the tailored measure and technique on the overall set
+ property matrix shall be reviewed. A comparison to the initial property
+ matrix applying only unmodified methods shall serve as reference.
+
+ Q.2.7 Where a method or technique can only provide partial coverage in the
+ specific system context, appropriate companion method shall be selected
+ with respect to the property matrix of annex-C in part 3. For any such
+ companion methods the following shall be documented:
+ a) the intended related methods and phases
+ b) property coverage impact
+ c) relation of dependent methods (e.g. overlap)
+
+ Note: the property coverage impact refers to the possible dependent 
+       invalidation of the supplemented method if the companion method
+       were to fail.
+
+ Q.2.8 Any tailoring of methods or technuques shall be brought to the 
+ attention of those with responsibility to the respective activity/phase.
+
+ Q.2.9 The results of the measure or technique tailoring shall be documented.
+ 
+ Q.3 Definitions:
+
+ Q.3.1 Property matrix
+ Each of the measures and techniques listed in the tables of Annex A and B 
+ are mapped to a set of properties in the corresponding Annex C. For each of
+ the life-cycle phases Annex A defines possible sets of measures/techniques
+ to be applied. These sets form a matrix of properties which are then, for 
+ each measure/technique, individually satisfied by the contribution to the
+ individual properties of the selected measure/technique set.
+ In the case of selecting measures/techniques that can not satisfy all the
+ initially attributed properties, e.g. due to application to a changed
+ context, the property matrix is adjusted to document this change.
+ 
+ Q.3.2 property coverage
+ This overall selection of the measures/techniques results in a phase
+ specific property coverage. The property coverage can be described by a
+ pseudo-quantitative metric or a qualitative metric (see example below)
+ The intent of the property coverage is to achieve an objective comparison
+ of the tailored measures/technique set compared to the initial proposal
+ of IEC 61508 Ed 2 Tables A, B and C.
+ 
+ Q.3.3 Related methods
+ The techniques/measures introduced in Annex A/B and specified in part 7
+ of IEC 61508 Ed 2, are generally not singleton measures/techniques but
+ sets selected to achieve coverage of the overall properties considered
+ relevant for the respective phase. When measures/techniques are tailored
+ the properties supported may change in a context specific manner, resulting
+ in implicit dependencies or relations of selected measures/techniques.
+ Such related methods no longer can be treated as independent when reused
+ in an alternative context.
+
+ Q.3.4 Reference matrix
+ To allow an objective comparison of the tailored measure/technique set, a
+ property matrix based on the unmodified tables/properties applied "as-is"
+ to a conceptual reference project (that is forming a valid set) is taken
+ as comparison. For this reference matrix the weighting is set to "Selected"
+ for the maeasures/techniques suggested by the respective table and the
+ tallied weightings determined for all properties and phases.

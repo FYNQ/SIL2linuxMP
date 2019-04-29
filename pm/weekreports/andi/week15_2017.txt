@@ -1,0 +1,148 @@
+Trying to get ncc propperly build callgraphs. While this worked with little
+effort on 4.1.15 (see doc/investigation/Analysis_tools/callgraphs/CodeViz/CodeViz_ncc.txt)
+it is making more problems in 4.9.20. The not so easy to solve one (played with it
+2 weeks ago already) is a SegFault on kernel/sched/core.c, so got myself a backtrace
+with gdb and am trying to find out what's going on:
+
+andi@SHARK:~/codviz_test/linux-4.9.20$ gdb /usr/bin/ncc
+GNU gdb (Debian 7.7.1+dfsg-5) 7.7.1
+Copyright (C) 2014 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.  Type "show copying"
+and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<http://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+<http://www.gnu.org/software/gdb/documentation/>.
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from /usr/bin/ncc...done.
+(gdb) run -ncgcc -ncfabs -ncld -Wp,-MD,kernel/sched/.core.o.d  -nostdinc -isystem /usr/lib/gcc/x86_64-linux-gnu/4.9/include -I./arch/x86/include -I./arch/x86/include/generated/uapi -I./arch/x86/include/generated  -I./include -I./arch/x86/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -m64 -falign-jumps=1 -falign-loops=1 -mno-80387 -mno-fp-ret-in-387 -mpreferred-stack-boundary=3 -mtune=generic -mno-red-zone -mcmodel=kernel -funit-at-a-time -maccumulate-outgoing-args -DCONFIG_AS_CFI=1 -DCONFIG_AS_CFI_SIGNAL_FRAME=1 -DCONFIG_AS_CFI_SECTIONS=1 -DCONFIG_AS_FXSAVEQ=1 -DCONFIG_AS_SSSE3=1 -DCONFIG_AS_CRC32=1 -DCONFIG_AS_AVX=1 -DCONFIG_AS_AVX2=1 -DCONFIG_AS_AVX512=1 -DCONFIG_AS_SHA1_NI=1 -DCONFIG_AS_SHA256_NI=1 -pipe -Wno-sign-compare -fno-asynchronous-unwind-tables -fno-delete-null-pointer-checks -O2 --param=allow-store-data-races=0 -Wframe-larger-than=2048 -fno-stack-protector -Wno-unused-but-set-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -DCC_HAVE_ASM_GOTO    -DKBUILD_BASENAME='"core"'  -DKBUILD_MODNAME='"core"' -c -o kernel/sched/core.o kernel/sched/core.c
+Starting program: /usr/bin/ncc -ncgcc -ncfabs -ncld -Wp,-MD,kernel/sched/.core.o.d  -nostdinc -isystem /usr/lib/gcc/x86_64-linux-gnu/4.9/include -I./arch/x86/include -I./arch/x86/include/generated/uapi -I./arch/x86/include/generated  -I./include -I./arch/x86/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -m64 -falign-jumps=1 -falign-loops=1 -mno-80387 -mno-fp-ret-in-387 -mpreferred-stack-boundary=3 -mtune=generic -mno-red-zone -mcmodel=kernel -funit-at-a-time -maccumulate-outgoing-args -DCONFIG_AS_CFI=1 -DCONFIG_AS_CFI_SIGNAL_FRAME=1 -DCONFIG_AS_CFI_SECTIONS=1 -DCONFIG_AS_FXSAVEQ=1 -DCONFIG_AS_SSSE3=1 -DCONFIG_AS_CRC32=1 -DCONFIG_AS_AVX=1 -DCONFIG_AS_AVX2=1 -DCONFIG_AS_AVX512=1 -DCONFIG_AS_SHA1_NI=1 -DCONFIG_AS_SHA256_NI=1 -pipe -Wno-sign-compare -fno-asynchronous-unwind-tables -fno-delete-null-pointer-checks -O2 --param=allow-store-data-races=0 -Wframe-larger-than=2048 -fno-stack-protector -Wno-unused-but-set-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -DCC_HAVE_ASM_GOTO    -DKBUILD_BASENAME='"core"'  -DKBUILD_MODNAME='"core"' -c -o kernel/sched/core.o kernel/sched/core.c
+Invoked: /usr/bin/ncc -ncgcc -ncfabs -ncld -Wp,-MD,kernel/sched/.core.o.d -nostdinc -isystem /usr/lib/gcc/x86_64-linux-gnu/4.9/include -I./arch/x86/include -I./arch/x86/include/generated/uapi -I./arch/x86/include/generated -I./include -I./arch/x86/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -m64 -falign-jumps=1 -falign-loops=1 -mno-80387 -mno-fp-ret-in-387 -mpreferred-stack-boundary=3 -mtune=generic -mno-red-zone -mcmodel=kernel -funit-at-a-time -maccumulate-outgoing-args -DCONFIG_AS_CFI=1 -DCONFIG_AS_CFI_SIGNAL_FRAME=1 -DCONFIG_AS_CFI_SECTIONS=1 -DCONFIG_AS_FXSAVEQ=1 -DCONFIG_AS_SSSE3=1 -DCONFIG_AS_CRC32=1 -DCONFIG_AS_AVX=1 -DCONFIG_AS_AVX2=1 -DCONFIG_AS_AVX512=1 -DCONFIG_AS_SHA1_NI=1 -DCONFIG_AS_SHA256_NI=1 -pipe -Wno-sign-compare -fno-asynchronous-unwind-tables -fno-delete-null-pointer-checks -O2 --param=allow-store-data-races=0 -Wframe-larger-than=2048 -fno-stack-protector -Wno-unused-but-set-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -DCC_HAVE_ASM_GOTO -DKBUILD_BASENAME="core" -DKBUILD_MODNAME="core" -c -o kernel/sched/core.o kernel/sched/core.c 
+Running: gcc -Wp,-MD,kernel/sched/.core.o.d -nostdinc -isystem /usr/lib/gcc/x86_64-linux-gnu/4.9/include -I./arch/x86/include -I./arch/x86/include/generated/uapi -I./arch/x86/include/generated -I./include -I./arch/x86/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -Wall -Wundef -Wstrict-prototypes -Wno-trigraphs -fno-strict-aliasing -fno-common -Werror-implicit-function-declaration -Wno-format-security -std=gnu89 -fno-PIE -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -m64 -falign-jumps=1 -falign-loops=1 -mno-80387 -mno-fp-ret-in-387 -mpreferred-stack-boundary=3 -mtune=generic -mno-red-zone -mcmodel=kernel -funit-at-a-time -maccumulate-outgoing-args -DCONFIG_AS_CFI=1 -DCONFIG_AS_CFI_SIGNAL_FRAME=1 -DCONFIG_AS_CFI_SECTIONS=1 -DCONFIG_AS_FXSAVEQ=1 -DCONFIG_AS_SSSE3=1 -DCONFIG_AS_CRC32=1 -DCONFIG_AS_AVX=1 -DCONFIG_AS_AVX2=1 -DCONFIG_AS_AVX512=1 -DCONFIG_AS_SHA1_NI=1 -DCONFIG_AS_SHA256_NI=1 -pipe -Wno-sign-compare -fno-asynchronous-unwind-tables -fno-delete-null-pointer-checks -O2 --param=allow-store-data-races=0 -Wframe-larger-than=2048 -fno-stack-protector -Wno-unused-but-set-variable -fno-omit-frame-pointer -fno-optimize-sibling-calls -fno-var-tracking-assignments -Wdeclaration-after-statement -Wno-pointer-sign -fno-strict-overflow -fconserve-stack -Werror=implicit-int -Werror=strict-prototypes -Werror=date-time -DCC_HAVE_ASM_GOTO -DKBUILD_BASENAME="core" -DKBUILD_MODNAME="core" -c -o kernel/sched/core.o kernel/sched/core.c 
+ncc: output file is [kernel/sched/core.o.nccout]
+Running: gcc -E -D__NCC__ -imacros /usr/include/nognu -isystem /usr/lib/gcc/x86_64-linux-gnu/4.9/include -I./arch/x86/include -I./arch/x86/include/generated/uapi -I./arch/x86/include/generated -I./include -I./arch/x86/include/uapi -I./include/uapi -I./include/generated/uapi -include ./include/linux/kconfig.h -D__KERNEL__ -mno-sse -mno-mmx -mno-sse2 -mno-3dnow -mno-avx -m64 -mno-80387 -mno-fp-ret-in-387 -mpreferred-stack-boundary=3 -mtune=generic -mno-red-zone -mcmodel=kernel -maccumulate-outgoing-args -DCONFIG_AS_CFI=1 -DCONFIG_AS_CFI_SIGNAL_FRAME=1 -DCONFIG_AS_CFI_SECTIONS=1 -DCONFIG_AS_FXSAVEQ=1 -DCONFIG_AS_SSSE3=1 -DCONFIG_AS_CRC32=1 -DCONFIG_AS_AVX=1 -DCONFIG_AS_AVX2=1 -DCONFIG_AS_AVX512=1 -DCONFIG_AS_SHA1_NI=1 -DCONFIG_AS_SHA256_NI=1 -O2 -DCC_HAVE_ASM_GOTO -DKBUILD_BASENAME="core" -DKBUILD_MODNAME="core" kernel/sched/core.c 
+Opening preprocessed file NCC.i
+9096 lines
+
+Program received signal SIGSEGV, Segmentation fault.
+Lookup (s=-1, tagged=tagged@entry=false, r=r@entry=24) at cdb.C:397
+397		lookup_t *t = lookup_table [s - SYMBASE];
+(gdb) bt
+#0  Lookup (s=-1, tagged=tagged@entry=false, r=r@entry=24) at cdb.C:397
+#1  0x000000000040f5c8 in aeqn::prstruct (this=this@entry=0x7fffffffb880, p=24) at cdb.C:1177
+#2  0x000000000040f768 in aeqn::aeqn (this=0x7fffffffb880, s=122317) at cdb.C:1213
+#3  0x000000000040f781 in mk_dclstr (s=<optimized out>) at cdb.C:1221
+#4  0x000000000040f7ab in dcle::dcle (this=0x7fffffffc8e0, s=<optimized out>) at cdb.C:1234
+#5  0x0000000000415376 in initializer_aggregate (s=<optimized out>, p=405043) at parser.C:1471
+#6  0x00000000004170ab in declaration::parse (this=this@entry=0x7fffffffd930, p=405042) at parser.C:648
+#7  0x0000000000417830 in parse_translation_unit () at parser.C:1589
+#8  0x0000000000417875 in parse_C () at parser.C:1596
+#9  0x0000000000401c60 in main (argc=81, argv=0x7fffffffdac8) at main.C:128
+(gdb) 
+
+Code Documentation is really bad... if there are comments they are along the lines of:
+
+/*****************************************************************************
+#
+#       initialization of various things
+#
+*****************************************************************************/
+void init_cdb ()
+{
+
+which is more than useless...
+
+trying to find out how ncc works... running gdb up until before the
+code is parsed:
+
+Breakpoint 1, main (argc=81, argv=0x7fffffffda98) at main.C:128
+128		parse_C ();
+(gdb) x/64 CODE
+0x7ffff7e21010:	705	708	102001	40
+0x7ffff7e21020:	708	102002	41	123
+0x7ffff7e21030:	769	40	1102001	45
+0x7ffff7e21040:	102002	43	1102002	41
+0x7ffff7e21050:	59	125	705	708
+0x7ffff7e21060:	102003	40	708	102004
+0x7ffff7e21070:	41	123	769	40
+0x7ffff7e21080:	1102003	45	102004	43
+0x7ffff7e21090:	1102004	41	59	125
+0x7ffff7e210a0:	732	102005	123	722
+0x7ffff7e210b0:	102006	59	125	59
+0x7ffff7e210c0:	706	710	721	102007
+0x7ffff7e210d0:	59	706	711	721
+0x7ffff7e210e0:	102008	59	706	710
+0x7ffff7e210f0:	709	102009	59	706
+0x7ffff7e21100:	711	709	102010	59
+(gdb) print C_Nsyms 
+$1 = 20450
+(gdb) print C_Nstrings 
+$2 = 356
+(gdb) print C_Nfiles 
+$3 = 560
+(gdb) print C_Files [0]
+$4 = {indx = 0, 
+  file = 0x63ccb0 "/home/andi/codviz_test/linux-4.9.20/./include/linux/sched/prio.h"}
+(gdb) print C_Files [1]
+$5 = {indx = 36, 
+  file = 0x63e1f0 "/home/andi/codviz_test/linux-4.9.20/./include/linux/sched.h"}
+(gdb) print C_Files [2]
+$6 = {indx = 44, 
+  file = 0x63e330 "/home/andi/codviz_test/linux-4.9.20/./include/uapi/asm-generic/int-ll64.h"}
+(gdb) print C_Files [3]
+$7 = {indx = 86, 
+  file = 0x63e2e0 "/home/andi/codviz_test/linux-4.9.20/./include/asm-generic/int-ll64.h"}
+(gdb) print C_Files [559]
+$8 = {indx = 358114, 
+  file = 0x99e9c0 "/home/andi/codviz_test/linux-4.9.20/kernel/sched/core.c"}
+(gdb) print C_Files [558]
+$9 = {indx = 357978, 
+  file = 0x99e970 "/home/andi/codviz_test/linux-4.9.20/kernel/sched/features.h"}
+(gdb) 
+
+
+
+------------------
+
+I started to think about the html overlay problem a bit, and how we could
+pinpoint were html overlay is missing at the moment, in the hopt that we can
+take it from there and assure it does not get outdated in the future.
+
+One think I thought about is really checking which .pdfs are in the repo and
+then check if every .pdf is referenced in the html overlay. The problem of this
+is, that it is only a partial solution as we don't want to only reference .pdfs
+but also e.g. .txt .
+
+Another take on this is a small script that just finds all directories that
+contain an index.html file, and compares it with all directories this gives
+me 366 out of 530 directories that don't (directly!) contain html overlay:
+
+andi@sunnyside:~/working_git/SIL2/andi$ find . -type d | wc -l
+530
+andi@sunnyside:~/working_git/SIL2/andi$ python3 find_missing_html.py | wc -l
+366
+
+now, the images directories usually don't have/need the html overlay, so I
+filter those out as well, but that that'S only 22 dirs:
+
+andi@sunnyside:~/working_git/SIL2/andi$ python3 find_missing_html.py | wc -l
+344
+
+This still contains a number of false positives, in example all of the
+documents in pm/pm_docs/* should be referenced from pm/pm_docs/index.html,
+and the directories in pm/pm_docs/ thus do not contain an index.html.
+
+BUT what we could do is, to create a whitelist and require that every
+directory either contains an index.html or is on the whitelist. This is also
+something that could be checked easily in a git hook for each new
+directory assuring that the html overlay at least is propagated to all
+directories (directly or indirectly).
+
+It of course still has the problem that index.htmls could be outdated. But that
+is a question on how far we want to push this issue...
+

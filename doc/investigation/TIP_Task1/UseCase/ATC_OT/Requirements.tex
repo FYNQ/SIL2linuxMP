@@ -1,0 +1,213 @@
+\section{General Acceptance Requirements}
+
+ As this is a prototype based acceptance of only a partial system a set of 
+ selected system tests are used for the acceptance process. These test-cases
+ are to abstract the specifics of the CCP to a point where unspecific
+ benchmarks and/or test-cases can be used to verify functional and
+ performance criteria that are closely comparable to the actual system
+ deployment case. Ideally the test-cases are a superset of any actual
+ operational condition, where this is found not to be the case the ATC
+ results as a whole are invalidated.
+
+\subsection{Compliance with ISO 9001 Section 4 and 7}
+
+\begin{itemize}
+\item actions are to be planed and plans are to be recorded
+\item plans comply to standards or are reviewed for acceptance
+\item activities are traced (involved people, efforts and actions)
+\item records are maintained (integrity and completeness)
+\end{itemize}
+
+\subsection{Acceptance Requirements}
+
+\begin{itemize}
+\item The selection of components (notably software components) shall be traced
+\item The integration process shall be controlled by the software
+      configuration management procedures as defined by vendor in-house (CM
+      procedures if standardized can reference the standard, otherwise we 
+      request a review of the respective CM, guides may be necessary).
+\item Integration testing shall check that all the data exchanged across an
+      interface agrees with the stated acceptance criteria.
+\item Integration testing shall confirm that the control flows defined in
+      the architecture definition have been implemented.
+\item System testing shall verify compliance with system objectives, as
+      stated in the acceptance criteria.
+\item Selected components shall comply with the requirements specified in
+      the SRS (currently still not final) notably COTS requirements, kernel
+      requirements and OS requirements shall be satisfied.
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ To verify that the work products comply with the needs of the final CCP, a
+ use-case scenario is defined and the performance criteria are laid out
+ to be verified by testing.
+
+\subsubsection{Use-case definition}
+
+ The use-case is based on the core software components being installed on
+the target hardware in an operational manner. The VWM specific peripherals
+are replaced by evaluation kits of the respective hardware though on the
+same interfaces. Acceptance is against the evaluation kits \emph{not}
+against the target peripherals.
+
+\begin{itemize}
+ \item ADC from Analog Devices AD7682 (EVAL-AD7682EDZ)
+ \item Stepper-Driver from ST Microelectronics L6470 (EVAL6470H)
+ \item PWM-Driver (tba)
+\end{itemize}
+
+ The evaluation boards for the reference setup are provided by VWM.
+
+\textbf{Setup}
+
+ Basic setup of the test environment
+
+\begin{center}
+\includegraphics[width=10cm]{images/vwm_atc.png}
+\end{center}
+
+ Basically this is a PC connected to the CCP via Ethernet running the
+ModbusTCP protocol and the reference boards for PWM, ADC and Stepper-Driver 
+connected to the CABC via SPI and I2C. The interconnect
+between SIL2 application container and GPOS container (running Debian
+GNU/Linux) is constraint to a veth connection - other than that it
+should provide some sane, ideally POSIX compliant, interface that is
+open-source (UNIX domain sockets would do).
+
+\subsubsection{Operational Criteria}
+
+ Operational acceptance criteria are based on standard operational
+capabilities of GNU/Linux with the specific extension of the MCC as well as
+the operation of the PREEMT\_RT on the Cortex A9 processor SIL2 container.
+
+  \begin{itemize}
+   \item GNU/Linux operates stable with all intended interfaces operational 
+   \item Stability and performance is assessed by successful execution of LTP
+         in the SIL0 Container while assessing RT capabilities in the SIL2
+         container (cyclic test)
+   \item Compliance of interfaces is verified by execution of posixtest-suit
+   \item Compliance of HW interfaces is verified by operation of reference
+         boards
+   \item The COTS/Kernel requirements outlined in the section {System
+         Acceptance Test Requirements Specification}(see below) are satisfied.
+   \item Manageability criteria are verified by:
+   \begin{itemize}
+    \item reinstalling the system from scratch in-house, resulting in the
+          identical system operational.
+    \item adding and removing of software packages available for ARMv7
+          architecture in the selected distribution (preferably Debian GNU/Linux
+          7.X) for the SIL0 container.
+    \item a license compliance statement and the necessary data/sources of
+          all the selected/installed/tested components is provided in some
+          form (e.g.  DVD)
+   \end{itemize}
+   \item Build, download and startup of the Linux-RTOS from source is
+         reproduced in-house.
+   \item Communication with a task-level/thread-level instance on the SIL2 
+         container from GNU/Linux container is verified by exchanging data
+         via veth.
+   \item Communication to the outside is verified by exchanging data via
+         modbusTCP to a GNU/Linux system.
+   \item Communication with the peripherals connected to the CABC
+         from the SIL2 container is verified by configuration of the device
+         and exchanging of data via SPI/I2C/GPIO.
+   \item The overall data-flow from peripherals to an external entity
+         accessible via Ethernet/ModbusTCP can be confirmed for a simple 
+         bi-directional communication (see use-case definition) verifying 
+         that the overall system is operational.
+   \item The non-interference of the SIL0 container to the SIL2 container
+         operations is verified to be bounded (compliance,interface,behavior
+         and real-time) via:
+         \begin{itemize}
+          \item kernel level tracing (SIL4DB)
+          \item rt-tests in the SIL2 container
+         \end{itemize}
+  \end{itemize}
+
+\subsubsection{Performance Criteria}
+
+ The performance criteria are based on current and reasonably anticipated
+performance needs of VWM for the CCP. We explicitly state that if a
+particular acceptance criteria is considered unrealistic or simply
+excessive, this should be flagged by vendor and discussed - read the below
+performance requirements as first level approximation at this point. An 
+agreement on the final criteria based on technical discussion and 
+justification of divergence will be re-issued by VWM once agreed.
+
+\textbf{Scenarios:}
+
+  \begin{itemize}
+   \item Data chain up:
+         The goal of this test-scenario is to verify the achievable bandwith and
+         robustness of data communication of the overall data acquisition chain.
+    \begin{itemize}
+     \item ADC 3 channels at 5kHz sampling rate (buffered)
+     \item Data via ADC -$>$ SPI -$>$ SIL2Container -$>$ veth -$>$
+           SIL0Container -$>$ libmodbus -$>$ Ethernet -$>$ modbus-demo-server 
+           on a GNU/Linux PC (NN)
+     \item Server side logs raw data to a file and this file is then
+           analyzed by VWM for completeness of data, correctness of data,
+           achieved bandwidth and system response time.
+    \end{itemize}
+   \item Data chain down:
+         The goal of this test-case is to verify that the command chain from
+         the high-level management nodes to the peripherals is functionally 
+         correct and performs with tolerable jitter.
+    \begin{itemize}
+     \item Server side loop that changes the PWM signal of 2 channels every 
+           500ms (multiple modbus commands will be needed to reconfigure the 
+           PWMs)
+     \item modbus client on A9 (GNU/Linux) converts modbus commands to 
+           commands to the SIL2 Container via veth which ultimately sends 
+           them via SPI/I2C to the connected PWM evaluation board.
+     \item Duty cycle is increased in 5\% steps from 20 to 80\% and then 
+           back (linear is fine)
+     \item PWM signal is measured with a scope on the peripheral PWM channels  
+     \item analog data is analyzed by VWM for functional correctness and
+           timing behavior. 
+    \end{itemize}
+    The goal of this test-scenario is to validate the functional properties
+   of the overall data chain from the high-level management nodes down to the
+   SPI connected peripherals and back.
+   \item Bidirectional data chain:
+    \begin{itemize}
+     \item PC based modbus server sends command to CCP requesting the status of 
+           the ADC converter connected via SPI/I2C
+     \item SIL0 Container (GNU/Linux) blocks on the status message via veth
+           and sends it on receive to the modbus server
+           on the PC - the round-trip time should not exceed 500ms under 
+           normal load conditions in the SIL0 container.
+     \item the round trip time and the stability of the connection is
+           evaluated by long-term runs at 2Hz query rate.
+    \end{itemize}
+   \item Correctness of data chain:
+         To verify the correctness of low-level libraries on the target system
+         in the context of the overall control-flow chain. The final 
+         test-scenario requires the setting and checking of the stepper-motor
+         library on the integrated system (based on stepper motor driver 
+         evaluation kits).
+    \begin{itemize}
+     \item Starting of the stepper motors at different rates (rpm) -
+           verification by VWM (scope)
+     \item Timing properties of control chain and correctness: start of the
+           motors for X seconds, read-back of the actual steps executed. 
+           Comparison of time/speed to actual steps as well as time of 
+           high-level command sending to receive of status message 
+           (tolerable jitter 250ms).
+     \item correctness of returned status read from error code register
+           based on simulation of under voltage, over temperature (by external
+           environment setup i.e. deliberate manipulation of voltage supply, 
+           exposure to out-of-spec over-temperature). Verification of correct
+           status / fault diagnostic by VWM.
+     \item Effectiveness of error detection based on simulation of motor 
+           blockage (by external clamping). Verification of correct 
+           status / fault diagnostic within specified time (500ms) via 
+           veth message from SIL2 container to SIL0 container.
+    \end{itemize}
+  \end{itemize}
+
+ The evaluation success criteria are that all four scenarios functionally work 
+within specified times (as far as applicable) and that there is no
+undetected data loss on the up-tests/down-test and roundtrip test during 
+a 1000h run (long-term tests shall then run continuously in the QA-Farm).

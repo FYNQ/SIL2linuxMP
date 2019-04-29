@@ -1,0 +1,109 @@
+[S1.1]
+parents: G1
+desc: Security Isolation Layers
+longdesc: The Linux Kernel contains multiple subsystems that provide
+ isolation for security purposes. These layers can also provide isolation
+ for safety critical applications, if used correctly.
+type: STRATEGY
+req:
+
+[G1.1]
+parents: S1.1
+desc: namespaces
+longdesc: TODO
+type: GOAL
+req:
+
+[G1.2]
+parents: S1.1
+desc: cgroups
+longdesc: cgroups provides a variety of different isolation capabilities.
+type: GOAL
+req:
+
+[G1.2.1]
+parents: G1.2
+desc: cgroups memory controller
+longdesc:
+type: GOAL
+req:
+
+[G1.2.2]
+parents: G1.2
+desc: cgroups IO controller
+longdesc:
+type: GOAL
+req:
+
+[G1.2.3]
+parents: G1.2
+desc: cgroups CPU controller
+longdesc:
+type: GOAL
+req:
+
+[G1.2.4]
+parents: G1.2
+desc: cgroups PIDs controller
+longdesc:
+type: GOAL
+req:
+
+[G1.2.5]
+parents: G1.2
+desc: cgroups CPUset controller
+longdesc:
+type: GOAL
+req:
+
+[G1.2.6]
+parents: G1.2
+desc: cgroups device controller
+longdesc:
+type: GOAL
+req:
+
+[G1.3]
+parents: S1.1
+desc: seccomp
+longdesc: TODO
+type: GOAL
+req:
+
+[Sn1.3]
+parents: G1.3
+desc: filter syscall usage
+longdesc:
+type: SOLUTION
+req:
+
+[G1.4]
+parents: S1.1
+desc: CPU shielding
+longdesc: 
+type: GOAL
+req:
+
+[S1.2]
+parents: G1
+desc: Performance Optimization Layers
+longdesc: 
+type: STRATEGY
+req:
+
+[G1.5]
+parents: S1.2
+desc: PALLOC
+longdesc: PALLOC is a patch for GNU/Linux that minimizes memory performance
+ unpredictability in multicore systems.
+type: GOAL
+req:
+
+[Sn1.5]
+parents: G1.5
+desc: Wrong Access
+longdesc: PALLOC allows protection against access of a wrong memory location,
+ so even if a pointer is corrupted, the application will not be allowed to
+ access the memory area of another container.
+type: SOLUTION
+req:

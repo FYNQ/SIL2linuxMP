@@ -1,0 +1,52 @@
+Function Name: malloc()
+API Summary ID: API_0
+Status: Incomplete
+LTP tests:
+	ltp/testcases/kernel/mem/mtest07/mallocstress.c
+	ltp/testcases/kernel/mem/mtest01/mtest01.c
+	ltp/testcases/kernel/syscalls/mallopt/mallopt01.c
+	ltp/testcases/kernel/mem/page/page01.c:
+	ltp/testcases/kernel/mem/page/page02.c
+
+not yet analyzed (see shortcomings):
+	ltp/testcases/kernel/syscalls/mallopt/mallopt01.c
+	ltp/testcases/kernel/mem/tunable/overcommit_memory.c
+
+Expected Tests:
+	1> size is evaluated:
+		1.1.) size==0: NULL returned. errno==ENOMEM.
+		1.2.) size > memory limit: NULL returned. errno==ENOMEM.
+	2> alignment: return value is suitable aligned for any built-in type.
+	3> good case: returned memory is readable and writable and
+	   well-aligned.
+	   errno remains unchanged.
+	4> thread-safety of malloc: Not relevant for our use case, since
+	   malloc is not called concurrently. Cf. STS 3003, STS 3006.
+	5> Returned memory is disjoined from any other returned memory.
+	6> Relevant options of mallopt shall be covered.
+	7> Relevant options of /proc/sys/vm/ shall be covered.
+	8> Paging, page faults: Not relevant due to specific initialization
+	   in our use case.
+	9> Kernel same page merging: Not relevant, since it is disabled in
+	   the kernel configuration.
+
+Use-Case Relevant Tests:	
+	ltp/testcases/kernel/mem/mtest07/mallocstress.c: (1.2) in threaded
+		context (4).
+	ltp/testcases/kernel/mem/mtest01/mtest01.c: (3), writeable only.
+	ltp/testcases/kernel/mem/page/page01.c: (3), write + verify.
+	ltp/testcases/kernel/mem/page/page02.c: (3), write + verify.
+
+Identified shortcomings:
+	Relevant options of mallopt are not yet defined.
+	Relevant options of /proc/sys/vm not yet defined.
+	Disabling of KSM needs to be defined.
+
+	Test case for size == 0 (1.1) needs to be implemented.
+	Test case for suitable alignment (2) needs to be implemented.
+	Test case that errno remains unchanged in the good case (3) is missing.
+	Test case that returned memory is disjoined (5) is missing.
+	Test case for relevant options of mallopt (6) needs to be analyzed
+		(mallopt01.c).
+	Test case for relevant options of /proc/sys/vm (7) needs to be
+		analyzed (overcommit_memory.c).

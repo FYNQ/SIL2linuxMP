@@ -1,0 +1,248 @@
+16.01.:
+	session@Bullendorf
+
+    -> all changes in DB need to be provided as model + migration
+            detailed steps are explained below, to give a general idea how this
+            works.
+
+    -> If you do make changes to dlcdm please do tests on local db first,
+       then check into git repo.
+
+    -> server should be considered production system, updates
+       webpage as well as database ONLY via git repo and
+       django migrations.
+
+The following is a first rought install guide, with some high-level details on
+django migrations:
+
+installs needed from SIL2LinuxMP DVD:
+
+apt-get install apache2 postgresql postgresql-server-dev-9.4 memcached libmemcached-dev
+pip3 install django
+pip3 install psycopg2
+pip3 install pylibmc
+
+Setting up the database is done in 2 steps:
+
+as user postgres:
+
+root@sunnyside:/home/andi/working_git/SIL2/dlcdm_rewrite/src/tools/dlcdm# sudo su - postgres
+postgres@sunnyside:~$ createdb dlcdm_db
+postgres@sunnyside:~$ createuser -P dlcdm
+Enter password for new role:
+Enter it again:
+postgres@sunnyside:~$ exit
+
+as user:
+
+andi@sunnyside:~/working_git/SIL2/filedm_rewr/src/tools/dlcdm$ python3 manage.py migrate
+Operations to perform:
+  Synchronize unmigrated apps: staticfiles, messages
+  Apply all migrations: admin, sessions, commitdm, projects, auth, filedm, contenttypes
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+  Installing custom SQL...
+Running migrations:
+  Rendering model states... DONE
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying projects.0001_initial... OK
+  Applying commitdm.0001_squashed_0008_auto_20161206_2137... OK
+  Applying commitdm.0002_auto_20161208_1435... OK
+  Applying commitdm.0003_project... OK
+  Applying commitdm.0004_auto_20161215_0833... OK
+  Applying commitdm.0005_auto_20161217_1036... OK
+  Applying commitdm.0006_auto_20161217_1718... OK
+  Applying commitdm.0007_commit_changed_dirs... OK
+  Applying commitdm.0008_commit_changed_files... OK
+  Applying commitdm.0009_auto_20161228_0527... OK
+  Applying commitdm.0010_auto_20170101_1008... OK
+  Applying commitdm.0011_auto_20170105_1021... OK
+  Applying filedm.0001_initial... OK
+  Applying sessions.0001_initial... OK
+
+Nothing else should ever be necessary to have clean database for dlcdm!
+now, suppose you want to add a new Table that links to commit to the
+versions they are part of, I would add the following to the model:
+
+---<snip>---
+class Tag(models.Model):
+    tag = models.CharField(max_length=100, unique=True)  
+    commits = models.ManyToManyField(
+                        Commit,
+                        blank=True,
+                        related_name='version_tags')
+---<snap>---
+
+So this is a new model for Tag, which is identified by a string (char field),
+and has a many-to-many relation to the Commit table, called commits.
+Now we need to get that table into our database -- this is easily done using
+the django tools:
+
+andi@sunnyside:~/working_git/SIL2/version_tag/src/tools/dlcdm$ python3 manage.py makemigrations
+Migrations for 'commitdm':
+  0012_tag.py:
+    - Create model Tag
+
+This created an additional migration, that adds that new table -- and we can
+have a look at migration -- it's basically a script that adds the new table:
+
+andi@sunnyside:~/working_git/SIL2/version_tag/src/tools/dlcdm$ cat commitdm/migrations/0012_tag.py 
+# -*- coding: utf-8 -*-
+from __future__ import unicode_literals
+
+from django.db import models, migrations
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('commitdm', '0011_auto_20170105_1021'),
+    ]
+
+    operations = [
+        migrations.CreateModel(
+            name='Tag',
+            fields=[
+                ('id', models.AutoField(primary_key=True, serialize=False, verbose_name='ID', auto_created=True)),
+                ('tag', models.CharField(max_length=100, unique=True)),
+                ('commits', models.ManyToManyField(blank=True, related_name='version_tags', to='commitdm.Commit')),
+            ],
+        ),
+    ]
+
+We could now add routines to be called when the migration is added/removed, in
+order to assure the Database is consistent afterwards -- I don't do that at this
+point, that is a topic for another day, BUT we want to apply this migration to
+our database by calling migrate:
+
+andi@sunnyside:~/working_git/SIL2/version_tag/src/tools/dlcdm$ python3 manage.py migrate
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: projects, sessions, contenttypes, commitdm, admin, auth
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+  Installing custom SQL...
+Running migrations:
+  Rendering model states... DONE
+  Applying commitdm.0012_tag... OK
+
+and that's it -- Everyone else who has dlcdm installed and wants the new version with
+the new table just needs to do a git pull and then migrate!!
+
+Now, all you have to do to gather data is to add a new project, e.g.:
+
+e.g. (switching machines now...):
+
+dlcdm@dlcdm2:~/SIL2LinuxMP/src/tools/dlcdm$ python3 add_new_project.py -p linux-stable -g "--all" -r ~/git_repos/linux-stable/ -a ~/SIL2LinuxMP/src/investigation/dlcdm_DO_NOT_USE_ANYMORE/linux_developer_aliases 
+New Project Succesfully added: linux-stable
+Project Name: linux-stable
+Repo Path: /home/dlcdm/git_repos/linux-stable/
+Alias File: /home/dlcdm/SIL2LinuxMP/src/investigation/dlcdm_DO_NOT_USE_ANYMORE/linux_developer_aliases
+Subsys File: 
+GIT log additional parameters: --all
+dlcdm@dlcdm2:~/SIL2LinuxMP/src/tools/dlcdm$
+
+and you can then let the dlcdm system start to gather the data for this
+
+linux-stable repository:
+
+dlcdm@dlcdm2:~/SIL2LinuxMP/src/tools/dlcdm$ python3 gather_git_data.py 
+PROJECT: linux-stable
+Worker0
+Worker1
+Worker2
+Worker3
+Worker4
+Worker5
+Worker6
+Worker7
+Worker8
+Worker9
+---<SNAP>---
+
+I think this takes about 8h on the i7 machines...
+
+
+17.01.:
+
+a rough description of the commands / parameters which should be available in
+a consolidated dlcdm tool (need to start cleaning up soon):
+
+	dlcdm project add -p <project> -r <repository-path> -a <alias-file> -g <git-params>
+	dlcdm project remove -p <project>
+	dlcdm project edit -p <project> -r <repository-path> -a <alias-file> -g <git-params>
+	
+
+	dlcdm version add <options> -p <project> -v <version> -c <config-file> -i <gimple-file>
+	dlcdm version remove -p <project>
+	dlcdm version edit -p <project> -v <version> -c <config-file> -i <gimple-file>
+
+	dlcdm gather_commit -p <project>
+	dlcdm gather_checkpatch -p <project>
+	dlcdm gather_tags -p <project>
+	dlcdm gather_lineblocks -p <project>
+
+a first implementation of the tags feature for Juri:
+
+andi@sunnyside:~/working_git/linux-4.9_wt$ git log --format="%H" v2.6.13 | wc -l
+6034
+
+dlcdm_db=# select * from commitdm_tag;
+ id |     tag      
+----+--------------
+ 68 | v2.6.13.5
+ 59 | v2.6.13-rc3
+ 65 | v2.6.13.2
+ 55 | v2.6.12.6
+ 60 | v2.6.13-rc4
+ 51 | v2.6.12.2
+ 58 | v2.6.13-rc2
+ 56 | v2.6.13
+ 66 | v2.6.13.3
+ 48 | v2.6.12-rc5
+ 52 | v2.6.12.3
+ 63 | v2.6.13-rc7
+ 42 | v2.6.11
+ 43 | v2.6.11-tree
+ 62 | v2.6.13-rc6
+ 53 | v2.6.12.4
+ 67 | v2.6.13.4
+ 61 | v2.6.13-rc5
+ 54 | v2.6.12.5
+ 47 | v2.6.12-rc4
+ 44 | v2.6.12
+ 45 | v2.6.12-rc2
+ 57 | v2.6.13-rc1
+ 50 | v2.6.12.1
+ 64 | v2.6.13.1
+ 46 | v2.6.12-rc3
+ 49 | v2.6.12-rc6
+(27 rows)
+
+and as a sanity check we can compare the number of commits referenced by a
+version and the number of commits we get out of git-log:
+
+dlcdm_db=# select * from commitdm_tag_commits where tag_id=56;
+dlcdm_db=# select count(*) from commitdm_tag_commits where tag_id=56;
+ count 
+-------
+  6034
+(1 row)
+
+andi@SHARK:~/working_git/linux-stable$ git log --oneline v4.9.4 | wc -l
+636014
+dlcdm_db=# select count(*) from commitdm_tag_commits where tag_id=116;
+ count  
+--------
+ 636014
+(1 row)

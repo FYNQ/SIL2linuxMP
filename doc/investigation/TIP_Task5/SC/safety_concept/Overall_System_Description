@@ -1,0 +1,409 @@
+
+\subsection{Overall System Description}
+
+ SIL2LinuxMP is a runtime environment for multicore systems, running a
+ Linux kernel with a defined set of extensions (patch sets) and a defined
+ configuraiont, as its technical foundation (hardware abstraction). On top
+ of this Linux kernel a minimum user-space runtime is errected through the
+ generic C-library including the appropriate ELF-loader (ld-linux.so.2)
+ as the system call interface and a interactive/initializing base set of
+ intialization functions controlled through the init process and its
+ configuration file (/etc/inittab and /etc/init.d/*). With init as the only
+ direct connection between the kernel and user-space (init is launched
+ by the kernel directly via exec see the last lines of 
+ init/main.c:kernel_init() in the kernel source tree).
+
+ Figure: Layering.png
+
+ This is a traditional UNIX hierarchy in its simplest incarnation. 
+
+ As noted the initially launched application here is typically the init
+ application (by default located in /sbin/init on GNU/Linux systems)
+ which then will do the user-space service bringup.
+
+ The much simplified essence of /sbin/init bringup is shown below
+ details can be found in init/main.c (linux-stable kernel version 4.1)
+
+\begin{verbatim}
+static const char *argv_init[MAX_INIT_ARGS+2] = { "init", NULL, };
+const char *envp_init[MAX_INIT_ENVS+2] = { "HOME=/", "TERM=linux", NULL, };     
+
+kernel_init()
+  try_run_init_process("/sbin/init")
+    run_init_process(init_filename)
+
+static int run_init_process(const char *init_filename)                          
+{
+        argv_init[0] = init_filename;
+        return do_execve(getname_kernel(init_filename),
+                (const char __user *const __user *)argv_init,
+                (const char __user *const __user *)envp_init);
+}
+\end{verbatim}
+
+ do\_execve() will only return if the execve failed - so for the normal case
+this is the transition to user-space init process with PID 1 and at this
+point the system can be called booted. Failure to execute an appropriate
+init process leads to a system panic - at which point the system is not
+providing any funciotnality (preceived safe state as the system never went
+operational).
+
+ Effectively this is a somewhat GNU/Linux specific description of a standard
+UNIX style system bringup as can be found in elaborate detail in e.g. Bach 
+"7.9 System Boot and the init process".
+\cite{bach}.
+
+ At this point the system is operating much like depicted in Layering.png
+above. The service bringup then is done through a minimal configuration in 
+two main files.
+
+\begin{itmize}
+ \itme /etc/inittab - command dispatcher list and restart properties (note
+       that while /etc/inittab is generic the file format may be dependent
+       on the actual init method chose, reduced complexity busybox-init or full
+       featured system V init)
+ \item /etc/init.d/rcS - top level resource initialization script (note that
+       this is somewhat busybox specific - if a non-busybox based system were
+       selected this may be a set of schell scripts with different names)
+\end{itmize}
+
+  After the initialization commands from /etc/inittab respectivly the scripts 
+ referenced via initialization calls in /etc/inittab have been executed the
+ core system services are operational. This consitutes the basic platform
+ that SIL2LinuxMP provides.
+
+  Dedicated applications also are launched via an execution path initialized
+ by /sbin/init ither directly via /etc/inittab (rather uncommon) or via
+ special purpose script in /etc/init.d/. These scripts as well as the
+ specific applications beyond core services are though out of scope for
+ SIL2LinuxMP. 
+
+  Overall SIL2LinuxMP technologically simply constitutes a minimalistic but
+ rather standard GNU/Linux system. There is quite significant guidance as
+ well as design documentation available in books.
+
+Literature:
+\begin{itemize}
+ \item Bach "The Design of the UNIX operationg System" - general not Linux
+       specific but at the principle design level this largely applies.
+ \item Yang et al."The Art of Linux kernel desingn" - addressing the
+       Linux kernel design principles based on the 0.11 kernel source. While
+       the code has changed almost entirely in the mean time it is suprising
+       how little has changed in the principles.
+ \item Schwebel "Embedded Linux" an overall introduction to embedded linux
+       including the major conceptual components within the kernel and the
+       boot and init process along with more practical issues.
+ \item ...TODO
+\end{itemize}
+
+ In the following section we give an overview of the SIL2LinuxMP specific
+ system properties and principles.
+
+\subsection{System safety function}
+
+ The objective of this section is to define the E/E/PE System safety 
+requirements \footnote{See also 61508-1 Ed 2 7.10.1}:
+\begin{itemize}
+ \item \emph{in terms of the E/E/PE system safety functions requirements and}
+ \item \emph{the E/E/PE system safety integrity requirements}
+\end{itemize}
+in order to achieve the required functional safety.
+
+ Some general assumptions we are making are that the systems deploying
+SIL2LinuxMP are:
+
+\begin{itemize}
+ \item Mixed criticality systems SIL2/SIL0 (QM)
+ \item Multicore system
+ \item Grouping of tasks over NR\_CPUS possible
+\end{itemize}
+
+\subsubsection{system safety function requirements}
+
+ Typical safety functions of a system are in relation to the overall system
+ e.g. "limit rotor pitch to less than 15 degrees" or "de-energize motor if
+ door open" - in SIL2LinuxMP we do not have a particular system and thus we
+ can not specify the detailed safety related functions. What we can do
+ though is specify a set of generic properties and functions that a platform
+ needs to provide so that it can support such direct safety related
+ functions. This model - refered to here as "bottom-half safety" (see the
+ corresponding section below) - is applied based on feedback from full
+ partners use-case (informal), experience from SIL2LinuxMP engineers from
+ prior projects and consulting as well as from analysis of typical embedded
+ GNU/Linux systems (safe and non-safe).
+
+ The list of overall system safety functions is thus highly generic - it is
+ mandated that any deployment evaluate that there utilized functions in the
+ safety related context is a strict subset of the qualified functions and
+ that the non-safety related functions (if any pare present) adhere to the
+ constraints placed on these (HW and SW).
+
+ The organisation of the requirements is in general categories which are
+ somehwat overlapping.
+
+\textbf{TODO: maybe someone has a better idea how to categorize this}
+ 
+\begin{itemize}
+ \item Languages and Tools
+  \begin{itemize}
+   \item System functions provided in C and assembly language
+   \item Off-line tools and generators qualified or outputs (e.g. bc) verified 
+         to the appropriate level
+   \item On-line Tools extension (static instrumentation of test-systems) 
+         compliant with software elemnts
+   \item On-line Tools extension (monitoring) compliant with software elemnts
+  \end{itemize}
+ \item API
+  \begin{itemize}
+   \item Provided functions are compliant with widely accepted standards
+         (e.g. POSIX 1003.1/1003.13)
+   \item Safety related API subset is compliant with widely accepted standard
+         subset profile (e.g. POSIX PSE 51)
+   \item All system functions of the core system are at the highest SC/SIL 
+         claimed for the system
+   \item All functions permitted for use in safety related context are
+         defined.
+   \item Non-interference of non-qualified functions on safety related context
+   \item No experimental API/features supported in safety related aswell as
+         non-safe context
+   \item No binary only extensions/blobs in system context
+   \item System level configurations at runtime uses defined APIs only
+   \item Present but unused functions do not impact safety related
+         functions.
+ \item Process/Threads
+  \begin{itemize}
+   \item Procoess and thread creation provided honors limits (num proc.)
+   \item Resources allocated to process/process-sets
+   \item Processes and threads supported by scheduling policies
+    \begin{itemize}
+     \item priority driven scheduling is provided (SCHED_FIFO/SCHED_RR)
+     \item fair scheduling is provided (SCHED_OTHER)
+    \end{itemize}
+  \end{itemize}
+ \item Seperation 
+  \begin{itemize}
+   \item Seperation between system and application-space \footnote{layer of 
+         protetions analysis to establish isolation related hazards}
+   \item Seperation of priviledges (minimum 2 levels, user/root)
+   \item Independent context for priviledge levels.
+   \item Only standard devices in system context
+   \item Devices assigned to specific FCUs
+  \end{itemize}
+ \item Asynchronous notification
+  \begin{itemize}
+   \item Allocation of asynchronous interrupts to specific computing entity
+         (e.g. CPU core)
+   \item Priorities of interrupts
+   \item Bounded interrupt response times for high-priority interrupts
+   \item Bounded scheduling delays for high-priority tasks (timer interrupt)
+  \end{itemize}
+ \item Dynamic memory 
+  \begin{itemize}
+   \item Physical memory manged by system
+   \item Allocation of RAM Banks to tasks/task-groups (physical seperation)
+   \item Limits on allocation for non-priviledged tasks/task-groups
+         (enforced limits)
+   \item User allocation in virtual address space only
+   \item System memory locked in physical RAM
+   \item Critical user memory can be locked in physical RAM
+    \begin{itemize}
+     \item Bounds on maximum locked memory for user-space tasks 
+    \end{itemize}
+  \end{itemize}
+ \item Devices
+  \begin{itemize}
+   \item Standard devices managed by system 
+   \item Non-standard device interrupts managed by system
+   \item Standard drivers executed in priviledged (kernel) context
+   \item Non-standard drivers executed in user-space (e.g. UIO)
+  \end{itemize}
+ \item IPC
+  \begin{itemize}
+   \item Safe communication between tasks/threads 
+   \item IPC honors seperation of task/task-groups (e.g. cgroups/namespaces)
+   \item Limited/monitored IPC between tasks of different task-groups
+   \item Only standard IPC mechanisms are provided by system
+   \item Non-standard IPC in unpriviledged space only
+  \end{itemize}
+ \item User-space FCUs
+  \begin{itemize}
+   \item Safe API subset (depending on SIL/SC)
+   \item Seperation of task group resources 
+    \begin{itemize}
+     \item Monitored/enforced resource limits
+    \end{itemize}
+   \item Priority based scheduling of tasks/task-groups
+   \item Seperation of task group namespaces
+   \item Allocation of task group to specific CPU
+   \item Allocation of task groups to specific CPU
+   \item Tasks/task-sets of different (defined) prioority
+    \begin{itemize}
+     \item Protection against unbounded priority inversion
+    \end{itemize}
+   \item Seperation of mass-storage
+   \item Seperation of task address spaces
+   \item Monitoring of tasks/task-groups (generic exceptions)
+   \item IPC 
+    \begin{itemize}
+     \item Limited/monitored IPC betwen tasks of same task-group
+    \end{itemize}
+  \end{itemize}
+ \item Monitoring
+  \begin{itemize}
+   \item Selfmonitoring of system components
+    \begin{itemize}
+     \item Runtime checking of System/User-space boundary 
+     \item System loging of critical events
+     \item System response to critical events (e.g. OOM)
+    \end{itemize}
+   \item System monitoring of tasks/task-sets
+    \begin{itemize}
+     \item System intervention on misbehaved tasks/task-sets
+    \end{itemize}
+   \item System halt independent of task/task-set states possiblee
+ \item Off-line monitoring
+  \begin{itemize}
+   \item All pre-existing elements are monitored
+   \item All pre-exisitng elements finding are assessed for there potential
+         impact on deployed systems.
+  \end{itemize}
+\end{itemize}
+
+ These overall safety functions are allocated to
+\begin{itemize}
+ \item System hardware elements,
+ \item System software elements,
+ \item Safety Application Conditions (SACs) or
+ \item Safety management tasks
+\end{itemize}
+
+\subsubsection{system safety integrity requirements}
+
+ SC2/SIL2 for all safety related functions and the (dependent) core
+ elements. The procedural constraint (assumption) is that any deployment
+ in a concreate system would perform a hazard analysis/risk assessment and
+ for no core function used may the result indicate a higher systematic 
+ capability need than SIL2. If that were the case then SIL2LinuxMP is not
+ applicable.
+
+ Note this "inversion" of simply bounding the SIL/SC above is in line with
+ the noted prerequisites in ISO 26262 8 Clause 12.3.1 
+
+\emph{The following information shall be available:}
+\bebing{itemize}
+ \item \textbf{\emph{Pre-determined maximum target ASIL}}
+ \item \emph{Requirements of the software component.}
+\endg{itemize} $[$ ISO 26262-8 Clause 12.3.1 $]$
+
+\subsection{Allocation HW/SW}
+
+ Allocation to hardware is done making assumptions on the hardware since we
+do not have a specific target board yet. These assumptions induce
+constraints and requirements on the software, which are noted here and then
+treated in the software requirements.
+
+\subsubsection{Derived requrements}
+
+ FIT values of hardware are published conditioned on thermal and voltage
+ ranges thus as a minimum thermal monitoring and voltage monitoring is
+ assumed \ref{UC116}. It is generally assumed that frequency and voltage
+ scaling DVFS (dynamic voltage and frequency scaling)
+ \cite{vadlamani-date10} could impact SEEs on modern hardware thus we 
+ asume that frequeny scaling and other power-management related measures
+ are disabled for the runtime system.
+
+ As a general "rule" for safety related systems, the total CPU utilization 
+ at runtime of the safety-related resource set shall be limitd to $\le 75\%$
+\textbf{TODO: this needs some discussion - notably at the core system level
+              this might be even lower, for the QM/SIL0 container it might
+              be higher}
+
+\subsection{Target hardware constraints}
+
+Minimum assumption of the target hardware
+
+\begin{itemize}
+ \item Hardware is supported by mainline Linux LTS (4.1.X)
+ \item Hardware is supported by current PREEMPT_RT patch set
+ \item Multi-core system with a minimum of 2 cores (4+ cores prefered]
+ \item CPUs provide atleast 2 privildedge levels
+ \item CPUs provide MMU support
+ \item A minimum of 64MB per core is available
+ \item RAM contains atleast 16 RAM-Banks (should be true for any 128M+ chip)
+       and is supported by PALLOC
+ \item Ethernet is available
+ \item A serial device is available that provides console access
+       \footnote{might not be necesary for a later deployment system though}
+ \item Read/write mass-storage available suitable for loging messages
+\end{itemize}
+
+\subsection{Bottom-Half-Safety concept}
+
+ As noted above typically one specifies safety functions for a specific
+scenario which not only allows to put detailed constraints on the functions
+(e.g. parameter ranges) but also allows conducting a suitable safety
+analysiss of malfunctioning of a given safety function. For a generic
+platform this is in principle not possible - a modified approach is thus
+needed. This approach is what we refere to here as "bootom-half safety"
+% should we abreviate this as BS :)
+which assumes that the platform functions do not provide dedicated safety
+related functions in the specific context but that safety  related fucntions
+for a particular specific context would resort to generic functions provided
+by the platform. As an example a safety function could, from the
+perspective of the SIL2LinuxMP platform, have a execution flow similar to:
+
+\begin{verbatim}
+ 1 verify permissions to create
+ 2 create task
+ 3 execute task until it
+  a blocks by api call
+  b exhausts its resource budget and is terminated
+  c is preempted by a higher-priority task
+  d is involuntarily stopped by a proces with suitable priviledges
+  e is involuntarily terminated by a proces with suitable priviledges
+  f raises a terminating signal that it does not handle
+ 4 and restart execution if
+  a the blocking condition is no longer given
+  b it is re-scheduled as the currently highest-priority runable task
+  c is restarted by a proces with suitable priviledges
+ 5 self-terminate 
+ 6 free any resources the task held that it did not self-free
+\end{verbatim}
+
+ All of the above functionality is generally not implemented by the
+application but is provided byt system elements (libc/syscall-interface and
+generic libraries). Malfunctioning of any of these generic functions can
+impact the correctness of the specific safety function - thus assurance
+needs for the generic functions exist. 
+
+ This highly-generic model now can be used to assess the core functions of
+the platform that are provided to allow for such a generic execution model.
+With other words "bottom-half safety" functions are enabling funcitons for
+specific safety functions and thus must provide atleast the same systematic
+capabilities as those claimed for the safety function or its decomposition
+(e.g. if 61508-3 7.4.2.10 were invoked \footnote{...while adequately 
+considering the constraints introduced in 7.4.2.11}).
+
+ The advantage of the "bottom-half safety" concept is that it allows to
+establishe a broader set of knowledge, experience and field data as well as
+allowing to focus (the always limited) resources for monitoring of software
+elements on a relatively small subset, resulting in an overall imrpovement
+of the systematic capabilities assurance.
+
+ The implications of the "bottom-half safety" concept though is that any of
+the generic functions assessed is taged with a set of constraints given by
+the specification used, the methods for assessment and testing and assurance
+data presented along with any impact that the assumptions made on the 
+environment may have.
+
+ In this sense the "bottom-half safety" concept does not permit creation of
+qualified generic software elements but rather allows to create qualifiable
+software elements under a given regime of constraints. Documenting, arguing
+and providing evidence for the generic software elements and the selected
+regime of constraints is the overall goal of the "bottom-half safety"
+concept employed in SIL2LinuxMP.
+
+\subsection{Partitioning}
+
+\subsection{API subsets}
+

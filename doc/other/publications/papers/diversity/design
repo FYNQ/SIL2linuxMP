@@ -1,0 +1,38 @@
+
+Design wise Linux is effectively sandwiched in between
+Single Unix specifications and Hardware specifications
+in this sense Linux was much more of a detailed design
+exercise than a system design. The initial design built
+around the UNIX model in a very pragmatic form \cite(
+linux 0.11).
+
+ This does change to some extent with the introduction 
+of modularity in the kernel. This modularity is not only
+at the level of loadable drivers but visible in the internal
+structure of the kernel. With other words functionally
+fairly independent subsystems (also visible on there compile
+time configurability) that underwent quite independent
+design cylcles (e.g. cgroups). 
+
+ The implications of this development model, largely resulting
+from the distributed approach - e.g. if we look at the overal
+contributions to the fairly small cgroup module this is well 
+visible.
+
+   TABLE of contributors, LoC, nr commits over time.
+
+The only solution to this development model is that the interfaces had to be
+managed in a very rigorous way. This management not only includes the
+consolidation of interfaces and impact analysis (e.g. that is where the
+Ack´ed by tag comes from), documented and planed obsolescence but also
+includes the careful management of internal and shared interfaces by
+exporting of interfaces at kernel core level (static/non-static) and module
+level EXPORT_SYMBOL() and friends.
+
+With this focus on interfaces the robustness of a highly-complex overall
+development is effectively de-composed. We attribute a signifiant portion of
+the linux kernel stability to this strong decomposition. With other words
+interfaces are not readily changed once exported. This is also well visible
+in the time it takes to remove obsolete or deprecated API/interfaces.
+
+ FIGURE: BKL tombstone / chart nr of users of obsolete API

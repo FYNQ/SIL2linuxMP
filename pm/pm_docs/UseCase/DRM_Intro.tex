@@ -1,0 +1,131 @@
+
+\section{DRM Intro}
+
+ Any resonable safety standard, will begin the system development process at 
+definint the system in question. This definition is not only to serve as 
+definition of functional and non-functional requirements basis, but also is 
+needed to extract derived functional safety requirements and establish 
+routes for safety assurance. Simply speaking if you have no system then 
+you can't apply the necessary procedural and methodological steps to evolve 
+safety concepts down to the low-level requirements of any implementation or
+to the selection of adequate "best-fit" pre-existing components.
+The consequence is simply that developing a generic safety related component, 
+or in fact a component that potentially exhibits any impact on the systems 
+safety properties, would be impossible unless put under the regime of a 
+concrete project definition.
+
+ At the same time we are fully aware of that re-use of pre-existing 
+components is a key method of improving overall reliability of the systems 
+(and also our confidence in the same) as well as being mandatory for economic
+reasons. %\cite{95\% re-use TODO citation}.
+ Historically this has ben resolved 
+by developing and deploying components on particular missions and then 
+delta-certifying them or re-qualifying them for a different, relatively similar
+mission profile. The new deployment had to be "close enough" to re-use 
+argument structure and underpinning evidence. In SIL2LinuxMP we are going
+a bit further by targeting a re-use of the argument structure and modularity
+of the evidence from the very beginning - primarily by means of well-defined
+procedures for applying generic methods and generation of comparable evidence.
+
+While this is not free of risk as the most beautiful firework of all times has
+shown \cite{Ariane5}, it has proven to be successfull if re-use is done with
+care. What are the risks with this legacy based re-use ?
+
+ \begin{itemize}
+  \item re-use in similar situation though neglecting an artifacts that no
+        longer can be legitimately negleted - that in effect is the root 
+        cause of the Ariane 5 loss.
+  \item Association of the current project with the legacy project leading 
+        to engineers not detecting the specifics of the current system due 
+        to pre-formed expectations (confirmatory bias issues).
+  \item implicid requirements re-use: there always are implied requirements 
+        in any system of relevant complexity, re-using these implied
+        requirements are what we call experience - (or rather it constitutes 
+        a part of our experience) deviation of systems from our "internal 
+        models" results in our implicid requirements no longer being valid.
+ \end{itemize}
+
+  The mitigation proposed here is to define an abstract mission as a system 
+level Use-Case and de-couple it from a particular system while including 
+enough detail to allow for initiating a system safety management process 
+for software components to be selected from pre-existing candidates or where
+necessary developed. Essentially IEC 61508 and derivative standards are 
+requirements driven - thus no system, no system requirements. Therefor no 
+entry point into procedural safety. 
+
+ Each of the full participants will provide a Design Reference Mission (DRM)
+targeting a resonably simple case while encompassing enough functionality to
+be effective in building the arguments for future "full-featured" deployments.
+
+DRM-WDT sets out to define a generic watchdog protected system, with sufficient
+details to allow extracting high-level requirements from a set of abstract 
+system level requiremetns (primarily functional in nature) and also permits 
+limited validation against the DRM of the intermediate products. The DRM-WDT 
+is to be read as example and should support development of the actual reference
+cases.
+
+A further motivation for creating this DRM is to mitigate a systematical 
+shortcomming - and that is that engineers selecting and verifying the software 
+componets have limited or no background in the specific systems domain 
+(automotive,rail,agricultural machinery) and thus are not able to provide 
+the continuous context-aware monitoring that is needed to ensure safety 
+related system development proceeds in an adequat way. The DRMs will also 
+serve as a basis to implant basic system level understanding at the 
+engineering level so that this loophole can be closed and aid a better
+understanding of claim:argument:evidence tripples for the analysis by the CA.
+
+ Essentially any risk-based procedur based qualification/certificattion is 
+at the system level - building on an abstract model will not allow certifying 
+the correctness and consistency of the system for any particular deployment 
+case - with other words the key property of a bespoke IEC 61508 based 
+development - the total into and onto mapping of code to requirements 
+can not be satisfied against a Use-Case. Thus any deployment will have to 
+assess the suitability of the final product with respect to the specfic 
+requirements as well as perform the integration level steps per process as 
+mandated by the standard. So while a DRM/Use-Case based approach can't 
+vindicate a specific project - if designed correctly - can simplify the 
+justification significantly. How can this be achieved ?
+
+  \begin{itemize}
+   \item DRM-WDT sould be a superset of the actual requirements of any 
+         specific system. Roughly speaking if we can argue the suitability 
+         of the system for a 30 concurrent task deployment case and the 
+         actual deployment case is using 20 task then we have a good 
+         standing that the verification results produced during qualification
+         hold - integration verification will need to re-inforce the entire
+         set of assumptions.
+   \item If the generic set of requirements is developed in a systematic and 
+         fully traceable manner then system level changes can be assessed 
+         with usual means of change-management and the impact of the change
+         judged - consequently the re-usable parts/modules can be identified
+         and re-used.
+   \item Provided the mapping from requirements to pre-existing module (and 
+         its properties) and back is not only complete but embedded in a 
+         traceable (and understandeable) rational, it can serve as a strong 
+         basis even if deviation is so significant that parts of the 
+         qualification/certification data package need to be re-opened.
+  \end{itemize}
+
+ So it's not a silver bullet, but its as close as we can get. The alternative 
+being per-project qualification and develoment with all the impact that this
+has on time-lines, and costs.
+
+\subsection{Mission Profile}
+
+% Care cycle
+
+\subsection{System Requirements}
+
+% generic sched, malloc, timer
+
+\subsection{System Safety Requirements}
+
+% timer accuracy, data reliability, functional correctness
+
+\subsection{System Hazards}
+
+% hazop
+
+\subsubsection{Allocation to Software modules}
+
+

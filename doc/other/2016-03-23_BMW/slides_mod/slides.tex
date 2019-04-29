@@ -1,0 +1,576 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Status},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Status report}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Automated diversity}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Trivial modifications
+\item Code level automated transformations
+\item ABI 32/64 bit
+\item SFI (pittsfield)
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Background}
+
+\begin{frame}[fragile]
+\frametitle{Simple fault model}
+
+{\tiny
+\begin{verbatim}
+ +----------------+
+ |             <---------- OS/library systematic 
+ | Safety-related |        fault "injects" some 
+ | applicatin     |        binary sequence.
+ |             <---------- systematic HW fault
+ +----------------+        causes some data depe-
+                           dent systematic modifi-
+                           cation.
+\end{verbatim}}
+\begin{itemize}
+ \item Does \textbf{not} address requirements faults (system)
+ \item Does \textbf{not} address design faults (HW/SW)
+ \item Does \textbf{not} address implementation faults within the
+       safety-related application
+\end{itemize}
+\end{frame}
+
+\section{Trivial}
+
+\begin{frame}[fragile]
+\frametitle{Trivial transformations}
+
+{\tiny
+\begin{verbatim}
+
+int foo(int var){                  | int foo(int var){
+    var = var + 3;                 |     register int loc;
+    printf("var %d\n",var);        |     loc = var + 3;
+    return var;                    |     printf("var %d\n",loc);
+}                                  |     return loc;
+                                   | }
+\end{verbatim}}
+\begin{itemize}   
+ \item add a register variable -$>$ gcc has less regs to fiddle with
+ \item create a local variable -$>$ must be copied initialized...
+\end{itemize}   
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{compiled with no optimization at all gives}
+
+{\tiny
+\begin{verbatim}
+foo:                                 foo reg:
+.cfi_startproc                     | .cfi_startproc
+pushq  %rbp           #            | pushq  %rbp            #
+.cfi_def_cfa_offset 16             | .cfi_def_cfa_offset 16
+.cfi_offset 6, -16                 | .cfi_offset 6, -16
+movq  %rsp, %rbp      #,           | movq  %rsp, %rbp       #,
+.cfi_def_cfa_register 6            | .cfi_def_cfa_register 6
+subq  $16, %rsp       #,           | pushq  %rbx            #
+movl  %edi, -4(%rbp)  # var, var   | subq  $24, %rsp        #,
+addl  $3, -4(%rbp)    #, var       | .cfi_offset 3, -24
+movl  -4(%rbp), %eax  # var, tmp61 | movl  %edi, -20(%rbp)  # var, var
+movl  %eax, %esi      # tmp61,     | movl  -20(%rbp), %eax  # var, tmp62
+movl  $.LC0, %edi     #,           | leal  3(%rax), %ebx    #, loc
+movl  $0, %eax        #,           | movl  %ebx, %esi       # loc,
+call  printf          #            | movl  $.LC0, %edi      #,
+movl  -4(%rbp), %eax  # var, D.2172| movl  $0, %eax         #,
+leave                              | call  printf           #
+.cfi_def_cfa 7, 8                  | movl  %ebx, %eax       # loc, D.2173
+ret                                | addq  $24, %rsp        #,
+.cfi_endproc                       | popq  %rbx             #
+                                   | popq  %rbp             #
+                                   | .cfi_def_cfa 7, 8
+                                   | ret
+                                   | .cfi_endproc
+\end{verbatim}}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Next compiled with -O3  gives:}
+
+{\tiny
+\begin{verbatim}
+foo:                               | foo:
+.LFB11:                            | .LFB11:
+.cfi_startproc                     | .cfi_startproc
+pushq  %rbx          #             | pushq  %rbx          #
+.cfi_def_cfa_offset 16             | .cfi_def_cfa_offset 16
+.cfi_offset 3, -16                 | .cfi_offset 3, -16
+leal  3(%rdi), %ebx  #, var        | leal  3(%rdi), %ebx  #, loc
+xorl  %eax, %eax     #             | xorl  %eax, %eax     #
+movl  $.LC0, %edi    #,            | movl  $.LC0, %edi    #,
+movl  %ebx, %esi     # var,        | movl  %ebx, %esi     # loc,
+call  printf         #             | call  printf         #
+movl  %ebx, %eax     # var,        | movl  %ebx, %eax     # loc,
+popq  %rbx           #             | popq  %rbx           #
+.cfi_def_cfa_offset 8              | .cfi_def_cfa_offset 8
+ret                                | ret
+.cfi_endproc                       | .cfi_endproc
+\end{verbatim}}
+
+ ..it is easy to fool yourself into "diversity" at the source level - and
+again the microcode issues are still open !
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Automated transofmration with coccinelle}
+
+{\tiny
+\begin{verbatim}
+int foo(int var){                  void foo(int *foo_1, int *var){
+    var = var + 3;                     int foo_0 = 0;
+    printf("var %d\n",var);            foo_0 = *var + 3;
+    return var;                        printf("var %d\n",foo_0);
+}                                      *foo_1 = foo_0;
+                                   }
+\end{verbatim}}
+
+\begin{itemize}
+ \item call by value -$>$ call by reference
+ \item implies return type change
+ \item adds one local variable
+\end{itemize}
+
+\section{Automated}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Automated transofmration call site update}
+
+{\tiny
+\begin{verbatim}
+int main(int argc, char **argv)     int main(int argc, char **argv){
+    int a=42;                            int a=42;
+    int b=0;                             int b=0;
+    b=foo(a);                            foo(&b, &a);
+    printf("%d %d\n",a,b);               printf("%d %d\n",a,b);
+    return 0;                            return 0;
+}                                   }
+\end{verbatim}}
+\begin{itemize}
+ \item A single line of source is modified (call site of foo)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{code level impact}
+\begin{verbatim}
+                main          foo
+Nr parameters : unchanged     1 -> 2
+Return type   : unchanged     int -> void
+Nr local var  : unchanged     0 -> 1
+LoC           : unchanged     3 -> 4
+Lines changed : 1             4
+\end{verbatim}
+
+\begin{itemize}
+ \item basically little visible impact in main
+ \item relatively obvious impact in foo
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Cocci: Assembler level impact on foo}
+
+{\tiny
+\begin{verbatim}
+foo:                         |foo:                                               
+.LFB11:                      |.LFB11:                                           
+.cfi_startproc               |.cfi_startproc 
+pushq  %rbx            #     |movq    %rbx, -16(%rsp) #,                    
+.cfi_def_cfa_offset 16       |movq    %rbp, -8(%rsp)  #,                    
+.cfi_offset 3, -16           |subq    $24, %rsp       #,                    
+leal   3(%rdi), %ebx   #, var|.cfi_def_cfa_offset 32                             
+xorl   %eax, %eax      #     |.cfi_offset 3, -24                            
+movl   $.LC0, %edi     #,    |.cfi_offset 6, -16                             
+movl   %ebx, %esi      # var,|movl    (%rsi), %ebx    # *var_2(D), *var_2(D) 
+call   printf          #     |movq    %rdi, %rbp      # foo_1, foo_1         
+movl   %ebx, %eax      # var,|xorl    %eax, %eax      #                     
+popq   %rbx            #     |movl    $.LC0, %edi     #,                    
+.cfi_def_cfa_offset 8  #     |addl    $3, %ebx        #, foo_0              
+ret                          |movl    %ebx, %esi      # foo_0,             
+.cfi_endproc                 |call    printf          #                     
+.LFE11:                      |movl    %ebx, 0(%rbp)   # foo_0, *foo_1_5(D)
+                             |movq    8(%rsp), %rbx   #,                    
+                             |movq    16(%rsp), %rbp  #,                    
+                             |addq    $24, %rsp       #,                    
+                             |.cfi_def_cfa_offset 8                          
+                             |ret                                                            
+                             |.cfi_endproc                                     
+                             |.LFE11:                                                 
+\end{verbatim}}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Cocci: Assembly level impact on main}
+
+{\tiny
+\begin{verbatim}
+main:                        |main:               
+.LFB12:                      |.LFB12:               
+.cfi_startproc               |.cfi_startproc         
+subq   $8, %rsp        #,    |subq   $24, %rsp       #, 
+.cfi_def_cfa_offset 16       |.cfi_def_cfa_offset 32     
+movl   $45, %esi       #,    |leaq   8(%rsp), %rsi   #,  
+movl   $.LC0, %edi     #,    |leaq   12(%rsp), %rdi  #,   
+xorl   %eax, %eax      #     |movl   $42, 8(%rsp)    #, a   
+call   printf          #     |movl   $0, 12(%rsp)    #, b   
+movl   $45, %edx       #,    |call   foo             #   
+movl   $42, %esi       #,    |movl   12(%rsp), %edx  # b,
+movl   $.LC1, %edi     #,    |movl   8(%rsp), %esi   # a,
+xorl   %eax, %eax      #     |movl   $.LC1, %edi     #,   
+call   printf          #     |xorl   %eax, %eax      #   
+xorl   %eax, %eax      #     |call   printf          #   
+addq   $8, %rsp        #,    |xorl   %eax, %eax      #   
+.cfi_def_cfa_offset 8        |addq   $24, %rsp       #,  
+ret                          |.cfi_def_cfa_offset 8      
+.cfi_endproc                 |ret                          
+.LFE12:                      |.cfi_endproc                
+                             |.LFE12:                    
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{assembly level impact}
+\begin{verbatim}
+                main          foo
+Changed offset: 1             2 + 1 new 
+Nr local var  : 0 -> 2        1 -> 8
+LoC           : 13 -> 14      9 -> 15
+Lines changed : 7 + 1 new     5 + 6 new 
+Max common seq: 4             2
+\end{verbatim}
+
+\begin{itemize}
+ \item Foo optimized out in the orginal code only
+ \item Partial constant folding in original code -$>$ diversified values
+ \item Change of aligment
+ \item Change of function length
+\end{itemize}
+
+\end{frame}
+
+\section{ABI}
+
+\begin{frame}[fragile]
+\frametitle{ABI: Assembler level impact on foo}
+
+{\tiny
+\begin{verbatim}
+call_org.c -O2 -m32                  |call.c -O3 -m64
+foo:                                 |foo:
+.LFB11:                              |.LFB11:
+   .cfi_startproc                    |   .cfi_startproc
+   pushl   %ebx            #         |   movq   %rbx, -16(%rsp) #,
+   .cfi_def_cfa_offset 8             |   movq   %rbp, -8(%rsp)  #,
+   .cfi_offset 3, -8                 |   subq   $24, %rsp       #,
+   subl   $24, %esp        #,        |   .cfi_def_cfa_offset 32
+   .cfi_def_cfa_offset 32            |   .cfi_offset 3, -24
+   movl   32(%esp), %ebx   # var, var|   .cfi_offset 6, -16
+   movl   $.LC0, (%esp)    #,        |   movl   (%rsi), %ebx    # *var_2(D),
+*var_2(D)
+   addl   $3, %ebx         #, var    |   movq   %rdi, %rbp      # foo_1,
+foo_1
+   movl   %ebx, 4(%esp)    # var,    |   xorl   %eax, %eax      #
+   call   printf           #         |   movl   $.LC0, %edi     #,
+   addl   $24, %esp        #,        |   addl   $3, %ebx        #, foo_0
+   .cfi_def_cfa_offset 8             |   movl   %ebx, %esi      # foo_0,
+   movl   %ebx, %eax       # var,    |   call   printf          #
+   popl   %ebx             #         |   movl   %ebx, 0(%rbp)   # foo_0,
+*foo_1_5(D)
+   .cfi_restore 3                    |   movq   8(%rsp), %rbx   #,
+   .cfi_def_cfa_offset 4             |   movq   16(%rsp), %rbp  #,
+   ret                               |   addq   $24, %rsp       #,
+                                     |   .cfi_def_cfa_offset 8
+                                     |   ret
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{ABI: Assembler level impact on main}
+
+{\tiny
+\begin{verbatim}
+main:                                |   .globl   main
+.LFB12:                              |   .type   main, @function
+   .cfi_startproc                    |main:
+   pushl   %ebp            #         |.LFB12:
+   .cfi_def_cfa_offset 8             |   .cfi_startproc
+   .cfi_offset 5, -8                 |   subq   $24, %rsp       #,
+   movl   %esp, %ebp       #,        |   .cfi_def_cfa_offset 32
+   .cfi_def_cfa_register 5           |   leaq   8(%rsp), %rsi   #,
+   andl   $-16, %esp       #,        |   leaq   12(%rsp), %rdi  #,
+   subl   $16, %esp        #,        |   movl   $42, 8(%rsp)    #, a
+   movl   $45, 4(%esp)     #,        |   movl   $0, 12(%rsp)    #, b
+   movl   $.LC0, (%esp)    #,        |   call   foo             #
+   call   printf           #         |   movl   12(%rsp), %edx  # b,
+   movl   $45, 8(%esp)     #,        |   movl   8(%rsp), %esi   # a,
+   movl   $42, 4(%esp)     #,        |   movl   $.LC1, %edi     #,
+   movl   $.LC1, (%esp)    #,        |   xorl   %eax, %eax      #
+   call   printf           #         |   call   printf          #
+   xorl   %eax, %eax       #         |   xorl   %eax, %eax      #
+   leave                             |   addq   $24, %rsp       #,
+   .cfi_restore 5                    |   .cfi_def_cfa_offset 8
+   .cfi_def_cfa 4, 4                 |   ret
+   ret                               | 
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{impact - diverse ABI+optimization}
+
+\begin{verbatim}
+                main          foo
+Changed offset: 2             4 
+Nr local var  : 0 -> 2        1 -> 4
+LoC           : 14            11 -> 14           
+Lines changed : 11            9 + 3 new            
+Max common seq: 2             1    
+\end{verbatim}
+\begin{itemize}
+ \item No big change in code size
+ \item significant rewrite of code
+ \item change of alignment
+ \item minimal common sequences only 
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Object code level impact}
+
+\begin{itemize}
+ \item Applying:
+  \begin{itemize}
+   \item Automated transformation with coccinelle
+   \item Different ABI (32 vs 64 bit)
+   \item Different global optiziation flags 
+  \end{itemize}
+ \item call diversified, gcc -m64 -O3 -c call.c -o call.o 
+ \item call\_org unmodified, gcc -m32 -O2 -c call\_org.c -o call\_org.o
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Opcode level impact - foo}
+
+{\tiny
+\begin{verbatim}
+call_org.o: file format elf32-i386      |call.o: file format elf64-x86-64
+                                        |Disassembly of section .text:
+Disassembly of section .text:           |0000000000000000 <foo>:
+00000000 <foo>:                         | 0: 48895c24f0 mov %rbx,-0x10(%rsp)
+ 0: 53             push %ebx            | 5: 48896c24f8 mov %rbp,-0x8(%rsp)
+ 1: 83ec18         sub  $0x18,%esp      | a: 4883ec18   sub   $0x18,%rsp
+ 4: 8b5c2420       mov  0x20(%esp),%ebx | e: 8b1e       mov   (%rsi),%ebx
+ 8: c7042400000000 movl $0x0,(%esp)     |10: 4889fd     mov   %rdi,%rbp
+ f: 83c303         add  $0x3,%ebx       |13: 31c0       xor   %eax,%eax
+12: 895c2404       mov  %ebx,0x4(%esp)  |15: bf00000000 mov   $0x0,%edi
+16: e8fcffffff     call 17 <foo+0x17>   |1a: 83c303     add   $0x3,%ebx
+1b: 83c418         add  $0x18,%esp      |1d: 89de       mov   %ebx,%esi
+1e: 89d8           mov  %ebx,%eax       |1f: e800000000 callq 24 <foo+0x24>
+20: 5b             pop  %ebx            |24: 895d00     mov   %ebx,0x0(%rbp)
+21: c3             ret                  |27: 488b5c2408 mov   0x8(%rsp),%rbx
+                                        |2c: 488b6c2410 mov 0x10(%rsp),%rbp
+                                        |31: 4883c418   add   $0x18,%rsp
+                                        |35: c3         retq  
+\end{verbatim}}
+\begin{itemize}
+ \item two shared opcodes 0xc3,83c303
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Opcode level impact - main}
+
+{\tiny
+\begin{verbatim}
+00000000 <main>:                        |
+ 0: 55             push %ebp            |
+ 1: 89e5           mov  %esp,%ebp       |
+ 3: 83e4f0         and  $0xfffffff0,%esp|0000000000000000 <main>:
+ 6: 83ec10         sub  $0x10,%esp      | 0: 4883ec18       sub   $0x18,%rsp
+ 9: c74424042d0000 movl $0x2d,0x4(%esp) | 4: 488d742408     lea 0x8(%rsp),%rsi
+10: 00                                  | 9: 488d7c240c     lea 0xc(%rsp),%rdi
+11: c7042400000000 movl $0x0,(%esp)     | e: c74424082a0000 movl $0x2a,0x8(%rsp)
+18: e8fcffffff     call 19 <main+0x19>  |15: 00
+1d: c74424082d0000 movl $0x2d,0x8(%esp) |16: c744240c000000 movl $0x0,0xc(%rsp)
+24: 00                                  |1d: 00
+25: c74424042a0000 movl $0x2a,0x4(%esp) |1e: e800000000     callq 23 <main+0x23>
+2c: 00                                  |23: 8b54240c       mov 0xc(%rsp),%edx
+2d: c7042408000000 movl $0x8,(%esp)     |27: 8b742408       mov 0x8(%rsp),%esi
+34: e8fcffffff     call 35 <main+0x35>  |2b: bf00000000     mov   $0x0,%edi
+39: 31c0           xor  %eax,%eax       |30: 31c0           xor   %eax,%eax
+3b: c9             leave                |32: e800000000     callq 37 <main+0x37>
+3c: c3             ret                  |37: 31c0           xor   %eax,%eax
+                                        |39: 4883c418       add   $0x18,%rsp
+                                        |3d: c3             retq  
+\end{verbatim}}
+\begin{itemize}
+ \item three shared opcode 0xc3,0x31c0,00
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Impact on objectcode summar}
+
+\begin{verbatim}
+                main          foo
+Changed offset: 2             4
+Nr local var  : 0 -> 2        1 -> 4
+LoC           : 14            11 -> 14           
+Lines changed : 10            9 + 3 new            
+Common opcode : 3             2
+Max common seq: 1             1    
+Same addressc : 0             0
+\end{verbatim}
+
+\begin{itemize}
+ \item Not bad - but not complete ither
+ \item Still some potential CCFs
+\end{itemize}
+
+\end{frame}
+
+\section{SFI}
+
+\begin{frame}[fragile]
+\frametitle{applying pittsfiled to call.c}
+
+\begin{verbatim}
+                main         foo
+ident. offset : 0            0
+LoC           : 16 -> 49     15 -> 40
+Lines changed : 14 + 33 new  14 + 25 new
+Common opcode : 2            1
+Maximum common 
+opcode sequenc: 1            1 
+Same addressc : 0            0
+\end{verbatim}
+\begin{itemize}
+ \item only remaining common opcode ret/retq (0xc3)
+ \item Not critical if the rest is diversified 
+ \item SFI does have some performance impact (about 5-10%)
+\end{itemize}
+
+ Code not on slides - could not fit it resonably - available in a file
+ though.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item Results are preliminary
+ \item Exercises on simple code only for now
+ \item Diversification + ABI + compiler + SFI == 100\% \textbf{code} diversity
+ \item TODO:
+  \begin{itemize}
+   \item Automation of compiler flag impact checking
+   \item Need solid metrics - using ad-hoc metrics for now
+   \item Code transformations - only simple cases up to now
+   \item bittsfield has serious limitations (x86 32bit only)
+  \end{itemize}
+ \item There is a lot more raw data - but not yet consolidated
+ \item Depending on if this avenue seems resonable - there is work to do
+\end{itemize}
+
+\end{frame}
+\end{document}

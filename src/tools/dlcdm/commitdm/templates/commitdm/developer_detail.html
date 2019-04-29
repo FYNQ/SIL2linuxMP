@@ -1,0 +1,80 @@
+{% extends parent_template|default:"commitdm/base_commitdm.html" %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ developer.name|title }}</h2>
+
+<b>Name: </b> {{ developer.name}}<br/>
+<b>Score: </b> {{ developer.score}}<br/>
+<b>Affiliations: </b><br/>
+
+<table class="ftable">
+<th> E-Mail Address </th> <th> Company </th>
+	{% for aff in developer.affiliation.all %}
+	  <tr>
+		  <td> {{ aff.email }}</td>
+		  <td> {{ aff.company }}</td>
+	  </tr>
+	{% empty %}
+	  <li> <em>There are currently no Commits available </em></li>
+	{% endfor %}
+
+</table>
+
+<b>Commits authored by {{ developer.name }}: </b>
+<a href="{% url 'commitdm_individual_developer_csv_export' prjname developer.slug %}">Download as .csv</a><br/>
+{% if commit_list %}
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ commit_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+
+<table class="ftable">
+	<th>
+		Commit Hash
+	</th>
+	<th>
+		Authored Date
+	</th>
+	<th>
+		Commited Date
+	</th>
+	<th>
+		Author Name
+	</th>
+	<th>
+		Projects
+	</th>
+	{% for commit in commit_list %}
+	  <tr>
+		  <td><a href ="{{ commit.get_absolute_url}}">{{ commit.chash }}</a></td>
+		  <td> {{ commit.authored_date }}</td>
+		  <td> {{ commit.commited_date }}</td>
+		  <td><a href="{{ commit.author.get_absolute_url }}">{{ commit.author.name }}</a></td>
+		  <td> 
+			  {% for p in commit.projects.all %}
+			  {{ p.name }}
+			  {% endfor %}
+		  </td>
+	  </tr>
+	{% endfor %}
+</table>
+
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ commit_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+{% else %}
+	  <em>There are currently no Commits available </em>
+{% endif %}
+{% endblock %}

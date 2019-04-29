@@ -1,0 +1,47 @@
+From 82f0ead5bfd19f93e70b98027a89118ab0bdc558 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Mon, 11 May 2015 09:41:23 +0200
+Subject: [PATCH] acct: match return value to function signature
+
+encode_comp_t() should return comp_t (__u16) not int. Declaring exp
+to be comp_t resolves this and makes static code checkers happy.
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+static code checking was unhappy with
+./kernel/acct.c:336 WARNING: return of wrong type
+                comp_t != int, 
+since comp_t is u16 (typedef __u16 comp_t;) this would be a possible
+truncation. The simples fix, and probably also cleaner code, would
+be to declare exp of type comp_t here.
+
+Patch was compile tested for x86_64_defconfig (implies
+CONFIG_BSD_PROCESS_ACCT=y)
+
+Patch is against 4.1-rc3 (localversion-next is -next-20150511)
+
+ kernel/acct.c |    6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/acct.c b/kernel/acct.c
+index 74963d1..cc74c27 100644
+--- a/kernel/acct.c
++++ b/kernel/acct.c
+@@ -311,9 +311,11 @@ void acct_exit_ns(struct pid_namespace *ns)
+ 
+ static comp_t encode_comp_t(unsigned long value)
+ {
+-	int exp, rnd;
++	comp_t exp;
++	int rnd;
+ 
+-	exp = rnd = 0;
++	exp = 0;
++	rnd = 0;
+ 	while (value > MAXFRACT) {
+ 		rnd = value & (1 << (EXPSIZE - 1));	/* Round up? */
+ 		value >>= EXPSIZE;	/* Base 8 exponent == 3 bit shift. */
+-- 
+1.7.10.4
+

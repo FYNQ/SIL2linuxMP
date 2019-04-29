@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=d997388f338cad09dc321b54d51dde51f10fa817
+Bug-fix commit:      https://patchwork.kernel.org/patch/10408537/
+
+Assessment: assumption of ICMP header being already pulled in skb->head caused crash
+Defect-Type: Bad Access (Read)
+Confidence: low
+Locality: local
+Rationale: Assigning icmph = icmp6_hdr(skb); without checking if skb->head is initialized. Still it's not the missing check that causes the defect but a wrong assumption. Thus the read access to this struct member is wrong and has to be fixed.
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions

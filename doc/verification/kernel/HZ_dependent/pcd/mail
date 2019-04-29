@@ -1,0 +1,17 @@
+
+script: msecs_to_jiffies.cocci
+
+config: x86_64_defconfig + CONFIG_PARPORT=m
+CONFIG_PARPORT_PC=m, CONFIG_PARIDE=m, CONFIG_PARIDE_PCD=m
+
+file:
+ 0001-paride-pcd-convert-timeout-with-msecs_to_jiffies.patch
+
+mail: paride/pcd:
+ --to="Tim Waugh <tim@cyberelk.net>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 28 2015
+
+finding:
+  none

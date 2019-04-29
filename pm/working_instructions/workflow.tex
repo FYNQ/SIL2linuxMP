@@ -1,0 +1,633 @@
+\section{\acrshort{git} Repository Structure}
+
+\subsection{GIT Branches}
+
+The workflow (see Section \ref{sec:workflow}) used in the SIL2LinuxMP project
+is a managed workflow with designated integrator (Configuration Manager -- CM).
+For this project there are two logical trees:
+
+\begin{description}
+\item[SIL2LinuxMP/master] The project repository hosted at OSADL with all
+project relevant data. The master branch exclusively is written to by CM, all
+team members may read and pull from it though. This is also called the \gls{blrep}
+\item[SIL2LinuxMP/user] Work trees (of each engineer) which are merged by CM on
+pull request (which is sent by e-mail). They can only be written by the
+corresponding user.
+%% TODO fast-forward only
+\end{description}
+
+Note that additional topic trees may exist (see \ref{sec:personalbranches}) but
+for now looking at these two should do.
+
+The repositories hosted at OSADL are referred to as the \textbf{origin}, or the
+central repository. During the initial setup each participant checks out a full
+copy of the SIL2LinuxMP repository using the git clone command (as described in Section \ref{sec:getting_started}. This copy is
+referred to as the \textbf{local} repository, and is under control of the
+participant, not the CM. However, the user needs to request some actions from the CM, e.g. resetting a branch can only be done by the CM, not by the user (even if the user is the owner of the branch \footnote{if you do an inconsistent tree may result
+
+\subsection{Directory Structure}
+% Tree Layout SIL2LinuxMP
+
+The tree is structured into five top-level directories: bin, doc, src, pm and share.
+
+\begin{description}
+\item[bin] for binary deliverables and final document sets. We want to keep
+this simple, basically a flat tree.% no predefined structure
+
+\item[doc] lifecycle documents, structured by lifecycle phases
+\begin{description}
+\item[investigation] anything related to investigation (e.g. studying some algorithms or tradeoff-studies)
+\item[requirements] requirements development during the implementation phase
+this will mostly stay empty during \gls{tip}.
+\item[design] design phase documents during the implementation phase, this
+will mostly stay empty during \gls{tip}.
+\item[implementation] implementation phase documents and records of the
+implementation phase, this will mostly stay empty during \gls{tip}.
+\item[integration] integration documents and records development during the
+implementation phase this will mostly stay empty during \gls{tip}.
+\item[verification] verification documents and records development during the
+implementation phase this will mostly stay empty during \gls{tip}.
+\item[validation ] validation documents and records development during the   
+implementation phase this will mostly stay empty during \gls{tip}.
+\item[reviews] formal reviews and audits conducted during all phases
+% as well as some non-lifecycle directories
+\item[standards] all used standards (in-house and official) where they can
+not be legally submitted to the repository only references will be given.
+Any notes or review documentation of standards should also be linked into
+here.
+\item[literature] general literature - any relevant literature with external
+links and where legal, a copy of the document in a open-format (explicitly
+no .doc or .docx) a swell as any review notes/comments that may help others.
+\item[training] everything related to the safety training activities 
+accompanying SIL2LinuxMP
+\item[safety\_class] homework etc.
+\item[other] the catch-all category for anything else.
+\end{description}
+
+\item[src] source code, structured into
+\begin{description}
+\item[investigation] any code you write to play with
+\item[system] system components like kernel configs, filesystem build scripts (don't put a filesystem in here)
+\item[safety] source tree of safety funcs/safety layer
+\item[benchmark] benchmarking tools and tests
+\item[testing] test-cases for requirements, code and control scripts
+\item[tools] any tools we might be using that makes sense to include the sources (e.g. frama-c but not vim)
+\item[hooks] git hooks
+\end{description}
+
+\item[pm] project management stuff
+\begin{description}
+\item[admin\_docs] \glspl{nda}, etc.
+\item[communication] all e-mails, phone protocols
+\item[meeting\_minutes] of every team meeting and all official project meetings
+\item[other] at present this directory is used by the CM for scripts related to
+project management, such as checking various aspects of commits and repository
+content. This may change in the near future.
+\item[pm\_docs] all plans (\gls{sdp},\gls{cmp},\gls{qmp}, etc.)
+% (* week\_reports - ref to cert\_team tree)
+\item[templates] document templates including temporary or informal files (anything that goes into git)
+\item[weekreports] the fun part in life.
+\item[working\_instructions] files like this one
+\end{description}
+
+\item[share] common files used multiple times throughout the project.
+This place is definitely not a catch-all directory.
+\begin{description}
+\item[documents] for example, a Makefile used for several LaTeX documents, or a beamer slide template
+\item[images] like Logos used in multiple documents and slides.
+\end{description}
+
+\end{description}
+
+\iffalse%% TODO
+\subsection{Git initialization}
+
+%% TODO git config --global user.name and user.email
+%% please make yourself familiar with git, maybe read gittutorial
+%% there are fine manuals for each of the commands, for example git-add.
+
+ As minimum set e-mail (a publicly valid e-mail address of the company not
+ a gmail address if possible) and Name - your real name no alias, nickname
+ or the like.
+
+ Each engineer as a minimum reads man gittutorial.
+
+ Each engineer as a minimum reads the man page of every git command when
+ used for the first time.
+
+ Each engineer publicly acknowledges that git is far better than every
+ other CMS...
+
+ Ref: git\_command\_overview (TODO)
+ Ref: gittutorial, gittutorial-2 (accessible by man)
+
+\subsection{Branches}
+
+As explained in the introduction of this section, each user has a separate
+branch where only he or she may write into. But this is only applies to the
+public repository hosted at \gls{osadl}, and not your local working copy you created
+with git clone.
+
+Instead, in your local repository it is considered a good practice to use
+multiple branches.
+As a rule of thumb, one branch per task. Branching is cheap, do it as it
+will make life easier for the CM and for you as well. Branches should have
+meaningful names like:
+
+
+   VVP\_devel - for the branch on which to develop the Verification and
+               Validation Plan
+   sched\_experimental - to play with some strange ideas on
+               scheduling.
+ Branches should make it easy for the CM to pull so simply use
+ your brains on the names...
+
+ Branches should never be merged with your local branch master, all merging
+ goes through the \gls{blrep} (via CM - four eye principle !)
+ if you do it anyway = git will bite you on the next pull.
+\fi %% end of iffalse
+
+
+\section{\acrshort{git} Repository Workflow}\label{sec:workflow}
+
+\subsection{Commit Documentation and Size}\label{sec:commits}
+
+While there is a lot of documentation out there on how to best split and
+document your commits, we want to emphasize on some points that are really
+important:
+
+
+\begin{itemize}
+\item The commit is one idea/concept only (may be distributed over multiple files though)
+\item The commit is small enough to be understood by review of the diff -
+	generally this implies that the individual commit is a few pages only,
+	for code it should probably be less than 50 LoC - exceptions are
+	possible though.
+\item The commit message describes the content of the commit adequately and
+	sufficiently complete for the role of the file in the project.
+\item The committers name is a real name
+\item The committers e-mail is a valid public address (no root@debian)
+\item The commit is signed off by the committer
+\item For code the commit adheres to CodingStyle and SubmittingPatches
+\item Documents are using the templates and the template header is filled out
+	(for initial submissions)
+\item For .tex documents - they actually compile
+\item All files are to be indexed/linked into the html overlay tree
+\item Commits of new files are to be indexed and linked into the \gls{html}
+overlay tree. See adding\_files\_to\_git for details.
+\end{itemize}
+
+
+
+As a rule of thumb - one commit per idea - that is if you are adding
+notes on git in 3 different files but all are related to the same problem,
+idea or concept - then commit them at the same time with one meaningful
+commit message. Do not commit 3 things that are not tightly related
+to each other at once.
+
+The integration manager (CM) will review and if the commit message and
+the diff do not make sense then the commit will be rejected.
+
+
+\subsection{Commit Messages}\label{sec:commitmsg}
+
+Use meaningful commit messages that describe the content of your change,
+\textbf{not actions.} A good reference on how to write commit messages and
+subject lines for commits can be found at \url{https://chris.beams.io/posts/git-commit/} .
+
+In general, the commit message consists of two parts, the
+
+\begin{description}
+\item [Commit Subject] is a one line short description of the commit, and the
+\item [Commit Body] is a arbitrarily long description of the commit, the length
+ should however somewhat correlate with the complexity of the commit. That
+ means that it is expected that a trivial commit has a very short description,
+ while a commit that does a complex code change has a longer, detailed
+ description.
+\end{description}
+
+
+In addition, it is important to note, that the SIL2LinuxMP repository contains
+a relatively large number of documents/components/sub-projects and therefore a
+commit messages subject line has to clearly state which document/component/sub-project is
+effected by this commit. As a general rule we would suggest that a commit subject is structured as follows:\\
+
+\textbf{
+Document: Description of Change
+}\\
+
+so here are some real examples from the repository, to show
+how this looks like:
+
+\begin{itemize}
+\item ATCD: use latex glossary for acronyms
+\item SMP: Review of 7.6 -- no major findings
+\item HAZOP Document: Move HAZOP table into Appendix
+\item dlcdm: bind urls to views
+\item Compliance\_Route: Comments by TUEV added to .tex document
+\item working\_instructions: split workflow + repo structure
+\item LOPA paper: added images showing CCF analysis at all levels of DLC
+\item MCC: first scripts that investigate differences in subsystems
+\item Container Launcher: added core monitor functions, not yet tested
+\end{itemize}
+
+
+%It should clearly describe what this change is all about, and why it
+%should be part of the repository.
+
+and of course we also have some \textbf{BAD} examples -- notes on why these
+are bad are in square brackets:
+
+\begin{itemize}
+\item added file $[$bad unless the file is empty (which is again bad..)$]$
+\item moved file $[$ might be ok if it is a pure move (git mv file ../directory), but no file document/component is given, which is bad as we don't know where this commit belongs to$]$
+\item first shot at Chapter "Intro", ready for review
+    Intro covers the basic architecture concepts of SIL2 as well as
+    architectural protection and the main module interfaces (overview
+    only) details in the references chapters. $[$ BAD as this is much too long for a subject and does not state which document this is changing $]$                                              
+\item Chapter Intro $[$ bad -- which document? $]$
+\item review comments merged $[$ Review of what? $]$
+\end{itemize}
+
+The Commit message body should be limited to 4 to 5 sentences unless your commit
+is introducing a new concept/algorithm in which case lengthy "in-commit
+documentation" is ok (but it does NOT replace regular code documentation)
+  keep them as short as reasonable - if its a early draft and nothing yet to
+  review then a one-linear is ok. As mentioned above, the length of the commit message should stand in relation with the complexity of the commit.
+
+ References in commit messages to files in the repository do not need
+  absolute paths - we know where PRs are, we know where design docs are due
+  to the defined structure.
+
+ Commits are signed off by the engineer that contributed them.
+
+\textbf{You never sign-off work that you did not do.}
+
+%% TODO signoff with DCO would be apropriate here
+%% https://developercertificate.org/
+
+\subsection{Managing Commits}\label{sec:manage_commits}
+
+The workflow used in SIL2LinuxMP allows the usage of 3 different workflows:
+
+\begin{itemize}
+	\item Commit into user-specific branch and send a merge request to the CM
+		(see Figure \ref{fig:cmmergebranch}).
+\item Create a patch against another users branch and send the patch to this
+	user, who will then send a merge request to the CM (see
+	Figure \ref{fig:cmmergecommit}).
+\item Create a patch and send it to the mailing list, so it can be reviewed
+	by others (see Figure \ref{fig:usermerge}).
+\end{itemize}
+
+For now, it is only important to understand those three different workflows,
+guidelines on which one to use will be given later on in Section
+\ref{sec:whichone}.
+
+\subsubsection{Merge of origin/user}\label{sec:mergeuserbranch}
+
+The first way of how your changes get into the SIL2LinuxMP repostiory is
+depicted in Figure \ref{fig:cmmergebranch}. You (the user) made some changes to your branch.
+
+When your branch has reached some level of maturity that you think it can be
+reviewed by the \gls{cm2} send a merge request to
+\href{mailto:sil2cm@osadl.org}{\texttt{sil2cm@osadl.org}}. There is no
+formal format necessary, the merge request message should say something
+similar to:
+
+\begin{verbatim}
+To: sil2cm@osadl.org
+Subject: merge request
+Hello CM, I just finished working with such and such, please
+merge my branch.
+\end{verbatim}
+
+\textbf{IMPORTANT:} A merge request is not a backup method, a merge request is
+issued when the content added/changed/removed results in completing some
+task or step in the current work. If you are not sure about your solution,
+post a RFC instead of a pull request, or push your commits into a personal
+branch (see Section \ref{sec:personalbranches}).\\
+
+The \gls{cm2} reviews your changes and if all is good, the \gls{cm2} merges your branch into the SIL2LinuxMP master branch.
+
+If the \gls{cm2} finds something to be wrong with your branch, your merge
+request is rejected, and you will have to resolve the issues flagged by the
+\gls{cm2} as described in Section \ref{sec:rejects}.
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=6cm]{share/images/CM_merge_branch.eps}
+\end{center}
+\caption{Merge from user-specific branch.}
+\label{fig:cmmergebranch}
+\end{figure}
+
+\subsubsection{Merge of commits by the \gls{cm2}}\label{sec:submitpatch}
+
+Another way to get your changes into the SIL2LinuxMP master branch, is to
+create a patch and send it to \textbf{SIL2review@lists.osadl.org} so others
+may review it. The workflow of this way to submit changes is shown in Figure
+\ref{fig:cmmergecommit}. The Author creates a commit that applies against the
+origin/master (created on top of an up-to-date local copy of origin/master).
+From this commit a patch is created and sent via e-mail to the mailinglist,
+where it can be reviewed by all other subscribers to the mailinglist. The
+review is documented by review tags (see Section \ref{sec:tags}) and of course also
+comments and notes may be given.
+
+Only if the \gls{cm2} feels comfortable with the amount of review a patch got,
+it will be merged into the public origin/master of the SIL2LinuxMP repository.
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=8cm]{share/images/CM_merge_commit.eps}
+\end{center}
+\caption{Submitting changes for review before merging.}
+\label{fig:cmmergecommit}
+\end{figure}
+
+\subsubsection{Merge of commits by the Author}\label{sec:submitotherauthor}
+
+The procedure described in Section \ref{sec:submitpatch} changes a little bit,
+if the change that is to be submitted is not based on origin/master but
+on another users branch. The workflow changes insofar, as the
+commit is not merged by the \gls{cm2}, but instead is merged by the owner of
+the branch that change was made on. This workflow is shown in Figure
+\ref{fig:usermerge}.
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=8cm]{share/images/User_merge.eps}
+\end{center}
+\caption{Submitting changes to another users branch.}
+\label{fig:usermerge}
+\end{figure}
+
+
+\subsection{Conflicts}\label{sec:conflicts}
+
+Minor conflicts can be fixed-up by the \gls{cm2} on merge, for example if it is not a
+content issue but only formatting or the like. If the merge conflict is no
+trivial the commit is rejected by \gls{cm2} and the conflict report is sent to the
+affected authors. What is a trivial conflict? A conflict that:
+
+\begin{itemize}
+\item does not impact safety in any way (documents only - never applies to
+sources, never applies to status of files, never applies to numeric values that
+conflict)
+\item if no content is removed (e.g. two people add a sentence to the end of
+the same paragraph but both sentences are retained)
+\item The conflict arises due to the same content being added by two people
+(e.g. two engineers fix the same typo)
+\item trivial inconsistencies like difference of spacing on indentation
+\end{itemize}
+
+If unsure the conflict is delegated to the involved authors. 
+
+\textbf{NOTE:} Keep your repository up-to-date to reduce the probability of
+conflicts.
+
+\subsection{Rejects}\label{sec:rejects}
+
+Commits which can not be accepted by the \gls{cm2} are referred to as rejects.
+If one or more commits of a pull request do not comply, the CM must notify the
+involved parties by email that the commits will not be merged into the master
+branch. The user branch is reset to valid position. If necessary a backup of
+the broken branch is kept, for example \texttt{reject-1-hofrat-timestamps}.
+This will however not be necessary in all cases -- especially if only minor
+improvements to the commits in question need to be made (e.g. make commit
+messages meaningful), then no copy of the broken branch is kept.
+
+As an author, it is your obligation to correct the problems, and prepare another
+pull request, until your changes are accepted and your work is merged into the
+master branch.
+
+%% ANDI: I'll add another section (or annex?) that does this by example, but
+%% the below paragraph only covers part of the fix, and my not be applicable
+%% in full.
+%A good strategy to cleanup rejected commits is to start a new local branch from
+%the last good position.
+%\begin{verbatim}
+%git checkout -b cleanup broken~3
+%\end{verbatim}
+%Then, pick single good commits from the broken branch into the clean branch:
+%\begin{verbatim}
+%git cherry-pick broken~2
+%git cherry-pick broken~1
+%\end{verbatim}
+
+\subsection{Personal Branches}\label{sec:personalbranches}
+
+In case you need more than one branch to work efficiently, there is the
+possiblity to give to you a personal namespace\footnote{If this is something
+you need, please send an email to
+\href{mailto:sil2cm@osadl.org}{\texttt{sil2cm@osadl.org}}.} on our gitolite
+server.
+
+This makes it possible for you to create and delete branches with a
+well-defined prefix -- but does not give you (or anyone else) any extra
+permissions. The well-defined prefix is "personal/$<$USERNAME$>$/", so if your
+user name is "mmustermann" and you want to create a branch
+"safety\_manual\_dev", all you need to do is:
+
+\begin{verbatim}
+git checkout -b personal/mmustermann/safety_manual_dev
+git push --all 
+\end{verbatim}
+l
+This push will then tell you in it's output that:
+
+\begin{verbatim}
+To ssh://projects.osadl.org:2200/SIL2LinuxMP
+ * [new branch]        personal/mmustermann/safety_manual_dev -> personal/mmustermann/safety_manual_dev
+\end{verbatim}
+
+This new branch has now been pushed to the server and is readable by all, and
+writeable by you. This usage of multiple branches makes the most sense, when
+you are working on multiple topics at the same time, at different paces, and
+not all of those topics shall be merged into master at the same time.
+
+\subsection{Other Repositories}\label{sec:submodules}
+
+Apart from the above described SIL2LinuxMP repository and its branches, there
+are a number of other repositories hosted on projects.osadl.org. All of these
+repositories are integrated into SIL2LinuxMP as submodules. In order to obtain
+a full list of available repositories, you may either use gitolite:
+
+\begin{verbatim}
+SIL2LinuxMP$ ssh -p 2200 gitolite@projects.osadl.org
+Warning: remote port forwarding failed for listen port 58533
+PTY allocation request failed on channel 2
+hello andi, this is gitolite 2.3-1 (Debian) running on git 1.7.10.4
+the gitolite config gives you the following access:
+@R_    	API_Summary
+@R_    	HAZOP_TODOs
+@R   W 	HAZOPtool
+@R_    	HL_HAZOP
+@R_    	HSD_SACs
+@R_    	HS_SACs
+@R_    	SDF_HAZOP
+@R_    	SDF_SACs
+@R_    	SD_HAZOP
+@R_    	SD_SACs
+@R  @W 	SIL2LinuxMP
+@R_    	SPI_HAZOP
+@R_    	SPI_SACs
+@R_    	ST_HAZOP
+@R_    	ST_SACs
+@R_    	Selection_Criteria
+@R_    	UD_HAZOP
+@R_    	UD_SACs
+@R_    	UT_HAZOP
+@R_    	UT_SACs
+@R_    	gitolite-admin
+Connection to projects.osadl.org closed.
+\end{verbatim}
+
+alternatively, you can also use git submodule to obtain the location of
+the submodules in the SIL2LinuxMP repository:
+
+{\scriptsize
+\begin{verbatim}
+andi@sunnyside:~/working_git/SIL2/SIL2LinuxMP$ git submodule status
+-a4bd40df9ba96a3af7b28b096584728ed07f22ca doc/review/Use-Case/HAZOP_Repos/API_Summary
++370eb4efaa9d64a61d64d27da1b1a54886f40a31 doc/review/Use-Case/HAZOP_Repos/HAZOP_TODOs (heads/master)
+ d61969cfbc6d8d6dbfca1a1bbf620221cb33bd69 doc/review/Use-Case/HAZOP_Repos/HL_HAZOP (heads/master)
++20fff6817011ea7e31690b73924662cb31f7bdf3 doc/review/Use-Case/HAZOP_Repos/HSD_SACs (heads/master)
++0f0672a69091a98c0c6d94320af1bf262b4333e9 doc/review/Use-Case/HAZOP_Repos/HS_SACs (heads/master)
++cc6796bb7b0ada4b222c1e08a6c830dbc8edca3c doc/review/Use-Case/HAZOP_Repos/SDF_HAZOP (heads/master)
++45684c86cff610e68bf14d6b003cddff3e62478c doc/review/Use-Case/HAZOP_Repos/SDF_SACs (heads/master)
++cf16925eeeeac68fb606d94467b7a9b8468ded68 doc/review/Use-Case/HAZOP_Repos/SD_HAZOP (heads/master)
++b0f0a427f20ce29c045884e7cc161b22d49e594c doc/review/Use-Case/HAZOP_Repos/SD_SACs (heads/master)
+ c9ded4b5c63372d6251e051a89230118c694c706 doc/review/Use-Case/HAZOP_Repos/SPI_HAZOP (heads/master)
++4fb0716671498ec5621694ce185b5061e555b151 doc/review/Use-Case/HAZOP_Repos/SPI_SACs (heads/master)
++77850a1342a3bae0cae9249b1b047b32ece54080 doc/review/Use-Case/HAZOP_Repos/ST_HAZOP (heads/master)
++d066b555c2aa33cdc0aae0cad48630ede6697758 doc/review/Use-Case/HAZOP_Repos/ST_SACs (heads/master)
++983a2c3f75f1ae8265890828c01983fa029b5acf doc/review/Use-Case/HAZOP_Repos/Selection_Criteria (heads/master)
+ b8b2b334110a6e4663e86a0ed97deeeef107c1a5 doc/review/Use-Case/HAZOP_Repos/UD_HAZOP (heads/master)
++beeb9548af12c1b2b3cad31aaa7f2a7f30458cbd doc/review/Use-Case/HAZOP_Repos/UD_SACs (heads/master)
++98833ab5e9b15b4a818d4325433855d30a42ba86 doc/review/Use-Case/HAZOP_Repos/UT_HAZOP (heads/master)
++9b4ea9a71383413cd874ee65288342ab8e729c1a doc/review/Use-Case/HAZOP_Repos/UT_SACs (heads/master)
++efc688480d20382600f5b586c76e52bcc58098c8 src/tools/HAZOPtool (heads/master)
+\end{verbatim}
+}
+
+\subsection{Selecting a Workflow}\label{sec:whichone}
+
+In Section \ref{sec:manage_commits}, the workflows used/allowed in SIL2LinuxMP
+were presented, leaving one general question open: Which workflow shall be
+used?
+
+This section intends to answer that question. The first step for selecting the
+workflow you should use is to find out what class your commit fits. For
+SIL2LinuxMP classes are defined:
+
+\begin{description}
+\item[Class A / Trivial Changes: ] These are changes that are not critical in
+any way, this mostly includes week reports, notes, slides, etc. Sending these
+as patches to the mailing list would produce an (unnecessary) amount of review
+requests and Prototype source-code (done in src/investigation).
+
+Due to their non-criticality, these changes may be merged without review IF it
+complies with the CM-rules defined in Sections \ref{sec:commits} and 
+\ref{sec:commitmsg}. The worflow used for Class A commits is the merge of
+origin/user as defined in Section \ref{sec:mergeuserbranch} OR if the changes
+are based on another users branch as defined in Section
+\ref{sec:submitotherauthor}.
+
+\textbf{EXCEPTION:} If the author of the changes is the \gls{cm2}, they shall
+be treated as if they were Class B changes.
+
+\item[Class B / Non-trivial Changes: ] These are changes that are considered
+non-trivial because they involve components that are somehow related with the
+safety process or changes to documents that support the process, like this very
+document.
+
+This includes e.g. changes on the design and implementation of T1 and T2 tools.
+
+Submission of Class B commits is via mailinglist (SIL2review@lists.osadl.org),
+the preference is that the \gls{cm2} picks them up an (so the commits have to
+apply on top of origin/master) as described in Section \ref{sec:submitpatch}.
+Alternatively it is permitted to create commits on top of other authors
+origin/user and the owner of that branch applies it after review was done
+(see Section \ref{sec:submitotherauthor}).
+
+\textbf{EXCEPTION:} If the author of the changes is the \gls{cm2}, they shall
+be treated as if they were Class C changes.
+
+\item[Class C / Complex Changes: ] These include everything that is directly
+related to the safety process, including changes to T3 tools, the safety
+argumentation or the use-case.
+
+Submission of the Class C changes is only permitted using the workflow
+described in Section \ref{sec:submitpatch}, however the CM will expect more
+review for these kind of commits than for for Class B commits.
+
+\end{description}
+
+These classes were defined in order to satisfy the following assumptions:
+
+\begin{itemize}
+\item Assure proper review of critical patches while avoiding to spam
+	the mailing list with review requests for non-critical changes.
+	This also is intended to keep reviewing moral high by not bothering
+	everyone with non-safety critical trivial changes.
+\item Keep the \gls{cm2}'s workload to a minimum.
+\end{itemize}
+
+A summary of the classes of commits can be found in Table
+\ref{tab:commit_classes}. The detailed distinctions are as follows:
+
+
+\begin{table}
+\begin{tabular}{|c|l|l|}
+\hline
+Class & Rationale & Identifiers for Class-Members \\
+\hline
+\hline
+A & \textbf{Trivial Changes} & pm/weekreports; pm/meeting\_minutes \\
+ & In order to avoid useless & pm/team; src/investigation; \\
+ & review requests on trivial & doc/other; \\
+ & non safety-related changes. & \\
+\hline
+B & \textbf{Non-Trivial Changes}& src/tools; pm/working\_instructions \\
+ & Changes with some criticality & \\
+ & that need review. & \\
+\hline
+C & \textbf{Complex Changes} & \\
+ & Critical changes & \\
+ & that review. &  pm/pm\_docs; src; doc/review/Use-Case\\
+ &  & \\
+\hline
+\end{tabular}
+\caption{Summary of Commit Classes.}
+\label{tab:commit_classes}
+\end{table}
+
+The main difference between the above described classes is, the amount of review
+that is needed. While the review of the compliance with the \gls{cm} rules and
+the \gls{cm2} is seen as sufficient for class A changes, with growing criticallity,
+more review is required.
+
+\begin{table}
+\begin{tabular}{|c|l|l|}
+\hline
+Class & Required Review & Rationale \\
+\hline
+\hline
+A  & CM only & No direct or indirect impact on safety. \\
+
+\hline
+B & Reviewed-By from one & Only indirect impact on safety. \\
+ & person other than the \gls{cm2}. &\\
+
+\hline
+C & Reviewed-By from at & Direct impact on safety. \\
+ & least three persons other & \\
+ & than the \gls{cm2}. & \\
+\hline
+\end{tabular}
+\caption{Summary of Required Review for each Commit Class.}
+\label{tab:commit_classes}
+\end{table}
+
+

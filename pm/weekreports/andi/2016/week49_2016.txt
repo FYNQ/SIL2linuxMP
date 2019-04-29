@@ -1,0 +1,55 @@
+05.12:
+
+	During the weekend I started to rewrite dlcdm with django, some
+	basic funcitonality is there already, we got data models, and a
+	tool that fills the database.
+
+	tested this on SIL2 repo and busybox, a few problems found with
+	those tests that were no problem to fix
+
+06.12.: 
+	first run of dlcdm on the linux kernel revealed some problems
+	(mostly encoding specific issues).
+
+	implement functionality to download data as .csv the first approach
+	was very slow though, so I re-implemented in a way so data is
+	streamed, and connection is not lost/timed-out even if when 
+	csv files become huge.
+
+07.12.:
+	add basic navigation bar to switch view of commits/developers
+
+	add fixes to database and show them in web-interface
+
+	also store commit subject and message into the DB -- this may be our
+	only chance if we lateron want to referecne int patchwork (because
+	patchwork does not use commit hashes, but instead uses (consecutive??)
+	numbers...) -- which is the goal, although i am not sure yet on
+	how to get the subject-to-link mapping, other than brute-force download
+	of all patchowrk links ...
+
+08.12: 
+
+	Had a short chat with khashimoto today, concering the dlcdm
+	re-implementation. Basically 2 important points came out of
+	this:
+	
+		1. it should not be restricted to the kernel
+		2. multiple projects need to be supported at the same time
+		   (a.k.a -- what repository are we follwoing for the kernel?)
+
+	Now, 1 is not a problem at the current stage, in sofar as the data
+	collection may be not make too much sense (e.g. reviewed-by and friends
+	are not used in busybox, and thus are always 0) -- but the does not
+	matter too much, as the decision which R scripts to lateron run on
+	the data for different elements (kernel, busybox, glibc) is really
+	done on a by-R-script basis. So it works for all kinds of projects,
+	even if some values will stay 0.
+
+	2. is a bit harder, but is mitigated in the same way as patchwork is
+	doing it: support multiple projects, some of which may be different
+	linux repos (linux-stable, linux-next, linux-arm, etc.)
+
+	It probably even makes sense to add a project-comparision e.g. patches
+	in linux-arm that never made it to linux-stable could be found very
+	easily in dlcdm. 

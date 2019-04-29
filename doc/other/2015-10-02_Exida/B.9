@@ -1,0 +1,50 @@
+
+TODO: C19 mapping
+
+  Method                                                ref    SIL2
+1 Software module size limit                            C.2.9  HR
+2 Software complexity control                           C.5.13 R
+3 Information hiding/encapsulation                      C.2.8  HR
+4 Parameter number limit / fixed number of subprogram   C.2.9  R
+  parameters
+5 One entry/one exit point in subroutines and functions C.2.9  HR
+6 Fully defined interface                               C.2.9  HR
+
+\subsubsection{Software module size limit}
+
+\emph{subprogram sizes should be restricted to some specified value,
+      typically two to four screen sizes;} $[$ 61508-7 Ed 2 C.2.9 $]$
+
+That is a very strange size definition and there is little evidence that
+there is any OS that would manage sources at this boundary. 
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: NA
+ \item SW:
+  \begin{itemize}
+   \item module level: while file-size limits are not enforced , nither in
+                       glibc nor in the linux kernel, function size and 
+                       decomposition of functions getting too complex is.
+   \item system level: NA
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Software complexity control}
+
+\emph{Aim: To predict the attributes of programs from properties of the
+           software itself or from its development or test history.} 
+           $[$ IEC 61508-7 Ed 2 C 5.13 "Complexity Metric" $]$
+
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: Not considered / out-of-scope
+ \item SW:
+  \begin{itemize}
+   \item module level: complexity metrics testing by static code analysis
+                       tools
+   \item system level: review effort allocation based on software metrics
+                       (as one of its factors)
+  \end{itemize}
+\end{itemize}

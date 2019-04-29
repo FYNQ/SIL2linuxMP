@@ -1,0 +1,25 @@
+2016-03-16 3h
+
+kuka push problems, denied by hook?
+root@projects:/home/gitolite/.gitolite/logs# grep -rine gyl .
+2016-03-16.08:46:37     live    213.179.131.90  Die generated at line 245 in /usr/share/gitolite/gitolite.pm : W refs/heads/qgylstorff SIL2LinuxMP live DENIED by fallthru<<newline>> <<newline>>
+not pushing to the correct user name, live user is read-only for testing only.
+
+https://b2b.bmw.com/ ASCENT
+talking with andi -- NOT SIL2LinuxMP -- with intel and windriver
+argh, most passwords rejections EVER
+
+opentech.at powerfail, docker problems:
+imap and smtp are fine, because they are running on the host. back then I did
+some experiemntation of also running them in docker containers, but we decided
+to not migrate them: imap:8143, mail:8025, are for testing only.
+in use are: git/ssh:8022, www:80,443, and apt-cacher-ng:3142
+the reason for starting them manually is because docker does iptables, which
+probably conflicts with iptables-persistent.
+after powerfail the docker instances went into EXIT state, and have not been
+removed completly, which is what the docker-stop script does by default.
+So, when trying to start them with /root/docker/start.sh, docker complained
+about existing instances with this name. after removing them completely,
+they started up fine.
+
+/home/georg/screenlog-2016-03-17-docker-problems-after-powerfail

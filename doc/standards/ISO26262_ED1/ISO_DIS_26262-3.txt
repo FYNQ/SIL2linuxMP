@@ -1,0 +1,313 @@
+   FILE: ISO_DIS_26262-3(E)-Character_PDF_document.pdf
+   Title:
+   Date: 2010
+   Keyworkds:
+   Summary:
+   Introduction, Foreword, Section 1 Scope, Section 2 Normative refs, 3
+   Terms, definitions, abbreviated terms, 4 Requirements for compliance:
+   identical in all parts skipped. see notes to part 2 !
+
+   5 Item definition:
+   5.1 Objectives: define item in a clear and understandable way
+   Not really clear why this is not in part 1
+
+   5.2 General:
+   defines requitements for itesm and recomendations to ensure that the
+   safety related activities can be performed
+
+   5.3 Inputs to this clause:
+   No prerequisites - though the following is allowed as supportive input
+   "Any information that already exists concerning the item, e.g. a
+   product idea, a project sketch, relevant patents, the results of
+   pre-trials, the documentation from predecessor systems etc."
+   TODO: this would need to be clearly specified in any use-case to have a
+   well defined starting point !
+
+   5.4 Requirements and recommendations:
+     * 5.4.1 functional req. and dependencies: functional, non-functional
+       and legal
+     * 5.4.2 already known safety requirements: similar functions,
+       behaviors, consequences
+     * 5.4.3 item and item interfaces shall consider
+          + elements of the item
+          + assumed impact of item
+          + imposed requirements
+          + emitted requirements
+          + e) not realy clear what this means
+            TODO: clarify
+          + use-case
+            TODO: ref as justification for use-case approach
+
+   6 Initiation of the safety lifecycle:
+   6.1 Objectives
+     * distinguish between new development and monidifcation
+     * define SLC activities for modification
+
+   6.2 General
+   definition of new/re-used items and the tailored SLC
+
+   6.3 Inputs to this clause
+     * 6.3.1 The item definition summarized in 5.5
+       This is a bit inconsistent as in 5.X no requirement to identify new
+       or pre-existing is made
+       BUG(?) 5.X needs to note new/pre-esiting ?
+     * 6.3.2 Any other info... very vague...
+
+   6.4 Requirements and recommendations
+     * 6.4.1 Development category: "It shall be determined whether the
+       item is a new development, or if it is a modification of an
+       existing item with already existing work products in accordance
+       with ISO 26262, or if it is a modification of an existing item with
+       already existing work products."
+       NOTE: this indicates that items that are non-26262 have been
+       considered
+          + a) new -> 5.2 b) modified -> tailor SLC
+          + c)
+            "In the case of the reuse of already existing systems or
+            elements, activities of ISO 26262 may be tailored, providing
+            that the applicable work products are available and comply
+            with the requirements for the corresponding work products of
+            ISO 26262."
+            TODO: this is a very harsh statement that any such item must
+            comply with ISO 26262 see clause 4!
+            TODO: note as "to be clarified" in report
+     * 6.4.2 Impact analysis and tailored safety lifecycle in the case of
+       modification
+          + 6.4.2.1 analysis of change to item AND environment
+          + 6.4.2.2 analysis shall address change of previous and future
+            conditions - considering operations, interfaces, instalation
+            and env
+            BUG(?) this is a subrequirement of 6.4.2.1
+          + 6.4.2.3 description of modifcaiton (a restatement again)
+          + 6.4.2.4-6.4.2.8 are a restatement of 6.4.2.1 and should be
+            subrequirements and not in the same hierarchy - this is a bug
+            BUG: improper structuring of requiremnts
+          + 6.4.2.9 tailoring shall be based on the analysis results and
+            follow 26262-2 6.4.3.1/3
+       6.5 Work products
+       a restatement of 6.4.2.9 - this is inconsistent ither it needs to
+       include 6.5.3.9 or 6.4.2.9 needs to be moved here
+       BUG: inconsistent structure
+       7 Hazard analysis and risk assessment
+       7.1 Objectives
+       Hazard analysis and risk assessment on ITMEs (?? huh ??)
+       TODO: is this really on item level ?
+       7.2 General
+       ASIL derived from impact factors - severity, probability of
+       exposure and controllability - in assumed situations
+       (use-cases/syenarios)
+       Def: Use-Case == coverage of functional behaviour
+       TODO: come up with a "formal" definition of use-case
+       "Hazard analysis and risk assessment is concerned with setting
+       requirements for the item, such that unreasonable risk is avoided."
+       TODO: check where the system comes in !
+       7.3 Inputs to this clause
+       Item definitions (from 5.5) - thats it !
+       7.4 Requirements and recommendations
+
+     * 7.4.1 the hazard analysis and risk assessment shall be based on the
+       itme defintiion!
+     * 7.4.2 - nice - a loop in the requirements :)
+       BUG - loop in requirements
+     * 7.4.3 not quite clear - sounds like a subrequirement to 7.4.1
+       rather than an independent requirement
+     * 7.4.4 Situation analysis and hazard identification
+          + 7.4.4.1 modes including forseable missues modes
+          + 7.4.4.2 operational (Use-cases) shall be defined
+            TODO: ref for use-case argument
+          + 7.4.4.3 use a systematic method for hazard analysis (...doh..)
+          + 7.4.4.4 hazards shall be defined in terms of conditions that
+            can be observed at vehicle level
+            TODO: thats a quite interesting concept, but unfortunately not
+            much substantiattion - connectiong hazard analysis to the
+            system ? this clause would require that the vehicle be known
+            during item analysis !!
+          + 7.4.4.5 determin consequences
+          + 7.4.4.6 note hazards out of scope identified - is missuse
+            de-scoped in 26262 ?
+            TODO: clarify missues handling
+     * 7.4.5 Hazard classification
+          + 7.4.5.1 hazards in 26262 scope are to be classified
+          + 7.4.5.2 Estimation of potential severity
+               o 7.4.5.2.1 severity classes S0-S3 are to be assigned to
+                 each hazard
+                 TODO: clarify role of generic functionality - the kernel
+                 does not pose a hazard in it sself but only in
+                 conjunction with some application
+                 TODO: ref as justification for USe-Case appraoch
+               o 7.4.5.2.1 Note 3: "NOTE 3 The estimation considers
+                 reasonable sequences of events for the situation being
+                 evaluated."
+                 TODO: integrate in "design rules" for Use-Case
+               o 7.4.5.2.2 - S0 to S3 highly non-linear scale !
+                 TODO: clarify what DRA is this based on?
+          + 7.4.5.3 Estimation of the probability of exposure in the
+            operational situations
+               o 7.4.5.3.1 probability of exposure of operational
+                 situations classified as E0-E4
+                 Note: the ref to "target market" in notes 1-4 is a bit
+                 strange
+                 TODO: clarify the term target market in this context
+               o 7.4.5.3.2 one vehicle only - ignroe number of vehicles -
+                 interesting !
+                 Note: this is quite different than the FAA approach on
+                 "fleets of aircraft"
+               o 7.4.5.3.3 E0 class needs a justification (well the other
+                 do to - so whatt is the point of explicitly listing E0 ?)
+          + 7.4.5.4 Estimation of controllability
+               o 7.4.5.4.1 - controlability shall be estimated... C0-C3 -
+                 nice
+                 TODO: what is the basis for such an estimation ?
+               o 7.4.5.4.2 - C0 "anyone can handle this" type case
+          + 7.4.6 "An ASIL shall be determined for each hazardous event
+            using the estimation parameters severity (S), probability of
+            exposure (E) and controllability (C) in accordance with Table
+            4"
+            TODO: generalize this for "Use-Case" appraoch
+            Note: S0 not in table 4 - interesting not even for
+            high-frequency events!
+          + 7.4.7 operational situation description (level of detail) must
+            be sufficient for ASIL assignment
+            TODO: add to Use-case requirements
+          + 7.4.8 for each hazard define safety goal == ASIL, goals can be
+            joined (highest ASIL in pack)
+            NOTE: interesting that no "unless independent" is included -
+            so items are implicitly assumed to be a single FCU ??
+            TODO: clarify relation FCU/item !
+          + 7.4.9 hazard and ASIL assigment shall be reviewed (huh ? ain't
+            this under QA/CM implicitly ?)
+     * 7.5 Work products
+          + 7.5.1 Hazard analysis and risk assessment (report)
+          + 7.5.2 safety goals (and derived requirements)
+          + 7.5.3 verification (review) of 7.5.1/7.5.2 outputs
+
+   8 Functional safety concept
+   8.1 Objectives
+   "The objective of the functional safety concept is to derive the
+   functional safety requirements, from the safety goals, and to allocate
+   them to the preliminary architectural elements of the item or to
+   external risk reduction measures in order to ensure the required
+   functional safety. "
+     * safety goals per element -> safety requirements
+     * safety goals per element -> (system) safety application conditions
+
+   TODO: ref as principle of deriving from Use-cases
+
+   8.2 General
+   Safety Goal ->
+     * safety mechanism - functional req.
+     * safety measures - non-func (and func) req.
+     * func req allocation to elements
+
+   TODO: integrate 8.2 in the Use-Case requirements (also compare to part
+   10 SEooC figure !)
+
+   NOTE: while the hierarchical de-composisiont is helpfull, this would
+   actually be the right place to introduce GSN
+
+   8.3 Inputs to this clause
+   8.3.1 Prerequisites
+     * Items (clause 5)
+     * Hazard analysis and risk assessment
+     * Safety goals
+
+   NOTE: strange that operational szenarios are not mandatory input as
+   notablye hazard analysis and safety goals do not make much sense
+   without these ! (and no the operational states and system states do not
+   cover this)
+
+   8.3.2 Further supporting information
+     * Preliminary architecture(s)
+     * Functional concepts (huh ?)
+     * Operational modes and system states
+
+   NOTE: this is FAR less than 61508-2/3 Ed2 7.2 !
+
+   8.4 Requirements and recommendations
+   NOTE: recomendation in a normattive doc ?...
+
+   pointer to part 8 clause 6 - hmm... whats the point of this ?
+
+   8.4.2 Derivation of functional safety requirements
+     * 8.4.2.1 "The functional safety requirements shall be derived from
+       the safety goals and safe states, considering the preliminary
+       architectural assumptions, functional concept, operating modes and
+       system states."
+       BUG: this is inconsistent as preliminary arch, func concepts, and
+       system states are listed as "nice to have" in 8.3.2 but not
+       mandattory (no shall)
+     * 8.4.2.2 "At least one functional safety requirement shall be
+       specified for each safety goal."
+       Thats outright braindead - QA/CM should ensure traceability not
+       such suspender clauses - this should be qualified as bug!
+     * 8.4.2.3 for each safety req:
+          + operational mode
+          + Fault tolerant time interval
+            TODO: how ever that is specified...part 1 1.45 does not help
+            much here
+          + safe states (if reachable)
+          + Emergency operation interval (degraded mode of operation time
+            limit while transiting to safe state)
+          + redundancy (and no independence req ?? CCFs !)
+     * 8.4.2.4 "The warning and degradation concept shall be specified" -
+       does "warning" qualify as "other means AKA driver ?"
+     * 8.4.2.5 "If a safe state cannot be reached by immediately switching
+       off, an emergency operation shall be specified."
+       TODO: this could be a tricky one for an OS !
+     * 8.4.2.6 (see also 7.4.4.4!) should this not have happened during
+       the justification for the assigned controlability ? see 7.4.5.4 -
+       not clear what the extension is tthat 8.4.2.6 is providing ?
+       TODO: clarify
+
+   8.4.3 Allocation of functional safety requirements
+     * 8.4.3.1 A safety architecture concept shall be developed (or
+       re-used/referenced see 8.3.2)
+       BUG(?) 8.3.2 and 8.4.3.1 kind of overlap/conflict - depending on
+       how one reads it - the prime issues seems to be independence/CCF
+       coverage here.
+     * 8.4.3.2 The functional safety requirements shall be allocated:
+          + allocation to elements
+          + ASIL shall be inherited (whats tthe point of such a sub-clause
+            ?)
+            TODO: clarify
+          + highest asil wins - again elements seem to "have no
+            independence by definition"
+            TODO: clarify - well for the kernel its ok thatts a single FCU
+          + decomposition into sub-systems/multiple systems - whats the
+            point of this sub-clause ? covered by a
+          + ASIL decomposittion -> partt 9 Clause 5
+          + allocation to "other technologies" -> no ASIL
+            TODO: what is the rational for this sub-clause ? don't get it
+     * 8.4.3.3 for elements using "other technologies"
+          + derived safety requirements
+          + interface requirements
+          + "ensure through specific means" - huh ?
+            TODO: what does this mean?
+     * 8.4.3.4 for elements relying on "external risk reduction"
+       BUG: external risk reduction is not defined in part 1
+          + derive and allocate safety req
+          + interface req
+          + if external risk reduction include E/E -> 26262
+          +
+          + "ensure implementtation" - ....
+       NOTE: 8.4.3.3 and 8.4.3.4 seem to be unspecific place holders
+       "hooks" more than acttual requirements - kind of an way goal in GSN
+     * 8.4.4 verification of functional safety concept -> part 8 clause 9
+     * 8.4.5 evaluate safety requirements to ensure effectiveness.
+       considering the "behavior of the fault"
+     * 8.4.6 evaluation criteria shall be specified in safety concept
+       BUG(?) should this not be a bit more stringent like pass/fail
+       criteria ?? this is weak !
+     * 8.4.7 review to ensure safety-goal <-> safety requirements match
+       TODO: is this nott covered by 8.4.4 ??
+
+       8.5 Work products
+
+     * Functional safety concept
+     * Review of functional safety concept
+
+   Kind of an outline for the "preliminary safety case"
+
+   Comment: quite a few inconsistencies - but never the less a lott of
+   relevant infputs for Use-case definitions
+   Reviewer: hofrat

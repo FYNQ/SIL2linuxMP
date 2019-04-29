@@ -1,0 +1,87 @@
+\section{Adding content}
+
+Adding files and directories to the git tree:
+\begin{itemize}
+\item if they are external documents you find on the web then:
+ \begin{itemize}
+ \item only add documents that you actually read - no "google and dump" please !
+ \item List the sources in the document or in the html overlay tree
+ \item make a local copy (if links are not reliable) and in that case
+commit the pdf (or other portable format) file as a seperate commit
+with the URL in the commit message.
+ \end{itemize}
+\item if it is a new document you started
+ \begin{itemize}
+ \item note the initial author in the file (mandatory)
+ \item reference to the related DLC phase (mandatory)
+ \item reference to clause in standard (if possible)
+ \item use the appropriate templates (mandatory)
+ \end{itemize}
+\item Every document gets a history tracking section - don't make this fancy -
+keep it simple and sweet.
+\item if a document is only temporary (i.e. some notes you are collecting)
+ \begin{itemize}
+ \item check them in any way and simply state in the file that this is a
+     temporary document
+ \item for documents that are notes only include your name in the filename
+     (e.g. 61508\_1\_notes.hofrat)
+ \item give it names that indicate that it is not permanennt (i.e. notes, tmp)
+ \end{itemize}
+\end{itemize}
+
+\subsection{Indexing}
+
+\begin{itemize}
+\item Every file is to be indexed in the HTML overlay tree
+
+\item if the document does not fit into any of the existing categories in
+   the index.html file - then request a new index category.
+
+\item if you need to create a new top level directory (that is in the first
+   or second hirarchy) then get it approved by the Configuration manager
+
+\item Each index entry shall include a short:
+ \begin{itemize}
+ \item description of the new file so that it can be accessed with resonable
+     effort.
+ \item If usefull include a keyword section.
+ \item if comments are more elaborate or have been merged into an other
+     document add a reference to that document.
+ \end{itemize}
+
+\item Each index entry should note who put the document in.
+\end{itemize}
+
+\subsection{Document Headers}
+
+\begin{itemize}
+\item Use templates if available (see pm/templates/index.html) and this
+   if no template is available (or request creation of a new
+   template !)
+
+\item Documents that are permanent documents (deliverables) should atleast
+   contain:
+
+\begin{verbatim}
+ Author: Name
+ Review:
+ Date: Month Day Year
+ Keywords: (may be empty)
+ Status: initial draft, discussion draft, draft proposal, release, final
+ Refs: Standard Section
+ DLC: phase
+ QA: {anual review,initial review}
+ Format: {txt,tex,html}
+ Tracking: GIT (if other tracking is needed let me know)
+\end{verbatim}
+
+   This is not needed for notes or intermediate documents (those can be
+   tracked from git directly) but it does not hurt ither.
+
+   This is not for the final versions (they have more detailed formating
+   etc.)
+\end{itemize}
+
+   These rules are for the intermediate documents.
+
+   Any CI is managed via the CMP - see the section on CIs there.

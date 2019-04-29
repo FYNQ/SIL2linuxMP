@@ -1,0 +1,19 @@
+
+script: check_for_signature_return_match2.cocci
+./kernel/locking/percpu-rwsem.c:113 WARNING: return of wrong type
+        int != unsigned int
+
+config:
+ x86_64_defconfig + CONFIG_UPROBE_EVENT (implies CONFIG_PERCPU_RWSEM=y)
+
+file:
+ 0001-locking-use-consistent-types-when-accessing-fast_rea.patch 
+
+mail: locking:
+ --to="Peter Zijlstra <peterz@infradead.org>" --cc="Ingo Molnar <mingo@redhat.com>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 18 2015
+
+findings:
+ none

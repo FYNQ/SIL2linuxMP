@@ -1,0 +1,64 @@
+From 30dd32bfbe68f94ae4f668001bb73b630c1cfadc Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Sat, 23 May 2015 18:24:32 +0200
+Subject: [PATCH] sched: remove implicit unsigned long - int - unsigned long
+ conversion
+
+Type-checking coccinelle spatches are being used to locate type mismatches
+between function signatures and return values in this case this produced:
+kernel/sched/fair.c:4987 WARNING: return of wrong type 
+         int != unsigned long
+
+get_cpu_usage() has one user update_sg_lb_stats() in which it is called:
+  sgs->group_usage += get_cpu_usage(i);
+as group_usage (from struct sg_lb_stats) is unsigned long this
+effectively is a unsigned long -> int -> unsigned long automatic type
+conversion which has no effect as it never can pass SCHED_LOAD_SCALE
+which is < INT_MAX (on 32bit systems it has no effect either).
+
+proposal: make get_cpu_usage return unsigned long
+
+patch was compile teseted for x86_64_defconfig 
+
+patch is against 4.1-rc4 (localversion-next is -next-20150522)
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+Question:
+"usage" in get_cpu_usage() is in the range of [0..SCHED_LOAD_SCALE] which
+is 2**10 (could be up to 2**20 (currently disabled see sched.h:55) but
+from code reading it seems it group_usage would eventually overflow as it 
+is only being incremented but never decremented or reset ?
+
+load_balance()
+ -> find_busiest_group()
+   -> update_sd_lb_stats()
+     -> update_sg_lb_stats()
+        ...
+        sgs->group_usage += get_cpu_usage(i); 
+
+which returns (unsigned long) utilization_load_avg or cpu_capacity_orig
+and seems to always be positive, so group_usage would eventually overflow ?
+
+what am I missing here ?
+
+ kernel/sched/fair.c |    2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 1dbeea9..7c169a8 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -4978,7 +4978,7 @@ done:
+  * Without capping the usage, a group could be seen as overloaded (CPU0 usage
+  * at 121% + CPU1 usage at 80%) whereas CPU1 has 20% of available capacity
+  */
+-static int get_cpu_usage(int cpu)
++static unsigned long get_cpu_usage(int cpu)
+ {
+ 	unsigned long usage = cpu_rq(cpu)->cfs.utilization_load_avg;
+ 	unsigned long capacity = capacity_orig_of(cpu);
+-- 
+1.7.10.4
+

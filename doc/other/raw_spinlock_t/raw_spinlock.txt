@@ -1,0 +1,190 @@
+Raw spin locks in mainline and -rt
+
+A brief clarification attempt
+
+The main reason there are raw_spin_locks is for those cases that can not be
+converted into a thread context. The main locations for that are: 
+ * timer interrupt infrastructure, that helps with scheduling;
+ * scheduler itself;
+ * some error handling like MCE (machine check exceptions);
+ * non-threaded interrupts
+ * and in some cases debugging code.
+These require locks being taken in a context that can not be scheduled.
+
+raw_spinlock_t in Mainline:
+*  In mainline raw_spin_locks document the low level nature of the lock 
+   which should not be preempted (e.g. due to performance reasons or due
+   to hardware interaction that is not arbitrarily delayable). Otherwise 
+   there is *no* functional difference for mainline. Semantics are 
+   equivalent to spin_lock and lockdep/sparse checking will work as usual.
+*  In mainline spin_*() are just one line wrappers to the raw_spin_*()
+   functions like:
+static inline void spin_lock(spinlock_t *lock)                                  
+{
+        raw_spin_lock(&lock->rlock);
+}
+*  spinlock_t contains a raw_spinlock_t and are effectively the same
+   structure with respect to the lock.
+
+What are they good for:
+*  Provide anotated locks which cannot be converted to sleeping locks in 
+   preempt-rt as preperation of mainlining PREEMPT-RT.
+*  In mainline the only code that should use raw_spinlock_t is the 
+   spinlock code it self, scheduler and some low-level handlers as well
+   as in some cases debugging code. 
+
+Some (probably incomplete) rules:
+* "It would of course be better to not use raw spinlocks at all. It's an
+   internal implementation detail and drivers shouldn't go poking at it:"
+   Andrew Morton [1]
+*  Wherever a lock can not be converted to a mutex a raw lock would be
+   needed - that is if moving to a mutex would result in deadlock/livelock
+   then a raw_lock is needed.
+*  They were to be reserved for cases where their behavior was necessary
+   like, to synch with IRQF_NODELAY ("hard irq") handlers, and in other cases
+   where preemption would be wrong even if it would technically be possible.
+*  Individual driver code should not be using raw_spinlock_t - if at all 
+   then via suitable (e.g. subsystem level) abstractions as a helper
+   function (or macro) which does the raw_spin_lock* locking *and* the
+   driver operation.
+*  raw_spinlock_t IFF it ever needs to be called in a preempt_disable() and/or 
+   local_irq_disable() section. 
+*  raw_spinlock_t for any spin_locks used by the timer and non-threaded
+   handlers - that is all irq handlers marked IRQF_NODELAY|IRQF_DISABLED
+*  thread/process context must disable local interrupts before accessing a 
+   raw spin_lock 
+*  If they are needed for -rt then they should go into patches in the -rt
+   tree for review and not into mailinei directly.
+     "raw_spinlock_t in PREEMPT_RT != raw_spinlock_t in the upstream kernel.
+      (and dont be worried, any necessary raw_spinlock_t annotations _will_
+      move upstream together with PREEMPT_RT, once that feature is being
+      merged, so your code is not missing out on anything.)
+      The only code that should use raw_spinlock_t in the upstream kernel is
+      the spinlock code and occasionally some debugging code...." 
+      Ingo Molnar [2]
+*  Any use of a raw_spinlock_t should be explained in the code
+
+Non-arguments:
+*  Performance: In mainline there is no performance difference between 
+   raw_spinlock and spinlock.
+*  In PREEMPT_RT the performance gain in some corner case can have
+   significant impact on real-time properties so regular spinlocks should
+   be used.
+
+Semantics:
+*  Non-preemtible - calls preempt_disabled/enable
+*  Non-migrateable - via preempt_disable
+*  raw_spin_locks are FIFO order - no owner - no boosting/PI
+*  raw_spin_locks are not necessarily a full barrier - they only garantee
+   that:
+       a STORE before the critical section can not be reordered with any
+       LOAD/STORE inside the spinlock protected section.
+   see Documentation/memory-barriers.txt for the full story
+
+Usage:
+*  When protecting access in interrupt context cross cpu with a global lock
+*  Even for per_cpu locks, where raw_spin_lock would technically not be
+   needed if it is assured that there is no grabing of foreign CPU locks,
+   raw_spin_lock are used if ever locked in hard irq context.
+*  raw_spin_locks accessed in a threaded context must disable interrupts 
+   before accessing a raw_spinlock_t.
+
+Examples:
+
+Usage with global locks from interrupt context:
+
+ unsigned long flags;
+ local_irq_save(flags);
+ ...
+ raw_spin_lock()
+ ...
+ raw_spin_unlock()
+ ...
+ local_irq_restore(flags);
+
+ it is not uncommon to split the local_irq_disable and raw_spin_lock so
+as to minimize the spin_locked time - this also leads to some code having
+seemingly inbalanced locking of the form:
+
+ local_irq_save(flags);
+ ...
+ raw_spin_lock()
+ ...
+ raw_spin_unlock_irqrestore(flags)
+
+while technically ok it should be avoided for readability and ease of
+static code checking.
+
+for simple cases:
+
+ raw_spin_lock_irqsave(flags)
+ ...
+ raw_spin_unlock_irqrestore(flags)
+
+
+Usage with global locks from process context:
+
+ unsigned long flags;
+ local_irq_disable();
+ ...
+ raw_spin_lock()
+ ...
+ raw_spin_unlock()
+ ...
+ local_irq_enable();
+
+Exceptions: in linux 4.8.0 
+ arch/arm/kernel/smp.c:ipi_cpu_stop() which does not have
+ interrupts disabled.
+
+Implementation:
+
+ Raw spinlocks are generated inline functions (__raw_*_lock*) that are 
+ now directly called but can be called via the exported names 
+ _raw_spin_*lock*() - see kernel/locking/spinlock.c.
+
+
+PREEMPT_RT:
+
+In -rt converting sleepable spin_lock to raw_spin_lock is needed 
+to avoid scheduling in atomic context bugs. The symptoms would be
+something like:
+
+<snip>
+ BUG: sleeping function called from invalid context at
+      kernel/locking/rtmutex.c:917
+ in_atomic(): 1, irqs_disabled(): 128, pid: 477, name: ping
+ Preemption disabled at:[<ffff80000017db58>]
+ kprobe_perf_func+0x30/0x228
+<snip>
+
+In other cases e.g. switching preempt_disable() to a local_lock() also 
+needs to be a raw_spin_lock (or it could get preempted which would change
+the intended behavior).
+
+A relativley large number of raw_spin_lock*  are used in profiling/perf 
+related code as this can be called in any context thus raw locks are needed
+to be safe in -rt. For code that can be called in any context this will
+also be needed.
+
+Typical examples:
+
+low level functions that need a small set of non-atomic functions to always 
+be treated as atomic. A common example is irq_chip.irq_mask/umask functions 
+that need to provide guaranteed atomic read/modify/update for a interrupt 
+controller.
+
+static void unmask_megamod(struct irq_data *data)
+{
+        struct megamod_pic *pic = irq_data_get_irq_chip_data(data);
+        irq_hw_number_t src = irqd_to_hwirq(data);
+        u32 __iomem *evtmask = &pic->regs->evtmask[src / 32];
+
+        raw_spin_lock(&pic->lock);
+        soc_writel(soc_readl(evtmask) & ~(1 << (src & 31)), evtmask);
+        raw_spin_unlock(&pic->lock);                                            
+}
+
+
+[1] https://lkml.org/lkml/2007/11/12/250
+[2] http://lkml.org/lkml/2007/11/14/85

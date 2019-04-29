@@ -1,0 +1,447 @@
+
+July 1st
+
+ travel to Heidelberg
+
+July 2nd
+  
+ Heidelberg OSADL workshop 
+
+July 3ed NOP
+
+ dead after nightrain back
+
+July 4
+
+mail: cocci
+      Julia Lawall "[Cocci] Various minor parsing bugs" - doc fixups 
+        thread added to cocci
+      Andreas Platschek "DA Boehm" - review notes
+
+ Documentation: 
+   starting at raw_spinlock_t documentation
+   collecing material in git/RT/Raw_Locks
+
+ Background:
+   Safety Critical System Handbook (Smith/Simpson)
+   looks quit usable
+   ..notes in book for now
+
+ RT:
+   phone discussion with tglx - traceability issues
+     missing documentation, patch cleanups (status
+     and what can/should/may be contributed)
+
+July 5
+
+mail:
+
+ Background:
+   http://who-t.blogspot.fr/2009/12/on-commit-messages.html
+     TODO: ref in working instructions
+   Safety Critical System Handbook (Smith/Simpson) cont.
+ 
+ Documentation: 
+   raw_spinlock_t documentation cont.
+   reviewing use in mainline linux (by commits)
+   first version sent to steven for a review
+   added to doc/design/RT/raw_spinlock.txt
+     indexed and linked.
+
+ kernel bug scanning
+   a few minor (dead-code) bugs and
+   one HZ/5000 which always resulted in being 0 fix
+   added to doc/verification/kernel/bugs/
+
+ SIL4linuxDB on 192.168.1.225 - still needs some cleanup
+   notably language cleanups :)
+   web-frontend not yet working.
+ 
+ Reading up on LKML July 7/8 
+
+July 9 M
+
+mail: rt,cocci
+      Avinash Patil "Re: [PATCH] mwifiex: drop condition with no effect" 
+        - difference of messages clarified - resend cleanup - added to kernel
+      Wang Ye "Re: For advice" - clearifying test setup for inherent 
+        diversity assessment.
+      Jul 07 Koehrer Mathias "How to measue the total CPU specific load"
+        load measurement with isolcpus=1-31 ->
+        CONFIG_VIRT_CPU_ACCOUNTING_GEN (may) resolve this
+        added to rt.
+      Jul 07 Junghak Sung "[cocci] Ask for help" - transformation of types
+        only problem - can only be solved partially with coccinelle.
+        thread added to cocci.
+ 
+ Background:
+   Safety Critical System Handbook (Smith/Simpson) cont.
+     refs on competence and role structuring - some relevant refcdocs
+     located
+
+ cocci-script:
+   playing with simple scanners for verifying/quantifying defensive
+     programming in the linux kernel - not really working yet
+
+
+ SIL4linuxDB on 192.168.1.225 - rerunning with changed
+   kernel - smaller subset for testing (or it runs a full day).
+   web-frontend still not working -> mail to wangye
+
+ DA Stocklasser:
+   DLC overview clarrified/aggreed
+   Outline/focus of sections
+   Scientific topics - selling reliability groth theory 
+   Roadmap and integration in SIL2LinuxMP struct.
+
+
+July 10 M
+
+mail: rt
+      John Kacur "[PATCH 0/6] Various rt-test patches"
+        cleanup series for rt-tests - added to rt, tools
+ 
+
+ cocci-script:
+   simple scanners for verifying that atleast one pointer of the parameter
+     list was checked in ALL control paths - working - data looks
+     correct - refinment needed.
+   added to src/tools/cocci/defensive.
+   indexed and linked.
+     simple scanners:
+     * param_is_checked_single.cocci - check for pointer validation
+     * param_is_not_checked_single.cocci - check for absence of ptr val.
+     does not yet seem to cover all cases
+ 
+ SIL4linuxDB on 192.168.1.225 - rerunning with changed
+   kernel - smaller subset for testing (or it runs a full day).
+   "Sorry that you kernel config of "Gcov" seems not correct
+    ==> Please recompile kernel, at least choose on:
+        "CONFIG_GCOV_KERNEL" and "CONFIG_GCOV_PROFILE_ALL" two options"
+   the problem is that it is on :(
+   "Symbol: GCOV_PROFILE_ALL [=y] "
+   config - sil4linuxdb.testconf
+   ftrace results look ok though - so path settins should be correct now.
+     rebuilt from scratch - config fixed up - changing config
+     and rebuilding -> conflict with package name (was identical - might be
+     the actual cause -> TODO clarify build process).
+
+    
+July 11 M 
+
+ SIL4linuxDB on 192.168.1.225 - rerunning with changed
+   still lots of "cat: sigmacrolist.txt: No such file or directory|
+   in build of posixtestsuit
+   idle results for HZ 250 voluntary preempt vs 250 preemptive
+     some gcno files are build but most are missing
+     not clear what the cause is.
+     
+ 
+July 12 M
+
+mail:
+
+
+ Code analysis - 
+   gcc --verbose-asm -O2 -g -Wa,-adhls hello.c > hello.s
+   gives you a bit more detail of what is going on - the -0-verbose-asm
+   might want to go into scripts/mklst as well ?
+ 
+ SIL4linuxDB on 192.168.1.225 - rerunning with changed
+   gcc-4.9 default on Debian 8.1 but kernel is usng 4.6.3 for x86_64
+   using https://www.kernel.org/pub/tools/crosstool/ for x86_64 build 
+     x86_64-gcc-4.6.3-nolibc_x86_64-linux.tar.xz
+     no change - it seems that gcov in linux-next is not owrking
+       or I have some setup problem beyond just kernel version.
+
+July 13 M
+
+mail:
+      Adreas Platschek "truck factor"
+<snip>
+http://mtov.github.io/Truck-Factor/ 
+<snip>
+        the algorithm does seem very heuristic but never the less interesint
+        added to sil2
+
+ SIL4linuxDB on 192.168.1.225 - rerunning with changed
+   manually running gcov on the running kernel shows
+<snip>
+/sys/kernel/debug/gcov/home/long/project/kernel/linux-stable/kernel/sched/core.gcno:version
+'406*', prefer '409*'
+Segmentation fault
+<snip>
+   so the autoselection of gcov format does not seem to be working ?
+
+July 14 M
+
+ DA Beohm review meeting vienna
+
+July 15 M
+
+mail:
+      Julia Lawal "[SIL2LinuxMP] Minimal kernel source code 
+        [SIL2LinuxMP scope]"
+        review of tartler.mp4 - not really the issue at hand
+        as the config is known but the code paths are not - never
+        the less it would be an interesting approach to see
+        if one can kick out more from the minimal config.
+        - added to sil2.
+
+  TIP Task3 cont.
+    61508 7.5 - kind of a real mess here.
+    added to S_3_b - along with a few TODO tags.      
+
+  SIL4LinuxDB on 192.168.1.225
+    partial resolution by fixing printf->print in 
+      two python scripts
+    buit ctags manually (make ctags in kernel tree)
+    still some problem with resolving gcov data (gcno files)
+
+
+July 16 M
+
+mail: gcc-help
+      Markus Trippels "-flto=N" - clarification of lto
+        flag usage for linking - added to gcc-help
+
+  SIL4LinuxDB
+    cleanup of 202.201.0.218 - need a new disk 300GB of data
+    new 2T disk by the end of this week.
+ 
+  DA Beohm - final version review
+    MA_LucasBoehm_Coliminder_Safety_V1.2.pdf
+  
+  TIP Task3 cont.
+    7.7 completed 
+    7.8 marked defered (this is generic and needs to be handled independent
+        of the sepcifics of 7.2.4.13 b)
+    need a rerun of 7.7 notes - too much overlap (again)
+
+  2. Arch workshop prep starteed
+     Use-Case mapping/requirements detilas
+     notes in review/2nd_Arch_Workshop
+
+
+June 17 M
+
+mail: kernelnewbies
+      Zhou Yunlong "Re:Re: -r error" - fix should not
+        be needed (seems like there are some diffs not merged...bad)
+        added to sil2
+      Sudip Mukherjee "Re: goto???" - discussion thread about the
+        use of goto - added to workflow
+      Bernd Petrovits "Re: goto???" - good summarizing response to the
+        discussion thread on goto - thread added to workflow
+      Nariman Poushin "Re: linux-next: build warnings after merge of the
+        regmap tree" - fixup policy discussoin - added to workflow
+      Luis de Bethencourt "Re: goto???" 
+<snip>
+http://videlalvaro.github.io/2015/02/programming-myths.html
+<snip - added to doc/investigation/CodingStyle>
+      Desai, Krishnaji "RE: [SIL2LinuxMP] Minimal kernel source code
+        [SIL2LinuxMP scope]" - nice experiment !!
+<snip>
+     http://stackoverflow.com/questions/7353640/strip-linux-kernel-sources-according-to-config
+<snip>
+        added to sil2,tools
+  
+  SIL4LinuxDB
+    ..up and running including gcov
+    the problem was that the kernel directory MUST be named
+    linux-X.Y.Z and if it is named linux-4.0 or linux-4.2.0-rc2
+    then gcov fails :)
+    running a 10000 run campagne on 192.168.1.225
+      should be done tomroow :)
+      time to get a faster box ...
+ 
+  Documentation: 
+    cont. raw_spinlock_t documentation
+      when are they needed -> IRQF_NO_THREAD and spin-lock
+      protection between irq-handler and user-context
+      Oct 4 2013 Sebastian Andrzej Siewior "Re: Oops with spin_lock() in an
+        IRQF_NO_THREAD interrupt" - added to rt,locking
+
+  TIP Task3 cont.
+    7.9 started - looking at 7.3
+    and 7.9 in the specific context of SIL2LInuxMP 
+    this really should be mergeable
+    -4 3.8.1/3.8.2 is really confusing and I think wrong...
+
+  Arch workshop prep.
+    Phone discussion with ARTech
+      hope to get rough inputs by sunday.
+
+July 18 
+
+mail:
+
+  Background:
+    https://lwn.net/Articles/608968/ - review improvement proposals at
+      kernel summit
+      notes doc/investigation/CodingStyle/LWN_608968.notes
+
+  TIP Task3 cont.
+    7.9 continued - a bit stuck here.
+
+  DA Beohm - 1st cleanup review
+    MA_LucasBoehm_Coliminder_Safety_V1.3.pdf
+    Arch workshop prep.
+      discussion with Lucas Boehm about Coliminder presentation
+
+July 19 M
+
+mail: kernelnewbies 
+      Robert P. J. Day "Re: What can I do if I sent a wrong patch?" - note
+        on mentor system and review cycles - added to workflow.
+
+  EDCC 2015
+    final version cleanup
+    merging review notes/comments
+
+  Arch workshop prep.
+    Requirements process rant
+    Related projects review - summarized.
+    Discussion on how to proceed will be needed as the effective input
+      is well...kind of (void *)NULL.
+  
+  TIP Task3 cont.
+    7.9 continued - successfull de-confusion maybe after reading up in 
+        EN 50128 Ed 2 and IEC 24765:2010 - 61508-3 7.9.2.6 updated and 
+        notes on confusion moved to tex comments (not removed).
+
+
+July 20 
+
+ mail: gcc-help
+       Jonathan Wakely "When did 'pragma diagnostic' become available?"
+         answered within hourse - traceability of gcc seems to be good
+         enough to dig this out quickly. - added to workflow,gcc-help
+<snip>
+          #pragma GCC diagnostic warning "-Wformat"
+          #pragma GCC diagnostic error "-Wformat"
+          #pragma GCC diagnostic ignored "-Wformat"
+<snip https://gcc.gnu.org/onlinedocs/gcc-4.2.0/gcc/Diagnostic-Pragmas.html>
+
+  Arch workshop prep.
+    short phone discussion with WST regarding their
+      input and how the workshop will be run
+    working on slides 
+
+July 21
+
+mail:
+
+
+  Inherent Diversity:
+    192.168.1.225 running without cgroups (voluntary/preempt 10k loops)
+      wangye/pokech merge of work into repo notes sent.
+  
+  Arch workshop prep.
+    slides cleanup.
+
+  Travel to Kaufbaeuren
+
+July 22
+
+ Arch workshop.
+
+July 23
+
+ dead
+
+July 24 M
+
+mail:
+
+  
+  SIL4LinuxDB
+    preemptive runs getting done - looks good
+    rt runs prepared.
+      significant difference in the system call list between
+        voluntary and preemptive kernel - not clear why
+
+  Workshop cleanup
+    System safety requirements (61508-1 7.10) cleanup
+      doc/investigation/TIP
+    writeup of forkint.c - sample brute force
+      COW RAM refresh - POC code
+
+  Coordination phone discussion with Carsten
+    prep of 61508 workshop - next steps etc.
+
+
+July 25
+
+mail: gcc-help,cocci
+      Luis R. Rodriguez "[Cocci] [PATCH v2 0/2] coccinelle: add localversion
+        information" - tools cleanup - added to cocci
+      Julia Lawall "[Cocci] expression list[n] el and ..."
+        clarification of multiple reported instalnces if lists are combined
+        with ... - added to cocci
+
+  
+  Workshop cleanup
+    System safety requirements (61508-1 7.6 -> 7.10)
+      updating
+        doc/investigation/TIP_Task2/gh-Level_Req
+
+July 26 M
+
+mail: rt,next
+      Thomas Gleixner - "Re: rtmutex deadlock detected (3.18.19-rt15)"
+        note on tools usage - added to rt,tools
+
+  TIP Task 2
+    High-Level Requirements cleanup
+      doc/investigation/TIP_Task2/High-Level-Safety_Req
+      cleanup - still some TODOs
+      needs reformating.
+  
+  SIL4LinuxDB
+    clearification of futex specific system calls
+      these need a seperate review (non-standard)
+      * set_tid_address (since 2.5.49
+      * futex (since 2.5.7)
+      * set_robust_list (since 2.6.17)
+    prempt run significantly longer than voluntary preempt run ?
+   
+
+  Intel PHX
+    slides Coliminder Use-Case
+    general intro slides
+
+July 27
+
+mail: next
+      Guenter Roeck "Re: Crash in -next due to 'MIPS: Move FP usage checks
+        into protected_{save, restore}_fp_context'" - detected in next
+        (bisect) - added to workflow,next                                       
+      Julia Lawall " Re: [Cocci] Finding non-zero returning functions with
+        SmPL"
+<snip>
+The simplest thing would be to put return e; and then when you declare e, put
+expression e != {0,NULL};
+<snip>
+        added to cocci 
+  TIP Task3 cont.
+    61508 7.9 - more or less complete
+    quite some overlap with 3_S_c
+  
+  Intel PHX
+    General requirements
+    virtual 2oo2 safety arch
+
+July 28
+
+mail: next
+      Andrew Morton "Re: linux-next: build failure after merge of the
+        akpm-current tree" - on keeping APIs etc. consistent
+        thread added to workflow,next
+      Mikhail Maltsev "Re: gcc 4.9.2 on rhel5" example of compiler/OS 
+        incompatibility - insertion of unnecessary sybols (causing link
+        failure) - thread added to gcc-help,tools
+
+July 29-31
+
+  Intel PHX 

@@ -1,0 +1,93 @@
+26.12.: (AUSTRIAN HOLIDAY)
+
+	Some first steps in trying to parallize gather_git_data.py
+
+27.12.:
+
+	gather_data.py is rather slow, trying to speed things up by making it
+	multi-threaded.
+
+	parallelization seems  to pay off... I thought the big bottleneck
+	would be the DB so I was not sure how much it pays off... but using 10
+	threads it takes 4min45sec. to read busybox repo, singlethreaded it
+	takes 13min35sec so that definitely is significant.
+
+	add files and dirs that were changed by patch to the collected data.
+	
+28.12.:
+
+	add checkptach results to the database. I implemented this in an
+	alternative worker thread for gather_git_data.py. So if you run
+	gather_git_data.py without a flag it will parse commits and fill
+	the DB with data as it did before. if you use the -c flag, it will
+	run checkpatch on all commits that are no merges and don't have
+	checkpatch info available yet and adds that info (nr of errors,
+	nr of warnings and the output as textfield). 
+
+	Finally fix the linebreaks in the commit message of individual commits
+	this is also needed for the correct linebreaks of the checkpatch
+	output.
+
+	Thought about the datamodel for filedm -- a second applicaiton for dlcdm
+	that allows data extraction on a per- file/line basis. Did some first work
+	in separate git branch that will be merged on success.
+
+29.12.:
+
+	Add support to search for a version range in the csv download. This
+	is done by using e.g.:
+
+andi@sunnyside:~/examples/django/suorganizer$ wget -v http://127.0.0.1:7777/projects/linux-next/v4_4/v4_5/commit_data.csv
+--2016-12-29 16:46:35--  http://127.0.0.1:7777/projects/linux-next/v4_4/v4_5/commit_data.csv
+Connecting to 127.0.0.1:7777... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: unspecified [text/csv]
+Saving to: ???commit_data.csv???
+
+commit_data.csv                          [                                                              <=>    ]   1003K  80.7KB/s    in 12s
+
+2016-12-29 16:50:29 (81.3 KB/s) - ???commit_data.csv??? saved [1027526]
+
+andi@sunnyside:~/examples/django/suorganizer$ vim commit_data.csv
+andi@sunnyside:~/examples/django/suorganizer$ wc -l commit_data.csv
+13174 commit_data.csv
+
+	and as a sanity-check:
+
+andi@sunnyside:~/working_git/linux-next$ git log --oneline v4.4..v4.5 | wc -l
+13173
+
+	so, the versions are just part of the URL, and the dots in the version
+	are replaced by underscores.
+
+	Thought about the datamodel for filedm.
+	
+	Discussed the datamodel for filedm with hofrat (e-mail).
+
+30.12.:
+
+	 I think I know how to approach filedm now:
+
+	1.) use Nichholas/Markus tool to find out which lines are of interest
+
+	2.) use git log -L <start>,<end>:<file>  on those 300k lines to get
+	    a hierachical model of path/file/function/line for all lines in that
+	    config -- this will be a new django app
+
+	3.) link the commits from the git log in 2.) to the commitdm DB
+
+	So that way, we use the new app to analyze our specific configuration, and
+	pull the data out of the complete configuration space (all commits).
+
+	That should not be too hard, and a lot faster than the way I wanted to do
+	yesterday, as the git log -L has to be done for only a few hundred k lines
+	of code instead of 17million ...
+
+
+01.01.:
+
+	Add the number of bugs introduced by commit based on FixesTag data (as
+	requested by hofrat) to the commit_data.csv downloads. the GCBVs really
+	pays off, seeing how trivial it was to add this.
+
+	finish up reporting for last year.

@@ -1,0 +1,19 @@
+Synopsis:       The Partition Manifest shall be protected against corruption.
+Description:    The Partition Manifest shall have a measure for integrity in
+                order to detect if there is any corruption. The Manifest
+                integrity shall be verified at the start-up before loading
+                a partition and also periodically during runtime. At the
+                startup, if the integrity fails then the corresponding partition
+                shall not be loaded. At the runtime, if the integrity fails
+                then the corresponding partition shall not be
+                stopped/terminated.
+Rationale:      Manifest is very critical source of information about the
+                partition hence it shall be protected against corruption.
+Depends on:     SRS/EM/EM_0001
+Status:         Proposed
+Type:           requirement
+Created by:     Mandar Pitale
+Created on:     2015-07-22
+Topic:          SRS
+ASIL Level:     ASIL-B
+Related to:     PARTITION_0013

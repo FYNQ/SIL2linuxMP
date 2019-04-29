@@ -1,0 +1,366 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux RTOS},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={LinuxRTOS, Concepts}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux RTOS - Concepts}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Concepts
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\begin{frame}[fragile]
+\frametitle{Core concepts of RTOS}
+
+ Linux RTOS goal:
+  \begin{itemize}
+   \item Provide robust base mechanisms to enable determinism
+   \item Encode mandatory constraints into the system mechanisms
+   \item Adjust the policy capabilities of user-applications to allow 
+         configuration of behavior for determinism
+   \item Include core trace/analysis/log infrastructure for runtime diagnostics
+   \item Allow separation of RT and non-RT tasks...resources to facilitate 
+         modular system design
+  \end{itemize}
+
+ This is work in progress - even if its very far - there are a number of
+theoretical issues that are still not answered (e.g. optimal multi-core 
+scheduling!) 
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Scheduling}
+
+\begin{itemize}
+ \item Requirements
+  \begin{itemize}
+   \item single point of decision
+   \item system level impact of scheduling decisions
+  \end{itemize}
+ \item Scheduling policies
+  \begin{itemize}
+   \item SCHED\_FIFO
+   \item SCHED\_RR
+   \item SCHED\_EDF
+  \end{itemize}
+ \item Priorities and nice values in the scheduler
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Interrupts}
+  
+\begin{itemize}
+ \item Traditional solution
+  \begin{itemize}
+   \item run on "random" stack
+   \item have implicit highest priority in system
+   \item my monopolize resources and significantly impact RT
+  \end{itemize}
+ \item Preempt RT solution
+  \begin{itemize}
+   \item minimum IRQ handlers -> schedule handler
+   \item threaded handlers that do the real work
+   \item IRQ-threads are under the control of the scheduler
+  \end{itemize}
+ \item Consequence
+  \begin{itemize}
+   \item IRQ-threads must be managed by the integrator
+   \item Devices may be preempted by applications
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Threaded interrupts}
+
+  Many platforms permit interrupt priorities - why not use them ?
+\pause
+\begin{itemize}
+ \item Interrupt priorities do not solve the problem
+  \begin{itemize}
+   \item Generally limited to static priorities
+   \item Stack issues/limits of ISRs
+   \item Functional limitations (inversion, sleeping functions)
+   \item PI must be a system property -$>$ boosting ISRs could be problematic
+  \end{itemize}
+ \item Threaded interrupts
+  \begin{itemize}
+   \item One scheduling instance
+   \item Full PI capabilities
+   \item Dynamic priorities possible
+  \end{itemize}
+\end{itemize}
+\pause
+ The timer (scheduling) interrupt is not threaded
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Problem: priority inversion}
+   
+\begin{center}
+\includegraphics[width=10cm]{share/images/prioinversion.png}              
+\end{center}
+\pause
+\begin{center}
+\includegraphics[width=10cm]{share/images/prioinheritance.png}              
+\end{center}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Problem: deadly embrace}
+
+     FIGURE Deadlock with 2/3 tasks\\
+
+ In the kernel we have lockdep that will flag such sequences long before
+tehey cause problems - in user-space it is "left as an exercise to the user"
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Problem: Mitigations}
+
+\begin{itemize}
+ \item sleeping/preemptible locks for most locks (including spinlocks)
+ \item PI locks allowing bounded priority inversion
+ \item raw/non-preemptible "real" locks for very short critical sections
+ \item fine-grain locking - no BKL ideally also no subsystem locks
+ \item Lock-free concepts implemented, sequence-lock/RCU
+ \item Tools: lcockdep, coccinelle, etc.
+\end{itemize}
+
+\begin{itemize}
+ \item REF: Paul E. McKenney´s \textbf{Perfbook} if you want to really understand it
+ \item URL: git://git.kernel.org/pub/scm/linux/kernel/git/\\
+            paulmck/perfbook.git
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Timers and time management}
+
+\begin{itemize}
+ \item Split timers into
+  \begin{itemize}
+   \item High-resolution
+    \begin{itemize}
+     \item Use high-resolution hardware timers: one-shot
+     \item timers: need high precision
+     \item high-resolution relaxed timers: using ranges
+    \end{itemize}
+   \item Low-resolution
+    \begin{itemize}
+     \item Use HZ precision tick/jiffies: periodic
+     \item timeouts: low precision mostly canceled
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{4.9 timer changes}
+
+\begin{itemize}
+ \item softirqd runs with SCHED\_OTHER
+ \item ktimersoftd runs with SCHED\_FIFO (prio 1)
+ \item timers managed on CPU 0
+\end{itemize}
+     
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{IPC}
+
+\begin{itemize}
+ \item Locking limitations to be considered 
+  \begin{itemize}
+   \item PI is a bug-fix but no performance guarantee
+  \end{itemize}
+ \item Mapping+locking vs formal IPC
+ \item Files - probably not a good idea for RT
+ \item Mitigation: layering - put IPC into non-RT context if possible
+ \item Security issues with IPC
+  \begin{itemize}
+   \item Commonly no encryption
+   \item higher-level isolation needs (system architecture level)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Resource management}
+
+\begin{itemize}
+ \item Partitioning
+  \begin{itemize}
+   \item cgroups/namespaces
+   \item PALLOC
+  \end{itemize}
+ \item memory management 
+  \begin{itemize}
+   \item madvice
+   \item mlock
+  \end{itemize}
+ \item constraints
+  \begin{itemize}
+   \item seccomp/lsm
+   \item /sys/ settings
+  \end{itemize}
+ \item runtime tracing
+  \begin{itemize}
+   \item tradeoff performance impact vs diagnostics/monitoring
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Drivers}
+
+\begin{itemize}
+ \item raw lock issues for drivers in RT context
+ \item driver infrastructure RT limitations
+ \item driver priority issues - system property
+ \item alternative: UIO 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Open issues}
+
+\begin{itemize}
+ \item RT-safe memory allocation (e.g. TLSF)
+ \item Locking: multi-reader locks
+ \item RT-networking: pre-allocated skbs
+ \item UIO: DMA support for user-space drivers
+ \item System evaluation methods: rt-tests is a start...
+ \item Integrated system monitoring
+ \item ...
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item Core RTOS capabilities are available for GNU/Linux -$>$ PREEMPT\_RT
+ \item System level design capabilities available -$>$ light weight logical
+       partitioning
+ \item LinuxRTOS does need specific competence -$>$ don´t forget your
+       developers need to context-switch !
+ \item RTOS is a system design issue 
+  \begin{itemize}
+   \item The system assumptions and constraints changed
+   \item Mixed RT/non-RT systems on a octocore are not just big MCUs
+   \item Each technology has its limits - you need to \textbf{manage these
+         limits}
+   \item Other system properties - security - must b managed at the system
+         architecture and system design level.
+  \end{itemize}
+\end{itemize}
+
+ LinuxRTOS has all the resources needed - with some known issues - if well
+managed it \textbf{can} be the right solution - but its not \textbf{the}
+solution "out-of-the-box".
+
+\end{frame}
+
+\end{document}

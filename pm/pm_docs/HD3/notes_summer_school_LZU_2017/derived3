@@ -1,0 +1,283 @@
+
+Allocation by criticality Example:
+----------------------------------
+
+Note that the "UP" SACs have been removed. The remaining
+SACs are now listed per item. The first step is to add in the
+criicality. Those protecting against false-negatives are high
+those against false-positives are mid, SACs that would only
+be contributing to maintenance or diagnostic of system faliures
+might be ranked low.
+
+Monitor:
+1  DOWN Periodic reporting of monitor shall be provided
+2  DOWN Periodic plausibility check for changes in hallway based on previous
+        features detected
+5  DOWN A controled feature source (e.g. a blinking light) shall be provided
+6  DOWN Trending over observations sshall be provided
+7  DOWN A unrecoverable failure of the detection system shall leed to
+        issuing an alarm
+
+Detect Bicycle:
+8  DOWN Timing of observations shall be recorded
+9  DOWN Timeout supervision shall be provided
+10 DOWN Detection status shall be record
+12 DOWN Unclassified objects shall be recorded
+14 DOWN bicylce detection shall be based on satisfying a valid
+        subset of bicylce features.
+15 DOWN the level of detection assurance shall be recorded.
+16 DOWN Processing times shall be monitored and trended.
+
+Detect Parking:
+18 DOWN Speed of objects shall be estimated/recorded
+19 DOWN Invariant hallway features shall be checked for periodically. 
+20 DOWN Empty halway shall be detected and recorded.
+21 DOWN Bicycles shall be tracked (position and speed) from entry to exit,
+        dissapearing bicylcles detected.
+22 DOWN Status shall include the current number of objects considered parked
+        and moving as well as the number of bicycles considered parked and
+        moving.
+23 DOWN Permissible processing sequences or process relatios shall be
+        provided for sanity checking.
+3  DOWN process time and transition shall be recorded
+24 DOWN Parking or non-parking of monitored objects shall be included in
+        object status (ensures continuous operation of Detect-Parking)
+25 DOWN Average object speed shall be analyzed based on status
+        records.
+26 DOWN Synchronous parking of multiple objects, notably all
+        objects, shall be treated as a suspected error case.
+27 DOWN State updates of objects shall be periodic and temporally
+        monitored (variance, maximum).
+
+Alarm:
+28 DOWN The alarm capability shall be periodically invoked in a way not
+        false-alarming humans but allowig verification of function.
+29 DOWN The alarm media (optical, acoustic) shall be monitored for
+        necessary intensity of alarm
+30 DOWN If alarm media found congested at a critical level the alarm shall
+        be issued ensuring that it can still be noticed.
+31 DOWN The alarm capability shall be invoked at varying intensity.
+33 DOWN The alarm media monitoring shall be trended/sanity checked for underreading
+34 DOWN The alarm capability shall be invoked for a defined time during testing
+35 DOWN Only one function for invocation of the alarm shall be in use (same for
+        testing and actual alarm)
+36 DOWN Test-conditions shall be directly derived from parking detection.
+37 DOWN Alarm status shall be recorded
+
+High criticality SACs:
+----------------------
+
+All Monitor SACs are high-criticality:
+1  High 2  1 Periodic reporting of monitor shall be provided
+2  High 2  1 Periodic plausibility check for changes in hallway based 
+             on previous features detected
+             (referenced in note of Monitor:Other-thana)
+5  High 3  2 A controled feature source (e.g. a blinking light) shall 
+             be provided (referenced in Monitor:Part-of in the question)
+6  High 1  1 Trending over observations sshall be provided
+7  High 38 4 A unrecoverable failure of the detection system shall leed to
+             issuing an alarm.
+             (This is a generic safety requirement and actually not
+              allocated to any of the specific SACs - if a SAC is
+              violated -> safe state is true for all SACs)
+
+Detect Bicycle:
+8  High 2 2 Timing of observations shall be recorded
+9  High 5 2 Timeout supervision shall be provided
+12 High 5 2 Unclassified objects shall be recorded
+14 High 2 1 bicylce detection shall be based on satisfying a valid
+            subset of bicylce features.
+15 High 2 1 the level of detection assurance shall be recorded.
+
+Detect Parking:
+18 High 3 1 Speed of objects shall be estimated/recorded
+19 High 1 1 Invariant hallway features shall be checked for periodically. 
+20 High 1 1 Empty halway shall be detected and recorded.
+24 High 2 1 Parking or non-parking of monitored objects shall be included in
+            object status (ensures continuous operation of Detect-Parking)
+26 High 1 1 Synchronous parking of multiple objects, notably all
+            objects, shall be treated as a suspected error case.
+27 High 1 1 State updates of objects shall be periodic and temporally
+            monitored (variance, maximum).
+
+Alarm:
+28 High 2 1 The alarm capability shall be periodically invoked in a way not
+            false-alarming humans but allowig verification of function.
+29 High 1 1 The alarm media (optical, acoustic) shall be monitored for
+            necessary intensity of alarm
+30 High 1 1 If alarm media found congested at a critical level the alarm shall
+            be issued ensuring that it can still be noticed.
+31 High 1 1 The alarm capability shall be invoked at varying intensity.
+33 High 1 1 The alarm media monitoring shall be trended/sanity checked for
+            underreading
+34 High 1 1 The alarm capability shall be invoked for a defined time 
+            during testing
+35 High 1 1 Only one function for invocation of the alarm shall be in use 
+            (same for testing and actual alarm)
+36 High 1 1 Test-conditions shall be directly derived from parking detection.
+37 High 3 1 Alarm status shall be recorded
+
+Mid criticality SACs:
+---------------------
+
+Detect Bicycle:
+10 Mid  3 2 Detection status shall be record
+16 Mid  3 2 Processing times shall be monitored and trended.
+            Note that while Alarm:Other-than is "High" it is 1oo3 mitigations
+            so it is left in the "Mid" class.
+
+Detect Parking:
+21 Mid  1 1 Bicycles shall be tracked (position and speed) from entry to exit,
+            dissapearing bicylcles detected.
+22 Mid  1 1 Status shall include the current number of objects considered parked
+            and moving as well as the number of bicycles considered parked and
+            moving.
+25 Mid  1 1 Average object speed shall be analyzed based on status
+            records.
+3  Mid  1 1 process time and transition shall be recorded
+23 Mid  1 1 Permissible processing sequences or process relatios shall be
+            provided for sanity checking.
+
+Conclusions from this first mapping analysis:
+
+Monitor SACs are distributed - no point in introducing a 
+MonitorHelper, DetectBicylc is also somewhat shared while DetectParking
+and Alarm SACs are not shared. So the Alarm and DetectParking SACS
+well may go into a ItemHelper while the otehrs might be categorized
+by abstract classes.
+
+One could now refine the criteria and see if that emits further hints for
+grouping or one simply accepts that as sufficient result and uses engineering
+judgement. One - important - side-effect of the exercise is that one
+gets a better understanding of the system under fault conditions, and that
+is what then actually allows to use engineering judgement - the talying is
+jsut a helper four our meager brain-power!
+
+As before we try a grouping of the SACs - it well may be that SACs
+can not be merged into sensible groups and a SAC ends up as a singletone
+in a derived item - thats ok as long as it´s not too often.
+
+Proposed decomposition
+
+item  Criticality NrRef ItemRef
+AlarmTesting(High)
+ 28 High 2  1 The alarm capability shall be periodically invoked in a way not
+              false-alarming humans but allowig verification of function.
+ 29 High 1  1 The alarm media (optical, acoustic) shall be monitored for
+              necessary intensity of alarm
+ 30 High 1  1 If alarm media found congested at a critical level the alarm shall
+              be issued ensuring that it can still be noticed.
+ 31 High 1  1 The alarm capability shall be invoked at varying intensity.
+ 33 High 1  1 The alarm media monitoring shall be trended/sanity checked for
+              underreading
+ 34 High 1  1 The alarm capability shall be invoked for a defined time 
+              during testing
+ 36 High 1  1 Test-conditions shall be directly derived from parking detection.
+ 37 High 3  1 Alarm status shall be recorded
+
+EnterSafeState(High)
+ 35 High 1  1 Only one function for invocation of the alarm shall be in use 
+              (same for testing and actual alarm)
+ 7  High 26 4 A unrecoverable failure of the detection system shall leed to
+              issuing an alarm.
+              (This is a generic safety requirement and actually not
+               allocated to any of the specific SACs - if a SAC is
+               violated -> safe state is true for all SACs)
+
+Timeers(High)
+ 1  High 2  1 Periodic reporting of monitor shall be provided
+ 8  High 2  2 Timing of observations shall be recorded
+ 9  High 5  2 Timeout supervision shall be provided
+
+ClassifyObjects(High)
+ 12 High 5  2 Unclassified objects shall be recorded
+ 14 High 2  1 bicylce detection shall be based on satisfying a valid
+              subset of bicylce features.
+ 15 High 2  1 the level of detection assurance shall be recorded.
+
+MonitorProcess(Mid)
+ 16 Mid  3  2 Processing times shall be monitored and trended.
+              Note that while Alarm:Other-than is "High" it is 1oo3 mitigations
+              so it is left in the "Mid" class.
+ 23 Mid  1  1 Permissible processing sequences or process relatios shall be
+              provided for sanity checking.
+ 3  Mid  1  1 process time and transition shall be recorded
+
+RecordTrajectory(Mid)
+ 10 Mid  3  2 Detection status shall be record
+ 21 Mid  1  1 Bicycles shall be tracked (position and speed) from entry to exit,
+              dissapearing bicylcles detected.
+ 22 Mid  1  1 Status shall include the current number of objects considered
+              parked and moving as well as the number of bicycles considered
+              parked and moving.
+ 25 Mid  1  1 Average object speed shall be analyzed based on status
+              records.
+
+RecordObjStatus(High)
+ 27 High 1  1 State updates of objects shall be periodic and temporally
+              monitored (variance, maximum).
+
+ConfirmParking(High)
+ 18 High 3  1 Speed of objects shall be estimated/recorded
+ 24 High 2  1 Parking or non-parking of monitored objects shall be included in
+              object status (ensures continuous operation of Detect-Parking)
+ 26 High 1  1 Synchronous parking of multiple objects, notably all
+              objects, shall be treated as a suspected error case.
+
+CheckHallway(High)
+ 2  High 2  1 Periodic plausibility check for changes in hallway based 
+              on previous features detected
+              (referenced in note of Monitor:Other-thana)
+ 5  High 3  2 A controled feature source (e.g. a blinking light) shall 
+              be provided (referenced in Monitor:Part-of in the question)
+ 6  High 1  1 Trending over observations sshall be provided
+ 19 High 1  1 Invariant hallway features shall be checked for periodically. 
+ 20 High 1  1 Empty halway shall be detected and recorded.
+
+This gives us a first set of derived items that we can analyze - in order
+of grouping these items are listed below along with their criticality and 
+the totql number of references:
+
+ AlarmTesting      High  11
+ EnterSafeState    High  26 (all SACs can be violated)
+ Timeers           High  9
+ ClassifyObjects   High  9
+ MonitorProcess    Mid   4
+ RecordTrajectory  Mid   6
+ RecordObjStatus   High  1
+ ConfirmParking    High  3
+ CheckHallway      High  8
+
+As a precursor to technology selection we now cluster those groups
+into categories - this does \textbf{not} change their criticality
+but it seems clear that they will be allocated to different technologies
+and or logical units in the overall system
+
+System Processes
+ Timeers(High)
+ MonitorProcess(Mid)
+
+Safety Poroceses
+ AlarmTesting(High)
+ EnterSafeState(High)
+
+Application Processes
+ ClassifyObjects(High)
+ RecordTrajectory(Mid)
+ RecordObjStatus(High)
+ ConfirmParking(High)
+ CheckHallway(High)
+
+There is no rule for this really - this is "just engineering" judgement
+
+Is this SIL-decomposition ?
+
+No - well - not yet - there is no intent to de-compose the SIL of the item,
+see 61508-3 Ed 2 7.4.2 (notably 7-11), we are not partitioning or claiming
+independence. If that were desired then the grouping of SACs would need
+to be considerd in the SW-architectural decomposition which is not
+being treated here at all. Grouping by criticality or having multiple
+indications/mitigations available may permit LOPA type protection arguments
+but SACs are in general not IPLs.
+
+

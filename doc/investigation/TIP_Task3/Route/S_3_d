@@ -1,0 +1,152 @@
+
+\section{7.4.2.13 d) integration evidence}                 
+
+\emph{The evidence required in 7.4.2.13 a) and 7.4.2.13 b) shall cover the
+      software's integration with the hardware. See 7.5 and Table A.6 of 
+      Annex A.}  
+      
+This seems to be assuming that the pre-existing software is integrated and
+that the requirements of 7.5 are to be satisfied by previous activities -
+this is not the case in SIL2LinuxMP where the integration of the
+pre-existing software elements on the selected hardware is a part of the
+process. Thus 7.5 "Programmable electronics integration (hardware and
+software)" is to be run as pr 7.5.
+
+\textbf{Interpretation:}\\
+
+The evidence required in 7.4.2.13 a) and 7.4.2.13 b) shall cover the
+information needed for the software's integration with the hardware.
+See 7.5 and Table A.6 of Annex A.
+
+\subsection{Handling of 7.5}
+
+The main focus of 7.5 in the context of pre-existing software evidence is
+compatibility. Thus while 7.5 more or less is applied unmodified (details
+of interpretation see mapping of 7.4.2.13 b) the requirements for 7.4.2.13
+d) here would suggest that there should be documented evidence of
+compatibility/prior-integration (use on the target architectures).
+
+\textbf{Interpretation:}
+
+In extension of the interpretation given for 7.4.2.13 b:
+\begin{itemize}
+ \item 7.5.2.1 - evidence of integration testing on target hardware
+ \item 7.5.2.2 - evidence of integration test-cases evaluated against the
+                 criteria set forth in 7.5.2.2 a) through e).
+ \item 7.5.2.3 - no extension
+ \item 7.5.2.4 - available evidence of integration activities for software
+                 (elements) merging,  E/E/PE integration (actuators/sensors,
+                 peripherals) shall be analyzed. \textbf{evidence of 7.5.2.4
+                 c can not be expected for non-conformant elements}
+ \item 7.5.2.5 - no extension - no prior evidence is to be expected
+ \item 7.5.2.6 - no extension - not applicable to "existing evidence"
+ \item 7.5.2.7 - Any existing test cases and their expected as well as
+                 actual results shall be documented for subsequent analysis.
+ \item 7.5.2.8 - documentation of prior integration testing and any findings
+                 shall be analyzed and relevant findings evaluated in the 
+                 specific context of SIL2LinuxMP integration.
+\end{itemize}
+
+\subsection{Handling of Annex A, Tables A.6}
+
+7.4.2.13 d is concerned with evidence collection of pre-existing software
+elements related to integration (hardware and software) - Table A.6 is thus
+interpreted with respect to prior evidence (not resulting from the
+integration efforts in SIL2LinuxMP it self during application of 7.5)
+
+\hline 1 & Functional and black box testing &  B.5.1 
+                                               B.5.2
+                                              Table B.3 & HR  \\
+\hline 2 & Performance testing              & Table B.6 & R   \\
+\hline 3 & NA                               &           & --- \\
+
+
+
+
+\begin{itemize}
+ \item 1) Functional and black box testing - results from deployments
+          (distributions) are to be convered in the respective ATCs/ARs
+          For Table B.3 see below
+ \item 2) Performance testing - results of performance testing can be
+          helpful in locating weaknesses of pre-existing software components
+          and thus should be included in the ATCs/ARs but they are not 
+          direct evidence of suitable performance unless the systems would 
+          be close to identical (hardware, software elements, tools and
+          environment) thus this will only be a limited source of assurance.
+          For Table B.6 see below.
+ \item 3) \emph{Forward traceability between the system and software
+          design requirements for hardware/software integration and the
+          hardware/software integration test specifications} is not 
+          applicable with respect to prior evidence (atleast not in a
+          meaningful way).
+\end{itemize}
+
+\subsubsection{Handling of Annex B, Tables B.3}
+
+1 Test case execution from cause consequence diagrams B.6.6.2 --- 
+2 Test case execution from model-based test case      C.5.27   R
+  generation
+3 Prototyping/animation                               C.5.17  ---
+4 Equivalence classes and input partition testing,     C.5.7   HR
+  including boundary value analysis                    C.5.4
+5 Process simulation                                  C.5.18   R
+
+
+\subsubsection{Handling of 61508-7 B.5.1}
+
+\emph{Aim: To reveal failures during the specification and design phases. To
+      avoid failures during implementation and the integration of software and
+      hardware.}
+
+\textbf{Interpretation:}\\
+
+ As SIL2LinuxMP is delivering generic functionality only the B.5.1
+"Functional testing" is interpreted with respect to the generic
+functionality specified for the use in safety related applications and 
+SIL0 (QM in ISO 26262) containers/applications.
+
+Primarily this is seen as:
+
+\begin{itemize}
+ \item Evaluation of specifications (e.g. POSIX calls)
+ \item Testing of compliance (test-suits)
+ \item Extended test-cases where found necessary
+\end{itemize}
+ 
+\subsubsection{Handling of 61508-7 B.5.2}
+
+\emph{Aim: To check the dynamic behaviour under real functional conditions.
+      To reveal failures to meet functional specification, and to assess
+      utility and robustness.}                                                          
+\textbf{Interpretation:}\\
+
+The limitation in the case of SIL2LinuxMP is that we do not have the
+application level ready and given \emph{Description: The functions of a
+system or program are executed in a specified environment
+with specified test data which is derived systematically from the
+specification according to established criteria. This exposes the behaviour
+of the system and permits a comparison with the specification.}, we would
+need to make very broad assumption with regards to the deployment cases.
+
+The classification and test-cases/conditions would need to be based on
+Use-case/DRM specifications. The alternative is to use a broad sweeping over
+the entire range (e.g. by microbenchmarks) but it is not clear at this point
+if this is a realistic strategy.  
+
+Proposal:
+\begin{itemize}
+ \item Map function groups to microbenchmarks
+ \item Map sets of microbenchmarks to application profiles (Use-Case/DRM)
+ \item Conduct sensitivity analysis by course grain range sweeps over
+       microbenchmarks.
+ \item Condition the deployment on an assessment against the sets of
+       microbnechmarks used.
+\end{itemize}
+
+This means we would only be using implicit ranges (permissible,range limits) 
+inadmissible would be in form of SACs (overload conditions not permitted -
+e.g. limit on paralellism of N testing at N * 2).
+
+\textbf{TODO: needs some cleanup - blackbox testing in B.5.2 is a relatively
+narrow definition - might make sense to extend it to a broader definition if
+CA accepts that}

@@ -1,0 +1,264 @@
+**** BEGIN LOGGING AT Fri Jun 10 17:44:19 2016
+
+Jun 10 17:44:19 *	Now talking on #sil
+Jun 10 17:44:37 <andi>	Hi, we can start whenever you are ready...
+Jun 10 17:47:28 <localhost>	ok - whats with georg ? will he join in ?
+Jun 10 17:48:24 <andi>	nope... He wrote me a mails stating that he has too many items on his todo list and thus is not able to join as he wants to get some real work done...
+Jun 10 17:48:54 <andi>	I thought you got that mail as well ...
+Jun 10 17:48:59 <localhost>	...aha - well if that 1h makes the diff then thats a bad sign... lets see
+Jun 10 17:49:13 <localhost>	nop - did not see it - but maybe Im just behind on mail again
+Jun 10 17:49:17 <localhost>	ok lets get moving.
+Jun 10 17:49:28 <localhost>	you want to record or I record ?
+Jun 10 17:51:14 <andi>	I was just searching for the IRC logs from last week... It appears that you were right and I did not commit+ push it... 
+Jun 10 17:51:42 <localhost>	ok - that explains why I did not find them :)
+Jun 10 17:52:17 <andi>	ok, but I got the log... just one minute.
+Jun 10 17:54:26 <andi>	ok, checked it into my branch.
+Jun 10 17:54:44 <localhost>	ok - thats the raw IRC log - no meeting report right or am I missing something ?
+Jun 10 17:55:19 <andi>	nope, no report ... 
+Jun 10 17:55:55 <andi>	I also found the IRC log. it was checked into branch hofrat into which i was of course not allowed to push.... thus it did not get pushed.
+Jun 10 17:56:06 <localhost>	ok - so then the topics from your side I guess is DB4SIL mainliny ?
+Jun 10 17:56:51 <andi>	yes, so the summary from last meeting was:
+Jun 10 17:58:12 <andi>	DB4SIL2:
+Jun 10 17:58:12 <andi>	  - 4 embedded board operationsal - 19" subrack 80% done
+Jun 10 17:58:12 <andi>	  - Munin running + extra plugin to monitor progress
+Jun 10 17:58:12 <andi>	  - data merge concept implement (but needs verification)
+Jun 10 17:58:12 <andi>	  - test suites running on ARM
+Jun 10 17:58:12 <andi>	  - server currently atom board - needs to be replaced
+Jun 10 17:58:12 <andi>	  - tools for controlling relayboards (board_management.py) is availbale
+Jun 10 17:58:12 <andi>	    in first version -- needs a cleanup.
+Jun 10 17:58:12 <andi>	  - next steps:
+Jun 10 17:58:12 <andi>	           o get RT kernels on all of the boards (currently non-RT distro
+Jun 10 17:58:12 <andi>	             kernels in use) (andi)
+Jun 10 17:58:12 <andi>	           o verify that the data merge concept works (andi)
+Jun 10 17:58:12 <andi>	           o look at posixtestsuite from Georgs repository (andi)
+Jun 10 17:58:12 <andi>	           o replace atom test-server with actual server (i7) (andi)
+Jun 10 17:58:12 <andi>	           o cleanup board_management.py
+Jun 10 17:58:12 <andi>	           o write workinstructions on how to write munin plugins
+Jun 10 17:58:12 <andi>	           o setup server and rack space in server room (hofrat)
+Jun 10 17:59:00 <andi>	ok, the status of the certfarm is that it was integrated into the server rack.
+Jun 10 17:59:10 <andi>	munin is up and running,
+Jun 10 17:59:25 <andi>	libMicro is used as testexecutable on all 4 boards
+Jun 10 18:00:06 <andi>	posixtestsuite ... is making some problems, not sure if this is because I used the git branch from georg or because I messed something up, but that should not be too wild to fix.
+Jun 10 18:00:37 <localhost>	what is the posixtestsuite from georg ? is this not the official posixtestsuit ? v1.52 ?
+Jun 10 18:01:06 <andi>	nope, some time ago he had a look at it and -- from what he told me -- fixed some things. 
+Jun 10 18:01:31 <andi>	Now, some tests fail at the moment, but that could be something entirely different problem , I'll take care of it next week.
+Jun 10 18:01:59 <localhost>	huh - strange - it works out of the box - he only fix needed was for RT as it was deadlocking by spawning blocking threads on all CPUs with RT priority 
+Jun 10 18:02:36 <localhost>	dont forget that some tests *DO* fail - checkout the debian logs of the posix testsuit - you will find some fails in there that are known fails !
+Jun 10 18:02:59 <andi>	jup, I also just removed 1 or 2 tests while the rack was here at my place... so maybe I'll just go back to the official release.
+Jun 10 18:03:24 <andi>	when I say it is making problems, then I mean causing the test_client to crash :-)
+Jun 10 18:03:32 <localhost>	ok - basically you can grep for NUM_CPU in the scheduling tests
+Jun 10 18:03:51 <andi>	yes, but since we are non-rt right now, that is not the problematic test.
+Jun 10 18:04:11 <localhost>	did you check the /usr/share/doc/posixtestsuite/report.x86_64-linux-gnu.log.gz
+Jun 10 18:04:19 <localhost>	(from package posixtestsuit)
+Jun 10 18:04:36 <andi>	I just know that the sigaction/17-4.test hung -- I think all the otherones did (on raspberry and pine64) not cause any problems.
+Jun 10 18:05:10 <localhost>	ok - well the last report from Debian 7.6 I checked was
+Jun 10 18:05:11 <localhost>	hofrat@debian:~/git/SIL2Branch/SIL2Andi/pm/meeting_minutes/weekly_meetings$ zcat  /usr/share/doc/posixtestsuite/report.x86_64-linux-gnu.log.gz | grep -c FAIL
+Jun 10 18:05:11 <localhost>	91
+Jun 10 18:05:43 <localhost>	hofrat@debian:~/git/SIL2Branch/SIL2Andi/pm/meeting_minutes/weekly_meetings$ zcat  /usr/share/doc/posixtestsuite/report.x86_64-linux-gnu.log.gz | grep -c PASS
+Jun 10 18:05:43 <localhost>	5274
+Jun 10 18:05:43 <localhost>	hofrat@debian:~/git/SIL2Branch/SIL2Andi/pm/meeting_minutes/weekly_meetings$ zcat  /usr/share/doc/posixtestsuite/report.x86_64-linux-gnu.log.gz | grep -c UNTESTED
+Jun 10 18:05:43 <localhost>	75
+Jun 10 18:05:56 <localhost>	.
+Jun 10 18:05:59 <andi>	No, I did not check anything yet, before I found the problems I was getting libMicro up and running, and then I just moved that problem to next week.
+Jun 10 18:06:03 <localhost>	so it can be expected that some will fail
+Jun 10 18:06:10 <andi>	yes, I know that.
+Jun 10 18:06:27 <andi>	that is really not the problem I had with it.
+Jun 10 18:06:49 <localhost>	ok - it will be interesting to see if there are any noticable differences between libmicro and posixtestsuit.
+Jun 10 18:06:51 <localhost>	.
+Jun 10 18:07:07 <andi>	jup.
+Jun 10 18:07:11 <localhost>	will so the rack is making good progress - that is encurraging 
+Jun 10 18:07:20 <localhost>	anything else last week ?
+Jun 10 18:07:23 <andi>	ok, so then of course we got the new server (from my todo list)
+Jun 10 18:07:47 <andi>	that is working really great, the i7 is post-processing with full speed there was no backlog 
+Jun 10 18:07:49 <andi>	AT ALL!
+Jun 10 18:08:10 <andi>	that means that the server could probably handle a few more boards :-)
+Jun 10 18:08:26 <localhost>	interesting - I did expect some - but that means that we will not run into data issues with the boards from the full partners ither - atleast not performance wise
+Jun 10 18:08:55 <andi>	jup. 
+Jun 10 18:09:37 <andi>	I also wrote the workinstructions for munin-plugins those are checked into the SIL2LinuxMP repo
+Jun 10 18:10:09 <localhost>	in your branch ? do not seem to be in main - or Im behind again.
+Jun 10 18:10:12 <andi>	board_management.py still needs a cleanup, I'll do that as soon as I start building the new rack and have a new raspberry here for testing :-)
+Jun 10 18:10:48 <localhost>	I think it makes sense to leave that for some time and then look at it afresh ... and scare yourselfe !
+Jun 10 18:11:29 <andi>	jup, it is in my branch in pm/work_instructions/munin-plugin.txt
+Jun 10 18:12:22 <localhost>	ok - then its at georg to pull things in.
+Jun 10 18:12:34 <andi>	jup.
+Jun 10 18:12:49 <localhost>	anything else - before we get to the depressing part ?
+Jun 10 18:12:54 <andi>	I also started to document the certfarm subrack, but I put that into OTorg repo
+Jun 10 18:13:05 <andi>	as it is part of the Opentech infrastructure...
+Jun 10 18:13:29 <andi>	Currently that is some "lightweight requirements" on the subrack, block diagrams and a few fotos.
+Jun 10 18:13:42 <localhost>	ah ok - I would prefere you do that in SIL2Linux and when its done push the completed copy over to OTorg - just for the traceability.
+Jun 10 18:13:58 <localhost>	but if it turns out being messy leave it.
+Jun 10 18:13:59 <andi>	ok, then I'll move that one.
+Jun 10 18:14:44 <andi>	Other topics, not on the list I did last week, was to discuss the gcc plugins with Markus.
+Jun 10 18:15:14 <andi>	It seems that his approach of producing CFGs may be better as it *seems* to cover implicit and explicit inlines.
+Jun 10 18:15:18 <localhost>	good - I got his mail but really had no time to play with this at all
+Jun 10 18:15:39 <andi>	I did not find time to really play with it, but I got it to compile, and discussed options with him...
+Jun 10 18:15:44 <andi>	lets see were it goes.
+Jun 10 18:16:15 <localhost>	it should as its doing it after gcc fixed up the code - it would of course be a good thing if we could reduce the toolset again - and use the ncc appraoch for verification only.
+Jun 10 18:16:15 <andi>	the biggest disadvantage right now is, that there are some debian packages needed that are not in jessie, but only in sid and stretch...
+Jun 10 18:16:32 <andi>	but for now, I don't care about that.
+Jun 10 18:17:03 <localhost>	ok - well we dont want to build tools on sid - it can be a long time for things to merge.
+Jun 10 18:17:59 <andi>	I know, but if it works really good, it may be worth to build the gcc and plugins on jessie...
+Jun 10 18:18:57 <localhost>	ok - then push those notes into SIL2LinuxMP soon as well as Im quite sure the Hitatchi folks would give it a stab too 
+Jun 10 18:19:31 <andi>	jup, as soon as I checked it out I'll do that.
+Jun 10 18:19:41 <andi>	I also completed reading chapters 1-3 and 6 of the LOPA book, and read a few examples from chapters 4 and 5
+Jun 10 18:20:44 <andi>	I still need more insight on PRA, but considering the "slight hints" in the book that quantitative methonds *may* be necessary I guess PRA would be our candidate here as well...
+Jun 10 18:21:03 <localhost>	well 1-3 was the key stuff I guess - its really very focussed on SIS and its not clear to me yet how much of this can be reused 1:1 - I dont want to start with PFDs of open()
+Jun 10 18:21:27 <localhost>	yes - that is actually the link in the overall process 
+Jun 10 18:21:32 <andi>	yeah 6 is very short and again goes into the direction of complex cases...
+Jun 10 18:21:44 <localhost>	notably the independence assumptions in SIS are farily trivial but not in SW
+Jun 10 18:22:34 <andi>	I already have some ideas on how to approach LOPA (at least for some of our problems), but I guess we should have a separate session on that in 2-3 weeks...
+Jun 10 18:22:47 <localhost>	so that is where chapter 9 of SP-2011-3421 is actually quite a lot cleaner
+Jun 10 18:23:33 <andi>	it depends on the actual problem at hand. I would prefer to feed the LOPA in small bites to the TUEV, and start with something easy.
+Jun 10 18:23:37 <localhost>	ok - lets shedule that then - and then I can describe briefly what Im up to at the moment regarding PRA
+Jun 10 18:23:58 <localhost>	yes that is the plan - but not for TUEV but for me :)
+Jun 10 18:24:37 <localhost>	So my main job at this point (aside from statistics/probabgility) is to come up with an overall layering for a PRA
+Jun 10 18:24:50 <localhost>	the NASA approach at the requirements/design level is clear (basically 9.4)
+Jun 10 18:25:05 <andi>	In my mind that would be, that we have a SAC "only PSE51 calls may be used from a SIL0  application"then, the protection layers could be "SECCOMP" and "audit of the application code"
+Jun 10 18:25:15 <localhost>	but the translation to a DRM is not that streight forward notably where to get quantified data from
+Jun 10 18:26:03 <localhost>	yes - at the design level (qualitative) we could do that - the entire ARCH4 is basically different layers itnertwind 
+Jun 10 18:26:17 <localhost>	but the problem is alway comming up with any form of quantification
+Jun 10 18:26:35 <localhost>	so one (partial) quantification approach is to derive a SFF from the analysis 
+Jun 10 18:26:57 <andi>	of course, that problem remains, but in that case, the independence is not a real problem -- so that is one thing less to worry about (for the first step)
+Jun 10 18:27:43 <localhost>	basically: HAZOP -> uncover X problems -> if SECCOMP covers a set of those then that is the SFF introduced by SECCOMP - but still it needs to be quantified - what is the failure rate of SECCOMP ?
+Jun 10 18:28:07 <localhost>	now one could go for the EXIDA approach - if its qualitative only then 3 layers are enough...ewll
+Jun 10 18:28:21 <andi>	I am aware of that problem , but I have not thought about it yet.
+Jun 10 18:29:04 <andi>	but I guess it would also require something like, configuring seccomp for our certfarm and collecting data ...
+Jun 10 18:29:27 <localhost>	the approach that I would like to try is to start with that fony initial distribution. 95% confidence interfall set at 1E-3/1E-5 with a mean at 1E-4
+Jun 10 18:29:59 <localhost>	at certfarm - if we have no real solution how to push the results into the PRA first we do not need to bother with collecting data
+Jun 10 18:30:01 <andi>	jup. we already talked about that on Monday...
+Jun 10 18:31:00 <localhost>	Now in SP-2011-3421 there are some examples of doing exactly that - which seem to be quite in line with reliability groth theory - so clarifying if that is actually going to be accepted is one of ny issues for July 11 in Koeln
+Jun 10 18:31:24 <andi>	ok, so let's move that to 2-3 weeks from now, and I get into PRA :-)
+Jun 10 18:31:51 <andi>	should we move the discussion to after Koeln then?
+Jun 10 18:31:58 <localhost>	so if we want to do that with SECCOMP then we could plug in an initial distribution similar to the one proposed above and then take it from there - the output would be an updated quantified statement about SECCOMP it self
+Jun 10 18:32:52 <localhost>	Im actually planing to have something ready for discussion with TueV on the 11th - if you want to discuss some example before thats fine with me if after the 11th that also ok
+Jun 10 18:33:22 <localhost>	It might not be bad to do this in parallel and not really discuss the details until we both have somethign working - then through it together
+Jun 10 18:33:35 <andi>	ok, before is even better... 
+Jun 10 18:33:40 <localhost>	I dont really think it helps if I dump my screwups on you now :)
+Jun 10 18:33:41 <andi>	sounds like a plan.
+Jun 10 18:34:10 <andi>	is the meeting on the 29th already confirmed?
+Jun 10 18:34:30 <localhost>	ad 29th: I think so - will ask Matthias - last thing I heard was yes.
+Jun 10 18:35:20 <andi>	ok, so should we make a meeting on 1st of July? that is exactly 3 weeks from today.
+Jun 10 18:35:22 <localhost>	regarding PRA - my main issue is to really just take availavble data and see what can be made of it - the real issue will be that it is simply too good - there are no bugs in open 
+Jun 10 18:35:41 <localhost>	1st is fine with me - lets set that date then
+Jun 10 18:35:59 <andi>	ok, i'll put it on the calendar.
+Jun 10 18:36:31 <localhost>	yup - maybe georg also wants to join in - and if lucas by then knows what his plan is he also could join in.
+Jun 10 18:37:10 <andi>	ok.
+Jun 10 18:37:52 <andi>	so the other stuff i did was a little work on HAZOPtool
+Jun 10 18:38:19 <andi>	we have a basic user management now, still some work open on groups (admin/editor/reader)
+Jun 10 18:38:25 <localhost>	...so we might want to try and do regular HAZOP sessions in the future then
+Jun 10 18:38:59 <andi>	I don't want to spend too much time on this I try to do 1/2 a day or 1 day per week to get it improved.
+Jun 10 18:39:35 <andi>	and of course... I ordered the parts for the new subracks ... the first one should arrive early next week and the rest 1st week of July.
+Jun 10 18:39:36 <localhost>	well once you think it has a level of improvement that a trial session would help then we should hold one
+Jun 10 18:40:03 <andi>	definitely
+Jun 10 18:40:24 <localhost>	ok - good - that might be a bit of an incentive for getting hardware from our full participants :)
+Jun 10 18:40:28 <andi>	but the current changes did not impact the hazop session itself at all. so ...
+Jun 10 18:40:44 <localhost>	BTW: just for the records on open - debian bugtracking 2 reports on open bugs
+Jun 10 18:40:46 <localhost>	 1 Filed 19 years and 90 days ago; Modified
+Jun 10 18:40:47 <andi>	jup. hopfully.
+Jun 10 18:40:48 <localhost>	       15 years and 95 days ago
+Jun 10 18:40:58 <localhost>	 2 Filed 16 years and 247 days ago;
+Jun 10 18:40:58 <localhost>	       Modified 16 years and 184 days ago
+Jun 10 18:41:09 <andi>	:-) nice.
+Jun 10 18:41:22 <localhost>	well yes - but now quantify that ...
+Jun 10 18:41:48 <localhost>	you could now use "conservative" operational hours (actually you would need to use invocations ...) 
+Jun 10 18:42:19 <localhost>	and then plug that into the inital distribuiont (the 1E-3..1E-5 one) and... you get arbitrarily good numbers...
+Jun 10 18:43:08 <localhost>	now thats just one source - so if we come up with a fw sources then ok - maybe that can be accepted - but of coruse its not the open that is found in glibc today ... so the argument is actually completely different that reliability gorth
+Jun 10 18:43:22 <localhost>	the blunt claim is: look the process works !
+Jun 10 18:43:26 <localhost>	now quantify that :)
+Jun 10 18:43:51 <andi>	:-) we really have some fun ahead of us.
+Jun 10 18:44:04 <localhost>	my problem is that translating data into PFDs or PFH will be very phony Im afraid
+Jun 10 18:44:50 <andi>	well, then we should use expert judgement :-) Could you ask Thomas if he knows an expert or two?
+Jun 10 18:45:15 <localhost>	yup - but Im still convinced that the data is there - it will be a matter of putting the puzzl together more than anything else and having sound verification of claims (which is why Im back into hypothesis testing - ANOVA - regression...)
+Jun 10 18:45:43 <localhost>	...5 clons of thomas - he threatened that at LinuxCon in Duesseldorf...
+Jun 10 18:46:16 <localhost>	no - expert judgement is really the last hearing Im going to pull...
+Jun 10 18:47:47 <andi>	ok, so what else do we have for today?
+Jun 10 18:48:45 <localhost>	well as I said from my side its a bit depressing - everyhing I started looking at in R I hit my knowledge barrier and was back into statistic books :)
+Jun 10 18:49:14 <localhost>	so thats it from my side - figuring out how to apply methods to actual data - convert actual data to soemthing we can apply accpeted methods to...
+Jun 10 18:49:24 <andi>	yeah, R is a nice tool, but it also shows you your limits :-)
+Jun 10 18:49:52 <andi>	then I'll get started on that as well.
+Jun 10 18:50:26 <localhost>	the R-intro is really good - I rand it in a few days - a few sections per day and that did it mostly to get started
+Jun 10 18:50:57 <localhost>	the references in the R manual are - I think - worth reading so those will go onto my booklist as soon as Im done with my current books
+Jun 10 18:51:33 <localhost>	my hope again is the ability to automate things - R is easy to automate - the conversion of data maybe not.
+Jun 10 18:51:35 <localhost>	.
+Jun 10 18:51:44 <localhost>	As an anecdote more than anything else.
+Jun 10 18:52:03 <localhost>	 - I scanned linux-next per day for commits cotaining " bug "
+Jun 10 18:53:00 <localhost>	 and it is interesting to see that its in the range of 0-10 commits per linux-next tag (day) if you diff the outputs - so there actually is a tremendouse level of bug-fixing going on at a daily level
+Jun 10 18:53:45 <localhost>	 what I did not yet figure out is how to backtrack it to the subsystem tree those reports come from (I hope that is possible without actually cloning all 80 trees or so linux-next is merging every day...)
+Jun 10 18:54:02 <andi>	but that is not really unexpected... especially in -next.
+Jun 10 18:54:36 <andi>	Maybe we need to somehow use the webinterface to search online instead of cloning? not sure if that actually makes sense.
+Jun 10 18:54:42 <localhost>	no not unexpected - -next is "just" integration (and the conflicts there are the actual metric of interest !) 
+Jun 10 18:54:54 <localhost>	 but it would be important to backtrack those fixes to the respective trees
+Jun 10 18:54:56 <andi>	And it might also not be very much appreciated by kernel.org
+Jun 10 18:55:36 <localhost>	it would be too slow on the one hand and - thats really the bad part - too much bug-fix/bug-cause discussion is on IRC and no logs.
+Jun 10 18:56:36 <localhost>	anyway - if I cant find a way back from -next to the original subsystem repos then I will actually simply clone them on a daily basis as well - its not that much - its just something I did not yet start doing as I thought I can get around it.
+Jun 10 18:56:41 <andi>	ok, but that may be (at least paritally) automateable... to gather the IRC logs and scan those.
+Jun 10 18:57:03 <andi>	should I do some tests on how that could work?
+Jun 10 18:57:27 <localhost>	we could start logging the IRC channels - but I would not even know how to locate them all !
+Jun 10 18:57:44 <localhost>	scanning them should not be the issue - georg has a simple bot for that
+Jun 10 18:57:50 <andi>	yes, but that is a list that would need improvement over time...
+Jun 10 18:58:07 <andi>	jup, but simply counting "bug" won't do there either...
+Jun 10 18:58:28 <andi>	as the wurd could be used arbitrarily often during discussion...
+Jun 10 18:58:57 <localhost>	no - it would need much more inteligence - and I guess the " bug " on -next is also producing lots of crap (or double reportings) - but it could serve as a metric never the less
+Jun 10 18:59:02 <localhost>	...for selection
+Jun 10 18:59:56 <localhost>	I think it would be very interesting to play with that - and automation of the same - had a discussion with ladkin about the "correlation" of air-accident reports and did a brute force try
+Jun 10 19:00:05 <localhost>	basically extract all words from the report
+Jun 10 19:00:09 <localhost>	count them 
+Jun 10 19:00:22 <localhost>	discard a set of trivial words like (to, the, and ...)
+Jun 10 19:01:01 <localhost>	then take the highest ranking words and correlate the reports to find if they could be related - and that did seem to work (or A320 might have so high probabiltiy of CCF that all
+Jun 10 19:01:06 <localhost>	reports correlate :)
+Jun 10 19:01:44 <localhost>	the problem is that I can t estimate how much effort anythign in that direction would be - it would - provided it works - be the most itneresting approach (including post-processing git logs)
+Jun 10 19:01:49 <localhost>	..and lkml...
+Jun 10 19:02:03 <andi>	ok. so I could just start finding IRC channels worth monitoring, and log them  that is no real effort 
+Jun 10 19:02:15 <andi>	then we could try to extract some data ...
+Jun 10 19:02:40 <andi>	from known set before even thinking to do this large-scale.
+Jun 10 19:02:40 <localhost>	well that would need to be done as a kind of obersvation experiemtn
+Jun 10 19:03:08 <andi>	jup.
+Jun 10 19:03:11 <localhost>	take 5 channels - randomly select bug reports - e.g. the first 5 that show up
+Jun 10 19:03:39 <localhost>	then trace those into the code - and into the process -  a bit like what the cocci people did with their bugs-in-2.6 report
+Jun 10 19:04:01 <localhost>	...but - provided this can be done - how would we extract a quantification from that ?
+Jun 10 19:04:49 <localhost>	say you find a bug - find out it is in a relevant subsystem tree (say ext4) and then track back to when it was introduced and when it was discovered - say it lived for 6 month - now what do I do with that data ?
+Jun 10 19:04:59 <andi>	what we could get is a number of bugs for which such a trace to the origin can be found.
+Jun 10 19:05:22 <localhost>	What we would ideally get is an estimate of the residual bugs !
+Jun 10 19:06:00 <localhost>	you would only get the traceable bugs *after the facts* and that is of little help - other than for claiming the quality of the process
+Jun 10 19:07:26 <localhost>	If you can do it over a singificnatly long time you may be able to show a tendency (again like in the bugs-in-2.6 report) and then use that tendency to argue selection and PRA "factors" claimed for the selected subsystem (note I still have no clue how to translate this into numbers... so this is still qualitative only)
+Jun 10 19:08:26 <andi>	What would be interessting ... is something similar that you did with the number of ugs found from rc1 - rc N... to stable
+Jun 10 19:08:58 <andi>	Then for the next version, we could find out how many bugs are found in new patches, and how many in old code...
+Jun 10 19:09:11 <localhost>	yes that the assessment of staged development - the idea there is to claim a factor for the staged development
+Jun 10 19:09:34 <andi>	so ideally we would get a long-term bug count that is going down, filtering out the bugs that were just introduced.
+Jun 10 19:09:37 <localhost>	but it would only give you "stable is a factor 5 better than next"
+Jun 10 19:09:54 <localhost>	you would still have "crude estimates" as the initial claim
+Jun 10 19:10:25 <localhost>	...going down in the selected subset - if we do it right and it is resonably conservative 
+Jun 10 19:10:49 <andi>	no, I think this should be doable on stable alone.
+Jun 10 19:11:14 <andi>	basically we would answer for each fixed bug, how long it was in the kernel.
+Jun 10 19:11:45 <andi>	not considering errors that were just introduced during -rcN and removed in -rcN+1
+Jun 10 19:12:09 <andi>	and getting more of a long-term trend over all kernel versions...
+Jun 10 19:12:11 <localhost>	sure - but what does that tell you ? I mean how do you intend to translate that into a numberic value of stable ?
+Jun 10 19:12:52 <andi>	Its a function describing how it is more likely that a bug is fixed than a new one introduced :-)
+Jun 10 19:12:56 <localhost>	seccomp bug 123 introduced in 3.2.12 was fixed in 3.10 and never appeared again - and what quantifiable claim do we get from that ?
+Jun 10 19:14:39 <localhost>	...well yes that the "factor" claim - but again it asks for an initial estimate of initial bugs - say 1 in 1kLoC in the 2.4 kernel is now down to wild 1 in 10kLoC - gives us 45 undiscovered bugs in our current minimum config ...of which we can say NOTHIN quantiatively with respect to the specific DRM/Use-Cases
+Jun 10 19:14:56 <localhost>	same thing with glibc - e.g. write bugs in glibc
+Jun 10 19:14:58 <localhost>	     * Status
+Jun 10 19:14:58 <localhost>	          + 3 Resolved
+Jun 10 19:14:58 <localhost>	     * Severity
+Jun 10 19:14:58 <localhost>	          + 1 Serious (policy violations or makes package unfit for
+Jun 10 19:14:59 <localhost>	            release)
+Jun 10 19:14:59 <localhost>	          + 1 Important bugs
+Jun 10 19:15:01 <localhost>	          + 1 Normal bugs
+Jun 10 19:15:07 <localhost>	Filed 9 years and 68 days ago
+Jun 10 19:15:15 <localhost>	Filed 8 years and 156 days ago
+Jun 10 19:15:25 <localhost>	Filed 7 years and 303 days ago
+Jun 10 19:16:30 <localhost>	of which the serious one is a build-failure so not safety related AT ALL - and the other two do not seem safety related at first glance ither - but what does this tell us about the current glibc ?
+Jun 10 19:16:52 <andi>	sorry... I need to go now, Anika is acting up ...
+Jun 10 19:16:52 <localhost>	I would claim a lot ...just not quantitatively :)
+Jun 10 19:17:08 <localhost>	...and I would be hard pressed to find a IEC ref to argue with ...
+Jun 10 19:17:10 <andi>	So I leave the IRC thing for now until we figure out if this could be of any use for us :-)
+Jun 10 19:17:17 <localhost>	greetings to your bos !
+Jun 10 19:17:36 <localhost>	yup - lets stick with the data *
+Jun 10 19:17:45 <localhost>	we have - ti will be sufficient fun.
+Jun 10 19:17:47 <localhost>	later.
+Jun 10 19:18:32 <andi>	ok, I'll check the log in agaoin
+Jun 10 19:18:35 <andi>	thx! later
+Jun 10 19:18:41 Tcl interface unloaded
+Jun 10 19:18:41 Python interface unloaded
+**** ENDING LOGGING AT Fri Jun 10 19:18:41 2016
+

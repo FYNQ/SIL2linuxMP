@@ -1,0 +1,26 @@
+
+script: check_HZ_dependency.cocci
+./sound/mips/ad1843.c:503:2-32: WARNING: 
+        timeout (5) seems HZ dependent
+
+config: 
+ip32_defconfig + CONFIG_SOUND=m,
+CONFIG_SND=m, CONFIG_SND_PCM_OSS=y, CONFIG_SND_SGI_O2=m
+
+file:
+ 0001-mips-ad1843-convert-time-to-jiffies-HZ-independent.patch 
+
+mail: ALSA: mips/ad1843:
+ --to="Jaroslav Kysela <perex@perex.cz>" --cc="Takashi Iwai <tiwai@suse.de>" --cc="alsa-devel@alsa-project.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 14 2015
+
+findigns:
+incomplete config dependencies - missing  CONFIG_SND_PCM_OSS=y
+
+In file included from sound/mips/ad1843.c:30:0:
+include/sound/pcm.h: In function 'snd_pcm_chmap_substream':
+include/sound/pcm.h:1360:17: warning: comparison between signed and unsigned
+integer expressions [-Wsign-compare]
+

@@ -1,0 +1,37 @@
+Title: Cocci-Python Interface
+Author: Siro Mugabi 
+Ref URL: www.emn.fr/z-info/coccinelle/docs/main_grammar003.html
+Date: 25/05/2015 
+keywords: COCCINELLE (v1.0.0), PYTHON
+
+Declaring python script interfaces in a *.cocci file
+======================================================
+
+Currently, the only scripting language that coccinelle supports is Python. 
+The set of available scripting languages may be extended at some point.
+
+Script rules declared with initialize are run before the treatment of any file:
+
+		@initialize:python@
+		@@
+
+Script rules declared with finalize are run when the treatment of all of the 
+files has completed.
+
+		@finialize:python@
+		@@
+
+There can be at most one of each per scripting language (thus currently at most
+one of each). Initialize and finalize script rules do not have access to SmPL
+metavariables. Nevertheless, a finalize script rule can access any variables
+initialized by the other script rules, allowing information to be transmitted
+from the matching process to the finalize rule.
+
+Metavariables for scripts do not include type declarations:
+
+	 @script:python [depends on dep]@
+		id-n << rulename_id-n.id-n
+		*
+	 @@
+
+

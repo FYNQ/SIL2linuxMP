@@ -1,0 +1,116 @@
+Argumentation of T2 Tools, selection and reliance on the Tools
+
+Author: Andreas Platschek
+Review:
+Date: September 1 2015
+Expires: 000
+Keywords: T2 Tool, Verification
+Status: unreviewed initial draft
+Phase: requiremnts
+Ref: IEC 61508-3 Ed2., 7.4.4
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+--------------
+7.4.4 start with a note on support tools -- for all tools the following shall
+be shown:
+
+	- the degree to which the tool supports the production of software with
+		the required software properties;
+	- the clarity of the operation and functionality of the tool;
+	- the correctness and repeatability of the output.
+
+these 3 items are also given in IEC 61508-7 Ed.2, Table F.3 and are also reflected
+by relevant objectivs in IEC 61508-3, 7.4.4  (see selction of clauses from 7.4.4.
+below).
+--------------
+
+For SIL2Linux we have to distinguish between two things that shall be shown:
+	a) the coverage of tools -- it shall be shown to which degree the
+		selected tools cover the various software properties (for
+		this also see IEC 61508-7 Ed2, Table F.3)
+
+	b) the rational for selecting the individual tools, that is how the
+		tool woorks, it's functionality as well as the correctness
+		and repeatability of the output.
+
+For a) the following will be provided:
+	a.1) A template for the tools, that contains everything that needs to
+		be provided on a per-tool basis.
+	a.2) A matrix that shows which tools cover which SW properties, that
+		gives a clear overview of how the individual tools are used in
+		the development-process and also to show the full coverage of
+		all tools over the SW properties.
+
+For b) the following will be provided:
+	b.1) Filled out template from a.1) that provides all the information on
+		the individual tool.
+
+--------------
+
+
+A rough outline of the involved clauses:
+----> 7.4.4 Requirements for support tools, including programming languages
+   |
+   +--> 7.4.4.2 Selection of offline tools as a coherent part of SW development
+   |		activities.
+   |
+   +--> 7.4.4.3 Justify usage of all offline tools
+   |  
+   +--> 7.4.4.4 All tools shall have a spec/doc that cleary specifies the
+   |		behaviour
+   |
+   +--> 7.4.4.5 Assessment to determine the level of reliance
+   |
+   +--> 7.4.4.6 Evidence the tool conforms to spec/doc
+   |
+   |		Rationale: While this is only mandatory for T3 tools, it makes
+   |			sense (ALARP principle) to at least provide the
+   |			evidence on the successful use in the past?
+   |
+   +--> 7.4.4.7 Chronological Record of Tool validation activities 
+   |		Rationale: Extension of 7.4.4.6 -- Basically report
+   |		on / documentation of the activities in 7.4.4.6
+   |
+   +--> 7.4.4.16 Use of qualified versions
+   |
+   +--> 7.4.4.17 compatibility of tools
+   |
+   +--> 7.4.4.18 qualitfication of version
+   |
+   +--> 7.4.4.19 Documentation of the division of responibility
+
+
+--------------
+The above clauses are those that are used for the selected T2 Tools in the
+SIL2Linux project and will be further discussed, but first a short rationale
+is given for each clause in 7.4.4 that is not used:
+
+> 7.4.4.1 A software on-line support tool ... 
+
+  Rationale: not applicable, since only tools that are T2 tools according to
+		the defitions in IEC61508-4 Ed2, 3.2.11 are discussed in this
+		document.
+
+> 7.4.4.8 other measures of control shall be used if 7.4.4.6 is not available
+
+  Rationale: not applicable, since AND 7.4.4.6 is available and will be
+	satisfied, AND since 7.4.4.6 is not mandatory for T2 offline tools
+
+> 7.4.4.9 Compatibility of rules
+
+  Rationale: Not applicable, as no input from other tools is used, and output
+	is not piped into any other applications (Maybe a DB -- but that will
+	then be handled there, as those tools that will be specifically
+	devleoped for SIL2Linux).
+
+> 7.4.4.15 Generation of items in the configuration baseline
+
+  Rationale: TBD
+
+> The Rest of 7.4.4 concerns Programming Language and not tools
+
+
+=====================
+

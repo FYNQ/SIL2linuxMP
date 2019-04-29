@@ -1,0 +1,246 @@
+
+\begin{frame}                                                                   
+\frametitle{System definition}
+
+\begin{itemize}
+ \item system
+ \sf{set of elements which interact according to a design, where an element
+ of a system can be another system, called a subsystem, which may be a
+ controlling system or a controlled system and may include hardware, software
+ and human interaction}
+ $[$ 61508-4 Ed 1 3.3.1 $]$
+
+ \item subsystem
+ \sf{entity of the top-level architectural design of a safety-related system
+ where a dangerous failure of the subsystem results in dangerous failure of a
+ safety function.} $[$ 61508-4 Ed 2 3.4.4 $]$
+
+ \item element
+ \sf{part of a subsystem comprising a single component or any group of components
+ that performs one or more element safety functions.} $[$ 61508-4 Ed 3 3.4.5 $]$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{System development model}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/model.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{Method}
+
+Our "standard" method - Mapping/Interpretation
+
+\begin{itemize}
+ \item Given a specific target (e.g. pre-existing software)
+ \item Create a mapping of 61508 - clause "tree"
+ \item Develop an interpretation of each clause in the given context
+ \item Put it all back together to a consistent compliance route
+ \item Where needed adjust/develop methods
+\end{itemize}
+
+For TIP the key issue is clarify "can it be done ?". Given the criticality
+of the compliance route issue the efforts in TIP Task3 are a bit more than
+expected due to partially covering later phases.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Route $3_S$ overview}
+
+ Formal compliance route 
+ \begin{itemize}
+  \item 7.4.2.12 pre-existing software
+   \begin{itemize}
+    \item $3_S$ -$>$ 7.4.2.13
+    \item -$>$ Annex D
+   \end{itemize}
+   \pause
+  \item Practical compliance route
+   \begin{itemize}
+    \item All 61508-3 interpreted via 7.4.2.13 a-i
+    \item Generic (non-referenced)sections 5,6,7.1,7,3
+    \item Annex D 
+   \end{itemize}
+  \pause
+  \item Process
+   \begin{itemize}
+    \item Develop the mapping interpretation - full rational (quite
+lengthy)
+    \item Get that approved by CA
+    \item Rewrite it as a tailored version of 61508-3 as formal work basis
+   \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile] 
+\frametitle{First level mapping 7.4.2.12 $3_S$}
+
+\begin{tiny}
+\begin{verbatim}
+a) Route S 3 
+   `-> Compliance to 7.4.2.13 
+        +- a) adequate software safety requirements specification
+        +- b) safety properties satisfy
+        |     +- 7.2.2 requirements specification
+        |     +- 7.4.3 architecture design
+        |     +- 7.4.4 tools and languages
+        |     +- 7.4.5 software system design
+        |     +- 7.4.6 code implementation
+        |     +- 7.4.7 software module testing
+        |     +- 7.5 HW/SW integration
+        |     +- 7.7 system safety validation
+        |     +- 7.8 software modification
+        |     +- 7.9 software verifiation
+        |     `- 8 Functional safety assessment
+        +- c) element documentation (functional and SC)
+        |     +- 7.4.3 architecture design
+        |     +- 7.4.5 software system design
+        |     `- 7.4.6 code implementation
+        +- d) evidence requirements for software integration
+        +- e) evidence of systematic V\&V 
+        |     +- 7.4.7 software module testing 
+        |     +- 7.4.8 software integration testing
+        |     +- 7.5 HW/SW integration
+        |     +- 7.7 system safety validation
+        |     `- 7.9 software verifiation
+        +- f) evidence of non-interference by unused functions
+        +- g) credible failure mechanisms identified and mitigated
+        +- h) identification of build and runtime environment
+        `- i) valid only for applications complying with safety manual
+\end{verbatim}
+\end{tiny}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4.2.13 a) As-is/Modify/Replace/de-scope}
+
+\begin{verbatim}
+a) Route S 3 
+   `-> Compliance to 7.4.2.13 
+        +- a) adequate SW safety req. spec.
+              +-> 7.2
+              `-> Table A.1
+                  +-> Table B.7
+                  +-> (61508-7 B.2.2/B.2.4)
+                  `-> 61508-7 C.2.11
+\end{verbatim}
+\pause
+\epsfxsize=8cm
+\epsffile{share/images/7_4_2_13a.png}
+
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{Whats missing ?}
+
+\begin{itemize}
+ \item 5 - not an issue - always tailored
+ \item 6 - minor issues - assessment needs for pre-existing SW
+ \item 7.1 DLC requirements - DLC tailoring quite extensive
+ \item 7.3 Validation adjustments - not critical
+ \item 7.4.2 it self (general requirements)
+ \item 7.6 (operation/modification) adjustments
+ \item Assessment of methods applied to pre-existing software not found in 61508-7 (almost all...)
+\end{itemize}
+
+Some of this is really missing some of it is just not referenced in a formal
+sense given the entry point to 7.4.2.13 via part 2.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Selection is not a pure strategy}
+
+\begin{itemize}
+ \item System process -$>$ $1_S$
+ \item Mitigation of short-comings -$>$ $1_S$
+ \item Tools not treated any different than for $1_S$
+ \item Major elements argued by selection -$>$ $3_S$
+ \item Focus of tailoring 61508-3 Ed 2
+\end{itemize}
+ 
+ At the system level we are not using $3_S$ but effectively $1_S$
+ at the SW subsystem level $3_S$ takes over.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Handling of selection}
+
+\begin{itemize}
+ \item Mapping/Interpretation -$>$ Compliance Route
+ \item Tailored version of 61508-3 Ed 2
+ \item Goal: a generic strategy accepted by CA
+ \item Selection mechanism:
+  \begin{itemize}
+   \item Compliance route argument
+   \item per element Acceptance and Test Criteria (ATCs) 
+   \item per element Assessment Report
+  \end{itemize}
+ \pause
+ \item Example
+  \begin{itemize}
+   \item pm/pm\_docs/ATC\_Distribution/ATC.pdf
+   \item pm/pm\_docs/DebianAR/DebianAR.pdf
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Major Findings}
+
+\begin{itemize}
+ \item Quite a few inconsistencies
+ \item Its a complete tailoring of 61508-3 for pre-existing 
+       software
+ \item The mapping/interpretation method seems to be working reasonably
+       effective
+ \item There is a generic top-half and a per-element bottom-half (ATCs)
+ \item Changes are significant -$>$ need a formal Ack by CA
+ \item Selection needs to be fully developed as a specified process
+       (tailored DLC)
+ \item There are a few hot-spots that are not yet resolved
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Hot spots}
+
+\begin{itemize}
+ \item Element design for kernel/libc
+ \item Unused code handling in the kernel/libc
+ \item Methods - 61508-7 is a bit out-of-date
+ \item Use-Case information available \textbf{very limited}
+ \item HW uncertainties - ASIL B/SIL2 for a multi-core seems non-trivial.
+\end{itemize}
+
+\end{frame}
+\begin{frame}
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item Need to focus attention on the problem cases
+ \item Mitigate inconsistencies by complete 61508-3 mapping
+ \item DLC changes and compliance route show dependencies
+       notably via 7.3/7.9
+ \item Development of selection process details and suitable methods
+       (including mapping towards Annex C properties) is the next major step
+\end{itemize}
+
+\textbf{Status:} A first completed mapping of 7.4.2.13 is available. 7.1
+        mapping is in the works (DLC - mostly done), 7.4.2 and Annex D not 
+        still need some work.
+
+\textbf{Draft: pm/pm\_docs/Compliance\_Route/Route.pdf}
+
+\end{frame}

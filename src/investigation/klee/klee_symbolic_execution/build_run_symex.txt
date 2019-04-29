@@ -1,0 +1,21 @@
+First step is installing Docker according to the recommended way on your distribution.
+
+Then install the Docker image for KLEE:
+docker pull klee/klee
+
+Then copy all the files in the current directory to the kernel source tree at top-level.
+
+You now can:
+
+# build the symbolic-execution driver (that is including kernel header files)
+./build.sh symex_seccomp_bpf 
+# note the lack of .c extension
+
+# run KLEE on the resulting LLVM bitcode
+./run.sh symex_seccomp_bpf 
+
+# check the test-cases that produced errors, if any, e.g. test000xyz.assert.err
+ls klee-last/*.err
+
+# show the instantiation of the symbolic parts of the test-case that led to the error.
+./showcase klee-last/test000xyz.ktest

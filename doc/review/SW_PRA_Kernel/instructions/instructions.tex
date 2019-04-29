@@ -1,0 +1,425 @@
+\documentclass[a4paper]{article}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage{graphicx}
+
+\begin{document}
+\title{Instructions for Root-Cause Analysis}
+\maketitle
+
+\vfill\noindent\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Open Source Automation Development Lab\\
+Working Group:    & Safety Critical Linux Working Group\\
+Author:           & Lukas Bulwahn\\
+Release:          & - \\
+Revision:         & - \\
+Revision Number:  & - \\
+Date:             & 2017-10-16\\
+Expires:          & -\\
+Ref:              & \\% TODO
+Status:           & \textbf{unreviewed, unauthorized, Initial draft}\\
+Format:           & \LaTeX\\
+Tracking          & GIT\\
+QA:               & \\% TODO
+License:          & Creative Commons Attribution 4.0 International (CC BY 4.0)\\
+\end{tabular}
+
+\newpage
+\tableofcontents
+
+\section{Why do root-cause analysis?}
+
+Currently, there are two motivations:
+
+\begin{itemize}
+  \item getting a first approximation of how many commits in the LTS impact
+    the safety of the system, and hence how often systems must
+    be deactivated, reassessed with a new kernel version, and finally
+    updated. 
+  
+  \item preparing and establishing process and procedures for a
+    distributed and collaborative root cause analysis for future
+    safety-critical products employing Linux
+%
+% \item generate a basis for statistical evaluation of criticality for PRA
+%       of kernel
+\end{itemize}
+
+\section{How to organize root-cause analysis?}
+
+During the first session of root cause analysis, we found out that
+splitting the activity in these two groups is probably most fitting for
+the overall activity.
+
+Linux kernel team:
+This team knows the kernel sources well, and can describe
+the impact of a bug to user space and its bugfix in high detail.
+This team should do the analysis on the kernel, and
+independent of the specific systems and number of systems
+employing Linux.
+
+System architecture team:
+This team knows the (possibly internal, confidential) system
+that employs Linux as operating system in detail and can judge
+if the describe kernel change impacts the overall system at all,
+and the system's safety.
+This team must exist for each system employing Linux.
+
+% So this team also would be knowledgeable about the specifics of the
+% use-case not only the architecture. 
+% Also they should be able to assign analysis results to the elements
+% that are only in the potentials but not yet allocated in the SW arch
+% see big picture right-most column at the top.
+
+To make this splitting to two groups possible, it is important that
+the impact of the kernel change on the user space is described
+quite precisely.
+
+Initially, we considered that we should just consider a random
+selection of fixes commits and do a root cause analysis on them.
+
+When doing this with multiple people, this turns out that
+every person needs to get sufficient background about the
+source code he needs to consider.
+As gathering the background information and understand takes
+a significant time of the overall activity, selecting random
+commits and assigning them randomly to people is highly inefficient.
+
+Instead, we propose that a developer chooses one domain/feature
+of expertise, and then analyses all bugfixes concerning that feature.
+
+Examples of possible domains/features are:
+
+\begin{itemize}
+  \item seccomp
+  \item cgroups
+  \item memory management (with probably multiple people, due to the
+    complexity and size)
+  \item net
+\end{itemize}
+
+% this is for sure more optimal but will not serve the purpose of a
+% statistical argument for the overal expected severity of bugs in 
+% the kernel - for that a true random sample would be mandatory
+% it is essential that bugs *not* chosen randomly be identified as
+% not fit for statistics - or we will end up with a biased result
+% and a non defensible PRA
+%
+% In any case it would make sense to record meta-data for these clases
+% e.g. LoC/CC fan-out etc. so that criticality may be correlated with
+% higher-level properties of logical elements (fault propagation and
+% CCF issues)
+
+Note: I believe that the given functionality and rough code size,
+seccomp and cgroups should be good first candidates to find out
+which sort of bugs have been found in the past in these functions.
+
+\section{How to do a root-cause analysis?}
+
+This document describes the template for the root-cause analysis
+and the expected steps.
+Furthermore, we explain to which extent the different steps
+can be automated or assisted by further tools.
+
+The general sections are:
+
+\begin{itemize}
+  \item Commit Overview Information
+  \item Sources
+  \begin{itemize}
+    \item Findings
+    \item Related Commits
+    \item Not relevant Related Commits
+  \end{itemize}
+  \item Analysis of Commit
+  \begin{itemize}
+    \item Analysis of Behavioural Change
+    \item Bug Introduction
+    \item Bug Detection
+    \item Background Information
+  \end{itemize}
+  \item Impact on Userspace \& System
+  \item Measures for Detection/Avoidance
+  \item Open Actions
+\end{itemize}
+
+In the following, we describe our expectations on these general sections
+in more detail.
+
+To allow others to independently review the root-cause analysis,
+you shall follow these general principles for the root-cause analysis:
+
+\begin{itemize}
+
+  \item Include references to all URLs and documents that
+    you used during the root cause analysis.
+% \item Reference git-commands to allow reproducing the specific output ?
+
+  \item When you explain changes in code and kernel executions
+    or the impact in the overall kernel, include a reference
+    to the kernel version, e.g., with
+    branch and commit identifier, the file, the function in that file,
+    and the line.
+
+  \item Be precise about the confidence of your analysis. State what
+    you can clearly identify and trace back in the code.
+    Clearly identify what the commit message stated, e.g.,
+    by using a literal quote, and what is your interpretation
+    of the commit message.
+    Use "The author of the commit states" to refer to statements
+    in the commit message.
+    Use "I think that the author means" to describe your
+    interpretation of the commit message.
+    Use "I think/conclude that" to describe what you think that the source
+    code does.
+    If there is larger doubt, use "I believe that" and include
+    your hypothesis/assumptions about the code that you did not
+    look at.
+    You can also include "We should check if the code of <function> 
+    does <expected behavior>.", for a further analysis by another
+    developer, or "The author should confirm that <function> 
+    does <expected behavior>." for confirmation by the author
+    or maintainer.
+
+\end{itemize}
+
+\subsection{Commit Overview Information}
+
+The commit overview information shall provide
+some general information on the commit, that
+will be further analysed.
+
+The template to fill out is as follows:
+
+Template:
+```
+Commit: <full sha256 commit identifier>
+  <Commit Message>
+  URL to git.kernel.org for this commit
+Author Date:
+Committer Date:
+
+Related Upstream Commit:
+  URL to git.kernel.org for this commit
+Author Date:
+Committer Date:
+From:
+
+Author:
+Committer:
+Stat:
+```
+
+We assume that the commit to be analysed is
+a commit to a LTS kernel version, e.g.,
+part of the 4.9.x branch.
+
+So generally, there will be:
+
+\begin{itemize}
+\item the Commit backported to the LTS kernel version branch.
+
+\item the Related Upstream Commit, where the backported patch
+  originated from, and which is the fix in the main-line
+  development.
+\end{itemize}
+
+The first part of the commit overview information
+shall provide the following on the backported Commit:
+
+\begin{itemize}
+  \item the full sha256 Commit Identifier:
+  \item the commit message
+  \item the URL to the commit on git.kernel.org
+  \item the Author Date
+  \item the Committer Date
+\end{itemize}
+
+The second part of the commit overview information
+shall provide further on the Related Upstream Commit:
+
+\begin{itemize}
+  \item the full sha256 Commit Identifier
+  \item the URL to the commit on git.kernel.org
+  \item the Author Date
+  \item the Committer Date
+  \item the Kernel Version the Upstream Commit was included (From:)
+\end{itemize}
+
+We assume that the commit message of the backported Commit
+and the related Upstream Commit are the same, and hence,
+we do not need to repeat that information for the Related Upstream
+Commit.
+
+The URLs to git.kernel.org shall be included to quickly
+inspect the commits without the need for an up-to-date linux/linux-stable
+repository.
+
+Note:
+We expect that the information in this section can be gathered
+semi-automatically providing a minimal subset of that information
+to a script and letting the script gather the rest.
+
+\subsection{Sources}
+
+This section shall provide a list of all Relevant Direct Sources
+on the specific commit.
+
+Relevant Direct Sources shall include:
+
+\begin{itemize}
+  \item all known backport commits to other LTS versions
+  \item all public discussions on these commits on mailing lists
+    (lkml.org, patchwork.kernel.org)
+% \item Any relevant communication with author/committer (email)
+% \item IRC logs of relevant discusssions might also be worth referencing
+%       though not sure how reliable such refs would be
+\end{itemize}
+
+Questions to be considered in this section are:
+
+\begin{itemize}
+  \item has the upstream commit been backported to all maintained LTS versions
+    since the bug was introduced?
+  \item if not, what is the reason that it is not backported to certain LTS versions?
+\end{itemize}
+
+\subsection{Analysis of Commit}
+
+This section shall describe what the commit changes within the
+Linux kernel and shall provide a detailed explanation to the
+point that it then can explain which impact it has on the
+user applications and the overall system.
+
+This section shall roughly follow this structure:
+
+\begin{itemize}
+  \item Analysis of Behavioural Change
+  \item Bug Introduction
+  \item Bug Detection
+  \item Background Information
+\end{itemize}
+
+\subsubsection{Analysis of Behavioural Change}
+
+\subsubsection{Bug Introduction}
+
+If there is no fixes tag available, try to determine the commit as part
+of the root-cause analysis. If you believe the fixes tag is incorrect,
+provide a rationale and search in the git history for the commit that
+actually introduces the problem. For bugs due to feature interactions,
+this is actually quite difficult, as one has to understand when the source code
+of the second feature (which interacts with the code of the first feature)
+was changed. Still, even for feature-interaction bugs, you should at least
+name the kernel version where the feature was introduced, if the specific
+commit cannot be clearly identified.
+
+\subsubsection{Bug Detection}
+
+% bug detection can be allocated to
+% field finding
+% review finding
+% tools/static-code checkers
+% build-bots/test-farms 
+% the relevance of this classification would be to allow estimation of how
+% effective each of these procedures are with respect to bug finding as well
+% as with respect to automation capabilities (monitoring of kernel after 
+% release)
+% 
+\subsection{Impact on Userspace \& System}
+
+This section shall describe the visible behaviour
+on user applications and the assumed system.
+
+It shall describe:
+
+\begin{itemize}
+  \item how the kernel behaves before the patch is applied
+  \item how the kernel behaves after the patch is applied
+  \item which system calls are affected
+\end{itemize}
+
+It shall assess the following questions:
+
+\begin{itemize}
+  \item What is the severity of this bug for the overall behaviour of the system?
+  \begin{itemize}
+    \item especially, which conditions must be met such that the bug is triggered?
+    \item how likely is it that the system uses those features?
+    \item point to safety application conditions/system assumptions
+        that provide evidence that the conditions are met in the system
+        or are avoided in the system.
+    \item formulate assumptions on the system and the application that
+        avoid to trigger this bug. (-> this can be provided to the
+        system architects/system analysis team.)
+  \end{itemize}
+  \item Safety-related:
+  \begin{itemize}    
+    \item Can the bug have impact on the system safety?
+    \item If not, Which safety application conditions show this bug
+      cannot impact the overall system?
+    \item If so, describe the specific scenario how the misbehaviour
+      impacts the safety of the overall system.
+  \end{itemize}
+\end{itemize}
+
+% it would be good to atleast partially abstract this so that it is not
+% purely use-case specific. e.g. categories could be
+%  arbitrary/global corruption of data (e.g. pointer error/locking issue)
+%  local corruption of data (e.g. control-flow, array overflow)
+%  incorrect logic (e.g. missed case, inconsistent range in condition)
+%  false/missed error condition (e.g. incorrect return value, error ptr)
+%  false positive (e.g. error condition signaled where non-exists)
+%  wrong information/log (e.g. bad BUG_ON condition or WARN_ON that should
+%                              be BUG_ON)
+% Using abstract categories would allow some level of re-use independent
+% of the use-case. This might need to be discussed during session.
+When the activity is split between a Linux kernel team and the
+system architecture team, answering the questions above is also split
+accordingly.
+
+\subsection{Measures for Detection \& Avoidance}
+
+This section shall describe potential measures that allows to detect or avoid
+the bug or the bug class in the future.
+
+\begin{itemize}
+
+  \item Root cause:
+  \begin{itemize}
+    \item In which development phase was the bug introduced?
+      (requirement elicitation, design, implementation)
+  \end{itemize}
+
+  \item Test case:
+  \begin{itemize}
+    \item Is there already a test case (in the LTP) available that uncovered this bug?
+    \item How much tests already exist for the specific functionality
+      where this bug occurred?
+    \item Is it to reasonable to create a test case to detect this bug in
+      the future development?
+    \item What is the location in the LTP where this test case would be put?
+  \end{itemize}
+
+% so this really is the proactive part and actually goes beyond 
+% traditional root-cause analysis - effectively this is:
+% regression handling/bug-generalization and global elimination
+  \item Introduction of Static Analysis (cocci script, sparse, etc.)
+  \begin{itemize}
+    \item Can the bug/the bug class be detected by a static analysis, e.g., with
+      a specific coccinelle script or an analysis method of a static analyser?
+  \end{itemize}
+
+\end{itemize}
+
+\subsection{Open Actions}
+
+This section shall describe which actions were concluded from the root cause
+analysis and which next steps shall be continued.
+
+% Missing data-format specification: bug-age, classifiation, etc. with other 
+% words a defined data set per bug that would then later be available to 
+% detect changes as well as to allow determination of the most effective
+% point of intervention.
+
+\end{document}

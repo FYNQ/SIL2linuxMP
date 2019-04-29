@@ -1,0 +1,21 @@
+
+script: check_for_negativ_ret.cocci
+./drivers/net/wireless/ath/ath10k/mac.c:5682
+	incorrect check for negative return
+
+config: x86_64_defconfig +
+CONFIG_ATH_CARD=y
+CONFIG_ATH10K=m
+
+file: 
+ 0001-ath10k-mac-remove-unreachable-negative-return-check.patch
+ 0001-ath10k-txrx-remove-unreachable-negative-return-check.patch
+
+mail: ath10k:
+ --to="Kalle Valo <kvalo@qca.qualcomm.com>" --cc="ath10k@lists.infradead.org" --cc="linux-wireless@vger.kernel.org" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 11 2015
+
+findigns:
+ none

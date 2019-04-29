@@ -1,0 +1,389 @@
+\documentclass[10pt, xcolor=dvipsnames]{beamer}
+
+% Class options include: notes, notesonly, handout, trans,
+%                        hidesubsections, shadesubsections,
+%                        inrow, blue, red, grey, brown
+
+% Theme for beamer presentation.
+\usepackage{beamerthemesplit} 
+ 
+% Other themes include: beamerthemebars, beamerthemelined, 
+%                       beamerthemetree, beamerthemetreebars  
+
+\usetheme{Malmoe}
+
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{wrapfig}
+\usepackage{color} 
+\usepackage{graphicx}
+%\usepackage{xmpmulti}
+\usepackage{animate}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{eso-pic}
+\usepackage{listings}
+
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+
+\definecolor{backgroundGray}{RGB}{109, 110, 113}
+\definecolor{exidaR}{RGB}{255, 0, 0} 
+\definecolor{exidaY}{RGB}{255, 204, 0}
+\definecolor{lightred}{RGB}{255, 128, 128}
+\usecolortheme[named=backgroundGray]{structure}
+
+\setbeamercolor{frametitle}{fg=black}
+\setbeamertemplate{frametitle}{\color{black}\insertframetitle\par\vskip-10pt\hrulefill}
+\setbeamercolor{section in head/foot}{bg=backgroundGray}
+
+
+\defbeamertemplate{itemize item}{image}{\small\includegraphics[height=1.6ex]{images/item-exida.eps}}
+\setbeamertemplate{itemize item}[image]
+
+\usepackage{tikz}
+\usepackage{tikzpagenodes}
+\usetikzlibrary{calc}
+
+\newcommand{\exidaW}{4pt}
+
+\setbeamertemplate{background canvas}{%
+	\begin{tikzpicture}[remember picture,overlay]
+	\shade[top color=gray!60, bottom color=white, shading angle=45]
+	([shift={(0cm,0cm)}]current page.north west)
+	rectangle
+	([shift={(0cm,0cm)}]current page.south east);
+	\end{tikzpicture}%  
+}   
+
+\AddToShipoutPictureFG{%
+	\begin{tikzpicture}[remember picture, overlay]
+	\fill[exidaY] 
+	(current page.north east) --
+	($(current page.north east) -(\exidaW,0)$) --
+	($(current page.south east) -(\exidaW,0)$) --
+	(current page.south east);
+	\end{tikzpicture}
+	
+	\begin{tikzpicture}[remember picture, overlay]
+	\fill[exidaR] 
+	($(current page.north east) -(\exidaW,0)$) --
+	($(current page.north east) -(2*\exidaW,0)$) --
+	($(current page.south east) -(2*\exidaW,0)$) --
+	($(current page.south east) -(\exidaW,0)$);
+	\end{tikzpicture}%
+	
+	\put(\LenToUnit{0.07\paperwidth},\LenToUnit{\paperheight-\headheight}){\includegraphics[height=\headheight]{images/logo-exida.eps}}
+}
+
+\setbeamercolor*{title}{fg=black}
+\setbeamercolor*{subtitle}{fg=gray!120}
+
+\setbeamertemplate{navigation symbols}{}
+
+%\usepackage{epstopdf}
+\newcommand{\lenitem}[2][.75\linewidth]{\parbox[t]{#1}{\strut #2\strut}}
+
+\newcommand\textline[4][t]
+{%
+	\par\smallskip\noindent\parbox[#1]{.333\textwidth}{\raggedright#2}%
+	\parbox[#1]{.333\textwidth}{\centering#3}%
+	\parbox[#1]{.3\textwidth}{\raggedleft\texttt{#4}}\par\smallskip%
+}
+
+\setbeamertemplate{footline}
+{
+	\leavevmode
+	\hbox
+	{
+		\usebeamerfont{author in head/foot} 
+		\textline[t]{20 Oct 2017} { Created by \textit{exida}. Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International License}} {\insertframenumber/\inserttotalframenumber}
+	}
+	\vskip0pt%
+}
+%-------------------------------
+
+	
+\lstdefinestyle{cppstyle}
+{	
+	language=C++,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue}\ttfamily,
+	stringstyle=\color{red}\ttfamily,
+	commentstyle=\color{green}\ttfamily,
+	morecomment=[l][\color{magenta}]{\#}
+}
+
+
+\title[Root Cause Analysis]{Root Cause Analysis of the bugfix \\ ``\href{https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/commit/?id=b3a81d0841a954a3d3e782059960f53e63b37066}{mm: fix KSM data corruption}'' }    % Enter your title between curly braces
+\subtitle[exida]{SIL2LinuxMP Workshop}
+\author[Michał Szczepankiewicz]{\underline{Michał Szczepankiewicz}, Piotr Serwa, Lukas Bulwahn}
+\institute[exida]{\textit{exida} (on behalf of BMW)}
+
+\date{2017-12-05}                    % Enter the date or \today between curly braces
+
+\begin{document}
+
+% Creates title page of slide show using above information
+\begin{frame}
+	\titlepage
+\end{frame}
+
+% Creates table of contents slide incorporating
+% all \section and \subsection commands
+\begin{frame}
+	\frametitle{Synopsis}
+	\tableofcontents
+\end{frame}
+
+\section{Introduction}
+
+\subsection{About the presenter}
+\begin{frame} \frametitle{Michał Szczepankiewicz}
+	
+  \begin{itemize}
+  	\item MSc in Computer Science (Warsaw University of Technology)
+  	\item Software engineer at WB Electronics (1.5 year)
+  	\begin{itemize}
+  		\item Whole platform audio design -- audio codec driver, soundcard driver, multiple audio sources (mobile phone, radio station)
+  		\item SPI/I2C voltage regulators, I2C joystick, USB soundcard
+  	\end{itemize}
+  	\item Research assistant (4.5 year) at Research Group on Radar Techniques (WUT) 
+ 	\begin{itemize}
+ 		\item Design and implementation of communication framework, configuration methodology, data acquisition front-end control, designing data exchange protocols among devices
+ 	\end{itemize}
+ 	\item Functional Safety Engineer at \textit{exida} since September, 2017
+	\begin{itemize}
+	 	\item AUTOSAR C++ Coding Guidelines Concept Owner
+	 	\item E2E specification and implementation
+	 	\item Root Cause Analysis of Kernel Bugs
+	\end{itemize}
+  \end{itemize}
+\end{frame}
+
+\subsection{Root cause analysis}
+
+\begin{frame} \frametitle{Goals of the analysis}
+		
+\begin{itemize}
+	\item estimating how many bugs affect a particular system architecture...
+	\item ...to know how often this system must be deactivated
+	\item establish an overall process of analyzing bugs for future systems 
+\end{itemize}
+		
+\end{frame}
+
+\begin{frame} \frametitle{Root cause analysis procedure}
+	\begin{itemize}
+		\item analysis of the kernel behavior before and after a patch - what is the error
+		\item analysis of the impact of this error on applications - what is the failure mode visible for the application		
+		\item estimate the probability of occurrence - how much possible is it that this error happens at runtime
+		\item severity assessment - based on the failure mode and probability of occurrence
+		\item determine the weaknesses of the development process
+		\item how can it be avoided in future
+		\item can it be detected at system level by diversity or on-line monitoring
+	\end{itemize}	
+\end{frame}
+
+
+\section{Analysis}
+
+\subsection{Commit details}
+\begin{frame} \frametitle{Patch selection}
+	\begin{itemize}
+		\item initially major disagreement in the time estimation required for an analysis (Lukas vs. Piotr)
+		\item bug selected randomly by Lukas (without patch impact checker)
+		\item Michał sent to the analysis battlefield
+		\item first version done in a separate template done by \textit{exida} ...
+		\item ... and then integrated into SIL2LinuxMP template
+	\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Commit details}
+	\begin{itemize}
+		\item author: Minchan Kim <minchan@kernel.org> 
+		\item message: ``Nadav Amit reported KSM can corrupt the user data by the TLB batching race. That means data user written can be lost.''
+		\item explanation: ``This patch changes soft-dirty uses TLB batching API instead of \textit{flush\_tlb\_mm} and KSM checks pending TLB flush by using \textit{mm\_tlb\_flush\_pending} so that it will flush TLB to avoid data lost if there are other parallel threads pending TLB flush.''
+	\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Services involved}
+	\begin{itemize}
+		\item KSM -- enable dynamic sharing of identical pages found in different memory areas
+		\item madvise -- give an advise to kernel about use of memory (DONTNEED, FREE)
+		\item soft-bit reset -- monitoring of pages usage of a process
+	\end{itemize}
+\end{frame}
+
+\subsection{Results}
+
+\begin{frame} \frametitle{Results of the analysis for a given bug}
+	\begin{itemize}
+		\item error in the code: write operation made using stale PTE
+		\item failure mode visible for the application: missed write operation in an application
+		\item probability of occurrence: low
+		\item severity: (?) depending of what kind of write is lost
+		\item determine weaknesses of the development process: many dependencies between modules, no architecture specifications
+		\item how can it be avoided in future: rather not possible effectively - kernel refactoring, redesign, comments (!)
+		\item can it be detected at system level: probably
+	\end{itemize}	
+\end{frame}
+
+\begin{frame} \frametitle{Bug preconditions}
+	Very specific set of preconditions required:
+	\begin{itemize}
+		\item KSM enabled (CONFIG\_KSM and the service running), pages shared by madvise(MADV\_MERGABLE)
+		\item madvise(MADV\_FREE)
+		\item clearing soft-dirty 
+		\begin{itemize}
+			\item CONFIG\_PROC\_PAGE\_MONITOR
+			\item called for a process that uses this memory page
+		\end{itemize}
+		\item process doing consecutive writes to a memory page
+		\begin{itemize}
+			\item with no changes to the page content
+			\item with a change to the page content
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\subsection{Bug description}
+
+\begin{frame} \frametitle{Memory management (I)}
+	\begin{center}
+		\includegraphics[width=.9\textwidth]{images/mm.eps}
+	\end{center}
+\end{frame}
+
+\begin{frame} \frametitle{Memory management (II)}
+	\begin{center}
+		\includegraphics[width=.9\textwidth]{images/tlb.eps}
+	\end{center}
+	\begin{itemize}
+		\item separate TLB for CPUs
+		\item very expensive to flush all TLBs
+		\item eliminate stale TLB write operations ...
+		\item ...but do the flush operations as a batch
+	\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Commit description}
+	\begin{center}
+		\includegraphics[width=.9\textwidth]{images/bug.eps}
+	\end{center}
+
+\end{frame}
+
+\subsection{Difficulties}
+
+\begin{frame}[fragile]
+	\frametitle{Lack of details in the commit description}
+	What we can find out in the commit description:
+	\begin{itemize}
+		\item ``two identical pages, everything regards the same page/PTE.''
+		\item changed \textit{flush\_tlb\_mm} into \textit{tlb\_gather\_mmu -- tlb\_finish\_mmu}
+		\item KSM checking for TLB batch flushes are pending
+	\end{itemize}
+
+\begin{lstlisting}[style=cppstyle]
+if (pte_write(*pvmw.pte) || pte_dirty(*pvmw.pte) ||
+     (pte_protnone(*pvmw.pte) && 
+      pte_savedwrite(*pvmw.pte)) 
++   || mm_tlb_flush_pending(mm)
+)
+\end{lstlisting}
+What we cannot find:
+\begin{itemize}
+	\item \textit{clear\_refs\_write} write-protects PTEs and batches TLB flush
+	\item concurrent operation in KSM considers the page write-protected while it is not, it changes PTE to the deduplicate page
+	\item page frame gets merged (while it should not), and the following CPU0 write is done via stale PTE and lost
+	\item which is the result of \textbf{not} calling \textit{ptep\_clear\_flush\_notify()}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile] \frametitle{No detailed description of the race conditions (I)}
+\begin{lstlisting}[style=cppstyle]
+static ssize_t clear_refs_write(struct file *file, 
+ const char __user *buf, size_t count, loff_t *ppos)
+{
+  tlb_gather_mmu(&tlb, mm, 0, -1);
+  if (type == CLEAR_REFS_SOFT_DIRTY) 
+  { ... }
+  walk_page_range(0, mm->highest_vm_end, &clear_refs_walk);
+  if (type == CLEAR_REFS_SOFT_DIRTY)
+    mmu_notifier_invalidate_range_end(mm, 0, -1);
+  tlb_finish_mmu(&tlb, 0, -1);
+}
+\end{lstlisting}
+\textit{pte\_wrprotect()} on CPU2 happens somewhere between checking CLEAR\_REFS\_SOFT\_DIRTY flag for the first and the second time in the function
+\end{frame}
+
+\begin{frame}[fragile] \frametitle{No detailed description of the race conditions (II)}
+	
+\begin{lstlisting}[style=cppstyle]
+struct mm_walk clear_refs_walk = {
+.pmd_entry = clear_refs_pte_range, ...
+};
+\end{lstlisting}
+\begin{itemize}
+	\item Function call sequence:
+	\begin{itemize}
+		\item walk\_page\_range
+		\item walk\_page\_test
+		\item pmd\_entry (function pointer to clear\_refs\_pte\_range)
+		\item clear\_soft\_dirty\_pmd
+		\item pte\_wrprotect
+	\end{itemize}
+	\item Comments available \textbf{only} for \textit{walk\_page\_range} ...
+	\item ... and that's just one example for this bugfix.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile] \frametitle{TLB flush implementation}
+	\begin{itemize}
+		\item behaviour highly dependent on the architecture
+		\item (x86) no automatic TLB coherence after page tables changes
+		\begin{itemize}
+			\item \textit{flush\_tlb\_func\_local}
+			\item \textit{flush\_tlb\_others}
+			\item \textit{flush\_tlb\_func\_remote} via \textit{smp\_call\_function\_many}
+			\item different requirements for functions -- preemption or local irq disabled
+		\end{itemize}
+		\item (sun4d Sparc) TLB flushes performed on the local processor are broadcasted over the system bus by the hardware and therefore a cross call is not necessary
+		\item full analysis for more than a single architecture could take a very long time
+	\end{itemize}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame} \frametitle{Conclusion}
+	\begin{itemize}
+		\item Root Cause Analysis -- very difficult work with a lot of dependencies
+		\item rather ungrateful -- days of digging through books and Internet to do 1.5-2 pages of analysis
+		\item full analysis -- definitely cannot be done in half a day
+	\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Open questions}
+	\begin{itemize}
+		\item are there other services that batch TLB flushes while holding mm->mmap\_sem for read only ?
+		\item would they affect pre-patch KSM implementation in a less specific way than in this commit ?
+		\item how to determine which other commit introduced the bug with so many services involved ?
+		\item missed write 
+		\begin{itemize}
+			\item add more specific failure mode ?
+			\item add internal severity to a failure mode ?
+		\end{itemize} 
+	\end{itemize}
+\end{frame}
+
+\section*{}
+
+\begin{frame}
+	\begin{center}
+		Thank you for your attention.
+	\end{center}
+\end{frame}
+\end{document}

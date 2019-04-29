@@ -1,0 +1,18 @@
+This script scans TeX files if defined acronyms still exist in non-TeX command form.
+This is intended to help us refactor TeX documents to clean-up acronym words in TeX files.
+
+Usage: ./acroscan.py <directory path or TeX file path>
+       Directory path(relative or absolute) should contain one or more *.tex files.
+       Or single TeX file path can be specified instead of directory path.
+       It tries to read "../../../share/SIL2Linux_Abbreviations.tex" in the SIL2LinuxMP repository.
+       This should be called from "SIL2LinuxMP/src/tools/acroscan", or change the hardcoded path in this script.
+
+Example:
+$ cd SIL2LinuxMP/src/tools/acroscan
+$ ./acroscan.py ../../../pm/pm_docs/SMP/
+ -> You will be getting the following output.
+    <TeX filename>:<line num>  <acronims-highlighted string>
+
+
+Currently acroscan.py does't change anything on the given *.tex files.
+Would it be better if this script also takes a role to replace those found acronym words with TeX commands ??

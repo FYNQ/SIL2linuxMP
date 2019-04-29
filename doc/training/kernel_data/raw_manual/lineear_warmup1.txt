@@ -1,0 +1,64 @@
+
+Introduction to linear models:
+------------------------------
+
+  A linear model is essentialy using a simple linear equation $a*x + b$ as the
+ function to describe some phenomena. But as any real measurement has error
+ terms we need to add in this error term - so we end up at $a*x + b + e$
+ with e being a normally distributed error term in ths simples case. If we
+ were to plug in this data (line + normal noise) into a linear regression
+ then we would reconstruct the line (more or less precisely) with an
+ approximation of the intercept (b) and the slope (a). Quite obviously
+ this depends on the number of data points we have - if we have very fiew
+ the determined parameters may be quite far off - if we have multiple
+ samples we may join these to get better results. 
+
+  What can go wrong now in this simple model ?
+  * The sample sizes might be too small to do simple statistics on it so we 
+    might have to adjust for sample sizes (like using t-distributions as the
+    basis rather than a normal distribution)
+  * The error term might simply not be normaly distributed - making this
+    assumption if the error terms are not can lead to very wrong conclusions.
+    non-normality can be anything from
+    - error terms following a different distribution
+    - bias
+    - heteroscedasticity
+    - time dependency when looking at real data
+  * in the multisample case we might have trends - that is the poppulation
+    we are sampling from might not exhibit constant "parametric behavior" 
+    (not sure if this term is valid thus quotes).
+  * Or we might actually have a population that is not described by a single
+    line but rather by sets of lines describing "sub-populations". 
+
+  Never the less linear models have a big advantage - notably when you have 
+ more complex - multiparameter models - are linear combinations of the
+ parameters allow for one can "extract" the impact of a single factor by
+ simply leaving it out. So $a_1 * x + a_2 * x + b + e$ is a linear coposition
+ of $a_1 * x$ and $a_2 * x$ and to see how good these factors describe some
+ phenomena we can look at such combinations and compare them by different
+ statistics (like LR-test) to decide what parameters actually are relevant.
+
+ TODO: fit a linear model to bugs ~ lv for v3.0
+
+  Now if we take this linear model then we would have the somewhat absurd
+ effect that at some kernel sublevel we would reach negative bug expectations
+ (self-fixing kernels you see ?). So this linear model obviously does not fit
+ the underlying process which is what we are actually modeling. But to gain
+ the simplicity and analytic/discriminating power of linear models a
+ generalized linear model can be used. Model selection thus not only needs
+ to fit data but needs to fit the underlying process that generated the data
+ to make any sense - notably to have any predictive power.
+
+
+ Generalized linear models simply speaking are non-linear functions that have
+ a defined transform so we can 
+  * take the data
+  * do some transformation to linear space 
+  * use linear models to describe the population
+  * transform the parameters back 
+ obtaining the power of linear models even when the underlying process is
+ non-linear notably the benefit of parameters still being simply linear 
+ combinations and thus we can create submodels (by leaving out individual
+ parameters) and assess the predictive relevance of each parameter 
+ individually.
+  

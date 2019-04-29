@@ -1,0 +1,110 @@
+
+\begin{frame}                                                                   
+\frametitle{Overall approach}
+
+\begin{itemize}
+ \item Management level - CM/QM and tailored DLC
+ \item Selection of elements and tools based on available evidence
+ \item Systematic amendment by analysis and testing
+\end{itemize}
+
+ Here we will focus on the 3ed item.
+
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Problem statement}
+
+\begin{itemize}
+ \item Highly complex system
+ \item High complexity elements
+ \item "infinite" configuration-space and runtime state-space
+ \item Goal: Statement about residual systematic faults
+\end{itemize}
+
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Technical selection approach}
+
+\begin{itemize}
+ \item Interpretation mapping
+ \item Evaluation of assurance evidence options
+ \item Prototype - as first level checking
+ \item Automation concept/prototype 
+ \item Long-term monitoring data collection
+\end{itemize}
+
+The key point is not checking for feasibility of methods but feasibility of
+long-term data generation and handling - THAT is what could take us out.
+
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{Technical Status:}
+
+\begin{enumerate}
+ \item Development Life-cycle defined - not approved by CA
+ \item Compliance route details mostly documented - not approved
+ \item Architectur variations clarified (limited to 5 at this point)
+ \item Use-Cases mostly open - some constraints known
+ \item Preliminary SRS - conditioned on Use-case assumptions
+ \item Core elements preliminary selection - versions may/will change
+ \item Tools mostly clarified - T1-done, T2 mostly, T3 TODO
+ \item Methods selection on-going - some selected/prototyped/automation
+\end{enumerate}
+
+Detailed presentation to 1-3 available
+
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{Summary of primary methods user-space}
+
+\begin{itemize}
+ \item KLEE: 
+  \begin{itemize}
+   \item core-utils subset
+   \item and POSIX API subset based on posixtestsuit
+  \end{itemize}
+ \item lmbench:
+  \begin{itemize}
+   \item screening
+   \item sensitivity analysis
+   \item Use-case sets
+  \end{itemize}
+ \item SIL4DB:
+  \begin{itemize}
+   \item path-variance/independence - test-run quantity
+   \item code-coverage -$>$ additional analysis needs
+   \item timing behavior (distribution and statistical properties)
+  \end{itemize}
+ \item Cert-Farm/QA-Farm
+  \begin{itemize}
+   \item long-term timing behavior
+   \item robustness of state-space evolution
+   \item HW/SW integration testing
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item The measures here are essentially orthogonal to evaluation of
+       field-data (including development data)
+ \item This is probably not yet the final set but it is the current
+       working/planing assumption.
+ \item The missing Use-cases are a certain limitation for planing/estimatin
+       at this point
+ \item Note that not all technologies suggestsd have been evaluated yet -
+       but we did play with all of them (which is the whole point of TIP)
+ \item Coverage of the requirements of IEC 61508 Ed 2 seem feasible by:
+  \begin{itemize}
+   \item Defining resonable subsets evaluated against the Use-Cases
+   \item Focusing on automation of assurance data generation
+  \end{itemize}
+\end{itemize}
+
+\end{frame}

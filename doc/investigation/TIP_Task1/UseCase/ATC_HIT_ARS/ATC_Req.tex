@@ -1,0 +1,133 @@
+\section{System Acceptance Test Requirements Specification}
+
+ From the overall system requirements specification for the ARS platform the
+ SRS SIL2LinuxMP shall be the basis.
+
+ Ideally the requirements specification are the glue logic from top level
+ requirements to standards or generic (COTS) components. There is no intent
+ to duplicate standards here - references to respective standards are
+ give when seen necessary.
+
+ As the SRS is not yet available in its entirety, basically the documentation
+ of the prototype was used as far as it pertains to software components along
+ with specific requirements concerning generic HW/SW components and tools.
+
+ Starting at the SRS requirements and a set of implied requirements those that
+ can be satisfied by standardized components are mapped to the appropriate
+ standards, all other requirements are detailed as far as reasonably possible
+ or references to further detailing documents given. This is notoriously
+ incomplete, but these seems to be an inherent problem. This requirements
+ specification cover no application specific requirements out side the scope
+ of generic OS related applications (generic UNIX capabilities and services).
+ Specific requirements are only considered as far as they affect generic
+ components (e.g. libraries)
+
+
+ Note on tractability: in some cases traces can be shown back to the
+ requirements from the SRS only specific extensions are included here.
+
+\subsection{General Requirements}
+
+\subsubsection{Introduction}
+
+ As the ARS anticipates utilization of FLOSS/COTS components, adjustments in
+ project structure and management as well as configuration management and
+ development practice are needed. This set of requirements covers the
+ FLOSS/COTS related requirements that impact the OS specifics, based on
+ the adjustment of the overall development methodology to fit FLOSS/COTS
+ integration needs.
+
+ Critical aspects targeted with this requirements set are:
+
+\begin{itemize}
+ \item preventing de-coupling from community efforts
+ \item maximize utilization of community performance/test data
+ \item ensure efficient access to relevant information within the ARS team
+ \item feeding back generic (non product specific "distinguishing" developments
+       to the respective communities
+ \item establishing basic rules to ensure long term availability
+ \item evading of legal conflicts due to license violations
+ \item building awareness on what might be critical and thus should be flagged
+       for in depth review by legal staff.
+\end{itemize}
+
+\textbf{Reference Material}
+
+ This is still somewhat incomplete though a starting point never the less
+
+\begin{itemize}
+ \item GPL V2 http://www.gnu.org/copyleft/gpl.html
+ \item LGPL V2 http://www.gnu.org/copyleft/lgpl.html
+ \item Debian Policy Guidelines http://www.debian.org/doc/debian-policy/
+ \item OSD http://www.opensource.org/docs/osd
+ \item OSD Rational: http://www.opensource.org/docs/definition.php
+\end{itemize}
+
+\subsubsection{Generic COTS related requirements}
+
+\begin{itemize}
+ \item See SIL2LinuxMP SRS
+\end{itemize}
+
+\subsubsection{Generic Security related requirements}
+
+ De-scoped for acceptance testing mainly because the specifics of the
+deployment environment are not known. Where there are credible threats for a
+given deployment environment a threat analysis shall be conducted
+\footnote{See 61508-1 7.4.3.2}
+
+\subsubsection{Generic Dependability related requirements}
+
+ De-scoped for acceptance testing
+
+\subsubsection{Generic QA/CM related requirements}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & XXX \\
+\hline Origin      & Top \\
+\hline Synopsis    & All subsystem requirements shall be specified \\
+\hline Description & For each subsystem/component/element requirements are
+                     to be provided in a traceable form.\\
+\hline Comment     & top level QA/CM requirements hook.\\
+\hline Type        & GCR\\
+\hline Checking    & review (bad checking - too complex...)\\
+\hline
+\end{tabular*}
+\end{table}
+
+%andi: hmmm... should those requirements (once availabe) also be put into RMTOO??
+
+\subsection{Kernel Requirements}
+
+\subsubsection{References}
+
+\begin{itemize}
+ \item Single Unix Specification Version 3 susV3-2002
+ \item IEEE 1003.1-2001 System interface specification
+ \item IEEE 1003.13 real-time (don't have the date of 1003.13)
+ \item HSE RR1336 2001
+ \item Kernel Selection Criteria (TODO)
+ \item Kernel Configuration documentation (TODO for kernel provider)
+ \item Documentations/* in the linux-stable source tree.
+ \item ... probably still a bit ocnomplete.
+\end{itemize}
+
+\subsubsection{Generic Kernel Requirements}
+
+\begin{itemize}
+ \item See SIL2LinuxMP SRS
+ \item \textbf{TBD}
+\end{itemize}
+
+\subsubsection{Generic Driver Support Requirement}
+
+\begin{itemize}
+ \item \textbf{TBD}
+\end{itemize}
+
+\subsection{OS Requirements}
+
+\begin{itemize}
+ \item \textbf{TBD}
+\end{itemize}

@@ -1,0 +1,51 @@
+
+./kernel/workqueue.c:1530 WARNING: return of wrong type - bool != int
+
+mod_delayed_work_on - passes the return from try_to_grab_pending up the
+call chain:
+  0 or 1 on success and
+  -EAGAIN or -ENOENT on failure
+  the -EAGAIN is no problem as it is never visible outside the do{}while()
+  the -ENOENT can actually get passed back.
+
+bool mod_delayed_work_on(int cpu, struct workqueue_struct *wq,
+                         struct delayed_work *dwork, unsigned long delay)
+{
+        unsigned long flags;
+        int ret;
+
+        do {
+                ret = try_to_grab_pending(&dwork->work, true, &flags);
+        } while (unlikely(ret == -EAGAIN));
+
+        if (likely(ret >= 0)) {
+                __queue_delayed_work(cpu, wq, dwork, delay);
+                local_irq_restore(flags);
+        }
+
+        /* -ENOENT from try_to_grab_pending() becomes %true */
+        return ret;
+}
+
+as its a bool the return here is "true" and this happens without that the
+work is pending or the timer modified - so looks like a real bug...BUT:
+
+checking the call sites of mod_delayed_work_on which are:
+ 1) __gov_queue_work - does not check return value
+ 2) mod_delayed_work - passes on the bool return
+    -> 57 call sites of mod_delayed_work - with *none* checking the return
+value
+
+so actually nobody is checking the return value of mod_delayed_work_on which
+is why it never was noticed that it would return true in the case of
+return -ENOENT; !
+
+So this bug was defeated by consistenly ignoring the return values :)
+
+       if (likely(ret >= 0)) {
+                __queue_delayed_work(cpu, wq, dwork, delay);
+                local_irq_restore(flags);
+        } 
+        /* -ENOENT from try_to_grab_pending() becomes %true */
+	return ret > 0 ? true : false;
+

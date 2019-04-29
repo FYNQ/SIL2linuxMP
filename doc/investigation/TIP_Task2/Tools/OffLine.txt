@@ -1,0 +1,137 @@
+
+This mapping applies to Off-line tools at TQL T1 only.
+
+Clause marked as de-scpoed need approval/acceptance by CA, until that is
+gained it is classified as wishful thinking only.
+
+Where a clause is marked as "not aplicable to T1" this is refering to the
+T1 tools in SIL2LinuxMP only and not a general statement of non-applicability
+to the overall class of T1.
+
+ 7.4.4.1 on-line tools -> does not apply to development system -> de-scope
+
+ 7.4.4.2 Software off-line support tools shall be selected as a coherent part
+         of the software development activities.
+ -> Selection Criteria
+ -> Selection Report
+
+ NOTE 2 d) infrastructure tools such as development support systems;
+      -> Debian is T1
+      -> Server is T1
+
+7.4.4.3 The selection of the off-line support tools shall be justified.
+ -> 61508-3 A.3 
+  -> 4b Tools and translators: increased confidence from use 
+    -> HR for SIL - C 4.4
+    1) Assess usage history - avoidance of imature tools
+    2) Note down known defects and deficites - source: bug-tracking/community
+    3) Mitigation known defects - working instructions and procedures
+    4) Initiate monitoring tasks (atleast for T3, T2 TBD, informally for T1)
+
+ While this explicitly applies to tranlsators this shall be used as a general
+ strategy for tools.
+TODO: clarify interpretation with CAs
+
+ 7.4.4.4 T2/T3 only -> de-scope
+
+ 7.4.4.5 T2/T3 only -> de-scope
+
+ 7.4.4.6 T3 only -> de-scope
+
+ 7.4.4.7   The results of tool validation shall be documented covering the
+    following results:
+    a) a chronological record of the validation activities;
+    b) the version of the tool product manual being used;
+    c) the tool functions being validated;
+    d) tools and equipment used;
+    e) the results of the validation activity; the documented results of
+       validation shall state either that the software has passed the 
+       validation or the reasons for its failure;
+    f)  test cases and their results for subsequent analysis;
+    g) discrepancies between expected and actual results.
+
+ 7.4.4.8 -> 7.4.4.6 T3 only -> de-scope
+
+ 7.4.4.9 The compatibility of the tools of an integrated toolset shall be
+         verified.
+         -> Generic argument of Distribution: QA of Debian
+         -> Package Management 
+            - explicit dependencies
+            - Distribution integration
+            - Distribution life-cycle
+
+ 7.4.4.10 not applicable to the most (all?) T1 tools -> de-scope
+          -> usability aspects should though be part of the selection 
+ G            criteria even for T1 and ref them to 7.4.4.10
+
+ 7.4.4.11 mitigation of 7.4.4.10 non-compliance -> not applicable -> de-scope
+          -> fail tools selection if it aint usable
+
+ 7.4.4.12 pertains to programming language of the safety-related system -> not
+          applicable to T1 tools directly for those that do have "structured
+          inputs or data" e.g. requirements management tools / tranformation
+          tools the formats should be "resonably understandable" implying 
+          that any such abstract formats are atleast properly documented.
+
+ 7.4.4.13 coding style for selected programming language -> not applicable to
+          T1 tools -> de-scope
+
+ 7.4.4.14 code generators -> not applicable to T1 -> de-scope
+
+ 7.4.4.15 T2/T3 only -> de-scope
+
+ 7.4.4.16 T2/T3 only -> de-scope
+
+ 7.4.4.17 Configuration management shall ensure that only tools compatible
+          with each other and with the safety-related system are used.
+       -> covered by 7.4.4.9 measurs in the Debian case    
+       -> for "tools from source"
+          o Selection criteria
+          o Tracking in git
+
+ 7.4.4.18 tool upgrade policy
+
+  a) the functional differences (if any) will not affect tool compatibility 
+     with the rest of the toolset; and
+     -> covered by 7.4.4.9 measurs for anything from Debian
+     -> primarily library and depenent tools compliance (e.g. python versions)
+        for all others -> selection criteria
+  b) the new version is unlikely to contain significant new, unknown faults.
+     -> While funny this is braindead.
+     (one of my faforite ! Author: Donald Rumsfeld ?)
+
+ 7.4.4.19 Responsibility -> SM
+   TODO: add to SAMP ?
+
+Summary
+         T1 
+   offline on-line
+1     -
+2     X
+3     X
+4     -
+5     -
+6     -
+7     X
+8     -
+9     X
+10   (X)
+11   (X)
+12    X
+13    -
+14    -
+15    -
+16    -
+17    X(2)
+18    X(2)
+19    X
+
+(#) may impact selection consideration but is not generally applicable
+(2) if not covered by 7.4.4.9
+
+Strategy: 1) preference to use tools already integrated in the Distribution
+          2) preference to tools that are compliant with support 
+             infrastructure provided by the Distribution
+          3) anything else that needs to build it all from source
+          4) no-go: conflicting library or support infrastructure that would
+                    require some dirty workaround

@@ -1,0 +1,25 @@
+2016-04-04 4h
+
+sil2 gitolite member update, add: geet, branch, mail
+From: Geet Tapan Telang <geet@hitachi.co.in>
+
+## IRC update
+georg@tunix:~$ ssh -p 2200 georg@projects.osadl.org
+root@projects:~# sed -e 's%.* ssh-%permitopen="127.0.0.1:6667",command="/bin/false",no-pty,no-X11-forwarding,no-agent-forwarding,no-port-forwarding ssh-%' /home/gitolite/.ssh/authorized_keys >/home/tunnel/.ssh/authorized_keys
+root@projects:~# /home/georg/SIL2LinuxMP/doc/other/server/backup.sh
+georg@tunix:~/projects.osadl.org/backups$ rsync -ave 'ssh -p 2200' georg@projects.osadl.org:~/backup/ .
+georg@tunix:~/projects.osadl.org/backups$ scp -P 2200 -r georg@projects.osadl.org:~/backup/SHA1SUMS SHA1SUMS-from-server
+
+cm-report-2016-04-04
+
+TODO
+merge andi and dvhart
+irc update, hazop session WED?
+projects backup, CM report
+check opentech auto-apt, and ot-org repo
+jhs bugreport, qemu
+todo add cm-report-2016-04-04
+mail dvhart discuss with andi and nico
+
+2016-04-05
+geet key

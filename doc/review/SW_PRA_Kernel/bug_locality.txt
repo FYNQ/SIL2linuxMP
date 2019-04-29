@@ -1,0 +1,27 @@
+
+Using the 3.10 kernel simply because it has enough dot releases to be
+statistically solid, shows that the bugs and files correlae very good
+The mean for bugs being 53.68 and for files being 61.15 with standard
+deviations being 32.65333, 37.02071 respectively, is one indication that
+bugs in the kernel are well localized and the cases of complex distributed
+coupling related bugs seems rare. This also was visible in the relationg
+
+Call:
+lm(formula = bugs ~ file, data = b310)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-85.833  -3.582   0.747   5.469  24.931 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  3.92822    2.45633   1.599    0.113    
+file         0.81360    0.03441  23.645   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 12.67 on 98 degrees of freedom
+Multiple R-squared:  0.8509,    Adjusted R-squared:  0.8493 
+F-statistic: 559.1 on 1 and 98 DF,  p-value: < 2.2e-16
+
+

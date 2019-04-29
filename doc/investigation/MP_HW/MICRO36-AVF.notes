@@ -1,0 +1,218 @@
+
+Document Review Notes 
+
+File: MICRO36-AVF.pdf
+Title: A Systematic Methodology to Compute the Architectural Vulnerability
+       Factors for a High-Performance Microprocessor
+Author: Shubhendu S. Mukherjee, Christopher Weaver, Joel Emer, Steven K.
+        Reinhardt, and Todd Austin
+Date: 2003
+Keywords:
+Summary: 
+
+ABSTRACT
+   - how to generate cost/reliability trade-offs estimates.
+   - architectural vulnerability factor (AVF) SEE -> error rate for element
+   - "This analysis shows AVFs of 28% and 9% for
+      the instruction queue and execution units, respectively,
+      averaged across dynamic sections of the entire CPU2000
+      benchmark suite."
+     This seems a lot lower than other authors expected.
+   - The study of ACE bits applies to UP - see Chapter 3
+
+1. INTRODUCTION
+    - "Device circuit parameters
+       that influence the error rate include the amount of charge
+       stored, the vulnerable cross-section area, and the charge
+       collection efficiency [22]."
+      So this should not increase continuously with shrinking MFS 
+      (and for DRAM that is documented)
+    - "These effects roughly cancel for latches and SRAM cells;
+       thus, the error rate per latch or SRAM bit at a specific
+       altitude is projected to remain roughly constant or decrease
+       slightly for the next several technology generations ([12],"
+    - "..., the chip error rate will grow in direct proportion
+       to the number of bits on the chip."
+    - "Furthermore, because a comprehensive error-
+       handling strategy is best designed in from the ground up,
+       these estimates are needed early in the design cycle."
+      This also applies to any system level mitigation incuding software
+    - "the branch predictor's AVF is 0%. In contrast, a single-bit
+       fault in the committed program counter will cause the
+       wrong instructions to be executed, almost certainly
+       affecting the program's result. Hence, the AVF for the
+       committed program counter is effectively 100%."
+      From a safety perspective a crash of the application would be ok
+      so maybe one needs Fail-stop AVF correction factors
+      could be tested quite easily with scripted GDB !
+TODO: try to establish a PC AVF by testing.
+    - Metric: AVF bits vs un-ACE bits of a unit.
+    - Example: compute the AVF for the instruction queue and execution
+               units of an Itanium2-like IA64 processor. 
+    - the AVF of the instruction queue ranges between 14% and 47% 
+    - the AVFs of the execution units range between 4% and 27%. 
+    - Because our methodology is conservative, these fractions are upper
+      bounds on the AVF
+TODO: see if we can get the data needed to estimate these AVFs for target
+      systems.
+
+2. SOFT ERROR BACKGROUND AND TERMINOLOGY
+  * 2.1 MTBF and FIT 
+    - error classification
+      o silent data corruption (SDC)
+      o detected unrecoverable errors (DUE)
+    - "The overall FIT rate of the chip is calculated by summing
+       the effective FIT rates of all the structures on the chip."
+      Which may need refinment if a virtual 2oo2 is used (see also
+      61508-3 7.4.2.10/11, 61508-2 7.4.3.1-7.4.3.4 (actually a complete
+      justification of inherent diversity in a virtual 2oo2 setup - done
+      and ready in the standard...)
+    - "The FIT/bit
+       is projected to remain in this range for the next several
+       technology generations, unless microprocessors aggres-
+       sively lower the supply voltage to reduce the overall power
+       dissipation of chip."
+TODO: trends since then (this is 2003) ?
+    - "The total FIT contribution of logic
+       gates today is a negligible fraction of the FIT contribution
+       from latches" - while this is 12 years old it is refering to 
+      'server' chips - which may well be in a comaprable range with todays
+      embedded chips.
+TODO: clarify.
+
+  * 2.2 Vulnerability Factors
+    - Terminology:
+       The effective FIT rate per bit is influenced by several
+       vulnerability factors == derating factors == soft error sensitivity 
+         factors). 
+    - DEF AVF (slightly different than in vadlamani-date10.pdf):
+      "The architectural vulnerability factor (AVF) expresses the
+       probability that a visible system error will occur given a bit
+       flip in a storage cell."
+    - RTL level FI
+      "have demonstrated AVFs of 1%-10% for latches [25] and
+       0% - 100% across a range of architectural and microarchi-
+       tectural state bits [13]."
+    - Prediction:
+      "Similarly, in 2010 we can meet the target SDC FIT with
+       80% protection and 10% AVF, but not with 100% AVF."
+TODO: did this actually materialize ??
+
+  * 3. IDENTIFYING UN-ACE BITS
+    - "The key to computing AVFs is to determine which bits
+       affect the final system output (i.e., which are the ACE bits)"
+      (ACE architecturally correct execution)
+    - "(We analyze only a uniprocessor system in this paper.)
+      !!!
+    - "For discussion purposes, we divide the sources of un-ACE
+       bits into two general categories: microarchitectural un-
+       ACE bits (Section 3.1) and architectural un-ACE bits
+       (Section 3.2). Section 4 will show how to use this
+       classification to compute the AVF of hardware structures."
+      While not a generic analysis this is the basis for some levle
+      of generalization.
+
+   * 3.1 Microarchitectural Un-ACE Bits
+     - DEF: microarchitectural un-ACE bits:
+            processor state bits that cannot influence the committed 
+            instruction path.
+     - Examples: 
+       o Idle (not used in this instruction) or Invalid State bits
+       o Mis-speculated State (only performance impact no logical impact)
+       o Predictor Structures (only performance impact no logical impact)
+       o  Ex-ACE State no longer in active use (unused ACE bits)
+
+   * 3.2 Architectural Un-ACE Bits
+     - DEF: Architectural un-ACE bits
+            bits that affect correct-path instruction execution, but only in
+            ways that do not change the output of the system.
+       o NOP un-ACE instruction bits (e.g. arguments fields of a NOP instr.)
+         "Fahs, et al. [9] found 10% NOPs in the dynamic instruction stream
+          of SPEC2000 integer benchmark suite using the Alpha instruction
+          set."
+         Thus the ACE bits in a NOP instruction are those that distinguish it
+         from a non-NOP instruction.
+       o Performance-enhancing instructions 
+         A SEU in a non-opcode field is an architectural un-ACE bits
+       o branch predict hint instruction - again non-opcode bits are un-ACE
+       o Predicated-false instructions - all but the predicate register bits
+         are un-ACE bits
+       o Dynamically dead instructions (results unused)
+         again all non-opcode bits are un-ACE bits.
+         as well as all destination address/register bits.
+         "...aggressive compiler optimizations, which has shown to increase
+          the fraction of dead instructions [5]"
+         up to 14% FDD (first order) /8% TDD (transitively dyn. dead)
+       o Logical masking (bits ignored at code level e.g. OR 0x00FF)
+         transitive logical masking was not considered.
+      There possibly are more (and arch specific) un-ACE bits that would
+      allow de-rating of SDC FIT values.
+
+4. COMPUTING AVF
+   * 4.1 AVF Equations for a Hardware Structure
+     - The AVF of a storage cells that may or may not
+       contain ACE-bits is the relative time it contains ACE-bits.
+   * 4.2 Computing AVFs using Little's Law
+     - Applicaion of Littls Law to storage cells that may or may not
+       contain ACE-bits with the instruction stream as enqueing and
+       the result extraction as dequeuing.
+   * 4.3 Computing AVFs using a Performance Model
+     - inputs:
+       o sum of all residence cycles of all ACE bits of the objects
+         resident in the structure during the execution of the program,
+       o total execution cycles for which we observe the ACE bits' 
+         residence time,
+       o total number of bits in a hardware structure.
+     - method verification by engineered FDD/TDD (asm level)
+
+5. METHODOLOGY FOR EVALUATION
+     - setup details and execution constraints
+
+6. RESULTS
+   * 6.1 Program-level Decomposition
+     - Figure 2:
+         roughly an AVF of 50% average ovre the studied applications
+         at instruction level.
+     - Distribution may though be quite Itanium specific !
+
+   * 6.2 AVF for Instruction Queue 
+     - details of opcode bit de-ratings - model probably
+       generally usable - not clear if this information is ealily optained
+       though.   
+     - FP general have higher AVFs than integer programs due to a higher
+       efficiency with respect to use of the instruction queue
+
+   * 6.3 AVFs for the Execution Units
+     - based on simulated machine model. 
+     - assumption: units have 50% control latches and 50% datapath latches.
+     - Fig 4 shows that the execution units on average spend 11% of 
+       the cycles processing ACE instructions (4-27%) -> average AVF of
+       a latch == 11%
+     - instruction queue vs execution unit diff due to presence time
+       and impact of speculative execution on the instr. queue and
+       FP units are mostly idle (load dependent).
+     - further derating by masking effects on instruction types.
+
+7. RELATED WORK
+   - AVF estimation by FI 
+   - FI on Alpha (21164) based on  RTL model,  showed an AVFs of less
+     than 10% for pipline latch
+   - ACE based AVF modeling is claimed to be superior to
+     statistic FI based AVF estimation (would be interesting how good they
+     match...)
+   - ACE models are based on performance model not RTL models thus generally
+     available earlier in the HW DLC.
+   - prior work on FDD/TDD/masking/NOP-distributions
+
+8. CONCLUSIONS
+   - SEU a significant challenge for processor design
+   - The key point is really splitting into ACE/un-ACE bits as the
+     basis for de-rating FIT values.
+   - ACE/un-ACE modeling can help determin where HW measures would be most
+     effective (ECC/parity etc.) but also can be used to argue some level
+     of effective-FIT < nominal-FIT
+
+Comments: Seems to be a very ufsefulll approach - not sure though how
+          Itanium specific results are and if the necessary models can be
+          established for current commercial processors at all !
+Reviewer: Nicholas Mc Gurie <der.herr@hofr.at>

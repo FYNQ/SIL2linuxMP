@@ -1,0 +1,18 @@
+
+script: condition_with_no_effect.cocci
+./drivers/net/irda/via-ircc.c:598
+        WARNING: condition with no effect (if branch == else)
+
+config: NA
+
+file:
+ bug.txt
+
+mail: via-ircc:
+ --to="Samuel Ortiz <samuel@sortiz.org>" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 13 2015
+
+findigns:
+ no trace in git as it predates 2.6.12-rc2 - bad

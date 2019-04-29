@@ -1,0 +1,527 @@
+% rough outline:
+
+% -> Intro SIL2LinuxMP (Goal / Current State)
+% -> Intro to issues that we think could be solved by data mining
+% -> The question of distributing data to team members / partner companies
+% -> Intermediate examples
+
+\begin{frame}
+\frametitle{SIL2LinuxMP Intro}
+
+\begin{itemize}
+  \setlength\itemsep{1.5em}
+
+\item \textbf{Generic} qualification approach
+
+\item Suitable for up to \textbf{SIL2} (IEC 61508 Ed 2)
+
+\item Support \textbf{multi-core} systems
+
+\item \textbf{Mainline} Linux kernel + glibc + busybox + tools
+
+\item Methods suitable for \textbf{pre-existing SW}
+
+\item Targeting \textbf{SW intensive systems}
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Route 3$_S$}
+\framesubtitle{Assessment of Non-Compliant Development}
+
+%The element has to meet all the requirements 61508-3, 7.4.2.13 and a safety
+%manual has to be provided.
+
+	\textbf{Assumptions}
+   \begin{itemize}
+      \item There was a process in place
+      \item The process was followed
+      \item The discrepancies between the actual process and the objectives of
+	    IEC 61508 \textbf{can} be assessed
+      \item Mitigation of procedural defects is possible
+   \end{itemize}
+\bigskip
+ \pause
+\textbf{Assurance}
+ \begin{itemize}
+  \item Qualification of involved people
+  \item Structural aspects of organization
+  \item Methods and techniques used
+  \item Judgement of results in a quantitative manner
+ \end{itemize}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Route $3_S$ concept}
+
+\begin{itemize}
+\setlength\itemsep{1.5em}
+ \item Selection and evaluation of divergence
+ \item Assessment of processes used
+ \item Assessment of consistency of results
+ \item Quantification of residual risks
+\end{itemize}
+	\vspace{1.2cm}
+\scriptsize{NOTE: This is a very much simplified description but for todays
+purposes this is good enough - for the full story look at the Route.pdf .}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Linux Kernel DLC}
+
+Documented in the git repository in \textbf{Documentation/process}.
+\bigskip
+
+\textit{Examples:}
+\begin{itemize}
+	\item Formatting of Patches (Subject Line, Body, Sign-Off, etc.).
+	\item Usage of *-by Tags.
+	\item How / What to test before sending in a patch..
+	\item Where to send patches.
+	\item \ldots
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Linux Kernel}
+\framesubtitle{Continuous Integration}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/LinuxDLC_top.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Linux Kernel}
+\framesubtitle{Versions}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/LinuxDLC.eps}
+\end{center}
+
+\end{frame}
+
+
+%\begin{frame}
+%\frametitle{Competence of Personnel}
+
+%IEC61508-1:
+%6.2.3 All persons, departments and organizations responsible for carrying out activities in the
+%applicable overall, E/E/PE system or software safety lifecycle phases (including persons
+%responsible for verification and functional safety assessment and, where relevant, licensing
+%authorities or safety regulatory bodies) shall be identified, and their responsibilities shall be
+%fully and clearly communicated to them.
+
+%6.2.15 The competence of all persons with responsibilities defined in accordance with 6.2.1
+%and 6.2.3 shall be documented.
+
+%\begin{itemize}
+%\item \textbf{Document Persons involved}, as well as
+%\item their \textbf{Responsibilities}, and
+%\item \textbf{Competence}.
+%\end{itemize}
+	
+%\begin{center}
+%\includegraphics[width=10cm]{images/safety_comes_firts.jpg}
+%\end{center}
+
+%\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{git log -- Header}
+
+\scriptsize
+\begin{verbatim}
+commit 87dbf3dc165240f1a3bed1ac7243a6b73c474029
+Author: Tony Lindgren <tony@atomide.com>
+Date:   Mon Nov 7 16:50:11 2016 -0700
+
+    ARM: OMAP4+: Fix bad fallthrough for cpuidle
+    
+    commit cbf2642872333547b56b8c4d943f5ed04ac9a4ee upstream.
+    
+    We don't want to fall through to a bunch of errors for retention
+    if PM_OMAP4_CPU_OSWR_DISABLE is not configured for a SoC.
+    
+    Fixes: 6099dd37c669 ("ARM: OMAP5 / DRA7: Enable CPU RET on suspend")
+    Acked-by: Santosh Shilimkar <ssantosh@kernel.org>
+    Signed-off-by: Tony Lindgren <tony@atomide.com>
+    Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+\end{verbatim}
+\end{frame}
+
+
+
+\begin{frame}[fragile]
+\frametitle{git log -- Patch}
+\scriptsize
+\begin{verbatim}
+diff --git a/arch/arm/mach-omap2/omap-mpuss-lowpower.c b/arch/arm/mach-omap2/omap-mpuss-lowpower.c
+index 94428b4..7d62ad4 100644
+--- a/arch/arm/mach-omap2/omap-mpuss-lowpower.c
++++ b/arch/arm/mach-omap2/omap-mpuss-lowpower.c
+@@ -245,10 +245,9 @@ int omap4_enter_lowpower(unsigned int cpu, unsigned int power_state)
+ 		save_state = 1;
+ 		break;
+ 	case PWRDM_POWER_RET:
+-		if (IS_PM44XX_ERRATUM(PM_OMAP4_CPU_OSWR_DISABLE)) {
++		if (IS_PM44XX_ERRATUM(PM_OMAP4_CPU_OSWR_DISABLE))
+ 			save_state = 0;
+-			break;
+-		}
++		break;
+ 	default:
+ 		/*
+ 		 * CPUx CSWR is invalid hardware state. Also CPUx OSWR
+\end{verbatim}
+\end{frame}
+
+\begin{frame}
+\frametitle{How to Handle Data?}
+
+\begin{itemize}
+\setlength\itemsep{1.5em}
+\item Distribute to team-members
+\item Keep data up-to-date
+\item Support exploratory analysis
+\item Clean data in one common place / way
+\item Keep data consistent for all team-members
+\item Eliminate processing overhead between different analysis scripts
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Data Cleaning (1)}
+\framesubtitle{Example: Developer Names}
+
+Linus Grr.. Torvalds \\
+Linus I''m a moron Torvalds\\
+Linus OCD Torvalds\\
+Linus oopsie Torvalds\\
+Linus snif Torvalds\\
+\bigskip
+Steven Mr. Procrastinator Rostedt\\
+Steven Rostedt (Red Hat)\\
+Steven The King of Nasty Macros! Rostedt\\
+\bigskip
+
+\begin{mybox} \textcolor{white}{
+Currently we got \textbf{$\sim$1250} such cases identified. -- Not all of them
+that informative, mostly differences in lower/upper case, typos like missed/double
+letters, different version of names that include e-mail address and/or affiliation.
+}
+\end{mybox}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Data Cleaning (2)}
+\framesubtitle{Example: (Sub)-Domains}
+
+{\scriptsize
+\begin{center}
+\begin{tabular}{c|l}
+Nr. (Sub)-Domains & Company \\
+\hline
+     26 &	IBM\\
+     19 &		NEC\\
+     13 &	Linux Foundation\\
+     11 &	Sony\\
+     11 & davemloft.net\\
+      9 & linux.org.uk\\
+      8 & SGI\\
+      6 & Intel\\
+      6 & linutronix\\
+      6 & Samsung\\
+\end{tabular}
+\end{center}
+}
+\begin{mybox} \textcolor{white}{
+Currently we got \textbf{$\sim$770} entries in our config file, for
+everything else we just stick with the domain from the e-mail addresses.
+}
+\end{mybox}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Data Cleaning (3)}
+\framesubtitle{Example: Fixes: tags}
+\tiny
+From: Documentation/process/submitting-patches.rst:
+\vspace{-.25cm}
+\scriptsize
+\begin{mybox} \textcolor{white}{
+\ldots use the 'Fixes:' tag with the first 12 characters of
+the SHA-1 ID, and the one line summary.  For example:}
+\begin{center}
+\textcolor{white}{Fixes: e21d2170f366 ("video: remove unnecessary platform\_set\_drvdata()")}
+
+\end{center}
+
+\end{mybox}
+\bigskip
+
+\pause
+Examples found in the wild:\\
+\begin{verbatim}
+Fixes: Bug 14662 - Dell E5500 kernel panic with KMS
+Fixes: NB#106295 - prevent potential kernel crash in the MMC driver
+Fixes: IRQ disabled (i915?) when switchig between gnome themes (gnome-theme-manager)
+Fixes: v1.0
+Fixes: http://bugzilla.kernel.org/show_bug.cgi?id=14925
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Data Cleaning (3)}
+\framesubtitle{Example: Fixes: tags}
+
+\scriptsize
+\begin{center}
+\begin{tabular}{c|l}
+Times Used & Domain\\
+\hline
+
+     86& tracker.ceph.com\\
+     73& bugzilla.kernel.org\\
+     35& bugs.freedesktop.org\\
+     13& bugzilla.redhat.com\\
+     10& forums.grsecurity.net\\
+      9& bugs.elinux.org\\
+      6& lkml.kernel.org\\
+      5& bugzilla.linux-nfs.org\\
+      4& bugzilla.netfilter.org\\
+      3& lkml.org\\
+      3& bugzilla.novell.com\\
+      2& sourceforge.net\\
+      2& github.com\\
+      1& sourceware.org\\
+      1& linuxppc.10917.n7.nabble.com\\
+      1& git.linaro.org\\
+      1& bugs.gentoo.org\\
+
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Hash Length}
+\tiny
+	\begin{tabular}{c|l}
+Nr. Occurences & Length \\
+\hline
+		68 &	XXXX \\
+		27 &	XXXXX\\
+		24&	XXXXXX\\
+		412&	XXXXXXX\\
+		255&	XXXXXXXX\\
+		263&	XXXXXXXXX\\
+		526&	XXXXXXXXXX\\
+		340&	XXXXXXXXXXX\\
+19299 &	XXXXXXXXXXXX $\Leftarrow$ 12 - the "proper" value! \\
+		1270&	XXXXXXXXXXXXX\\
+		215&	XXXXXXXXXXXXXX\\
+		163&	XXXXXXXXXXXXXXX\\
+		252&	XXXXXXXXXXXXXXXX\\
+		46&	XXXXXXXXXXXXXXXXX\\
+		13&	XXXXXXXXXXXXXXXXXX\\
+		26&	XXXXXXXXXXXXXXXXXXX\\
+		13&	XXXXXXXXXXXXXXXXXXXX\\
+		5&	XXXXXXXXXXXXXXXXXXXXX\\
+		10&	XXXXXXXXXXXXXXXXXXXXXX\\
+		11 & 	XXXXXXXXXXXXXXXXXXXXXXX\\
+		2&	XXXXXXXXXXXXXXXXXXXXXXXX\\
+		3&	XXXXXXXXXXXXXXXXXXXXXXXXX\\
+		2&	XXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\
+		5&	XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\
+		2&	XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\
+		752	&XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\\
+
+	\end{tabular}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Percentages}
+
+%Sounds bad? \\
+%\bigskip
+%It really is not!\\
+%\bigskip
+
+Total of Fixes tags: 24349\\
+\bigskip
+
+	Fixes tags that could not be resolved: 744 = \textcolor{mycolor}{\textbf{3.05\%}} \\
+\bigskip
+
+Out of those 254 were URLs and 18 CVEs.\\
+
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{DLCDM}
+\framesubtitle{Development Life-Cycle Data Mining}
+
+\begin{itemize}
+\setlength\itemsep{1em}
+\item Distribute to team-members
+\item Webinterface for browsing data / Overview
+\item csv download for use in analysis
+\item Automatically updated
+\item Extended as needed
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{dlcdm}
+
+\begin{center}
+\includegraphics[width=11cm]{images/dlcdm_highlevel.eps}
+\end{center}
+\end{frame}
+
+
+%\begin{frame}
+%\frametitle{Live-Demo}
+%\begin{center}
+%\Huge Live-Demo
+%\end{center}
+
+%\end{frame}
+
+\begin{frame}
+\frametitle{Simple R Example}
+\pause
+
+\tiny
+\begin{mybox} \textcolor{white}{ \texttt{
+$>$ fixes $<$- read.csv("http://192.168.1.53/commitdm/linux-stable/fixes\_data.csv")\\
+$>$ mean(fixes\$time\_to\_fix)\\
+$[1]$ 641.1325\\
+$>$ min(fixes\$time\_to\_fix)\\
+$[1]$ 0\\
+$>$ max(fixes\$time\_to\_fix)\\
+$[1]$ 5383\\
+$>$ hist(fixes\$time\_to\_fix, 100)\\
+}}
+\end{mybox}
+
+\begin{center}
+\includegraphics[width=8cm]{images/simple_hist_fixes.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Simple Python Example}
+\pause
+
+\tiny
+%\begin{mybox} \textcolor{white}{
+\begin{verbatim}
+HOST='81.217.60.26'
+VERSION_BASE="v4.4"
+MAX_DOT = 45
+
+tag_list = []
+tag_list.append(VERSION_BASE)
+for dot in range(1, MAX_DOT):
+    tag_list.append("{0}.{1}".format(VERSION_BASE, dot))
+
+v_data = pd.DataFrame()
+v_data['from'] = tag_list[:-1]
+v_data['to'] = tag_list[1:]
+
+for i in v_data.index:
+    dl_url = "http://{0}/commitdm/linux-stable/{1}/{2}/fixes_data.csv".format(HOST,
+                                            v_data.ix[i]['from'].replace(".","_"),
+                                            v_data.ix[i]['to'].replace(".","_"))
+    try:
+        read = pd.io.parsers.read_csv(dl_url)
+        v_data.set_value(i, 'N_Fixes', len(read.index))
+    except:
+        v_data.set_value(i, 'N_Fixes', 0)
+
+    dl_url = "http://{0}/commitdm/linux-stable/{1}/{2}/commit_data.csv".format(HOST,
+                                            v_data.ix[i]['from'].replace(".","_"),
+                                            v_data.ix[i]['to'].replace(".","_"))
+    read = pd.io.parsers.read_csv(dl_url)
+    v_data.set_value(i, 'N', len(read.index))
+\end{verbatim}
+%}
+%\end{mybox}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{-stable Bug-Fixes Correlation}
+
+\tiny
+\begin{verbatim}
+plt.plot(v_data.index, v_data['N'])
+plt.plot(v_data.index, v_data['N_Fixes'])
+plt.xticks(v_data.index, v_data['to'], rotation='vertical')
+plt.title('comparision: stable bug-fix commits with(out) Fixes: tags in {} kernel'.format(VERSION_BASE))
+plt.ylabel("Number of bug-fixes")
+plt.xlabel("Kernel Versions")
+plt.legend(["Stable Bug-Fixes", "Stable Bug-Fixes with Fixes: tag"])
+plt.show()
+\end{verbatim}
+
+\begin{center}
+\includegraphics[width=7cm]{images/comparison_stable_fixes.png}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]
+\frametitle{Bug-Fixes: Coupling}
+
+\tiny
+\begin{verbatim}
+gradient, intercept, r_value, p_value, std_err = stats.linregress(v_data['N_Fixes'], v_data['N'])
+
+abline_values = [gradient * i + intercept for i in v_data['N_Fixes']]
+
+plt.scatter(v_data['N_Fixes'], v_data['N'])
+plt.plot(v_data['N_Fixes'], abline_values, 'b')
+plt.title('bug-fix commits coupling with fixes tags {} kernel'.format(VERSION_BASE))
+plt.ylabel("Stable Fixes")
+plt.xlabel("Stable Fixes with Fixes: tag")
+plt.show()
+\end{verbatim}
+
+\begin{center}
+\includegraphics[width=6cm]{images/bug-fix_coupling_v4_4.png}
+\end{center}
+
+\end{frame}
+\begin{frame}
+\frametitle{Patch Impact Analysis}
+
+\begin{center}
+\includegraphics[width=8cm]{images/patch_impact.eps}
+\end{center}
+
+\end{frame}
+
+%\begin{frame}
+%\frametitle{Security}
+
+%References to 62443...
+
+%\end{frame}

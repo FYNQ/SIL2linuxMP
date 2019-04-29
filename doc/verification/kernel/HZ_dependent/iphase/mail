@@ -1,0 +1,29 @@
+
+script: check_HZ_dependency.cocci
+./drivers/atm/iphase.c:2621:4-20:
+	WARNING: timeout (50) seems HZ dependent
+
+config: i386_defconfig
+CONFIG_ATM=y
+CONFIG_ATM_IA=m
+
+file:
+ 0001-atm-use-msecs_to_jiffies-for-conversions.patch
+
+mail: atm:
+ --to="Chas Williams <3chas3@gmail.com>" --cc="linux-atm-general@lists.sourceforge.net" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 8 2015
+
+findigns:
+drivers/atm/iphase.c: In function 'ia_cbrVc_close':
+drivers/atm/iphase.c:577:11: warning: variable 'NumFound' set but not used
+[-Wunused-but-set-variable]
+drivers/atm/iphase.c: In function 'ia_start':
+drivers/atm/iphase.c:2501:16: warning: variable 'phy' set but not used
+[-Wunused-but-set-variable]
+
+Both ok - its used in debug builds and was not
+ifdefed (probably just to not make a mess)
+

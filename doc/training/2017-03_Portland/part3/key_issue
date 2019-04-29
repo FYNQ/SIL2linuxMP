@@ -1,0 +1,614 @@
+
+Announcing: the standards crisis - Part 1
+
+Problem statement
+
+\begin{itemize}
+ \item Status:
+  \begin{itemize}
+   \item Current safety related systems are undergoing significant changes
+   \item New technologies being deployed (machine learning/AI)
+   \item Concurrent high-performance systems mandated by algorithmic needs
+   \item High dependency on pre-existing software elements (libraries and tools)
+   \item Limited applicability of "traditional" methods
+  \end{itemize}
+ \item Consequence: risk metrics went out of scope
+\end{itemize}
+
+We do not have the answer - we have some ideas and these are notes intended
+to help you think about the problems - don´t read this as solutions...not
+yet. 
+
+
+Systems - prep rant
+
+\begin{itemize}
+ \item What is a system ?
+  \begin{itemize}
+   \item More than the sum of the components
+   \item Emerging properties are inherent to systems
+   \item What is best for a component may not be the best for that
+         component in the context of a specific system
+   \item Safety properties can not be established without system context
+  \end{itemize}
+ \item Demand on analysis ?
+  \begin{itemize}
+   \item Analyze an element and you are missing the emergent properties
+   \item Analyze with a method developed in a different context and you are
+         just producing noise with \textbf{no assured} meaning.
+  \end{itemize}
+\end{itemize}
+
+The key issues for complex certified software development
+
+\begin{itemize}
+ \item Standards don´t fit 
+  \begin{itemize}
+   \item AI not recommended and not treated
+   \item Language issues - there is life beyond ADA+C
+   \item Design methodoloy not suitalbe for complexity
+   \item Coding constraints not realistic for OS/applications
+   \item Too large focus on testing (meaningless in AI)
+   \item Deterministic system paradigm
+  \end{itemize}
+ \item Squeezing processes into a wrong standard does not achieve the
+  \begin{itemize}
+   \item Intent/objectives initially anticipated when specified
+  \end{itemize}
+ \item What changed for certification: the (indirect) hazard indication metrics in use !
+\end{itemize}
+
+Traditional safety metrics - examples
+
+\begin{itemize}
+ \item Metrics
+  \begin{itemize}
+   \item Cyclomatic complexity
+   \item instruction/path/branch/MCDC
+ \item Recommendations as Risk indicators
+  \begin{itemize}
+   \item limited use of pointers
+   \item limited use of interrupts
+   \item no unbounded recursion
+ \item Recomended methods
+  \begin{itemize}
+   \item Design methods
+   \item Languages and tools
+  \end{itemize}
+\end{itemize}
+
+\textbf{None} of these are directly/causally related to risk - they are a 
+\textbf{possible} idicator of risk respectively risk reduction contributors 
+only. If we start using realtime yordon to specify concurrent, 
+non-deterministic, AI systems just because realtime yordon is an an accepted 
+method... does anyone here know what realtime yordon is ?
+
+
+What is the alternative ?
+
+\begin{itemize}
+ \item Risk is the actual parameter of interest
+ \item Solution space
+  \begin{itemize}
+   \item Adjust methods and procedures to fit the context of complex software
+   \item Use alternative/adequate risk metrics for the systems at hand
+   \item Model risk directly (process/technology)
+   \item Satisfy the \textbf{intent} of the standard
+  \end{itemize}
+ \item Prerequeisite
+  \begin{itemize}
+   \item Industry finally sits down and write appropriate standards or taylores
+         existing standards 
+   \item Early interaction with CA is sought
+   \item Research addresses the open issues (some are atleast trying -$>$ STAMP)
+  \end{itemize}
+\end{itemize}
+ 
+If we changed the context but retain the metrics then the claims we will 
+be making are - by definition - invalid.
+ 
+
+So - how could this be done ?
+
+\begin{itemize}
+ \item Extract contribution matrix for what IS usable in the target context
+ \item Address those properties NOT sufficiently covered
+ \item Ammend by methods that CAN contribute to these properties
+ \item Justify those new/modified methods:
+  \begin{itemize}
+   \item Establish the suitability with respect to the target code
+   \item By demonstrating their technical ability to address the relevant
+         attribute   
+   \item Providing evidence of competence in these alternative methods
+   \item Define, measure, evaluate and document the metric(s) used
+  \end{itemize}
+ \item And.... get it all out to the safety community for scrutiny
+ \item Aswell as to your CA
+\end{itemize}
+
+We will cover two example to illustrate this process outline
+\begin{itemize}
+ \item Example: Ajusting methods to context
+ \item Example: adding new method
+\end{itemize}
+
+\section{Method assessment}
+
+Example: Ajusting methods to context 
+
+\begin{itemize}
+ \item We have a method mandated by the standard
+ \item But the method does not really fit our needs 
+ \item We \textbf{can not} just drop it of course, but:
+  \begin{itemize}
+   \item Assess its role and ammend it by additional methods
+         %(split contribution approach)
+   \item Assess its role and intend and adjust it
+         %(extend rigour/adjust specification approach)
+   \item Assess suitability of method and de-scope it
+         %(de-scope and replace -> Exampel 2)
+  \end{itemize}
+\end{itemize}
+
+ We will look at some specific examples
+\begin{itemize}
+ \item Part 1
+  \begin{itemize}
+   \item Asessing "limited use of pointers"
+   \item Adding peudocode as design method
+  \end{itemize}
+% \item Part 2
+%  \begin{itemize}
+%   \item Outlining a argument for AI
+%    \begin{itemize}
+%     \item Asess and refut the current claims -$>$ requierments
+%     \item Introduce the process structure
+%     \item Develop indicator metrics
+%     \item Embed indicator metrics in DLC
+%    \end{itemize}
+%  \end{itemize}
+\end{itemize}
+
+
+Limited use of Pointers
+
+Method cross Mapping: 
+\begin{verbatim}
+  Technique: limited use of pointers 
+    -> ISO 26262-6 7.4 -> Table 4 (equive 61508-3 B.1 5)
+      -> properties: 61508-3 Table C.11
+        -> method: 61508-7 C.2.6.6  "Limited use of pointers"
+                   dep: "C.2.6.2 Coding standards"
+          -> aim: "To avoid the problems caused  by accessing 
+             data  without  first checking range  and type of 
+             the pointer.  To  support  modular   testing and 
+             verification of software. To limit  the   conse-
+             quence of failures."
+          -> descr:  In  the  application  software,  pointer 
+             arithmetic may be used at source code level only 
+             if pointer data type and value range (to  ensure 
+             that the pointer reference is within the correct
+             address space) are checked before access. Inter-
+             task communication of  the  application software 
+             should not be  done  by direct reference between 
+             the tasks.  Data exchange should be done via the
+             operating system.
+\end{verbatim}
+
+
+Asessment of suitability
+
+\begin{itemize}
+ \item Aim:
+  \begin{itemize}
+   \item Pointer arithmetic: covered by compilers/tools today
+   \item Range checking - static code checkers (security: buffer-overflows !) in
+         place
+   \item Support modular testing and verification: ? this statement seems plain
+         wrong
+  \end{itemize}
+ \item Description:
+  \begin{itemize}
+   \item correct pointer type: covered by compiler/tools warnings
+   \item correct address space: MMU and static code checkers (sparse)
+   \item checking before access: defensive structures (partially covers this)
+   \item IPC by pointers: not in a OS based system relying on MMU (NA)
+  \end{itemize}
+\end{itemize}
+
+Asessment of suitability - conclusions
+ \item Mitigation:
+  \begin{itemize}
+   \item pointer type: review of compiler capabilities
+   \item correct address space: -$>$ SAC mandate MMU
+   \item checking:
+    \begin{itemize}
+     \item static code checker 
+     \item defensive structures
+    \end{itemize}
+   \item IPC: -$>$ SAC dissallow direct pointer based IPC or
+              review defensive structures (e.g. copy_from_user)
+  \end{itemize}
+ \item Assessment conclusion:
+  \begin{itemize}
+   \item The limited use-of-pointer intent is not applicable to current SW, 
+   \item Reinterpretation needed: TODO: review contribution against -3 Annex
+         C.2 Table 4
+  \end{itemize}
+\end{itemize}
+
+Trying to force it on the software does not achieve the intent
+
+
+Intended Properties
+
+    The percevied risks is encoded in indicator metrics "limited use of
+    pointers" which is not suitable for the tasks at hand in complex SW.
+    So adherence simply is going out of context for the initial intent
+    and thus is not just useless but even can be counterproductive.
+
+What properties should it support ?
+\begin{enumerate}
+ \item R1/R2 Freedom from intrinsic design faults
+ \item R1 Simplicity and understandability - Increases clarity of
+       logic - simply not true for complex code and
+       conflicts with modularity at the technical level.
+ \item R1/R2 Predictability of behaviour (language dependent)
+ \item R1/R2 Verifiable and testable design - Depending on language
+       used
+\end{enumerate}
+
+
+Addressing intended properties
+
+\begin{enumerate}
+ \item Freedom from intrinsic design faults: pointers are an essential 
+       technique for \textbf{implementing} abstractions - why pointers
+       should increase intrinsic design level faults is not clear.
+ \item Simplicity and understandability - Increased clarity of logic - 
+       this must be addressed by the coding style and the tools in use
+       use of pointers is the dominant coding paradigm that it, in 2017,
+       must be assumed that not using pointers would reduce clarity not
+       increase.
+ \item Predictability of behaviour (language dependent): pointers, on 
+       modern CPUs, have no detrimental impact on determinism that can
+       actually be measured.
+ \item Verifiable and testable design - Depending on language used: while
+       indirection may impact testing by manual test-cases, tools ensure
+       that testing can be addressed even with extensive use of pointers.
+       Modern CFG generators can handle this in many/most cases.
+\end{enumerate}
+
+Use of pointers in the context of complex code does not negatively impact
+any of the intended properties that "limited use of pointers" was intended
+to provide. 
+
+
+Treatment of "limited use of pointers"
+
+\begin{enumerate}
+ \item Claim:  
+  \begin{itemize}
+   \item The intent is fully satisfied if pointers are properly managed in the
+         context of complex code
+   \item "limited use of pointers" is out-of-date and even counterproductive to
+         the software in question if applied in the sense of -7 C.2.6.6.
+  \end{itemize}
+ \item Argument:
+  \begin{itemize}
+   \item Pointers are a fully established concept and the norm by now
+   \item Use of pointers does not negatively impact clarity
+   \item Pointer usage is a key technology for well structured complex code
+  \end{itemize}
+ \item Evidence:
+  \begin{itemize}
+   \item Tools assessment - coverage of concerns, correctness concerns
+     (sparse,gcc, coccinelle)
+   \item Data on pointer related faults
+   \item Expert opinion
+   \item References: coding-style and defensive structures - treatment
+  \end{itemize}
+\end{itemize}
+
+
+Process: "limited use of pointers"
+
+\begin{itemize}
+ \item Conclusion: de-scope 61508-3 B.1 5) refed in 61508-3 Table A.4 5 "Design and
+            coding standards"
+ \item Derived requirement: The coding-style shall address usage of pointers in
+                     sufficient detail to allow safe usage
+ \item Derived requiremetn: Tools for the verification of pointer correctness shall
+                     be integrated in the tool-set.
+ \item Formal replacement: "limited use of pointers" - "well defined use of pointers"    
+ \item Formal process: 
+  \begin{itemize}
+   \item Extend IEC 61508-7 by C.2.6.X1
+   \item Integrate adjusted metrics into 61508-3 Annex B.1 and C.2
+  \end{itemize}
+ \item Formal acceptance: Submit to CA for formal acceptance
+\end{itemize}
+
+ It is not said that this would be accepted as described here - but in no
+case is formal compliance sufficient - and ISO 26262 really blows on complex
+systems as they simply go out of scope - \textbf{IEC standards are not
+checklists}
+
+\section{New method}
+
+Example: adding new method
+
+As adjusting methods was significant fun - lets go for more of that and add
+a new method.
+
+\begin{itemize}
+ \item Problem: for a project pseudocode shall be used but is not listed in part 7
+ \item Identify: pseudocode might be cosidered part of C.2.1 Structured diagrammatic methods
+ \item Assess: So we initially take that as a starting point for evaluating pseudocode
+\end{itemize}
+
+C.2.1 Structured diagrammatic methods
+Structured methods are essentially "thought tools" for systematically 
+perceiving and partitioning a problem or system. Their main features 
+are the following:
+
+\begin{itemize}
+\item a logical order of thought, breaking a large problem into manageable
+      stages;
+\item analysis and documentation of the total system, including the
+      environment as well as the required system;
+\item decomposition of data and function in the required system;
+\item checklists, i.e. lists of the sort of things that need analysis;
+\item low intellectual overhead ­ simple, intuitive, pragmatic;
+\item often with a strong emphasis on developing a diagrammatic model of the
+     intended system, and CASE tool support for the overall method.
+\end{itemize}
+
+This now allows us to develop an initial rational why pseudocode would fall
+into this class - this argument/rational is then presented to CA for
+approval.
+
+
+Next step - risk reduction attributes
+
+\begin{itemize}
+ \item Annex A/B where is it used 
+  \begin{itemize}
+   \item Does our use fit these assumptions of -7 C.2.1 ?
+   \item If it does in what phase could it be used ?
+  \end{itemize}
+ \item for those phases where the assumptions are valid 
+       assess respective tables in Annex C 
+  \begin{itemize}
+   \item property matrix 
+   \item develop interpretatin for rigour
+   \item map this rigour to competency demands (!)
+  \begin{itemize}
+\begin{itemize}
+
+Define your procedure for use of pseudocode and keep it resonably close to
+the specific context initially - generalizing to early is a bad idea.
+
+
+HOWTO
+
+
+Define your new methods 
+ 
+\begin{itemize}
+ \item Atleast at the granularity of part 7 methods
+ \item You need this for communication to
+  \begin{itemize}
+   \item Your team
+   \item The users of your elements
+   \item Any audit or certification team that needs to understand your results 
+   \item ...and make sure you actually have a clue your self... 
+  \end{itemize}
+ \item Provide a rational for this method
+ \item Deocument the procedure for using the method 
+ \item Map it into the overall DLC/SLC
+ \item Assess it all in the context of this mapping
+\end{itemize}
+
+
+Fitting to the DLC
+
+
+Addressing Verification impact
+
+\begin{itemize}
+ \item The new method is someehere in your DLC -$>$ impact on verification
+ \item Example: Design phase
+  \begin{itemize}
+   \item 7.9.2.1-6 generic properties might be impacted
+   \item 7.9.2.9 will need a review
+  \end{itemize}
+\end{itemize}
+
+"Fixing" Annex A/B
+
+ The new medhod fits somehwere into the method sets of Annex A and/or B
+ Example: A.2/A.3/A.4
+
+Cross-checking with Annex C
+
+\begin{itemize}
+ \item The new method is there to reduce risk (or why would you be using it ?)
+ \item If it works - it is contributing to some relevant attributes 
+  \begin{itemize}
+   \item identify those per phase/subphase
+   \item identify the contributions you can claim/argue -$>$ provide evidence
+  \end{itemize}
+ \item Example: develop contributions for phase "Design"
+\end{itemize}
+
+
+Pseudocode contrib to detailed design (A.4)
+
+\begin{itemize}
+ \item Normative References:
+  \begin{itemize}
+   \item Clause 7.4.5 "Requirements for detailed design and development ­ software
+         system design"
+   \item Clause 7.4.6 Requirements for code implementation
+  \end{itemize}
+ \item Verification: Clause 7.9.2.
+ \item Method selection: Table A.4 of 61508-3 and references
+ \item Attributes: Table C.4 ­ Properties for systematic safety integrity ­ Software design and development ­ detailed design (includes software system design, software module design and coding)
+\end{itemize}
+
+ Note that this assessment is now limited to "detailed design" and this is
+not a generic replacement of the referenced methods. Many methods show up
+in multiple contexts !
+
+Assessment of normative references - 7.4.5
+
+good practice (7.4.5 intro notes extracted)
+
+\begin{itemize}
+ \item design the software in a structured way,
+ \item including organising the software into a modular structure that;
+ \item separates out (as far as possible) safety-related parts;
+ \item including range checking and 
+ \item other features that provide protection against data input mistakes; 
+ \item and providing a design that facilitates future software modifications.
+\end{itemize}
+
+7.4.5 intro Note 3
+
+NOTE 3 \emph{For the selection of appropriate techniques and measures (see Annexes
+A and B) to implement the requirements of this clause, the following
+properties (see Annex C for guidance on interpretation of properties, and
+Annex F of IEC 61508-7 for informal definitions) of the design and
+development should be considered;}
+\begin{itemize}
+ \item \temp{completeness with respect to software safety requirements
+             specification;}
+ \item \temp{correctness with respect to software safety requirements
+             specification;}
+ \item \temp{freedom from intrinsic design faults;}
+ \item \temp{simplicity and understandability;}
+ \item \temp{predictability of behaviour;}
+ \item \temp{verifiable and testable design;}
+ \item \temp{fault tolerance / fault detection;}
+ \item \temp{freedom from common cause failure.}
+\end{itemize}
+
+
+Mapping 7.4.5.X
+
+\begin{itemize}
+ \item 7.4.5.1 - responsibility - NA
+ \item 7.4.5.2 - HOWTO translate: 
+          process(requirements -$>$ pseudocode)
+          process(architecture -$>$ pseudocode)
+ \item 7.4.5.3 - SW production - not directly applicable but pseudocode may impact
+          intent of 7.4.5.3 -$>$ cover by documentation references
+ \item 7.4.5.4 - modular decomposition: fully addressed by pseudocode
+ \item 7.4.5.5 - software system integration testing - NA
+\end{itemize}
+
+Derived TODOs: process specification needs that must include how decomposition
+shall be done and documentation shall be supported by code-level referencing.
+
+Assessment of normative references - 7.4.6
+
+\emph{NOTE To the extent required by the safety integrity level,}
+\begin{itemize}
+ \item be readable, understandable and testable;
+ \item satisfy the specified requirements for software module design (see 7.4.5);
+ \item satisfy the specified requirements of the coding standards (see 7.4.4);
+ \item satisfy all relevant requirements specified during safety planning (see Clause 6).
+\end{itemize}
+ 
+Interpretation: Pseudocode will need to focus on 
+\begin{itemize}
+ \item be readable, understandable and testable;
+  \item Readability and understandability
+  \item Process for embedding requirements in pseudocode
+  \item Integration of notation into the coding standard 
+  \item Address genercal safety requirements (e.g. competency)
+\end{itemize}
+
+Mapping 7.4.6.X
+
+\begin{itemize}
+ \item 7.4.6.1 - Each module of software code shall be reviewed
+\end{itemize}
+
+The role of pseudocode here is thus focus on review: to 
+\begin{itemize}
+ \item Facilitate ease of review by
+  \begin{itemize}
+   \item Allowing a review team to develop contextual understanding at the
+         suitable level
+   \item Ensure code level review can be traced up through pseudocode to the
+         initial requirements
+  \end{itemize}
+ \item Support structuring of source code (safe/non-safe)
+ \item Allow identification of function classes (e.g. helper/wrapper)
+ \item Support abstract hazard identification at abstract level (!)
+\end{itemize}
+
+ And this gives us the context for interpretation of Table A.4
+
+Assessment of normative references - A.4
+
+\begin{itemize}
+ \item What design description languages are listed -$>$ attributes
+ \item What overall contributions does a current selection offer -$>$ matrix
+ \item Which of these properties are partially or fully addressed by
+       "pseudo-code" for
+  \begin{itemize}
+   \item --: this technique is not relevant to this property
+   \item R1: without objective acceptance criteria, or with limited objective
+             acceptance criteria. 
+   \item R2: with objective acceptance criteria that can give a high level of
+             confidence that the required property is achieved (exceptions to
+             be identified & justified); e.g., test or analysis techniques 
+             with coverage metrics, coverage of checklists.
+   \item R3: proof of property - NA 
+  \end{itemize}
+\end{itemize}
+
+ For Pseudocode we assume that R1 and R2 is feasible but R3 is not feasible.
+ \textbf{SAC: Pseudocode shall be limited to R1 and R2} 
+
+Property Matrix
+
+ TODO
+
+\section{Complex Example}
+
+  In the next slide set...
+
+\section{Conclusion}
+
+Submitting it to your CA
+
+ Poroblem: If you do not have independent review confirmatory-bias will have you for lunch.
+ Mitigation
+   Not much to say - submit to CA and get there comments
+   Submit it to the broader safety community to get feedback/critizism/review
+ If appropriate feed it back to the respective committee - or why do you
+   think IEC 61508-7 Ed 2 is so totally out of date ?  
+
+ Functional safety hinges on open communication that permits flaging
+screwups before it
+
+Conclusions
+
+ Using alternative tools is \textbf{mandatory} if the context changed
+   traditional methods will deliver results but not achieve the objectives
+ IEC 61508 Ed 2 is designed to be flexible enough for new technologies
+   ...but its your job to sit down and use the engineering freedom it gives you !
+ The goal is
+   Use the tools/methods/procedures that achieve the intent/objectives
+   If you must divert - do so - claim -$>$ argue and develop/present
+     evidence
+   Use standard methods (assessment/IV\&V) to manage your confirmatory bias
+   Taylor and develop your DLC/SLC to fit the system under development
+ The goal is safe systems not formal adherence to clauses
+
+IEC 61508 is a framework not a big-fat checklist - its flexible enough while
+preventing you from going out in the wild (atleast too far).

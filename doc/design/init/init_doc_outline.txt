@@ -1,0 +1,77 @@
+Init analysis
+
+\section{Introduction}
+ What is init
+ Why is it needed
+ What does it provide in the context of SIL2LinuxMP
+ Summary of selection
+
+\section{Kernel involvement} 
+ setup of initial environment (init specific)
+ setup of initial memory
+ setup of basic I/O (STDIN/STDOUT/STDERR) and control channels
+ setup of signal handling
+ setup of bookkeeping (syslog)
+ lauch of init init/main.c
+ startup fault-recovery (hardcoded alternatives)
+ System response to init failure at launch
+ System response to init failure at runtime
+ init response to runtime signals
+
+\section{System libraries (direct dipendencies)}
+ linux-gates.so (VDSO)
+ ld-linux.so.2
+ libc.so.6 (libc-2.19)
+ libdl.so.2 
+ libsepol.so.1
+ libselinux.so.1
+
+\section{/sbin/init executable}
+ History of init -$>$ current design
+ Alternatives
+ Why "old" System V init
+ Selection of busybox init
+ Relevant busybox configuration settings
+ justification of Non-compliance
+ init DRM
+  - initialization
+  - runtime configuration (/etc/inittab)
+  - states and state transitions
+  - dynamic resources
+  - dependencies (runlevel/service scripts)
+
+\section{/etc/inittab}
+ Format description
+ Rational for simplified init
+ justification of non-compliance
+
+\section{/etc/init/rcS}
+ Format description
+ Rational for rcS usage
+ justification of /bin/ash scripting in rcS
+ 
+\section{Reference init scripts}
+ Prototype overview
+ System software architecture
+ Container launcher
+ IPC channel
+ /etc/inittab
+ /etc/init/rcS
+ /sbin(?)/launcher 
+
+\section{Available evidence}
+ Use of busybox init
+ Assessment of bug tracking
+ Known issues with busybox init
+  -> busybox.net change log
+ KLEE busybox subset including init.
+
+\section{System tests}
+ Note module testing is of init really makes little sense.
+ Limited debuging of init (no debug version)
+TODO: tracing init ?
+
+\section{Maintenance}
+ bug-tracking
+ monitoring
+ long-term testing

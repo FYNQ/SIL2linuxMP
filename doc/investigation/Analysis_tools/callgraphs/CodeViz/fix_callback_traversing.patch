@@ -1,0 +1,63 @@
+diff --git a/gengraph.py b/gengraph.py
+index f9c1ccb..889bdd7 100755
+--- a/gengraph.py
++++ b/gengraph.py
+@@ -82,21 +82,36 @@ def word(w):
+ 
+ ####################
+ 
++# recursively trace callback path
++def gencbgraph(caller, callee, d):
++
++    # write path that traverse function pointer
++    if not rfunc.has_key(callee):
++        print '"%s" -> "%s" [color=blue];' % (caller, callee)
++        if d < maxdepth and callee not in shown:
++            gengraph(callee, d + 1)
++
++        return
++
++    # trace function pointers until entity appears
++    for nextCallee in rfunc[callee]:
++        gencbgraph(caller, nextCallee, d)
++
++
+ def gengraph(s, d=0):
+     if s:
+         shown.append(s)
+     if s in funcs:
+         l = funcs[s]
+         for f in l[1:]:
+-            f1 = f
+-            edge = ""
+-            if f1[0] == '*':
+-                edge = "[color=blue]"
+-                while rfunc.has_key(f1):
+-                    f1 = rfunc[f1]
+-            print '"%s" -> "%s" %s;' % (s, f1, edge)
+-            if d < maxdepth and f1 == f and f not in shown:
+-                gengraph(f,d+1)
++            if f[0] == '*':
++                # recursively trace callback path via the function pointer f[0]
++                gencbgraph(s, f, d)
++                continue
++
++            print '"%s" -> "%s";' % (s, f)
++            if d < maxdepth and f not in shown:
++                gengraph(f, d + 1)
+ 
+ ####################
+ # start of main program
+@@ -157,7 +172,11 @@ for line in infile:
+         cfunc = None
+     elif line[0] == 'R':
+         l = line[3:].split()
+-        rfunc[word(l[0])] = word(l[1])
++        # function set l[1] that are called via the function pointer l[0]
++        if rfunc.has_key(word(l[0])):
++            rfunc[word(l[0])].add(word(l[1]))
++        else:
++            rfunc[word(l[0])] = set([word(l[1])])
+         cfunc = None
+         cfile = None
+ 

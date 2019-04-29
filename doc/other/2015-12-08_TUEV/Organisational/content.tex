@@ -1,0 +1,307 @@
+\begin{frame}
+\frametitle{Two major parts}
+\huge
+\begin{itemize}
+ \item Safety Management Approach
+\vspace{1cm}
+ \item Technical Safety Approach
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Safety Policy}
+
+\begin{itemize}
+\item Organizational safety policy
+\begin{itemize}
+ \item Independence
+ \item Documentation and review
+ \item Openness policy
+ \item Management of missing competence
+\end{itemize}
+\end{itemize}
+
+\begin{itemize}
+\item ISO 9001
+\begin{itemize}
+\item OSADL certification 
+\item Integration of safety activities in process landscape
+\item Resource management/policies (including data retention/backups)
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Description of Roles\\and Responsibilities}
+{\Large \textbf{Key roles:}}
+\bigskip
+\begin{itemize}
+ \item OSADL
+\begin{itemize}
+ \item PM - Carsten Emde
+ \item CM - Georg Schiesser
+ \item QM - Andreas Platschek
+ \item SM - Nicholas Mc Guire
+\end{itemize}
+ \item Full partners (BMW, ARTech, STW, Kuka)
+\begin{itemize}
+ \item Domain know-how
+ \item Use-Case inputs
+ \item DRMs
+\end{itemize}
+\item Reviewing partners
+\begin{itemize}
+\item Domain know-how
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Related Procedures}
+\begin{itemize}
+\item Tailored DLC/SLC (from 61508 Ed 2 Route 3\_S)
+\item  Mapping interpretation of standard
+\item  Development of procedures
+\item  Integration into ISO 9001 framework of OSADL
+\item  Training plans for procedures
+\item  V\&V of procedures 
+\begin{itemize}
+\item 1st level CM/QM $\Rightarrow$ CCB (see CMP)
+\item 2nd level PIP
+\item 3rd level CA (and dissemination)
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Management Tasks}
+\begin{itemize}
+ \item  Knowledge management
+\begin{itemize}
+ \item    Phase model (TIP/SEP/PIP)
+%\begin{itemize}
+%\setlength\itemsep{-0.3em}
+%\item {\tiny TIP -- Technology Investigation Plan}
+%\item {\tiny SEP -- Selection and Evaluation Plan}
+%\item {\tiny PIP --Prototype Implementation Plan}
+%\end{itemize}
+ \item    Traceability of intermediate information and sources
+ \item    Document management (outputs/deliverables)
+ \item    Training (for all participants)
+ \item    Dissemination of results at conferences
+\end{itemize}
+ \item  Continuous activities
+\begin{itemize}
+ \item    Process recording (TIP informal/formalize during SEP/PIP)
+ \item    Monitoring of components and tools (see SRS)
+ \item    Long-term testing (QA-Farm, SIL4DB)
+ \item    Periodic safety audits (TBD)
+ \item    Continuous reporting of work efforts
+\end{itemize}
+ \item  Competence
+\begin{itemize}
+ \item    Competency registry (no input from partners yet)
+ \item    Documented allocation of roles $\Leftrightarrow$ tasks
+\end{itemize}
+\item Safety Life-cycle management
+\end{itemize}
+\end{frame}
+     
+     
+\begin{frame}
+\frametitle{Technical Safety Approach}
+\framesubtitle{Overall System Description 1/2}
+\begin{itemize}
+ \item    System safety function
+\begin{itemize}
+ \item      Based on Use-Case/DRMs (ATCs)
+ \item      HAZOP -$>$ LOPA system context
+ \item      Review by partners
+ \item      Allocation to HW/SW
+ \item      Element analysis (e.g. FMEA) -$>$ LOPA for elements in context
+\end{itemize}
+ \item    Target hardware constraints
+\begin{itemize}
+ \item      Minimum resource requirements
+ \item      Maximum resource assumptions
+ \item      HW SoC FIT (random faults)
+ \item      Software contributions (SACs)
+ \item      FIT de-rating
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technical Safety Approach}
+\framesubtitle{Overall System Description 2/2}
+\begin{itemize}
+ \item    Bottom-Half-Safety concept
+ \item    Partitioning
+ \item    API subsets
+\begin{itemize}
+ \item      Mapping to standards (PSE5X)
+ \item      Additional constraints (analysis results)
+ \item      Testing/monitoring
+\item  Runtime enforcement (e.g. seccomp)
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technical Safety Approach}
+\framesubtitle{Operational Context}
+\begin{itemize}
+ \item    Mixed Criticality
+\begin{itemize}
+ \item      SIL2 high-level constraints
+ \item      SIL0 high-level constraints
+\end{itemize}
+ \item    System configuration assumptions
+ \item    Environment assumptions
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technical Safety Approach}
+\framesubtitle{Operational Modes}
+\begin{itemize}
+\item     Continuous mode/high-demand mode of operation
+ \item    Constraints on low-demand mode (if any)
+ \item    System startup transition
+ \item    (Maintenance issues not yet started)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technical Safety Approach}
+\framesubtitle{Targets}
+\begin{itemize}
+\item Acceptable risk - residual risk at system level
+\begin{itemize}
+ \item    Treatment of systematic capabilities
+ \item    Treatment of random faults
+\end{itemize}
+ \item  Maximum claimed risk reduction targets
+\begin{itemize}
+ \item    Global minimum targets SIL2/SC2/ASILB
+ \item    ALARP
+ \item    GAMAB
+\end{itemize}
+ \item  General safety criteria
+\begin{itemize}
+ \item    Compliance route
+ \item    Tailored life-cycle model
+\begin{itemize}
+ \item      Pre-existing software
+ \item FLOSS Safety life-cycle 
+\end{itemize}
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Hazard identification}
+\begin{itemize}
+ \item   Methods for hazard identification used
+\begin{itemize}
+ \item     System HAZOP $\Rightarrow$ LOPA
+ \item     Element level FMEAs
+ \item     Use of expert judgement
+ \item     Analysis of pre-existing component history
+\end{itemize}
+ \item   Identification of hazard scenarios (DRMs/Use-Case)
+ \item   Major hazards identified
+\item  Forseeable misuse
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Analysis and\\Assessment of Risk}
+\begin{itemize}
+\item Options for risk-reduction (high-level e.g. arch adjustments)
+\item For each hazard: assessments of the likelihood of their occurrence
+\item Identification of possible consequences and existing/possible mitigations
+\item Description of ALARP criteria and their application
+\item Deployment constraints (SEooC)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Overall Safety Architecture}
+\begin{itemize}
+\item   Safety architecture
+ \item  Layered protection approach
+\begin{itemize}
+ \item    multiple layers of protection
+ \item    Hardware
+\begin{itemize}
+ \item      RAM Bank partitioning
+ \item      Dedicated CPUs
+ \item      CPU Shielding (IRQ<->CPU mapping)
+\end{itemize}
+ \item    Software
+\begin{itemize}
+ \item      PALLOC allocator
+ \item      cgroup resource partitioning
+ \item      replicated glibc (per container)
+ \item      constraints on SIL2 container 
+ \item      Linux process isolation (based on MMU)
+ \item      virtualized devices (veth) or dedicated devices
+ \item      Options\\
+ 	     -- seccomp extension for safety related applications\\
+	     -- user-space TCP stack (via netlink sockets)
+\end{itemize}
+\end{itemize}
+\end{itemize}
+\end{frame}
+       
+\begin{frame}
+\frametitle{Key software elements}
+\begin{itemize}
+ \item    Linux kernel v4.1 (LTS)
+\begin{itemize}
+ \item      cgroups
+ \item      seccomp
+ \item      patches ($\Rightarrow$ next Slide)
+\end{itemize}
+ \item    glibc-2.19
+\begin{itemize}
+ \item      widely deployed 
+ \item      good traceability 
+ \item      reliable bug-reporting
+\end{itemize}
+ \item    minimal busybox RTE (core OS)
+ \item    container launcher (Route 1\_S)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Patches}
+
+\begin{itemize}
+ \item        PREEMPT\_RT ptach set
+\begin{itemize}
+ \item          Large patch set
+ \item          Very invasive
+ \item          Limited documentation
+ \item          Good test-data (including long-term data) 
+\end{itemize}
+ \item        PALLOC patch set 
+\begin{itemize}
+ \item          Small (-4/+485 lines in 3.15)
+ \item          Local patch to mm/
+ \item          Low invasive design
+ \item          Well documented (papers and patch it self)
+\end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Treatment of Security}
+\begin{itemize}
+\item SIL2 regions
+\item SIL0 container 
+\end{itemize}
+\end{frame}

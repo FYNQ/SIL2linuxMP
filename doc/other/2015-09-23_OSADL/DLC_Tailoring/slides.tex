@@ -1,0 +1,377 @@
+\begin{frame}
+\frametitle{61508 SW DLC concept}
+
+\begin{itemize}
+ \item recursive decent 61508-1/2/3
+ \item multilevel checks (7.9.2.4/7.9.2.6)
+ \item phase encapsulation by verification
+ \item process goal: 
+  \begin{itemize}
+   \item management of complexity while;
+   \item minimizing information loss;
+   \item minimizing inconsistency
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\section{Mapping Interpretation 7.1}
+
+\begin{frame}
+\frametitle{7.1.2.1 selected and specified SW DLC}
+
+\emph{A safety lifecycle for the development of software shall be selected
+      and specified during safety planning in accordance with Clause 6 of
+      IEC 61508-1.}  
+
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Define selection focused DLC for Route $3_S$
+ \item Entry-point: Element selection
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.1.2.2 Permissible DLC}
+
+\emph{Any software lifecycle model may be used provided all the objectives
+      and requirements of this clause are met.}
+
+The key point here is that there is no formal issue with a even                                                                                                
+significantly modified DLC.
+
+\textbf{Mitigation:}\\
+Formally a tailored DLC thus is permissible provided it can be
+demonstrated to satisfy 61508-3 7.1 practially 7.9 has a significantly
+higher impact with respect to DLC specification.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.1.2.3 divide and conquer}
+
+\emph{Each phase of the software safety lifecycle shall be divided into
+      elementary activities with the scope, inputs and outputs specified for
+      each phase.}
+
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Specify the modified/newly inserted phases by scope, inputs,
+       procedures and methods as well as the expected outputs together with
+       acceptance criteria (notably for thoseoutputs not being actually 
+       generated).
+ \item Main input again 7.9 as well as 7.3 (Validation planing)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.1.2.4 accounting for SIL and complexity}
+
+\emph{Provided that the software safety lifecycle satisfies the requirements
+      of Table 1, it is acceptable to tailor the V-model to take account of 
+      the safety integrity and the complexity of the project.}
+\emph{NOTE 1 A software safety lifecycle model which satisfies the
+      requirements of this clause may be suitably customized for the particular
+      needs of the project or organisation. The full list of lifecycle phases in
+      Table 1 is \textbf{suitable for large newly developed systems.} In small
+      systems, it might be appropriate, for example, to merge the phases of
+      software system x design and architectural design.}
+
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Selection of methods focus on SIL2
+ \item Selection of rigour R1, R2 where doable with little effort
+ \item Methods adjusted to the element in question (kernel/libc/busybox - very
+       different level of complexity)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.1.2.5 Justify DLC customisation}
+
+\emph{Any customisation of the software safety lifecycle shall be justified
+      on the basis of functional safety.}  
+
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Mapping interpreation of DLC
+ \item Specification of phases in accordance with 7.1.2.3, 7.3 and 7.9
+ \item Formal approval by CA requiremd.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.1.2.7 appropriate techniques and measure selection}
+
+\emph{For each lifecycle phase, appropriate techniques and measures shall be
+used. Annexes A and B provide a guide to the selection of techniques and
+measures, and refs to IEC 61508-6 and IEC 61508-7.  Selecting techniques
+from these recommendations \textbf{does not guarantee} by itself that the
+required safety integrity will be achieved.}
+
+\begin{tiny}
+\emph{NOTE Success in achieving systematic safety integrity depends on
+      selecting techniques with attention to the following factors:}
+\begin{itemize}
+ \item \emph{the consistency and the complementary nature of the chosen
+             methods, languages and tools for the whole development cycle;}
+ \item \emph{whether the developers use methods, languages and tools they
+             fully understand;}
+ \item \emph{whether the methods, languages and tools are well-adapted to
+             the specific problems encountered during development.}
+\end{itemize}
+\end{tiny}
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Evaluate methods in 61508-7
+ \item Evaluate community methods against properties in Annex C
+ \item Use simple property matrix to assess completeness
+ \item TODO: Assessment of competence needed
+\end{itemize}
+\end{frame} 
+
+\begin{frame}
+\frametitle{7.1.2.8 Document results}
+
+\emph{The results of the activities in the software safety lifecycle shall
+      be documented (see Clause 5).}  
+
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Umbrella mitigation: CM process
+ \item Specific documentation consolidated by phase
+ \item TODO: the actual document set is not yet determined 
+\end{itemize}
+
+\end{frame} 
+
+\begin{frame}
+\frametitle{7.1.2.9 Impact analysis of phase level changes }
+
+\emph{If at any phase of the software safety lifecycle, a modification is
+      required pertaining to an earlier lifecycle phase, then an impact
+      analysis shall determine (1) which software modules are impacted, and
+      (2) which earlier safety lifecycle activities shall be repeated.}
+
+\textbf{Mitigation:}
+\begin{itemize}
+ \item Establishment of CCB (not active in TIP)
+ \item Proactive: Prototyping so that we actually do not need to jump back
+                  to earlier phases with high probability
+\end{itemize}
+\end{frame}                                                                                                                                                    
+
+
+\section{Phase structure}
+
+\begin{frame}
+\frametitle{Phase encapsulation through verification (7.9)}
+
+\begin{itemize}
+ \item Generic part 7.9.2.1-6 - unmodified
+ \item Phase model 7.9.2.7 - modified
+ \item Phase specific subrequirements of 7.9.2.7: 7.9.2.8-14 - modified
+\end{itemize}
+\pause
+\begin{itemize}
+ \item Adjustments primarily in the phase related clauses
+ \item The DLC is not a pure recursion but ends up being a per element
+       branching process at the lower levels.
+\end{itemize}
+\pause
+\begin{itemize}
+ \item The DLC structure is essential for the reuse of SIL2LinuxMP efforts
+ \item If the DLC is built around the V\&V gates/checks we expect this to
+       simplify re-use.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.9 generic clauses - overview}
+
+\begin{itemize}
+ \item 7.9.2.1 - planing of verification
+ \item 7.9.2.2 - planing includes criteria,techniques and tools
+ \item 7.9.2.3 - do it as planed
+ \item 7.9.2.4 - document evidence of successful phase completion
+ \item 7.9.2.5 - documentation requirements (item and evidence)
+ \item 7.9.2.6 - consistency check with phase $N_{-1}$,N, $N_{+1}$
+ \item 7.9.2.7 - phases to be verified - conditioned on tailoring
+\end{itemize}
+
+ This is \textbf{very much} simplified - never the less the generic nature
+of 7.9.2.1-7 becomes clear. The Verification tailoring mostly happens in 
+7.9.2.7 and the corresponding specific phase requirements.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 SW DLC V-model}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/61508_3_figure6.png}
+\end{center}
+
+ V-model formally not mandated but with a non-V-model  7.3,7.9 would need a
+ rewrite and phase dependencies would significantly need to be adjusted.
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 SW DLC phase encapsulation}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/61508_DLC_partial.png}
+\end{center}
+\end{frame}
+
+\section{Tailoring}
+
+\begin{frame}
+\frametitle{Tailoring of SW DLC}
+
+ pre-existing software strategy change
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/DLC_Tailoring.png}
+\end{center}
+\pause
+\begin{itemize}
+ \item Design/Implementation requirements -$>$ Selection criteria
+ \item Design/Implementation evidence -$>$ gap analysis
+\end{itemize}
+\pause
+The main impact here is that the entry-point and the necessary level of
+iteration significantly changes.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Tailored pre-existing SW DLC}
+
+\begin{center}
+\epsfxsize=7cm
+\epsffile{DLC_split.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{pre-existing SW - Flow change}
+
+\begin{itemize}
+ \item Not a top down approach
+  \begin{itemize}
+   \item Entry point: Candidates available -$>$ HLA options
+   \item Bottom up: dependency map from lower component first
+  \end{itemize}
+ \item start with a gap analysis
+  \begin{itemize}
+   \item requirements/constraints
+   \item expected changes/known problems -$>$ Annex D
+  \end{itemize}
+\end{itemize}
+
+At a practical level the iteration needs to take place in the TIP phase so
+that we start the process with a sound basis.                                   
+
+\end{frame}
+
+
+\section{Selection}
+
+\begin{frame}
+\frametitle{Selection}
+
+\begin{itemize}
+ \item Non-functional suitability (tools,language)
+ \item Functional compliance (unused vs missing)
+ \item Configuration space 
+ \item Accessibility to development records
+ \item Available evidence
+ \item Compatibility with other candidatees/tools
+\end{itemize}
+\begin{enumerate}
+\pause
+  \item Process --$>$ Acceptance and Test Criteria (ATCs)
+\pause
+  \item Evidence --$>$ Asessment Reports (ARs)
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Evidence: success and known problems}
+
+\begin{verbatim}
+Total number of release-critical bugs: 1506
+Number that have a patch: 271
+Number that have a fix prepared and waiting to upload: 38
+Number that are being ignored: 207
+Number concerning the current stable release: 488
+Number concerning the next release: 151
+\end{verbatim}
+
+\begin{itemize}
+\item https://bugs.debian.org/release-critical/graph.png
+\item https://bugs.debian.org/release-critical/graph-month.png
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Trending and monitoring - FLOSS process}
+\begin{verbatim}
+Aug 26 Build bot next-20150826: 0 failures 74 warnin
+Aug 31 Build bot next-20150831: 1 failures 72 warnin
+Sep 01 Build bot next-20150901: 2 failures 70 warnin
+Sep 08 Build bot next-20150908: 0 failures 65 warnin
+Sep 09 Build bot next-20150909: 0 failures 68 warnin
+Sep 10 Build bot next-20150910: 0 failures 69 warnin
+Sep 11 Build bot next-20150911: 0 failures 68 warnin
+Sep 12 Build bot next-20150912: 0 failures 66 warnin
+Sep 14 Build bot next-20150914: 0 failures 67 warnin
+Sep 17 Build bot next-20150917: 0 failures 66 warnin
+Sep 21 Build bot next-20150921: 0 failures 61 warnin
+\end{verbatim}
+\end{frame}
+
+\begin{frame}
+\frametitle{ATC Concept}
+
+\begin{itemize}
+ \item Goal: Manage asynchronous development
+ \item Partition along independently developing elements
+ \item Encode consistency criteria to allow for mitigating asynchronous
+       development
+ \item Provide a per-element entry point to the compliance argument
+ \item Ease element change management
+\end{itemize}
+
+ The ATCs are then embedded in an overall argument of the top layers
+ system design -$>$ system/software architecture.
+\end{frame}
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item DLC changes for pre-existing SW needed
+ \item 61508 Ed 2 7.1 provides a reasonable basis for DLC adjustments
+ \item Embedding the tailored DLC in a consistent view of 61508 Ed 2 (all
+       clauses) is possible
+ \item At the process level the prime "tool" for partitioning and management
+       of the element assessment of non-compliant development are the ATCs.
+ \item A well adjusted DLC is the framework for a generic Route $3_S$
+       process.
+\end{itemize}
+
+ \textbf{Status:} We are experimenting with the first practical ATCs - until
+now it looks like a sufficiently flexible and manageable approach.
+
+
+\end{frame}

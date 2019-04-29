@@ -1,0 +1,72 @@
+2.10 10h
+	rpi adapter board
+		DAC output was connected to CIRC line on  measurmement cell module.
+		Problem beause circ is an GPI pin for high side driver. Need
+		to fix it. Maybe we change something on measurement cell module or 
+		add own connector to the maxxon module.
+
+3.10 6h
+	rpi adapter board LAYOUT
+	need to split up levelshifter (Enable resitor and supply-cap into 3 groups
+	 IC1, IC5 / IC2, IC3, IC4, IC6 / IC9) They need to spartial detached for better layouting.
+	Add line resistor 1k to output of 3-8 decoder (74HC138). This resistor is needed
+	to limit the max current -> short protection
+
+	dac OUTPUT FIXED. CIRC singal line is connected via gpio like before and 
+	the maxon module can be controlled through an additional header.
+
+4.10 9h
+	rpi adapter board LAYOUT
+	change line width of supply lines to 50mil from 12mil (50mil 2A by 20C)
+	vwm core  voltage for signals are 5V MISO need to be shifted to 3V3 with is 
+	raspberry pi signal voltage. 2 ways on adapter board resistor divider and 
+	with zener diode which would be the better solution because resistor divider is a fixed 
+	ratio which would ot be constant if the 5v supply has oscillation on.
+	zener diode would be the better choice because the diode "controls" to 3v3	
+
+	add new parts to database to BOM : DAC AD5681R, BUFFER M74VHC1GT126DF1G, 
+	ZENER BZX84-B3V3, portexpander MCP23S17SS, MICRO USB 629105136821
+	
+	search rpi alternative x86 based. 
+	Intel Atom based 4 core system with 40pin rpi header 
+	only the atom version has 2 spi buses like the rpi!
+	need to order!
+
+	http://www.up-board.org/upsquared/specifications-up2/
+	Found http://www.up-board.org/upsquared/
+	
+	Meeting Bullendorf with Nicholas
+
+5.10 9h
+	rpi adapter board LAYOUT
+	Review input from markus:
+		add 2n2 cap to 5v lm1117 voltage regulator for emv reasons (high frequency wl)
+		dont route an unfiltered 12v through the whole pcb. pick the 12v after filter for 5v regulator
+		add common mode choke to reduce noise coming in simultaneously from both input sides
+			choose common mode choke from wuerth -> tool support for eagle is very good
+				but the wuerth lib symbol for common mode choke is a bit stupid.
+				the cross the outputs .... hopefully its correct-> if not its possible to solder a
+				small cable on the pcb. 
+		
+	clean up schematics (some designator and values are overlapped and canot be read)
+	finished layouting. next step review and order of pcb
+	BOM finished. some parts are not in the automatic database. will do on weekend.
+	
+6.10 6h 
+	clean up layout( move designator...)
+
+	fix error-> ground plane under common mode choke not recommended (datasheet)-> add free area under 
+	the choke. 
+	
+	renumber sheets (designator of parts) if a part is added later and put it 
+	on 1 sheet the nmber of designator will be much different
+	e.g R10 R11, R12, R68 -> R10, R11, R12, R13....for better understanding 
+	and for better pick and place of the parts afterwards
+
+	change common mode choke footprint from WE-SSC to WE-SL2 (WE = Wuerth Electronic)
+	it is mot clear how to connect the choke ? the symbol cross the outputs.
+	so i do not want an symbol which i dont understand 100%!
+
+	last review of schematics open and then order...
+	
+	Create pcb account

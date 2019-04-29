@@ -1,0 +1,141 @@
+
+First shot at high-level requirements - mapping 61508-1 7.2-7.3 for the
+use-cases (input to workshop at ARTech)
+
+7.2 Concept
+
+7.2.1 Objective
+
+"The objective of the requirements of this subclause is to develop a level
+ of understanding of the EUC and its environment (physical, legislative etc.)
+ sufficient to enable the other safety lifecycle activities to be
+ satisfactorily carried out."
+
+-> Use-case documentation shall contain sufficient information about the EUC
+   and its environment, beyond the generic platform constraints (see
+   SRS-SIL2-OSADL) to allow for the safety lifecycle activities to be
+   carried out.
+
+7.2.2.1 A thorough familiarity shall be acquired of the EUC, its required
+        control functions and its physical environment.
+
+-> The use-case description shall describe the:
+    * physical environment
+    * the control functions
+    * an overall description of the EUC
+    * where this is not possible the domain experts of full-participants
+      are to cover this information during any safety lifecycle activity
+      that requires details of the EUC
+
+7.2.2.2 The likely sources of hazards, hazardous situations and harmful 
+        events shall be determined.
+
+-> The use-case description shall include likely sources of hazards,
+   hazardous situations and harmful events that have any dependency on
+   the platform core. Where this dependency can not be established by
+   the domain experts of the full participants, joint resolution with the
+   SM of SIL2LinuxMP is to be achieved in a traceable manner (e.g. e-mail or
+   workshops).
+
+7.2.2.3 Information about the determined hazards shall be obtained (for 
+        example, duration, intensity, toxicity, exposure limit, mechanical
+        force, explosive conditions, reactivity, flammability etc.).
+
+-> The use-case description shall include information about the hazards
+   hazardous situations and harmful events from 7.2.2.2 including:
+    * duration
+    * exposure probabilities
+    * controlability
+    * information about potential severity
+    * example event sequence leading to the situation(s)
+   ideally in a sufficiently abstract manner that analysis can 
+   cover a class of sources (see 7.2.2.2) without documenting specifics of
+   the target system (with other words - the information should be releasable
+   to the public).
+
+7.2.2.4 Information about the current safety regulations (national and
+        international) shall be obtained.
+
+-> The use-case shall define any normative or informative standards and 
+   regulations on which it is built.
+
+7.2.2.5 Hazards, hazardous situations and harmful events due to interaction 
+        with other equipment or systems (installed or to be installed) of 
+        the EUC shall be considered together with other EUCs (installed or
+        to be installed)
+
+-> De-scope for the use-case with the limit of external data sources and
+   data sinks with defined interfaces. All other (notably unintended
+   interfaces) shall be described as local (e.g. thermal overload - we do
+   not care if the motor is on fire or hot coffee was spilled on the CPU
+   the junktion temperature exceeds 125C -> how to handle it...)
+
+7.2.2.6 The information and results acquired in 7.2.2.1 to 7.2.2.5 shall be
+        documented.
+
+-> The information from 7.2.2.1-7.2.2.5 shall be documented in the full
+   participants use-case. Including notes where sources (see 7.2.2.2) have
+   direct dependency on SIL2LinuxMP core functions.
+
+-> The use-case shall be under CM (with other words go through git) and be
+   traceable.
+
+-> The use-case shall have a well defined contact person responsible to
+   manage any questions/issue-resolution that may arise with respect to the
+   use-case.
+
+TODO: Use-case template.
+
+7.3 Overall scope definition
+
+7.3.1 Objectives
+
+7.3.1.1 The first objective of the requirements of this subclause is to determine the boundary of the EUC and the EUC control system.
+ -> SIL2LinuxMP platform with defined
+    - subset of interconnects
+    - defined interface to applications
+
+7.3.1.2 The second objective of the requirements of this subclause is to specify the scope of the hazard and risk analysis (for example process hazards, environmental hazards, etc.).
+ -> SIL2LinuxMP addresses generic functions and failures of generic
+      functions due to
+      - systematic software faults
+      - systematic tooling issues
+      - process issues
+      - limited assurance of pre-existing components
+
+7.3.2 Requirements
+
+7.3.2.1 elements relevant for hazards and hazardous events.
+  - OS kernel (including drivers)
+  - system libraries
+  - minimum system services
+  - any interfaces to 
+    o applications (safe and non-safety related)
+    o any external data sources/sinks
+  - procedures related to activation of elements including maintenance and
+    update
+
+7.3.2.2 physical system
+  - full participant reference systems
+  - defined data/signal inputs/output (through defined channels)_
+  - external protection devices (e.g. WDT)
+
+7.3.2.3 external events
+  - overload of input channels (babbling idiot issues/interrupt overload)
+  - external requests that trigger internal overload (DOS type events/alarm
+    showers)
+  - external (authorized) update/modification events ?? TBD
+  - external (unauthorized) modification/attack events ?? TBD 62443/PP ?
+
+7.3.2.4 equipment associated with hazardous events
+  - limited to bus (e.g. Ethernet/CAN) interfaces
+  - generic "data-source" - we probably do not care where the data actually
+    comes from - it comes "from the wire" TBD
+
+7.3.2.5 types of initiating events
+?? dependent failure is an initiating events ??
+  - TBD -> need a agreed HLA first
+    -> TIP Task 6 (preliminary results)
+
+7.3.2.6 documentation of 7.3.2.1-5 -> Use-case "Scope" section
+

@@ -1,0 +1,38 @@
+2016-05-12 3h vwm
+
+SIL mails, test review tex
+nico: WR, jailhouse, JHS, ssd+hdd tunix+laptop, SIL srs review merge, sachen vom lukas, vtd hw?
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/doc/other/2016-05-04_KUKA/Review_SRS$ make
+\documentclass[paper=a4paper,oneside,DIV=12]{scrreprt}
+%\usepackage[bitstream-charter]{mathdesign}
+apt-cache search mathdesign ## texlive-fonts-extra
+
+## vwm cubietruck
+## TODO alternatives display manager, check with my nodm x11 stuff
+## TODO /etc/network/interfaces.d/wlan0, hostapd, dnsmasq, firewall, ipfwd
+## gnome-core ## gnome iceweasel network-manager-gnome ## --no-install-recommends
+root@cubietruck:~# apt-get install gnome-core ## 776 .deb, 400M/1100M, includes gdm3
+[64615.241601] Bluetooth: Core ver 2.20
+[64672.486232] brcmfmac: brcmf_vif_set_mgmt_ie: vndr ie set error : -52
+[64672.492730] brcmfmac: brcmf_cfg80211_scan: scan error (-52)
+/etc/default/nodm NODM_ENABLED=false
+root@cubietruck:~# /etc/init.d/nodm stop
+root@cubietruck:~# /etc/init.d/gdm3 start ## hm, black screen, powersave? missing hid?
+May 12 17:11:30 cubietruck gdm3[31112]: Failed to give slave programs access to the display. Trying to proceed.
+root@cubietruck:~# /etc/init.d/gdm3 stop
+root@cubietruck:~# apt-get install gnome ## 400 .deb, 400M, 1150M
+root@cubietruck:~# reboot
+[    13.814] (EE) FBDEV(0): FBIOBLANK: Invalid argument
+[    0.188602] simple-framebuffer bfd00000.framebuffer: fb0: simplefb registered!
+root@cubietruck:~# apt-get install task-gnome-desktop
+root@cubietruck:~# startx ## Oh no! Something has gone wrong.
+## still no success, trying HDMI instead of VGA...
+## same problems with HDMI, switching back..
+root@cubietruck:~# xinit ## working fine, starts xterm
+
+root@cubietruck:~# vi /etc/init.d/gdm3 ## if grep -wqs text /proc/cmdline; then ## INTERESTING :-)
+
+root@cubietruck:~# vi /etc/gdm3/daemon.conf ## trying AutomaticLogin... Debug... syslog?
+May 12 19:22:51 cubietruck gdm3[1067]: Could not ping plymouth: Failed to execute child process "/bin/plymouth" (No such file or directory)
+
+Thu May 12 21:42:08 CEST 2016 ## ... done

@@ -1,0 +1,244 @@
+\documentclass{scrartcl}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{pdflscape}
+
+\begin{document}
+
+\begin{landscape}
+\section{Tables}
+
+\subsection{Users Report Regressions}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Number of users & & Measurable & Because we can find statistics / ask SUSE etc. See table~\ref{tab:laptop_distro}. \\
+	\midrule
+	Number of diverse uses & & Measurable & We can also find statistics where which filesystem is used in Servers, Desktops or IoT. For Desktops/Laptops see table~\ref{tab:laptop_distro} and compare table~\ref{tab:system_distro}. \\
+	\midrule
+	Willingness to report issues & & Equal & Assuming that personal `skill' does not impact choice of filesystem, since `skill' definitely affects willingness to report issues \\
+	\midrule
+	Criticality of use for users & & Measurable &
+	There are some recommendations/standards which filesystems to use for critical applications where data must never be lost.
+	Most criticality will probably arise for enterprise users, which we assume to use mostly RedHat ($\rightarrow$ XFS).\\
+\end{tabularx}
+
+
+\subsection{List of Known Regression}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Awareness of Existence of Regression Database & & Measurable $\Rightarrow$ Equal &
+	Most systems (btrfs, ext, xfs) use bugzilla + mailing list.
+	The awareness should thus be equal, but we did not yet look into usage statistics.\\
+	\midrule
+	Accessibility to Users & & Measurable $\Rightarrow$ Equal &
+	Bugzilla requires registration, the mailing lists are open.
+	But there exists enterprise support for e.g. RedHat ($\rightarrow$ XFS)\\
+	\midrule
+	Accessibility to Developers & & Measurable $\Rightarrow$ Equal &
+	All developers can access bugzilla and read mails.\\
+	\midrule
+	Proper Management/Reporting of Regression in Database & & Measurable $\Rightarrow$ Equal &
+	Is probably equal, we did not yet investigate this. \\
+\end{tabularx}
+
+\subsection{Developers Analyse Regressions}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Importance of Relevant System & & Equal &
+	Should be the same as ``Criticality of use for users'' \\
+	\midrule
+	Number of available developers to address the issue & & Measurable &
+	We looked at git commits
+	\texttt{git log v4.4..v4.4.152 --oneline --format=\%ae <SYSTEM> | sort -u | wc -l} and derived the following numbers:
+	btrfs: 34
+	jfs: 2
+	ext2: 2
+	ext4: 32
+	reiserfs: 8
+	xfs: 17 \\
+	\midrule
+	Shared code ownership from developers of relevant code part & & Measurable &
+	We could probably look at the git blame, but didn't do it yet. \\
+	\midrule
+	General mental overload of developers to address bug-fixes & & No data & \\
+\end{tabularx}
+
+\subsection{Developers create fixes}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Importance of Relevant System & & Measurable &
+	Should be the same as ``Criticality of use for users'' in conjunction with ``Number of users''.
+	Since the first is Equal and the latter is Measurable this comes down to Measurable. \\
+	\midrule
+	Number of available developers to address the issue & & Measurable &
+	Is the same as ``Number of available developers'' in ``Developers Analyse Regressions''\\
+	\midrule
+	Shared code ownership from developers of relevant code part & & Measurable &
+	Is the same as ``Shared ownership from developers'' in ``Developers Analyse Regressions''\\
+	\midrule
+	General mental overload of developers to address bug-fixes & & No data & \\
+\end{tabularx}
+
+\subsection{Code Analysis/Test Tools}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Applied analysis/test tools on subsystems & & Measurable $\Rightarrow$ Equal &
+	Read commits of subsystem and look at bugreports in tracker.
+	Tools applied on the kernel are usually the same, but we didn't test this yet.\\
+	\midrule
+	Suitability of analysis/test tools on subsystems & & Equal &
+	Systems provide same functionality, so they're testable in the same way.\\
+	\midrule
+	code coverage of tools \& configuration? & & Measurable &
+	We can find out about the default configurations and coverage of the tools in some online reports.\\
+	\midrule
+	consider overlap: especially syzkaller findings & & Measurable &
+	Consider the number of syzkaller bugfixes in the selected kernel and the file systems.\\
+	\midrule
+	Availability of Tools & & Equal &
+	Assess the tools that were mentioned in the bug-fix commits of the file systems;
+	probably all of them are open-source tools, compiler warnings, sparse, LDV, etc., or freely available to open-source communities, i.e., coverity.
+	This needs to be checked though.\\
+\end{tabularx}
+
+\subsection{List of Tool findings}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Awareness of Existence of Tool findings & & Equal & \\
+	\midrule
+	Accessibility to Developers & & Equal &
+	There are some tools which automatically generate E-Mail reports ($\rightarrow$ Syzkaller).
+	Otherwise developers need to run the tests themselves; something that not every dev does.\\
+	\midrule
+	Proper Management/Reporting of Tool findings in Database & & Equal &
+	When the same test tools get used, it's equal. Some tools have databases/report emails, others don't.\\
+	\midrule
+	Clear responsibilities to take care of tool findings & & Measurable &
+	We can analyze who of the developers of the file system fixed how many bugs detected by each tool.\\
+\end{tabularx}
+
+\subsection{Developers analyse tool findings}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Understandability of Tool finding messages & & Equal & When the same test tools get used.\\
+	\midrule
+	Proper detecting false positives and false negatives & & Equal & When the same test tools get used.\\
+\end{tabularx}
+
+\subsection{Developers create fixes}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Developers looking at tool findings understand how to fix the issues & & Equal & As long as the kernel developers are not affiliated with the tool developers.\\
+\end{tabularx}
+
+
+\subsection{Developers Review Code}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	How many developers are actively working on the system & & Measurable & Look at git commits \\
+	\midrule
+	rate of change & & Measurable & Look at git commits \\
+\end{tabularx}
+
+
+\subsection{Developers identify issues in existing Code}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	rate of stability & & Measurable & Look at git commits \\
+	\midrule
+	Attention span of developers & & Equal & All developers are equal! (But what if some get paid?)\\
+	\midrule
+	general mental overload of developers & & No data & \\
+\end{tabularx}
+
+
+\subsection{Included into Stable branch}
+\begin{tabularx}{\linewidth}[h!]{X X l X}
+	& Description & Assessment & Argumentation \\
+	\toprule
+	Acceptance of bug fixes to be backported to the stable branches & & Equal & This is standardized \\
+	\midrule
+	Management of stable bugfix backport activities & & Equal & Assuming that the subsystem maintainers do their job equally well \\
+	\midrule
+	criticality of bugs & & Irrelevant & Since we're only interested in critical bugs (which have to get backported) \\
+\end{tabularx}
+
+\end{landscape}
+
+
+\section{Appendix}
+
+\subsection{Filesystem Usage}
+
+\begin{figure}
+\centering
+\begin{tabularx}{\linewidth}[h!]{X X}
+Distribution & Default Filesystem \\
+\toprule
+RHEL					 & ext3 \\
+Arch Linux				 & ext4 \\
+Gentoo Linux			 & ext4 \\
+FreeBSD v5.1-v9			 & UFS2 \\
+Fedora Core 1			 & ext3 \\
+Ubuntu 4.10				 & ext3 \\
+OpenWrt					 & OverlayFS combining SquashFS + JFFS2 \\
+CentOS 3				 & ext3 \\
+Debian GNU/Linux 3.1	 & ext3 \\
+dyne					 & SquashFS \\
+gNewSense				 & ext4 \\
+SUSE Linux Enterprise 11 & ext3 \\
+openSUSE 10.2			 & ext3 \\
+Slackware 12			 & ext3 \\
+Trisquel				 & ext4 \\
+Musix GNU/Linux			 & ext4 \\
+Parabola GNU/Linux		 & ext4 \\
+openSUSE 11				 & ext4 \\
+Slackware 13			 & ext4 \\
+Ubuntu 9.10				 & ext4 \\
+Fedora 11				 & ext4 \\
+LibreWRT				 & SquashFS \\
+CentOS 6				 & ext4 \\
+Debian GNU/kFreeBSD		 & UFS1 \\
+Arch Hurd				 & ext2 \\
+Debian GNU/Linux 7.0	 & ext4 \\
+Debian GNU/Hurd			 & ext2 \\
+libreCMC				 & OverlayFS combining SquashFS + JFFS2 \\
+RHEL 7					 & XFS \\
+CentOS 7				 & XFS \\
+Fedora 22				 & Combination: ext4 (Workstation and Cloud), XFS (Server) \\
+OpenSUSE 42.1			 & Combination: Btrfs (for system) and XFS (for home). \\
+Android 2.3              & ext4 \\
+\end{tabularx}
+\caption{Default file systems per Linux Distro}\label{tab:system_distro}
+\end{figure}
+
+\begin{figure}
+\centering
+\begin{tabularx}{\linewidth}[h!]{X X X}
+Percentage of Users & Distribution & Default Filesystem \\
+\toprule
+38.9\% & Ubuntu		 & ext4 \\
+27.1\% & Arch		 & ext4 \\
+15.3\% & Debian		 & ext4 \\
+14.8\% & Fedora		 & ext4 \\
+10.8\% & Mint		 & ext4 (?) \\
+4.2\%  & SUSE		 & ext4 or Btrfs/XFS \\
+3.9\%  & Gentoo		 & ext4 \\
+3.1\%  & CentOS/RHEL & ext3 or XFS \\
+2\%    & Solus       & ext4 (?) \\
+1.6\%  & Manjaro	 & ext4 (?) \\
+\end{tabularx}
+\caption{Popularity of Linux distros on laptops}\label{tab:laptop_distro}
+\end{figure}
+\end{document}

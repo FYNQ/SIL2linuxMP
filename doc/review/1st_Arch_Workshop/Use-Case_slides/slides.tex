@@ -1,0 +1,431 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={SIL2LinuxMP Use-Case},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={Use-Case, Concept and Implementation}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Linux Qualification - Use-Case Approach\\
+\sf{Mapping, Concept and a simple Example}}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Approach
+\item Main elements
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{Approach}
+
+\begin{frame}[fragile]
+\frametitle{Coliminder brief overview}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/Coliminder_DCD.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Coliminder spec}
+
+\begin{itemize}
+ \item Mixed criticality system (SIL2/SIL0)
+ \item Networked system (Ethernet/Modbus-TCP)
+ \item Low-level I/O needs (SPI/I2C)
+ \item relatively relaxed RT needs (100-200 us)
+ \item SIL2 for critical code (control/analysis verification)
+ \item SIL0/QM for GPOS
+ \item Certified Hardware (dual core A9 assumed)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Use-Case specification - DFD 0}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/colliminder_DFD0.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Use-Case specification - DFD 1}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/Measure_Contamination_DFD1.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Abstracting coliminder spec}
+
+\begin{itemize}
+ \item Signals (external and internal)
+ \item volatile storage (RAM)
+ \item persistent storage (files)
+ \item Time services (timestamps)
+ \item IPC (sync and data exchange)
+ \item storage/data bandwidth (e.g. from Data dictionary)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Use-Case spec}
+
+\begin{itemize}
+ \item Signals from host-system and GPOS container
+ \item dynamic allocation of RAM - up to 4 MB
+ \item file access (read/writer/create) 
+  \begin{itemize}
+   \item up to 16MB
+   \item up to 20 files concurently opened
+  \end{itemize}
+ \item NTP service in GPOS container
+  \begin{itemize}
+   \item non-critical
+   \item accuracy +/- 500ms
+   \item service loss shall be logged
+  \end{itemize}
+ \item IPC 
+  \begin{itemize}
+   \item POSIX message queues (up to 16k, 4 persistent queues)
+   \item Pthread mutexes (including rw, supporting PIP)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Use-Case Validation}
+
+\begin{itemize}
+ \item Signals: posix testsuit
+ \item Dynamic allocation: lmbench lat\_mem,lat\_mem\_rd,bw\_mem
+ \item File access: 
+  \begin{itemize}
+   \item 16MB: bw\_file\_rd, lat\_fs, disk
+   \item 20 files: -P 20 bw\_file\_rd
+  \end{itemize}
+ \item NTP service in GPOS container
+  \begin{itemize}
+   \item NTP: ntpdate -d $<$server$>$ (debug mode)
+   \item service loss shall be logged -$>$ testcase
+  \end{itemize}
+ \item IPC 
+  \begin{itemize}
+   \item POSIX mq: posix test-suite
+   \item Pthread mutexes: rt-tests PI-tests 
+  \end{itemize}
+\end{itemize}
+
+ Some test-cases might need to be developed but most are available in LTP
+and friends - we just need to know what is needed.
+
+\end{frame}
+
+
+\section{Elements}
+
+\begin{frame}[fragile]
+\frametitle{Interface Definition}
+
+\begin{itemize}
+ \item Safe/non-Safe Bottom-Half functions
+ \item APIs expected in a safet context
+ \item parameter ranges (might help with testing)
+ \item Any API constraints known (SACs)
+ \item Mode assumptions for API (e.g. startup only)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Modes of Operation}
+
+\begin{itemize}
+\item Modes 
+ \begin{itemize}
+  \item Safety assumptions (e.g. init - non-operational) 
+  \item Calibrate (e.g. time calibration mit be needed at runtime)
+  \item Degraded modes (if any)
+  \item Safe State/Modes (if not simply shut down/power-off)
+ \end{itemize}
+\item Mode transitions (probably not that critical for Use-Case)
+  \begin{itemize}
+   \item transition time constraints
+   \item alarms to be issued (internal/external)
+   \item loging needs 
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Failure Modes}
+
+\begin{itemize}
+ \item Failure response 
+  \begin{itemize}
+   \item application level -> API needs
+   \item container/partition level -> API/IPC needs
+   \item system level -> external (D) needs (e.g. WDT)
+  \end{itemize}
+ \item Failure indication (if external)
+  \begin{itemize}
+   \item active indications (if any - probably not a good idea !)
+   \item passive indications (prefered - e.g. WDT again)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Real-Time demands}
+
+ rt-task set:
+\begin{itemize}
+ \item Nr of threads
+ \item priorities
+ \item periods/deadlines
+ \item alignment constraints (activation time offsets)
+ \item resources
+ \item interactions with peripherals
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Resource demands}
+   
+\begin{itemize}
+ \item absolute bounds
+ \item resource dynamics
+ \item temporal constraints/boundaries
+ \item system response on resource demand violation
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Peripherals}
+
+ Which periopherals are used in ?
+
+\begin{itemize}
+ \item Safety applications:
+  \begin{itemize}
+   \item dedicated (hopfully)
+   \item shared safe/non-safe (problematic)
+   \item response time to interrupts
+   \item rt-constraints
+   \item UIO option possible ?
+  \end{itemize}
+ \item GPOS applications
+  \begin{itemize}
+   \item bandwith assumptions
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Performance assumptions}
+ 
+\begin{itemize}
+ \item info only (its probably primarily HW dependent):
+  \begin{itemize}
+   \item memory (partitioning constraints)
+   \item CPU (container constraints)
+   \item disk/mass-storage bandwidth needs (FS selection)
+   \end{itemize}
+ \item Abstraction:
+  \begin{itemize}
+   \item map it to a set (or sets) of defined microbenchmarks
+   \item automate the scenarios as sceen\_load\_scripts (shell)
+  \end{itemize}
+ \item Sensitivity:
+  \begin{itemize}
+   \item use automated scripts for sensitivity analysis
+   \item also usable for regression testing.
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Security assumptions/needs}
+
+ did not really look into this yet but
+\begin{itemize}
+ \item communication demands to outside (Class 3 network)
+ \item communication demands within platform (Class 1 "network")
+ \item known threats/threat analysis (if any)
+ \item PP (if known)
+\end{itemize}
+
+ For now we are de-scoping security at a formal level but not ignoreing it.
+\end{frame}
+
+\section{Example}
+
+\begin{frame}[fragile]
+\frametitle{Abstract Scenarios}
+
+\begin{itemize}
+ \item Define software elements
+ \item Map to a set of functionality
+ \item Provide any known constraints
+ \item Allocate to containers
+  \begin{itemize}
+   \item Minimum SIL2 container
+   \item Full featured SIL0 container
+   \item IPC demands SIL0 $<$-$>$ SIL2
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Use-Case location}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/scenario1.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Generic Architectures}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/arch5.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Generic Architectures - II}
+
+\begin{center}
+\includegraphics[width=7cm]{share/images/arch2.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Use for system analysis}
+
+\begin{itemize}
+ \item HAZOP at element level
+ \item FMEA at API level
+ \item ...sorry did not get the example done on time...
+\end{itemize}
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}[fragile]
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item We need a realistic substitution for a system or:
+  \begin{itemize}
+   \item we will certify a useless system
+   \item or a specialized system that can not be re-used. 
+   \item Screwing up the Use-Case is a (medium/low) project riks
+  \end{itemize}
+ \item IP issues need to be handled by abstraction
+  \begin{itemize}
+   \item no specifics that are sensitive
+   \item move everything IP critical to abstract (testable) descriptions
+  \end{itemize}
+ \item We can review the Use-Cases (but I do not sign NDAs)
+\end{itemize}
+
+\end{frame}
+
+\end{document}

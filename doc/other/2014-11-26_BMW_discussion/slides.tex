@@ -1,0 +1,460 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={COTS, FLOSS, Safety}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Linux Qualification - Overview}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Justifying GNU/Linux
+\item Use-case Example
+\item Tools
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{Context}
+
+\frame{
+\frametitle{Why Linux for Automotive Safety}
+
+Why Linux for safety ?
+
+\begin{itemize}
+\item Satisfy Demands:
+ \begin{itemize}
+ \item Security demands (e.g. for C2C/C2X)
+ \item Performance demands in cognitive systems
+ \item Functional requirements of highly automated driving (HAD)
+ \end{itemize}
+\item Satisfy Certification
+ \begin{itemize}
+ \item Standardization
+ \item Established concepts
+ \item Breadth of deployment
+ \item Development model
+ \end{itemize}
+\end{itemize}
+
+Using well-selected FLOSS for safety has clear technical advantages -
+developing the reusable generic arguments is a key goal.
+}
+
+\begin{frame}[fragile]
+\frametitle{Standards Context}
+
+\begin{center}
+\includegraphics[width=7cm]{share/images/context.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{Complex software and Safety}
+
+\emph{"As far as practicable the design shall keep the safety-related part of the software simple"} [61508-3 Ed 7.4.2.6]
+\vspace{0,8cm}
+
+\emph{"This Standard does not discourage the use of software in safety-critical systems. When designed and implemented correctly, software is often the first, and sometimes the best, hazard detection and prevention mechanism in the system."} [NASA NPR 8719.13B 1.2]
+
+}
+
+\section{Linux Qualification}
+
+%\frame{
+%\frametitle{Pre-existing SW/COTS/FLOSS}
+%\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{High-level system architecture}
+
+\begin{center}
+\includegraphics[width=5.5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{High-level safety process outline}
+
+\begin{itemize}
+ \item Develop use-case - from WDT to HAD
+ \item Perform hazard analysis - focus on BH-Safety "generic functions OS"
+ \item Derive risks and risk reduction needs bounded by ASIL B
+ \item Apply suitable/accepted methods - mitigate residual risks
+ \item Specify tool set/work-flow and tools assurance procedures
+ \item Justify process,methods and evidence - safety case template
+\end{itemize}
+}
+
+\frame{
+\frametitle{Justification Strategy}
+
+\begin{itemize}
+ \item Develop/communicate and agree on the terminology
+ \item Define the overall safety life-cycle strategy 
+ \item Develop the system context in ISO 26262 SEooC + "Qualification
+       of software components"-$>$ IEC 61508 system context
+ \item Develop the software context in 61508-3 (selection)
+ \item Select methods 61508-5/6/7 and other standards
+ \item Develop FLOSS/Linux specific methods where needed
+ \item Embed in well specified process, trace/report -$>$ justification
+\end{itemize}
+}
+
+%\begin{frame}[fragile]
+%\frametitle{Overall Safety/Security process coordination}
+%
+%\begin{center}
+%\includegraphics[width=7cm]{share/images/design_process_fullmerge.png}
+%\end{center}
+%
+%\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Generic Strategy PIU}
+Strategy development example "proven-in-use"
+
+\begin{verbatim}
+61508-1
+  61508-2 7.4.2.2
+          `-> 7.4.10
+              `- 7.4.10.1-7
+                 `-- 61508-7 B 5.4
+                             `-- C 2.10
+\end{verbatim}
+
+ Extract argument "templates", argument structure and assurance methods.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Generic Strategy SEooC}
+Strategy development example "SEooC"
+
+\begin{verbatim}
+GNU/Linux as SEooC ISO 26262-10 Clause 10
+`-> ISO 26262-8 
+    +-> 12.3.1 Prerequisites
+    |   +-> Pre-determined ASIL -> ASIL B
+    |   `-> Requirements known -> POSIX subset
+    +-> 12.4.3.1 The specification of the SW 
+    |   `-> SuSV3,POSIX,1003.13 
+    +-> 12.4.3.2 evidence of compliance 
+    |   +-> posixtestsuit
+    |   `-> OSADL QA-Farm data
+    `-> 12.4.4.1 qualified for different domain
+        `-> IEC 61508 Route 3S
+\end{verbatim}
+
+  Map to existing requirements, specifications...methods.
+\end{frame}
+
+
+\frame{
+\frametitle{Linux DLC Qualities}
+\begin{center}
+\includegraphics[width=8cm]{share/images/LinuxDLC.png}
+\end{center}
+ see linux-stable: Documentation/development-process/ - Jonathan Corbet 
+}
+
+\frame{
+\frametitle{Suitability}
+\begin{center}
+\includegraphics[width=10cm]{share/images/kernel_dates.png}
+\end{center}
+A well defined selection process backed by data
+}
+
+\frame{
+\frametitle{Arguments and Methods}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/kernel_2616_filemod.png}
+\end{center}
+
+Monitoring of GNU/Linux DLC: determine relevance and conditional impact analysis, 
+
+}
+
+\frame{
+\frametitle{Assurance Data - OSADL QA-Farm}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/rack2slot0.png}
+\end{center}
+
+Long term measurements under specified conditions - http://www.osadl.org/QA 
+
+}
+
+\frame{
+\frametitle{Process Assurance Data - Research Results}
+
+\begin{center}
+\includegraphics[width=6cm]{share/images/fig10.png}
+\end{center}
+
+Long term analysis of fault occurrence and types over kernel versions 
+
+}
+
+\section{Use-Case}
+
+\frame{
+\frametitle{The role of Use-Case}
+
+\begin{itemize}
+ \item Provide a virtual system 
+ \item Allow "waterfall" safety process
+ \item Serve as models/references for CDP users
+ \item First level validation of procedural approach
+\end{itemize}
+
+Use-Case Example: AUTOSAR Watchdog Manager
+
+}
+
+\begin{frame}[fragile]
+\frametitle{AUTOSAR Watchdog Manager Overview}
+
+\begin{center}
+\includegraphics[width=5.5cm]{share/images/autosar_wd_fig2.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{AUTOSAR Watchdog Manager}
+
+\begin{itemize}
+ \item Position: basic software module 
+ \item Role: supervise program execution (temporal/logical) of Supervised Entities
+ \item Mechanisms provided:
+  \begin{itemize}
+  \item Alive supervision: for supervision of timing of periodic software
+  \item Deadline monitoring: for aperiodic software
+  \item Logical monitoring: for supervision of the correctness of the execution sequence.
+  \end{itemize}
+\end{itemize}
+
+ So we start with well-specified use-cases to establish a base-line. 
+
+}
+
+\frame{
+\frametitle{Sub-service Example: Alive Counter}
+
+\begin{itemize}
+ \item Alive Counter: An independent data resource in the Watchdog Manager in context of a Checkpoint to track and handle its amount of Alive Indications.
+
+ \item Client Mechanism: the Supervised Entity sends an alive indication to increment its alive counter 
+
+ \item Service Mechanism: periodic check if alive counter is within tolerance 
+
+ \item Reuse: other independent data resources in Watchdog Manager: supervision cycles counters, failed supervision reference cycles counters, expired supervision cycles counters, Local Supervision Status.
+\end{itemize}
+
+see: [SWS\_WdgM\_00085],[SWS\_WdgM\_00240],[SWS\_WdgM\_00074]
+
+}
+
+\frame{
+\frametitle{Assessment Approach}
+
+\begin{itemize}
+ \item Prerequisite(part 8 Clause 12): 
+  \begin{itemize}
+   \item ASIL B
+   \item Watchdog Manager was developed as safety related component
+  \end{itemize}
+ \item Deduce functional and non-functional requirements
+ \item Define a basic model of the services and subject to semi-formal analysis (e.g. HAZOP)
+ \item Map functional requirements to GNU/Linux functions (e.g. open,read, gettimeofday...)
+ \item Do FMEA on individual functions based on HAZOP findings
+ \item Derive safety application conditions (SACs) and/or Mitigations
+\end{itemize}
+
+ Starting with relatively simple use-cases like this watchdog manager
+ and proceeding to more complex use-cases e.g. ROS.
+
+}
+
+\frame{
+\frametitle{Interpretation: Alive counter}
+
+\begin{itemize}
+ \item \emph{Checkpoint}: reliable invocation - priority and scheduling policy
+ \item \emph{Periodic}: reliable (RT) scheduling, and PI protection
+ \item \emph{Independent data resource}: isolation and OLT
+ \item \emph{Examination of the Alive Counter}: counter data integrity
+ \item \emph{Within the allowed tolerance}: integrity of configuration data
+\end{itemize}
+
+These properties now can be analyzed/assessed in the context of
+GNU/Linux
+
+}
+
+\section{Tools}
+
+\frame{
+\frametitle{Tools Classification}
+
+Qualification levels of tools (incomplete preliminary list)
+
+\begin{itemize}
+ \item T3: gcc, yacc, lex
+ \item T2: lockdep,ftrace,rt-tests, sparse, coccinelle 
+ \item T1: LTP subset (?), git, rmtoo, checkpatch.pl
+\end{itemize}
+
+The primary management could be rmtoo via git and integration into
+appropriate planing (CMP/QMP/PP/etc.)
+
+}
+ 
+\frame{
+\frametitle{Defined Tools Context}
+
+\begin{itemize}
+ \item Selected Distribution: "build environment specification"
+ \item Selected Platform: Hardware platform
+ \item Defined versions of tools
+ \item Conformance of Tools selection to components (e.g.
+linux-stable: Documentation/Changes)
+\end{itemize}
+
+ SIL2LinuxMP is a strongly distributed project - a rigorous
+definition of the tools environment is thus not only needed from a
+safety perspective but simply for the manageability of the project.
+}
+
+\frame{
+\frametitle{Tools Qualification Methods}
+
+\begin{itemize}
+ \item T1/T2/T3 definition of monitoring process (periodic, reports)
+ \item T1/T2/T3 testing in context of selected distribution (e.g. csmith
+       campaign for gcc)
+ \item T2/T3    analysis of available data == "increased confidence from use"
+ \item T2/T3    definition of subset to be used/defined configuration
+ \item T2/T3    assessment of DLC (rigor for T2 $<$ T3)
+\end{itemize}
+
+Methods: rigor R1 (for all) R2 for code emitting tools (T3) if doable
+}
+
+\section{Conclusion}
+
+\frame{
+\frametitle{Conclusion}
+\begin{itemize}
+ \item Most elements are there - selection and integration needed
+ \item Linux for Safety related systems at ASIL B is doable
+ \item Early coordination of proposed qualification route with functional safety experts from the automotive domain / certification authority needed
+ \item A Use-case approach seems doable and effective (if its efficient we will see...)
+ \item The technical/functional demands of autonomous driving systems can be covered by GNU/Linux RTOS
+\end{itemize}
+ 
+Nobody claims this will be simple - but we do not see it as high-risk
+at this point.
+
+}
+\frame{
+\frametitle{}
+\vspace{2.0cm}
+\bigskip
+\begin{center}
+ \huge{Thanks !}
+\end{center}
+\vspace{1.4cm}
+\begin{center}
+\includegraphics[width=2.0cm]{share/images/OSADL-logo}
+\end{center}
+}
+
+\end{document}

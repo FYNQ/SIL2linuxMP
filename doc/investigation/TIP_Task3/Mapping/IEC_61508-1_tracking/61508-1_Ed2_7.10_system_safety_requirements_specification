@@ -1,0 +1,159 @@
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+General Note:
+ 7.8 and 7.10, notably 7.10.2.6 and 7.8.2.1 are conceptually strongly coupled
+ and attention to keep them consistent seems crucial!
+
+ the essence is 7.10.2.6 and 7.10.2.7 the rest is just a complicated reference
+ to these two clauses + "make it available" nobrainner.
+
+7.10 E/E/PE system safety requirements specification
+
+Objectives:
+  define:
+   * system safety functional requirements
+   * system safety integrity requirements
+
+ Note: SIL2LinuxMP defines all integrity requirements for all safety functional
+       requirements to satisfy SIL2 (SC2)
+
+ Strategy: only the systems functional safety requirements need to be defined.
+
+ TODO: get an ok for CA for this - might not be acceptable in this generality.
+
+7.10.2 Requirements
+
+7.10.2.1 not really a requirement - 7.6 + "all relevant information" should
+         be used - what else ?
+
+ Strategy: de-scope (as its a 61508 BUG)
+
+        "This information shall be made available to the E/E/PE safety-related
+          system developer."  
+
+REQ SM_61508-1.7.10.2.1:
+	All developers shall have read access to all documents of the generic
+        comoponents managed in the SIL2LinuxMP scope.
+
+7.10.2.2 Requiremenst shall specify functional and integrity requirements
+
+ Strategy: define integrity requirements generically SIL2 (and CCFs ?? TODO)
+
+REQ SM_61508-1.7.10.2.2:
+     All safety functions shall be specified in the system safety requirements
+     specification in a technology independent manner.
+
+REQ SM_61508-1.7.10.2.3:
+     All safety functions shall specify their required functional safety 
+     performance (see 7.10.2.2 NOTE)
+
+REQ SM_61508-1.7.10.2.4:
+     The specificaton shall contain sufficient information to allow equipment
+     selection and architectural design decisions
+
+ TODO: that a bit fony...
+
+7.10.2.3 make the requirements available to developers (nobrainer...)
+
+ covered by SM_61508-1.7.10.2.1 (see above)
+
+7.10.2.4 All requirement shall be expresed in a way that:
+
+ a) is clear, precise, unambiguous, verifiable, testable, maintainable and feasible;
+
+ ..unambiguous+precise ...the impossible requirement...which violates it self :)
+
+ b) written to aid those that ...
+
+ .. this is not a requirement that can in any way be verified..
+
+ Strategy: descope - this is a BUG
+
+ c) "with each safety function being individually defined" is the only actual
+    requirement in subclause c) 
+
+ Q? What representation is possible that is NOT
+ 
+    a) natural language
+    b) formal language 
+    c) logic 
+    d) sequence diagram
+    e  cause and effect diagram 
+
+ ? in fact a+b cover everything humans have in stock anyway.
+
+REQ SM_61508-1.7.10.2.5:
+    Guidlines for requirements specifically addressing 7.10.2.4 shall be made
+    established 
+
+ Note: This "writing requirements guidline" shall be approved by CA
+
+7.10.2.5 "The specification of the E/E/PE system safety requirements shall contain the requirements for the E/E/PE system safety functions (see 7.10.2.6) and the requirements for E/E/PE system safety integrity (see 7.10.2.7)."  
+
+ Strategy: de-scope - this is identical to 7.10.2.2 except for the references.
+
+ Note: the only difference that one could see is that the second part of 
+       7.10.2.5 states "system safety integrity" rather than "associated
+       safety integrity levels" but 7.10.2.7 a) makes it clear that it is
+       refering to "per function integrity" so they in fact ar identical
+
+BUG: duplicate requiremnt.
+
+7.10.2.6 Content of safety requirement specification
+ 
+REQ SM_61508-1.7.10.2.6:
+  7.10.2.6 shall be used as basis for safety functional requirements 
+           specification
+
+  Note: adaptation, notably of subclause a) for the retrospecification case is
+        needed:
+
+  "provide comprehensive detailed requirements sufficient for the design and 
+   development of the E/E/PE safety-related systems,"
+
+  replaced by
+
+  "demonstrate that the requirements used (SUSv3/POSIX) are sufficiently 
+   detailed for the design and development of the functionality provided"
+
+ Strategy: adapt a) first point to "pre-existing SW" and get it approved by CA
+
+ TODO: how to handle d) "all relevant inforamtion" - that could be a candiate
+       for SUSv3/POSIX proven in use.
+
+ Note: f) is not a API/functional spec but rather a operational spec (ConOps
+          in NASA speak -> adopt SP 6501 here ??
+ Strategy: This is a candidate for a HAZOP study of core API (open,close,etc.)
+
+ Note: g) revert - rather than sepcifying all system behaviors and then 
+          handling failure modes use HAZOP/FMEA study to define what behaviors
+          can be handled and derive SACs
+
+ TODO: clean this up into REQs
+
+7.10.2.7 Integrity specifications
+
+ a) uncodigiontally SIL2
+
+ TODO: CCFs ??
+
+ b,c,d streigt forward
+
+ Strategy: try to keep it all continuous-demand mode !!
+
+ e) constraint extrems rather than defininig them
+
+ TODO: -> SACs and approve change to e) by CA
+
+ f) descope ? EMV is not our issue in SIL2LinuxMP
+
+ g) CCFs !! -> SACs
+
+ TODO: this is going to be a critical point and may be the limiting factor 
+       for SIL2 for now. possible technologies for SIL3+
+       * inherent diversity
+       * randomization + arch protection
+
+ 

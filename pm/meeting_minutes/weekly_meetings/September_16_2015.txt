@@ -1,0 +1,284 @@
+
+    Team Meeting Report - September 16 2015
+
+Date: September 16 2015 
+Time: 16:00-18:20
+Duration: 140 minutes
+Recorder: Andreas Platschek
+Attendees: Nicholas Mc Guire, Georg Schiesser, Andreas Platschek
+Tracking: GIT
+Format: ascii text
+Phase: Technology Investigation 
+
+Next meeting: September 30th, 16:00
+	--> Meeting Moved to October 14th, 16:00
+Recorder next meeting: Nicholas Mc Guire
+
+Process Description:
+====================
+
+Two parts to the meeting:
+
+1) Engineering Status Report
+
+  For each Task and its subtask as defined in TIP the stauts and
+ achievements as well as the next steps are described/defined
+ and tracking measures (estimates) included.
+
+2) Management Report
+
+ Reporting by CM/QM/SM/PM on CMS, QA, Safety and overall project status.
+
+
+Meeting Report Terms:
+=====================
+
+Tasks:
+ As defined in the respective phase plan - if further
+
+Subtasks:
+ As defined in respective phase plan - but may vary depending
+ on needs of technology investigation - updates to subtasks 
+ should be submitted to QM/PM during weekly meetings. If
+ approved the phase plan may be updated.
+
+Status:
+ Status can be: not-stated/inactive/active/done/integrating
+  not-stated: it has not yet started, this may be because it is not yet
+              scheduled or it can't start due to some problem
+  inactive: the task was started but no work on it in the last week
+            for some listed reasons
+  active: task made progress last week, for each subtask the 
+          avhievements and any problems/dependencies are reported
+  done: the task is copmleted and all work products committed to
+        CMS.
+  integrating: the task is done and no new content is added but 
+               ajustments for integration (e.g. summarizing some
+               part or generating some images) are being done.
+  postponed: the task was started but for some reason it has to
+	be postponed as something else has priority right now.
+        it is left there so it can be reassigned as soon as
+	possible/feasible.
+
+Achievements: 
+ Achievementsshould describe in a one or two lines per subtask what
+ was accomplished in the past week, and if possible a percentage of
+ completness given.
+ Example:
+
+   Achievements in the last week:
+     Subtask: review of ECC error handling in MCA
+     lead: TEAM MEMBER
+     Achievements: review of major papers and Intel manual
+                   75% of literature reviews comleted and commited
+     ...
+   Subtasks for next week and assignment:
+     Subtask: review of ECC error handling in MCA
+     Assignment: TEAM MEMBER - complete Intel manual chapter 15
+     ...      
+
+with other words be specific enough that efforts actually can be
+estimated and level of completness roughly given.
+
+
+Engineering Status Reports:
+===========================
+
+ Task 1 - scope definition: 
+   Status of overall Task: active
+    1) Initial system requirement for the proposed use-cases: 
+       missing inputs from full partners - still a bit stuck.
+    2) Derived functional requirements: mostly done - review needed
+    3) Non-functional requirements: on-line tools
+    4) Gathering of possible evidence sources: partial
+  Note:
+   Achievements in the last week:
+     1 complete OT_Use_Case.txt - nop
+     2 review partitioning requiremetns - andi 
+          review was done, comments still need to be checked in
+     3 SRS cleanup - still things missing/incomplete/TODO - nop
+   Subtasks for next week and assignment:
+     1 complete OT_Use_Case.txt - hofrat
+     3 SRS cleanup - still things missing/incomplete/TODO - hofrat
+
+ Task 2 - overall safety requirements:
+   Status of overall Task: active
+    1) Tools requirements/evaluation for CM/QA: 
+    2) First set of high-level requirements - updated
+    3) Derived high-level safety requirements - updated
+    4) Preliminary allocation to hardware and software: partial
+   Note:
+   Achievements in the last week:
+    2 merge review comments from andi and fix System-Requirements - nop
+    1 prep: proc/con + minimal examples - partial -nop
+    1 initial set of req management rool requirements - nop
+   Subtasks for next week and assignment:
+    2 merge review comments from andi and fix System-Requirements - hofrat
+    1 prep: proc/con + minimal examples - postponed
+    1 initial set of req management rool requirements - hofrat
+
+
+ Task 3 - evaluation of compliance routes:
+   Status of overall Task: active
+    1) Overall mapping/interpretation of 61508-1 Ed 2 (focus on part 1): part.
+    2) Detailed compliance route options evaluation/trade-offs: part.
+    3) Joined V\&V requirements for generic pre-existing software: none
+    4) Mapping of Annex D (IEC 61508-2 and -3): none
+   Note:
+   Achievements in the last week:
+     1 - fix 7.4.2.13 f) merge andis references to 62443 - hofrat
+         and merge 7.4.2.13 to Compliance_Route
+            done and merged
+     1 - ogsn requirements investigation  - andi
+         check format issues with regards to the posibility to 
+         include tex references.
+	    .tex references in the tree won't resolve, the idea now is to have
+	    a long description in the .gsn file that is compiled into a data
+	    dictionary in .tex format -- .tex references can go there.
+     1/2 consolidated mapping details and compliance route into
+         .tex file - hofrat
+	    subtask is ongoing, the current version can be found here:
+	    pm/pm_docs/Compliance_Route/Interpretation_Mapping.tex
+     1 - mappings in GSN of Compliance Route clanup -  nop 
+     1 - mapping interpretation of CM requirements - georg
+         session on this was done; notes see: 
+	 pm/weekreports/georg/2015-09-03-mapping-session-notes
+	 just raw notes, more time is needed to finish the interpretation.
+   Subtasks for next week and assignment:
+     1 - mappings in GSN of Compliance Route cleanup - andi
+     1/2 consolidated mapping details and compliance route into
+         .tex file - hofrat
+     1 - mapping interpretation of CM requirements - hofrat
+
+
+ Task 4 - Development environment selection and qualification routes:
+   Status of overall Task: active
+    1) Definition and selection of development system: - draft cleanup
+       needed
+    2) Compliance route options evaluation/trade-offs -3 7.4.4: part.
+    3) Mapping and definition of acceptance and test criteria: part.
+   Achievements in the last week:
+     1 finalize adding overlay fs for persistent storage - nop
+     1 - check new graphviz versions pip install - andi
+	done, is already part of the live-dvd
+     2 T2 comliance route and merge with notes/GSN 
+	notes are in the slides on that topic
+     3 add formal T1 mapping to DebianAR - hofrat
+	done, see: pm/pm_docs/DebianAR/61508 7.4.4.15-7.4.4.19
+   Subtasks for next week and assignment:
+     1 finalize adding overlay fs for persistent storage - postponed
+     1 solve update problem of installations of live-dvd - andi
+	especially: problems with package signing (OSADL key!)
+     2 T2 comliance route and merge with notes/GSN - andi
+	merge notes into: pm/pm_docs/Compliance_Route
+
+ Task 5 - initial safety case concept:
+   Status of overall Task: active
+    1) Overall approach to safety case: started 
+    2) Layering approach: none
+    3) Tools issues (e.g. GSN editor selection): started
+    4) First levels of safety case layer de-composition: started
+   Note:
+   Achievements in the last week:
+    3 evaluation of RMTOO - pro/con selection rational - partial
+	Session notes available 
+    3 ogsn requirements first draft - andi
+        in .txt file need to be done properly
+    4 use ogsn for first high-level safety-cae concept charting - nop
+    4 finalize life-cycle model - hofrat
+	done; next step: formal writeup
+	see: doc/other/review_BMW_Sep9/DLC_intro
+    4 cont. draft safety case concept - nop
+   Subtasks for next week and assignment:
+    3 evaluation of RMTOO - pro/con selection rational - hofrat
+    4 use ogsn for first high-level safety-cae concept charting - andi
+    3 ogsn requirements formal writeup
+		- postponed until after Heidelberg meeting
+    4 formal writeup life-cycle model - hofrat
+    4 cont. draft safety case concept - postponed
+
+ Task 6 - architecture definition:
+   Status of overall Task: active
+    1) Combining Use-case/safety concept => HL arch def: none
+    2) Consolidated Use-case in the context of the safety concept: none
+    3) Initial proposal for major software components: mostly done - draft
+    4) Initial tool-set specification: part.
+   Note:
+   Achievements in the last week:
+    2 generic profile - as replacement for Use-Case - andi
+	thinking about it but no "serious" work, no notes" -- nop/2
+    3 cont. netlink work - georg
+	static standalone netwling example working with busybox containers
+	since it is much simpler we will stick with busybox for now
+	instead of going for a debian container.
+   Subtasks for next week and assignment:
+    3 cont. netlink work - georg
+    2 generic profile - as replacement for Use-Case
+	TODO: finalize STW meeting ASAP 
+			- postponed until after Heidelberg
+ 
+ Task 7 - Preparation of workshops
+   Status of overall Task: active
+    1) Training material based on evolving needs (e.g. git details)
+    2) 1st Workshop - preliminary safety case concept review
+    3) 2nd Workshop - high level architecture and evaluation targets
+   Note:
+   Achievements in the last week:
+    1 finalize safety 6 - nop
+    1 read safety 6 
+	andi: about halfway done -- review comments in line and checked in.
+
+   Subtasks for next week and assignment:
+    1 finalize safety 6 - georg
+    (postponed) 1 start review IEC 61508 manual
+    (postponed) 1 read safety 6 
+    1 cleanup safety2 "Working with standards" - hofrat
+ 
+ Task 8 - Preparation of investigation report
+   Status of overall Task: started
+   Note:
+   Achievements in the last week:
+    start filling in TIR - nop
+   Subtasks for next week and assignment:
+    start filling in TIR - hofrat
+
+Management Report;
+==================
+
+Configuration Management Issues: Georg Schiesser
+ * HTTP for Bosch - no more complaints - declare it resolved
+ Report by CM on status of CMS: on track
+ Report by CM on work flow problems:
+   discussion on resolving image issues.
+   TODO: come up with some cleaner solution on figures (no hurry on this) 
+	The pdf / figures discussion will be postponed to a face-to-face
+	meeting in Bullendorf.
+   Update-Issues regarding the developmente environment have been identified,
+   a package repository will be setup (not sure where yet), which allows the
+   distribution of a metapackage that pulls in all packages needed by
+   SIL2LinuxMP -- later on the OSADL stable rt kernel shall be distributed
+   this way as well.
+   Bugzilla will be setup cas Change reporting tool for review by the CCB. 
+
+Quality Issues:
+ Report by QM on status of QA: Andreas Platschek
+ Report by QM on QA problems discovered:
+   * Quality Manual review done - nothin wild yet - TODO merge notes 
+   * review of IEEE 730 - might be usable guidance here
+
+Safety Issues: inactive in TIP
+ Report by SM on overall safety management:
+ Report by SM on any safety related changes:
+
+Project Planing: Carsten not present
+ Report by PM on overall proejct status:
+ Report by PM on any planing changes:
+
+  merge TIP Task 2 subtask 2/3 into TIP Task 5 safety concept 
+  - update TIP - hofrat
+  - rechecked pm_docs/TIP/Plan.tex - actually this merege does not make
+    that much sense - it would just be moving the identical subtasks to
+    task 5 - even if the writeup witll be in task5 the investigation (which
+    mostly has been completed -e xcept for the allocation) can stay in task
+    2.
+

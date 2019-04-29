@@ -1,0 +1,253 @@
+SIL2Linux 61508-1 Mapping.
+
+
+61508-1 General Requirements
+
+1 Scope
+
+1.1 Tayloring
+
+    The needs of applications and sector specific safety may differ
+    from generic, taylroing may be needed, 61508 as guidance also to
+	this sector specific tayloring. We interprete this as also demanding
+	tayloring if one directly applies 61508 (due to no existing sector
+	specific standard).
+
+	NOTE: see 4.1 "...that all relevant requirements have been 
+	      satisfied..."
+
+1.2 Applicability, Constraints and De-scoping
+
+  "a) applies to safety-related systems when one or more of such sysems 
+   incorporates electrical/electronic/programmable electronic elemens"
+
+  Applies to all target systems
+ 
+  Note 1 does not apply to any of our systems (none are low complexity)
+  Note 2 Human factors of system design are entirely de-scoped for 
+         SIL2Linux
+
+  "b) is generically-based and applies to all  E/E/PE safety-related 
+      systems irrespective of the application"
+
+  We therefor considere it a suitable basis for SIL2Linux that is to
+  cover multiple application domains.
+
+  "c) covers the achievement of a tolerable risk throughout the appli-
+      cation of E/E/PE safety-related systems, but does not cover 
+	  hazards arising from the E/E/PE equipment itself..."
+
+  Responsibility for equipment level safey is on the participating 
+  partners and not covered in the context of SIL2Linux, however where
+  an assessment by partners shows the potential for a dependent failure
+  (e.g. overclocking of the CPU leading to thermal hazard) this will 
+  be considered. 
+
+  REQ: U_61508-1.1.1
+       It is the responsibility of participating partners to flow down
+       preliminary system safety assessments pertaining to possible
+	   dependent failures to the SIL2Linux safety management.
+
+  REQ: SM_61508-1.1.1
+       Hazards coupled to system states under direct software control
+       are to be documented and made aware to users in the form of
+	   safety application conditions and specific assessment guidance.
+
+  "d) applies to all types of E/E/PE safety related systems, including
+      protection systems and ctonrol systems"
+
+  Applies to all target systems
+
+  "e) does not cover E/E/PE systems where
+     - a single E/E/PE system is capable on its own of meeting the
+	   tolerable risk"
+
+  The minimum architectur considered is a 1oo1D
+
+  "f) is mainly concerned with the E/E/PE safety-related systems whose
+      failure could have an impact on the safety of persons and/or the
+	  environment..."
+
+  All systems considered in the SIL2LInux project fall under this 
+  category, considerations of partners for products/equipment protection
+  for business and/or economic reasons (availability/reliability) are
+  not considered.
+
+  "g) considers E/E/PE safety-related systems and other risk reduction 
+      measures, in order that the safety requirements specification for 
+	  the E/E/PE safety-related systemss can be be determined in a 
+	  systematic risk-based manner"
+
+  The specific nature of the SIL2Linux project builds on a split model
+  for achiveing the noted systematic risk-based approach. The generic
+  issues identified are covered in the context of SIL2Linux safety
+  management, the system level specifics are covered by participating
+  partners.
+
+    FIGURE - allocation of responsibilities
+	         see 1.3
+
+  However it is the expressed goal of SIL2Linux to generalize the 
+  properties and safety requirements derived there from to ensure that
+  a) the properties are a superset of the actual system requirements
+  b) where this is not feasible SIL2Linux is explicitly constraint by
+     documenting the assumptions as a SAC.
+  
+  REQ: SM_61508-1.1.2
+       System specific requirements (notably safety requirements) that
+       can not be generalized are to be explicitly de-scoped or 
+	   constraint to the specific use-case only.
+
+  "h) uses an overall safety lifecycle model as the technical framework
+      for dealing systematically with the activities necessary for 
+	  ensuring the functional safety of the E/E/PE safety-related 
+	  systems"
+
+  Note 4 does not apply to SIL2LInux
+
+  REQ: SM_61508-1.1.3
+       IEC 61508-1 is to be the technical framework for SIL2Linux
+
+  "i) does not specify the safety integrity levels required for sector
+      applicationss (which must be based on detailed information and 
+	  knowledge of the sector)..." 
+
+  Strategy: SIL2Linux assesses the SC of the generic software components
+            up to SIL2, it is assumed that no safety related function
+			that relies on generic services, properties or capabilities
+			of the generic SIL2Linux SW components is rated above SIL2
+		    The noted sector specific competence is allocated to the
+			participating partners. 
+			
+  REQ: U_61508-1.1.2
+       It is the responsibility of the participating partners to ensure 
+       that designeated engineers have the necessary competence.
+
+  REQ: SM_61508-1.1.4
+       It is the responsibility of the SIL2Linux safety management to 
+       ensure that this strategy is sufficiently clearly communicated 
+	   to ensure that no deployment would be attempted for safety 
+	   related functions above SIL2.
+
+  REQ: SM_61508-1.1.5
+       It is the responsibility of the SIL2LInux safety management to
+       document a statement of suitable competence for all 
+	   engineers designated by participating partners.
+
+  "j) provides general requirements for E/E/PE safety related systems
+      where no product or application sector international standards 
+	  exist"
+
+  SIL2Linux is aware of the availability of sector specific standards
+  for most if not all participating parnters, how ever all such 
+  standards that have been considered until now include explicit permit
+  to base system safety related efforst pertaining to functional safety 
+  of software directly on IEC 61508 
+
+  Strateg: Therefor we request de-soping of 1.2 subclasuse j)
+
+  "k) requires malvolent and unauthorized and unauthorized actions to
+      be considered during hazard and risk analysis. The scope of the 
+	  analysis includes all relevant safety lifecycle phases"
+
+  REQ: U_61508-1.1.3
+       Specific security related issues that may impact system safety 
+       as well as functional safety that are not directly related to
+	   generic software components of SIL2Linux are in the 
+	   responsibility of particpating partners. However
+
+  REQ: SM_61508-1.1.6
+       It is the responsibility of SIL2Linux safey management to track
+       and document any such generic security issues that may impact 
+	   the overall safety of SIL2Linux and include this information in 
+	   security audit notes of SIL2Linux. 
+	   Specific hazard analysis related to security issues is defered
+	   to IEC 61508-1 7.4.2.3
+
+  NOTE: CM requirements related to ensuring traceabiltiy of SW items to
+        authoritatively released versions/base-lines are to be developed
+		are defered to 61508-1 6.2.10
+
+  "l) does not cover the precautions that may be necessary to prevent
+      unauthorized persons from damaging and/or otherwise adverely 
+	  affecting, the functional safety of E/E/PE safety related systms"
+
+  REQ: SM_61508-1.1.7
+       SIL2Linux is to provide those pre-cautions related to 
+       unauthorized persons damaging or adversely affecting the CIs
+	   under the control of SIL2Linux. These issues are to be covered
+	   in the security policy of SIL2Linux (to be found in the CMP)
+
+  NOTE: unauthorized persons damagin and/or adversely affecting 
+        SIL2Linux related CIs under control of participating partners
+		is not covered by SIL2Linux.
+
+  REQ: U_61508-1.1.4
+       it is the responsibility of participating partners to ensure
+       that any CIs utilized from SIL2Linux for safety related systems
+	   is confirmed to be authentic (SHA1 or comparable), 
+	   
+  REQ: SM_61508-1.1.8
+       the method of attaining assurance is to be specified in the
+       SIL2Linux safety manual (IEC 61508-3 Annex D "Safety manual for 
+	   compliant items additional requirements for software elements") 
+
+  "m) does not specify the requirements for the development, 
+      implementation, maintenance and/or operations of security 
+	  policies or security services needed to meet a security policy 
+	  that may be required by the E/E/PE related system"
+
+  NOTE: there are two distinct aspects here
+
+     1) the evelopment, implementation, maintenance and operation of a
+	    security policy. e.g. public-key security of OSADL or signatures
+		this is to be covered in the security policy of SIL2Linux 
+		and/or OSADL.
+
+     2) Security related services that may be needed in the context of 
+	    the safety related system it self. The constraint for SIL2Linux
+		imposed is
+	
+		o) closed network (Category 1 according to EN 50159 Ed2)
+		o) secure network (Category 3 according to EN 50159 Ed2) with 
+		   the adequacy of the security related services being fully
+		   under the control and the responsibility of the 
+		   participating partner. However
+
+   REQ: SM_61508-1.1.9
+        Security related inssues reported in conjunction with SIL2Linux
+        re to be documented and traced as well as made available to
+		SIL2Linux users.
+
+   "n) does not apply for (to ?) medical equipment in compliance with
+       the IEC 60601 series."
+
+  Strateg: N/A request de-soping of 1.2 subclasuse n)
+
+1.3 Specific scope of IEC 61508-1
+
+  For the purpose of SIL2Linux all 8 parts (part 0 through 7) of IEC 
+  61508 Ed 2 (not sure if there is a part 0 in Ed 2 tough) are to be
+  considered in accordance with the relation noted in this clause.
+
+  REQ: U_61508-1.1.5
+       The proper application of part 1 to the specific systems and in
+       this context the use of part 5 (informative) is under the 
+	   control and responsibility of participating partners
+
+  REQ: SM_61508-1.1.10
+       Terminology used in the documentation of SIL2Linux is to be 
+       complient with part 4 of IEC 61508 Ed2.
+
+1.4 Use as basic safety standard
+
+  Strategy: request de-scoping of 1.4
+
+  NOTE: it is though a long-term goal of the Safety Critical Linux 
+        Workin Group of OSADL to develop a product specific standard 
+		for "Open Source Middleware and operating systems in safety 
+		related systems"
+
+  NOTE: 1.4 defines 61508 part 1 through 4 as being "intended for use
+        as stand-alone publications". This is part of the justification
+		for using this standard as the basis for SIL2Linux

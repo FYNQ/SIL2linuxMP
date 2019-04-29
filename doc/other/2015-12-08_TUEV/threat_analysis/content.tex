@@ -1,0 +1,124 @@
+\begin{frame}
+\frametitle{Security as a Prerequisite\\ for Safety}
+
+\textit{``The hazards, hazardous events and hazardous situations of the EUC and
+the EUC control system shall be determined under all reasonably foreseeable
+circumstances (including fault conditions, {\color{green} reasonably foreseeable misuse and
+malevolent or unauthorised action}). This shall include all relevant human factor
+issues, and shall give particular attention to abnormal or infrequent modes of
+operation of the EUC. If the hazard analysis identifies that malevolent or
+unauthorised action, constituting a security threat, as being reasonably
+foreseeable, then a {\color{green} security threats analysis should be carried out.}``}
+\hspace{2.5cm}$[$IEC~61508-1, 7.4.2.3$]$
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Use-Cases}
+
+As far as we know our use-cases by now, they all have a security context!
+
+\end{frame}
+
+\begin{frame}
+\frametitle{How to handle Security?}
+
+Security is \textbf{\color{green}NOT} in the scope of the SIL2LinuxMP project.
+\bigskip
+
+But of course we need to consider IEC~61508-1, 7.4.2.3.
+The plan here, is to perform a threat analysis on the use-cases to identify the
+threats that are present. The mitigation of those threats will however be left
+to the users of SIL2LinuxMP in the form of a safety application condition (SAC).
+\bigskip
+
+What we intend to do  is, to assure that none of our assumptions or requirements
+on the system are a show-stopper for important security mechanisms.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Threat modeling for\\Industrial Systems}
+
+A number of threat modeling methods for ICS is listed
+in IEC~62443. Basically those can be split into two
+groups:
+
+\begin{itemize}
+\item Methods that were developed for the server/office
+ space and are just re-used.
+\item Methods that are under development, with no
+(public) track-record, sometimes even the current
+status is very unclear.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Harmonizing Safety\\and Security Methods}
+\begin{itemize}
+\item Today: safety and security handled separately
+\item There is an overlap in safety and security, thus:
+	\begin{itemize}
+	\item Use a common method for analysis
+	\item Allocate mitigations that counteract both (where possible)
+	\end{itemize}
+\end{itemize}
+\bigskip
+\textbf{\color{green} $\Rightarrow$ The benefit being, that the team members
+only need to master one method instead of two.}
+\end{frame}
+
+\begin{frame}
+\frametitle{HAZOP -- Hazard and\\Operability Study}
+\begin{itemize}
+\item Method for Hazard Analysis in Safety
+\item Very well known – widely used for a long time
+\item Guideword based
+\item An exploratory Method – works well, even if details of the
+system are not fully specified yet.
+\item Team Effort – everyone has a specific role (study leader, recorder,
+user, designer, expert, etc.)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Guidewords}
+\begin{description}
+\item [Spoof] -- Is it possible for an attacker to pose as a legitimate user, or let a
+ device under his/her control act as if it were a legitimate device? 
+\item [Elevate Privileges] -- Is it possible for a user with insufficient permissions to perform
+actions he/she does not have the necessary permissions for?
+\item [Listen] -- Can an attacker read/listen to sensitive information?
+\item [Corrupt] -- Can an attacker manipulate the data in a non-systematic way (e.g. to
+random values the attacker does not have an influence on)? 
+{\it NOTE: This can be seen as a form of Denial of Service attack.}
+\item [Tamper] -- Can an attacker manipulate data in a systematic way (to specific
+values the attacker does have an influence on)? 
+\item [Denial of Service (DoS)] -- Can the attacker disturb communication or crash a
+hardware node? (Denial of Service Attack) 
+\item [Malware] -- Is it possible for an attacker to introduce malware via this data-flow? 
+\item [Wrong Connection] -- The attacker reconnects cables/nodes in a wrong way, e.g. so
+that there is a cable from an untrusted network to a trusted port,
+used by the application. Could this wrong connection lead to an
+insecure situation?
+\end{description}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+\begin{itemize}
+\item Only one method has to be mastered by the development
+team.
+\item For some team members, hazard and thread analysis will be
+exactly the same (except for the guidewords) e.g. Study
+Leader, Recorder, (intended) User, etc. won't see a difference.
+\item The safety expert needs to be exchanged by a security expert.
+\item Usage of well known analysis method.
+\item Adaption of Guidewords was also done in a systematic way
+with checks against foundational requirements (FR) in
+IEC~62443.
+\end{itemize}
+
+\end{frame}

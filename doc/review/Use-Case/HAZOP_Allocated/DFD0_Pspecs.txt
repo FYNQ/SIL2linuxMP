@@ -1,0 +1,314 @@
+
+DFD0 Pspecs 
+
+Author: Nicholas MC Guire
+Review: Lucas Boehm
+Date: May 7, 2017
+Expires: 
+Keywords: SASD Pspec
+Status: reviewed
+Phase: DLC phase design
+Ref: HAZOP_HighLevel, 61508-1 Ed 2 7.2-7.6, 61508-2/3 Ed 2 (TODO: specify
+     details)
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+Review: 
+	correct some descriptions
+	correct SUBSTRATE VOLUME 40ul to 20ul
+	env-controlled tanks ? -> (temperature, humidity..)
+	
+
+Introduction:
+  The context of the coliminder is defined in the top level DCD and one of the
+  central element is the measurement process (see DFD0) for which we give
+  the initial process specification here.
+  The origin of the functions is traced back to the High-Level HAZOP and 
+  derived requirements are traced to potential hazards from the technology 
+  agnostic system analysis.
+
+Assumptions:
+  The measurements process is assumed to be encapsulated in some form so as
+  to allow analysis without taking other system components into account
+  (with respect to unintended interactions or side-effects) - this analysis
+  assumes system level isolation in place but does not cover the system level
+  isolation (this will need to be addressed at a HAZOP_Arch I guess)
+
+Definitions:
+* MEASUREMENT_CELL: volume that contains the mixture of sample
+  buffer and substrate and provided the controlled conditions needed
+  to allow for measurement
+* WASTE: a containment or output to which liquids no longer needed
+         can be discarded 
+* SAMPLE: the water that shall be analyzed
+* AQD: Distilled water for cleaning and calibration
+* WL: cleaning solution(s) "Wash Lösung" for cleaning tubing and
+      the measurement cell
+* BUFFER: defined pH stabilizing substance
+* SUBSTRATE: active enzyme component to activate E.Coli
+* COMMAND: a command of arbitrary encoding to allow selecting of
+           the desired sequence
+* FLUORESCENCE_RESPONSE: biochemical response of E.Coli being
+                         measured to quantify their metabolism
+                         (relative metabolic response)
+* ABSTIMESTAMP: Absolute timestamp (wallclock)
+* MEASURE_INTERVAL: Monotonically increasing relative time based intervall
+
+* REACTION_TEMP: the temperature at which the reaction of the E.Coli
+                 is being measured
+* REACTION_SYSTEM: the set of interconnected elements on which the
+                   sequences operate under controlled conditions
+                   to generate the FLUORESCENCE_RESPONSE
+* for MEASUREMENT_TIME: time during measurement and recalibration for 
+                        which the fluorescence response is mreasured after
+                        reaching the REACTION_TEMP
+* _response: a aggregation of data that is returned to the command 
+             initiating side. It contains status information and may also 
+             contain data
+* _MFU_result: an aggregation of estimated MFU value and time-stamp of
+               measurement (TODO: what timestamp ? probably from FILL ?)
+
+
+System Descriptions:
+ * WL and AQD are stored in tanks
+ * SAMPLE is available either directly from a source or in a separate sample tank
+ * WASTE is connected to a own tank
+ * BUFFER and SUBSTRATE are provided in env-controlled tanks
+ * container are connected to the measurement cell by tubes 
+ * separation of tubes is by valves [1]
+ * movement of fluids is provided by pumps
+
+Note: tanks, tubes, valves and pumps are not yet allocated and/or connected
+      in a finalized way.
+
+Nomenclature:
+ Capitalized words are processes/functions being activated
+ fully capitalized words are constants or defines from above
+ _lower case with preceding _ are variables
+ and: activities or elements/substances are both being used
+ +: the aggregation of elements/substances is used
+
+
+Measure processes:
+==================
+
+ Receive COMMAND
+(
+  Do_recalibration {
+  Re_calibrate REACTION_SYSTEM
+    UT_1034 - implies 
+    Clean MEASUREMENT_CELL with [AQD and WL]
+    
+    Fill MEASUREMENT_CELL with [PROBE = (AQD(5.5ml) + SUBSTRATE(20ul) 
+                                       + BUFFER(.4ml))]
+
+    while [Stirring + (Heating to REACTION_TEMP)](PROBE in MEASUREMENT_CELL) {
+      if at REACTION_TEMP
+         [Measure and (Record with ABSTIMESTAMP)](FLUORESCENCE_RESPONSE) at
+MEASURE_INTERVAL for MEASUREMENT_TIME
+    }
+    
+    Empty MEASUREMENT_CELL to WASTE
+  }
+|
+  Do_measurement {
+    Clean MEASUREMENT_CELL with [AQD and WL]
+
+    Fill MEASUREMENT_CELL with [PROBE = (SAMPLE(5.5ml) + SUBSTRATE(20ul) 
+                                + BUFFER(.4ml))]
+
+    while [Stirring + (Heating to REACTION_TEMP)](PROBE in MEASUREMENT_CELL) {
+      if at REACTION_TEMP
+         [Measure and (Record with ABSTIMESTAMP)](FLUORESCENCE_RESPONSE) at
+MEASURE_INTERVAL for MEASUREMENT_TIME
+    }
+
+    Empty MEASUREMENT_CELL to WASTE
+  }
+)
+ Send _response 
+
+Function Origin:
+----------------
+
+Origin: Receive COMMAND:
+  Init requirements
+        REQ 5
+
+Origin: Clean MEASUREMENT_CELL:
+  Highlevel HAZOP
+        ID 3 Take Sample - As well as
+             SAC ID 1: Container has to be cleaned before taking the sample.
+        ID 11 Put 5.5ml in clean bottle - As well as
+        ID 18 Stir Sample - Less
+              SAC ID 4: Whole system has to be cleaned.
+  HAZOP on Derived Requirements
+        ID 72-79 clean System  
+  Technology agnostic unspecific HAZOP
+        ID 1010-1018 Clean MEASUREMENT_CELL
+
+Origin: Fill MEASUREMENT_CELL:
+  Measurement process description - ref TODO 
+  design decision: for the automated device putting the sample
+    Buffer and Substrate is no longer done in separated steps
+    but rather are a concurrent process and are joined into Fill.
+  Note1: The "clean bottle" is the MEASUREMENT_CELL here.
+  Highlevel HAZOP
+        ID 8-15 Put 5.5ml in clean bottle 
+        ID 32-39 Dosage Buffer 
+        ID 40-47 Dosage Substrate 
+  Derived Requirement: 
+        Level Sensor:
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+            ID 15 Put 5.5ml in clean bottle - Before/After
+            ID 32 Dosage Buffer - No
+            ID 33 Dosage Buffer - More
+            ID 34 Dosage Buffer - Less
+            ID 38 Dosage Buffer - Early/Late
+        Level Sensor accuracy (+/- 0.1ml)
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+        high precision BUFFER pump:
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+        pH Sensor:
+            ID 9 Put 5.5ml in clean bottle - More
+            ID 10 Put 5.5ml in clean bottle - Less
+            ID 32 Dosage Buffer - No (Note 2)
+            ID 33 Dosage Buffer - More
+            ID 34 Dosage Buffer - Less
+            ID 34 Dosage Buffer - Part of
+            ID 38 Dosage Buffer - Early/Late
+        high precision SUBSTRATE pump:
+            ID 41 Dosage Substrate - More
+  Technology agnostic unspecific HAZOP
+        ID 1000-1009 Fill MEASUREMENT_CELL
+
+   
+Origin: Stirring SAMPLE:
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+        ID 16 Stir Sample - No
+        ID 18 Stir Sample - Less
+        ID 20 Stir Sample - Part of
+        ID 22 Stir Sample - Early Late
+
+Origin: Heating SAMPLE:
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+  Derived Requirement: 
+        Temperature Sensor:
+            ID 16 Stir Sample - No
+            ID 20 Stir Sample - Part of
+            ID 24 Heat Sample - No
+
+Origin: Measure FLUORESCENCE_RESPONSE:
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+
+Origin: Record FLUORESCENCE_RESPONSE:
+  Note: the information of interest is in the development of
+        the fluorescence not in the absolute point value thus 
+        the values must be recorded for postprocessing
+  Highlevel HAZOP
+
+Origin: Empty MEASUREMENT_CELL:
+  Highlevel HAZOP
+
+Origin: Send _response
+  Highlevel HAZOP
+
+
+Init processes:
+===============
+
+ once: Calibrate REACTION_SYSTEM
+
+Function Origin:
+----------------
+Origin: Calibrate REACTION_SYSTEM:
+  Highlevel HAZOP
+        ID 80 (Re-)Calibrate Measurement System
+             SAC ID 7: Initial Calibration done properly.
+
+
+Data Analysis Processes:
+=======================
+
+ Receive _response
+
+ Dataverification _response
+
+ Calculate from _response
+
+ Send _MFU_result
+
+Function Origin:
+----------------
+Origin: Calculate from _response
+  Measurement process description - ref TODO 
+  Highlevel HAZOP
+
+
+Data Verification Process:
+=========================
+ 
+ Receive _response
+
+ ConsistncyCheck _response[]
+ 
+ Trending over _response[]
+
+Function Origin:
+----------------
+Origin: Trending over _response[]
+  Note: ID 100 Process Sequence Specification - Part of: identifies limits of
+               trending for multi-faults (compensation of faults possible)
+  Highlevel HAZOP
+        ID 6 Take Sample - Early/Late
+             SAC 3 well defined process (+timing); monitored by trending in 
+                   Coliminder (analyze possibility based on data from existing
+                   prototype)
+        ID 16 Stir Sample - No
+        ID 20 Stir Sample - Part of
+        ID 24 Heat Sample - No (temperature curve)
+        ID 37 Dosage Puffer - Other than (
+        ID 60 Record Raw Values - Part of (trending over measurement values)
+        ID 61 Record Raw Values - Other than (trending over measurement 
+                                  values)
+        ID 64 Calculate MFU - No (trending over measurement values)
+        ID 74 Clean System - Less (trending over recalibration) 
+        ID 80 Re-Calibrate Measurement System - No
+  Derived Requirement: 
+        Timestamp:
+        88 Local relative time (sampling period) - No (trending over
+                                                   fluorescence curve)
+
+Healthmonitoring process:
+=========================
+
+ Monitor _response
+
+Function Origin:
+----------------
+Origin: Monitor
+  Highlevel HAZOP
+        ID 0 Take Sample - No
+             SAC 3 well defined process (+timing); monitored by trending in
+             Coliminder (analyze possibility based on data from existing 
+             prototype)
+        ID 6 Take Sample - Early/Late
+        ID 24 Heat Sample - No
+        ID 60 Record Raw Values - Other than
+  Derived Requirement: 
+   120 Storage - No
+        SAC HL_15 critical data must be verified after write; 
+        TODO SAC: Device shall be monitor/trended.
+   122 Storage - Less
+   123 Storage - As well as
+        SAC HL_16 Thermal supervision by monitoring system.
+ 
+[1] Note that valve-functionality can also be achieved by pumps 
+    in some cases.

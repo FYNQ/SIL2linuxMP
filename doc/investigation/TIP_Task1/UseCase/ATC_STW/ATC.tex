@@ -1,0 +1,93 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage{float}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+% for figures
+\usepackage{graphicx}
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{YPC1 ATC \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/50}{}}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}YPC1 Acceptance and Test Criteria - \textbf{YPC1
+ATC}\\\end{center}\Large \textbf{CI: ATC-YPC1-SIL2-OSADL}}
+
+\title{STW-YPC1 Platform Acceptance and Test Criteria\\\Large YPC1 ATC}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Sensor-Technik Wiedemann GmbH\\ 
+Working Group:    & FuE \\ 
+Project:          & YPC1-SIL2LinuxMP \\
+Author:           & Georg Waibel \\[.5cm]
+Release:          & 0 \\
+Revision:         & 1 \\
+Revision Number:  & 0.1 \\
+Date:             & \today \\
+Expires:          & --- \\
+Ref:              & ISO 9001 Ed 4 2008, 61508 Ed 2\\
+Status:           & {\textbf{unreviewed Draft}} \\
+Format:           & \LaTeX\\
+QA:               & review\\
+Tracking:         & git\\
+License:          & Creative Commons\\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{3.5cm}
+%
+\textline
+\begin{center}
+\begin{center}{\textbf{YPC1 ATC}}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+%\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{Introduction}
+\include{System}
+\include{Requirements}
+\include{ATC_Req}
+\include{acronyms}
+
+\end{document}

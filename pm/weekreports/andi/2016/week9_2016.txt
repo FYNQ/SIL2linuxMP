@@ -1,0 +1,272 @@
+29.02.:
+	-> for the independence analysis of subsystems, not only a code
+	   analysis will be done, but also a development history analysis.
+	
+	   One powerful tool used in the community to do such analysis is
+	   the git dataminer (git://git.lwn.net/gitdm.git) by Greg KH and
+	   Jonathon Corbet.
+           Thats why we will have a look at it and its capabilities and find
+	   out if it usable for our purposes.
+
+01.03.:
+
+	Finished up an example program to get (and visualize) the data provided
+	by gitdm.
+
+	For independence investigation the gitdm reports (statsitics and
+	time-series) are generated for seccomp and cgroups, here are the
+	commands used to get this information:
+
+git log -p -M kernel/seccomp.c arch/x86/include/asm/seccomp.h include/linux/seccomp.h include/uapi/linux/seccomp.h | gitdm -u -a -n -D -o results_seccomp -h results_seccomp.html
+git log -p -M kernel/seccomp.c arch/x86/include/asm/seccomp.h include/linux/seccomp.h include/uapi/linux/seccomp.h | gitdm -u -a -D -x monthly_seccomp.csv
+
+git log -p -M block/blk-cgroup.c include/linux/device_cgroup.h include/linux/swap_cgroup.h include/linux/blk-cgroup.h include/linux/cgroup-defs.h include/linux/cgroup.h include/linux/cgroup_subsys.h include/linux/hugetlb_cgroup.h include/net/cls_cgroup.h include/net/netprio_cgroup.h include/uapi/linux/cgroupstats.h include/uapi/linux/netfilter/xt_cgroup.h kernel/cgroup.c kernel/cgroup_freezer.c kernel/cgroup_pids.c mm/swap_cgroup.c mm/hugetlb_cgroup.c /net/core/netclassid_cgroup.c net/core/netprio_cgroup.c net/netfilter/xt_cgroup.c net/sched/cls_cgroup.c security/device_cgroup.c  | gitdm -u -a -n -D -o results_cgroups -h results_cgroups.html
+git log -p -M block/blk-cgroup.c include/linux/device_cgroup.h include/linux/swap_cgroup.h include/linux/blk-cgroup.h include/linux/cgroup-defs.h include/linux/cgroup.h include/linux/cgroup_subsys.h include/linux/hugetlb_cgroup.h include/net/cls_cgroup.h include/net/netprio_cgroup.h include/uapi/linux/cgroupstats.h include/uapi/linux/netfilter/xt_cgroup.h kernel/cgroup.c kernel/cgroup_freezer.c kernel/cgroup_pids.c mm/swap_cgroup.c mm/hugetlb_cgroup.c net/core/netclassid_cgroup.c net/core/netprio_cgroup.c net/netfilter/xt_cgroup.c net/sched/cls_cgroup.c security/device_cgroup.c  | gitdm -u -a -D -x monthly_cgroups.csv
+
+	This is then further processed by the example program in 
+	SIL2LinuxMP/src/investigation/gitdm/dev_activity.py
+	The example still has some hardcoded parts in it, so if you want to use
+	it, you have to adapt the name of the .csv file (line 7).
+	If you use the program as is, it will generate a plot of ALL authors in
+	the git-log, this is probably not what you want. there are some
+	commented-out lines with the (currently) top6 develoers in seccomp and
+	cgroups. Uncomment that line to get the plot of only the top 6
+	developers.
+
+	Signoff stats:
+git log -p -M block/blk-cgroup.c include/linux/device_cgroup.h include/linux/swap_cgroup.h include/linux/blk-cgroup.h include/linux/cgroup-defs.h include/linux/cgroup.h include/linux/cgroup_subsys.h include/linux/hugetlb_cgroup.h include/net/cls_cgroup.h include/net/netprio_cgroup.h include/uapi/linux/cgroupstats.h include/uapi/linux/netfilter/xt_cgroup.h kernel/cgroup.c kernel/cgroup_freezer.c kernel/cgroup_pids.c mm/swap_cgroup.c mm/hugetlb_cgroup.c net/core/netclassid_cgroup.c net/core/netprio_cgroup.c net/netfilter/xt_cgroup.c net/sched/cls_cgroup.c security/device_cgroup.c  | egrep "[Ss]igned-off-by: |^commit [0-9,a-f]*" > signoffs_cgroups
+
+	run the resulting file through cnt_signoffs.py gives us the number of
+	Signed-off-by tags per patch:
+
+	RESULT:
+		Cgroups:
+			0: 151
+			1: 583
+			2: 424
+			3: 237
+			4: 26
+			5: 1
+			6: 1
+
+		Seccomp:
+			0: 7
+			1: 15
+			2: 32
+			3: 15
+
+
+
+2.3:
+Meeting@ Bullendorf (see meeting notes from hofrat)
+
+gaining developer competency by data mining:
+
+	gather statistics on behaviour of each developer over time (nr. commits,
+	signed-off-by, reviewed-by, etc. tags) and generate a score of the
+	developer that grows over time and reflects his/her competency.
+
+	In the next step, that score shall be used to evaluate a score for each
+	patch, each file, finding those files that have many patches with little
+	reviews written by novices.
+
+Some manual examples on scores for patches (just to get a gut-feeling):
+ 
+last patch on kernel/capability.c:
+commit 2813893f8b19		lines +/- : 19/16		files changed: 1
+
+                           Commits	Signed-Off-by	Reviewd By	Acked By	Tested-by
+
+author: Iulia Manda 		 19		19		0		0		0
+
+Josh Tripleet			 165		168		909		16		 2
+Geert Uytterhoeven		2252		2667		14		626		58
+Paul McKenney			1372		1989		108		335		16
+Andrew Morton			1686		41923		17		85		6
+Linux Torvalds			20040		44833		1		134		17	
+
+next patch on kernel/capability.c
+commit: 7d8b6c63751c		lines +/- : 4/0		files chaned: 1
+
+author: Eric Paris		641		846		1		144		6
+
+Kees Cook			516		547		96		221		16
+James Morris			318		1294		117		160		0
+
+
+next patch on kernel/capability.c
+commit:				lines +/- : 8/12		files changed 1
+
+author : Andy Lutomirski	412		445		32		79		19
+
+Linux Torvalds			20040		44833		1		134		17
+
+-------------------------------------------------------
+
+	Lexical search of git logs -- indications are:
+		-> Reported-By tags
+		-> Dump stacks
+		
+-------------------------------------------------------
+
+Data Layout: hierachical indexing:
+
+authorname:
+	mont/year: {commits, sign-offs,	acked-by, ...}
+
+3.3.:
+	started with first shots at the developers competence evaluation, first
+	approach was to get all data into a pandas DataFrame, but this turned
+	out to be awfully slow. I probably tried to do too many things at once,
+	thus the the new approach is taken.
+
+	The 2nd approach, is to get the data for each commit into a SQL database
+	first. For now the table has the following fields:
+
+        fields="chash TEXT PRIMARY KEY, author TEXT, month TEXT, sob TEXT, rb TEXT, ladd INT, lrm INT"
+
+	these are:
+		chash -> the commits SHA1 hash
+		author -> author of the commit
+		month -> the date, reduced to month and year of the commit
+		sob -> List of people who signed off on the commit (Signed-off-by: tag)
+		rb -> List of people who reviewed the commit (Reviewed-by: tag)
+		ladd -> lines added in this commit
+		lrm -> lines removed in this commit
+
+	These fields will be extended at a later point in time (Tested-by,
+	files changed, Acked-by, etc.). The advantage of this is, that (after
+	the first long run), it will be possible to update the database by just
+	adding data of new commits, and not go through all the old commits
+	again. The tool to build up the db is checked into:
+
+	SIL2LinuxMP/src/investigation/gitdm/build_commit_db.py
+
+	run it as follows:
+
+git log --date=short --shortstat -M --pretty=format:"commit %H; %an; %ad %n%B" | python3 build_commit_db.py
+
+	this will produce a sqlite database named commits.db
+
+4.3.
+
+	from the database, pure merges (without conflicts) can be easily found by
+	filtering for commits where (ladd>0 or  lrm>0), e.g.:
+
+sqlite> select count(*) from allcommits where author="Linus Torvalds" and (ladd>0 or lrm >0);
+30
+sqlite> select count(*) from allcommits where author="Linus Torvalds";
+708
+sqlite> select count(*) from allcommits where author="Thomas Gleixner" and (ladd>0 or lrm >0);
+43
+sqlite> select count(*) from allcommits where author="Thomas Gleixner";
+55
+
+	is this really true? --> check with Nicholas.
+
+5.3.
+
+	manual verification of historic data I got from
+	SIL2LinuxMP/src/investigation/gitdm/build_developers_db.py:
+
+        I manually dug out the following data:
+------<snip>----
+Thomas Gleixner;
+
+12/2015 | 27 | 20 | | | |326|123
+ 1 file changed, 53 insertions(+), 10 deletions(-)
+ 3 files changed, 11 insertions(+), 7 deletions(-)
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+ 1 file changed, 3 insertions(+), 13 deletions(-)
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+ 1 file changed, 15 insertions(+), 18 deletions(-)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ 1 file changed, 25 insertions(+), 13 deletions(-)
+ 1 file changed, 16 insertions(+), 8 deletions(-)
+ 1 file changed, 8 insertions(+), 14 deletions(-)
+ 1 file changed, 9 insertions(+)
+0
+0
+ 1 file changed, 72 insertions(+), 3 deletions(-)
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+ 1 file changed, 39 insertions(+), 12 deletions(-)
+ 1 file changed, 10 insertions(+), 7 deletions(-)
+ 1 file changed, 5 insertions(+)
+0
+0
+0
+0
+0
+ 2 files changed, 22 insertions(+), 3 deletions(-)
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+11/2015 14
+10/2015  9
+09/2015 25
+08/2015 13
+07/2015 97
+06/2015 82
+05/2015 30
+------<snip>----
+
+	where a line marked with 0 is a commit that had no lines added/removed (merge)
+	the data i looked up manually is exactly the same as what I got from 
+	build_developers_db.py .
+	
+	The input of build_developers_db.py is database that was the output of
+	build_commit_db.py . The output of build_developers_db.py is the same database
+	with a *few* more tables. Namely there is a table called "developers" which has
+	a list of all commit authors as well as their overall statistics. In addition
+	there is one table for each author (table name == authorname.replace(A FEW THINGS)).
+	the replacement of "A FEW THINGS" is necessary, because SQL table names must not
+	have a number of special characters, and you would not believe what special
+	characters may be found in names int he linux kernel repository.
+
+6.3.:
+
+build_commit_db.py failed after almost completing... this needs to wait until after
+meeting next week; here is the last output:
+
+---<snip>---
+a weird commit: commit 7d24f0b8a53261709938ffabe3e00f88f6498df9 where we tweaked the
+'utf-8' codec can't decode byte 0xe4 in position 5750: invalid continuation byte
+'utf-8' codec can't decode byte 0xe4 in position 4500: invalid continuation byte
+'utf-8' codec can't decode byte 0xf3 in position 196: invalid continuation byte
+'utf-8' codec can't decode byte 0xed in position 4127: invalid continuation byte
+'utf-8' codec can't decode byte 0xa0 in position 5795: invalid start byte
+'utf-8' codec can't decode byte 0xe4 in position 70: invalid continuation byte
+'utf-8' codec can't decode byte 0xe9 in position 3015: invalid continuation byte
+'utf-8' codec can't decode byte 0xae in position 6742: invalid start byte
+'utf-8' codec can't decode byte 0xe1 in position 6335: invalid continuation byte
+'utf-8' codec can't decode byte 0xa0 in position 7534: invalid start byte
+a weird commit: commit 1858f72fa2e2f63e62114a9bd40c8e68468d8c5e
+'utf-8' codec can't decode byte 0xf8 in position 5092: invalid start byte
+'utf-8' codec can't decode byte 0xe9 in position 2410: invalid continuation byte
+'utf-8' codec can't decode byte 0xf8 in position 6130: invalid start byte
+'utf-8' codec can't decode byte 0xf6 in position 2560: invalid start byte
+'utf-8' codec can't decode byte 0xb4 in position 5216: invalid start byte
+'utf-8' codec can't decode byte 0xe4 in position 6059: invalid continuation byte
+'utf-8' codec can't decode byte 0xfc in position 4888: invalid start byte
+'utf-8' codec can't decode byte 0xa0 in position 6315: invalid start byte
+a weird commit: commit from running until a change has been made in
+'utf-8' codec can't decode byte 0xf6 in position 6721: invalid start byte
+'utf-8' codec can't decode byte 0xf6 in position 8177: invalid start byte
+'utf-8' codec can't decode byte 0xf6 in position 3036: invalid start byte
+'utf-8' codec can't decode byte 0xe9 in position 2054: invalid continuation byte
+'utf-8' codec can't decode byte 0xe1 in position 4387: invalid continuation byte
+'utf-8' codec can't decode byte 0xe9 in position 2905: invalid continuation byte
+'utf-8' codec can't decode byte 0xdf in position 70: invalid continuation byte
+'utf-8' codec can't decode byte 0xf6 in position 6470: invalid start byte
+'utf-8' codec can't decode byte 0xf6 in position 5242: invalid start byte
+'utf-8' codec can't decode byte 0xa0 in position 5744: invalid start byte
+warning: inexact rename detection was skipped due to too many files.
+warning: you may want to set your diff.renameLimit variable to at least 779 and retry the command.
+'utf-8' codec can't decode byte 0xa0 in position 5853: invalid start byte
+changesets handled: 576107
+real	3196m10.003s
+user	25m0.166s
+sys	887m29.735s
+---<snip>---
+

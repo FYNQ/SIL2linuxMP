@@ -1,0 +1,396 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+"http://www.w3.org/TR/html4/strict.dtd">
+
+<HTML>
+<HEAD><TITLE>SIL2LinuxMP Documents</TITLE></HEAD>
+<BODY>
+FILE: <A HREF="ISO_DIS_26262-4(E)-Character_PDF_document.pdf"> ISO_DIS_26262-4(E)-Character_PDF_document.pdf </A><BR>
+Title: Road vehicles  Functional safety Product development: system level<BR>
+Date: 2010<BR>
+Keywords:<BR>
+Summaru:<BR>
+sectiton 1-4 Cut and past - skipped
+<p>
+General note: confusion about system and element - the ref to part 2 which is focussed on elements implies that the *same* activities are simply repeated at the system level (this high-level model is missing in the description - might be  worth referencing NASA SP 6105-2007 SE Model - they already figured this out corectly :)
+<p>
+5 Initiation of product development at the system level<BR>
+5.1 Objectives<BR>
+plan functional safety activities for overall system development - to be included in the safety plan
+<p>
+Note: it is assumed that this part 4 is the overall system in the context of SIL2LinuxMP and not directly applicable - though thte data (claims/arguments/evidence) collected during the "item development GNU/Linux" and/or qualification according to part 8 clause 12 and 14 need to cover the requirements of this clause so that the system elvel later can be established in the deployment case.
+<p>
+5.2 General<BR>
+"...ISO 26262-4 applies both to development of systems and subsystems.." - so we can (in principle) apply it to SIL2LinuxMP but that is not the intended prime strategy.
+<p>
+TODO: write up a Figure 2 equivalent for the Use-Case driven DLC/SLC - including considerations for SEooC (-> part 10)
+<p>
+5.3 Inputs to this clause<BR>
+5.3.1 Prereuqisites
+<UL>
+ <LI>Functional safety concept -> part 3 8.5.1 -> 8.4.2-8.4.6<BR>
+Note: I guess a tigh-loop iteration between part 3 and 4 would be needed</LI>
+ <LI>Overall project plan<BR>
+Note: This only can be a preliminary PP ?</LI>
+ <LI>Safety plan  part 2 6.5.1 -> 6.4.3 (which is at item level not system!)<BR>
+BUG(?): should'nt this be "Safety plans of all items" ?</LI>
+ <LI>Functional safety assessment plan (see ISO 26262-2: , 6.5.6)
+</UL>
+<p>
+5.3.2 Further supporting information
+<UL>
+ <LI>Preliminary architectural assumptions</LI>
+ <LI>Item definition <BR>
+TODO: how can the item definition be "supportting information" only - if there is not item definition what product development could be invoked ? 5.4.1 withoutt item definition available ?</LI>
+</UL>
+5.4 Requirements and recommendations
+5.4.1 planing of methods and measures for product development (considering safety activities) shall start preior to any of the subphases
+<p>
+5.4.2 The validation activities shall be planned.
+<p>
+5.4.3 plan functional safety assessment -> part 2 6.4.6 and Annex E
+<p>
+5.4.4 The tailoring of the lifecycle (see ISO 26262-2: , 5.4.5) at shall be based on the reference phase model given in Figure 3.<BR>
+BUG(typo "at shall" -> shall)<BR>
+Note: based on - means what?<BR>
+TODO: try to create a relational plot of all parts - not sure that is actually possible...
+<p>
+5.5 Work Product - Plans
+<UL>
+ <LI>PP</LI>
+ <LI>Safety Plan</LI>
+ <LI>Validation Plan</LI>
+ <LI>Functitonal safety assessment plan -> part 2 6.4.6/Annex E</LI>
+ <LI>Item integration and testing plan</LI>
+</UL>
+BUG: Item integration and testing plan is an outtputt but the ittem definition *see 5.3.2) is not a mandatory input ?
+<p>
+6 Specification of the technical safety requirements<BR>
+6.1 Objectives<BR>
+<UL>
+ <LI>develop the technical safety requirements as a refinment of the functional and preliminary arch concept.<BR>
+TODO: add to Use-case req to cover this</LI>
+ <LI>verification that the tech safety req. comply with the functional safety req.<BR>
+Note: tech --- func seems a like a bidirectitonal relation tto me</LI>
+</UL>
+<p>
+6.2 
+"Within the overall development lifecycle, the technical safety requirements describe how to implement the functional safety concept. It is intended to detail the item-level functional safety requirements into system-level technical safety requirements, down to the allocation to hardware and software elements." 
+Note:huh ? itme -> system -> elements - confused -26262 does it the other way around !
+<p>
+6.3.1 Prerequisites<BR>
+<UL>
+ <LI>Functional safety concept (part 3 8.4.2-8.4.6)<BR>
+Note:"part 3 8.4.2.1   The functional safety requirements shall be derived from the safety goals and safe states, considering the preliminary architectural assumptions, functional concept, operating modes and system states."<BR>  
+So where do the system states come from if we deriving the system from the items and the items depend on the system<BR>
+26262 really has a problem with iterative models...</LI>
+ <LI> Validation Plan <BR>
+Note: 5.4.2 simply states "the validation shall be planed" no further guidance, it is an output of "initiate product development" but it is not really embedded in the other activities, in fact it would seem like a more natural output of clause 6<BR>
+TODO: clarify the rational why it is in clause 6 and nott here in the technical safety requirements</LI>
+</UL>
+6.3.2 Further supporting information<BR>
+<UL>
+ <LI>Safety goals part 3 7.4.8 (which is at item level only !)</LI>
+ <LI>Functitonal Concepts (external)<BR>
+TODO: could be the Use-case entry-point as well as a generic func spec like susV3</LI>
+ <LI>Preliminary architectural assumptions<BR>
+BUG: 26262-3: , 8.3.2 makes no sense as it just says (from external sources there - note 8.3.2 is just "further supporttive information" for defining the functional safety concept (its not mandatory there)</LI>
+</UL>
+6.4 Requirements and recommendations
+6.4.1 "The technical safety requirements shall be specified in accordance with the functional safety requirements and the preliminary architectural assumptions"<BR>
+Just a restatement of the objective - whats the point of this clause ?
+<p>
+6.4.2 In addition to the technical safety requirements, the system properties shall be defined in accordance with:
+<UL> 
+ <LI>external interfaces</LI>
+ <LI>constraints (env and func)</LI>
+ <LI>sys config</LI>
+</UL>
+BUG: the first half of the sentence "In addition to the technical safety requirements" is a restatement of 6.4.1 which is usless
+<p>
+6.4.3 initiate production related req -> part 7 (all of it)<BR>
+Note: not actually in scope of SIL2LInux but needs to be coverd by process data <BR>
+TODO: mapping of part 7 !
+<p>
+6.4.4 Other functional and non-functional requirements, in addition to those technical safety requirements specified in accordance with 6.4.1, and implemented by the system or in elements, shall be specified, or reference shall be made to their specification. <BR>
+Note: looks like a "catch-all" clause for anything else - is QA not ensuring consistnecy here ?<BR>
+How can a functitonal requirement emerge here att system level if it is to be defined at item level - would such a functional req not mandate a revisiting of part 2 ?<BR>
+Non-func may pop up of course
+<p>
+6.4.5 The response of the system or elements to stimuli, including failures, and relevant combinations of stimuli, shall be specified for each technical safety requirement in combination with each possible operating mode and defined system state.<BR>
+Note: sounds like a state-space explosioin tto me<BR>
+TODO: clarify scope/rigor for ASIL B
+<p>
+6.4.6 "The technical safety requirements shall specify safety-related functional and safety-related non-functional dependencies between systems or elements of the item and between the item and other systems."<BR>
+BUG: This is a scope extension over 6.2 6.3.1/2 and would mandate additional documentts to be listed atleast in 6.3.2 
+<p>
+6.4.7 "The safety mechanisms shall be specified by technical safety requirements..."<BR>
+would the safety mechanism not need to be re-used from part 3 clause 8 ? "part 3 8.2 To comply with the safety goals, the functional safety concept specifies the basic safety mechanisms and safety measures in the form of functional safety requirements." ?<BR>
+Note: this seems like there are two distince safety mechanisms - those for technical and those for fucntional safety requirements - can these really be independent ?
+<p>
+6.4.8 Validation criteria concerning functional safety of the item shall be specified.<BR>
+BUG: this was already specified/done in part 3 8.4.5/8.4.6 - note this is functional safety at item level - what is this doing here ?
+<p>
+6.4.9 how would this differ from part 3 8.4.2.3 ? confused<BR>
+TODO: clarify - I do not see how the safety mechanism enabling an item to transit to a safe state and (part 3 8.4.2.3 "specified considering the following information" differ - so the is 8.4.2.3 covering the mechanisms or not - if not what is it addressing , if it is , why is it here again ?<BR>
+Note: to ensure consistency a prime demand is one-point-of-information/req only
+<p>
+6.4.10 Avoidance of latent faults<BR>
+Note: while SIL2LinuxMP could de-scope this for ASIL B, it would need to be considered NOW if a re-qualification to ASIL C is ever intended<BR>
+TODO: clarify see note 3 of 6.4.10.1 - what are "sound engineering practice" with respect to latent faults ?
+<p>
+6.4.10.1 detect latent faults<BR>
+Note 3 on ASIL B unclear<BR>
+TODO: clarify scope/coverage (if possible at all)
+<p>
+6.5.10.2 multipoint fault detection - what level ? FAA AC 25.1309-1A (Clause 5) mandates all single faults and credible double faults - this mandates multipoint faults (part 1 1.77)<BR>
+TODO: this could be a show-stopper for a complex OS, a combination of uptime limitation and fault rates (random) might do in combination with POST (but then the boot-time requirements are almost impossible !) - additional measures (EDAC/ECC) mostt likely will be needed. Address space randomization migh help in a NooM arch !
+<p>
+6.5.10.3 - interesting concept of "secondary safety mechanisms" -> de-rating of ASIL requiremntts !<BR>
+TODO: clarify what ASIL A/B in this case would mandate (coverage/rigor/probabilities)
+<p>
+6.4.11 continuous hazard analysis - derived hazards - feedback according tto part 8 claus 8<BR>
+BUG(?): this is true for ever phase of the SLC/DLC so there is little point in noting it explicitly at "random" points
+<p>
+6.4.12 verify by analysis regarding completness and consistency against the functional safety requiremetns.
+<p>
+6.5 Work products<BR>
+<UL>
+ <LI>Tech safety req.</LI>
+ <LI>Updated validation plan</LI>
+ <LI>System level verification report</LI>
+</UL>
+<p>
+7 System design<BR>
+Note: if the platform is treated as a seperate system (note part 1 1.124 that a system can be an element in another system) then this clause would need to be de-scoped formally for SIL2LinuxMP, but considered insofar as the data needed for later integration of the system SIL2LinuxMP as an element of a system would need to be developed.
+<p>
+7.1 Objectives
+<UL>
+ <LI>Develop system design<BR>
+TODO: ref standards and justify "selection" (by defined selection process)</LI>
+ <LI>Verify that the tech safety requirements covers the system design and the technical safety concept<BR>
+Note: this in part will mandate introduction of constraints (SACs) as SIL2LinuxMP is conceptually a SEooC</LI>
+</UL>
+<p>
+7.2 General<BR>
+"The development of the system design and the technical safety concept is based on the technical safety requirements specification derived from the functional safety concept. This subphase can be applied iteratively, if the system comprises subsystems."<BR>
+TODO: revert process - define system design -> derive technical safety capabilities and introduce these as constraints <BR>
+<p>
+7.3 Inputs to this clause<BR>
+7.3.1 Prerequisites<BR>
+<UL>
+ <LI>Tech safety req</LI>
+ <LI>Item integration and testing plan</LI>
+</UL>
+<p>
+7.3.2 Further supporting informatio
+<UL>
+ <LI>prel. arch assumptions</LI>
+ <LI>Func concepts</LI>
+ <LI>Func safety concept</LI>
+</UL>
+BUG(?) the func safety concept is not mandatory inputt tto tthe system design ??
+<p>
+7.4 Requirements and recommendation<BR>
+7.4.1 System design specification and technical safety concept<BR>
+"The implementation of the technical safety requirements shall be specified in the technical safety concept and the system design specification"<BR>
+TODO: ref to sysV3/POSIX would need extensions to cover the tech safety concept
+<p>
+7.4.1.2 The following shall be considered in the system design development:<BR>
+<UL>
+ <LI>a) the verifiability of the system design;<BR>
+TODO: what methods are accepted ? which would be applicable to pre-exiting SW ?</LI>
+ <LI>b) the effectivness of HW/SW dev.<BR>
+Note: Linux DLC assessment and field-data </LI>
+ <LI>c) testability during system integration<BR>
+TODO: abstract - "integrate" againts test-suit (e.g. POSIX) -> SAC "strict subset of test-suit coverage" for project integration</LI>
+</UL>
+7.4.2 Architectural requirements<BR>
+<p>
+7.4.2.2 This subclause applies to ASILs (B), C, and D,...<BR>
+Any architectural element shall be treated as safety related unless:
+<UL>
+ <LI>either the element is independent from the safety related elements..</LI>
+ <LI>the implementation meets the criteria for coexistence (part 9 clause 6)</LI>
+</UL>
+NOTE: part 9 6.4.3 and 6.4.4 just define independence so this is acttually justt one ref<BR>
+BUG(?) should this not simply ref part 9 clause 6 ? what other form of independence other than thos in 6.4.3 and 6.4.4 of prat 9 exist ?
+<p>
+7.4.2.3 "If requirements with different ASILs are allocated to the same architectural element, this element shall be developed in compliance with the highest ASIL unless its implementation meets the criteria for coexistence, in accordance with ISO 26262-9: , Clause 6."<BR>
+Note: thats a re-statement of part 6 7.4.10 - not clear what the point of this double statement (here at requirement level, and at element level in part 6) is.<BR>
+BUG(?) not "one-point of definition"  
+<p>
+7.4.2.4 "Internal and external interfaces of safety-related elements shall be defined precisely, in order to avoid other elements having adverse safety-related effects on the safety-related elements."<BR>
+TODO: covered by POSIX spec if SAC limits safety apps to "pure-posix" 
+<p>
+7.4.2.5 "If ASIL decomposition is applied, it shall be applied in accordance with ISO 26262-9: , Clause 5."<BR>
+TODO: whats the point of this clause - this should be a note at best (it contains notthing tthat can be verified that is not verified when applying normative part 9)
+<p>
+7.4.3 Measures for the avoidance of systematic failures<BR>
+7.4.3.1 detection of systemativ faults by deductive/inductive methods<BR>
+Note: interface FMEA (system call/library call level) seems the most suitable<BR>
+TODO: clarify what combination of methods would be accepted - may need to derive SACs (constrain API).
+<p>
+7.4.3.2 common sense preference: avoid before metigating 
+<p>
+7.4.3.3 ..same for interfaces
+<p>
+7.4.3.4 Use of well-trusted design principles<BR>
+BUG: wording (shall missing)<BR>
+TODO: argue UNIX model (layerd safety case) and hope no microkernel guy reads the arguments...
+<UL>
+ <LI>7.4.3.4.1 use well trusted auttomotive design...
+  <UL>
+   <LI>a) well trusted arch -> monolitic UNIX kernel</LI>
+   <LI>b) well trusted design principles -> modularity, well defined interfaces, ettc. of Linux/libc</LI>
+   <LI>c) re-use of well trusted fault detection (defensive programming, system call boundaries, etc. -> UNIX design, user-space isolation...)
+   <LI>d) standardized interfaces<BR>
+TODO: the hook for "pure POSIX" -> ref</LI>
+  </UL></LI>
+ <LI>7.4.3.4.2 -> analyze/justify "selection"</LI>
+ <LI>7.4.3.4.3 NA
+</UL>
+<p>
+7.4.3.5 modular design properties
+<UL>
+ <LI>1) Hierarchical design</LI>
+ <LI>2) avoidance of unnecessary complexity<BR>
+TODO: argue impact of modification higher than re-use as is</LI>
+ <LI>3) avoidance of unnecessary complex interfaces<BR>
+Note: POSIX is bug free is it not ?</LI>
+ <LI>4) Maintainability during service (NA for SW - never maintained only modified)</LI>
+ <LI>5) Testability<BR>
+TODO: evaluation of available test-suits and coverage</LI>
+</UL>
+TODO: 2) may need some work "dead-code" argument!
+<p>
+7.4.4 Measures for control of random hardware failures during operation<BR>
+Note: only of limited relevance for SIL2LinuxMP - self-monitoring and diagnostic interfaces may be needed at kernel level though.
+<p>
+7.4.4.1 EDAC/ECC/iWDT etc.
+<p>
+7.4.4.2-5 NA 
+<p>
+7.4.5 Allocation to hardware and software<BR>
+Note: revert process - justify adequacy of allocation rather than doing the allocation and apply 7.4.5 for all derived extensions (mitigations of found shortcomings).
+<p>
+7.4.5.1 allocate all safety req to HW/SW<BR>
+Note: independence will need to be considered.
+<p>
+7.4.5.2 -> results in system design (document)
+<p>
+7.4.5.3 "If technical safety requirements are allocated to custom hardware elements that incorporate programmable behaviour (such as ASICs, FPGA or other form of digital hardware) an adequate development process, combining requirements from ISO 26262-5 and ISO 26262-6, should be defined and implemented."<BR>
+TODO: clarify - this sounds like an entry point to qualify HW by almost any process (notably other standards !)
+<p>
+7.4.6 Hardware software interface specification (HSI)<BR>
+7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.37.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.37.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.37.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 7.4.6.1 HSI shall be specified -> ref standards
+<p>
+7.4.6.2 safety related parts of HSI shall be identfied -> all for SIL2LinuxMP (BH-Safety concept)
+<p>
+7.4.6.3 The HSI specification shall include
+<UL>
+ <LI>a) the relevant operating modes of hardware devices and relevant configuration parameters<BR>
+TODO: kernel module "modes" (module_init/"run"/module_exit) + kernel config</LI>
+ <LI>b) the hardware features that ensure independence<BR>
+TODO: MMU/MM cgroups ? </LI>
+ <LI>c) shared and exclusive use of hardware resources<BR>
+TODO: documentation of GNU/Linux device handling and interupt handling</LI>
+ <LI>d) device access mechanism<BR>
+Note: SIL2LinuxMP will only specify a minimum device subset -> coverage by analysis</LI>
+ <LI>e) the timing constraints defined for each service involved in the technical safety concept<BR>
+TODO: this may be a tricky one - ultimate protecttion by a iWDT will be needed (attleast in a 1oo1D setup)</LI>
+</UL>
+<p>
+7.4.6.4 HW diagnostic features + SW support for the same (maybe iWDT/EDAC - probably not more in the core SIL2LInuxMP)<BR>
+TODO: add to minimum device list / clarify acceptance
+<p>
+7.4.7 Requirements for production, operation, service and decommissioning<BR>
+Note - out of scope for SIL2LinuxMP - there may be some "signals" internal states needed for a "blackbox application" (7.4.7.1)
+<p>
+7.4.8 Verification of system design<BR>
+7.4.8.1 verify compliance and completness againstt tech safety req<BR>
+Note: turn around - tech safety abilities from design -> SACs<BR>
+Note: Table 2 methods 1a and 2b seem the most realistic.
+<p>
+7.4.8.2 system design hazard analysis<BR>
+TODO: justify design as Proven-in-use (that is the GNU/Linux independent part) POSIX/susV3 "fitness for use" -> layered safety case model.
+<p>
+7.4.9 NA
+<p>
+7.4.10 ? whats the point of that clause - can this be verified ?
+<p>
+7.4.11 input to sys integration
+<UL>
+ <LI>item integration and test plan AT VEHICLE level<BR>
+Note: not doable by OSADL -> Automotive partner</LI>
+ <LI>consider interfaces...</LI>
+ <LI>verification of configuration data<BR>
+md5sum of packages, symbol versioning in the kernel, etc<BR>
+TODO: needs to go into packaging requirements</LI>
+</UL>
+<p>
+7.5 Work products<BR>
+<UL>
+ <LI>7.5.1 Tech safety concept</LI>
+ <LI>7.5.2 system design spec (standard ref + selectiton)</LI>
+ <LI>7.5.3 requirements for production,oeprations -> automotive partner</LI>
+</UL>
+<p>
+8 Item integration and testing<BR>
+</BODY>
+</HTML>

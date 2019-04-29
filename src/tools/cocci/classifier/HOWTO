@@ -1,0 +1,310 @@
+
+analysis of the cohesion/coupling of linux kernel sources at
+directory granualriy (primarily for QA and CCF)
+
+assuming you are in a directory that contains the linux-next repo in a
+subdirectory.
+
+#prepare kernel version (no patches in here)
+cd linux-next
+git checkout v4.1.9 -b 4.1.9
+cp ../SIL2LinuxMP/src/investigation/kernel/configs/i7_minimal_config .config
+make oldconfig
+
+#create minimized source tree
+cd ..
+export PATH=/home/hofrat/git/SIL2LinuxMP/src/tools/minimization/:$PATH
+cp home/hofrat/git/SIL2LinuxMP/src/tools/cocci/classifier/all4.cocci ./
+make C=2 CHECK=minimize.py CF="-mindir ../tree_i7_min/"
+
+# collect call classification data and generate set intersections
+mkdir linux_calldep
+for D `ls -d *` ; do  spatch --include-headers -I ./include --sp-file
+../all4.cocci --dir ${D} > ../linux_calldep/${D}
+cd ../linux_calldep/
+../setintersect.py > /tmp/kernel_func_depmap
+sort /tmp/kernel_func_depmap > /tmp/kernel_func_depmap.sorted
+
+Analysis of data:
+-----------------
+
+Manual analysis of a first shot (not yet automated):
+
+e.g. for the arch subdirectory:
+
+up2:
+arch calls  1     functions from        crypto
+arch calls  4     functions from        init
+arch calls  5     functions from        fs
+up:
+arch calls  37    functions from        lib
+arch calls  48    functions from        drivers
+arch calls  50    functions from        mm
+horizontal:
+arch calls  117   functions from        kernel   <----
+down:                                                LAYER COHESION
+arch calls  101   functions from        include  <----
+self:
+arch calls  1555  functions from        arch
+
+up2:
+arch calls  1     wrappers from         fs
+up:
+arch calls  6     wrappers from         lib
+arch calls  8     wrappers from         drivers
+arch calls  13    wrappers from         mm
+horizontal:
+arch calls  20    wrappers from         kernel
+down:
+arch calls  180   wrappers from         include
+self:
+arch calls  470   wrappers from         arch
+
+horizontal:
+arch calls  1     empty functions from  kernel
+down:
+arch calls  76    empty functions from  include
+self:
+arch calls  129   empty functions from  arch
+
+if you take include out then the cohesion of the layers
+becomes nicely visible (well for those cases I checked until
+now) - but even with include in there it looks good.
+
+reverse mapping:
+
+security calls  4   functions from        arch
+crypto calls    6   functions from        arch
+block calls     17  functions from        arch
+net calls       27  functions from        arch
+init calls      21  functions from        arch
+fs calls        44  functions from        arch
+lib calls       46  functions from        arch
+mm calls        65  functions from        arch
+include calls   85  functions from        arch
+drivers calls   89  functions from        arch
+kernel calls    103 functions from        arch
+
+security calls  1   wrappers from         arch
+crypto calls    2   wrappers from         arch
+init calls      7   wrappers from         arch
+block calls     8   wrappers from         arch
+net calls       16  wrappers from         arch
+lib calls       20  wrappers from         arch
+drivers calls   21  wrappers from         arch
+fs calls        21  wrappers from         arch
+kernel calls    45  wrappers from         arch
+mm calls        66  wrappers from         arch
+include calls   92  wrappers from         arch
+
+init calls      1   empty functions from  arch
+lib calls       1   empty functions from  arch
+mm calls        1   empty functions from  arch
+drivers calls   2   empty functions from  arch
+
+The architecture layering in the kernel thus would be (if split into 4
+layers):
+
+       init fs block crypto net security
+
+                 mm lib drivers
+
+                 kernel - arch
+
+                     inlude
+
+The only somewhat unexpected result being the location of drivers (given
+this is a minum config and only a small set of drivers enabled).
+
+if one now "verifies" this by doing the same procedure for lib one
+gets something like:
+
+e.g: for lib this gives me a single inversion that is where a call
+     count into a unit up in the hierarchy is higher than down/horizontal
+
+up:
+lib calls  1    functions from  init
+lib calls  4    functions from  net
+lib calls  8    functions from  fs
+horizontal:
+lib calls  9    functions from  drivers
+lib calls  13   functions from  mm
+down:
+lib calls  14   functions from  kernel
+lib calls  46   functions from  arch
+lib calls  59   functions from  include
+self:
+lib calls  314  functions from  lib
+
+up:
+lib calls  1    wrappers from  net
+horizontal
+lib calls  3    wrappers from  drivers
+lib calls  4    wrappers from  mm           <---
+down:                                          INVERSION
+lib calls  3    wrappers from  kernel       <---
+lib calls  20   wrappers from  arch
+lib calls  115  wrappers from  include
+self:
+lib calls  42   wrappers from  lib
+
+down:
+lib calls  1    empty functions from  arch
+lib calls  16   empty functions from  include
+self:
+lib calls  5    empty functions from  lib
+
+and the only thing that is higher than self-calls is calls
+into include - which is not a suprise - include actually is
+a seperate thing and might actually be better placed into
+a pralell tree.
+
+
+
+Fiel granular intersection:
+---------------------------
+
+To run this as file-granular intersection a flattened tree is used by
+dumping the file content into a file with the relative path prepended
+seperated by _
+
+hofrat@debian01:~/git/minimize/tree_i7_min/$ for F in `find * -type
+f` ; do O=`echo ${F} | tr "/" "_" ` ; spatch --include-headers -I ./include
+--sp-file ../all4.cocci ${F} > ../kernel/${O} ; done 
+hofrat@debian01:~/git/minimize/kernel$ ../setintersect.py >
+/tmp/kernel_func_depmap
+hofrat@debian01:~/git/minimize/kernel$ sort /tmp/kernel_func_depmap  >
+/tmp/kernel_func_depmap.sorted
+
+<snip>
+user.c calls  2  functions from  linux_list.h
+user.c calls  3  wrappers from  linux_spinlock.h
+workqueue.c calls  1  functions from  linux_sched.h
+workqueue.c calls  1  functions from  sched_completion.c
+workqueue.c calls  1  functions from  workqueue_internal.h
+<snip>
+
+The goal is to determine the CCF between intended mechanisms
+that are to form a layer-of-protection system:
+
+For cgroups enabled in the kernel this dependency map based on
+the above course grain model would be:
+
+down:
+kernel_cgroup.c calls  1   functions from  include_linux_delayacct.h
+kernel_cgroup.c calls  1   functions from  include_linux_idr.h
+kernel_cgroup.c calls  1   functions from  include_linux_percpu-refcount.h
+kernel_cgroup.c calls  1   functions from  include_linux_pid_namespace.h
+kernel_cgroup.c calls  1   functions from  include_linux_rculist.h
+kernel_cgroup.c calls  1   functions from  include_linux_seq_file.h
+kernel_cgroup.c calls  1   functions from  include_linux_slab.h
+kernel_cgroup.c calls  2   functions from  include_linux_rcupdate.h
+kernel_cgroup.c calls  2   functions from  include_linux_sched.h
+kernel_cgroup.c calls  9   functions from  include_linux_list.h
+
+self:
+kernel_cgroup.c calls  4   functions from  include_linux_cgroup.h
+kernel_cgroup.c calls  80  functions from  kernel_cgroup.c
+
+horizontal:
+kernel_cgroup.c calls  1   functions from  arch_x86_boot_bitops.h
+kernel_cgroup.c calls  2   functions from  arch_x86_boot_compressed_string.c
+kernel_cgroup.c calls  2   functions from  arch_x86_include_asm_bitops.h
+kernel_cgroup.c calls  3   functions from  arch_x86_include_asm_atomic.h
+kernel_cgroup.c calls  4   functions from  arch_x86_boot_string.c
+
+kernel_cgroup.c calls  1   functions from  kernel_kmod.c
+kernel_cgroup.c calls  1   functions from  kernel_sched_core.c
+kernel_cgroup.c calls  1   functions from  kernel_time_timer.c
+kernel_cgroup.c calls  1   functions from  kernel_workqueue.c
+kernel_cgroup.c calls  2   functions from  kernel_locking_mutex.c
+kernel_cgroup.c calls  2   functions from  kernel_sched_wait.c
+kernel_cgroup.c calls  4   functions from  kernel_locking_rwsem.c
+
+up:
+kernel_cgroup.c calls  1   functions from  mm_slub.c
+kernel_cgroup.c calls  4   functions from  mm_util.c
+
+kernel_cgroup.c calls  1   functions from  lib_sort.c
+kernel_cgroup.c calls  1   functions from  lib_vsprintf.c
+kernel_cgroup.c calls  3   functions from  lib_kstrtox.c
+kernel_cgroup.c calls  3   functions from  lib_percpu-refcount.c
+kernel_cgroup.c calls  8   functions from  lib_idr.c
+kernel_cgroup.c calls  9   functions from  lib_string.c
+
+up2:
+kernel_cgroup.c calls  1   functions from  fs_filesystems.c
+kernel_cgroup.c calls  1   functions from  fs_kernfs_inode.c
+kernel_cgroup.c calls  1   functions from  fs_super.c
+kernel_cgroup.c calls  2   functions from  fs_kernfs_file.c
+kernel_cgroup.c calls  2   functions from  fs_sysfs_dir.c
+kernel_cgroup.c calls  3   functions from  fs_kernfs_mount.c
+kernel_cgroup.c calls  4   functions from  fs_seq_file.c
+kernel_cgroup.c calls  7   functions from  fs_kernfs_dir.c
+
+
+Wrapper calls:
+--------------
+
+down:
+kernel_cgroup.c calls  1   wrappers from  include_linux_atomic.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_delayacct.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_hashtable.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_idr.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_percpu-refcount.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_pid_namespace.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_printk.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_proc_fs.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_rculist.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_rcupdate.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_slab.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_string.h
+kernel_cgroup.c calls  1   wrappers from  include_linux_sysfs.h
+kernel_cgroup.c calls  2   wrappers from  include_linux_uidgid.h
+kernel_cgroup.c calls  3   wrappers from  include_linux_list.h
+kernel_cgroup.c calls  4   wrappers from  include_linux_err.h
+kernel_cgroup.c calls  4   wrappers from  include_linux_workqueue.h
+kernel_cgroup.c calls  6   wrappers from  include_linux_spinlock.h
+kernel_cgroup.c calls  7   wrappers from  include_linux_sched.h
+kernel_cgroup.c calls  10  wrappers from  include_linux_kernfs.h
+
+self:
+kernel_cgroup.c calls  8   wrappers from  include_linux_cgroup.h
+kernel_cgroup.c calls  8   wrappers from  kernel_cgroup.c
+
+horizontal:
+kernel_cgroup.c calls  2   wrappers from  arch_x86_include_asm_atomic.h
+
+kernel_cgroup.c calls  1   wrappers from  kernel_rcu_tree_plugin.h
+kernel_cgroup.c calls  1   wrappers from  kernel_workqueue.c
+kernel_cgroup.c calls  2   wrappers from  kernel_pid.c
+
+up:
+kernel_cgroup.c calls  1   wrappers from  mm_vmalloc.c
+
+up2:
+kernel_cgroup.c calls  2   wrappers from  fs_kernfs_dir.c
+
+Empty calls:
+------------
+
+down:
+kernel_cgroup.c calls  1   empty functions from  include_linux_pid_namespace.h
+kernel_cgroup.c calls  1   empty functions from  include_linux_sysfs.h
+kernel_cgroup.c calls  2   empty functions from  include_linux_sched.h
+kernel_cgroup.c calls  7   empty functions from  include_linux_kernfs.h
+
+self:
+kernel_cgroup.c calls  1   empty functions from  include_linux_cgroup.h
+
+This allows deducing that there could be a interdependency between
+kernfs and scheduling with respect to cgroups as a protection mechanism
+a weak coupling with namespaces is also visible (which we would have
+expected to be stronger). So from this (manual) data processing it looks
+like cgroups could be claimed to be highly independent of the other intended
+protection mechanisms. Note that the data here is just looking at coupling
+but not weighted coupling - so each dependency is just counted once.
+a weighted depmap is the next step.
+
+Processing time for 2540 (i7 minimum config) is in the range of 15 minutes
+on an i7 box and set intersection about 45 seconds (though still incomplete)

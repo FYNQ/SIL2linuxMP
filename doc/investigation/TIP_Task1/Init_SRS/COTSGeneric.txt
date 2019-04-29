@@ -1,0 +1,420 @@
+
+\begin{table}[H]
+\begin{tabular*}{14.7cm}{|p{2,0cm}|p{11,8cm}|}
+\hline Req& 1 \\
+\hline Origin & \\
+\hline Synopsis & Each major cots component must be assigned to a specific 
+         person\\
+\hline Description & To build up sufficient know-how and to allow efficient
+         resource allocation each COTS component should be assigned to a 
+         specific person that also is to be the informed source for any 
+         questions.\\
+\hline Comment & Responsibilities and expertise need to be suitably well 
+         defined.\\
+\hline Type & GCR \\
+\hline Checking & review \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req &  1.1 \\
+\hline Origin &  1 \\
+\hline Synopsis &  All cots components must be monitored \\
+\hline Description &  COTS components must be monitored by signing up to 
+         respective mailing lists and subscription to bugzilla or
+         repositories as needed. \\
+\hline Comment & periodic pending bugs that may affect the SIL2LinuxMP
+         platform is mandatory \\
+\hline Note & This needs explicit subrequirements \\
+\hline  Type & SAR \\
+\hline Checking & report \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req &  1.2 \\
+\hline Origin & 1 \\
+\hline Synopsis & COTS component used shall follow upstream\\
+\hline Description & COTS components development is continuous, 
+         development shall follow upstream development as tightly as 
+         need to prevent de-coupling \\
+\hline Comment & This might not be needed for all components. 
+         recording of upstream version and any patches/diffs/updates as
+         suitable for the component in question may be needed TBD \\
+\hline Note & Carsten Emdes Freez-and-Grow\\
+\hline Type & \\
+\hline Checking & report\\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 1.3 \\
+\hline Origin & 1 \\
+\hline Synopsis & COTS merge into releases require component feature freeze \\
+\hline Description & COTS components to be integrated into the SIL2LinuxMP
+         platoform release/specification shall be from a feature freeze 
+         cycle of the respective component an not an intermediate or 
+         development state. \\
+\hline Comment & To ensure stability of selected components no 'unstable' or 
+         development versions should be used, notably this also means 
+         that 'bleeding-edge' versions or random git clones should be 
+         excluded (unless there is arguable need) \\
+\hline Type &  \\
+\hline Checking & documented output of selection process \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req &  1.4 \\
+\hline Origin & 1 \\
+\hline Synopsis & COTS components must be localy rebuildable \\
+\hline Description & COTS components to be integrated into the SIL2LinuxMP 
+         platform release shall be rebuildable from source tree with a 
+         specified tool set.
+\hline Comment & Differences of binaries related to signatures are permitted \\
+\hline Note & This is basically also a legal requirement \\
+\hline Type & \\
+\hline Checking & verification (e.g LCA or comparable process) \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  2 \\
+\hline Origin &   \\
+\hline Synopsis &  Selection criteria must be defined for each COTS component \\
+\hline Description &  For each COTS component selection criteria shall be 
+         defined, selection procedures should follow a documented procedure \\
+\hline Comment &  Clear selection criteria help eliminate using of "not 
+         suitable for task" components, selection criteria must be based 
+         on the SIL2LinuxMP development system demands. \\
+\hline Type &  MCR \\
+\hline Checking & ATC Distribution (this document) and Distribution Assessment
+         report  \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  3 \\
+\hline Origin & \\
+\hline Synopsis & A selection report must be provided for each COTS component \\
+\hline Description &  A justification shall be provided for each COTS 
+         component, this information shall be suitable for ISO 9001 audits 
+         possibly also for later safety qualification demands. \\
+\hline Comment &  Where COTS components are agregates of multiple COTS 
+         components that are maintained in the community as one (and released 
+         in some consistent form) the selection report may cover the agregated 
+         COTS component. \\
+\hline Type &  DOR \\
+\hline Checking & Distribution Assessment Report \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  4 \\
+\hline Origin & \\
+\hline Synopsis &  A upgrade process must be defined for COTS components \\
+\hline Description &  A formal upgrade procedure for COTS components is to be 
+         provided to ensure that upgrading of individual, asynchronously 
+         developed, COTS/FLOSS components is possible with a well defined 
+         process. \\
+\hline Comment & This targets preventing de-coupling as well as vendor 
+         lockin through "unmaintainable" components. Note that this is also
+         crucial for ensuring security properties\\
+\hline Note    & This may seem to contradict Req 1.2 at first glance, this
+         is not really the case - it is a mater of balancing following and
+         careful upgrade - freeze and grow as Carsten would say. \\
+\hline Type    & MCR \\
+\hline Checking & TODO \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  5 \\
+\hline Origin & \\
+\hline Synopsis & Modifications of COTS components must be provided as 
+         patches/patch-sets \\
+\hline Description & Modifications of COTS components are not to be done 
+         in-source but rather as patches to the unmodified COTS sources to 
+         ensure maintainability and tractability of changes as well as 
+         allow fine grain review of changes. \\
+\hline Comment &  Maintainability of in-house changes mandate usage of 
+         patches/patch-sets. \\
+\hline Note    & Generic modifications (bug-fixes, generic features and 
+         enhancements) are to be feed back to the community where possible 
+         (pending assessment of legal aspects/TBD) \\
+\hline Type & \\
+\hline Checking & review - git procedures/CM \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req &  5.1 \\
+\hline Origin & 5 \\
+\hline Synopsis &  Patches/patch-sets shall follow community rules \\
+\hline Description & To allow up-streaming of releasable patches these shall 
+         be in community quality and conform to the community format. \\
+\hline Comment & It would not make too much sense to divert from best-practice
+         any way. \\
+\hline Note & see e.g. checkpatch.pl and SubmittingPatches in the kernel 
+         sources.\\
+\hline Type & \\
+\hline Checking &  review / submission process/tools \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  6 \\
+\hline Origin & \\
+\hline Synopsis &  Community test facilities are to be reused for COTS 
+         components \\
+\hline Description & SIL2LinuxMP test facilities are to be provided in a 
+         community compliant manner (where applicable) to allow utilization
+         of existing test-frameworks and peer-review, extensions shall be 
+         considered for release to the community if possible (Fix once 
+         principle). \\
+\hline Comment & Testing is an intensive and costly factor in development, 
+         diverting from community resources thus could become quite expensive 
+         aside from being a simple resource problem. \\
+\hline Note & The easiest way to ensure community conformance is of course
+         to establish appropriate communication early in the process. \\
+\hline Type & \\
+\hline Checking & test (case) reviews \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req &  6.1 \\
+\hline Origin & 6 \\
+\hline Synopsis & Additional tests beyond community tests shall be provided 
+         as patches \\
+\hline Description & Extensions of community test-suits shall be maintained as
+         patches/patch-sets (depending on complexity) \\
+\hline Comment & This is to ensure maintainability and reduce risk of 
+         diverting from community efforts.\\
+\hline Type & \\
+\hline Note & If the additional tests are self-contained (stand alone) it 
+         may be more suitable to provide them as a seperate package.\\
+\hline Checking & test (cas) review, git procedures/CM \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req &  6.2\\
+\hline Origin &  5 6\\
+\hline Synopsis &  Estension of test-suits for critical features\\
+\hline Description & If existing test-suits do not cover critical features
+         configured in the SIL2LinuxMP platform, extended test should 
+         be provided\\
+\hline Comment & It makes little sense to test components if the test-suite 
+         does not cover the specific needs of the SIL2LinuxMP platform.\\
+\hline Note & It often helps to ask in the respective community as it is not
+         uncommon that extended tests actually exist (see Req. 1/1.2)\\
+\hline  Type & \\
+hline  Checking & test report (coverage report) \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  7\\
+\hline Origin & \\
+\hline Synopsis & Components shall follow applicable standards\\
+\hline Description & Components, especially protocols that are 
+         standardized/well specified (de-facto standards) are to be 
+         selected or implemented in a standard conform manner\\
+\hline Comment & This is a very 'soft' requirement, but never the less
+         it makes sense to emphasize that where ever possible standards shall 
+         be given preference over 'smart' home-brew.\\
+\hline Note & This is an umbrella mitigation against the risk
+         of specification and design faults.\\
+\hline Type &  MCR\\
+\hline Checking &  specification review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline  Req &  7.1\\
+\hline  Origin & 7\\
+\hline  Synopsis & Deviations from standards as patches\\
+\hline  Description & Where deviations from standards are required these are 
+          to be provided as patch-sets provided they can be justified by 
+          efforts compared to modification of the non-standard 
+          application/library.\\
+\hline  Comment & Maintainability of modifications to COTS 
+          components rapidly developing is low - so out-of-tree 
+          is to be avoided.\\
+\hline  Type & GCR\\
+\hline  Checking &  review, git process/CM \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline  Req & 7.2\\
+\hline  Origin & 7\\
+\hline  Synopsis & An evaluation of deviation from standards shall be 
+          conducted\\
+\hline  Description & An evaluation of deviation from standards with respect 
+          to impact on test-suits/usability/suitability/coverage, configuration
+          tooling and maintenance efforts (decoupling from community) shall be
+          provided.\\
+\hline  Comment & Primarily for project risk minimization - do not 
+          understimate costs of de-coupling from community efforts\\
+\hline  Type & GCR\\
+\hline  Checking &  selection report / design review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 7.3\\
+\hline Origin & 7\\
+\hline Synopsis & Deviations from standards are to be documented\\
+\hline Description & All deviations from standard are to be documented as 
+         to allow judgment of potential impact on
+         interoperability/portability test-suits/coverage, maintainability 
+         and reliability of components and especially of compatibility 
+         with un-modified standard compliant components.\\
+\hline Comment & If we cant build on standards we need extensive 
+         documentation for any assessment and maintenance effort.\\
+\hline Type & DOR\\
+\hline Checking & assessment \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 7.4\\
+\hline Origin & 7\\
+\hline Synopsis & Deviations from standards are to be justified\\
+\hline Description & All deviations from standard are to be justified in 
+         a way suitable for the SIL2LinuxMP platform assessment as well
+         as for upgrade purposes.\\
+\hline Comment & Identification and justification of potentially extensive 
+         efforts and a rational for such efforts is helpful when evaluating
+         alternatives.\\
+\hline Type & MCR\\
+\hline Checking & assessment \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req &  8\\
+\hline Origin & \\
+\hline Synopsis & The legal impact of COTS components is to be evaluated\\
+\hline Description & Each COTS component shall be subject to explicit legal 
+         clearance before committing to use in the SIL2LinuxMP platform\\
+\hline Comment & This might need to be defered to a later phase in the 
+         development but do not forget it - as far as possible check legal 
+         issues at selection of a COTS component.\\
+\hline Note & See summary of e.g. Debian legal - EWC 2015 - probably 
+         a seperate legal requirements sections would make sense\\
+\hline Type & MCR\\
+\hline Checking & review (LCA ?)\\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 8.1\\
+\hline Origin & 8\\
+\hline Synopsis & The license(s) of each COTS component must be documented\\
+\hline Description & Each COTS components license must be known and 
+         documented, developers/application engineers working on these
+         components must be made aware of any license related constraints.\\
+\hline Comment &  Don't turn into lawyers - just make sure there is a license,
+         if unsuer ask - if there is no license don't use it\\
+\hline Type & DOR\\
+\hline Checking & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 8.2\\
+\hline Origin & 8\\
+\hline Synopsis & An approval for the used license is to be provided\\
+\hline Description & The legal assistance shall provide and evaluation of
+         COTS component licenses and the ability to utilize software covered 
+         under the respective license in the SIL2LinuxMP platform , 
+         engineers are to check COTS components against this "well known list
+         of acceptable licenses" before incorporating any software from 
+         community efforts.\\
+\hline Comment & Do not cut\&past from google search results... unles proper citation
+         is given.\\
+\hline Note & This may need to be defered to a later point in time when
+         components have settled but before releasing anything this must be
+         handled.\\
+\hline Type & DOR\\
+\hline Checking & report \\
+\hline
+\end{tabular*}
+\end{table}
+%hofrat
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 8.3\\
+\hline Origin & 8\\
+\hline Synopsis & Any ITAR related restriction shall be flagd.\\
+\hline Description &  As the SIL2LinuxMP is targeting the global community
+         any ITAR restrictions should atleast be recorded so as to allow 
+         early estimate of feasibility/efforts to switch to non-restricted
+         components if need be.\\
+\hline Comment & This can be tricky - but we should atleast try. No known
+         software in mainstream GNU/Linux know is covered under ITAR (I think).\\
+\hline Type & DOR\\
+\hline Checking & review (ITAR review ?)\\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req & 9\\
+\hline Origin & \\ 
+\hline Synopsis & Community compliance of development\\
+\hline Description & Extensions and modifications of COTS components shall
+         be coded in community compliant coding styles and tools.
+         This also applies to community procedures.\\
+\hline Comment & Most COTS components do provide or reference coding styles
+         do not ignore community rules ... \\
+\hline Type & GCR\\
+\hline Checking & review, working\_instructions, git hooks (as far as technically 
+         doable) \\
+\hline
+\end{tabular*}
+\end{table}

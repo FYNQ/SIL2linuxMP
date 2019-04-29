@@ -1,0 +1,244 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Status},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Status report}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux for safety-related systems - SIL2LinuxMP}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Process
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\frame{
+\frametitle{Goal of SIL2LinuxMP}
+
+\begin{itemize}
+ \item Generic qualification approach
+ \item Suitable for up to SIL2 (IEC 61508 Ed 2)
+ \item Support multicore systems
+ \item Mainline kernel + glibc + tools
+ \item Methods suitable for pre-existing SW intensive systems
+\end{itemize}
+
+}
+\frame{
+\frametitle{SIL2LinuxMP Context}
+
+\begin{center}
+\includegraphics[width=6cm]{images/context.png}
+\end{center}
+
+}
+
+\frame{
+\frametitle{The Goal}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Basic constraints}
+
+\begin{itemize}
+ \item Minimize kernel $<$-$>$ follow mainline
+ \item Minimize safety related runtime env
+  \begin{itemize}
+   \item glibc
+   \item busybox runtime environment
+   \item Handle cgroups "manually" -$>$ minimal launcher
+  \end{itemize}
+ \item Compliant development of safety related applications
+ \item Push the full-featured (non-safe) OS into a container 
+ \item Minimize/control sharing of resources between safe/non-safe tasks
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Arch 4 - prototype architecture}
+
+\begin{center}
+\includegraphics[width=6.0cm]{share/images/arch4.png}
+\end{center}
+\pause
+\begin{center}
+\includegraphics[width=6.0cm]{share/images/arch4_div_hard.png}
+\end{center}
+think of it as a "distributed system on one chip"
+}
+
+\frame{
+\frametitle{SIL2LinuxMP Selection}
+
+\begin{center}
+\includegraphics[width=6cm]{images/model.png} 
+\end{center}
+
+Selection has been formalized in the context of 61508-1 Ed 2 as Clause 7.X
+"E/E/PE safety-related software element selection" - pennding review by TueV
+Rheinland.
+
+}
+
+\frame{
+\frametitle{Adjusted software DLC}
+
+\begin{center}
+\includegraphics[width=5.2cm]{images/61508_3_figure6.png} 
+\pause
+\includegraphics[width=5.2cm]{images/DLC_split2.png} 
+\end{center}
+
+}
+
+\frame{
+\frametitle{Example: Isolation Techniques}
+
+Available technologies to improve non-interference
+
+\begin{itemize}
+ \item Control Groups
+ \item Namespaces
+ \item Seperate filesystem (images/media)
+ \item Replicated glibc/busybox
+ \item Limit system calls (seccomp)
+ \item Real devices managed by core-system
+ \item PALLOC - partitioning allocator
+ \item ABI diversity
+\end{itemize}
+
+Functionality + level of assurance -$>$ safety functional capability
+
+}
+
+
+\frame{
+\frametitle{Big picture of DLC/SLC}
+
+\begin{center}
+\includegraphics[width=5.3cm]{images/big_picture.eps} 
+\end{center}
+
+}
+
+\frame{
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item If you want to utilize FLOSS -$>$ fix the processes first
+ \item IEC 61508 was not really conceived with selection as primary strategy in
+       mind - but it \textbf{is} doable.
+ \item IEC 61508 is robust enough to provide a solid foundation for
+       formalizing element selection (Route $3_S$) as primary strategy
+ \item The process adjustments are in review (TueV Rheinland) ... lets see
+ \item Based on the final processes the method set will be selected
+ \item Applying this to GNU/Linux RTOS will not be trivial - but looks doable
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{}
+
+\begin{center}
+ \huge{Thanks !}
+\end{center}
+\vspace{2.0 cm}
+\begin{center}
+\includegraphics[width=3.0cm]{share/images/OSADL-small} 
+\end{center}
+\begin{center}
+\tt{http://www.osadl.org/SIL2}
+\end{center}
+}
+
+\end{document}

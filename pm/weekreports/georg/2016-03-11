@@ -1,0 +1,33 @@
+2016-03-11 4h
+
+The main problem which can be adressed with using virtfs is data communication
+between the host and the guest system. In autosub, we needed to transfer data
+into the guest before running guest code, collecting results, and transfering
+data back. There I used a simple /dev/sda tarball, one for input, and if i
+remember correctly a seperate one for the logfile, maybe just txt format.
+Similar for cubietruck, where we need to transfer some binaries. Especially JHS,
+where we need to compile the kernel modules and utilites within the guest system.
+Several alternatives so far failed (that is, too much overhead), like network
+filesystems. we really dont want to use SMB, no NFS. sshfs with fuse could work,
+but needs network configuration and autossh login.
+
+Another trick I've been using is packing it all into a single cpio archive.
+This is very nice if we only have to deal with small prototypes like the
+netlink stuff, where we only have a handful of files and a small init script.
+But this trick can only be used for tranfering data into the guest, the ramdisk
+is read-only, and only for small amounts of data.
+
+Therefore, qemu virtfs seems a very good option for all those projects, and the
+neccessary 9p filesystem kernel module is even enable by default in debian.
+Just some minor issues: I usually prefer running qemu as unpriviledged user,
+which could cause some troubles (limitations) with this method. I would avoid
+any special UID mapping, hopefully UID and GID 1000 is fine for most problems.
+
+we cannot use that method for root-filesystems, at least there is no way to
+install a bootloader like uboot or grub into the first records, this is a
+virtual filesystem, and not a virtual block device. also, setuid, sticky bits,
+device files, ... would pretty surely cause troubles, especially UID mapping.
+
+on the other hand, it would be very very nice if we could even use this method
+for minimal kernels (static 9p) + busybox, I should give it a try if I have
+some spare time.

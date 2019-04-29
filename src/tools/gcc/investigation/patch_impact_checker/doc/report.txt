@@ -1,0 +1,91 @@
+
+Needs D: tracepoint loc:134
+----
+ {'line': 134, 'mode': 'def', 'pos': 1, 'file': 'include/trace/events/timer.h', 'name':
+ '__tracepoint_hrtimer_init', 'sym': 103, 'base_type': 'struct tracepoint'} ----
+
+
+are contstructions like: 
+
+TRACE_EVENT(hrtimer_init,
+
+    TP_PROTO(struct hrtimer *hrtimer, clockid_t clockid,
+         enum hrtimer_mode mode),
+
+    TP_ARGS(hrtimer, clockid, mode),
+
+    TP_STRUCT__entry(
+        __field( void *,        hrtimer     )
+        __field( clockid_t,     clockid     )
+        __field( enum hrtimer_mode, mode        )
+    ),
+
+    TP_fast_assign(
+        __entry->hrtimer    = hrtimer;
+        __entry->clockid    = clockid;
+        __entry->mode       = mode;
+    ),
+
+    TP_printk("hrtimer=%p clockid=%s mode=%s", __entry->hrtimer,
+          __entry->clockid == CLOCK_REALTIME ?
+            "CLOCK_REALTIME" : "CLOCK_MONOTONIC",
+          __entry->mode == HRTIMER_MODE_ABS ?
+            "HRTIMER_MODE_ABS" : "HRTIMER_MODE_REL")
+);
+
+which creates a defintion of a function like: __tracepoint_hrtimer_init
+
+withhelp of: 
+
+#undef TRACE_EVENT
+#define TRACE_EVENT(name, proto, args, tstruct, assign, print)  \
+    DEFINE_TRACE(name)
+
+
+----------------------------------------------------------------------------------
+
+--> NEED TO DO: ['__u'] of :__u
+DBG Search it: {'line': 470, 'mode': '-r-', 'pos': 16, 'file': 'kernel/time/timer.c', '
+name': '__u', 'sym': 108, 'base_type': 'union :__u'} cu: kernel/time/timer.c
+Needs D: tracepoint loc:134
+
+#define __READ_ONCE(x, check)                       \
+({                                  \
+    union { typeof(x) __val; char __c[1]; } __u;            \
+    if (check)                          \
+        __read_once_size(&(x), __u.__c, sizeof(x));     \
+    else                                \
+        __read_once_size_nocheck(&(x), __u.__c, sizeof(x)); \
+    __u.__val;                          \
+})
+#define READ_ONCE(x) __READ_ONCE(x, 1)
+
+
+----------------------------------------------------------------------------------
+
+--> NEED TO DO: ['__u'] of :__u
+DBG Search it: {'line': 161, 'mode': '-r-', 'pos': 9, 'file': 'kernel/time/posix-timers
+.c', 'name': '__u', 'sym': 108, 'base_type': 'union :__u'} cu: kernel/time/posix-timers
+.c
+
+#define hlist_for_each_entry_rcu(pos, head, member)         \
+    for (pos = hlist_entry_safe (rcu_dereference_raw(hlist_first_rcu(head)),\
+            typeof(*(pos)), member);            \
+        pos;                            \
+        pos = hlist_entry_safe(rcu_dereference_raw(hlist_next_rcu(\
+            &(pos)->member)), typeof(*(pos)), member))
+
+
+
+----------------------------------------------------------------------------------
+
+Usage of this constructs:
+
+
+unsigned int            in_hrtirq   : 1,
+                        hres_active : 1,
+                        hang_detected   : 1;
+
+
+in_hrtirq, hres_active, hang_detected --> can be found with ctags ! 
+

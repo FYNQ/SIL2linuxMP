@@ -1,0 +1,507 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Debian Legal Aspects},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={Debian Legal},%
+	pdfkeywords={Free Software, FLOSS, License}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Debian GNU/Linux - legal issue management}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Debian GNU/Linux
+\item debian-legal
+\item Some Examples
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{Context}
+
+\frame{
+\frametitle{Linux for Industrial systems}
+
+\begin{itemize}
+\item Satisfy Demands:
+ \begin{itemize}
+ \item Security demands 
+ \item Performance demands 
+ \item Functional requirements
+ \end{itemize}
+\item Satisfy Certification/Qualification ?
+ \begin{itemize}
+ \item Standardization
+ \item Established concepts
+ \item Breadth of deployment
+ \item Development model
+ \end{itemize}
+\end{itemize}
+
+ Functionally its all/mostly there - legal aspects may not be ignored though.
+ 
+}
+
+\frame{
+\frametitle{What is Debian GNU/Linux}
+
+\begin{itemize}
+\item Long Term: published planing, road-map and archiving
+\item Stable: Development Policies and DLC
+\item Established QA: Documentation and Test Systems 
+\item Large Community
+\item Wide Architecture support
+\item Security
+\item Availability of resources
+\item \textbf{Licensing and Legal Information}
+\end{itemize}
+
+That is not saying other distributions are bad or don't consider these
+issues!
+
+}
+
+\frame{
+\frametitle{Debian GNU/Linux}
+
+\begin{itemize}
+\item Kernel: Linux (Hurd/kFreeBSD in the works)
+\item Core Software: a lot of GNU software
+\item Add-ons: Other free software projects
+\item Non-Free: integration of contrib/non-free software
+\item Currently 37500 \textbf{maintained} packages
+\end{itemize}
+
+  All packages in Debian are free according to the Debian Free Software
+Guidelines
+
+}
+
+\section{Legal framework}
+
+\frame{
+\frametitle{Who is behind Debian GNU/Linux }
+
+Its center piece is the The Constitution
+http://www.at.debian.org/devel/constitution
+
+\begin{itemize}
+\item The General Policies: http://www.at.debian.org/doc/debian-policy/
+\item The Organization: http://www.at.debian.org/intro/organization
+\item Package Maintainers: http://www.at.debian.org/devel/people
+\item Home-Page: www.debian.org and local mirrors e.g. www.at.debian.org 
+\item The Mailing lists: http://lists.debian.org/
+\end{itemize}
+
+Debian is an open-community driven distribution with well defined
+organizational structure developed out of this community.
+
+}
+
+\begin{frame}[fragile]
+\frametitle{The DFSG}
+
+\begin{verbatim}
+  The Debian project is  a strong supporter of free 
+  software.  Since many different licenses are used
+  on software,  a  set  of  guidelines, the  Debian 
+  Free Software  Guidelines  (DFSG) were  developed 
+  to come up with  a  reasonable definition of what 
+  constitutes  free  software. Only  software  that 
+  complies with the DFSG  is  allowed  in  the main 
+  distribution of Debian.
+\end{verbatim}
+
+ The DFSG is a first legal barrier to prevent problematic code to actually
+enter the debian distribution.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Types of packages}
+
+ The package is the basic unit of software distribution in Debian.
+
+\begin{itemize}
+ \item main: DFSG-compatible packages
+ \item non-free: non-DFSG compatible packages
+ \item contrib: if it is DFSG-compatible but depends on other packages in 
+          the non-free section, it goes into contrib
+\end{itemize}
+
+ All packages can be re-built from sources provide, using tools provided and
+applying procedures documented.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Well defined packaging}
+
+\begin{itemize}
+ \item Overall packaging: http://www.debian.org/doc/packaging-manuals/
+ \item Licenses: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+ \item Automation: license checks during dh\_make execution
+ \item Awareness: with the strong focus on license issues there is a strong
+awareness of license issues in the Debian development community.
+\end{itemize}
+
+ With license checking being automated and well integrated in the overall DLC
+the probability of detection license problems becomes very high
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Copyright management}
+
+\begin{itemize}
+ \item standard format
+ \item machine-interpretable format for the debian/copyright file
+ \item handles all known cases (which probably is exhaustive by now)
+ \item has a proper process in place to accommodate changes over time
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Debian Copyright format}
+
+\begin{verbatim}
+Format: packaging-manuals/copyright-format/1.0/
+Upstream-Name: SOFTware
+Upstream-Contact: John Doe <john.doe@example.com>
+Source: http://www.example.com/software/project
+Disclaimer: optional.
+Comment: optional.
+License: optional.
+Copyright: optional.
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Debian Copyright file format}
+
+\begin{verbatim}
+Files: *
+Copyright: 1975-2010 Ulla Upstream
+License: GPL-2+
+Comment: optional.
+
+Files: debian/patches/fancy-feature
+Copyright: 2010 Daniela Debianizer
+License: GPL-3+
+Comment: optional.
+\end{verbatim}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Managing distribution of packages}
+http://www.debian.org/doc/manuals/distribute-deb/distribute-deb.html
+
+\begin{enumerate}
+ \item package it
+ \item distribute and/or integrate into Debian
+ \item find out whether they are DFSG-compatible
+ \item file a ITP (Intent To Package) via reportbug as package "wnpp"
+    http://www.debian.org/devel/wnpp/index.en.html
+\end{enumerate}
+
+\end{frame}
+
+\section{debian-legal}
+
+\begin{frame}[fragile]
+\frametitle{Debian Legal}
+
+\begin{itemize}
+\item Topic: Discussions about legality issues such as copyrights, patents etc.
+\item Posting address: debian-legal@lists.debian.org
+\item moderation; posting is allowed by anyone.
+\item Archive: https://lists.debian.org/debian-legal/
+\item Status: active 600+ members
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Community activity}
+\begin{center}
+\includegraphics[width=8cm]{debian-legal.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{The purpose of debian-legal}
+
+\begin{enumerate}
+\item Minimizing the probability that Debian, or contributers to Debian will be involved in legal action arising from Debian's distribution or modification of software.
+
+\item Making sure that our users' expectation that all software in Debian meets the terms of the DFSG is met.
+
+\item Trying to meet our obligation to the free software community not to label
+things  as DFSG free that turn out not to be DFSG free.
+\end{enumerate}
+
+https://lists.debian.org/debian-legal/2004/04/msg00196.html
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What answers to get from debian-legal ?}
+
+
+\begin{itemize}
+ \item draft licenses review/comments (and flames...)
+ \item DFSG compliance
+ \item Is license XXX compatible with YYY
+ \item Is license XXX compatible with DFSG
+ \item Pinpointing lawyer-bombs "or otherwise", "in the same form and location"
+\end{itemize}
+
+They might not always have answers but they often will help clarify the
+question and can provide pointers to information.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Reporting to debian-legal}
+
+\begin{itemize}
+ \item Suspected license violations
+ \item Packaging issues and license dependencies 
+ \item unclear points in licenses
+ \item patent issues with packages
+ \item trademark violations in Debian packages
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Debian Enhancement Proposal (DEP 5)}
+
+\begin{verbatim}
+SPDX Open Source License Registry.
+   SPDX is an attempt to standardize a format 
+   for communicating the components, licenses 
+   and copyrights associated  with a software 
+   package.   It  and   the  machine-readable 
+   debian/copyright  format  attempt   to  be 
+   somewhat   compatible.  However,  the  two 
+   formats  have  different aims, and  so the 
+   formats are different. The DEP5  wiki page 
+   will  be used  to  track the  differences.
+\end{verbatim}
+
+http://dep.debian.net/deps/dep5/\#rationale
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Management of proposals}
+
+\begin{itemize}
+\item https://wiki.debian.org/Proposals/CopyrightFormat
+\item Development: https://wiki.debian.org/Proposals/CopyrightFormat/Archive
+\item Final: integrate into docs at: http://www.debian.org/doc/debian-policy/
+\item http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+\item Integrate into tools: licensecheck2dep5 -$>$ dh\_make
+\end{itemize}
+
+ In the meantime the copyright format is fully integrated into the package
+management and the necessary tools are in place to check during package
+build.
+
+\end{frame}
+
+
+\section{A few (random) examples}
+
+\begin{frame}[fragile]
+\frametitle{Contributory Infringement - no source only}
+
+\begin{verbatim}
+There's a reason for us not to distribute debian 
+sources only: contributory infringement.
+
+I'd rather not try to explain this legal concept,
+but for those who  haven't encountered it before:  
+If you make  it  possible  for someone to violate 
+copyright, and  encourage them to  do so, you may 
+be responsible  for  copyright violation. This is
+why   publically    available  photocopiers  have 
+notices on them about copyright law:
+\end{verbatim}
+
+http://lists.debian.org/debian-legal/1998/12/msg00014.html
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Examples of side-effects}
+
+\begin{verbatim}
+> This makes SWI Prolog non-free because of one its
+> licensing clause:
+
+>    6.  If  you  base  research  on SWI-Prolog and
+>  publish  on  this  research,  you  must  include 
+>  appropriate acknowledgements  and  references to
+>  SWI-Prolog in your publication.
+
+IMHO  that  is  a  restriction on use and fails the 
+present  DFSG.  It  is  also  so  vague  as  to  be 
+impossible to comply with.
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Creating your own license Examples}
+
+\begin{verbatim}
+Many  people  write  their  own license. This is 
+frowned upon as writing a license that does what
+you want involves  subtle  issues. Too often the
+wording  used  is  either  ambiguous  or  people 
+create conditions that conflict with each other.
+Writing  a  license that would hold  up in court 
+is even harder. Luckily, there are  a  number of 
+licenses already written that probably  do  what
+you want.
+\end{verbatim}
+
+ There may be some reasons for creating your own license but it is a bad
+idea in most cases - if you think you need a new license post your draft to
+debian-legal and see how many existing licenses there are that might fit.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Historic Examples}
+
+\begin{itemize}
+ \item TrollTech QPL discussion
+   http://lists.debian.org/debian-legal/1998/11/msg00005.html
+ \item Using the QPL discussion
+   https://lists.debian.org/debian-legal/2004/04/msg00233.html
+ \item VIM license discussion
+   https://lists.debian.org/debian-legal/2001/12/msg00457.html
+ \item X-Oz License summary of findings
+   https:/lists.debian.org/debian-legal/2004/03/msg00000.html
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item Debian package management has a strong focus on legal issues
+ \item The packaging system automates basic license checking
+ \item Any package undergoing review for acceptance will also under go legal
+  review
+ \item If your product builds on Debian main only you have a very low residual
+  legal risk
+ \item Building on contrib/non-free requires you to review all relevant license
+   information but at least it is available !
+\end{itemize}
+
+ Debian GNU/Linux is not risk free with respect to legal issues but it can
+make your life a lot easier                                                          
+\end{frame}
+
+\frame{
+\frametitle{}
+\vspace{2.0cm}
+\bigskip
+\begin{center}
+ \huge{Thanks !}
+\end{center}
+\vspace{1.4cm}
+\begin{center}
+\includegraphics[width=2.0cm]{share/images/OSADL-logo}
+\end{center}
+}
+
+\end{document}

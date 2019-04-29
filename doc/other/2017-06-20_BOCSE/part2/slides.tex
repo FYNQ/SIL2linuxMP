@@ -1,0 +1,619 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Compliance route},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={FLOSS, Safety, Route}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux Qualification - Compliance Route}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{June 20, 2017}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+ \item Compliance
+ \item Route $3_S$
+ \item DLC adjustments
+ \item Conclusions
+\end{itemize}
+
+}
+
+\section{Compliance}
+
+\begin{frame}
+\frametitle{Compliance / Conformance}
+
+\emph{4 Conformance to this standard}
+\begin{itemize}
+ \item 4.1: demonstrated that all relevant requirements have been satisfied
+       to the required criteria (SIL / SC) and;
+ \item 4.1 for each clause or sub-clause, all the objectives have been met.
+ \item 4.2 ...exemption from compliance with such requirements is acceptable
+if
+       justified -$>$ mapping / interpretation
+ \item 4.3 Product or application sector international standards
+       shall take into account ISO / IEC Guide 51 and IEC Guide 104.
+\end{itemize}
+
+ Note that sector standards are generally focused on low-complexity systems and
+refer back to IEC 61508 for high-complexity (type-B) systems\\
+
+Summary: \textbf{Satisfy the objectives}; following IEC 61508 line-by-line is
+\textbf{not} the intention.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Concept of Route}
+
+\begin{itemize}
+ \item Predefined set of compliance requirements in a particular context
+ \item Adjustments of measures / techniques for selected approach ($1_S$,$2_S$,$3_S$)
+ \item Conceptual guidance for primary compliance argument
+ \item Our interpretation: select one main route, limit invocation of
+       route $2_S$ to justified special cases only, and resort to $1_S$
+       whenever the element is new.
+\end{itemize}
+
+ Routes are not done - they are a high-level structural adjustment of the
+ overall clauses and are the first level of tailoring needed for
+ any safety related system.
+ 
+\end{frame}
+
+\begin{frame}
+\frametitle{Routes for the Future ?}
+
+ Can we, at this point, encode compliance routes for future technologies ?
+ Using application sector standards like ISO 26262 which reflects 
+ the consolidated state-of-the-art for micro-controller type
+ automotive units ?
+\pause
+ Do we need safety standards to address growing complexity ?
+ AI, C++, multi-core, hardware acceleration ?
+\pause
+ Even IEC 61508 Ed 2 will have a very hard time with that...
+\pause
+ It is the job of the industry to realize this \textbf{on time} and 
+ prepare for the safety-related systems of the next decade.
+\end{frame}
+
+\begin{frame}
+\frametitle{Compliance Routes}
+
+IEC 61508 Compliance Routes for safety-related elements / systems
+\begin{itemize}
+ \item "$1_S$: compliant development"
+ \item "$2_S$: proven in use"
+ \item "$3_S$: assessment of non-compliant development"
+\end{itemize}
+
+SIL2LinuxMP focuses on Route $3_S$ but also invokes the other compliance
+routes in restricted / special cases.
+
+\end{frame}
+
+\section{Route $3_S$}
+
+\begin{frame}
+\frametitle{Compliant Development}
+
+ Route $1_S$ is "simply" applying IEC 61508
+ addressing systematic capabilities
+\begin{itemize}
+ \item HW / system -$>$ part 2
+ \item SW -$>$ part 3
+ \item Parts 1,2,3 strongly interrelated
+\end{itemize}
+
+ To some extent IEC 61508 is focused on compliant development.
+ Other compliance routes must be "developed" by
+ \textbf{mapping / interpretation}
+ and by \textbf{systematically justifying divergence} in the context of
+ the intent of each of the clauses.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Justifying Divergence}
+
+\begin{itemize}
+ \item 7.1.4.3 \emph{Unless justified, each phase of the overall safety life-cycle shall
+ be applied and the requirements met.} [61508-1 Ed 2]
+  \begin{itemize}
+   \item Tailoring at all levels is permitted provided it is justified
+  \end{itemize}
+
+ \item 7.1.2.5 \emph{Any customization of the software safety life-cycle shall be
+ justified on the basis of functional safety.} [61508-3 Ed 2]
+  \begin{itemize}
+   \item The achievement of functional safety is the only metric
+  \end{itemize}
+
+ \item 7.1.2.6 \emph{Quality and safety assurance procedures shall be integrated into
+ safety life-cycle activities.} [61508-3 Ed 2]
+  \begin{itemize}
+   \item Assurance-driven selection of measures / techniques
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Route HOWTO in a Nutshell}
+
+\begin{itemize}
+ \item Mapping -$>$ clarify flow of argument
+ \item Interpretation -$>$ remove ambiguity / uncertainty of clauses
+ \item Tailoring of requirements (de-scope, endorse or modify)
+ \item Selection of measures / techniques
+ \item Tailoring of measures / techniques
+ \item Justify it all with respect to
+  \begin{itemize}
+   \item Achievement of systematic coverage of objectives
+   \item Completeness with respect to dependencies
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Assessment of Non-compliant Development - Strategy}
+
+SIL2LinuxMP is not a pure strategy (actually $3_S$ references $2_S$ in
+7.4.2.13 e), but the focus is on:
+\begin{itemize}
+  \item defining the overall lifecycle needs and providing a decomposition
+        into:
+   \begin{enumerate}
+    \item those elements that can be integrated into the non-safety
+          DLC  with ease (applications running inside the general-purpose OS container)
+    \item those elements that need some support / evidence from the DLC
+    \item and those that can be placed in a dedicated  SLC
+   \end{enumerate}
+  \item mapping the existing evidence / args
+  \item highlighting deficiencies that will cause problems if not addressed
+        now.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Route $3_S$ Requirements Overview}
+
+\begin{enumerate}%[a)]
+\item Documented software safety requirements
+\item Satisfies the objectives of 61508-3
+\item Documented design
+\item Evidence includes the hardware
+\item Evidence of systematic Validation \& Verifcation
+\item Freedom from side-effects of dead code
+\item Credible failures have been identified
+\item Well-defined configuration
+\item Satisfaction of safety manual constraints
+\end{enumerate}
+ Note that this is really \textbf{very much} simplified - effectively
+7.4.2.13 will fan out to the entire part 3 - All it is doing is
+"context-switching". It is not a .."one-clause certification``
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Route $3_S$: Some Issues with 61508 Ed 2}
+
+\begin{itemize}
+ \item inconsistencies (loops, missed clauses, inapplicability)
+ \item verification not adjusted for $3_S$
+ \item Measures / techniques that assume $1_S$
+ \item Properties in Annex C that assume $1_S$ (global application)
+\end{itemize}
+
+Overall though, Route $3_S$ is surprisingly clean given that it was only introduced in
+Ed 2 (Ed 1 had -3 7.4.2.11 which is, to some extent, the imprecise kernel of
+,,Assessment of non-compliant development`` in Ed 2)
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Route $3_S$: Consequences}
+
+\begin{itemize}
+ \item Functional selection -$>$ assurance-driven selection
+ \item Measures / Techniques -$>$ selection criteria
+ \item Modularization:
+  \begin{enumerate}
+   \item Element potentials $<$-$>$ assurance capabilities
+   \item Potential dependencies $<$-$>$ high-level property contribution
+   \item Dependencies' impact $<$-$>$ SW-architectural constraints
+   \item Impact $<$-$>$ documented hierarchy to allow maintenance / change
+  \end{enumerate}
+\end{itemize}
+
+ Route $3_S$ does not induce a particular DLC at the normative level - but
+practically, there are strong dependencies. The SIL2LinuxMP solution is
+ \textbf{one of many, not "the", solution} - The key point is IEC 61508 Ed 2 is, in
+ fact, flexible enough to accommodate such paradigm shifts.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{What Relation of 61508 to Sector Standards is Needed ?}
+\pause
+%hofrat
+\begin{center}
+\includegraphics[width=6cm]{share/images/61511_relation.png}                           
+$[$ Source: IEC 61511-1 Ed 2 $]$
+\end{center}
+
+
+\end{frame}
+
+\section{DLC}
+
+\begin{frame}
+\frametitle{DLC Adjusted for Software Selection in $3_S$}
+
+\begin{center}
+\includegraphics[width=5.2cm]{share/images/61508_3_figure6.png}                           
+\pause
+\includegraphics[width=5.2cm]{share/images/DLC_split2.png}
+\end{center}
+
+ Assurance must be clarified before selection. The residual
+issues / findings can then be managed with a tolerable number of SACs.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{System-Level Route}
+
+\begin{itemize}
+ \item System Requirements 
+  \begin{itemize}
+   \item Hazard-Driven Decomposition -$>$ derived requirements
+   \item 61508-1 Ed 2 7.2-7.3-7.4
+  \end{itemize}
+ \item System Design:
+  \begin{itemize}
+   \item Hazard Driven Decomposition -$>$ coupling / cohesion -$>$
+         architecture
+   \item 61508-1 Ed 2 7.5/7.6 -$>$ 7.X (Selection)
+  \end{itemize}
+ \item Detailed System Design:
+  \begin{itemize}
+   \item Fan-out into elements (via 7.6+7.X)
+   \item Per-element Acceptance and Test Criteria (ATC) + Assessment Reports
+(AR)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Element-Level Route (kernel)}
+
+\begin{itemize}
+ \item Element Requirements:
+  \begin{itemize}
+   \item Suitability of requirements -$>$ reference "pure" POSIX
+   \item History / evolution of requirements -$>$ completeness / consistency
+   \item Compliance testing (in the cases of established standards like
+         POSIX 1003.13) 
+  \end{itemize}
+ \item Element Design:
+  \begin{itemize}
+   \item Generic: Layered argument approach - Monolithic UNIX kernel (1969)
+   \item Unspecific technology-aware: GNU/Linux - evolution as POSIX-OS since 1991 
+         (stated goal: POSIX compliance)
+   \item Specific technology-aware: ARM 64, kernel 4.9.42, glibc-2.19,
+         gcc-... -$>$ assessment of design-level faults (by root-cause
+         analysis)
+  \end{itemize}
+\end{itemize}
+ 
+\end{frame}
+
+\begin{frame}
+\frametitle{Adjusted DLC}
+
+\begin{center}
+\includegraphics[width=7cm]{share/images/DLC_split2.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Regaining Flexibility}
+
+  DLC tailoring for components (system is probably always $1_S$)
+\begin{itemize}
+ \item Component level
+  \begin{itemize}
+   \item software elements
+   \item tools
+   \item methods
+  \end{itemize}
+ \item Constraints
+  \begin{itemize}
+   \item This is \textbf{NOT SEooC} there is no "safety out-of-context" and there never will be
+   \item Maybe it should be Safety Element in Artificial Context ?
+   \item If dependencies are not explicitly managed, the whole system would become too rigid
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Treatment in SIL2LinuxMP}
+
+\begin{itemize}
+ \item Software element
+  \begin{itemize}
+   \item Route $3_S$ mapping 
+   \item Clause-by-clause interpretation
+   \item -1 Clause 7.X formalization of selection
+  \end{itemize}
+ \item Tools
+  \begin{itemize}
+   \item 7.4.4 more or less unmodified
+  \end{itemize}
+ \item Methods
+  \begin{itemize}
+   \item "Annex Q" formalized tailoring
+   \item "Annex R" formalized introduction of new measures / techniques
+  \end{itemize}
+\end{itemize}
+  
+ All these elements are integrated into an overall work- and information-flow
+
+\end{frame}
+
+\begin{frame}
+
+\frametitle{Process Overview - Big Picture - Phase 1}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/big_picture_higlevel_slides_1.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Process Overview - Big Picture - Phase 2}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/big_picture_higlevel_slides_2.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Process overview - Big Picture - Phase 3}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/big_picture_higlevel_slides_3.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Use-Case/DRM Concept}
+
+\begin{itemize}
+ \item Use-Case: Capture functionality
+  \begin{itemize}
+   \item Pseudocode-level functional description
+   \item Abstract resource estimates -$>$ data dictionaries
+   \item Origin trace / dependency trace
+   \item Explored by HAZOP sessions
+  \end{itemize}
+ \item Design Requirement Mission (DRM): Capture transitional effects
+  \begin{itemize}
+   \item Process specifications and transition tables (FSMs)
+   \item Transitions covered by HAZOP keywords early / late
+  \end{itemize}
+\end{itemize}
+
+ The Use-Case is taken as the best-effort approximation of a yet unknown
+application (sometimes a functional prototype) and explored to develop a
+hazard-driven design for the intended functionality.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Use-Case Decomposition}
+
+\begin{enumerate}
+\item Top-level goal: Intent statement
+\item Technology-agnostic analysis
+ \begin{itemize}
+  \item Concept development / validation
+   \begin{itemize}
+    \item Safety application conditions (SACs)
+   \end{itemize}
+  \item Derived concepts / concept extensions
+   \begin{itemize}
+    \item Derived safety application conditions
+   \end{itemize}
+ \end{itemize}
+\item Unspecific technology-aware analysis
+ \begin{itemize}
+ \item Technology selection validation
+   \begin{itemize}
+    \item Safety application conditions
+   \end{itemize}
+ \item Derived technology/technology adjustments
+   \begin{itemize}
+    \item Derived safety application conditions
+   \end{itemize}
+ \end{itemize}
+\item Specific technology-aware analysis
+ \begin{itemize}
+  \item Element selection criteria
+   \begin{itemize}
+    \item Safety application conditions
+   \end{itemize}
+ \end{itemize}
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Managing Analysis}
+
+\begin{itemize}
+ \item Prerequisites
+  \begin{itemize}
+   \item Origin of requirements context known / traced
+   \item Analytic events that emitted requirement known
+   \item Hierarchical decomposition -$>$ impact partitioning
+   \item SACs emitted at all levels of analysis and review
+  \end{itemize}
+ \item Handling in SIL2LinuxMP
+  \begin{itemize}
+   \item Partitioning the system into elements -$>$ ATC / AR
+   \item Managing the safety case by layering -$>$ RMTOO \& GSN
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Managing Changes}
+
+What is with new components and their dependencies ? 
+\begin{itemize}
+ \item Making impact analysis manageable
+  \begin{itemize}
+   \item Defined dependency trees based on hazard-driven decomposition
+   \item Monitoring: community channels
+   \item Freeze-and-grow: continuous update
+   \item Origin of derived requirements traceable to "emitting hazard"
+  \end{itemize}
+ \item Mandatory automation
+  \begin{itemize}
+   \item Patch-impact tools
+   \item DLC data-mining of community projects
+   \item Long-term measurements in OSADL's QA-Farm
+   \item HAZOP tool: traceable origin, documented rationale
+  \end{itemize}
+\end{itemize}
+
+With rapidly changing systems (e.g. kernel security updates) we need system descriptions that ensure maintainability of overall safety properties.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Guidance on Changes ?}
+ Do standards provide enough guidance for rapidly changing systems ?
+\pause
+\end{frame}
+\begin{itemize}
+ \item Security updates 
+ \item HW availability issues of complex systems
+ \item Regulatory changes
+ \item Data and algorithm update needs in the field
+\end{itemize}
+
+\begin{frame}
+\frametitle{Concluding Remarks}
+
+Your target is ISO 26262 ? Then sit down and read 61508 Ed 2 first:
+
+\begin{itemize}
+ \item Read it first - take your time
+ \item How: 
+  \begin{itemize}
+   \item part 1 (with part 4 and 7 on your desk)
+   \item part 5  
+   \item part 2 (with part 4,7 and 1 on your desk)
+   \item part 3 (with part 4,7 and 1,2 on your desk)
+   \item part 6 ... \emph{iterate if necessary}
+  \end{itemize} 
+ \item Make sure all engineers involved in the safety related project read
+it (CM, QA, testers, coders, managers, pizza-deliverer...)
+\end{itemize}
+
+ The big problem - there is no fast route into 61508 and derived standards - if you
+don't have the time in your plan - don't do safety.                                  
+  
+\end{frame}
+
+\end{document}

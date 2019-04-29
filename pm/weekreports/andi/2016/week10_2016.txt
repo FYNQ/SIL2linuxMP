@@ -1,0 +1,86 @@
+07.03.
+
+	mostly travel to Heidelberg, some brainded work in the train:
+	replace a couple of abbreviations and worked on the webinterface
+	to build_developers_db.py output.
+
+notes from Milestone Meeting 08.03./09.03.:
+	
+	Documents shall be easier available -- just having the https link
+	available seems not to be sufficient. One point given by Bernhard
+	Nölte was, that it may be necessary to send out requests for
+	people to review documents once they are in a reviewable state.
+	The problem remains, that review needs to be fed back in a mergeable
+	form, preferable (ordered by preference) as:
+
+		- directly into the GIT repo.
+		- patches to the mainling list
+		- informal comments to the mailing list
+
+	It won't be possible that everyone sends in pdfs with little yellow
+	"stick-note"-style comments as this would significantly increase the
+	effort from our side and destroy traceability.
+
+	---
+
+	ARTech and STW don't have use cases, but want to create a generic
+	platform, the application itself will be developed by their customers,
+	thats why they don't see the possibility of writing a use-case. Instead
+	they would prefer to directly provide a list of capabilities that the
+	platform needs to provide as an input.
+	A Workshop for how those capabilities are/can be presented shall be held.
+
+	---
+	
+	DB4SIL2 should also collect meta-data on a per "execution of test-excutable"
+	basis. The data we need here is the result of the test (at the very least
+	successful/failed). More importantly a file that contains the consecutive
+	syscalls and the hash of trace should be created. From this list it is
+	then possible to do correlation analysis -- correlation between consecutive
+	calls of the same syscall as well as consecutive calls of different
+	syscalls.
+
+	---
+
+	Nicholas stats on assertion programming he gathered by cocci script; we
+	should apply the minimization approach of Hitachi to this and remove wrapper
+	functions and empty functions from the count of considered functions, as
+	there won't be any defensive structures in these empty and wrapper functions.
+
+	---
+
+	In Hashimotos slides the decrease of nodes/edges in the function callgraph
+	in the minimized tree was highlighted. In theory this reduced count should
+	be the same as the count of ncc (not sure though) -- this should be
+	investigated!
+
+	---
+
+	Hitachi is interessted in testing the HAZOPTool, we should thus organize
+	another example session -- the same example as last time can be used, as
+	the session will be performed with a different group of people.
+
+
+11.03.:
+	Refreshed my memory on System.map:
+
+		http://linuxmafia.com/faq/Kernel/systemmap.html
+		http://rlworkman.net/system.map/
+
+	Reduction of the function callgraph (removal of inlined functions):
+	The only way I see to do this is by using the System.map (nm output);
+	This has the disadvantage that we don't know whether or not a function
+	was inlined for a specific call, we only can find out if it was inlined
+	for ALL calls of that function. BUT it will reduce the functions that
+	we can't see in the ftrace output; and worst case the function call
+	graph will still be "larger" (means: more nodes/edges) than the
+	callgraph we see in the ftrace output. Thus we are on the safe side here
+	here. If a better method could be found that would be great, but I don't
+	see this at the moment, as it is up to the compiler optimization stages
+	and may change if another compiler version is used and/or the configuration
+	changes a little bit.
+
+	added the saferead.c example to DB4SIL2 repo as basis for reducing funciton
+	callgraphs by removing inline functions. This is necessary, so the
+	functions in the callgraph match the functions that may actually be
+	observed in the ftrace output.

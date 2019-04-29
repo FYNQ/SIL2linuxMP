@@ -1,0 +1,720 @@
+2016-04-26 9h
+
+started around 1300 today
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ vi 2016-04-23
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ #/tmp/vpn/
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ ## georg@tunix:/tmp/vpn/g$ sudo apt-get install network-manager-openvpn-gnome
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ ## coliminder.is-by.us
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ ## /home/georg/linux-stable.git/
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ ## /home/georg/linux-gpio/
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ ## linux 450 from jessie-backports
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ "
+> http://backports.debian.org/
+> ^C
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ date
+Tue Apr 26 18:16:12 CEST 2016
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$
+
+
+https://en.wikipedia.org/wiki/Low_Pin_Count
+linux lpc gpio
+linux mfd
+
+faytech sata boot problem
+http://www.faytech.com/fileadmin/downloads/Manual_faytech_Industrial_Motherboard_Series.pdf
+
+faitech n2800
+http://faytech.co.in/touchscreenpc.html
+http://www.faytech.de/produkte/101zoll-touchscreen-pc-ft10w287410mw4g60gcap/#tab-specification
+http://www.faytech.de/index.php?id=93
+http://cdn2.faytech.com/manuals/Manual_Bedienungsanleitung_faytech_Capacitive_Touch_PC%20V2.0.pdf
+http://cdn2.faytech.com/manuals/Manual_Bedienungsanleitung_faytech_Resistive_Touch_PC%20V2.0.pdf
+http://cdn2.faytech.com/manuals/Manual_fay-002_faytech_Industrial_Motherboard_Series.pdf
+http://cdn2.faytech.com/manuals/Optional_mSATA_Manual.pdf
+http://cdn2.faytech.com/manuals/Manual_fay-001_faytech_Industrial_Motherboard_Series.pdf
+http://www.faytech.de/produkte/faytech-mainboard-ft267410m/
+http://www.faytech.com/services/driver-downloads/
+atom n2800
+
+LPC <-> SIO F81866A <-> GPIO
+
+atom  gpio linux
+http://lxr.free-electrons.com/source/Documentation/gpio/board.txt?v=4.4
+resource conflicts found affecting gpio_ich
+https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1486316
+https://bugzilla.kernel.org/show_bug.cgi?id=44991
+https://bugzilla.kernel.org/show_bug.cgi?id=48811
+lpc_ich
+https://bugzilla.kernel.org/show_bug.cgi?id=44991
+config_gpio_ich
+http://lxr.free-electrons.com/source/drivers/gpio/gpio-ich.c
+http://stackoverflow.com/questions/33059240/using-gpio-pins-on-intel-atom-d525
+grub boot harddisk
+".com32 chain.c32"
+
+## TODO apt-get upgrade, maybe 4.5 from jessie-backports
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$ make-kpkg --jobs=8 --rootcmd=fakeroot --append-to-version=-gpio --initrd kernel_image 2>&1 | tee ../mylog1
+georg@tunix:~/projects.osadl.org/vwm-gpio$ scp linux-image-4.2.1-gpio_4.2.1-gpio-10.00.Custom_amd64.deb quebec@192.168.1.212:~/
+
+root@quebec:~# modprobe gpio_ich
+root@quebec:/sys# uname -a
+Linux quebec 4.2.1-gpio #1 SMP Tue Apr 26 18:45:34 CEST 2016 x86_64 GNU/Linux
+root@quebec:/sys# modinfo gpio_ich
+filename:       /lib/modules/4.2.1-gpio/kernel/drivers/gpio/gpio-ich.ko
+alias:          platform:gpio_ich
+license:        GPL
+description:    GPIO interface for Intel ICH series
+author:         Peter Tyser <ptyser@xes-inc.com>
+depends:        
+intree:         Y
+vermagic:       4.2.1-gpio SMP mod_unload modversions
+parm:           gpiobase:The GPIO number base. -1 means dynamic, which is the default. (int)
+root@quebec:/sys#
+root@quebec:/sys# find /sys/class/gpio/
+/sys/class/gpio/
+/sys/class/gpio/unexport
+/sys/class/gpio/export
+root@quebec:/sys#
+
+root@quebec:/sys# dmesg | grep -i -e gpio
+[    0.000000] Linux version 4.2.1-gpio (georg@tunix) (gcc version 4.9.2 (Debian 4.9.2-10) ) #1 SMP Tue Apr 26 18:45:34 CEST 2016
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-4.2.1-gpio root=UUID=cf513b50-2df6-4ce6-a0fb-8c02aa64c6e0 ro initrd=/install/initrd.gz quiet
+[    0.000000] Kernel command line: BOOT_IMAGE=/boot/vmlinuz-4.2.1-gpio root=UUID=cf513b50-2df6-4ce6-a0fb-8c02aa64c6e0 ro initrd=/install/initrd.gz quiet
+[    1.486179] usb usb1: Manufacturer: Linux 4.2.1-gpio uhci_hcd
+[    1.487770] usb usb2: Manufacturer: Linux 4.2.1-gpio uhci_hcd
+[    1.489652] usb usb3: Manufacturer: Linux 4.2.1-gpio uhci_hcd
+[    1.492080] usb usb4: Manufacturer: Linux 4.2.1-gpio uhci_hcd
+[    1.513493] usb usb5: Manufacturer: Linux 4.2.1-gpio ehci_hcd
+[    2.831627] ACPI Warning: SystemIO range 0x0000000000000530-0x000000000000053F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20150619/utaddress-254)
+[    2.831644] ACPI Warning: SystemIO range 0x0000000000000500-0x000000000000052F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20150619/utaddress-254)
+[    2.831660] lpc_ich: Resource conflict(s) found affecting gpio_ich
+[  163.229474] export_store: invalid GPIO 1
+root@quebec:/sys#
+
+iTCO_wdt               16384  0
+iTCO_vendor_support    16384  1 iTCO_wdt
+mfd_core               16384  1 lpc_ich
+
+
+root@quebec:/sys# dmesg | grep -i -e itco
+[    3.108673] iTCO_vendor_support: vendor-support=0
+[    3.114307] iTCO_wdt: Intel TCO WatchDog Timer Driver v1.11
+[    3.114420] iTCO_wdt: Found a NM10 TCO device (Version=2, TCOBASE=0x0460)
+[    3.117481] iTCO_wdt: initialized. heartbeat=30 sec (nowayout=0)
+root@quebec:/sys#
+
+
+root@quebec:~# cat /proc/sys/kernel/printk
+4	4	1	7
+root@quebec:~# echo 9 >/proc/sys/kernel/printk
+root@quebec:~# cat /proc/sys/kernel/printk
+9	4	1	7
+root@quebec:~#
+
+
+
+[15846.798237] export_store: invalid GPIO 100
+[15869.508652] iTCO_wdt: Found a NM10 TCO device (Version=2, TCOBASE=0x0460)
+[15869.511176] iTCO_wdt: initialized. heartbeat=30 sec (nowayout=0)
+[15869.511317] ACPI Warning: SystemIO range 0x0000000000000428-0x000000000000042F conflicts with OpRegion 0x0000000000000400-0x000000000000042F (\SWC1) (20150619/utaddress-254)
+[15869.511523] ACPI Warning: SystemIO range 0x0000000000000428-0x000000000000042F conflicts with OpRegion 0x0000000000000400-0x000000000000047F (\PMIO) (20150619/utaddress-254)
+[15869.511723] ACPI: If an ACPI driver is available for this device, you should use it instead of the native driver
+[15869.511840] ACPI Warning: SystemIO range 0x0000000000000530-0x000000000000053F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20150619/utaddress-254)
+[15869.512039] ACPI: If an ACPI driver is available for this device, you should use it instead of the native driver
+[15869.512160] ACPI Warning: SystemIO range 0x0000000000000500-0x000000000000052F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20150619/utaddress-254)
+[15869.512355] ACPI: If an ACPI driver is available for this device, you should use it instead of the native driver
+[15869.512473] lpc_ich: Resource conflict(s) found affecting gpio_ich
+[15889.580947] export_store: invalid GPIO 0
+
+Documentation/kernel-parameters.txt:231:	acpi_enforce_resources=	[ACPI] { strict | lax | no }
+
+loglevel=
+7 (KERN_DEBUG)          debug-level messages
+
+noquiet nosplash loglevel=9
+
+#define D() pr_debug("%s %d %s\n", __FILE__, __LINE__, __func__)
+
+root@quebec:/sys/class/gpio# lspci -nn
+00:00.0 Host bridge [0600]: Intel Corporation Atom Processor D2xxx/N2xxx DRAM Controller [8086:0bf2] (rev 04)
+00:1b.0 Audio device [0403]: Intel Corporation NM10/ICH7 Family High Definition Audio Controller [8086:27d8] (rev 02)
+00:1c.0 PCI bridge [0604]: Intel Corporation NM10/ICH7 Family PCI Express Port 1 [8086:27d0] (rev 02)
+00:1c.1 PCI bridge [0604]: Intel Corporation NM10/ICH7 Family PCI Express Port 2 [8086:27d2] (rev 02)
+00:1c.3 PCI bridge [0604]: Intel Corporation NM10/ICH7 Family PCI Express Port 4 [8086:27d6] (rev 02)
+00:1d.0 USB controller [0c03]: Intel Corporation NM10/ICH7 Family USB UHCI Controller #1 [8086:27c8] (rev 02)
+00:1d.1 USB controller [0c03]: Intel Corporation NM10/ICH7 Family USB UHCI Controller #2 [8086:27c9] (rev 02)
+00:1d.2 USB controller [0c03]: Intel Corporation NM10/ICH7 Family USB UHCI Controller #3 [8086:27ca] (rev 02)
+00:1d.3 USB controller [0c03]: Intel Corporation NM10/ICH7 Family USB UHCI Controller #4 [8086:27cb] (rev 02)
+00:1d.7 USB controller [0c03]: Intel Corporation NM10/ICH7 Family USB2 EHCI Controller [8086:27cc] (rev 02)
+00:1e.0 PCI bridge [0604]: Intel Corporation 82801 Mobile PCI Bridge [8086:2448] (rev e2)
+00:1f.0 ISA bridge [0601]: Intel Corporation NM10 Family LPC Controller [8086:27bc] (rev 02)
+00:1f.2 IDE interface [0101]: Intel Corporation NM10/ICH7 Family SATA Controller [IDE mode] [8086:27c0] (rev 02)
+00:1f.3 SMBus [0c05]: Intel Corporation NM10/ICH7 Family SMBus Controller [8086:27da] (rev 02)
+01:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] Seymour LP [Radeon HD 6430M] [1002:6761]
+01:00.1 Audio device [0403]: Advanced Micro Devices, Inc. [AMD/ATI] Caicos HDMI Audio [Radeon HD 6400 Series] [1002:aa98]
+02:00.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL8111/8168/8411 PCI Express Gigabit Ethernet Controller [10ec:8168] (rev 09)
+03:00.0 PCI bridge [0604]: PLX Technology, Inc. PEX 8605 PCI Express 4-port Gen2 Switch [10b5:8605] (rev ab)
+04:01.0 PCI bridge [0604]: PLX Technology, Inc. PEX 8605 PCI Express 4-port Gen2 Switch [10b5:8605] (rev ab)
+04:02.0 PCI bridge [0604]: PLX Technology, Inc. PEX 8605 PCI Express 4-port Gen2 Switch [10b5:8605] (rev ab)
+04:03.0 PCI bridge [0604]: PLX Technology, Inc. PEX 8605 PCI Express 4-port Gen2 Switch [10b5:8605] (rev ab)
+05:00.0 Ethernet controller [0200]: Realtek Semiconductor Co., Ltd. RTL8111/8168/8411 PCI Express Gigabit Ethernet Controller [10ec:8168] (rev 09)
+07:00.0 Network controller [0280]: Intel Corporation Ultimate N WiFi Link 5300 [8086:4235]
+root@quebec:/sys/class/gpio#
+root@quebec:/sys/class/gpio# lspci -nn | grep -i -e 27b
+00:1f.0 ISA bridge [0601]: Intel Corporation NM10 Family LPC Controller [8086:27bc] (rev 02)
+root@quebec:/sys/class/gpio#
+
+
+lpc_ich.c         { PCI_VDEVICE(INTEL, 0x27bc), LPC_NM10},
+
+       [LPC_NM10] = {
+                .name = "NM10",
+                .iTCO_version = 2,
+                .gpio_version = ICH_V7_GPIO,
+        },
+
+
+config GPIO_ICH ... NM10 (Tiger Point)
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$ make-kpkg --jobs=16 --rootcmd=fakeroot --append-to-version=-gpio --initrd kernel_image 2>&1 | tee ../mylog2
+georg@tunix:~/projects.osadl.org/vwm-gpio$ scp linux-image-4.2.1-gpio+_4.2.1-gpio+-10.00.Custom_amd64.deb quebec@192.168.1.212:~/
+root@quebec:/home/quebec# apt-get remove linux-image-4.2.1-gpio
+root@quebec:/home/quebec# dpkg -i linux-image-4.2.1-gpio+_4.2.1-gpio+-10.00.Custom_amd64.deb
+
+root@quebec:~# apt-get install screen
+
+ARGH, pr_debug() needs -DDEBUG
+
+lpc debugging: lpc detects acpi resource conflicts with all 3 GPIO regions, none of them is used.
+
+still no gpio_ich debugging messages? why? DEBUG is clearly defined, strange...
+
+  CC [M]  drivers/gpio/gpio-ich.o
+drivers/gpio/gpio-ich.c:21:0: warning: "DEBUG" redefined
+ #define DEBUG
+ ^
+<command-line>:0:0: note: this is the location of the previous definition
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux/drivers/gpio$ vi Makefile
+ccflags-$(CONFIG_DEBUG_GPIO)    += -DDEBUG
+
+root@quebec:~# find /lib/modules/$(uname -r)/kernel/drivers/gpio
+/lib/modules/4.2.1-gpio+/kernel/drivers/gpio
+/lib/modules/4.2.1-gpio+/kernel/drivers/gpio/gpio-kempld.ko
+/lib/modules/4.2.1-gpio+/kernel/drivers/gpio/gpio-viperboard.ko
+/lib/modules/4.2.1-gpio+/kernel/drivers/gpio/gpio-ich.ko
+/lib/modules/4.2.1-gpio+/kernel/drivers/gpio/gpio-ml-ioh.ko
+/lib/modules/4.2.1-gpio+/kernel/drivers/gpio/gpio-generic.ko
+root@quebec:~#
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux/drivers/gpio$ grep -e '^CONFIG.*GPIO' ../../.config
+CONFIG_ARCH_WANT_OPTIONAL_GPIOLIB=y
+CONFIG_GPIOLIB=y
+CONFIG_GPIO_DEVRES=y
+CONFIG_GPIO_ACPI=y
+CONFIG_DEBUG_GPIO=y
+CONFIG_GPIO_SYSFS=y
+CONFIG_GPIO_GENERIC=m
+CONFIG_GPIO_GENERIC_PLATFORM=m
+CONFIG_GPIO_ICH=m
+CONFIG_GPIO_KEMPLD=m
+CONFIG_GPIO_ML_IOH=m
+CONFIG_GPIO_VIPERBOARD=m
+CONFIG_LEDS_TRIGGER_GPIO=m
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux/drivers/gpio$
+
+lpc is a pci driver, gpio_ich a platform driver
+module_platform_driver(ichx_gpio_driver);
+
+looks like the probe function is not called
+
+root@quebec:~# cat /sys/kernel/debug/gpio
+
+
+
+
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$ grep -rine gpio.ich drivers/
+drivers/i2c/busses/i2c-i801.c:978:	.gpio_chip = "gpio_ich",
+drivers/mfd/lpc_ich.c:150:		.name = "gpio_ich",
+drivers/gpio/gpio-ich.c:32:#define DRV_NAME "gpio_ich"
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$ vi drivers/i2c/busses/i2c-i801.c
+
+root@quebec:~# cat /proc/ioports
+0000-0cf7 : PCI Bus 0000:00
+  0000-001f : dma1
+  0020-0021 : pic1
+  0040-0043 : timer0
+  0050-0053 : timer1
+  0060-0060 : keyboard
+  0064-0064 : keyboard
+  0070-0077 : rtc0
+  0080-008f : dma page reg
+  00a0-00a1 : pic2
+  00c0-00df : dma2
+  00f0-00ff : fpu
+    00f0-00f0 : PNP0C04:00
+  0290-029f : pnp 00:03
+  02e8-02ef : serial
+  02f8-02ff : serial
+  03c0-03df : vga+
+  03e8-03ef : serial
+  03f8-03ff : serial
+  0400-0403 : ACPI PM1a_EVT_BLK
+  0404-0405 : ACPI PM1a_CNT_BLK
+  0408-040b : ACPI PM_TMR
+  0410-0415 : ACPI CPU throttle
+  0420-0420 : ACPI PM2_CNT_BLK
+  0428-042f : ACPI GPE0_BLK
+  0430-0433 : iTCO_wdt.0.auto
+    0430-0433 : iTCO_wdt
+  0460-047f : iTCO_wdt.0.auto
+    0460-047f : iTCO_wdt
+  04d0-04d1 : pnp 00:06
+  0500-057f : pnp 00:01
+    0500-053f : pnp 00:06
+      0500-053f : pnp 00:0b
+  0600-061f : pnp 00:01
+  0680-069f : pnp 00:01
+  0800-081f : 0000:00:1f.3
+  0a00-0a0f : pnp 00:03
+0cf8-0cff : PCI conf1
+0d00-ffff : PCI Bus 0000:00
+  c000-cfff : PCI Bus 0000:03
+    c000-cfff : PCI Bus 0000:04
+      c000-cfff : PCI Bus 0000:05
+        c000-c0ff : 0000:05:00.0
+          c000-c0ff : r8169
+  d000-dfff : PCI Bus 0000:02
+    d000-d0ff : 0000:02:00.0
+      d000-d0ff : r8169
+  e000-efff : PCI Bus 0000:01
+    e000-e0ff : 0000:01:00.0
+  f000-f01f : 0000:00:1d.3
+    f000-f01f : uhci_hcd
+  f020-f03f : 0000:00:1d.2
+    f020-f03f : uhci_hcd
+  f040-f05f : 0000:00:1d.1
+    f040-f05f : uhci_hcd
+  f060-f07f : 0000:00:1d.0
+    f060-f07f : uhci_hcd
+  f080-f08f : 0000:00:1f.2
+    f080-f08f : ata_piix
+  f090-f093 : 0000:00:1f.2
+    f090-f093 : ata_piix
+  f0a0-f0a7 : 0000:00:1f.2
+    f0a0-f0a7 : ata_piix
+  f0b0-f0b3 : 0000:00:1f.2
+    f0b0-f0b3 : ata_piix
+  f0c0-f0c7 : 0000:00:1f.2
+    f0c0-f0c7 : ata_piix
+  ffff-ffff : pnp 00:01
+    ffff-ffff : pnp 00:01
+      ffff-ffff : pnp 00:01
+root@quebec:~#
+root@quebec:/proc# cat iomem
+00000000-00000fff : reserved
+00001000-0009fbff : System RAM
+0009fc00-0009ffff : reserved
+000a0000-000bffff : PCI Bus 0000:00
+000c0000-000dffff : PCI Bus 0000:00
+  000c0000-000cf3ff : Video ROM
+000e0000-000fffff : reserved
+  000e0000-000effff : PCI Bus 0000:00
+  000f0000-000fffff : PCI Bus 0000:00
+    000f0000-000fffff : System ROM
+00100000-be215fff : System RAM
+  01000000-01558884 : Kernel code
+  01558885-01b11a3f : Kernel data
+  01c5b000-01d2afff : Kernel bss
+be216000-be620fff : ACPI Non-volatile Storage
+be621000-be854fff : reserved
+be855000-be865fff : ACPI Non-volatile Storage
+be866000-be89cfff : reserved
+be89d000-be89efff : ACPI Non-volatile Storage
+be89f000-be8a8fff : ACPI Tables
+be8a9000-be8a9fff : ACPI Non-volatile Storage
+be8aa000-be8b2fff : reserved
+be8b3000-be8bafff : ACPI Non-volatile Storage
+be8bb000-be96cfff : reserved
+be96d000-be9affff : ACPI Non-volatile Storage
+be9b0000-bedbbfff : System RAM
+bedbc000-befe4fff : reserved
+befe5000-befeffff : System RAM
+beff0000-bfffffff : reserved
+c0000000-febfffff : PCI Bus 0000:00
+  c0000000-d00fffff : PCI Bus 0000:01
+    c0000000-cfffffff : 0000:01:00.0
+    d0000000-d001ffff : 0000:01:00.0
+    d0020000-d003ffff : 0000:01:00.0
+    d0040000-d0043fff : 0000:01:00.1
+      d0040000-d0043fff : ICH HD audio
+  d0100000-d03fffff : PCI Bus 0000:03
+    d0100000-d02fffff : PCI Bus 0000:04
+      d0100000-d01fffff : PCI Bus 0000:07
+        d0100000-d0101fff : 0000:07:00.0
+      d0200000-d02fffff : PCI Bus 0000:05
+        d0200000-d0203fff : 0000:05:00.0
+          d0200000-d0203fff : r8169
+        d0204000-d0204fff : 0000:05:00.0
+          d0204000-d0204fff : r8169
+    d0300000-d0303fff : 0000:03:00.0
+  d0400000-d04fffff : PCI Bus 0000:02
+    d0400000-d0403fff : 0000:02:00.0
+      d0400000-d0403fff : r8169
+    d0404000-d0404fff : 0000:02:00.0
+      d0404000-d0404fff : r8169
+  d0500000-d0503fff : 0000:00:1b.0
+    d0500000-d0503fff : ICH HD audio
+  d0504000-d05043ff : 0000:00:1f.2
+  d0505000-d05053ff : 0000:00:1d.7
+    d0505000-d05053ff : ehci_hcd
+  d0600000-d07fffff : PCI Bus 0000:01
+  d0800000-d09fffff : PCI Bus 0000:02
+  d0a00000-d0bfffff : PCI Bus 0000:03
+    d0a00000-d0bfffff : PCI Bus 0000:04
+      d0a00000-d0bfffff : PCI Bus 0000:05
+  e0000000-efffffff : PCI MMCONFIG 0000 [bus 00-ff]
+    e0000000-efffffff : reserved
+      e0000000-efffffff : pnp 00:0a
+fec00000-fec00fff : reserved
+  fec00000-fec003ff : IOAPIC 0
+fed00000-fed00fff : reserved
+  fed00000-fed003ff : HPET 0
+    fed00000-fed003ff : pnp 00:00
+fed14000-fed19fff : pnp 00:0a
+fed1c000-fed8ffff : reserved
+  fed1c000-fed1ffff : pnp 00:09
+    fed1c000-fed1ffff : pnp 00:0b
+      fed1f410-fed1f414 : iTCO_wdt.0.auto
+        fed1f410-fed1f414 : iTCO_wdt
+  fed45000-fed8ffff : pnp 00:09
+fee00000-fee00fff : Local APIC
+  fee00000-fee00fff : reserved
+    fee00000-fee00fff : pnp 00:0b
+ff000000-ffffffff : INT0800:01
+  ff000000-ffffffff : INT0800:00
+    ff800000-ffffffff : reserved
+      ff800000-ffffffff : pnp 00:0b
+100000000-13fffffff : System RAM
+root@quebec:/proc#
+root@quebec:/proc#
+
+[    0.411121] pnp: PnP ACPI init
+[    0.411678] system 00:00: [mem 0xfed00000-0xfed003ff] has been reserved
+[    0.411805] system 00:00: Plug and Play ACPI device, IDs PNP0103 PNP0c01 (active)
+[    0.412108] system 00:01: [io  0x0680-0x069f] has been reserved
+[    0.412230] system 00:01: [io  0xffff] has been reserved
+[    0.412350] system 00:01: [io  0xffff] has been reserved
+[    0.412468] system 00:01: [io  0xffff] has been reserved
+[    0.412587] system 00:01: [io  0x0400-0x047f] could not be reserved
+[    0.412699] system 00:01: [io  0x0500-0x057f] has been reserved
+[    0.412813] system 00:01: [io  0x0600-0x061f] has been reserved
+[    0.412930] system 00:01: Plug and Play ACPI device, IDs PNP0c02 (active)
+
+TODO: lpc, gpio-ich, gpio-acpi? gpiolib? -sysfs? -generic?
+hwmon? lmsensors? devmem?
+
+/sys/bus/platform/drivers/gpio_ich/bind
+
+root@quebec:~# find /lib/modules/$(uname -r)/ | grep -i led
+
+## TODO
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$ grep LEDS_GPIO .config
+# CONFIG_LEDS_GPIO is not set
+georg@tunix:~/projects.osadl.org/vwm-gpio/linux$
+
+
+
+Wed Apr 27 03:03:16 CEST 2016
+reboot incl acpi=lax
+
+quebec@quebec:~$ date
+Wed Apr 27 03:03:25 CEST 2016
+quebec@quebec:~$ cat /proc/cmdline
+BOOT_IMAGE=/boot/vmlinuz-4.2.1-gpio+ root=UUID=cf513b50-2df6-4ce6-a0fb-8c02aa64c6e0 ro initrd=/install/initrd.gz noquiet nosplash loglevel=9 acpi_enforce_resources=lax
+quebec@quebec:~$ ls -la /sys/class/gpio/
+total 0
+drwxr-xr-x  2 root root    0 Apr 27 03:03 .
+drwxr-xr-x 50 root root    0 Apr 27 03:03 ..
+--w-------  1 root root 4096 Apr 27 03:03 export
+lrwxrwxrwx  1 root root    0 Apr 27 03:03 gpiochip462 -> ../../devices/pci0000:00/0000:00:1f.0/gpio_ich.1.auto/gpio/gpiochip462
+--w-------  1 root root 4096 Apr 27 03:03 unexport
+quebec@quebec:~$
+quebec@quebec:~$ lsmod | grep -i -e lpc -e gpio
+gpio_ich               16384  0 
+lpc_ich                28672  0 
+mfd_core               16384  1 lpc_ich
+quebec@quebec:~$ 
+root@quebec:~# cat /sys/kernel/debug/gpio 
+GPIOs 462-511, platform/gpio_ich.1.auto, gpio_ich:
+root@quebec:~# 
+
+
+root@quebec:~# dmesg | grep -i -e lpc -e gpio -e ich
+[    0.000000] Linux version 4.2.1-gpio+ (georg@tunix) (gcc version 4.9.2 (Debian 4.9.2-10) ) #2 SMP Wed Apr 27 00:20:38 CEST 2016
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-4.2.1-gpio+ root=UUID=cf513b50-2df6-4ce6-a0fb-8c02aa64c6e0 ro initrd=/install/initrd.gz noquiet nosplash loglevel=9 acpi_enforce_resources=lax
+[    0.000000] Kernel command line: BOOT_IMAGE=/boot/vmlinuz-4.2.1-gpio+ root=UUID=cf513b50-2df6-4ce6-a0fb-8c02aa64c6e0 ro initrd=/install/initrd.gz noquiet nosplash loglevel=9 acpi_enforce_resources=lax
+[    1.545901] usb usb1: Manufacturer: Linux 4.2.1-gpio+ uhci_hcd
+[    1.549301] usb usb2: Manufacturer: Linux 4.2.1-gpio+ uhci_hcd
+[    1.568577] usb usb3: Manufacturer: Linux 4.2.1-gpio+ ehci_hcd
+[    1.625918] usb usb4: Manufacturer: Linux 4.2.1-gpio+ uhci_hcd
+[    1.628610] usb usb5: Manufacturer: Linux 4.2.1-gpio+ uhci_hcd
+[    2.929178] lpc_ich: drivers/mfd/lpc_ich.c 1060 lpc_ich_probe
+[    2.929310] lpc_ich: drivers/mfd/lpc_ich.c 1066 lpc_ich_probe
+[    2.929425] lpc_ich: drivers/mfd/lpc_ich.c 1081 lpc_ich_probe
+[    2.929539] lpc_ich: drivers/mfd/lpc_ich.c 1086 lpc_ich_probe
+[    2.929666] lpc_ich: drivers/mfd/lpc_ich.c 1089 lpc_ich_probe
+[    2.929804] lpc_ich: drivers/mfd/lpc_ich.c 1091 lpc_ich_probe
+[    2.930054] lpc_ich: drivers/mfd/lpc_ich.c 978 lpc_ich_init_wdt
+[    2.930190] lpc_ich: drivers/mfd/lpc_ich.c 989 lpc_ich_init_wdt
+[    2.930327] lpc_ich: drivers/mfd/lpc_ich.c 810 lpc_ich_enable_acpi_space
+[    2.930469] lpc_ich: drivers/mfd/lpc_ich.c 999 lpc_ich_init_wdt
+[    2.930601] lpc_ich: drivers/mfd/lpc_ich.c 1012 lpc_ich_init_wdt
+[    2.930733] lpc_ich: drivers/mfd/lpc_ich.c 1018 lpc_ich_init_wdt
+[    2.930868] lpc_ich: drivers/mfd/lpc_ich.c 1041 lpc_ich_init_wdt
+[    2.931011] lpc_ich: drivers/mfd/lpc_ich.c 1043 lpc_ich_init_wdt
+[    2.931309] lpc_ich: drivers/mfd/lpc_ich.c 1046 lpc_ich_init_wdt
+[    2.931447] lpc_ich: drivers/mfd/lpc_ich.c 1049 lpc_ich_init_wdt
+[    2.931573] lpc_ich: drivers/mfd/lpc_ich.c 1097 lpc_ich_probe
+[    2.931707] lpc_ich: drivers/mfd/lpc_ich.c 1099 lpc_ich_probe
+[    2.931923] lpc_ich: drivers/mfd/lpc_ich.c 888 lpc_ich_init_gpio
+[    2.935102] lpc_ich: drivers/mfd/lpc_ich.c 913 lpc_ich_init_gpio
+[    2.935222] lpc_ich: drivers/mfd/lpc_ich.c 810 lpc_ich_enable_acpi_space
+[    2.935348] lpc_ich: drivers/mfd/lpc_ich.c 917 lpc_ich_init_gpio
+[    2.935462] lpc_ich: drivers/mfd/lpc_ich.c 919 lpc_ich_init_gpio
+[    2.935578] lpc_ich: drivers/mfd/lpc_ich.c 940 lpc_ich_init_gpio
+[    2.935712] lpc_ich: drivers/mfd/lpc_ich.c 945 lpc_ich_init_gpio
+[    2.935904] lpc_ich: drivers/mfd/lpc_ich.c 862 lpc_ich_check_conflict_gpio
+[    2.936901] ACPI Warning: SystemIO range 0x0000000000000530-0x000000000000053F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20150619/utaddress-254)
+[    2.967631] ACPI Warning: SystemIO range 0x0000000000000500-0x000000000000052F conflicts with OpRegion 0x0000000000000500-0x000000000000053B (\GPIO) (20150619/utaddress-254)
+[    2.968638] lpc_ich: drivers/mfd/lpc_ich.c 875 lpc_ich_check_conflict_gpio use_gpio=3
+[    2.968812] lpc_ich: drivers/mfd/lpc_ich.c 826 lpc_ich_enable_gpio_space
+[    2.968953] lpc_ich: drivers/mfd/lpc_ich.c 955 lpc_ich_init_gpio
+[    2.973799] lpc_ich: drivers/mfd/lpc_ich.c 961 lpc_ich_init_gpio
+[    2.973936] lpc_ich: drivers/mfd/lpc_ich.c 963 lpc_ich_init_gpio
+[    2.974056] lpc_ich: drivers/mfd/lpc_ich.c 1116 lpc_ich_probe
+[    3.176629] gpio_ich: drivers/gpio/gpio-ich.c 443 ichx_gpio_probe
+[    3.176767] gpio_ich: drivers/gpio/gpio-ich.c 447 ichx_gpio_probe
+[    3.176907] gpio_ich: drivers/gpio/gpio-ich.c 450 ichx_gpio_probe
+[    3.177042] gpio_ich: drivers/gpio/gpio-ich.c 465 ichx_gpio_probe
+[    3.177208] gpio_ich: drivers/gpio/gpio-ich.c 488 ichx_gpio_probe
+[    3.177338] gpio_ich: drivers/gpio/gpio-ich.c 492 ichx_gpio_probe use_gpio=3
+[    3.177469] gpio_ich: drivers/gpio/gpio-ich.c 493 ichx_gpio_probe
+[    3.177597] gpio_ich: drivers/gpio/gpio-ich.c 397 ichx_gpio_request_regions
+[    3.177741] gpio_ich: drivers/gpio/gpio-ich.c 401 ichx_gpio_request_regions
+[    3.177887] gpio_ich: drivers/gpio/gpio-ich.c 499 ichx_gpio_probe
+[    3.178018] gpio_ich: drivers/gpio/gpio-ich.c 507 ichx_gpio_probe
+[    3.178158] gpio_ich: drivers/gpio/gpio-ich.c 529 ichx_gpio_probe
+[    3.178288] gpio_ich: drivers/gpio/gpio-ich.c 288 ichx_gpiolib_setup
+[    3.178420] gpiochip_find_base: found new base at 462
+[    3.179042] gpiochip_add: registered GPIOs 462 to 511 on device: gpio_ich
+[    3.179184] gpio_ich: drivers/gpio/gpio-ich.c 537 ichx_gpio_probe
+[    3.179314] gpio_ich: GPIO from 462 to 511 on gpio_ich
+root@quebec:~# 
+
+root@quebec:~# find /sys | grep -i -e lpc -e gpio -e ich
+/sys/bus/pci/drivers/lpc_ich/bind
+/sys/bus/pci/drivers/lpc_ich/0000:00:1f.0
+/sys/bus/platform/devices/gpio_ich.1.auto
+/sys/bus/platform/drivers/gpio_ich
+/sys/bus/platform/drivers/gpio_ich/bind
+/sys/bus/platform/drivers/gpio_ich/gpio_ich.1.auto
+/sys/devices/pci0000:00/0000:00:1f.0/gpio_ich.1.auto/gpio/gpiochip462/base
+/sys/class/gpio
+/sys/class/gpio/unexport
+/sys/class/gpio/export
+/sys/class/gpio/gpiochip462
+/sys/kernel/debug/tracing/events/gpio/gpio_direction/enable
+/sys/kernel/debug/tracing/events/gpio/gpio_value/enable
+/sys/kernel/debug/tracing/events/gpio/enable
+/sys/kernel/debug/tracing/events/gpio/filter
+root@quebec:~# 
+
+root@quebec:~# cat /sys/class/gpio/gpiochip462/base 
+462
+root@quebec:~# cat /sys/class/gpio/gpiochip462/label 
+gpio_ich
+root@quebec:~# cat /sys/class/gpio/gpiochip462/ngpio 
+50
+root@quebec:~# 
+
+root@quebec:~# echo 462 >/sys/class/gpio/export 
+root@quebec:~# dmesg | tail
+[  474.608807] export_store: invalid GPIO 1
+[  487.921470] export_store: invalid GPIO 461
+[  490.103412] gpio_ich: drivers/gpio/gpio-ich.c 250 ichx_gpio_request
+root@quebec:~# 
+
+root@quebec:~# head /sys/class/gpio/gpio462/*
+==> /sys/class/gpio/gpio462/active_low <==
+0
+
+==> /sys/class/gpio/gpio462/direction <==
+in
+
+==> /sys/class/gpio/gpio462/uevent <==
+
+==> /sys/class/gpio/gpio462/value <==
+1
+root@quebec:~# 
+
+
+http://cdn2.faytech.com/manuals/Manual_fay-001_faytech_Industrial_Motherboard_Series.pdf
+18. Digital I/O connector (10-pin DIO1)
+
+DIO1
+PIN 1
+DIO_P#1 (GPIO80)
+DIO_P#3 (GPIO82)
+DIO_P#5 (GPIO84)
+DIO_P#7 (GPIO86)
+             +5V
+DIO_P#2 (GPIO81)
+DIO_P#4 (GPIO83)
+DIO_P#6 (GPIO85)
+DIO_P#8 (GPIO87)
+GND
+
+
+fay002: Fintek F81866D
+IO Chipset: Fintek 81866D-I
+
+superiotool
+
+
+http://comments.gmane.org/gmane.linux.kernel/1985850
+Peter Hung | 30 Jun 03:31 2015
+[PATCH V2 0/3] hwmon:f71882fg add new Fintek SuperIO support
+The first patch will add Fintek F81866/F71868 SuperIO
+with H/W monitor function to f71882fg.c
+
+
+root@quebec:/sys/class/gpio# for i in $(seq 500 515); do echo $i >export; done
+
+
+
+root@quebec:/sys/class/gpio# cat /sys/kernel/debug/gpio 
+GPIOs 462-511, platform/gpio_ich.1.auto, gpio_ich:
+ gpio-462 (sysfs               ) in  hi    
+ gpio-463 (sysfs               ) in  hi    
+ gpio-464 (sysfs               ) in  hi    
+ gpio-465 (sysfs               ) in  hi    
+ gpio-466 (sysfs               ) in  hi    
+ gpio-467 (sysfs               ) in  hi    
+ gpio-468 (sysfs               ) in  hi    
+ gpio-469 (sysfs               ) out hi    
+ gpio-470 (sysfs               ) in  hi    
+ gpio-471 (sysfs               ) in  hi    
+ gpio-472 (sysfs               ) in  hi    
+ gpio-474 (sysfs               ) in  hi    
+ gpio-475 (sysfs               ) in  hi    
+ gpio-476 (sysfs               ) in  lo    
+ gpio-477 (sysfs               ) in  hi    
+ gpio-479 (sysfs               ) out lo    
+ gpio-481 (sysfs               ) in  hi    
+ gpio-483 (sysfs               ) in  hi    
+ gpio-486 (sysfs               ) out lo    
+ gpio-487 (sysfs               ) out hi    
+ gpio-488 (sysfs               ) out lo    
+ gpio-489 (sysfs               ) out hi    
+ gpio-490 (sysfs               ) out lo    
+ gpio-495 (sysfs               ) out lo    
+ gpio-496 (sysfs               ) out hi    
+ gpio-497 (sysfs               ) out lo    
+ gpio-498 (sysfs               ) in  hi    
+ gpio-499 (sysfs               ) in  lo    
+ gpio-500 (sysfs               ) in  hi    
+ gpio-501 (sysfs               ) out hi    
+root@quebec:/sys/class/gpio# 
+
+
+root@quebec:/sys/class/gpio# for i in *; do echo $i $(cat $i/direction) $(cat $i/value); done
+cat: export/direction: Not a directory
+cat: export/value: Not a directory
+export
+gpio462 in 1
+gpio463 in 1
+gpio464 in 1
+gpio465 in 1
+gpio466 in 1
+gpio467 in 1
+gpio468 in 1
+gpio469 out 1
+gpio470 in 1
+gpio471 in 1
+gpio472 in 1
+gpio474 in 1
+gpio475 in 1
+gpio476 in 0
+gpio477 in 1
+gpio479 out 0
+gpio481 in 1
+gpio483 in 1
+gpio486 out 0
+gpio487 out 1
+gpio488 out 0
+gpio489 out 1
+gpio490 out 0
+gpio495 out 0
+gpio496 out 1
+gpio497 out 0
+gpio498 in 1
+gpio499 in 0
+gpio500 in 1
+gpio501 out 1
+cat: gpiochip462/direction: No such file or directory
+cat: gpiochip462/value: No such file or directory
+gpiochip462
+cat: unexport/direction: Not a directory
+cat: unexport/value: Not a directory
+unexport
+root@quebec:/sys/class/gpio# 
+
+reboot, setting GPIO1 in BIOS from Input to Output Low, rest GPIO 2-8 still Input
+boot 421, noquiet... lax
+
+root@quebec:~# for i in $(seq 462 511); do echo $i >/sys/class/gpio/export; done
+root@quebec:~# cat /sys/kernel/debug/gpio 
+GPIOs 462-511, platform/gpio_ich.1.auto, gpio_ich:
+ gpio-462 (sysfs               ) in  hi    
+ gpio-463 (sysfs               ) in  hi    
+ gpio-464 (sysfs               ) in  hi    
+ gpio-465 (sysfs               ) in  hi    
+ gpio-466 (sysfs               ) in  hi    
+ gpio-467 (sysfs               ) in  hi    
+ gpio-468 (sysfs               ) in  hi    
+ gpio-469 (sysfs               ) out hi    
+ gpio-470 (sysfs               ) in  hi    
+ gpio-471 (sysfs               ) in  hi    
+ gpio-472 (sysfs               ) in  hi    
+ gpio-474 (sysfs               ) in  hi    
+ gpio-475 (sysfs               ) in  hi    
+ gpio-476 (sysfs               ) in  lo    
+ gpio-477 (sysfs               ) in  hi    
+ gpio-479 (sysfs               ) out lo    
+ gpio-481 (sysfs               ) in  hi    
+ gpio-483 (sysfs               ) in  hi    
+ gpio-486 (sysfs               ) out lo    
+ gpio-487 (sysfs               ) out hi    
+ gpio-488 (sysfs               ) out lo    
+ gpio-489 (sysfs               ) out hi    
+ gpio-490 (sysfs               ) out lo    
+ gpio-495 (sysfs               ) out lo    
+ gpio-496 (sysfs               ) out hi    
+ gpio-497 (sysfs               ) out lo    
+ gpio-498 (sysfs               ) in  hi    
+ gpio-499 (sysfs               ) in  lo    
+ gpio-500 (sysfs               ) in  hi    
+ gpio-501 (sysfs               ) out hi    
+root@quebec:~# 
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/pm/weekreports/georg$ diff -u /tmp/gpio[12] ## hm, nothing...
+
+
+Wed Apr 27 04:07:34 CEST 2016
+genug für heute...

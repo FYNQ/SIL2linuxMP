@@ -1,0 +1,13 @@
+#!/bin/bash
+
+set -o xtrace
+set -o errexit
+
+apt-get --assume-yes build-dep coccinelle
+apt-get --assume-yes build-dep rt-tests
+pip3 install graphviz
+
+## TODO workaround permission problems
+chown --recursive 1000:1000 /usr/local
+
+exit 0

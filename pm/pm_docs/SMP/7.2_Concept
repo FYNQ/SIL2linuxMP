@@ -1,0 +1,178 @@
+
+\subsection{7.2 Concept}
+
+ This section contains the mapping interpretation of IEC~61508-1~Ed~2 7.2.
+Note, that some of the interpretation and mitigations are specific to the
+overall approach of using Use-Case/DRMs as "replacement" of specific systems
+and can not be generalized without considering the implications this has
+on the know-how and competency management.
+
+\subsubsection{7.2.1 Objective}
+
+\emph{The objective of the requirements of this subclause is to develop a
+      level of understanding of the EUC and its environment (physical, 
+      legislative etc.) sufficient to enable the other safety lifecycle 
+      activities to be satisfactorily carried out.}
+
+\textbf{Interpretation:}\\
+
+ In the concept phase a sufficient understanding of the EUC context with
+respect to generic elements is to be developed, allowing to perform the
+other safety lifecycle activities.
+
+\textbf{Strategy:}\\
+ In SIL2LinuxMP this is addressed in two ways
+ \begin{itemize}
+  \item Buildup of general element know-how (SIL2LinuxMP core team)
+  \item Tight communication with respective domain experts (SIL2 partners)
+ \end{itemize}
+ The overall, abstract, models used for documentation of the concept phase
+are the Use-Cases and the DRMs provided by the full partners.
+
+\subsubsection{7.2.2.1 - Establish functional and physical familiarity}
+
+\emph{A thorough familiarity shall be acquired of the EUC, its required
+      control functions and its physical environment.}  
+
+\textbf{Interpretation:}\\
+ The EUC in the case of SIL2LinuxMP is the control platform it self that
+hosts the safety related applications. The control functions are a set of
+generic functionality that is provided by the SIL2LinuxMP platform. The
+physical environment is considered insofar, as constraints from the hardware
+platform are included as SACs.
+
+\textbf{Mitigation:}\\
+ \begin{itemize}
+  \item Analysis of the generic software elements technology (TIP phase)
+  \item Development of EUC functional demands understanding by collaborative
+        development of Use-Cases and DRMs.
+ \end{itemize}
+
+Analytical efforts during the TIP phase are documented and traced (in a
+relatively light-weight manner). The Use-Cases/DRMs are jointly developed
+(e.g. through workshops and electronic communication) and documented in 
+the respective Use-Case documents of the full partners (located in 
+doc/requirements/ once completed).
+
+Understanding of physical constraints is provided by the domain experts of
+the full partners in the consortium as well as by reviewing partners with
+general (non-Use-Case specific) understanding of different domains.
+
+\subsubsection{7.2.2.2 - sources of hazards}
+7.2.2.2 The likely sources of hazards, hazardous situations and harmful
+events shall be determined.
+
+\subsubsection{7.2.2.2 - Identification of hazard sources}
+
+\emph{The likely sources of hazards, hazardous situations and harmful events
+      shall be determined.}  
+
+\textbf{Interpretation:}\\
+ For the generic components which support the execution of safety related
+functions any undetected failure to provide the specified service is a
+potential hazard or harmful event. 
+
+\textbf{Mitigation:}\\
+ \begin{itemize}
+  \item Analysis of high-level fault sources
+   \begin{itemize}
+    \item Reasonable organizational structure,
+    \item Robustness of processes and 
+    \item Tools used.
+   \end{itemize} 
+  \item Analysis of low-level faults 
+   \begin{itemize}
+    \item Suitability of service provisions (functional
+          specification/standards)
+    \item Compliance of implementation with specification/standards
+    \item Known defects
+    \item Historic defect data(regression)
+   \end{itemize}
+  \item Validation against specific fault model (Use-Case level HAZOP)
+ \end{itemize}
+
+ These issues are addressed in the per-element ATCs and findings/status
+recorded in the respective ARs based on available information of
+pre-existing elements as well as early validation by exposing specific
+hazards and harmful events via Use-case HAZOP study.
+
+\subsubsection{7.2.2.3 - Information about hazards}
+
+\emph{Information about the determined hazards shall be obtained (for
+      example, duration, intensity, toxicity, exposure limit, mechanical force,
+      explosive conditions, reactivity, flammability etc.).}  
+
+\textbf{Interpretation:}\\
+ For the generic functionality the nature of the hazard can not be mapped to 
+specifics of a deployment case. The hazardous events and harmful events
+are of generic nature. It is the duty of the deploying entity to ensure that
+none of the documented hazards or harmful events (see 7.2.2.2) lead to an
+intolerable level of risk in the system.
+
+ Information used during the HAZOP study of the specific Use-Case will be
+utilized for the validation of the elements \footnote{This information may
+be sensitive and thus availability limited to the respective CA.}.
+
+ We thus proposed that 7.2.2.3 and 7.2.2.2 are merged - see mitigation in 7.2.2.2 above.
+
+\textbf{TODO: this is to be noted in the SIL2LinuxMP safety manual
+\footnote{See 7.4.2.13 b) and respectively Annex D of part 2 and 3}}
+\textbf{This needs an Ack by CA}
+
+\subsubsection{7.2.2.4 - Knowledge of regulatory environment}
+
+\emph{Information about the current safety regulations (national and
+      international) shall be obtained.}  
+
+\textbf{Interpretation;}\\
+ The generic standards as well as the specific functional safety standards
+and safety related regulations (e.g. Maschinenrichtlinie 2006/42/EG) are to
+be known to the SIL2 core team. The nominated staff at partners that are to
+provide domain know-how are to be suitably qualified to cover the specifics
+of the respective Use-Case.
+
+ Note that the SIL2 core team must and will rely on the partners nominations
+being reasonable for the targeted Use-Case. A formal competency register is
+provided for the SIL2 core team it is though not possible to ensure that all
+nominated engineers at partners will be registered in the competency
+register - this is at the discretion of partners and would need to be
+provided to CA on request directly (rather than going through SIL2LinuxMP
+facilities).
+
+\textbf{Mitigation:}\\
+ Documentation of review of key documents and standards is provided in the
+repository of SIL2LinuxMP. Continuous presentations at SIL2 partners as well
+as the broader safety community ensures that the overall understanding in
+the SIL2LinuxMP core team is adequate to the target SIL (SIL2).
+
+\textbf{This needs and Ack by CA}
+
+\subsubsection{7.2.2.5}
+
+\emph{Hazards, hazardous situations and harmful events due to interaction
+      with other equipment or systems (installed or to be installed) of the 
+      EUC shall be considered together with other EUCs (installed or to be 
+      installed)} 
+
+\textbf{Interpretation:}\\
+ This is de-scoped for SIL2LinuxMP insofar, as we can not consider risk 
+mitigation provisions that can handle interactions with unknown systems.
+It is the duty of the 
+%andi: My guess: the partners? or their customers? who deploy the system...
+
+\textbf{TODO: this is to be noted in the SIL2LinuxMP safety manual}
+\textbf{This needs an Ack by CA}
+
+\subsubsection{7.2.2.6}
+
+\emph{The information and results acquired in 7.2.2.1 to 7.2.2.5 shall be
+      documented.}
+
+\textbf{Interpretation:}\\
+ All activities containing relevant information for the overall concept
+phase shall be documented in a manner that it is readily available to all
+involved parties.
+
+\textbf{Mitigation:}\\
+ Central repository for all relevant information as well as continuous
+dissemination of information to partners.

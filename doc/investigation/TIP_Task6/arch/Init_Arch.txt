@@ -1,0 +1,130 @@
+
+Architecture design concepts note
+
+Author: Nicholas Mc Guire
+Review: 
+Date: April 10 2015
+Expires: 
+Keywords: big-picture, arch concept
+Status: initial draft
+Phase: TIP
+Ref: TODO
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+see also my beautiful figure in arch.fig 
+
+Goal: get SIL0 services isolated by a well-defined, narrow and testable 
+      interface, so that non-interference can be established.
+
+Basic constraints:
+* minimize kernel
+* minimize safety related runtime env
+  - glibc
+  - busybox runtime environment
+  - handle cgroups "manual" -> minimal scripts / "launcher"
+* push the full-featured OS into a independent HW unit (e.g. hard-drive)
+* mount it non-/
+* configure cgroups (cpuset,memory,dev)
+* launch full-featured OS in container
+* start safety related application after container verification
+
+ LIMIT the module loading abilities of the container
+      Hard limit on physical ram 
+
+ put the safe applications into a container as well so that they
+      can be bound to specific rambanks != rambanks of GPOS
+
+ No shared libs between core and safety-applications
+ No shared libs between safe and non-safe applications
+ Separated namespaces for all containers
+
+container launcher
+
+ * static configuration (compile time)
+ * only depends on glibc 
+ * goal: launcher generator
+   - semi-formal specification
+   - bespoke (SIL2) component
+   - statically verifiable
+   - if helpful raw (validated) syscalls (bypass glibc)
+
+Admission Control
+ * prevent launch of container
+ * prevent launch of application inside containers (e.g. limit namespaces TBD)
+ * pre-launch verification of resources
+ * pre-launch verification of "signatures" (not yet clear what this could be)
+ 2 phase
+   - setup/config -$>$ verify against static constraints
+   - launch using hard-coded container parameters
+
+Monitoring
+* Monitoring of tasks (e.g. via CR techniques/subset)
+* Comparing of tasks (between SIL2 containers/voting)
+* Temporal,Deadline,Logical monitoring (AUTOSAR WDM)
+* Protection of Monitoring by wrapper library (CCF !)
+* Hardware iWDT in the chain with reset capability
+  - depends on fail-safe model!
+  - HW SIL/ASIL with independent WDT ?
+
+Safety Container
+* basically no real RTE (glibc + app)
+* top-level safety application as init
+* device I/O initialization still open
+* monitoring: external (core-OS/RTE)
+
+Status
+* minimal container (busybox) working - shell script basically
+* setup of debian in a container still has some problems but it boots
+* no C-code wrapper yet
+* test with minimal kernel config limited to chroot at this point 
+* no tests on minimal boot system
+* no assessment of cg/ns bug-reports/code-maturity/code-stability
+* no interface compliance tests (cocci scripts) yet
+
+
+7.4 Software design and development
+
+7.4.2 General requirements
+
+7.4.2.1 Depending on the nature of the software development, responsibility for conformance with 7.4 can rest with the supplier of a safety related programming environment (e.g. PLC supplier) alone, or with the user of that environment (e.g. the application software developer) alone, or with both. The division of responsibility shall be determined during safety planning (see Clause 6).
+
+7.4.2.2 In accordance with the required safety integrity level and the specific technical requirements of the safety function, the design method chosen shall possess features that facilitate: \textbf{TODO: design representation in SASD/GSN}
+
+7.4.2.4 The design method chosen shall possess features that facilitate software modification. Such features include modularity, information hiding and encapsulation.  
+
+7.4.2.5 The design representations shall be based on a notation which is unambiguously defined or restricted to unambiguously defined features.
+-$>$ GSN/SASD
+
+
+7.4.2.6 As far as practicable the design shall keep the safety-related part of the software simple.
+
+7.4.2.7 The software design shall include, commensurate with the required safety integrity level, self-monitoring of control flow and data flow. On failure detection, appropriate actions shall be taken.
+
+7.4.2.8 Where the software is to implement both safety and non-safety functions, then all of the software shall be treated as safety-related, unless adequate design measures ensure that the failures of non-safety functions cannot adversely affect safety functions. 
+ 
+7.4.2.9 Where the software is to implement safety functions of different safety integrity levels, then all of the software shall be treated as belonging to the highest safety integrity level, unless adequate independence between the safety functions of the different safety integrity levels can be shown in the design. It shall be demonstrated either (1) that independence is achieved by both in the spatial and temporal domains, or (2) that any violation of independence is controlled. The justification for independence shall be documented.  
+
+7.4.2.10 Where the systematic capability of a software element is lower than the safety integrity level of the safety function which the software element supports, the element shall be used in combination with other elements such that the systematic capability of the combination equals the safety integrity level of the safety function.
+
+7.4.2.11 Where a safety function is implemented using a combination of software elements of known systematic capability, the systematic capability requirements of 7.4.3 of IEC 61508- 2, shall apply to the combination of elements.
+
+7.4.2.12 -$>$ Route 3\_S
+7.4.2.13 -$>$ ...TODO
+
+Conclusion
+
+* The design follows the route for bespoke software (direct mapping)
+* Mapping not yet completed - but it looks like its doable
+* Containment also facilitates 
+  - Security  
+  - Updates (notably in the non-safe part)
+  - Architectural protection (4-core++)
+  - Monitoring
+* The safety related elements involved seem to be small enough to assess and
+  analyze to a suitable level for SIL2/SC2
+
+Nothing here is cast in stone - we are 4 weeks into the project and this is a first discussion draft - lean back and watch it explode :)
+
+

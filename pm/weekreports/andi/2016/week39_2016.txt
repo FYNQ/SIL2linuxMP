@@ -1,0 +1,334 @@
+26.09.:
+
+	I am still not sure if we want to directly use the developers scores,
+	OR if we want to categorize developers. For tat matter, I looked at the
+	current scores to somehow group the developers into classes.
+The first observation is a group with very small numbers:
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers;" | wc -l
+19330
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score < 1;" | wc -l
+6334
+
+	A score of <1 is (with the current formula) only possible for people who have
+	never commited a single patch and reviewed *VERY FEW* patches.
+
+	Leaving a lot less developers with scores > 1:
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score >=1;" | wc -l
+12996
+
+
+	if we put those into 3 classes (low/medium/high skills)
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score <18 and score >=1;" | wc -l
+4541
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score <305 and score >=18;" | wc -l
+4284
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score >=305;" | wc -l
+4171
+
+	and adding a "core developers" class for people with a really high score:
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score >30000;" | wc -l
+304
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select score from developers WHERE score >50000;" | wc -l
+180
+andi@sunnyside:~/working_git/linux-stable$ 
+
+	would give us a total of 5 levels/classes of developers.
+
+	Another point I wanted to look at today is subsystem experties, we can
+	simply get this out of the database, here are some examples:
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select subsys from allcommits where author LIKE '%dan%carpenter%';" | sort | tr ", " "\n" | sed '/^\s*$/d' | sort -n | uniq -c
+     63 ARCH
+      2 ARCH_ARM
+      1 ARCH_ARM64
+      5 ARCH_MIPS
+     37 ARCH_x86
+     54 BLOCK
+     27 CRYPTO
+      7 DOC
+   2437 DRIVERS
+     15 FIRMWARE
+     45 INCLUDE
+      4 IPC
+     74 KERNEL
+     24 LIB
+     11 MM
+    688 NET
+      1 SCRIPTS
+     41 SECURITY
+    207 SOUND
+      4 TOOLS
+      8 VIRT
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select subsys from allcommits where author LIKE '%vomlehn%';" | sort | tr ", " "\n" | sed '/^\s*$/d' | sort -n | uniq -c
+     13 ARCH
+     13 ARCH_MIPS
+      1 DOC
+      2 DRIVERS
+      6 INCLUDE
+      1 KERNEL
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select subsys from allcommits where author LIKE '%Michal%Marek%';" | sort | tr ", " "\n" | sed '/^\s*$/d' | sort -n | uniq -c
+     21 ARCH
+      1 ARCH_ARM
+      2 ARCH_MIPS
+      5 ARCH_x86
+     18 DOC
+     33 DRIVERS
+      3 FIRMWARE
+      6 INCLUDE
+      2 INIT
+      1 IPC
+      2 KERNEL
+      5 LIB
+     11 NET
+      1 SAMPLES
+    110 SCRIPTS
+      3 SECURITY
+      1 SOUND
+      4 TOOLS
+      1 USR
+
+	This of course does not answer the question of how many patches one has to have
+	submitted to count as very experienced, but at least, we got the info.
+
+----------------------
+
+	On 13.09. I noted that I had a problem reproducing the numbers from the
+	slides @TÜV In the meantime I had an idea what the problem was, and I
+	just reproduced the numbers (minor variations due to different versions):
+
+	I looked a v4.1 NOW:
+
+andi@sunnyside:~/working_git/linux-stable$ FOOBAR=$(find . | egrep *seccomp*\.[ch]) 
+andi@sunnyside:~/working_git/linux-stable$ for FILE in $FOOBAR; do git blame $FILE | cut -d "(" -f2 | egrep -o "^[a-zA-Z ]*[a-zA-Z]" ; done | sort | uniq -c | sort -nr
+    400 Kees Cook
+    255 Will Drewry
+    192 Andy Lutomirski
+     55 AKASHI Takahiro
+     54 Linus Torvalds
+     52 Daniel Borkmann
+     52 Alexei Starovoitov
+     48 David Howells
+     29 Ralf Baechle
+     26 Andrea Arcangeli
+     16 Heiko Carstens
+     10 Paul Mundt
+      9 Michal Simek
+      7 Sam Ravnborg
+      5 Guenter Roeck
+      2 Thomas Gleixner
+      2 Roland McGrath
+      2 Fabian Frederick
+      2 Eric Paris
+
+	For cgroups it's the same, but with using
+
+	andi@sunnyside:~/working_git/linux-stable$ FOOBAR=$(find . | egrep *cgroup*\.[ch]) 
+
+	first. AND apparently I somehow lost the first developer of cgroups in the slideS:
+
+andi@sunnyside:~/working_git/linux-stable$ for FILE in $FOOBAR; do git blame $FILE | cut -d "(" -f2 | egrep -o "^[a-zA-Z ]*[a-zA-Z]" ; done | sort | uniq -c | sort -nr
+   6443 Tejun Heo
+   1074 Paul Menage
+    505 Aristeu Rozanski
+    418 Aneesh Kumar K
+    353 Li Zefan
+    255 Serge E
+    209 Ben Blum
+    204 Daniel Borkmann
+    191 Stephane Eranian
+    178 KAMEZAWA Hiroyuki
+<SNIP>
+
+	the other numbers match (with small deviations).
+
+	Now, why was I not able to reproduce the numbers? Few month passed, and I really
+	thought the numbers meant the number of PATCHES from each developer, not the
+	lines in the current version. The number of patches just boils down to a lot less
+	(see below), but numbers produce a similar ranking (obviously). So the number of
+	accepted patches per developer for seccomp are:
+
+andi@sunnyside:~/working_git/linux-stable$ for FILE in $FOOBAR; do git log --format="%an" $FILE ; done | sort | uniq -c | sort -nr
+     22 Kees Cook
+     11 Will Drewry
+      8 Andy Lutomirski
+      8 Alexei Starovoitov
+      7 Linus Torvalds
+      5 Andrea Arcangeli
+      4 Roland McGrath
+      4 David Howells
+      3 Ralf Baechle
+      3 Daniel Borkmann
+      2 Stephen Rothwell
+      2 Eric Paris
+      2 AKASHI Takahiro
+      1 Zhang Le
+      1 Sam Ravnborg
+      1 Rashika Kheria
+      1 Paul Mundt
+      1 Nicolas Schichan
+      1 Michal Simek
+      1 Heiko Carstens
+      1 Guenter Roeck
+      1 Fabian Frederick
+      1 David Woodhouse
+      1 Andrew Morton
+      1 Al Viro
+
+
+	So this difference between 22 and 400 (384 in the slides) is what put
+	be off...
+	And the same for cgroups:
+
+andi@sunnyside:~/working_git/linux-stable$ for FILE in $FOOBAR; do git log --format="%an" $FILE ; done | sort | uniq -c | sort -nr
+    811 Tejun Heo
+    163 Li Zefan
+     69 Linus Torvalds
+     61 Paul Menage
+     48 Vivek Goyal
+     28 Ben Blum
+     25 Al Viro
+     19 Divyesh Shah
+     19 Daniel Wagner
+	<SNIP>
+
+
+
+	Now, with those numbers reproducible I can now put them into the paper...
+
+27.09.:
+
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select sob from allcommits where sob Like '%Takashi Yoshii%';"  | sort | uniq -c
+      1 Kuninori Morimoto, Takashi Yoshii, Magnus Damm, Laurent Pinchart, Simon Horman
+      1 Shinya Kuribayashi, Takashi Yoshii, Simon Horman, Greg Kroah-Hartman
+      2 Takashi YOSHII, Josh Boyer
+      1 Takashi YOSHII, Kristoffer Ericson, Paul Mundt
+      1 Takashi YOSHII, Kuninori Morimoto, Paul Mundt
+      1 Takashi Yoshii, Laurent Pinchart
+      5 Takashi YOSHII, Magnus Damm, Paul Mundt
+      3 Takashi Yoshii, Magnus Damm, Simon Horman
+      2 Takashi Yoshii, Mark Brown
+      1 Takashi Yoshii, Paul Mundt
+     19 Takashi YOSHII, Paul Mundt
+      3 Takashi Yoshii, Paul Mundt, Greg Kroah-Hartman
+      4 Takashi Yoshii, Shinya Kuribayashi, Greg Kroah-Hartman
+      4 Takashi Yoshii, Simon Horman
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 merge_test.db "select sob from allcommits where sob Like '%Takashi Yoshii%';"  | sort | uniq -c 
+      1 Kuninori Morimoto, Takashi YOSHII, Magnus Damm, Laurent Pinchart, Simon Horman
+      1 Shinya Kuribayashi, Takashi YOSHII, Simon Horman, Greg Kroah-Hartman
+      2 Takashi YOSHII, Josh Boyer
+      1 Takashi YOSHII, Kristoffer Ericson, Paul Mundt
+      1 Takashi YOSHII, Kuninori Morimoto, Paul Mundt
+      1 Takashi YOSHII, Laurent Pinchart
+      5 Takashi YOSHII, Magnus Damm, Paul Mundt
+      3 Takashi YOSHII, Magnus Damm, Simon Horman
+      2 Takashi YOSHII, Mark Brown
+     20 Takashi YOSHII, Paul Mundt
+      3 Takashi YOSHII, Paul Mundt, Greg Kroah-Hartman
+      4 Takashi YOSHII, Shinya Kuribayashi, Greg Kroah-Hartman
+      4 Takashi YOSHII, Simon Horman
+
+28.09.:
+
+	Further expaneded the aliases file for kernel developers. After a first test, 
+
+	the number of developers after merging reduced from 19655 to 18500, so the
+	number of developers dropped by 1155 or 5,876% .
+
+	However due to the changes I in merge_aliases.py I made yesterday, the
+	changes are not only restricted to the developers table, but aliases are
+	also replaced in the allcommits table.
+
+	
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select author from allcommits where author LIKE '%takashi%yoshii%';" | sort | uniq -c
+     17 Takashi Yoshii
+     18 Takashi YOSHII
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select author from allcommits where author LIKE '%yoshii%takashi%';" | sort | uniq -c
+     10 Yoshii Takashi
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select author from allcommits where author LIKE '%takashi%yoshii%';" | sort | uniq -c
+     45 Takashi YOSHII
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select author from allcommits where author LIKE '%yoshii%tak%';" | sort | uniq -c
+andi@sunnyside:~/working_git/linux-stable$ 
+
+------------
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select author from allcommits where author LIKE '%r%tornaz%';" | sort | uniq -c
+     39 Philippe Rétornaz
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select author from allcommits where author LIKE '%r%tornaz%';" | sort | uniq -c
+      2 Philippe Retornaz
+     37 Philippe Rétornaz
+------------
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select author from allcommits where author LIKE '%Sjur%Br%ndeland%';" | sort | uniq -c
+     37 Sjur Braendeland
+     56 Sjur Brændeland
+      1 Sjur BrÃ¦ndeland
+     46 sjur.brandeland@stericsson.com
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select author from allcommits where author LIKE '%Sjur Br%ndeland%';" | sort | uniq -c
+    140 Sjur Brændeland
+andi@sunnyside:~/working_git/linux-stable$ 
+------------
+------------
+
+	SIMILAR sanititchecks have been done for each tag, e.g for Sigend-Off-By;
+
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select sob from allcommits where sob LIKE '%Sjur Br%ndeland%';" | sort | uniq -c | sort -n
+      1 Dmitry TARNYAGIN, Sjur Brændeland, Ohad Ben-Cohen
+      1 Dmitry TARNYAGIN, Sjur Brændeland, Ohad Ben-Cohen, Greg Kroah-Hartman
+      1 Per Ellefsen, Sjur Brændeland, David S. Miller
+      1 Sjur Brændeland, David S. Miller, Ben Hutchings
+      1 Sjur Brændeland, Rusty Russell, Ben Hutchings
+      2 Sjur Brændeland, David S. Miller, Greg Kroah-Hartman
+      3 Sjur Brændeland, Ohad Ben-Cohen, Greg Kroah-Hartman
+      3 Sjur Brændeland, Rusty Russell, Greg Kroah-Hartman
+      3 Sjur Brændeland@stericsson.com, David S. Miller
+      5 Kim Lilliestierna, Sjur Brændeland, David S. Miller
+     15 Sjur Brændeland, Rusty Russell
+     18 Sjur Brændeland, Ohad Ben-Cohen
+    115 Sjur Brændeland, David S. Miller
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select sob from allcommits where sob LIKE '%Sjur Br%ndeland%';" | sort | uniq -c | sort -n
+      1 Dmitry Tarnyagin, Sjur Brændeland, Ohad Ben-Cohen
+      1 Dmitry Tarnyagin, Sjur Brændeland, Ohad Ben-Cohen, Greg Kroah-Hartman
+      1 Per Ellefsen, Sjur Brændeland, David S. Miller
+      1 Sjur Brændeland, David S. Miller, Ben Hutchings
+      1 Sjur Brændeland, Rusty Russell, Ben Hutchings
+      2 Sjur Brændeland, David S. Miller, Greg Kroah-Hartman
+      3 Sjur Brændeland, Ohad Ben-Cohen, Greg Kroah-Hartman
+      3 Sjur Brændeland, Rusty Russell, Greg Kroah-Hartman
+      3 Sjur Braendeland@stericsson.com, David S. Miller
+      5 Kim Lilliestierna, Sjur Brændeland, David S. Miller
+     15 Sjur Brændeland, Rusty Russell
+     18 Sjur Brændeland, Ohad Ben-Cohen
+     42 Sjur Braendeland, David S. Miller
+     73 Sjur Brændeland, David S. Miller
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select ab from allcommits where ab LIKE '%amoroso%';" | sort | uniq -c
+      1 Carmelo AMOROSO, Lee Jones, Patrice CHOTARD
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select ab from allcommits where ab LIKE '%amoroso%';" | sort | uniq -c
+      1 Carmelo Amoroso, Lee Jones, Patrice Chotard
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 compare.db "select sob from allcommits where sob LIKE '%amoroso%';" | sort | uniq -c
+      1 Carmelo Amoroso, Giuseppe Cavallaro, David S. Miller
+      1 Carmelo Amoroso, Giuseppe Condorelli, Stuart Menefy, Paul Mundt
+      2 Carmelo Amoroso, Paul Mundt
+      1 Francesco Rundo, Carmelo Amoroso, Paul Mundt
+      2 Giuseppe Cavallaro, Carmelo Amoroso, Paul Mundt
+      1 Giuseppe Di Giore, Carmelo Amoroso, Stuart Menefy, Paul Mundt
+andi@sunnyside:~/working_git/linux-stable$ sqlite3 commits.db "select sob from allcommits where sob LIKE '%amoroso%';" | sort | uniq -c
+      1 Carmelo AMOROSO, Giuseppe CAVALLARO, David S. Miller
+      1 Carmelo AMOROSO, Giuseppe Condorelli, Stuart MENEFY, Paul Mundt
+      2 Carmelo AMOROSO, Paul Mundt
+      1 Francesco Rundo, Carmelo AMOROSO, Paul Mundt
+      2 Giuseppe CAVALLARO, Carmelo AMOROSO, Paul Mundt
+      1 Giuseppe Di Giore, Carmelo AMOROSO, Stuart MENEFY, Paul Mundt
+
+
+
+
+29.09.:
+
+30.09.:

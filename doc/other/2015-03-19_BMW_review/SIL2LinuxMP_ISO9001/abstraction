@@ -1,0 +1,14 @@
+
+Abstraction:
+
+ "a concept or idea not associated with any specific instance"
+
+ For safety this primarily means reduction of complexity to a point where we can handle the complete state space of the model. Now what handling means depends on where you are in the development cycle, in design it means being able to think or reason about the model, in testing it means the ability to cover all posibilities at the given abstraction level. The main pit fall clearly is to overdue abstraction as in:
+
+ "Mozart is a sequence of presure distribution inflicted on air by intentional resonance"
+
+ The problem with overdoing abstraction is that conclusions drawn are incomplete or may even be totally inadequate if one or more of the properties abstracted away are reinserted. Secondly abstraction may lead to a distortion of the problem domain in a way that one "totally solves" an irrelevant problem. Conclusions drawn from abstractions always need to be reassessed by reinserting the lost properties and seing if the conclusion hold valid - in case of complex systems this often has to be reduced to " and see if the neglected properties can influence the conclusion" a assurance that the conclusion will hold in the expanded system often can not be given with cirtenty.
+
+ An example: we abstract GNU/Linux to be a POSIX OS, and then assess if the POSIX semantics for delivering signals is adequate, we cant reinsert the complete details of the specific implementation so we use a further abstraction , a test-suit, to "verify" the compliance of the system, finally we run some tests on the application after integration to check if it behaves as expected - this is as good as we can get but we do not achieve cirtenty if the test-suit passes and the code is assessed to comply with the POSIX related constraints - but we do achieve a improvement in confidence that the system will behave during operation but we can not reach cirtenty.
+
+ Safety in complex systems is always about reaching acceptable certenty or in other words tollerable incompletness of knowledge.

@@ -1,0 +1,100 @@
+001_ifnullfree.txt:./block/elevator.c:899:3-21: WARNING: NULL check before some freeing functions is not needed.
+001_ifnullfree.txt:./lib/sg_pool.c:154:3-21: WARNING: NULL check before some freeing functions is not needed.
+005_kfree.txt:./drivers/acpi/scan.c:676:23-33: ERROR: reference preceded by free on line 671
+015_itnull.txt:./drivers/base/firmware_loader/main.c:1044:6-9: ERROR: iterator variable bound on line 1031 cannot be NULL
+015_itnull.txt:./arch/x86/kernel/apic/io_apic.c:1221:6-12: ERROR: iterator variable bound on line 1213 cannot be NULL
+015_itnull.txt:./arch/x86/kernel/setup_percpu.c:267:7-10: ERROR: iterator variable bound on line 220 cannot be NULL
+016_use_after_iter.txt:./kernel/trace/trace_events.c:1433:21-23: ERROR: invalid reference to the index variable of the iterator on line 1410
+018_atomic_as_refcounter.txt:./block/bio.c:568:6-25: atomic_dec_and_test variation before object free at line 569.
+018_atomic_as_refcounter.txt:./include/linux/fs.h:936:66-67: atomic_add_unless
+018_atomic_as_refcounter.txt:./include/linux/nsproxy.h:78:5-24: atomic_dec_and_test variation before object free at line 79.
+018_atomic_as_refcounter.txt:./kernel/cgroup/cgroup.c:5028:5-24: atomic_dec_and_test variation before object free at line 5030.
+018_atomic_as_refcounter.txt:./kernel/events/ring_buffer.c:683:5-24: atomic_dec_and_test variation before object free at line 684.
+018_atomic_as_refcounter.txt:./kernel/fork.c:1038:5-24: atomic_dec_and_test variation before object free at line 1040.
+018_atomic_as_refcounter.txt:./net/sunrpc/auth.c:723:6-25: atomic_dec_and_test variation before object free at line 727.
+018_atomic_as_refcounter.txt:./net/unix/garbage.c:152:6-30: atomic_dec_and_test variation before object free at line 153.
+018_atomic_as_refcounter.txt:./sound/core/seq/seq_ports.c:247:7-26: atomic_dec_and_test variation before object free at line 248.
+018_atomic_as_refcounter.txt:./sound/i2c/other/ak4113.c:149:5-24: atomic_dec_and_test variation before object free at line 150.
+019_debugfs_simple_attr.txt:./drivers/mmc/core/block.c:2766:0-23: WARNING: mmc_dbg_card_status_fops should be defined with DEFINE_DEBUGFS_ATTRIBUTE
+020_memdup.txt:./sound/soc/intel/skylake/skl-topology.c:901:13-20: WARNING opportunity for kmemdup
+020_memdup.txt:./crypto/seqiv.c:92:9-16: WARNING opportunity for kmemdup
+021_vma_pages.txt:./include/linux/mm.h:2443:14-20: WARNING: Consider using vma_pages helper on vma
+035_mini_lock.txt:./block/blk-core.c:1547:2-8: preceding lock on line 1571
+035_mini_lock.txt:./drivers/base/power/runtime.c:847:1-7: preceding lock on line 804
+035_mini_lock.txt:./drivers/base/power/runtime.c:847:1-7: preceding lock on line 727
+035_mini_lock.txt:./drivers/misc/mei/hw-me.c:745:2-8: preceding lock on line 734
+035_mini_lock.txt:./drivers/net/tun.c:1852:3-9: preceding lock on line 1835
+035_mini_lock.txt:./drivers/scsi/sg.c:266:4-10: preceding lock on line 261
+035_mini_lock.txt:./drivers/scsi/sg.c:279:4-10: preceding lock on line 274
+035_mini_lock.txt:./fs/file.c:205:2-8: preceding lock on line 215
+035_mini_lock.txt:./fs/fs-writeback.c:302:3-9: preceding lock on line 297
+035_mini_lock.txt:./fs/inode.c:1461:3-9: preceding lock on line 1448
+035_mini_lock.txt:./fs/jbd2/checkpoint.c:132:3-9: preceding lock on line 129
+035_mini_lock.txt:./fs/kernfs/file.c:198:2-8: preceding lock on line 194
+035_mini_lock.txt:./fs/super.c:802:3-9: preceding lock on line 794
+035_mini_lock.txt:./kernel/exit.c:1541:1-7: preceding lock on line 1513
+035_mini_lock.txt:./kernel/futex.c:2431:1-7: preceding lock on line 2413
+035_mini_lock.txt:./lib/lockref.c:129:2-8: preceding lock on line 127
+035_mini_lock.txt:./mm/hugetlb.c:3526:2-8: preceding lock on line 3564
+035_mini_lock.txt:./mm/swapfile.c:840:1-7: preceding lock on line 846
+035_mini_lock.txt:./mm/swapfile.c:878:1-7: preceding lock on line 742
+035_mini_lock.txt:./net/bridge/netfilter/ebtables.c:327:3-9: preceding lock on line 324
+035_mini_lock.txt:./net/netfilter/x_tables.c:1214:3-9: preceding lock on line 1211
+035_mini_lock.txt:./net/netfilter/x_tables.c:1246:3-9: preceding lock on line 1211
+035_mini_lock.txt:./net/sctp/socket.c:7794:1-7: preceding lock on line 7680
+036_double_lock.txt:./fs/dcache.c:986:1-10: second lock on line 986
+036_double_lock.txt:./mm/slub.c:2088:3-12: second lock on line 2077
+041_cstptr.txt:./drivers/dma/dmaengine.c:713:23-30: ERROR: PTR_ERR applied after initialization to constant on line 701
+042_semicolon.txt:./fs/nfs/super.c:1574:4-5: Unneeded semicolon
+043_orplus.txt:./lib/vsprintf.c:2157:33-34: WARNING: sum of probable bitmasks, consider |
+044_ifcol.txt:./drivers/char/lp.c:337:1-21: code aligned with following code on line 395
+044_ifcol.txt:./drivers/net/ethernet/broadcom/bnx2x/bnx2x_main.c:1879:2-16: code aligned with following code on line 1881
+044_ifcol.txt:./drivers/net/ppp/ppp_async.c:880:5-16: code aligned with following code on line 881
+044_ifcol.txt:./include/linux/sched/signal.h:527:2-28: code aligned with following code on line 529
+046_boolinit.txt:./arch/x86/include/asm/desc.h:254:2-9: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./arch/x86/kernel/fpu/init.c:238:13-24: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/acpi/cppc_acpi.c:910:4-45: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/acpi/processor_pdc.c:162:5-41: WARNING: Comparison to bool
+046_boolinit.txt:./drivers/cdrom/cdrom.c:291:12-21: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/net/bonding/bond_3ad.c:2327:3-21: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/net/bonding/bond_main.c:2904:6-24: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/net/ethernet/broadcom/bnx2x/bnx2x_dcb.c:1148:16-24: WARNING: Comparison to bool
+046_boolinit.txt:./drivers/spi/spi-gpio.c:375:2-8: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/thermal/intel_powerclamp.c:601:5-13: WARNING: Comparison to bool
+046_boolinit.txt:./fs/nfs/inode.c:61:12-24: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./sound/drivers/opl3/opl3_seq.c:35:5-23: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./sound/pci/hda/hda_controller.c:397:2-11: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./sound/pci/rme9652/hdspm.c:1430:8-22: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./sound/pci/rme9652/hdspm.c:1431:8-16: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./sound/pci/rme9652/hdspm.c:1435:4-18: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./sound/soc/codecs/rt286.c:927:5-7: WARNING: Comparison to bool
+046_boolinit.txt:./sound/soc/codecs/rt298.c:348:5-7: WARNING: Comparison to bool
+046_boolinit.txt:./sound/soc/intel/atom/sst-atom-controls.c:650:5-14: WARNING: Comparison to bool
+046_boolinit.txt:./sound/soc/intel/atom/sst/sst_acpi.c:337:21-26: WARNING: Comparison to bool
+047_warn.txt:./kernel/trace/trace_output.c:774:2-8: SUGGESTION: printk + WARN_ON can be just WARN
+047_warn.txt:./fs/dcache.c:1511:1-7: SUGGESTION: printk + WARN_ON can be just WARN
+048_boolconv.txt:./drivers/net/ethernet/intel/e1000/e1000_main.c:1479:44-49: WARNING: conversion to bool not needed here
+052_bugon.txt:./arch/x86/kernel/ftrace.c:612:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./drivers/ide/ide-cd.c:232:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./include/asm-generic/bug.h:61:56-59: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./kernel/softirq.c:521:5-8: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/filemap.c:1230:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:3430:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:3447:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./mm/mmap.c:3546:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./net/ipv4/ip_output.c:776:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./net/key/af_key.c:3215:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./net/key/af_key.c:3412:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+053_doubleinit.txt:./fs/nfs/nfs4file.c:247:50-51: llseek: first occurrence line 263, second occurrence line 267
+054_returnvar.txt:./drivers/net/ethernet/intel/i40evf/i40e_adminq.c:564:13-21: Unneeded variable: "ret_code". Return "0" on line 575
+054_returnvar.txt:./drivers/net/ethernet/intel/igb/e1000_mac.c:728:5-12: Unneeded variable: "ret_val". Return "0" on line 751
+054_returnvar.txt:./drivers/net/ethernet/intel/i40e/i40e_adminq.c:636:13-21: Unneeded variable: "ret_code". Return "0" on line 647
+055_array_size.txt:./drivers/acpi/acpica/tbfadt.c:107:27-28: WARNING: Use ARRAY_SIZE
+056_boolreturn.txt:./arch/x86/kernel/e820.c:87:9-10: WARNING: return of 0/1 in function 'e820__mapped_any' with return type bool
+056_boolreturn.txt:./include/linux/ima.h:93:8-9: WARNING: return of 0/1 in function 'is_ima_appraise_enabled' with return type bool
+056_boolreturn.txt:./include/linux/ssb/ssb_driver_gige.h:162:8-9: WARNING: return of 0/1 in function 'pdev_is_ssb_gige_core' with return type bool
+056_boolreturn.txt:./include/linux/ssb/ssb_driver_gige.h:182:8-9: WARNING: return of 0/1 in function 'ssb_gige_must_flush_posted_writes' with return type bool
+056_boolreturn.txt:./include/linux/ssb/ssb_driver_gige.h:89:8-9: WARNING: return of 0/1 in function 'ssb_gige_one_dma_at_once' with return type bool
+056_boolreturn.txt:./include/linux/ssb/ssb_driver_gige.h:178:8-9: WARNING: return of 0/1 in function 'ssb_gige_one_dma_at_once' with return type bool
+057_doublebitand.txt:./arch/x86/mm/init.c:61:16-17: duplicated argument to & or |
+058_doubletest.txt:./drivers/usb/storage/usb.c:497:4-13: duplicated argument to && or ||

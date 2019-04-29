@@ -1,0 +1,167 @@
+12.09.:
+
+Last week I was reading the changelog for git v2.10 and read about a git tool
+that I did not know about (not yet in debian jessie either) called git worktree,
+from the changelog it sounded interesting, as its purpose is to handle
+multiple worktrees of the same repo, each of those can be at another branch.
+This sounds interesting, as I sometimes want to have access to freshly
+committed notes that where not yet merged to master. If I want to do that, I'd
+have to change to that branch, pull and then go ahead and either make new
+clone, or checkout back and forth between branches or copy the comments into
+another file, either option is not very comfortable.
+
+So installed git v2.10 just now to test it, for the first steps I used a fresh
+clone of the SIL2LinuxMP:
+
+andi@SHARK:/tmp$ git clone ssh://gitolite@projects.osadl.org:2200/SIL2LinuxMP
+Cloning into 'SIL2LinuxMP'...
+remote: Counting objects: 16499, done.
+remote: Compressing objects: 100% (8273/8273), done.
+remote: Total 16499 (delta 10434), reused 12977 (delta 7922)
+Receiving objects: 100% (16499/16499), 104.81 MiB | 8.92 MiB/s, done.
+Resolving deltas: 100% (10434/10434), done.
+andi@SHARK:/tmp$ cd SIL2LinuxMP/
+andi@SHARK:/tmp/SIL2LinuxMP$ git branch
+* master
+andi@SHARK:/tmp/SIL2LinuxMP$ git worktree list
+/tmp/SIL2LinuxMP  b934aa6 [master]
+
+So this is business as usual, we checkout we got one branch, in addition, we can
+list the worktrees -- of course there is only one so far. So let's add another
+worktree for hofrat:
+
+andi@SHARK:/tmp/SIL2LinuxMP$ git worktree add -b hofrat hofrat origin/hofrat
+Branch hofrat set up to track remote branch hofrat from origin.
+Preparing hofrat (identifier hofrat)
+HEAD is now at 4a0b86c notes on lopa properties added
+andi@SHARK:/tmp/SIL2LinuxMP$ git worktree list
+/tmp/SIL2LinuxMP         b934aa6 [master]
+/tmp/SIL2LinuxMP/hofrat  4a0b86c [hofrat]
+
+now we got two worktrees, one on master, one on hofrat
+
+andi@SHARK:/tmp/SIL2LinuxMP$ git branch
+  hofrat
+* master
+andi@SHARK:/tmp/SIL2LinuxMP$ cd hofrat
+andi@SHARK:/tmp/SIL2LinuxMP/hofrat$ git branch
+* hofrat
+  master
+andi@SHARK:/tmp/SIL2LinuxMP/hofrat$ cd ..
+
+and the same for branch andi:
+
+andi@SHARK:/tmp/SIL2LinuxMP$ git worktree add -b andi andi origin/andiBranch andi set up to track remote branch andi from origin.
+Preparing andi (identifier andi)
+HEAD is now at f62a777 bring week reports up to date
+andi@SHARK:/tmp/SIL2LinuxMP$ git worktree list
+/tmp/SIL2LinuxMP         b934aa6 [master]
+/tmp/SIL2LinuxMP/hofrat  4a0b86c [hofrat]
+/tmp/SIL2LinuxMP/andi    f62a777 [andi]
+andi@SHARK:/tmp/SIL2LinuxMP$
+
+The first advantage of this is, that the list gives a nice overview over
+all the worktrees we got, the second one is, that we don't have to do a full
+clone to have a worktree of multiple branches at the same time. The disk
+space usage also will go down compared to multiple clones:
+
+andi@SHARK:/tmp/SIL2LinuxMP$ du -sh
+347M	.
+andi@SHARK:/tmp/SIL2LinuxMP$ cd .git/
+andi@SHARK:/tmp/SIL2LinuxMP/.git$ du -sh
+107M	.
+andi@SHARK:/tmp/SIL2LinuxMP/.git$ cd ../hofrat/
+andi@SHARK:/tmp/SIL2LinuxMP/hofrat$ du -sh
+81M	.
+andi@SHARK:/tmp/SIL2LinuxMP/hofrat$ cd ../andi/
+andi@SHARK:/tmp/SIL2LinuxMP/andi$ du -sh
+81M	.
+
+basically, we should save the size of the .git repo for each worktree that is
+not cloned. Probably I will use worktrees more excessively than cloning fresh
+repos, so not sure if I will end up using more disk space. But anyway, I find
+it to be more convenient.
+
+For my actual worktree I decided to not have the new worktrees inside of
+the original one (not sure if that could cause any trouble ...), so I went for
+the following structure:
+
+andi@SHARK:~/working_git/SIL2/andi/pm/weekreports/andi$ git worktree list
+/home/andi/working_git/SIL2/SIL2LinuxMP  b934aa6 [master]
+/home/andi/working_git/SIL2/andi         f62a777 [andi]
+/home/andi/working_git/SIL2/hofrat       4a0b86c [hofrat]
+/home/andi/working_git/SIL2/khashimoto   cd3d12d [khashimoto]
+/home/andi/working_git/SIL2/georg        f9d00bc [georg]
+
+13.09.:
+
+LOPA paper: wanted to put in the code analysis numbers from the slideset
+@TÜV, but I was not able to reproduce the numbers (not even remotely)...
+this is not so good, I need to sit down at some point and try find out what 
+he hell happened.
+
+14.09.:
+
+LOPA:
+
+	data for all layers in the V-Model:
+
+		system integration/release -- comparision of data between IPLs
+
+		integration testing (module) -- linux-next merge collisions
+
+                module testing 	-- build failures;
+				-- testsuite (LTP)
+				-- sparse/coccicheck etc. -- run on IPLs and compare
+				   occurance of errors - do the same errors occur?
+				   if not then this is another indicator for
+				   independence.
+				   technically -- add muliple instances of herodotos
+				   analyze overlap (of residual faults) between IPLs.
+		implementation/coding -- code level analysis (function level overlap)
+
+
+		WHAT WE ACTUALLY WANT TO SHOW IS THAT WE DO ANALYSIS ON INTEGRATION
+		LEVEL; BUT WE CAN FIND ERRORS THAT HAPPENED ON ALL OTHER LAYERS OF
+		THE V-MODEL.
+
+
+		Need to construct an example for a bug -- so a user space applicaiotn
+		that has a bug (by defintion) and cgroups and seccomp could detect.
+
+		TANK Problem!? amerikan. und brit. Army tried to estimate the tank
+		production in the Germany by collecting serial numbers of destroyed
+		tanks and from those estimate the total production (was verified
+		after the war).
+
+		CVE analysis -- use CVEs to find examples that fail in seccomp/cgroups
+		and find out if there are any CVEs that have an impact on both.
+
+		CVEs can be obtained in XML format from:
+
+			https://nvd.nist.gov/download.cfm#RSS
+
+	
+		explicitly state, that LOPA always implies diversity (not effective
+		to use two of the same type of valve)	
+
+
+	DB4SIL2 -- Test, wether the two testmodes result in the same (similar) distribution
+		of traces.
+
+		-- test correlation of unique traces BUT first discard those unique paths
+			that happen often.
+
+	KISS Tools -- OGSN & Co paper on how simple tools that can be maintained in house
+		may make more sense than complex unmaintainable tools (dcase&Co)
+
+		maybe as an lighting talk at fosdem (deadline Nov. 25th)
+
+
+16.09.:
+
+Found some special characters in developers names (look at the Acked-by column):
+
+b1b38278e12b04cf9a227f6af2c24651cf6e8a85|David Weinehall|david.weinehall@linux.intel.com|05/2015|David Weinehall, Daniel Vetter||"Zou, Nanhai"|||26|4
+
+fixing this.

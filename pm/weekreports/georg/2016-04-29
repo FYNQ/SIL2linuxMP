@@ -1,0 +1,70 @@
+2016-04-29 7h
+
+georg@tunix:~/projects.osadl.org/vwm-gpio$ date
+Fri Apr 29 15:52:47 CEST 2016
+georg@tunix:~/projects.osadl.org/vwm-gpio$ "
+> discussion with lukas
+> faytech status, problems: subst combo, replace with screen only,
+> seperate universal generic COTS mini-itx board,
+> to be selected in about 2 weeks
+>
+> usb gpio status: libs, old jessie version, python stuff,
+> no kernel gpio
+>
+> cubietruck mainline
+>
+> JHS
+>
+> ubuntu gpio?
+>
+> lukas intel ssd
+
+2016-04-29-NOTES-python-ftdi
+
+TODO this notes file, + screenlog from ftdi testing
+TODO sil cm report
+
+Fri Apr 29 16:00:22 CEST 2016
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ sudo apt-get install python-usb
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ sudo apt-get install python-six
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ git clone https://github.com/eblot/pyftdi
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ sudo apt-get install libftdi-dev
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ man libftdi-config
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ vi /usr/include/ftdi.h
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ vi /usr/share/doc/libftdi-dev/examples/bitbang.c
+
+
+eorg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ dmesg
+[2856440.494706] sysrq: SysRq : Emergency Sync
+[2856440.617212] Emergency Sync complete
+[2911629.180419] ftdi_sio ttyUSB2: FTDI USB Serial Device converter now disconnected from ttyUSB2
+[2911629.180438] ftdi_sio 4-1.3:1.0: device disconnected
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ sync
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$
+
+Bus 004 Device 006: ID 0403:6014 Future Technology Devices International, Ltd FT232H Single HS USB-UART/FIFO IC
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ vi NOTES
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ make
+sudo ./bb
+ftdi open succeeded: 0
+enabling bitbang mode
+turning everything on
+turning everything off
+fe fd fb f7 ef df bf 7f
+fe fd fb f7 ef df bf 7f
+fe fd fb f7 ef df bf 7f
+fe fd fb f7 ef df bf 7f
+disabling bitbang mode
+georg@tunix:~/projects.osadl.org/vwm-gpio/python-ftdi$ "
+> ssd austausch, ersatzgeraet 1
+> firmware ssd anpassen
+> mo ssd mittwoch
+>
+> bernhard sa ssd platten kreustetten
+> + defektes gerät
+> sa 17-1800
+>
+> bernhard morgen zamrufen

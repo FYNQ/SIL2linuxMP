@@ -1,0 +1,17 @@
+
+script: check_HZ_dependent_ignore_1.cocci
+
+config: (ia64) generic_defconfig (implies CONFIG_SGI_SNSC=y)
+
+file:
+ 0001-snsc-pass-timeout-as-HZ-independent-value.patch
+
+mail: snsc: 
+ --to="Arnd Bergmann <arnd@arndb.de>" --cc="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 27 2015
+
+findigns:
+ the whole build looks very shaky - tons of build wwarnings including
+ atleast 8 in snsc.c !

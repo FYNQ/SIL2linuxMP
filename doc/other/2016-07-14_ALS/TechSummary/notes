@@ -1,0 +1,47 @@
+
+statistical modeling
+
+ Bug introduction time (Fixes: tag)
+
+  kernel_bug_survival_time_in_days_4.4_scatterplot.png
+  kernel_bug_survival_time_in_days_4.4_scatterplot_nooutliers2.png
+
+ Distribution of bug survival in v4.4...v4.4.13
+
+  kernel_bug_age_4.4_density.png
+
+ Development of bugs over SUBLEVELS
+
+  kernel_bugs_vs_sublevel_3.14_poison_fitted.png
+  kernel_bugs_vs_sublevel_4.4_poison_fitted.png
+
+
+ "Improvement" Trend over VERSION/PATCHLEVEL
+
+     bugs-fixed vs sublevel
+     intercept        slope         p-value      DoF  AIC
+                                    slope
+3.2    4.2233783        0.0059133   $<2^{-16}$   79   2714.8
+3.4    3.9778258       -0.0005657   0.164 NA     110  4488
+3.10   4.3841885       -0.0085419   $<2^{-16}$   98   2147.1
+3.12   4.7146752       -0.0014718   0.0413       58   1696.9
+3.14   4.6159638       -0.0131122   $<2^{-16}$   70   2124.8
+3.18   4.671178        -0.006517    $7.34^{-5}§  34   1881.2
+4.1    4.649701        -0.004211    0.09         25   1231.8
+4.4    5.049331        -0.039307    $7.69^{-11}$ 12   571.48
+
+ v4.4.13 -stable release 
+
+           bug-fix      rel.          with             Full       i7 min
+           commits      Fixes:        Fixes:           tree       config
+            1643        589 (35.8%)                    LoC 
+kernel     64  (3.89%)  28   (4.75%)  28/64   (43.7%)  160043  60774 (37.9%)
+mm         30  (1.82%)  16   (2.17%)  16/30   (53.3%)  70744   33594 (47.4%)
+block      6   (0.36%)  5    (0.84%)  5/6     (83.3%)! 24729   15749 (63.6%)
+fs         144 (8.76%)  29   (4.92%)* 29/144  (20.1%)* 827168  54795  (8.6%)
+net        153 (9.31%)  74  (12.56%)  74/153  (48.3%)  649938  98617 (15.1%)
+drivers    788 (47.96%) 290 (49.23%)  290/788 (36.8%)  8583790 124953 (1.4%)
+include    113 (6.87%)  32  (19.18%)  32/113  (28.3%)* 448988  141240(31.4%)
+arch/x86   74  (4.50%)  74  (12.56%)  25/74   (33.7%)  244206  72942 (29.8%)
+arch/arm64 18  (1.09%)  18   (3.05%)  10/18   (55.5%)  32042     NA
+arch/arm   46  (2.79%)  46   (7.80%)  31/46   (67.3%)  351111    NA

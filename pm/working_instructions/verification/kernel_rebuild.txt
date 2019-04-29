@@ -1,0 +1,165 @@
+
+Kernel rebuild (identical binary)
+
+Author: Nicholas Mc Guire
+Review: 
+Date: April 6, 2015
+Expires: 
+Keywords: rebuild, build verification, identical rebuild
+Status: initial draft
+Phase: TIP, DEP
+Ref: IEC 61508-3 7.4.7,7.5.2/7.5.2.2
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+
+Reference documents:
+ * Documentation/kbuild/kconfig.txt 
+   KBUILD_BUILD_TIMESTAMP: time of kernel build in "unix date cmd" format 
+   KBUILD_BUILD_VERSION: build run during config cycle.
+
+1) Rebuild the kernel with identical configuration
+   given a running kernel enough information needs to be encoded in 
+   the kernel so that the identical kernel can be rebuilt
+
+2) This procedure should be tested for any release kernel (probably even
+   for intermediate releses) 
+
+3) Example build:
+
+Build system is stock Debian 7.8 with the default debian gcc toolchain
+
+3 a) setup /etc/kernel-pkg.conf
+   As a minimum the following should be seet
+<snip>
+maintainer := Nicholas Mc Guire
+email := der.herr@hofr.at
+debian = $(version)
+<snip>
+   Customization of the version shall e done at compile time
+
+3 b) Compile time configuation
+   The compile environment configuration should set the following parameters
+    ARCH
+    CROSS_COMPILE
+    KBUILD_BUILD_TIMESTAMP
+    KBUILD_BUILD_VERSION
+   The package build command shall pass
+    --append-to-version=-ID
+    --stem=linux-image-190d4311-
+   for the case below.
+ 
+3 c) Simplified build recording:
+ 
+root@debian:~/linux-next# git reset --hard v4.0-rc6
+HEAD is now at e42391c Linux 4.0-rc6
+root@debian:~/linux-next# make defconfig
+*** Default configuration is based on 'x86_64_defconfig'
+#
+# configuration written to .config
+#
+root@debian:~/linux-next# make menuconfig
+
+ Turn on .config support and access via /proc
+
+ General setup  ---> 
+   ...
+   <M> Kernel .config support
+   [*]   Enable access to .config through /proc/config.gz
+ 
+ Turn on the network device for this box
+ 
+ Device Drivers  --->
+   ...
+   [*] Network device support  --->
+     ...
+     [*]   Ethernet driver support  --->
+       ...
+       <M>     Atheros L1C Gigabit Ethernet support
+
+ save and exit
+
+The current EXTRAVERSION in the top level Makefile is
+EXTRAVERSION -rc6 - to include the -sil2 we want to pass
+with --appen-to-version=-sil2 we must "append" it manually to
+the inital build or the CRC will change - so:
+
+root@debian:~/linux-next# make -j 8 EXTRAVERSION=-rc6-sil2
+...
+Setup is 15772 bytes (padded to 15872 bytes).
+System is 5913 kB
+CRC 38477d87
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+root@debian:~/linux-next# CONCURRENCY_LEVEL=8 make-kpkg --stem=linux-a26d60bf- --initrd --append-to-version=-sil2 kernel-image
+...
+dpkg-deb: building package `linux-a26d60bf--image-4.0.0-rc6-sil2-next-20150402' in `../linux-38477d87-image-4.0.0-rc6-sil2-next-20150402_4.0.0-rc6-sil2_amd64.deb'.
+make[2]: Leaving directory `/root/linux-next'
+make[1]: Leaving directory `/root/linux-next'
+root@debian:~# cd ..
+root@debian:~# dpkg -i linux-a26d60bf--image-4.0.0-rc6-sil2-next-20150402_4.0.0-rc6-sil2_amd64.deb
+
+ note that on any embedded target the actual install could be a bit different in but this does not change the principle.
+
+ reboot and login
+
+root@debian:~# 
+root@debian:~# cd linux-next
+root@debian:~/linux-next# make distclean
+  CLEAN   .
+  CLEAN   arch/x86/kernel/cpu
+  ...
+  CLEAN   include/config include/generated arch/x86/include/generated
+  CLEAN   .config .config.old .version Module.symvers
+root@debian:~/linux-next# uname -a
+Linux debian 4.0.0-rc6-sil2-next-20150402 #0 SMP Mon Apr 6 01:49:56 EDT 2015 x86_64 GNU/Linux
+root@debian:~/linux-next# export KBUILD_BUILD_VERSION=0
+root@debian:~/linux-next# export KBUILD_BUILD_TIMESTAMP="Mon Apr 6 01:49:56 EDT 2015"
+root@debian:~/linux-next# modprobe configs
+root@debian:~/linux-next# zcat /proc/config.gz > .config
+root@debian:~/linux-next# make oldconfig
+  HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/kconfig/conf.o
+  ...
+scripts/kconfig/conf --oldconfig Kconfig
+#
+# configuration written to .config
+#
+root@debian:~/linux-next# make -j 8 EXTRAVERSION=-rc6-sil2
+scripts/kconfig/conf --silentoldconfig Kconfig
+  CHK     include/config/kernel.release
+  CHK     include/generated/uapi/linux/version.h
+  UPD     include/config/kernel.release
+  ...
+  BUILD   arch/x86/boot/bzImage
+Setup is 15788 bytes (padded to 15872 bytes).
+System is 5913 kB
+CRC 38477d87
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+
+And we have the identical CRC of the binary kernel.
+
+to rebuild the debian package you must pass in the KBUILD variables on the commandline - they will not be taken from the environment (so exporting is not enough !)
+
+root@debian:~/linux-next# KBUILD_BUILD_VERSION=0 KBUILD_BUILD_TIMESTAMP="Mon Apr 6 01:49:56 EDT 2015" CONCURRENCY_LEVEL=8 make-kpkg --stem=linux-rep --initrd --append-to-version=-sil2 kernel-image
+
+Note: you CAN NOT change the --append-to-version= in the rebuild ! you can
+change the 00stem if you like
+.
+
+
+The CRC along with the uname -a output, also visible in the boot message, eg:
+
+  (root@debian) (gcc version 4.7.2 (Debian 4.7.2-5) ) #1 SMP Sun Apr 5 
+  09:41:14 EDT 2015
+
+should be sufficient to rebuild. Note that the root@debian is bad - for 
+make-kpgk a suitable configuration in /etc/kernel-pkg.conf is needed.
+
+
+ The CRC could be put into the kernel file name (though I have not found a 
+ simple way yet how to automate this in make-kpkg --stem might be an option ?
+
+
+NOTE on tags: the next-YYYYMMDD tags are not reliable though as it seems they 
+              will be removed over time - so only use "real" tags.

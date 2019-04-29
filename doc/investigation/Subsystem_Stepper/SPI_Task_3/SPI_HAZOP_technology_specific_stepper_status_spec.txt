@@ -1,0 +1,88 @@
+SPI SSC status register
+
+Author: Lucas Boehm
+Review: 
+Date: 30.06.2017
+Expires: 
+Keywords: HAZOP, input document, status, spec 
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 Ed 2 7.3 / 7.4
+QA: review
+Tracking: GIT
+Format: ascii text
+
+references: 
+ST L6470 Datasheet
+doc/literature/datasheets/ST_L6470_stepper_driver/
+
+
+
+STATUS register
+
+This register contains information about current states of the ssc
+
+16 bite register:
+
+  15         14           13  	   12     11	 10	9	8	    7	
+SCK_MOD  STEP_LOSS_B  STEP_LOSS_A  OCD  TH_SD  TH_WRN  UVLO  WRONG_CMD  NOTPERF_CMD
+
+   6-5	     4	    3	   2	1     0
+MOT_STATUS  DIR  SW_EVN  SW_F  BUSY  HiZ
+
+#HiZ
+ indicates that the bridges are in high impedance state. 
+
+#UVLO
+is set by an undervoltage lockout or reset events (power-up included).
+
+#TH_WRN
+is set by thermal warning 130C
+
+#TH_SD
+is set by thermal shutdown 160C
+
+#OCD
+is set by ovecurrent detection
+
+#STEP_LOSS_A
+is set when stall is detected on bridge A
+
+#STEP_LOSS_B
+is set when stall is detected on bridge B
+
+#NOTPERF_CMD
+is set when the command received by SPI cannot be performed
+
+#WRONG_CMD
+is set when the command received by SPI does not exists
+
+#SW_F
+reports the switch input status
+
+#SW_EVN
+indicates a switch turn-on event (SW input falling edge)
+
+#UVLO
+is set when the motor supply voltage falls below the V SthOff threshold voltage
+
+
+The UVLO, TH_WRN, TH_SD, OCD, STEP_LOSS_A, STEP_LOSS_B, NOTPERF_CMD, WRONG_CMD 
+and SW_EVN bits are set when the conditions occur. They remain until a GetStatus 
+command is sent to the IC.
+
+*Note: 	ORIGIN: SSC Status - Early - status information out-of-date
+	addresses Selection criteria SEL_9000:SSC shall provide capability to reset status
+
+
+#BUSY
+is set when a constant speed, positioning or motion command is under execution
+
+#SCK_MOD
+is set when ssc is in Step-clock mode
+
+#DIR
+indicates the current motor direction
+
+#MOT_STATUS
+indicates the current motor status

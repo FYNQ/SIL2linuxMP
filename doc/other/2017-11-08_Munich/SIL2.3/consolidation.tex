@@ -1,0 +1,257 @@
+
+\section{Consolidation}
+
+\begin{frame}
+\frametitle{Consolidation activities}
+
+\begin{itemize}
+\setlength\itemsep{1em}
+\item In the past 30 month we accumulated a large amount of
+ \begin{itemize}
+  \item Tool prototypes
+  \item Training material notes
+  \item Partial and "dirty" data 
+  \item Conceptual work
+ \end{itemize}
+\item These work results need 
+ \begin{itemize}
+  \item Review
+  \item Cleanup and rework (sometimes change of language/package)
+  \item Consolidation into distributeable forms (e.g. docker/.deb)
+  \item Distribution to the consortium in further seminars and workshops
+ \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\subsection{Organizational Basics}
+
+\begin{frame}
+\frametitle{Infrastructure}
+
+\begin{itemize}
+ \item Server-consolidation and migration to public access
+ \item Patchwork (notably for HAZOP and sil2review)
+ \item Docker (so that it can be run on windows - why ? - because...)
+ \item Team buildup / core-team extension
+  \begin{itemize}
+   \item Statistician (get hofrat back on Route 3S work)
+   \item Python programmer (get Andreas off that task)
+   \item GCC/tools: buildup Markus Kreidl for gcc V\&V
+  \end{itemize}
+\end{itemize}
+
+ Team buildup is not fast and if it makes sense to do that team-building
+in a different organizational framework than OpenTech (e.g. OSADL, LF, other?)
+we do not mind.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{dist-upgrade to stretch}
+
+ Current live-dvd is based on Debian 8.1 (after 7.6) and needs to
+ be updated to a reasonably recent distribution.
+
+\begin{itemize}
+ \item Update ATC distribution / debian AR
+ \item Migrate all tools (including some known issues)
+ \item Live dvd update
+ \item Extract cyclic update process for continuous update of
+       the distribution
+\end{itemize}
+
+ This is quite a general problem. From the first update 7.6 -$>$ 8.1
+we did learn and identified some process weaknesses. While this now
+works, with reasonable effort, for the working environment distribution
+it will also be needed for other elements (glibc, gcc, RMTOO, etc.)
+
+\end{frame}
+
+\subsection{Analysis and Testing}
+  
+\begin{frame}
+\frametitle{DLCDM}
+
+ \begin{itemize}
+  \item Docker cleanups (project handling/setup)
+  \item Resolve encoding issues ($<$25 commits that have issues that are not resolved)
+  \item Improve fixes tag resolution, parsing/resolution of CC (names/email/companies)
+  \item Performance - parallel execution
+  \item Re-do web interface (ajax)
+  \item Checkpatch fix up (patch base)
+  \item Ether meta-data analysis - e.g. code/comment/doc classification
+  \item File based static checker -$>$ map back via line-numbers (PIC)
+  \item Function based metrics -$>$ map back to commit level (PIC)
+  \item Author ranking
+  \item Integrate further explanatory parameters from experiments
+  \item Merge experimental data from patch\_parse.py, review.py
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{statistics Top-down}
+ 
+ \begin{itemize}
+  \item Bug-life-time model automation
+   \begin{itemize}
+    \item char-set issues resolution
+    \item subsystem fractions
+    \item development over time
+   \end{itemize}
+  \item Top down model automation 
+   \begin{itemize}
+    \item full kernel
+    \item subsystems
+    \item specific configuration
+   \end{itemize}
+  \item Formalizing borrowing strength (open issue)
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{statistics Bottom-up}
+
+ \begin{itemize}
+  \item Bottom up model consolidation
+   \begin{itemize}
+    \item author ranking - first ideas but there is
+          still some open issues
+    \item longitudinal studies of authors may be needed
+    \item justifying transforms (some open issues)
+    \item transition to logistic regression (which would 
+          be the "natural" choice of least-square)
+   \end{itemize}
+  \item Justification: hypothetical causal networks - started
+  \item statistics R-function cleanup (zero-inflated distributions and helpers)
+  \item documentation (started)
+ \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{LTP extensions}
+
+Source: hazard driven decomposition, design and development 
+\begin{itemize}
+ \item Derive test-cases from API-summary of HD3
+ \item Develop test-cases jointly in consortium (mailing list)
+ \item Interface to LTP maintainers
+  \begin{itemize}
+   \item Coordinate procedures
+   \item Mainline what can be mainlined
+  \end{itemize}
+ \item Re-run updated HD3 for reference Use-Case
+  \begin{itemize}
+   \item technical workshop/working group
+   \item documentation of complete reference Use-Case HD3
+   \item submission to CA
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{DB4SIL2}
+
+ \begin{itemize}
+  \item Database interface cleanup (usability issues)
+  \item Handling of async events (filtering)
+  \item CFG verification of coverage
+  \item Coverage data extraction
+  \item Derived metrics (independence, probability of paths, etc.)
+  \item Integration into QA-Farm ?
+  \item Test-case extension (coverage based on API-Summary (HD3) -$>$ LTP)
+  \item Safety argument: inherent diversity for multi-core - still an open issue
+  \item Patch impact verification (not yet started)
+ \end{itemize}
+
+\end{frame}
+  
+\subsection{PIC (patch impact classifier)}
+
+\begin{frame}
+\frametitle{PIC Current feature work}
+
+ \begin{itemize}
+  \item function to patch set
+  \item compile unit to patch set
+  \item interface to DLCDM via git blame/patch sets
+  \item Current Status
+   \begin{itemize}
+    \item detect impact of modified instructions
+    \item detect impact of modified structures
+    \item run single patch against certain Linux kernel commit
+    \item run series of tags (e.g. v4.3 .. v4.4.43) to gather statistical information
+    \item x86 and x86\_64 architectures
+    \item write output data file with patch, file and line number information
+    \item dump data into elastic search database
+   \end{itemize}
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Current PIT limitations}
+
+\begin{itemize}
+ \item modifications of used global variables are not detected
+ \item modifications of includes or defines are not detected
+ \item The current PIT status considers an added/removed comment in an structure definition is interpreted as a change (A approach is already developed, this is an implementation task, apart of the required documentation, testing)
+ \item A member change in a structure results in an impact reported - no differenciation  or specific consideration of structure member is currently being done.
+ \item For old kernel version ($<$ v4.4) with new compilers $>$ gcc-5 the run single patch needs the kernel patched)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{PIC Documentation}
+
+ \begin{itemize}
+  \item Some parts are done (readme, install) or need certain cleanups.
+  \item User documentation (readme, install, ...)
+  \item Software documentation according BSSC 96-2
+  \item Consider ATC\_Tools for T2 + GCC\_Plugin\_AR relevant parts of 61508
+   \begin{itemize}
+    \item testing
+    \item validation
+    \item coding standards
+    \item Establish necessary environment (roles, version/release management)
+   \end{itemize}
+ \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{PIC future features/developments}
+
+ \begin{itemize}
+  \item establish data output format for processing tools
+  \item packaging: docker and usability
+  \item ARM and MIPS support
+  \item Kernel supports certain plugins, the PIT can be a patch for the mainline kernel.
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Root Cause analysis}
+ 
+ \begin{itemize}
+  \item Subsystem/locality (properties/criticality)
+  \item Tool UI, management tools, template consolidation
+  \item Process updates/formalization - testing and feedback
+  \item Patch trace - something like a CFG for patches -$>$ with Prequel or DB 
+  \item Technical workshop/working group (mailing list)
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{QA-Farm}
+
+ QA farm Integration of target system (once we have it)
+ \begin{itemize}
+  \item sync with CI at Linutronix
+  \item evaluation of public CI reports (collected for the past year now)
+  \item Sync with Mr. Dietrich (OSADL)
+  \item Integration of test-cases in QA-Farm
+ \end{itemize}
+
+\end{frame}

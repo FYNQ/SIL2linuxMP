@@ -1,0 +1,78 @@
+georg@tunix:~$ date
+Sun Feb  7 20:51:05 CET 2016
+georg@tunix:~$
+georg@tunix:~$ "
+> sil4@SIL4DB6:~/linux-4.1.5$ vi code.map.nccout
+> 38M my.code.map.nccout.gz
+> georg@mail:~$ ssh sil4@192.168.1.106
+
+Mon Feb  8 14:10:01 CET 2016
+ncc problem: stray F tags, without D tag header ??
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ ./analyze.py <FTRACE | LC_ALL=C sort | uniq >DB
+
+TODO ncc parser EOF problem
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ zcat my.code.map.nccout.gz | ./fun.py | LC_ALL=C sort | uniq --count | gzip >NCC.gz
+ERROR1 line 28809: F: __fswab32()
+ERROR1 line 498065: F: __fswab32()
+ERROR1 line 666877: F: ____ilog2_NaN()
+ERROR1 line 666878: F: __ilog2_u32()
+ERROR1 line 666879: F: __ilog2_u64()
+ERROR1 line 666880: F: __rounddown_pow_of_two()
+ERROR1 line 834502: F: __fswab32()
+ERROR1 line 1935264: F: ____ilog2_NaN()
+ERROR1 line 1935265: F: __ilog2_u32()
+ERROR1 line 1935266: F: __ilog2_u64()
+ERROR1 line 1935267: F: __rounddown_pow_of_two()
+ERROR1 line 2102889: F: __fswab32()
+ERROR1 line 8829060: F: ____ilog2_NaN()
+ERROR1 line 8829061: F: __ilog2_u32()
+ERROR1 line 8829062: F: __ilog2_u64()
+ERROR1 line 8829063: F: __rounddown_pow_of_two()
+ERROR1 line 9277603: F: ____ilog2_NaN()
+ERROR1 line 9277604: F: __ilog2_u32()
+ERROR1 line 9277605: F: __ilog2_u64()
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$
+
+
+sil4@SIL4DB6:~/linux-4.1.5$ find . -name \*.nccout | xargs cat > code.map.nccout2
+sil4@SIL4DB6:~/linux-4.1.5$ cmp -l code.map.nccout code.map.nccout2 ## cmp: EOF on code.map.nccout
+sil4@SIL4DB6:~/linux-4.1.5$ find . -name \*.nccout >LIST
+sil4@SIL4DB6:~/linux-4.1.5$ find . -name \*.nccout | xargs tar czf asdf.tar.gz
+
+## TODO PROBLEM missing file in tar-ball, probably due to xargs splitting, overwriting
+
+sil4@SIL4DB6:~$ cp -a linux-4.1.5 nccout-linux-4.1.5
+sil4@SIL4DB6:~/nccout-linux-4.1.5$ find -type f -not -name '*.nccout' -not -name '.*.nccout' -delete
+sil4@SIL4DB6:~$ tar czf nccout-linux-4.1.5.tar.gz nccout-linux-4.1.5/
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp/ncc-data/nccout-linux-4.1.5$ for i in $(cat ../LIST); do echo "### $i"; cat $i 2>&1; done | diff -u ../my.code.map.nccout - >A
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp/ncc-data/nccout-linux-4.1.5$ #for i in $(cat ../LIST); do echo "### $i"; cat "$i"; done >new
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ ./fun.py <ncc-data/my.code.map.nccout.better >/dev/null
+ERROR1 line 4033: F: __fswab16()
+ERROR1 line 30102: F: __fswab32()
+ERROR1 line 499574: F: __fswab32()
+ERROR1 line 668475: F: ____ilog2_NaN()
+ERROR1 line 668476: F: __ilog2_u32()
+ERROR1 line 668477: F: __ilog2_u64()
+ERROR1 line 668478: F: __rounddown_pow_of_two()
+ERROR1 line 836100: F: __fswab32()
+ERROR1 line 1937196: F: ____ilog2_NaN()
+ERROR1 line 1937197: F: __ilog2_u32()
+ERROR1 line 1937198: F: __ilog2_u64()
+ERROR1 line 1937199: F: __rounddown_pow_of_two()
+ERROR1 line 2104821: F: __fswab32()
+ERROR1 line 8835982: F: ____ilog2_NaN()
+ERROR1 line 8835983: F: __ilog2_u32()
+ERROR1 line 8835984: F: __ilog2_u64()
+ERROR1 line 8835985: F: __rounddown_pow_of_two()
+ERROR1 line 9284629: F: ____ilog2_NaN()
+ERROR1 line 9284630: F: __ilog2_u32()
+ERROR1 line 9284631: F: __ilog2_u64()
+ERROR1 line 9284806: F: ____ilog2_NaN()
+ERROR1 line 9284807: F: __ilog2_u32()
+ERROR1 line 9284808: F: __ilog2_u64()
+ERROR1 line 9284809: F: __rounddown_pow_of_two()
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$

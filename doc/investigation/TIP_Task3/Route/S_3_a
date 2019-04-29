@@ -1,0 +1,556 @@
+
+DEF: host system - a actually wrong term here - refers to the SIL2 core
+     platform that hosts the containers.
+
+DEF: capacity (used in 7.2.2.5 but not defined in 61508-4: computing
+     capacity - the computational work-load or performance that can be 
+     achieved by the system - units can be:
+     \begin{itemize}
+      \item cycles/s 
+      \item number of concurrently executing active tasks
+     \end{itemize}
+
+DEF: Detailed design is defined here to mean software system design: the        
+partitioning of the major elements in the architecture into a system of
+software modules; individual software module design; and coding. In small
+applications, software system design and architectural design may be
+combined. [61508-3 Ed 2 7.4.5 Note 1]
+
+
+A general note on 7.4.2 (General Requirements) - Route S\_3 (7.4.2.13) 
+does not explicitly note a reference to 7.4.2 (fear of circular ref ?) but
+"obviously" implies that the subclauses of 7.4.2 have been considered. 7.4.2
+(excluding 7.4.2.12/13) will be handled after the handlig of the direct
+references from 7.4.2.13 a) though i).
+.
+
+\section{7.4.2.13 a) software safety requirements specification}
+
+"The software safety requirements specification for the element in its new
+ application shall be documented to the same degree of precision as would 
+ be required by this standard for any safety related element of the same 
+ systematic capability. The software safety requirements specification 
+ shall cover the functional and safety behaviour as applicable to the 
+ element in its new application and as specified in 7.2. See Table A.1."
+
+\subsection{Objectives of 7.2}
+
+\begin{itemize}
+ \item 7.2.1.1 
+  \begin{itemize}
+   \item Software safety functions
+   \item Software systematic capability
+  \end{itemize}
+ \item 7.2.1.2 safety funcions of each E/E/PE
+ \item 7.2.1.3 software systematic capability for each E/E/PE 
+\end{itemize}
+
+ This effectively reduces to 7.2.1.1 for a 1oo1 system. If a virtual NooM 
+ is used or independence claimed for safety functions allocated to different
+ independent execution units (containers) this could still be formally
+ covered by 7.2.1.1 - thus 7.2.1.2-3 are formally de-scoped.
+
+\subsection{Requirements of 7.2 and their interpretation}
+
+\textbf{addressing Note 1} All components addressed here refere to generic components, applications are only considered insofar as SACs may be emitted.
+
+\textbf{addressing Note 2} For all requirements specified the guidance of
+Note 2 shall be covered in the requirements review.
+
+\begin{itemize}
+ \item completeness with respect to the safety needs to be addressed by software;
+ \item correctness with respect to the safety needs to be addressed by software;
+ \item freedom from intrinsic specification faults, including freedom from ambiguity;
+ \item understandability of safety requirements;
+ \item freedom from adverse interference of non-safety functions with the safety needs to be addressed by software;
+ \item capability of providing a basis for verification and validation.
+\end{itemize}
+
+TODO: -> working instructions.
+
+\subsubsection{7.2.2.1 reuse of 61508-2 activities}
+
+Not applicable to the generic software elements. 61508-2 may generate some
+constraints/requirements on the generic software elements but not complete
+software safety requirements specification was developed in the context of
+part 2.
+
+\subsubsection{7.2.2.2 deriving safety requirements}
+
+\emph{The specification of the requirements for safety-related software
+      shall be \textbf{derived from the specified safety requirements of the
+      E/E/PE safety-related system} (see IEC 61508- 2, 7), and any requirements
+      of safety planning (see Clause 6). This information shall be made
+      available to the software developer.}
+
+\begin{itemize}
+ \item Clause 6 is addressed in CI CMP-SIL2-OSADL and SAMP-SIL2-OSADL
+ \item Deriving of software safety requirements is based on
+  \begin{itemize}
+   \item Preliminary architecture model
+   \item Use-Case/DRM description of the full partners.
+  \end{itemize}
+\end{itemize}
+
+ The specific software safety functions are formally derived by a system
+ level HAZOP on the Use-Case/DRMs provided by the full partners.
+
+ To address the iteration noted in Note 1 a set of workshops is in progress
+ (architecture/Use-Case workshops) that allow gaining a sufficiently clear 
+ understanding of the systems to derive the specific software safety
+ requiremtns with respect to the generic software (generic embedded software
+ according to 61508-3 7.2.2 Note 1 \footnote{Note that part 4 does not
+ define what embedded software is - we asume that the OS and glibc as well as
+ basic OS services, e.g. the shell, fall into this category})
+
+ Note that 7.2.2.2 Note 2 loops back to 7.4.2.12 for pre-existing software
+ so formally we could stop at this point :)
+
+\subsubsection{7.2.2.3 level of detail}
+
+\emph{7.2.2.3 The specification of the requirements for safety-related
+      software shall be sufficiently detailed \textbf{to allow the design and
+      implementation} to achieve the required safety integrity (including any
+      requirement for independence, see 7.4.3 of IEC 61508-2), \textbf{and to
+      allow an assessment} of functional safety to be carried out.
+
+\textbf{Interpretation:}
+
+ The premesis for addressing 7.2.2.3 is that the overall process
+\emph{requirements -$>$ design -$>$ implement -$>$ integrate} is replaced by
+\emph{requirements -$>$ select -$>$ integrate} at the component level and
+the \emph{requirements -$>$ design -$>$ integrate} at the overall system
+level.
+
+\begin{itemize}
+ \item to allow design: For the generic functionality provided by the
+selected core software components, the specification shall be sufficient to
+allow the system architecture design. This mandates
+  \begin{itemize}
+   \item Definition of functionality and their contribution to safety
+         functional requirements
+   \item Definition of behavior
+   \item Assessment of independence of components.
+   \item Specification of interfaces
+   \item Recording of dependencies on other components
+   \item Recording of dependencies on tools
+  \end{itemize}
+ \item Behavior of component including
+  \begin{itemize}
+   \item accuracy
+   \item timing 
+   \item performance
+   \item overload tollerance
+   \item robustness
+  \end{itemize}
+ \item Requirement for independence -$>$ 61508-2 7.4.3 "Synthesis of
+       elements to achieve the required systematic capability"
+ \emph{To meet the requirements for systematic safety integrity, the
+       designated safetyrelated E/E/PE system may, in the circumstances
+       described in this section, be partitioned into elements of different
+       systematic capability.} [IEC 61508-2 Ed 2 7.4.3.1]
+ \emph{NOTE 2 Subclause 7.6.2.7 of IEC 61508-1 recognises the value of
+       independence and diversity at the level of a safety function and the
+       E/E/PE safety related systems to which it could be allocated. These
+       concepts can also be applied at the detailed design level where an
+       assembly of elements implementing a safety function can potentially
+       achieve a better systematic performance than the individual 
+       elements." [IEC 61508-2 Ed 2 7.4.3.1 Note 2]  
+  \begin{itemize}
+   \item 61508-3 Annex F "Techniques for achieving non-interference between
+         software elements on a single computer"
+   \item Fault containment (containers)
+   \item Replication of components (to address potential interference not
+         only random faults).
+   \item CCF issues in the software architecture notably at the OS level
+         (system calls).
+   \item Diversity is an option (e.g. diverse filesystems, divers API usage)
+         which may be suitable for monitoring services in the host system.
+  \end{itemize}
+\end{itemize}
+
+Note that the distribution of safety functions over different containers is
+conservative in SIL2LinuxMP as it targets an SC of 2 even though IEC 61508-2 
+Ed 2 7.4.3.2 \emph{For an element of systematic capability SC N (N=1, 2, 3), 
+where a systematic fault of that element does not cause a failure of the 
+specified safety function but does so only in combination with a second 
+systematic fault of another element of systematic capability SC N, the
+systematic capability of the combination of the two elements can be treated
+ as having a systematic capability of SC (N + 1) providing that sufficient 
+independence exists between the two elements ( see 7.4.3.4).}
+
+The key point here will be the question of independence and analysis of CCF
+IEC 61508-2 Ed 2 7.4.3.4 is of little use as it is describing hardware (in 
+all the examples) so it gives little guidance for software (other than
+diversity). Therefor we replace the refeence to 61508-2 Ed 2 7.4.3.4 by the
+reference to 61508-3 Annex F (all of it). \textbf{This needs an ack by CA}
+
+Proposed rewrite:
+The specification of the requirements for safety-related software shall be
+sufficiently detailed to allow the selection procedure to achieve the 
+required safety integrity (including any requirement for independence, 
+see 7.4.3 of IEC 61508-2), and to allow an assessment of functional safety 
+to be carried out for the chosen software element.  
+
+
+\subsubsection{7.2.2.4 asessment of independence}
+
+\emph{In order to address independence, a suitable common cause failure
+      analysis shall be carried out. Where credible failure mechanisms are
+      identified, effective defensive measures shall be taken.}
+
+Note that 7.2.2.3 referenced 61508-2 7.4.3 which addresses independence but
+in a hardware centric manner - the proposed change to 7.4.3.4 above is in
+line with the requirements of 7.2.2.4.
+
+Both the method as well as the rigour of CCF analysis with respect to the 
+common elements is somewhat simplified in SIL2LinuxMP as the safety
+functions are not achieving SIL2/SC2 by decomposition (in the sense of
+61508-2 7.4.3.2) but by the individual functions of the SW elements
+satisfying SIL2/SC2 requirements. CCF analysis thus is not needed in the
+current architecture proposal except for:
+
+\begin{itemize}
+ \item Watchdog in the host system - if not based on an external
+       (independent entitty)
+\end{itemize}
+
+\subsubsection{7.2.2.5 element selection criteria}
+
+ This clause is targeting development activitiy and information requiremd
+ for software developmen - the main components in SIL2LinuxMP though are
+ note developed but selected - so this clause needs a reinterpretation in
+ the specific context.
+
+\emph{The software developer shall evaluate the information in 7.2.2.2 to
+      ensure that the requirements are adequately specified. In particular the
+      software developer shall consider the following:}
+\begin{itemize}
+ \item \emph{ a) safety functions;}
+ \item \emph{ b) configuration or architecture of the system;}
+ \item \emph{ c) hardware safety integrity requirements (programmable 
+              electronics, sensors, and actuators);}
+ \item \emph{ d) software systematic capability requirements;}
+ \item \emph{ e) capacity and response time;}
+ \item \emph{ f) equipment and operator interfaces, including reasonably 
+              foreseeable misuse.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+ The software selection shall evaluate the information in 7.2.2.2 to ensure
+ that the requirements are adequately specified. In particular the software
+ componente selection developer shall consider the following:
+\begin{itemize}
+ \item a) safety functions utilizing generic functions provided
+          \footnote{there are no safety functions as such provided by the core
+          components}
+ \item b) configuration or architecture of the system 
+ \item c) hardware safety integrity requirements are assumed to be
+          conforming to SIL2 for programmable electronics, sensors, and 
+          actuators)
+ \item d) software systematic capability requirements are pre-set to SC2
+          \footnote{any deployment case is responsible for assuring that no 
+                    hazard mitigation provided by the system would mandate 
+                    a systematic capability beyond SC2 (SIL2) }
+ \item e) capacity and response time - a well defined method for determining
+          response times is to be provided as the generic software
+          comopnents response time is hardware dependent. 
+ \item f) equipment and operator interfaces, including reasonably foreseeable
+          misuse. - de-scoped for SIL2LinuxMP it self this is to be handled
+          by the Use-Case - that is the assessment of missuse \textbf{only} 
+          makes sense in the context of the specific deployment case.
+\end{itemize}
+
+\textbf{This interpretation needs an ack by CA}
+
+\subsubsection{7.2.2.6 modes of operation}
+
+\emph{If not already adequately defined in specified safety requirements of
+      the E/E/PE safety-related system, all relevant modes of operation of the
+      EUC, of the E/E/PE system, and of any equipment or system connected to 
+      the E/E/PE system shall be detailed in the specified requirements for
+      safety-related software.}
+
+The Use-Case specification serving as basis for analysis shall specify the
+systems modes of operations. For each application element assumed the
+Use-Case shall define:
+
+\begin{itemize}
+ \item Calls (API) made in high-demand or continuous mode 
+ \item Calls (API) made in low-demand mode
+ \item Maximum continuous operational time of system
+\end{itemize}
+
+\subsubsection{7.2.2.7 HW/SW compatibility constraints}
+
+\emph{The software safety requirements specification shall specify and
+      document any safety-related or relevant constraints between the
+      hardware and the software.}
+
+\textbf{Interpretation:}\\
+
+The software safety requirements specification shall specify and document 
+the hardware assumptions made that are emitted as safety-application
+conditions and constraints on any selected hardware and deployed application 
+software.
+
+\textbf{This interpretation needs an ack by CA}
+
+\subsubsection{7.2.2.8 system monitoring requirements}
+
+As SIL2LinuxMP is selecting pre-existing software elemnts interpretation
+of 7.2.2.8 is needed that addresses these points without implying
+modification of selected software elements}
+
+\emph{To the extent required by the E/E/PE hardware architecture design, and
+      considering the possible increase in complexity, the software safety
+      requirements specification shall consider the following:}
+\begin{itemize}
+ \item \emph{ a) software self-monitoring (for examples see IEC 61508-7);}
+ \item \emph{ b) monitoring of the programmable electronics hardware, sensors,
+              and actuators;}
+ \item \emph{ c) periodic testing of safety functions while the system is
+              running;}
+ \item \emph{ d) enabling safety functions to be testable when the EUC is
+              operational;}
+ \item \emph{ e) software functions to execute proof tests and all
+              diagnostic tests in order to fulfil the safety integrity 
+              requirement of the E/E/PE safety-related system.}
+\end{itemize}
+
+\textbf{Interpreation:}\\
+
+The element selection criteria shall take into account and document the 
+monitoring capabilities of software elements.
+
+\begin{itemize}
+ \item a) software self-monitoring abilities of elements shall be assessed 
+       including assessment of defensive programming.
+ \item b) monitoring of the programmable electronics hardware, sensors,
+       and actuators - de-scoped for SIL2LinuxMP, sofware components may
+       need to read such data and respond but the hardware requirements are
+       out of scope (assumptions may be made and are then to be documented)
+ \item c) periodic self testing capabilities of selected software elements 
+       that can operate with tollerable overhaed while the system is running
+       shall be documented and where suitable selected \footnote{see 61508-7
+       A.9 for techniques)
+ \item d) SIL2LinuxMP it self does not provide safety functions - where 
+       functions can be runtime tested these capabilities may be enabled.
+ \item e) Where suitable start-up tests available in the selected software
+       elements shall be enabled. If functionality utilized by safety
+       related functions can not be start-up tested or runtime self-tested this
+       shall be noted in the API constraints 
+\end{itemize}
+
+Note if the existing (built-in) capabilities are found to be insufficient
+and additional monitoring/diagnostic capabilities are to be added as
+new (non pre-existing) software comopnents then these are to comply to 
+route $1_S$ and the interpretation here does not apply.
+
+\subsubsection{7.2.2.9 colocated non-safety functions}
+
+\emph{When the E/E/PE safety-related system is required to perform
+      non-safety functions, then the specified requirements for safety-related
+      software shall clearly identify the non-safety functions.}  
+
+Note this is resated in software design and development 61508-3 7.4.2.8/7.4.2.9
+
+Effectively this can be de-scoped for SIL2LInuxMP as all functions that are
+in the core are potentially shared safe and non-safe functions - so 7.2.2.9
+simply applies to all functions being considered.
+
+\subsubsection{7.2.2.10 element intrinsic safety properties}
+
+\emph{The software safety requirements specification shall express the
+      required safety properties of the product, but not of the project as this
+      is covered by safety planning (see Clause 6 of 61508-1). With reference to
+      7.2.2.1 to 7.2.2.9, the following shall be specified as appropriate:}
+\begin{itemize}
+\item \emph{a) the requirements for the following software safety functions:}
+ \begin{itemize}
+   \item \emph{1) functions that enable the EUC to achieve or maintain a
+               safe state;}
+   \item \emph{2) functions related to the detection, annunciation and
+               management of faults in the programmable electronics hardware;}
+   \item \emph{3) functions related to the detection, annunciation and
+               management of sensor and actuators faults;}
+   \item \emph{4) functions related to the detection, annunciation and
+               management of faults in the software itself (software 
+               self-monitoring);}
+   \item \emph{5) functions related to the periodic testing of safety
+               functions on-line (i.e. in the intended operational 
+               environment);}
+   \item \emph{6) functions related to the periodic testing of safety 
+               functions off-line (i.e. in an environment where the EUC 
+               is not being relied upon for its safety function); }
+   \item \emph{7) functions that allow the PE system to be safely
+               modified;}
+   \item \emph{8) interfaces to non safety-related functions;}
+   \item \emph{9) capacity and response time performance;}
+   \item \emph{10) interfaces between the software and the PE system;\\ 
+               NOTE 1 They include both off-line and on-line programming
+                      facilities.}
+   \item \emph{11) safety-related communications (see 7.4.11 of IEC
+               61508-2).}
+  \end{itemize}
+\item \emph{b) the requirements for the software systematic capability:}
+  \begin{itemize}
+   \item \emph{1) the safety integrity level(s) for each of the functions in a)
+               above;\\
+               NOTE 2 See Annex A of IEC 61508-5 for information concerning the 
+                      allocation of safety integrity to software elements.
+   \item \emph{2) independence requirements between functions.
+  \end{itemize}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+ SIL2LinuxMP is providing core functionality but no sofety functions in the 
+ traditional sense, rather the functions and services provided enable safety
+ and non-safe functions - in this sense SIL2LinuxMP API/services are the
+ bottom-half of safety functions. In some cases short-commings of the 
+ API/services may mandate mitigation at the safety application level (those
+ applications utilizing the SIL2LInuxMP provided API and services).
+
+\begin{itemize}
+\item \emph{a) the requirements for the following software safety functions:}
+ \begin{itemize}
+   \item 1) all core functions that contribute to enabling the EUC to achieve
+            or maintain a safe state;
+   \item 2) all core functions contributing to the detection, annunciation and
+            management of faults in the programmable electronics hardware;
+   \item 3) all core functions related to the detection, annunciation and
+            management of device drivers faults (sensor and actuators)
+   \item 4) functions related to the detection, annunciation and
+            management of faults in the software itself (software 
+            self-monitoring);
+   \item 5) core functions supporting the periodic testing of safety functions
+            on-line (i.e. in the intended operational environment);
+   \item 6) configurable functions related to the off-line testing of safety 
+            functions - periodic and demand based - (i.e. in an environment 
+            where the EUC is not being relied upon for its safety function);
+            \footnote{This is basically the target of the QA-Farm/Cert-Farm
+                      systems}
+   \item 7) functions that allow the PE system to be safely modified;
+   \item 8) interfaces to non safety-related functions;
+   \item 9) capacity and response time performance;
+   \item 10) interfaces between the software and the PE system;\\ 
+               NOTE 1 They include both off-line and on-line programming
+                      facilities.
+   \item 11) safety-related communications (see EN 50159 Ed 2)
+  \end{itemize}
+\item b) the requirements for the software systematic capability:
+  \begin{itemize}
+   \item pre-defined to be SC2/SIL2 
+   \item independence requirements between functions \footnote{TODO: This is 
+         realy an open issue at this point}
+   \item SACs for applications building on core provided API and services.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{7.2.2.11 safety element configured by data}
+
+\emph{Where software safety requirements are expressed or implemented by
+      configuration data, the data shall be:}
+\begin{itemize}
+ \item \emph{a) consistent with the system safety requirements;}
+ \item \emph{b) expressed in terms of the permitted range and authorized
+             combinations of its operational parameters;}
+ \item \emph{c) defined in a manner which is compatible with the underlying
+             software (for example sequence of execution, run time, data 
+             structures, etc.).}
+\end{itemize}
+
+None of the core elements are configured by data in the initial sense of
+this clause (which is focussed on data configuration that determines the
+behavior - e.g. a PLC). Neve the less we apply these requirements to the
+congiruation of core components - most notably to the kernel configuration.
+
+\textbf{Interpretation:}\\
+
+\emph{Where software safety requirements are expressed or implemented by
+      configuration data, the data shall be:}
+\begin{itemize}
+ \item \emph{a) consistent with the system safety and functional requirements;
+ \item \emph{b) expressed in terms of a defined and authorized set of 
+             permitted combinations of parameters;
+ \item \emph{c) defined in a manner which is compatible with the underlying
+             software and hardware. 
+ \item \emph{d) the configuration/selection shall be documented so that it
+             can be understood by those deploying the component.
+\end{itemize}
+
+\subsubsection{7.2.2.12 safety related external data communication}
+
+ Currently we see this as de-scoped for SIL2LinuxMP core. Any data
+ communication to the outer world would need to use appropriate safety
+ related communication metchanisms (e.g. EN 50159 Ed2) and would need to
+ treat the data handling mechanisms of SIL2LinuxMP as gray channels.
+
+\textbf{TODO: need to review this after the Use-Case definitions are in}
+
+\subsubsection{7.2.2.13 integrity of operational parameters}
+
+\emph{Operational parameters shall be protected against:}
+\begin{itemize}
+ \item \emph{ a) invalid, out of range or untimely values;}
+ \item \emph{ b) unauthorized changes;}
+ \item \emph{ c) corruption.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+ For SIL2LinuxMP core components configuration is to be static (compile
+ time) and validation accordingly off-line.
+
+\emph{Operational parameters shall be protected against:}
+\begin{itemize}
+ \item a) operational parameters are compile time static.
+ \item b) invalid or out of range values are to be prohibited by off-line review
+ \item c) unauthorized changes 
+ \item d) corruption.
+\end{itemize}
+
+ The notes regarding operator information and intervention do not apply to 
+ SIL2LinuxMP it is not expected that the operator can be an effective
+ defence here against parameter faults.
+
+Note: a) is a SAC at system level (for core components) b) is covered by the
+kernel configuration requirements and the requiremetns review, c) is
+addressed generically by CM, d) would need a statistical argument (RAM fault rantes) as well as an integrity argument for the
+loaded kernel (argued by the implicit integrity check of decompression)
+
+\textbf{TODO: review what compression would be most suitable to detect 
+        kernel image corruption}
+
+\subsection{Table A.1 Software safety requirements specification}
+
+\textbf{Interpretation:}\\
+
+\begin{itemize}
+ \item 1a Semi-formal methods - pricipaly doable 
+ \item 1b Formal methods - only with limitations (specific aspects)
+ \item 2 Forward traceability - assumptions/constraints to software safety
+         requirements
+ \item 3 Backwards traceability - preceived safety requiremetns and
+         assumptions made/constraints introduced.
+ \item 4 Computer-aided specification tools
+\end{itemize}
+
+Note the selection of a Computer-aided specification tool (e.g. RMTOO) is
+to be made by the end of TIP (and put through an appropriate process in
+accordance with T1 off-line tools - see ATC_Tools respectively 61508-3 7.4.4)
+
+Note on 61508-7 C 2.11 - the Traceability definition here really is only
+applicable to a bespoke element but not to a pre-existing element.
+Traceability in the context of SIL2LinuxMP needs a slightly different
+interpretation with respect to the DLC phases. specifically
+
+\begin{verbatim}
+  Requirements -> Design -> Implement -> Integrate
+becomes:
+  Requiremnts -------->  Select -------> Integrate
+\end{verbatim}
+
+The intent of 61508-7 C 2.11 though fully applies.
+

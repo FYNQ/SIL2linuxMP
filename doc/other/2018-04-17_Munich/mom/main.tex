@@ -1,0 +1,440 @@
+\documentclass[a4wide,10pt]{extarticle}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{enumitem}
+\setlist{noitemsep}
+\usepackage{color, colortbl}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[compact]{titlesec}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{xifthen}
+\usepackage{ltablex}
+
+\usepackage{array}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+\definecolor{SkipColor}{rgb}{0.937,0.929,0.89}
+\definecolor{TopColor}{rgb}{0.733,0.878,0.913}
+
+\definecolor{DecisionColor}{rgb}{1,0.898,0.6}
+\definecolor{ActionColor}{rgb}{0.556,0.666,0.858}
+
+\newcommand{\tabitem}{~~\llap{\textbullet}~~}
+
+\newcounter{agendacnt}
+\newcounter{momcnt}
+
+\newcommand\agendanumber{\stepcounter{agendacnt}\arabic{agendacnt}}
+\newcommand\momnumber{\stepcounter{momcnt}\arabic{momcnt}}
+
+%color, counter, start date, description
+\newcommand\genericitem[5]{
+	#1 & #2 & #3
+	\ifthenelse{\isempty{#4}}{}{& #4}
+	\ifthenelse{\isempty{#5}}
+		{}
+		{\ifthenelse{\isempty{#4}}{&}{} &} #5
+	\tabularnewline \hline
+}
+
+\newcommand\agendaitem[2]{\genericitem{\agendanumber}{#1}{#2}{}{}}
+\newcommand\agendaskip[2]{\rowcolor{SkipColor}\genericitem{}{#1}{#2}{}{}}
+\newcommand\agendatop[2]{\rowcolor{TopColor}\genericitem{}{#1}{#2}{}{}}
+
+\newcommand\momitem[4]{\genericitem{\momnumber}{#1}{#2}{#3}{#4}}
+\newcommand\mominform[1]{\momitem{I}{}{}{#1}}
+\newcommand\momdecision[3]{\rowcolor{DecisionColor}\momitem{D}{#1}{#2}{#3}}
+\newcommand\momaction[3]{\rowcolor{ActionColor}\momitem{A}{#1}{#2}{#3}}
+\newcommand\momlabel[1]{\rowcolor{lightgray}\genericitem{}{}{}{}{#1}}
+
+
+
+
+\titlespacing*{\section}{0pt}{6pt}{6pt}
+\titlespacing*{\subsection}{0pt}{6pt}{6pt}
+%\usepackage[fontset=ubuntu]{ctex}
+
+\begin{document}
+	\thispagestyle{empty}
+	
+	%\begin{figure}[!htb]
+	\begin{minipage}[b]{0.15\linewidth}
+		\includegraphics[width=\textwidth]{img/logo}
+	\end{minipage} %\hfill
+	\hspace{-1cm}\begin{minipage}[b]{0.68\linewidth}
+		\begin{center}{\large
+				{\bf  } }\end{center}
+	\end{minipage} % \hfill
+
+	\begin{center}\large
+		\textbf{SIL2LinuxMP Seventh Workshop}
+	\end{center}
+
+	\begin{center}
+		\begin{tabularx}{\textwidth}{| c | X |} \hline
+			
+			\textbf{Date and Time} & Tuesday, April 17th, 2018 to Thursday, April 19th, 2018 \\ \hline
+			\textbf{Venue} & BMW Car IT, Munich, Germany \\ \hline
+			\multirow{1}{*}{\textbf{Participants}} 
+
+				& Wolfram Sang, Linux kernel maintainer \\\cline{2-2}
+				& Stefan Potyra, Electrobit \\\cline{2-2}
+				& Tobias Jordan, Electrobit \\\cline{2-2}
+				& Nicholas Mc Guire, OpenTech \\\cline{2-2}
+				& Alexey Khoroshilov, ISPRAS \\\cline{2-2}
+				& Denis Efremov, ISPRAS \\\cline{2-2}
+				& Dmitry Vyukov, Google \\\cline{2-2}
+				& Julia Lawall, INRIA \\\cline{2-2}
+				& Sugnan Prabhu S., Intel \\\cline{2-2}
+				& Ederson de Souza, Intel \\\cline{2-2}
+				& Lukas Bulwahn, BMW \\\cline{2-2}
+				& Philipp Klocke, TUM \\\cline{2-2}
+				& Takuo Koguchi, Hitachi \\\cline{2-2}
+				& Alexander Popov, Linux kernel developer \\\cline{2-2}
+				& John MacGregor, Bosch \\\cline{2-2}
+				& Alexander Mattausch, Electrobit (on Tuesday) \\\cline{2-2}
+				& Michał Szczepankiewicz, exida   \\ \hline
+				
+			\multirow{1}{*}{\textbf{Guests}} 
+%			&   \\\cline{2-2}
+			&   \\\hline
+			\end{tabularx}
+	\end{center}
+
+	\subsection*{Agenda}
+
+	\begin{center}
+		\begin{tabularx}{\textwidth}{@{}|c|c|X|@{}} \hline
+			\textbf{No.} & \textbf{Start time} & \textbf{Description} \\ \hline\hline
+			\agendatop{9:00}{Day 1}
+			\agendaitem{9:00}{Welcome and agreement on the agenda.}
+			\agendaskip{9:30}{Syzkaller (part I, architecture).}
+			\agendaitem{9:30}{Presentation on the syzkaller tool architecture -- address, memory, thread, hardware-assisted sanitizers (KASAN, KMSAN, KTSAN, KHWASAN), basic explanation of their internals, how they work and are used by syzkaller.}
+			\agendaskip{11:05}{Coffee break.}
+			\agendaskip{11:30}{Syzkaller (part II, user tutorial).}
+			\agendaitem{12:15}{User tutorial for syzkaller, brief introduction to its grammar and providing description files.}
+			\agendaitem{12:15}{Splitting work into 4 separate sub-teams.}
+			\agendaskip{12:30}{Lunch.}
+			\agendaitem{13:30}{Individual sub-teams working session.}
+			\agendaitem{17:30}{Joint session, summary of all the sub-teams progress.}
+			\agendatop{18:00}{End of Day 1}	
+			\agendatop{9:00}{Day 2}
+			\agendaitem{9:00}{Welcome and agreement on the agenda.}
+			\agendaitem{9:15}{Presentation on the LDV and related tool -- foundation, SMG, CPAChecker (framework), CPALockator (tool for detecting)}
+			\agendaskip{11:00}{Coffee break.}
+			\agendaitem{11:25}{Splitting work into 3 separate sub-teams.}
+			
+			\agendaskip{12:30}{Lunch.}
+			\agendaitem{13:30}{Individual sub-teams working session.}
+			\agendatop{18:00}{End of Day 2}
+			\agendatop{9:00}{Day 3}
+			\agendaitem{9:00}{Joint session, summary of all the sub-teams progress made in Day 2.}	
+			\agendaitem{9:40}{Discussion on hardware-related issues.}	
+			\agendaskip{10:50}{Coffee break.}
+			\agendaitem{11:00}{Bottom-up model presentation.}	
+			\agendaskip{12:40}{Lunch.}
+			\agendaitem{13:30}{Project-related discussions. Further steps planning.}	
+			\agendatop{16:10}{Joint session. Workshop summary.}	
+			\agendatop{16:30}{End of Day 3}	
+			
+		\end{tabularx}
+	\end{center}
+
+	\subsection*{Minutes of the Meeting}
+	
+	\begin{center}
+%		@{}cX@{}
+		\begin{tabularx}{\textwidth}{@{}|C{0.4cm}|C{0.7cm}|C{1cm}|C{1.7cm}|X|@{}} \hline
+			No & Type & Due date & Res\-pon\-sibi\-lity & \textbf{Notes and Discussion}  \\ \hline\hline
+%			\textbf{No.} & \textbf{Type} &  &  & \textbf{Notes and Discussion}  \\ \hline
+			\momlabel{Day I}
+			\momlabel{syzkaller, part I}
+			\mominform{Presentation on address, memory, thread, hardware-assisted sanitizers (KASAN, KMSAN, KTSAN, KHWASAN), basic explanation of how their internals (syz-[fuzzer, manager, ci, hub, bot]), how they work and are used by syzkaller was given by Dmitry Vyukov.}
+			\mominform{It was stated that gaining more users for those sanitizers can enhance quality of them and syzkaller tool, as it would lead to more bug reports being reported on these tools.}
+			\mominform{Doing classification of multiple findings as the exact same bug is one of the most challenging part of syzkaller implementation.}
+			\mominform{In some cases that is impossible to create a proper bug annotation from stack traces and then findings end up in a single "broken report" category.}
+			\mominform{Managing activities around separate runs of fuzzer is very time-consuming and that was the main reason to create syz-manager that handles all those steps automatically.}
+			\mominform{It is very important to know if the bug was already fixed to distinguish if another finding is actually a new bug or not.}
+			\mominform{Testing some subsystems requires to provide some additional input of how the subsystem works (e.g. for hardware serial interfaces).}
+			\mominform{Bug reports do not contain detailed information (i.e. what is the scope of the bug, subsystem dependencies, is it interference-free).}
+			\mominform{Fuzzing mostly happens without root privileges and around half of all the bugs that were found (about 2000) were security-related and caused from user-space.}
+			\mominform{Reproducing is about changing (e.g. minimizing) the input so that it causes the same crash. It is often difficult to reproduce mostly due to races.}
+			\mominform{Around 2000 bugs reported and the fix rate is around 80\%. A few bugs that were claimed to be fixed could be reproduced again, but that is mostly due to limited information in the bug report.}
+			\mominform{Ensuring divergence among multiple machines performing syzkaller tool launches bases on different initialization of internal random number generators.}
+			
+			\momlabel{syzkaller, part II}
+			\mominform{Creating description input files and most important artifacts of this process (i.e. resources,  variables, structures, system calls, were briefly explained.}
+			\mominform{Currently there are no automated tools that help creating input description files. This task is highly depends on the subsystem, structures layout and so on. Creating an additional configuration file seems quite difficult due to all the details. On the other hand, the syzkaller tool is mostly intended to find bugs, no matter the subsystem, so additional configuration can be omitted. Even with a dedicated configuration provided, the fuzzer could uncover bugs in other subsystems..}
+			
+			\momdecision{EoB}{all}{Split further work into subteams:  \newline
+				\tabitem launch syzkaller for I2C subsystem, provide fuzzing rules (6 members) \newline
+				\tabitem investigate reproducers, bugfix list (4 members) \newline
+				\tabitem support for ARM 32bit \newline 
+				\tabitem management discussions}
+			
+			\mominform{Basic input description file was provided for I2C subsystem. Following problems were encountered: \newline
+			\tabitem code coverage coefficient was not as expected, as function call was marked as covered, whereas its internal source code was not). \newline
+			\tabitem handling union type \newline 
+			Single bug in the I2C subsystem was reported by the syzkaller tool.
+			}
+			\momaction{2018-04-18}{?}{Check if the bug report is not a false-positive case.}
+			\momaction{2018-04-18}{Wolfram Sang}{Deliver possible usages of LDV tool on the I2C subsystem.}
+			
+			\mominform{The procedure of reproducing crashes was executed for some selected bug reports on the syzkaller dashboard. The brief procedure summary is: \newline 
+			\tabitem compile the exact kernel version as provided in the bugreport \newline
+			\tabitem seek for the responsible task name in the available stack trace (e.g. syz-executor4) \newline 
+			\tabitem try to extract a minimal case that caused it (this is not always caused by a set of syscalls executed inside a single process, but can be a result of interleaving system calls from multiple processes \newline
+			\tabitem confirm that crash reproduces for the minimal case by using \textbf{syz-execprog} \newline
+			\tabitem use \textbf{syz-proc2c} to get source code that reproduces the bug (check for both single- and multi-threaded version). \newline
+			Alexey Khoroshilov launched a syzkaller tool for the kernel configuration used internally in ISPRAS and it provided a crash report.
+			A naive patch version for one of the analyzed crashes was proposed by Ederson de Souza, but it requires further investigation.
+			}
+		
+			\mominform{Dimitry Vyukov posted some patches for arm32. Manual modifications were made that allowed partial support for arm32 architecture (KCOV and KASAN are enabled), but this task requires further development.}
+				
+			\mominform{Two possible paths of the project and further steps for each of them were discussed: \newline
+				\tabitem continuing it -- which further activities will bring the most value to the project \newline
+				\tabitem quitting it -- what procedures shall be executed so that any existing project artifacts are not left in a ill-shaped state
+			}		
+			\momdecision{?}{all}{General request for volunteers to review internal documents was made.}
+			\momaction{?}{John MacGregor}{Deliver internal documents to the mailing list.}
+	
+			\momlabel{End of Day I}
+			\momlabel{Day II}
+			\momlabel{LDV}
+			\mominform{Big scale of the kernel is one of the biggest problems with maintaining LDV -- over 20000 callback registrations of 800 different types which tend to change among kernel versions. Research on automated tools in this matter was started.}
+			\mominform{Additional checks are implemented using Aspect-oriented notation (CIF) built on the GCC. It allows to insert some additional hooks inside code. Tool is publicly available: \href{https://forge.ispras.ru}{https://forge.ispras.ru/}.}
+			\mominform{Checking for bugs inside a particular driver subsystem usually requires providing a dedicated input rule for this. Due to differences in architectures of drivers subsystems (e.g. data structures, callbacks signatures and call order), it is almost not achievable to provide a generic rule set applicable for all driver subsystems.}
+			\mominform{Rule development summary: \newline
+				\tabitem Define what is to be checked. \newline
+				\tabitem Define expressions inside assertions. \newline
+				\tabitem Define a required model state. \newline
+				\tabitem Bind model functions into the actual kernel code.
+			}
+			\mominform{It was discussed if multiple calls for preparing clock is a valid example. It was agreed that it is fine and it is handled internally by the clock framework.}
+			\mominform{It was presented how to rework the existing example to support multiple different clocks in a single driver.}
+			\mominform{Syntax-based analysis can cause multiple false positives, due to calling a function (e.g. prepare) and passing the same description structure but assigned to a local variable to the opposite function (e.g. unprepare).}
+			\mominform{It was proposed to create LDV rules for \textsc{skb\_buff} and its related functions, e.g. \textsc{skb\_pull}, \textsc{skb\_push}. }
+			
+			\momdecision{EoB}{all}{Split further work into subteams:  \newline
+				\tabitem rules around the socket buffer (skb) (5 members) \newline
+				\tabitem rules around voltage regulator API (5 members) \newline
+				\tabitem the clock rate case analysis (4 members)
+			}
+			
+			\momdecision{-}{all}{Summary discussion will be moved to the Day 3.}
+			\momlabel{End of Day II}
+			\momlabel{Day III}
+			\momlabel{Summary discussion about results of the Day 2.}
+		
+			\mominform{Work on \textsc{skb\_buff} was oriented on checking, if using filling buffer memory using \textsc{copy\_from\_user} is preceded by a \textsc{skb\_put} call. The rule for such a check was delivered and the LDV tool was launched in the Linux kernel drivers subdirectory. However, results contained multiple false positives, mostly due to storing a memory pointer obtained by \textsc{skb\_put} into a local or global pointer, which cannot be easily supported in the LDV. Additional problems were caused by the general \textsc{skb\_buff} usage scheme -- it usually circulates in the network stack and its deallocation point is different than allocation one. Enhancing created rules for the LDV was assessed as a difficult task and its formalization would require knowing much more details about the tool syntax.}
+		
+			\mominform{Rules for voltage regulator enable/disable calls was provided basing on the previous rules for a clock enabling/disabling. It was successfully launched for 4.9.66 kernel version and on the \textit{drivers/iio} directory, provided 4 reports marked as unsafe (\textit{adc/ad7291, adc/ad799x, adc/max1363, dac/ad5446}), 1 of which appeared to be a true positive case (\textit{adc/ad799x}). Other cases appeared to be false-positives, mostly due to conditional regulator enabling/disabling in case it was correctly returned from the \textsc{devm\_get\_regulator()} function. Separate launch for \textit{drivers/gpu/drm} was set and it provided a single unsafe detection (\textit{bridge/analogix-anx78xx.c}). It was not fully classified due to its higher complexity (it contains interruptions and bottom halves). It may appear that such interruption sequence is impossible to be achieved. Probably the best solution would be to notice developers so that they revisit whether for every possible path that contain \textsc{regulator\_enable} call there is a corresponding \textsc{disable\_regulator} call.	
+			It was proposed to verify whether it is possible to extend existing rules to handle regulator bulk API as well.
+			}
+		
+			\mominform{Work on clock rate API was oriented on checking, whether calling \textsc{clock\_get\_rate} is preceded by a \textsc{clock\_get}. Input rules for LDV tool were developed and tool launch reported around 60 unsafe cases with only 3 false positive cases. Provided reports were also checked for patterns which could be automatically fixed by other tools, e.g. Coccinelle. Unfortunately, such patterns were not found and could not be formalized. Some of the detected cases were fixed or reworked upstream, but for multiple cases patches did not solve the issue, which may be a result of lack of documentation of clock rate framework.
+			}		
+		
+			\mominform{In general, it was agreed among all working groups that current status of LDV web interface is convenient. However, it would be highly beneficial whether developers could provide offline parser that could check user-defined input rules and report syntax errors.}
+									
+			\mominform{At the management meeting, discussed were the following topics: \newline
+				\tabitem how to resolve hardware-related issues \newline
+				\tabitem how to make project members active between workshop \newline
+				\tabitem how to assign working items among people/companies.
+			}
+			\mominform{It was discussed and agreed that presenting the current status of the project would be beneficial for Workshop participants.}
+			\momaction{EoB}{Lukas Bulwahn, Nicholas Mc Guire}{Present the current status of the project.}
+		
+			\momdecision{-}{all}{It was agreed to split work into two groups: \newline
+				\tabitem strictly related with the progress in the SIL2LinuxMP \newline
+				\tabitem oriented on working at results from syzkaller and LDV reports. \newline
+			}
+		
+			\momlabel{SIL2LinuxMP status}
+			
+			\momlabel{Hardware-related issues}
+						
+			\mominform{It is required to select a hardware platform for the SIL2LinuxMP project. Possible solutions considered and their status: \newline
+				\tabitem MEN Hardware board, dual-core PowerPC architecture, an initial documentation was reviewed by Nicolas Mc Guire and it seems promising \newline
+				\tabitem Hitachi plans to do ARM32 quad-core architecture in collaboration with Renesas, but no information available at this time \newline
+				\tabitem Kuka's hardware solution was supposed to have had its safety manual ready since 2018-01, but it is still not available \newline
+				\tabitem Intel's solution still lacks a safety manual, which was supposed to be released in Q1 2018-01; version 0.7 was reviewed by Nicholas Mc Guire; Intel employees claim that there is version 0.9 available.
+			}
+		
+			\mominform{It was proposed to tackle multiple problems by using a diverse platform (e.g. arm64 and x86).}
+			
+			\momaction{end of 2018-05}{Lukas Bulwahn, Nicholas Mc Guire}{Establish contact with vendor companies and put some pressure to receive binding information about hardware platform status.}
+		
+			\mominform{Hardware configuration assessment criteria were discussed: \newline
+				\tabitem availability of a safety manual (at least if it is available under NDA disclosures, preferably if it is publicly available) \newline
+				\tabitem possibility of safety manual publication (or at least most essential parts) with project public documents \newline
+				\tabitem availability of discussion partners and access to company experts opinions.
+			}
+		
+			\mominform{It was claimed that safety manual availability can be a blocking issue, as it is a common practice for hardware vendors to disallow discussions among different customers. This would make such a platform unusable, as there would be no possibility to discuss details at workshops.}	
+
+			
+			\momdecision{-}{Lukas Bulwahn, Nicholas Mc Guire}{Postpone root-cause and safety analysis of Linux kernel bugs, as this action item is strictly dependent on the selected hardware configuration.}
+			\momaction{2018-09}{exida}{Resume root-cause and safety analysis when the hardware platform is selected.}
+
+			\momaction{(?)}{(?)}{Make an analysis of the HAZOP project use cases and assess its reusability and required effort of adjusting them into the SIL2LinuxMP project.}
+			
+			\mominform{It was discussed whether skipping a single instruction due to hardware glitches is an issue in the SIL2LinuxMP project and how this issue should be tackled. In general, it is an issue for hardware vendors and this case should be handled at the tolerable level (from the SIL2LinuxMP project perspective) in the safety manual of the selected hardware architecture.}
+			
+			\momaction{(?)}{Lukas Bulwahn}{Organize a 1-day hardware-related workshop, at which hardware vendors could present the status of their solutions.}
+			
+			\mominform{A question was raised about a hardware safety manual and its level of details. It was claimed that it should list: \newline
+				\tabitem all the systematic deviations (e.g. speculative execution), especially for multi-core architectures \newline
+				\tabitem all constraints on an OS and applications that have to be checked.
+			}
+		
+			\momlabel{Bottom-up and top-down models}
+			
+			\mominform{The main intentions is to estimate number of bugs per time period and ensuring that the risk is tolerable, e.g. possibility of a critical bug that will require all devices recall is very low. It also allows to evaluate the project quality in comparison to other projects in the industry. This approach is \textbf{NOT} about eliminating all the bugs from the Linux kernel, which seams infeasible with this scale of the project. Creating a statistical model requires a lot of statistic assumptions.
+			}
+			
+			\mominform{The model for this project has certain points i.e. kernel versions and mostly LTS ones are under investigation. One of the investigation topics is to determine if development process properties are constant among kernel versions. It was claimed that mostly it is the same (in terms of commit and modification numbers). However, some trends are not constant, e.g. different number of lines at a commit, more commits are signed-off.
+			}
+		
+			\mominform{It was also stated, that after project deployment it is required to seek for potential bug fixes in the upstream. That is why it is crucial to be able to estimate number of bugs.}
+			
+			\mominform{It was also noticed, that the number of backports in versions 3.14, 3.19, 4.4 and 4.9 are very similar.}
+			
+			\mominform{For a top-down model, there is a noticeable stabilization phase of uploaded fixes (for the same kernel version and patchlevel and increasing sublevel). The main intention of this model is trend prediction and it is done using only number of commits.
+			}
+		
+			\mominform{Some commits also contain meta-data about earlier commits that introduced the bug that is fixed. Such information is used in the bottom-up model. Its main intention is to find a trend in meta-data for commits that introduced bugs. Currently, the bottom-up model uses a subset of 26 parameters (e.g. number of lines changed, number of files affected). It can be used to provide bug number estimations when a new kernel version is released. However, the main problems with data for the bottom-up model are: \newline
+				\tabitem wrongly tagged commits (e.g. pointing at a wrong commit as a bug source)
+				\tabitem outlying values
+			}
+				
+			\mominform{Both models usability can be at the level of the whole kernel, subsystem or specific kernel configuration.}
+			
+			\mominform{In general, outputs of both models are expected to be related. It was reported that such a relation exists for PowerPC architecture Linux kernel configuration.}
+			
+			\momlabel{Project overall status}
+			
+			\mominform{Project theoretical structure was presented: \newline
+				\tabitem full partners: Intel, BMW \newline
+				\tabitem reviewing partners: Elektrobit, Hitachi, Bosch, MEN, KUKA, Linutronix, STW, Renesas,  \newline
+				\tabitem other academic or certification institutions \newline
+				Mentor was supposed to join as a full partner, a letter of intent was signed but it was rejected later on.			
+			}
+			
+			\mominform{Project participation for many companies is very low. It was stated that it is required to increase project members activity between workshops.}
+		
+			\mominform{Possible sanctions for a very low project participation were proposed. It appeared that such a solution is not possible due to not being included in signed contracts. It was agreed that, in current project form, the only way would be to limit workshop access for particular company employees. However, this was not considered a proper measure for sanctioning.}
+			
+			\mominform{Scope of obligations for reviewing partners was discussed. It was stated that, for some companies, the main intention of signing a reviewing partner contract and paying participant fee was gaining access to artifacts produced in this project, not doing actual reviews.}
+			
+			\momdecision{(?)}{(?)}{Multiple internal project documents are ready (or almost ready) and official call for review should be made.}
+		
+			\momaction{2018-04-23}{Lukas Bulwahn}{Release a first batch of official documents for a review.}
+			
+			\mominform{Single review effort was estimated at the level of 3-5 days, depending on whether knowledge of IEC61508 is required.}
+			
+			\momdecision{-}{-}{Possible paths of project continuation: \newline
+				\tabitem claim that the project totally failed and no documentation will be published \newline
+				\tabitem review documents and research results that are (nearly) finished, publish them and finish the project \newline
+				\tabitem review documents and research results that are (nearly) finished and hand over all artifacts to Linux Foundation.			
+				Let every company management decide which path is the most preferred. In case that project continuation is decided, each company has to provide required resources for doing reviews.
+			}
+		
+			\momaction{2018-04-25}{Lukas Bulwahn}{Organize management meeting and present the possible paths of project continuation.}
+
+			\momdecision{-}{-}{Project internal documents and research reports with status, estimated review time required: \newline
+				\tabitem \textbf{AnnexQR}, status: ready, review: 2 days   \newline
+				\tabitem \textbf{ATCDistribution}, status: ready, review: 1 day   \newline
+				\tabitem \textbf{Debian\_AR}, status: ready, review: 1-2 days   \newline
+				\tabitem \textbf{Route}, status: ready in 4-6 weeks, review: 4 days   \newline
+				\tabitem \textbf{Safety Management Plan}, status: --, review: 2 days   \newline
+				\tabitem \textbf{ISO Rant}, status: --, review: 1 day   \newline
+				\tabitem \textbf{LoPa}, status: ready, review: 1 day    \newline
+				\tabitem \textbf{HD3}, status: --, review: 1 day    \newline
+				\tabitem \textbf{statistics paper for Bottom-Up model}, status: --, review: 4 days \newline
+				Each document should have at least 3 reviewers, including one Linux expert and one safety expert.				
+			}			
+			\momaction{2018-08-01}{reviewers}{Finalize documents review phase.}
+			\momdecision{-}{-}{Other tasks: \newline
+				\tabitem HD3 reworking -- 25 days    \newline
+				\tabitem Root Cause and Safety Analyses -- 50 patches, 25 days    \newline
+				\tabitem Little Big Picture -- 5 days for a first draft    \newline
+				\tabitem writing papers -- 1-2 days    \newline
+				\tabitem configuration management -- 10 days
+			}
+			\momdecision{-}{-}{Review process: \newline
+				\tabitem call for review: reviewers respond, and are selected \newline
+				\tabitem review kick-off: reviewers get short introduction in joint teleconference \newline
+				\tabitem review phase: 4 weeks for review \newline
+				\tabitem review finalization: teleconference to discuss and hand over final remarks to author \newline
+				\tabitem joint teleconferences to discuss document issues (probably 1 telco per document) \newline
+				\tabitem 2 week period of merging review findings \newline
+				\tabitem 2 week period for companies to check updated documents and signing-off them \newline
+				\tabitem further issues resolving \newline
+				\tabitem spelling-wise review.
+			}
+		
+			\momdecision{-}{-}{Document review will be done in the following order: AnnexQR, Route, statistics paper for Bottom-Up model, LoPa, HD3, Safety Management Plan, ATCDistribution, ISO Rant.
+			}
+		
+			\momaction{(?)}{Lukas Bulwahn}{Split the review work among companies.}
+
+			\momdecision{-}{-}{9th workshop date was set: 26 October, 2018. It will be the day after the Embedded Linux Conference (ELC). It is supposed to be a public kickoff of the project (in case it will be handed over to Linux Foundation). It is expected to give 3-4 key presentations at the ELC and then the rest of the documents will be presented at the 9th workshop.
+			}			
+			\momdecision{-}{-}{8th workshop date was set: 17-19 July, 2018. Its agenda is about final resolution of the document review, preparation of ELC and public kickoff key presentations.
+			}
+
+			\momaction{(?)}{Lukas Bulwahn}{Establish where will the 8th workshop take place.}
+			\momaction{(?)}{Lukas Bulwahn}{Establish contact people from Linux Foundation to discuss project handover expectations and logistics issues.
+			}
+			
+			\momlabel{Further work on syzkaller and LDV tools}
+			\mominform{LDV was launched with regulator enabling/disabling input rules on the whole kernel directory. Until it was suspended, 13 cases were reported as unsafe.}
+			
+			\momaction{(?)}{Alexey Khoroshilov}{Analyze detected unsafe reports and provide patches for true positive cases.
+			}
+			
+			\mominform{Julia Lawall created LDV input rules for detecting misuses of the Linux kernel devices tree API. Analyzed case was about finding double calls of the \textsc{put\_device} function.
+			}
+
+			\mominform{Using syzkaller tool, Denis Efremov found a case of stack overwriting in a CD-ROM device driver.
+			}
+		
+			\mominform{Patch for previously detected bug of the I2C subsystem was uploaded. Syzkaller launch and generated coverage statistics confirmed, that the issue is covered by the patch.
+			}
+			
+			\momlabel{End of Day III}		
+			
+	  
+	  
+	  
+	  
+			
+%
+	\end{tabularx}
+	\end{center}
+	
+%	{\rightline{\number\year / \number\month / \number\day}}
+	
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

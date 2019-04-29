@@ -1,0 +1,104 @@
+\begin{landscape}
+\begin{longtable}[H]{|p{1cm}|p{1.5cm}|p{1.5cm}|p{3cm}|p{3cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+HazopID &Item &Guideword &Cause &Consequence &Indication/Protection & Question/Note  \\
+\hline
+\hline
+0 &Take Sample &No & &Measurement impossible -- no result. &fast heating; significant deviation from previous sample; check amount of liquid &-$>$ measure temperature dynamics (do trending over results) -$>$ measure fill status (level sensor)  \\
+\hline
+1 &Take Sample &More & & & &Not applicable.  \\
+\hline
+2 &Take Sample &Less & & & &Not applicable -- no sample size requirement given at this point.  \\
+\hline
+3 &Take Sample &As well as &Bucket no empty prior taking sample (conaminated). Bucket used to transport something that kills/feeds bacteria (impact on biochemical process). &Under/Overreading &significant deviation from previous sample; Defined process on how to maintain bucket cleanliness; &  \\
+\hline
+4 &Take Sample &Part of &Not average sample. &Under/Overreading & &SAC: chose appropriate point to get sample.  \\
+\hline
+5 &Take Sample &Other than &sample wrong river; sample something else than water (Diesel, Lemonade, etc.) & &No mitigation. &Malicious Misuse --$>$ forseeable misue.  \\
+\hline
+6 &Take Sample &Early/Late &Early: take enough for multiple measurements later on. LATE: Sample left in the sun and UV kills bacteria. &Underreading &defined process (incl. timing) for measurement process to assure water quaility can not change significantly between sampling an measurement.. &TODO: too many cases, too many possiblities, this needs more work!  \\
+\hline
+7 &Take Sample &Before/After & & & &Not applicable. (covered by Hazop Id 0)  \\
+\hline
+8 &Put 5.5ml in clean bottle &No & & & &Note: not reasonable that someone gets a valid sample from the river takes nothing from the bucket. (Taken care of by Hazop ID 0).  \\
+\hline
+9 &Put 5.5ml in clean bottle &More & &Wrong Reading &Use mechanical device to get corret dosage; OR Overflow mechanism so no matter how much you fill in, the 5.5ml are in the bottle, OR Level Sensor OR measurement of pH value &NOTE: Tolerance of +- 0.1ml  \\
+\hline
+10 &Put 5.5ml in clean bottle &Less & &Wrong Reading &Level Sensor, OR Overflow mechanism + sensor measures that overflow did happen &  \\
+\hline
+11 &Put 5.5ml in clean bottle &As well as & & & &NOTE: whole system has to be cleaned.  \\
+\hline
+12 &Put 5.5ml in clean bottle &Part of & & & &Interpetation: Underfilling; covered by Hazop ID 10 already).  \\
+\hline
+13 &Put 5.5ml in clean bottle &Other than & & & &Not applicable (same as HAZOP ID 8)  \\
+\hline
+14 &Put 5.5ml in clean bottle &Early/Late & & & &same as Hazop ID 6  \\
+\hline
+15 &Put 5.5ml in clean bottle &Before/After &process out of order &stirring / heating /... happens before taking 5.5ml and measure much to low enzymatic reaction &level sensor &NOTE: level sensor now also helps to assure order of process  \\
+\hline
+16 &Stirr Sample &No &Stirring machine broken; Incorrect use &Inhomogeneous solution, leading to incorrect measurement &magnetic stirring, measure and monitor current through magnets; OR single speed motor, but needs to be monitored OR trending on temperature curve &  \\
+\hline
+17 &Stirr Sample &More &stirring too fast &- risk of losing sample due to high rotation speed - generate bubbles -$>$ wrong reading &see Hazop ID 16 &  \\
+\hline
+18 &Stirr Sample &Less &stirring too slow (e.g. something locking the stirrer; particles) &Inhomogeneous solution, leading to incorrect measurement &see Hazop ID 16 &  \\
+\hline
+19 &Stirr Sample &As well as &- whole device shaking/vibrating/whatever &possible loss of sample &SAC: device properly mounted. &  \\
+\hline
+20 &Stirr Sample &Part of &Stops stirring after some time &Inhomogeneous solution, leading to incorrect measurement &monitor timing of current (duration) &  \\
+\hline
+21 &Stirr Sample &Other than & & & &Not applicable  \\
+\hline
+22 &Stirr Sample &Early/Late &Late: Similar to "less" and "part of" &Inhomogeneous solution, leading to incorrect measurement &see Hazop ID 16 &  \\
+\hline
+23 &Stirr Sample &Before/After &Before: Start stirring before sample is added; After: similar to "no" &- Filling in does not work properly, leading to sample loss and incorrect measurement - Stirring device could be damaged &level sensor &  \\
+\hline
+24 &Heat Sample &No & &underreading "constant" &measurement shows no change in time &  \\
+\hline
+25 &Heat Sample &More & &1) overheat kills bacteria -$>$ underreading; 2) longer heating / metabolism -$>$ overreading &detectable by encymatic reaction curve &  \\
+\hline
+26 &Heat Sample &Less & &critical underreading &introduce temperature sensor. &NOTE: type and location of sensor needs to be investigated.  \\
+\hline
+27 &Heat Sample &As well as & &electrical current flowing through sample -$>$ bacteria killed by electricity &same as 25 &  \\
+\hline
+28 &Heat Sample &Part of &1) asymmetric heating 2.) partial heating &1) local killing of bacteria/less metabolism &1) --$>$ stirring handles this; 2) same as 26 &  \\
+\hline
+29 &Heat Sample &Other than & & & &same as Hazop ID 27  \\
+\hline
+30 &Heat Sample &Early/Late & & &level sensor + stirring sensor (right time in state machine) &  \\
+\hline
+31 &Heat Sample &Before/After & & &state machine prevents these &  \\
+\hline
+32 &Dosage Puffer and Substrate &No &Buffer/Substrate omitted &Under/Overreading &Level Sensor (for Buffer); Deviation from previous results (Substrate) &  \\
+\hline
+33 &Dosage Puffer and Substrate &More & &Underreading (too much Buffer) &LEvel Sensor(Buffer) &Note: too much substrate -- the overdose has to be much too high -- critical problem only arises from extreme overdose  \\
+\hline
+34 &Dosage Puffer and Substrate &Less & &Underreading & &same as 33.  \\
+\hline
+35 &Dosage Puffer and Substrate &As well as &contaminated solution (either buffer or substrate) &Wrong Reading &Propper lab procedures for solutions. &  \\
+\hline
+36 &Dosage Puffer and Substrate &Part of & & & &same as HAzop ID 33/34  \\
+\hline
+37 &Dosage Puffer and Substrate &Other than & & & &same as HAzop ID 33/34  \\
+\hline
+38 &Dosage Puffer and Substrate &Early/Late & & & &NOTE: it does not matter if buffer or substrate is dosed in first.  \\
+\hline
+39 &Dosage Puffer and Substrate &Before/After & & & &not applicable, covered by Hazop ID 32  \\
+\hline
+40 &Measure Fluorosence Response &No & & & &  \\
+\hline
+41 &Measure Fluorosence Response &More & & & &  \\
+\hline
+42 &Measure Fluorosence Response &Less & & & &  \\
+\hline
+43 &Measure Fluorosence Response &As well as & & & &  \\
+\hline
+44 &Calculate mMFU &Part of & & & &  \\
+\hline
+45 &Calculate mMFU &Other than & & & &  \\
+\hline
+46 &Calculate mMFU &Early/Late & & & &  \\
+\hline
+47 &Calculate mMFU &Before/After & & & &  \\
+\hline
+\end{longtable}
+\end{landscape}

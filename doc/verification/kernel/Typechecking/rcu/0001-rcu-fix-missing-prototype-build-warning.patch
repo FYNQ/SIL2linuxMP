@@ -1,0 +1,51 @@
+From abd0ed26e83398dd41c22ac1988854349b7f8f08 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Mon, 11 May 2015 20:10:05 +0200
+Subject: [PATCH RFC] rcu: fix missing prototype build warning
+
+This fixes the the build warning:
+  CC      kernel/rcu/tree.o
+kernel/rcu/tree.c:223:15: warning: no previous prototype for
+'rcu_rnp_online_cpus' [-Wmissing-prototypes]
+
+by adding an appropriate prototype for rcu_rnp_online_cpus().
+
+Patch was compile tested with x86_64_defconfig (implies CONFIG_TREE_RCU=y)
+
+Patch is against 4.1-rc3 (localversion-next is -next-20150511)
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+Hi Paul!
+
+This is fallout from comile testing "rcu: change function declaration to
+bool" - if this make sense I'll send it out to the full list.
+
+Actually a trivial fix ... just not sure if thats the right place to pup 
+it in - it seems to fit as the functions are related - but all the other 
+functions are local (static) functions - so there might be a more 
+resonable place to place the missing prototype ? tree.h did not looks 
+like the right place either...
+
+thx!
+hofrat
+
+ kernel/rcu/tree.c |    1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/kernel/rcu/tree.c b/kernel/rcu/tree.c
+index bcc5943..fedbf95 100644
+--- a/kernel/rcu/tree.c
++++ b/kernel/rcu/tree.c
+@@ -155,6 +155,7 @@ EXPORT_SYMBOL_GPL(rcu_scheduler_active);
+ static int rcu_scheduler_fully_active __read_mostly;
+ 
+ static void rcu_init_new_rnp(struct rcu_node *rnp_leaf);
++unsigned long rcu_rnp_online_cpus(struct rcu_node *rnp);
+ static void rcu_cleanup_dead_rnp(struct rcu_node *rnp_leaf);
+ static void rcu_boost_kthread_setaffinity(struct rcu_node *rnp, int outgoingcpu);
+ static void invoke_rcu_core(void);
+-- 
+1.7.10.4
+

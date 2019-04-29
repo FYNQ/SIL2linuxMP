@@ -1,0 +1,742 @@
+\section{Kernel gcov support - tool analysis}
+
+In the framework of Work Package 5 - Boot-Time Optimization, of "A Comparative Study on Real-time enhanced Linux Variants" conducted for Siemens CT SE2, Muenchen, research on existing tools to analize boot-times was performed. In this article, derived from analysis notes, we describe the tools basics and usage. The intention of this article is to provide practical guidance for engeneers using these tools and provide concept basics so that thes free-software tools are no long black-boxes. For a general introduction to runtime debugging in embedded systems we refere you to \cite{runtime-debug}.
+
+As one of the well known tools for user-space applications extending gcov into kernel space seems like a quite natural thing to do.
+In this article we describe the tools analysis, gcov usage, and data acquisition for the 2.4.25 and 2.6.14 kernel.
+
+A brief introduction to the core technology concept and its application in user-space process and libraries is given.
+
+Feedback to \texttt{mcguire@lzu.edu.cn} is always appreciated. The latest version of this document is available at \texttt{http://dslab.lzu.edu.cn}.
+
+This manual assumes a default installation of Slackware \cite{slack} 10.0 or 10.1 - though it should apply to more or less any current distribution. 
+
+\subsection{Source}
+
+\texttt{lcov-1.4.tar.gz} (not strictly required)
+\texttt{http://sourceforge.net/projects/ltp -> gcov-2.6.X.patch.gz}
+
+note that some patches use the naming scheme \texttt{linux-2.6.X-gcov.patch.gz}.
+
+\textbf{dependencies:} none
+
+\subsection{patch file}
+
+\begin{itemize}
+\item {/drivers/gcov/gcov-core.c}:\\
+ The gcov core functions for initializing logging of code coverage data 
+\item \texttt{/drivers/gcov/gcov-proc.c}:\\ The proc interface built under /proc/gcov
+\item {/include/linux/gcov.h}:\\ 
+GCOV related macros and function prototypes, the struct bb is declared here - highly gcc version dependent.
+\end{itemize}
+
+Due to this being quite compiler dependent gcov-core.c is a bit of a mess, basically it is the same function set for three different compiler versions, ifdef'ed .
+
+Note that the actual instrumentation is done by gcc's -fprofile-arcs and -ftest-coverage flags, the kernel patch only needs to make the data accessible (you actually can compile a kernel with \texttt{ CFLAGS\_KERNEL=-fprofile-arcs -ftest-coverage} even without the patch applied, it would only fail in the linking stage with an unresolved symbol to \texttt{\_\_bb\_init\_func} - that is exactly what gcov-core provides.
+
+\subsection{Patch analysis}
+
+The gcov interface is cleanly encapsulated in \texttt{/driver/gcov} - this code is not really architecture dependent. All gcov related parts are cleanly ifdef'ed in the code so turning off gcov support leaves no side effects.
+
+The main changes of the patch are in the configuration (Kconfig for 2.6.X) and in the Makefiles - the patch is not very invasive at code level (though it does off course change the runtime behavior of every function). 
+
+Fundamentally \texttt{gcov-core.c} is based on a doubly linked list of struct bb (basic blocks) in which all data is collected - see \texttt{include/linux/gcov.h} for details on \texttt{struct bb}. One such list is initialized for each module. This is also one source of the performance penalty as these lists can become quite large and thus increase the cache misses.
+
+\subsection{Architecture dependent changes}
+
+The only really architecture specific issue is the sections added for the constructor and destructor functions. Though this is not really that arch dependent, but can't be placed in any arch independent file.
+
+\texttt{/arch/i386/kernel/head.S}
+\sffamily{
+\begin{verbatim}
+.section ".ctors","aw"
+.globl  __CTOR_LIST__
+.type   __CTOR_LIST__,@object
+__CTOR_LIST__:
+.section ".dtors","aw"
+.globl  __DTOR_LIST__
+.type   __DTOR_LIST__,@object
+__DTOR_LIST__:
+\end{verbatim}}
+
+
+\textbf{Changes to the module interface}
+
+Every module has to know where it't gcov related constructor and destructor functions are located - so the struct module has two additional fields:\\
+
+\sffamily{
+\begin{verbatim}
+const char *ctors_start; /* Pointer to start of .ctors-section */
+const char *ctors_end;   /* Pointer to end of .ctors-section */
+\end{verbatim}}
+
+which are used in the \texttt{load\_module}, \texttt{sys\_init\_module} and \texttt{free\_module} function (\texttt{kernel/module.c}) to initialize the gcov data acquisition:\\
+\begin{itemize}
+\item \texttt{load\_module}:\\
+\sffamily{
+\begin{verbatim}
+        modindex = find_sec(hdr, sechdrs, secstrings, ".ctors");
+        mod->ctors_start = (char *)sechdrs[modindex].sh_addr;
+        mod->ctors_end   = (char *)(mod->ctors_start +
+                              sechdrs[modindex].sh_size);
+\end{verbatim}}
+
+\item \texttt{sys\_init\_module}:\\
+\sffamily{
+\begin{verbatim}
+        if (mod->ctors_start && mod->ctors_end) {
+                do_global_ctors(mod->ctors_start, mod->ctors_end, mod);
+        }
+\end{verbatim}}
+
+\item \texttt{free\_module}:\\
+\sffamily{
+\begin{verbatim}
+        if (mod->ctors_start && mod->ctors_end)
+                remove_bb_link(mod);
+\end{verbatim}}
+\end{itemize}
+
+
+\subsection{Architecture support}
+
+i386, ia64, ppc, ppc64, s390. Though it should not be too difficult to extend to further architectures - none of the patch components are actually arch dependent
+
+\subsection{Basic technology}
+
+gcov is a test coverage program. It operates in conjunction with GCC's \texttt{-fprofile-arcs} and \texttt{-ftest-coverage}. The main goals are code coverage and hot-spot location. With some limits you can use gcov as a profiling tool to help discover where your optimization efforts will best affect your code, the main limitation being the system load specific results of gcov - thus optimization is for a specified load profile and generally implies decreasing performance in other system load scenarios. The main questions kernel-gcov can answer are:
+
+\begin{itemize}
+\item how often each line of code executes
+\item what lines of code are actually executed
+\item how much computing time each section of code uses
+\end{itemize}
+
+The flags used to enable profiling have the following effects:\\
+
+\subsubsection{\texttt{-fprofile-arcs}}
+
+  During execution the program records how many times each branch is executed and how many times it is taken. This data is stored in the \texttt{filename.da} file in \texttt{/proc/gcov/PATH\_IN\_KERNEL\_TREE/} for every kernel file \texttt{filename}. This profiling data is collected by instrumenting the functions. The results from \texttt{-fprofile-arcs} is what later can be used to optimize the system by feeding basic-block information back with \texttt{-fbranch-probabilities} (\texttt{-ftest-coverage} is not needed for this purpose).
+ The instrumentation is not as simple as the one for KFI (Kernel Function Instrumentation) that simply adds entry and exit code to every function (see \texttt{-finstrument-functions} in the GCC manual and KFI \cite{KFI}), \texttt{-fprofile-arcs} is more selective, and far more light-weight. 
+
+ For each function GCC creates a program flow graph, then finds a spanning tree for the graph (that is eliminating loops and redundant paths). Only arcs that are not on the spanning tree have to be instrumented by adding code to count how often these arcs are executed. A arc that is not on the spanning tree is an entry or exit point into the function in question. When an arc is the only exit or only entrance to a block it is directly instrumented, if not, a new basic block is created and instrumented.
+
+ Since spanning tree creation starts with block 0, low numbered arcs are more likely to end up on the spanning tree than high numbered arcs. This causes most instrumented arcs to be at the end, which implies a asymmetric distortion of the kernel code - thus timing information gained from gcov instrumented kernels are most likely not reliable. For details on this see the file \texttt{gcc/gcov.c} in the gcc source tree.
+
+ The actual code change done in the files is to initialize an array the size of the arcs found in the file and then to instrument them with a 64 bit counter for each arc (implemented as two 32 bit values). 
+
+\sffamily{
+\begin{verbatim}
+    addl  $1, .LPBX2+OFFSET
+    adcl  $0, .LPBX2+OFFSET+4
+\end{verbatim}}
+
+The LPBX2 array (conforming to the gcov .da file format) can be quite large (i.e. \texttt{kernel/sched.c} 13k , \texttt{drivers/ide/ide-disk.c} 11k), the overall kernel size is increased by roughly 60\%.
+
+The overhead of the instrumentation code it self is thus not to wild - the cache side effects are more dramatic (see section performance below).
+
+\subsubsection{\texttt{-ftest-coverage}}
+
+This flag to gcc tels it to dump the profiling data to files for the gcov code-coverage utility. For an introduction to the gcov utility see the info pages to gcov \texttt{info gcov}. Note that \texttt{-ftest-coverage} in user-space causes profiling data to be generated on program exit only, which kernel gcov continuously updates the arc counters accessible via \texttt{/proc/gcov/}, this has the side effect that you never get a consistent trace state if looking at multiple files. The practical consequence of the non-synchronous file generation via the \texttt{proc} files is that you can't trace the effects of short running programs. To see this effect we cleared the counters by writing to \texttt{/proc/gcov/vmlinux} and then imediately copied all the files - this copy operation alone creates significant counts throughout the entire kernel tree - thus distorting any application related counts. For long running applications the impact can be concidered negligable, but for short running applications the file copy operation must be considered.
+
+
+\subsection{Building for 2.4.X} 
+
+GCOV support in the 2.4.X kernel series is still a bit experimental - for the 2.6.X series it looks like a solid tool (see the later section on 2.6.X kernel).
+
+\subsubsection{patch the kernel}
+
+\sffamily{
+\begin{verbatim}
+  tar -xjf linux-2.4.25.tar.bz
+  cd linux-2.4.25
+  patch -p1 < ../linux-2.4.25-gcov.patch
+  make menuconfig
+\end{verbatim}}
+
+configure as you would usually for a non-gcov kernel and add:\\
+
+\sffamily{
+\begin{verbatim}
+   GCOV coverage profiling --->
+     [*} GCOV Kernel
+     [*] Profile entire Kernel (New)
+     <*> Provide GCOV proc file system entry (New)
+\end{verbatim}}
+
+or directly modify the .config and enable the options as follows:\\
+
+\sffamily{
+\begin{verbatim}
+...
+#
+# GCOV coverage profiling
+#
+CONFIG_GCOV_PROFILE=y
+CONFIG_GCOV_ALL=y
+CONFIG_GCOV_PROC=y
+\end{verbatim}}
+
+The kernel build procedure is the usual 2.4.X procedure
+
+\sffamily{
+\begin{verbatim}
+ cp .config config_gcov
+ make dep
+ make modules
+ make modules_install
+ make bzImage
+\end{verbatim}}
+
+(note that you MUST recompile the modules as well if you enable profiling)
+
+\subsubsection{patch the modultils}
+
+Note that this step of patching the modutils is only needed for the 2.4.X kernel series it is not needed for the 2.6.X kernel releases.
+
+\sffamily{
+\begin{verbatim}
+  tar -xjf modutils-2.4.25.tar.bz2
+  patch -p1 <../modutils-2.4.25-gcov.patch
+  cd modultils-2.4.25
+  ./configure
+  make
+  make install
+\end{verbatim}}
+
+\subsection{building for 2.6.X}
+
+Most of the 2.4 notes apply to the 2.6 as well, never the less it seems simpler to present a clean 2.6.X shot rather than plastering the 2.4.X section with 2.6 notes...
+
+\subsubsection{Applying the Patch}
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:~# cd /usr/src
+root@rtl17:/usr/src# tar -xjf linux-2.6.14.tar.bz2
+root@rtl17:/usr/src# gunzip linux-2.6.14-gcov.patch.gz
+root@rtl17:/usr/src# cd linux-2.6.14
+root@rtl17:/usr/src/linux-2.6.14# patch -p1 --dry-run < \
+../linux-2.6.14-gcov.patch
+patching file arch/i386/boot/compressed/Makefile
+patching file arch/i386/Kconfig
+Hunk #1 succeeded at 1004 (offset 20 lines).
+...
+patching file scripts/Makefile.build
+patching file scripts/Makefile.lib
+\end{verbatim}}
+
+Note that there are a few hunks when patching against vanilla linux that show offsets - but no functional problems have been found with this, this is most likely due to the "clean"-tree not being quite unmodified on the patch authors system or due to the use of early kernel versions. As most kernel patches patch clean, you can select a kernel that has no offsets if unsure (i.e. systems that have validation demands should not use any patches that are not clean).
+
+As long as there are no failures we can continue to apply the patch - if offsets are large (as above with 20 lines offset) it is advisable though to check where the patch was applied.
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/usr/src/linux-2.6.14# patch -p1 < \
+../linux-2.6.14-gcov.patch
+\end{verbatim}}
+
+Note that the patch naming is a bit inconstant as it is sometimes called \texttt{linux-2.6.X-gcov.patch.gz} and sometimes \texttt{ gcov-2.6.X.patch.gz}.
+
+\subsection{Configuration}
+
+We recommend doing a make distclean before configuration to ensure that all patch related files are cleanly removed - otherwise they tend to clutter up the source management system and nobody knows where they came from...
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/usr/src/linux-2.6.14# make distclean
+root@rtl17:/usr/src/linux-2.6.14# make menuconfig
+
+ GCOV coverage profiling  ---> 
+  [*] Include GCOV coverage profiling
+  [ ]   Profile entire Kernel (NEW)
+  <*>   Provide GCOV proc file system entry
+  [ ]   Support for modified GCC version 3.3.x (hammer patch) (NEW)
+\end{verbatim}}
+
+These two are mandatory (proc filesystem support can be a module though). In case one only want to profile specific code parts of the kernel one needs to add the following lines to the respective Makefile
+
+\sffamily{
+\begin{verbatim}
+ EXTRA_CFLAGS += $(GCOV_FLAGS)
+\end{verbatim}}
+
+where by \texttt{\$(GCOV\_FLAGS} evaluates to the known \texttt{ -fprofile-arcs -ftest-coverage}, alternative one can simple check: 
+
+\sffamily{
+\begin{verbatim}
+ [*]   Profile entire Kernel (NEW)
+\end{verbatim}}
+
+to profile the entire kernel. Note that we did not check/use the \texttt{gcc-3.3.x} extensions so we simply don't know if there are any open issues related to that extension.
+
+ The rest is to be configured as usual for the respective platform. 
+
+Regarding profiling together with gcov one should note that more or less any kernel debug option will distort the gcov output - so if you do run gcov with oprofile or kernel hacking options enabled you should rerun for the final production kernel settings and cross check. If you locate "hot-spots" in the gcov output the same holds true as well.
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/usr/src/linux-2.6.14# cp .config config_gcov
+root@rtl17:/usr/src/linux-2.6.14# make bzImage
+root@rtl17:/usr/src/linux-2.6.14# make modules
+root@rtl17:/usr/src/linux-2.6.14# make modules_install
+\end{verbatim}}
+
+\subsubsection{Update Lilo}
+
+Add the following lines to /etc/lilo.conf - off course using your settings for root:\\
+
+\sffamily{
+\begin{verbatim}
+image = /boot/2614gcov
+  root = /dev/hda2
+  label = 2614gcov
+  read-only
+\end{verbatim}}
+ 
+and run lilo to update the MBR entries.
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/etc# lilo
+Added Linux *
+Added 2614gcov
+\end{verbatim}}
+
+To reboot into the new kernel you can select it at the Lilo prompt or use lilo's one-time selection like so:
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/etc# lilo -R 2614gcov
+root@rtl17:/etc# reboot
+\end{verbatim}}
+
+\subsubsection{Update GRUB}
+
+To boot into the new kernel with grub add the folowing line to your \texttt{menu.lst} on many distributions it will be found in \texttt{/boot/grub}, though this is not mandatory, thus don't be supprised if you don't find it there.
+
+\sffamily{
+\begin{verbatim}
+title  2614gcov
+kernel (hd0,1)/boot/2614gcov root=/dev/hda2 read-only
+\end{verbatim}}
+
+Note that grub starts counting partitions at 0 thus \texttt{/dev/hda2} maps to \texttt{hd0,1}. As grub knows how to read filesystems you don't need to reinstall grub, but simply reboot after adding the above entry and select it at the boot-prompt - grub does not have a \texttt{lilo -R target} alike command, once you find your nwe kenrel is ok you can set the default boot to the target to boot, for details we refer you to the man pages of grub.
+
+
+\subsection{Runtime Configuration}
+
+gcov's instrumentation is statically compiled into the kernel, the following parameters (either as kernel command-line parameters or as module parameters to gcov-proc) allow some tuning of its behavior:\\
+
+\begin{itemize}
+\item gcov\_link=\#\\
+(0/1) default setting is 1. If set to 1, symbolic links to source and GCOV graph files (\texttt{.bbg}) are created in \texttt{/proc/gcov} along with the data files (\texttt{.da}). This requires that the source tree of the compiled kernel is available on the system (or all links will be broken) - for embedded systems this is not really needed as the analysis is generally done off-line any way. The symbolic link creation does not have any runtime impact though so it is not critical if set or not.
+
+\item gcov\_persist=\#\\
+(0/1)(default setting is 0. If set to 1, GCOV data for dynamically loaded kernel modules are kept after module unload, so that coverage measurements can be extended all the way to module cleanup code. To clear persistent data, write to /proc/gcov/vmlinux (i.e. echo 0 > /proc/gcov/vmlinux should do).
+\end{itemize}
+
+\subsection{Data acquisition}
+
+After the system reboot you should see a message in the kernel log messages.
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:~ # dmesg | grep gcov
+gcov-core: initializing core module: format=pre-gcc 3.4
+gcov-core: init done
+gcov-proc: initializing proc module: persist=0 link=1 format=gcc 3.3
+gcov-proc: init done
+\end{verbatim}}
+
+If you don't see this or a similar message then gcov is not properly patched or configured.
+
+\subsubsection{File content}
+
+For every source file in the kernel tree the following files are created in \texttt{/proc/gcov}:\\
+
+\begin{itemize}
+\item \texttt{sched.bb}:\\
+Symbolic link to the basic block file created during compilation, this profiles a mapping from basic blocks to line numbers. When running gcov on a kernel file the content of the .bb file is uses to reverse map the runtime recorded basic block execution counts with line numbers.
+
+\item \texttt{sched.bbg}:\\
+Symbolic link to the arc list of the program flow graph created during compilation. gcov uses this to map arc execution counts back to basic blocks and reconstruct the program flow graph from the runtime data.
+ 
+\item \texttt{sched.c}:\\
+Symbolic link to the source file
+\item \texttt{sched.da}:\\
+Proc pseudo file giving access to the runtime arc execution counts
+\end{itemize}
+
+For more details on this see \texttt{info gcov} or the source file for gcov in {gcc-3.4.4/gcc/gcov.c}.
+
+\subsection{Extracting profiling data}
+
+As with the 2.4 patches the code coverage data is accessible via \texttt{/proc/gcov}, To actually use the data for code coverage analysis and compile time feedback optimization copy all the data files (.da extension) to the kernel source tree with the most natural UNIX command sequence:
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/etc # cd /proc/gcov
+root@rtl17:/proc/gcov # for F in `find . -name *.da` ; do \
+cp -p $F /usr/src/linux-2.6.14/$F ; done
+root@rtl17:/proc/gcov # cd /usr/src/linux-2.6.14/
+root@rtl17:/usr/src/linux-2.6.14 # 
+\end{verbatim}}
+
+This now copied all the profiling data files to the kernel tree, note that this is only one "snapshot" of the systems code coverage behavior - so you most likely want to run your application/system specific load scenarios for considerable time to get reliable data. Now to get the branch statistics for the scheduler do
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/usr/src/linux-2.6.14 # cd kernel 
+root@rtl17:/usr/src/linux-2.6.14/kernel # gcov -b -c sched.c | \
+tee sched_branch_profile
+0.00% of 3 lines executed in file /usr/src/linux-2.6.14/include/asm/div64.h
+No branches in file /usr/src/linux-2.6.14/include/asm/div64.h
+No calls in file /usr/src/linux-2.6.14/include/asm/div64.h
+Creating div64.h.gcov.
+0.00% of 3 lines executed in file /usr/src/linux-2.6.14/include/linux/jiffies.h
+...
+54.55% of 1001 lines executed in file /usr/src/linux-2.6.14/kernel/sched.c
+47.83% of 299 branches executed in file /usr/src/linux-2.6.14/kernel/sched.c
+40.13% of 299 branches taken at least once in file /usr/src/linux-2.6.14/kernel/sched.c
+31.11% of 135 calls executed in file /usr/src/linux-2.6.14/kernel/sched.c
+Creating sched.c.gcov.
+root@rtl17:/usr/src/linux-2.6.14/kernel # 
+\end{verbatim}}
+
+As we tee'ed it into a file - the branch information is now available in sched\_branch\_profile - note that this is the summary information staring from boot onward - so this does not reflect a specific load profile.
+
+The second method you can use is to directly run gcov in /proc/gcov/WHATEVER/ but the problem with this is that every run will change the results so you don't get a snapshot that you can really analyze - it would be a cool feature to add to gcov for linux to allow to halt gcov with some simple cat 0> /proc/something (unfortunately this would probably require changing the now quite light weight instrumentation code - at least we could not think of a simple way how to do this).
+
+For completeness - to get the profiling data in the running system per file. 
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:~# cd /proc/gcov/kernel
+root@rtl17:/proc/gcov/kernel# gcov sched.c
+...
+100.00% of 21 lines executed in file /usr/src/linux-2.6.14/include/asm/bitops.h
+Could not open output file bitops.h.gcov.
+90.48% of 21 lines executed in file /usr/src/linux-2.6.14/include/linux/list.h
+Could not open output file list.h.gcov.
+49.45% of 1001 lines executed in file kernel/sched.c
+Could not open output file sched.c.gcov.
+\end{verbatim}}
+
+The message "Could not open output file \texttt{FILENAME.c.gcov}" is due to \texttt{/proc/gcov} obviously not being writable - the output is correct though.
+
+\subsection{Checking Code Coverage}
+
+Collecting code coverage for a given load profile requires to reset the data files first and then rerun the copy operation for the file of interest.
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/proc/gcov/kernel # echo 0 > sched.da
+root@rtl17:/proc/gcov/kernel # cd ..
+root@rtl17:/proc/gcov # for F in `find . -name *.da` ; do \
+cp -p $F /usr/src/linux-2.6.14/$F ; done
+\end{verbatim}}
+
+this resets the \texttt{sched.c} data file - we then rerun the cp operation, and rerun the gcov:\\
+
+\sffamily{
+\begin{verbatim}
+root@rtl17:/proc/gcov# cd /usr/src/linux-2.6.14/kernel/
+root@rtl17:/usr/src/linux-2.6.14/kernel# gcov -b -c sched.c
+...
+33.37% of 1001 lines executed in file /usr/src/linux-2.6.14/kernel/sched.c
+24.75% of 299 branches executed in file /usr/src/linux-2.6.14/kernel/sched.c
+16.39% of 299 branches taken at least once in file /usr/src/linux-2.6.14/kernel/sched.c
+11.85% of 135 calls executed in file /usr/src/linux-2.6.14/kernel/sched.c
+Creating sched.c.gcov.
+\end{verbatim}}
+
+
+\subsection{Kernel Optimization}
+
+Feedback of profile data to the kernel for optimization purposes is done by providing the code coverage information at compile time, this allows gcc to improve branch prediction. Note also that hard-coded \texttt{\_\_builtin\_expect}, known in the kernel sources as \texttt{likely()/unlikely()} are overruled by the gcov data when feeding back profiling data to the compiler - we are currently not aware of any compiler flag to reverse this behavior.
+
+The procedure shown here is for 2.4.25 it applies to all gcov patched kernels without any version specifics (if you do find any let us know). Note though that the exact location of some variables (i.e. \texttt{GCOV\_FLAGS}) may be different but the settings shown are correct never the less.
+
+To now feedback profiling data to the kernel during recompilation you must clean the sources (make clean/distclean does not matter), then copy the \texttt{.da} files to the kernel tree (see above) and modify the makefile a bit
+
+\sffamily{
+\begin{verbatim}
+#
+# when you got the profiling data - turn this on to optimize the hell
+# out of the kernel :)
+CFLAGS_KERNEL	= -fbranch-probabilities
+#CFLAGS_KERNEL	= 
+GCOV_FLAGS	= 
+#GCOV_FLAGS	= -fprofile-arcs -ftest-coverage
+\end{verbatim}}
+
+Note that you must rerun make menuconfig and disable GCOV this time. The \texttt{-fbranch-probabilities} compiler flag is what tells gcc to read the \texttt{.da} files and use this data to adjust placement of code (inline or at an appended tag), to set branches according to the probabilities found. This obviously is \texttt{load/profile} dependent. Note this included overriding the builtin\_expec() feature of gcc - which can be undesired if one wants to optimize for a particular load profile but not modify some highly optimized code for the general case - due to the structure of the Linux kernel source tree the \texttt{GCOV\_FLAGS} apply at directory granularity only.
+
+\subsubsection{X86 Note}
+
+ Due to a stupidity of the BTB design in X86 hardware feedback of the profiling data on x86 can worsen the systems behavior - in fact rerunning lmbench on x86 (ia32) with profiling feedback showed a slight degradation of almost all benchmarks. 
+ 
+\subsection{encountered problems}
+
+gcov kernel patch 0.5 (2.4.X kernel) usage problem description, note that these seem to be eliminated in the recent gcov kernel patches. If you are using anything newer than 2.6.0, this can be skipped.
+
+
+\textbf{oops when recompiling kernel with gcov disabled}
+
+copying all .da files into the kernel tree, recompiling results in compile problem, and finally into a boot-time oops.
+
+\sffamily{
+\begin{verbatim}
+copied kernel/*.da to /usr/src/linux/kernel
+touch all files in the kernel tree
+reset compiler flags in top level makefile
+turned off gcov in .config
+make dep
+make bzImage
+(no module rebuild !)
+compile error in sched.c (no compile time error)
+touch all c h and bb files 
+\end{verbatim}}
+
+The problem is not module related (all drivers static in the kernel).
+
+\textbf{compile time error when building with}:\\
+
+\sffamily{
+\begin{verbatim}
+CFLAGS_KERNEL	= -fbranch-probabilities
+
+init/version.c:0: warning: file init/version.da not found, execution counts assumed to be zero
+sched.c: In function `schedule':
+sched.c:703: error: corrupted profile info: prob for 53--2 thought to be 11434
+sched.c:703: error: corrupted profile info: prob for 53-54 thought to be -1433
+make[2]: *** [sched.o] Error 1
+make[1]: *** [first_rule] Error 2
+make: *** [_dir_kernel] Error 2
+\end{verbatim}}
+
+looking at the lines that are listed as causing the problems, gcov produced
+the branch info as expected and delivers no errors ?
+
+\texttt{kernel/sched.c.gcov}:\\ 
+\sffamily{
+\begin{verbatim}
+        ...
+        -:  698:same_process:
+        -:  699:	reacquire_kernel_lock(current);
+    16892:  700:	if (current->need_resched)
+        -:  701:		goto need_resched_back;
+        -:  702:	return;
+        -:  703:}
+        ...
+\end{verbatim}}
+
+removed data files that reported compiler errors (as seen above) - although all of them report no error when gcov is directly run on the respective c file.
+
+\sffamily{
+\begin{verbatim}
+kernel/sched.da
+kernel/modules.da
+drivers/char/vt.da
+mm/swapfile.da
+fs/ext3/super.da
+ipc/util.da
+\end{verbatim}}
+
+the system boots and is operational with limitations, loopback working, filesystem read/write ok - consoles ok - heavy load does not bring down the box - modules cause a kernel oops though (in the module loading code the modules them selves are never touched).
+
+for branch prediction we only need \texttt{-fprofile-arcs} -$>$ removed test-coverage and rebuilt from scratch with gcov enabled in the kernel config.
+
+compiles cleanly without test-coverage turned on\\
+
+boots ok - still a module problem\\
+
+\subsection{Performance Impact}
+
+Although one generally will not run a production system with gcov enabled, it is relevant to know how much overhead it produces as this overhead is a distorting factor for any given load-profile that one is trying to optimize for.
+
+\sffamily{
+\begin{verbatim}
+             L M B E N C H  3 . 0   S U M M A R Y
+             ------------------------------------
+              (Alpha software, do not distribute)
+
+Basic system parameters
+---------------------------------------------------------------------
+           OS Description              Mhz  tlb  cache  mem   scal
+                                           pages line   par   load
+                                                 bytes  
+------------- ----------------------- ---- ----- ----- ------ ----
+Linux 2.6.14G       i686-pc-linux-gnu 1599    32    64 2.7700    1
+Linux 2.6.14G       i686-pc-linux-gnu 1599    32    64 2.6600    1
+Linux 2.6.14G       i686-pc-linux-gnu 1599    32    64 2.7000    1
+Linux 2.6.14S       i686-pc-linux-gnu 1599    32    64 2.7700    1
+Linux 2.6.14S       i686-pc-linux-gnu 1599    32    64 2.7500    1
+Linux 2.6.14S       i686-pc-linux-gnu 1599    32    64 2.7000    1
+
+Processor, Processes - times in microseconds - smaller is better
+---------------------------------------------------------------------
+           OS  Mhz null null      open slct sig  sig  fork exec sh  
+                   call  I/O stat clos TCP  inst hndl proc proc proc
+------------- ---- ---- ---- ---- ---- ---- ---- ---- ---- ---- ----
+Linux 2.6.14G 1599 0.18 0.35 3.60 5.15 27.9 0.50 1.89 188. 1224 9577
+Linux 2.6.14G 1599 0.18 0.37 3.93 5.43 29.1 0.50 1.92 201. 1213 9587
+Linux 2.6.14G 1599 0.18 0.57 4.01 5.53 28.1 0.50 1.86 186. 1208 9547
+Linux 2.6.14S 1599 0.19 0.55 3.24 4.84 8.80 0.49 1.98 183. 1200 9523
+Linux 2.6.14S 1599 0.19 0.47 3.18 4.80 22.1 0.49 2.04 174. 1106 9070
+Linux 2.6.14S 1599 0.19 0.38 3.12 4.50 18.4 0.49 1.97 163. 1064 8972
+
+Basic integer operations - times in nanoseconds - smaller is better
+---------------------------------------------------------------------
+           OS  intgr intgr  intgr  intgr  intgr  
+                bit   add    mul    div    mod   
+------------- ------ ------ ------ ------ ------ 
+Linux 2.6.14G 0.6300 0.6300 2.5000   25.7   26.9
+Linux 2.6.14G 0.6300 0.6300 2.5100   25.7   26.9
+Linux 2.6.14G 0.6300 0.6300 2.5000   25.7   26.9
+Linux 2.6.14S 0.6300 0.6300 2.5100   25.7   26.9
+Linux 2.6.14S 0.6300 0.6300 2.5000   25.7   26.9
+Linux 2.6.14S 0.6300 0.6300 2.5100   25.7   26.9
+
+Basic float operations - times in nanoseconds - smaller is better
+---------------------------------------------------------------------
+           OS  float  float  float  float
+               add    mul    div    bogo
+------------- ------ ------ ------ ------ 
+Linux 2.6.14G 2.5000 2.5100   11.0 6.2800
+Linux 2.6.14G 2.5100 2.5000   10.9 6.2800
+Linux 2.6.14G 2.5000 2.5100   11.0 6.2800
+Linux 2.6.14S 2.5000 2.5000   10.9 6.2800
+Linux 2.6.14S 2.5000 2.5100   10.9 6.2800
+Linux 2.6.14S 2.5100 2.5000   10.9 6.2800
+
+Basic double operations - times in nanoseconds - smaller is better
+---------------------------------------------------------------------
+           OS  double double double double
+               add    mul    div    bogo
+------------- ------  ------ ------ ------ 
+Linux 2.6.14G 2.5000 2.5000   10.9 5.5700
+Linux 2.6.14G 2.5100 2.5000   10.9 5.6100
+Linux 2.6.14G 2.5000 2.5100   10.9 5.6000
+Linux 2.6.14S 2.5000 2.5000   11.0 5.6600
+Linux 2.6.14S 2.5000 2.5100   11.0 5.5900
+Linux 2.6.14S 2.5100 2.5000   10.9 5.5700
+
+Context switching - times in microseconds - smaller is better
+---------------------------------------------------------------------
+           OS  2p/0K 2p/16K 2p/64K 8p/16K 8p/64K 16p/16K 16p/64K
+               ctxsw  ctxsw  ctxsw ctxsw  ctxsw   ctxsw   ctxsw
+------------- ------ ------ ------ ------ ------ ------- -------
+Linux 2.6.14G 0.8800 1.1700  102.2   32.9  123.0    33.4   112.1
+Linux 2.6.14G 0.8300 1.1700  102.2   33.2  123.1    33.3   111.6
+Linux 2.6.14G 0.8000 0.8100  102.2   32.7  123.4    33.3   111.0
+Linux 2.6.14S 0.5600 1.2100   88.0   32.8  123.5    33.7   111.0
+Linux 2.6.14S 1.2400 0.6500   82.7   32.2  123.8    34.0   110.7
+Linux 2.6.14S 0.6100 0.9300   89.4   33.6  122.8    33.9   111.2
+
+*Local* Communication latencies in microseconds - smaller is better
+---------------------------------------------------------------------
+           OS 2p/0K  Pipe AF     UDP  RPC/   TCP  RPC/ TCP
+              ctxsw       UNIX         UDP         TCP conn
+------------- ----- ----- ---- ----- ----- ----- ----- ----
+Linux 2.6.14G 0.880 5.775 9.76  22.5  44.7  34.0  64.7 271.
+Linux 2.6.14G 0.830 6.358 9.55  22.6  38.8  35.4  71.5 279.
+Linux 2.6.14G 0.800 6.979 9.68  21.8  44.6  31.0  66.2 280.
+Linux 2.6.14S 0.560 5.768 9.00  17.8  38.5  25.2  51.6 100.
+Linux 2.6.14S 1.240 6.114 10.4  18.2  38.4  27.9  54.3 101.
+Linux 2.6.14S 0.610 5.789 9.29  18.1  34.7  26.5  58.0 108.
+
+File & VM system latencies in microseconds - smaller is better
+---------------------------------------------------------------------
+           OS   0K File      10K File     Mmap    Prot   Page   100fd
+              Create Delete Create Delete Latency Fault  Fault  selct
+------------- ------ ------ ------ ------ ------- ----- ------- -----
+Linux 2.6.14G   43.0   15.5  129.9   33.7   784.0 0.231 2.02500 6.867
+Linux 2.6.14G   44.4   16.6  137.9   33.2   785.0 0.409 2.12990 6.556
+Linux 2.6.14G   65.9   16.4  153.2   36.0   819.0 0.387 2.11730  14.1
+Linux 2.6.14S   35.0   16.5  115.2   32.7   931.0 0.531 2.58240  13.3
+Linux 2.6.14S   34.2   16.1  115.4   31.5   943.0 0.605 2.62850 5.605
+Linux 2.6.14S   34.9   17.0  106.3   34.0   715.0 0.313 2.20530 5.854
+
+*Local* Communication bandwidths in MB/s - bigger is better
+-------------------------------------------------------------------
+          OS  Pipe AF    TCP  File   Mmap  Bcopy  Bcopy  Mem   Mem
+                   UNIX      reread reread (libc) (hand) read write
+------------- ---- ---- ---- ------ ------ ------ ------ ---- -----
+Linux 2.6.14G 150. 960. 95.3  389.2  696.1  287.4  282.9 608. 429.6
+Linux 2.6.14G 147. 842. 94.5  391.4  696.0  286.6  286.8 608. 436.1
+Linux 2.6.14G 156. 845. 94.6  390.3  696.0  284.9  285.8 608. 439.5
+Linux 2.6.14S 160. 157. 102.  400.6  696.2  292.0  292.6 608. 425.4
+Linux 2.6.14S 154. 161. 102.  398.6  696.3  290.4  289.2 608. 430.2
+Linux 2.6.14S 158. 167. 101.  398.1  696.3  288.1  289.0 608. 432.7
+
+Memory latencies in nanoseconds - smaller is better
+    (WARNING - may not be correct, check graphs)
+------------------------------------------------------------------
+           OS   Mhz   L1 $   L2 $    Main mem    Guesses
+-------------   ---   ----   ----    --------    -------
+Linux 2.6.14G  1599 1.8770   12.7       157.6
+Linux 2.6.14G  1599 1.8780   12.7       157.6
+Linux 2.6.14G  1599 1.8780   12.7       157.6
+Linux 2.6.14S  1599 1.8780   12.8       157.5
+Linux 2.6.14S  1599 1.8770   12.8       157.5
+Linux 2.6.14S  1599 1.8780   12.8       157.5
+\end{verbatim}}
+
+Lines listing Linux 2.6.14S are standard (unpatched Linux), lines listing 2.6.14G are gcov patched kernel runs. Note that there is very little overhead with the exception of TCP connection times - which we believe is a result of the stack complexity and of TCP. So for some classes of systems it might be realistic to actually use gcov in production systems. With the 2.4.X patches we found larger overheads (we are not going to list them here as they are no longer current), so for 2.4.X based systems gcov is most likely not usable in production code.
+
+Results are from three consecutive runs of lmbench-3.0-3a \cite{LMBENCH} with gcov enabled/disabled. 
+
+\subsection{RT-performance impact}
+
+The overhead that is visible in scheduling jitter with gcov enabled in rtlinux patched kernel (RTLinux/GPL Version 3.2-rc1 on 2.4.29 was used) is negligible. The worst case was de-facto un-changed, the average slightly increased.
+
+Note though that the rtlinux modules were not instrumented for gcov, so this is not too surprising. The interesting part is that the jitter was increased after rebuilding the kernel with profiling data feed back (using -fbranch-probabilities) - though again only the average case went up not the worst case (see note on BTB design of x86).
+
+\subsection{General Issues}
+
+\subsubsection{Authors}
+\texttt{Hubertus Franke} $<$frankeh@us.ibm.como$>$
+\texttt{Rajan Ravindran} $<$rajancr@us.ibm.com$>$
+\texttt{Peter Oberparleiter} $<$Peter.Oberparleiter@de.ibm.com$>$
+
+(Pleas corect me if this information is incorrect or out dated)
+
+\subsubsection{License}
+
+\sffamily{
+\begin{verbatim}
+Copyright (c) International Business Machines Corp., 2002-2003
+Licensed under GPL V2 
+\end{verbatim}}
+
+\subsubsection{Patch status}
+
+ Looks well maintained within the Linux Test Project (ltp on sourceforge) current gcov patches are at 2.6.14. The problems noted for the 2.4.25 don't seem to be around any more.
+
+\subsubsection{Related work}
+
+\begin{itemize}
+\item KFI:\\
+Kernel function instrumentation - instrumentation at the call level - with precise timings but very large overhead and huge data volumes.
+
+\item Oprofile:
+Kernel level profiling in 2.6 (patches for 2.4.X available) statistic data of low-level events (only for x86 ?)
+
+\item UML:\\
+Older versions of UML supported gcov and gprof (as of 2.4.24 kernel gprof is broken - in 2.6.X gcov is supported but it looks like gprof is out for good).
+\end{itemize}
+
+\subsection{Conclusion}
+
+ Obviously a must for any validation effort. Aside from that it is a good starting point for any system level optimization effort - a fairly quick way to get a good picture of where hot-spots are in the kernel (estimated effort <= one week for a 2.6.X kernel with default configuration).
+
+ Due to the overhead and the gcov inherent distortion one needs to run this in iterative stages 
+
+\begin{itemize}
+\item full kernel code coverage -$>$ locate hot-spots
+\item gcov only turned on for the identified functions/subsystems -$>$ reevaluate hot-spots.
+\end{itemize}
+
+Very usable, no special documentation needed, if you know how to use gcov then this will work naturally - the only "ugliness" is the need to copy the .da files to run gcov properly (this could be nicely wrapped up in a make target in the top level kernel Makefile). A further wish-list entry would be a way to start/stop data collection in a way that allows smaller load windows (though this would require a massive change in the way the instrumentation is implemented).

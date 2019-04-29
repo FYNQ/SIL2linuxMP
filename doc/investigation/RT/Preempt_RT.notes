@@ -1,0 +1,170 @@
+
+Introcution
+
+ Early development and fragmentation
+ Consolidation of Linux RT efforts in Preempt RT
+ PreemptRT in mainline - what good it is for non-RT (e.g. scalability)
+ The next steps in Linux RTOS
+
+Concepts
+
+ Dual kernels
+ Generalized interrupt pipelines
+ Monolitic kernels
+ Microkernels
+ Dedicated physical resources (RTEs)
+
+
+Context
+
+ Unified vs seperated context general
+  Monolitic model with scheduling clases
+  Single address space (PSE 51) models
+  ARINC 653 model
+
+ PreemptRT vs ADEOS/RTAI/RTLinux model
+ PreemptRT vs L4/XtratuM model
+ merging - Xenomai SOLO 
+
+
+Interrupt processing
+
+ General issue of priorities and interrupts and the
+ question if a single instance (the scheduler) or multiple
+ not clearly related instances determin the execution schedule(s)
+
+ Note on partitioned contexts and there analyzability limits (unless
+  temporal partitioned as in XtratuM)
+
+ Shared vs dedicated interrupts and virtual interrupts
+ Interrupt context issues 
+   Driver context limitations (in all variants)
+   Interrupt threading
+ Interrupt prioritization
+   RTLinux/RTAI two stage "pipeline"
+   ipipe approach - genrealized domain concept
+   interrupt threading and single scheduling instance
+
+ 
+Device Drivers
+
+ RTLinux/RTAI
+ Adeos/RTDM
+ L4 Server model
+ Mainline drivers and PreemptRT
+ UIO and its limitations (notably DMA)
+ Commedy 
+ Nooks 
+
+Time and Timers
+
+ virtual timers (RTLinux/RTAI/XtratuM)
+ utimer (KURT)
+ clock wheel problems in 2.4 early 2.6
+ wrong solution MontaVista timers
+ HRTimters, splitting the problem and redseign
+ Clocks
+ Tickless system 
+ NTP issues with real-time
+
+
+Scheduling
+
+ Dual schedulers
+  strict non-RT for Linux
+  ipipe model and schduling impact
+  KURT dual scheduler approach
+  RTAI/ADEOS user-space rt-tasks scheduling
+
+ Linux scheduler
+  SCHED_RR/SCHED_FIFO treatment
+  EDF scheduling approaches and problems
+  Other scheduling clases (ISO,IDLE,BATCH)
+
+
+Partitioning 
+
+ RTLinux/RTAI - logical partitioning only
+ ADEOS/RTAI - user-space RT, reintroducing isolation
+
+ Linux approach
+  Task model based resource managmenent
+  CPU affinity / CPU sets
+  CPU shielding
+  migration/rt-migration issues
+  Timer/scheduler issues - dedicated CPUs "single tasks"
+ 
+ Temporal partitioning appraoches
+  ARINC 653/XtratuM
+
+ Spatial partitioning approaches
+  Nooks - Driver isolation approach
+  Linux resource management - extending to cgroups
+  L4 - "VMM" level partitioning
+  XtratuM system and application partition model
+
+
+IPC
+
+ POSIX IPC implementations 
+  RTLinux mqueue,shm,signals/v-interrupts
+  RTAI wild extensions 
+  ADEOS partition level ipc models
+  XtratuM ARINC 653 inter-partition communication
+  Linux IPC and RT
+
+
+Synchronisation
+   
+   PI mutexes 
+     RTLinux
+	 Preempt RT
+   Conitional variables
+   "fine-grain" locking
+   lock-free methods
+   Signal issues
+
+
+Memory Management
+
+ Static vs dynamic resources
+   Dual kernel handling of memory resources
+   PreemptRT 
+    - mlock/mlockall and stack issues
+	- malloc/mallopt mmap/sbrk issues
+ Semi-dynamic resources (TLSF), pool allocation
+
+
+Priority Management
+
+ Static priority allocations (RTAI/RTLinux)
+ Dynamic priorities (ADEOS/RTAI)
+ POSIX interface chrt 
+
+
+Debugging
+
+ Code level debugging of rt-tasks
+ System level debugging
+   Test-suits
+   HW Latency issues
+ Temporal debugging
+   Ftrace
+ Lock debuging/assessment with lockdep
+ Time-slice reservation for non-RT (sched_rt_period/runtime_us)
+
+Benchmarking
+
+ Common misstakes (pingflood and other "cache-spin-loads")
+ Frequency missunderstandings - high-frequncy vs. low-frequency
+ Load profiles
+ I/O constraints
+ Distributions vs "worst" case numbers
+ Runtime monitoring with kernel trace facilities
+
+
+Other
+
+ Kernel locking -> perfbook
+ Standards (PSE 51, POSIX sched clases ?)
+ Migration (e.g. vxworks -> preempt rt (Xenomai skins))

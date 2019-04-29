@@ -1,0 +1,134 @@
+\section{Server Setup}
+
+The following contains some notes on the setup of the NFS server.
+
+\subsection{NFS Setup}
+
+The pre-requisite for the following is, that nfs-kernel-server is installed.\\
+
+On the serverside, the NFS server exports a share (\texttt{/nfsshare}), this done in the config file \texttt{/etc/exports}:
+
+\begin{verbatim}
+/nfsshare 192.168.1.181(rw,sync,no_subtree_check) \
+          192.168.1.182(rw,sync,no_subtree_check) \
+          192.168.1.185(rw,sync,no_subtree_check) \
+          192.168.1.184(rw,sync,no_subtree_check)
+\end{verbatim}
+
+The nfs share is enabled for each client separately, so if new targets are
+added, these need to be added to the servers configuration as well.
+
+\subsection{NFS Directory structure}
+
+The toplevel directory structure for the NFS share follows 2 rules:
+
+\begin{itemize}
+\item One directory for each targed served by this NFS server.
+\item One directory for the tests of each hardware platform served by this NFS server.
+\end{itemize}
+
+In example, our current certfarm rack has for boards, pine64-1, pine64-2,
+rpi3-1 and rpi3-2, so there is one for each of these, containing a DB4SIL2
+repository for each of these. 
+
+\begin{verbatim}
+|
++-- pine64-1
+|   `-- DB4SIL2
++-- pine64-2
+|   `-- DB4SIL2
++-- rpi3-1
+|   `-- DB4SIL2
++-- rpi3-2
+|   `-- DB4SIL2
++-- tests_arm32
+|   +-- libMicro
+|   `-- posixtestsuite
+`-- tests_arm64
+    +-- libMicro
+    `-- posixtestsuite
+\end{verbatim}
+
+The separate DB4SIL2 repositories are used, since
+separate instances of the DB4SIL2 test\_server are executed directly on the NFS
+server, and each of these instances needs its own configuration (e.g. its
+dedicated port, tests configuration file) and it needs to write to its own
+log files.
+
+Having everything in separate directories ensures that everything may be found
+quickly and mix-ups are unlikely.
+
+The per-platform tests directory have the purpose of keeping only one set of test binaries per platform.
+
+
+\subsection{Munin}
+
+Pre-requisite, is that munin is installed:
+
+\begin{verbatim}
+apt-get install munin apache2
+\end{verbatim}
+
+After installation, each client has to be added to \texttt{/etc/munin/munin.conf}, since the server should monitor itself and the controlpi as well, we currently got 6 entries in this configurataion file:
+
+\begin{verbatim}
+[localhost.localdomain]
+    address 127.0.0.1
+    use_node_name yes
+
+[controlpi.certfarm]
+    address 192.168.1.180
+    use_node_name yes
+
+[rpi3-1.certfarm]
+    address 192.168.1.181
+    use_node_name yes
+
+[rpi3-2.certfarm]
+    address 192.168.1.182
+    use_node_name yes
+
+[pine64-1.certfarm]
+    address 192.168.1.184
+    use_node_name yes
+
+[pine64-2.certfarm]
+    address 192.168.1.185
+    use_node_name yes
+\end{verbatim}
+
+NOTE: Careful with special characters, e.g. if the nodes name contains an underscore, this will cause problems.
+
+In addition, on first configuration munin has to be configured, for that the
+following config file \texttt{/etc/apache2/conf-available/munin.conf} is created:
+
+\begin{verbatim}
+Alias /munin /var/cache/munin/www
+<Directory /var/cache/munin/www>
+ # Require local
+ Require all granted
+ Options FollowSymLinks SymLinksIfOwnerMatch
+ Options None
+</Directory>
+
+ScriptAlias /munin-cgi/munin-cgi-graph /usr/lib/munin/cgi/munin-cgi-graph
+<Location /munin-cgi/munin-cgi-graph>
+ # Require local
+ Require all granted
+ Options FollowSymLinks SymLinksIfOwnerMatch
+ <IfModule mod_fcgid.c>
+ SetHandler fcgid-script
+ </IfModule>
+ <IfModule !mod_fcgid.c>
+ SetHandler cgi-script
+ </IfModule>
+</Location>
+\end{verbatim}
+
+After that, apache has to be restarted:
+
+\begin{verbatim}
+service apache2 restart
+\end{verbatim}
+
+\subsection{DB4SIL2}

@@ -1,0 +1,25 @@
+Function Name: pthread_attr_init()
+API Summary ID: API_4
+Status: Incomplete
+LTP tests:
+	ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init/1-1.c
+	ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init/2-1.c
+	ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init/3-1.c
+	ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init/4-1.c
+
+Expected Tests:
+	1> execute pthread_attr_init() and read-back default values.
+
+Use-Case Relevant Tests:
+	ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init/1-1.c (checks Detach State)
+	
+Identified shortcomings:
+	Read-back of most default values missing, as those are implementation
+	specific, as noted in the assertions.xml:
+
+	NOTE: Since most default values are implementation specific, only the
+	   attribute of the detachstate will be tested since the default value
+	   is defined in the spec. (default value:  PTHREAD_CREATE_JOINABLE)
+
+	Additional tests for read-back of Scope, Inherit Scheduler,
+	Scheduling Policy, Scheduling Priority and priority need to be written.

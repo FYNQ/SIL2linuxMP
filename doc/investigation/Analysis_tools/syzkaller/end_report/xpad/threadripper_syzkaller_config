@@ -1,0 +1,21 @@
+{
+	"name": "xpad",
+	"target": "linux/amd64",
+	"http": ":20000",
+	"workdir": "/home/philk/bmw_xpad/workdir",
+	"syzkaller": "/home/philk/syzkaller/gopath/src/github.com/google/syzkaller",
+	"image": "/home/philk/image_setup/wheezy.ext4.img",
+	"sshkey": "/home/philk/image_setup/wheezy.id_rsa",
+	"sandbox": "none",
+	"procs": 12,
+	"type": "qemu",
+	"reproduce": false,
+	"vm": {
+		"count": 5,
+		"cpu": 6,
+		"mem": 4096,
+		"kernel": "/home/philk/bmw_xpad/bzImage_xpad_intel_4.9.56",
+		"cmdline": "root=/dev/hda rw console=ttyS0 kaslr crashkernel=512M",
+		"qemu_args": "-nodefaults -enable-kvm -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+pni,+pclmulqdq,+monitor,+cx16,+movbe,+popcnt,+aes,+xsave,check -nographic"
+	}
+}

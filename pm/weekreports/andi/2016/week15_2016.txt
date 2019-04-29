@@ -1,0 +1,157 @@
+11.04.:
+	DB4SIL2 post-processing:
+
+		-> for finding the end of async-calls, I created a new token, that
+		has some stupid, long very specific regex that will never happen.
+		the token itself is generated out of the BRACLOSE token, if the
+		end of the async event is found during the t_BRACLOSE routine.
+
+		-> Another detail that took quite some time to figure out, was how
+		make the regex expression of a token configurable. This was
+		necessary for the regex that containts the syscalls that shall be
+		handled (used to find CALLSTART). I tried a few ways, e.g.
+		getting the search string into the lexer as an lexer-internal
+		variable (e.g.: t.lexer.searchstring) this did not work because
+		the @TOKEN decorate did not take t.lexer.searchstring as it said
+		that it does not know "t". Thus I moved the ftracelexer into its
+		own class, passing the searchstring to __init__() and in there
+		setting the docstring to the searchstring e.g.:
+
+		    def __init__(self, searchstring):
+        		self.t_CALLSTART.__func__.__doc__ = searchstring
+
+12.04.:
+
+	PLY actually allows us to define state machines in the lexer -- so I moved
+	the state machine I started in process_trace.py to ftracelexer.py
+
+	Documentation on this may be found here:
+	http://flex.sourceforge.net/manual/Start-Conditions.html
+	http://www.dabeaz.com/ply/ply.html#ply_nn21
+
+13.04.:
+
+	DB4SIL2 post-processing is working rather good with the PLY based version now.
+	There are a few open issues though. The biggest one as of now is, that if a
+	task switch happens then mistakes happen. Here is an example for this, consider
+	the following ftrace output:
+
+---<snip>---
+  0)  12-1.te-1708  |   7.979 us    |                }
+  0)  12-1.te-1708  |   8.365 us    |              }
+  0)  12-1.te-1708  |               |              pick_next_task_fair() {
+  0)  12-1.te-1708  |   0.054 us    |                update_curr();
+  0)  12-1.te-1708  |               |                pick_next_entity() {
+  0)  12-1.te-1708  |   0.051 us    |                  wakeup_preempt_entity.isra.64();
+  0)  12-1.te-1708  |   0.085 us    |                  clear_buddies();
+  0)  12-1.te-1708  |   0.851 us    |                }
+  0)  12-1.te-1708  |               |                pick_next_entity() {
+  0)  12-1.te-1708  |   0.044 us    |                  clear_buddies();
+  0)  12-1.te-1708  |   0.407 us    |                }
+  0)  12-1.te-1708  |   0.052 us    |                put_prev_entity();
+  0)  12-1.te-1708  |   0.196 us    |                set_next_entity();
+  0)  12-1.te-1708  |   3.328 us    |              }
+ ------------------------------------------
+  0)  12-1.te-1708  =>  12-1.te-1709
+ ------------------------------------------
+
+  0)  12-1.te-1709  |               |  schedule_tail() {
+  0)  12-1.te-1709  |   0.053 us    |    preempt_count_add();
+  0)  12-1.te-1709  |               |    finish_task_switch() {
+  0)  12-1.te-1709  |               |      _raw_spin_unlock_irq() {
+  0)  12-1.te-1709  |   0.042 us    |        preempt_count_sub();
+  0)  12-1.te-1709  |   0.403 us    |      }
+  0)  12-1.te-1709  |   0.772 us    |    }
+  0)  12-1.te-1709  |   0.041 us    |    preempt_count_sub();
+  0)  12-1.te-1709  |   1.894 us    |  }
+  0)  12-1.te-1709  |   0.044 us    |  SyS_set_robust_list();
+  0)  12-1.te-1709  |               |  __do_page_fault() {
+  0)  12-1.te-1709  |               |    rt_down_read_trylock() {
+  0)  12-1.te-1709  |   0.042 us    |      rt_mutex_trylock();
+  0)  12-1.te-1709  |   0.404 us    |    }
+---<snap>---
+
+Then due to the task that is being traced changing the results are corrupted.
+In the meta data this only manifests itself by CALLENDs and ASYNCENDs not being
+detected correctly:
+
+---<snip>---
+CALLSTART:3110:SyS_mmap()
+CALLEND:3176:4394e4bc577afc296d9702b308b88af1
+CALLSTART:3576:SyS_brk()
+CALLEND:3583:ea820dc4d31a4b0fca043bbb3a8d7413
+CALLSTART:3584:SyS_brk()
+CALLEND:3631:dadbc80897b4775d59ddcf29ead3e056
+CALLSTART:4307:SyS_futex()
+TASKSWITCH:4393: ##TASK_SWITCH:   0)  12-1.te-1708  =>  12-1.te-1709
+##
+CALLSTART:4402:SyS_set_robust_list();
+ASYNCSTART:4403, __do_page_fault()
+ASYNCEND:4660
+CALLSTART:4661:SyS_rt_sigprocmask()
+CALLSTART:4684:SyS_rt_sigprocmask()
+CALLSTART:4687:SyS_rt_sigprocmask();
+CALLSTART:4723:SyS_mmap()
+---<snap>---
+
+	In the actual tracing data the whole trace is wrong -- actually the
+	current version	is not even write a trace file at all, since the write
+	only happens on CALLEND which is not found...
+
+NOTE:
+	When I first started to use dill, I fixed a bug in the dill package
+	that seems to be still there -- back then I forgot to document it, this
+	time I won't make that mistake again. here we go:
+	/usr/lib/python3.4/pickle.py:245 reads:
+
+            if data[-1] != b'\n':
+
+	and should be changed to:
+
+            if data[-1] != b'\n'[0]:
+
+	in order to make DB4SIL2 work properly.
+	got this info from here:
+		https://hg.python.org/cpython/rev/d5e13b74d377
+
+14.04.:
+
+	Added a solution for the problem described yesterday -- know there are
+	multiple buffers in a defaultdict (both in process_trace.py as well as
+	ftracelexer.py) -- the pid decides which one is used, thus it should be
+	possible to assemble the traces correctly now. I still need to verfiy
+	this, but it is looking good.
+
+	started the first longer runs, and found + fixed some hick-ups.
+
+
+15.04.:
+
+	working on the LOPA paper today -- reading up on seccomp so I can write
+	a short intro to it:
+
+	https://lwn.net/Articles/332974/ : rather outdated, but gives a nice insight
+		into how things have developed, what alternatives were discussed.
+
+	https://lwn.net/Articles/494252/ :
+
+	https://lwn.net/Articles/475043/ : That seems to be first one to mention
+		BPF filters being used in seccomp. Very short intro to that idea.
+
+	https://lwn.net/Articles/600250/ : first paragraph is a very good summary of
+		seccomp, later on the possiblitity to set seccomp filter rules for
+		threads as well as a rational for the usefulness is given.
+
+	https://lwn.net/Articles/450291/ : it seems discussions about how to approach
+		the filtering proccess were hard and lengthy, there are number of lwn
+		articles on this:
+		https://lwn.net/Articles/441232/
+		https://lwn.net/Articles/444745/
+
+	https://lwn.net/Articles/634391/ : intro of python bindings ...
+
+	https://lwn.net/Articles/443099/ : a good intro to the idea behind seccomp, but
+		from 2011, so they are still discussing the use of ftrace for filtering
+		and not BPF yet, ... so its outdated from the implemenation side.
+
+

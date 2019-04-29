@@ -1,0 +1,48 @@
+How to correctly visualize ncc output:
+
+Even though function call traces over function pointers are available in ncc output, 
+there are some limitations in visualizing the call graph with CodeViz.
+Especially call tree beyond callback disappears in CodeViz graph.
+
+As a substitute of CodeViz, graphviz can be leveraged as a call graph viewer.
+In ncc directory, there is a Python script that converts ncc output to dot data.
+
+   ncc-2.8/scripts/gengraph.py
+
+
+However I've noticed this script has two issues reporting pointer-to-function function arguments.
+ (1) Only one callback function appears in the graph even when multiple functions are passed via the same function pointer argument.
+ (2) Only one hop call appears in the graph beyond such callback trace.
+
+I have fixed those issues above, please refer "fix_callback_traversing.patch" for the details.
+
+
+How to apply the patch:
+
+ $ wget http://students.ceid.upatras.gr/~sxanth/ncc/ncc-2.8.tar.gz
+ $ tar zxf ncc-2.8.tar.gz
+ $ cd ncc-2.8
+ $ cp ./script/gengraph.py .
+ $ cp gengraph.py gengraph.py.orig
+ $ patch < fix_callback_traversing.patch
+
+
+Example application:
+
+We can use doc/farg.c example in the ncc directory.
+But let's modify line 15-16 as below for further examination.
+
+-int f1(){}
+-int f2(){}
++int f1(){f4();}
++int f2(){f4();}
+
+The following commands will generate the graph image "farg.svg".
+ $ ncc doc/farg.c > code.map
+ $ ./gengraph.py code.map main | dot -Tsvg -o farg.svg
+
+You will notice that node "f1", "f3", and "f4" are called by "foo/f", also
+"f4" is called by both "f2" and "f1".
+
+If the gengraph.py script was not patched, the generated graph contained only
+"bar/b -> f2" and "foo/f -> f4" connections, which is incorrect outcome.

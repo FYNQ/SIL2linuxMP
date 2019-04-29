@@ -1,0 +1,135 @@
+
+Document Review Notes 
+
+File: aggarwal-highavail.pdf
+Title: Configurable Isolation: Building High Availability Systems with Commodity Multi-Core Processors
+Author: Nidhi Aggarwal Parthasarathy Ranganathan Norman P. Jouppi James E.
+Smith
+Date: 2007
+Keywords:
+Summary: 
+
+Abstract
+   * target HA enterprise systems
+   "implementing high availability solutions on chip. However,
+    doing so poses significant challenges with respect to error
+    containment and faulty component replacement."
+   For safety related systems detection/containment might do it.
+
+1. INTRODUCTION
+   "Current systems offering very high availability, such as the IBM
+    z-series [11] and the HP NonStop systems [4], provide coverage
+    for both permanent and transient hardware faults" ... from duplicated
+   pipelines to complete CPU mirroring!
+   The results here are though based on "exhaustive simulation" (what ever
+   exhaustive means here...) 
+
+2. MOTIVATION AND BACKGROUND
+   * 2.1 Future Technology: A Two-Edged Sword
+     - "Continuing trends toward aggressive scaling and greater
+        transistor densities enable CMPs with increasing numbers of
+        cores, but with reduced reliability." 
+       the is a commonly restated claim but there really is little
+       evidence of this !
+       eg UG116 tables 2-12 to 2-23 suggests otherwise 
+TODO: where is this comming grom ?
+     - "Transient faults which change random bits due to
+        electrical noise or external radiation (e.g., alpha radiation from
+        impurities or gamma radiation from outside) lead to "soft errors"
+        [8]. For example, Srinivasan et. al [29] showed a three-fold
+        increase in processor wear out related faults when scaling from
+        180nm to 65nm. Similarly, Borkar [5] estimates a 100-fold
+        increase in transient faults when scaling from 180nm to 16nm;
+        Shivakumar et. al [24] predict an even higher nine-orders-of-
+        magnitude increase in logic circuits' transient fault rates from
+        1992 to 2011."
+TODO: dig out this stuff and compare the prediction with the actual data
+      I bet they are way off.
+
+   * 2.2 CMP Based High Availability Systems
+     - common issue - incereased logic that is not covered by e.g. ECC/parity
+     - full isolation too exponsive/full sharing too vulnrable ->
+       configurable isolation for providing varying levels of availability.
+
+   * 2.3 Related Work
+     - "Gold et al. [13] classify error handling according to how far
+        outside the processor core errors can propagate. The categories
+        are (1) core-level containment, (2) cache-level containment, and
+        (3) memory-level containment."
+       -> PALLOC resolves both 2 (cache colloring) and 3 (dedicated rambank) !
+     - "The SafetyNet
+        [28] and ReVive [18] projects both consider the challenges of,
+        and solutions for, global checkpointing at the memory-level."
+       -> Orthogonal solutions
+     - "Several studies
+        have also evaluated core-level fault detection and containment
+        by running redundant processes, either on a separate thread [22,
+        23, 33] or on a separate core [14, 17, 32]."
+TODO:  -> input to virtual-TMR
+   * 2.4 Paper Overview
+
+3. PROPOSED ARCHITECTURE
+    - "To ensure that a failure in one color
+       domain does not affect all the other colored domains, we
+       propose "configurable isolation" for interconnect, caches and
+       memory controllers. We define configurable isolation to be a
+       set of techniques that provide optional logical fault isolation for
+       shared components."
+      Thats an extremly general definiton of configurable isolation.
+    - proposal includes fault handling in cross-links but those might
+      actually be negligable for an overall system. No FIT values
+      or the like are presented as argument for where measures are
+      being proposed so its still a 100% approach.
+    - "Therefore, the L2 cache size
+       available in a color is inversely proportional to the number of
+       colors."
+      Strange - there is no reason why cache coloring in L2 would mandate
+      this - and no reason given. It seems that the authors asume RAM to
+      be flat internally !
+    - "Cores that fail in one color domain are deleted
+       (retired from use), but the remaining cores are still usable."
+      Why a core failure is assumed to be side-effect free is not explained
+      here - Given that within one collor it is one OS running not
+      multiple this assertion seems potentially wrong (it might though be
+      neglibable).
+  * 3.1 Example: A NonStop-like DMR system
+    - not much in here - general claims - no data/facts
+
+4. EVALUATION METHODOLOGY
+    - the three systems over liftime, isolated, full-shared, configurable
+  * 4.1 Workloads
+    - set of SPEC benchmarks
+    - primary cirteria working set size.
+  * 4.2 Fault and Failure Modeling
+    - "The fault-models are based on state of the art technology and are
+       derived from detailed (confidential) models from processor"
+      Why are such papers accepted at conveferences ?
+    - hard errors as Weibull distribution ? soft errors exponential ? why
+      that - the exponential is not a big suprise but the weibull is.
+  * 4.3 Simulation Methodology
+    - first get all possible configurations and performance impact
+    - monte carlo simulation assigning the state after fault to the value
+      found in the previous scan-runs.
+    - full system simulator is AMD SimNow
+    - Ubuntu Linux distribution with 2.6.15 kernel
+    - memory hierarchy of a Opteron 280 (except for reduced L2)
+
+5. RESULTS
+    - the distribution of the contributions to degradation is interesting
+      other than that not much from the results seems susable
+      also due to lack of concrete IFT values or tother data.
+    - Figure 9 seems very over optimistic to me.
+
+6. SUMMARY AND CONCLUSIONS
+   
+Comments: One main issue here is that all approaches are
+          trying to provide deterministic faul mitigations under teh
+          assumption of deterministic execution - which is why the CCF
+          problem is unresolved (including  NSAA, TRUSS project or the 
+          other DMR/TMR/element-redundancy solutions) - the
+          key issue to resolve this clearly is randomization !
+          Providing DMR/TMR at the core level seems like a quite expensive
+          aproach and it is not really argued why this would be the right way
+          interesting reading but really leaves more questions than it
+          answered - Chapter 1 and 2 though are good background reading.
+Reviewer: Nicholas Mc Gurie <der.herr@hofr.at>

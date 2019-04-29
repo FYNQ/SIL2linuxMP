@@ -1,0 +1,100 @@
+4.4.:
+	Try to get HiKey board up and running -- compiling my own 3.18 kernel was not
+	a problem at all, but patching it with -rt and or bulding another version
+	(tryed 4.1-rc4 out of the hikey github repo and 4.5 mainline) did not boot.
+	UNFORTUANTELY the board uses grub/efi and does not write and bootloader info
+	to the serial console ... also I did not get any info on the monitor (which
+	actually does not even get a signal until it is almost booted to lxde)
+
+	NOTE: the board has 3 TTL serials: UART0, UART2, UART3. By default the linaro
+	kernel uses UART3. While UART2/3 are on the expansion header, UART0 has its
+	own header. All of them are TTL serials with 1.8V voltage levels. Since I
+	only have 3.3V and 5V TTL-serial-to-USB adapters lying around, I had to
+	use a level shifter. Unfortunately I used a TXB0108 based breakout board,
+	which was not able to do the job. After some trial and error (since I was not
+	sure if it was an electronics or SW configuration problem) I switched the
+	level shifter with a simple transistor based breakout board which then
+	worked and I at least got the kernel boot process as well as a console on
+	UART3 -- but still no bootloader output!
+
+5.4.:
+	Tryied a few more things with the HiKey board to get a kernel other than 3.18
+	to boot ... no luck. 
+
+	Discussed the problems with hofrat, and we decided to leave this board be for
+	now.
+
+	started to integrate the PLY lexer into DB4SIL2 to replace the quick-shot
+	parsing of ftrace ouput.
+
+6.4.:   HAZOP testsession2
+
+	NOTE: In the future a column "Interpretation" could be helpful for HAZOP forms,
+	as the discussion on how to use the guideword on an item arose (again... :-) )
+
+	Later on, Krishnaji sent me comments he collected from all participants:
+
+----<snip>-----
+Date: Thu, 7 Apr 2016 10:50:12 +0000
+From: "Desai, Krishnaji" <krishnaji@hitachi.co.in>
+To: Andreas Platschek <andreas.platschek@opentech.at>
+CC: 橋本耕太郎 / HASHIMOTO，KOUTAROU <kotaro.hashimoto.jv@hitachi.com>, 下沢拓 / SHIMOSAWA，TAKU
+        <taku.shimosawa.uf@hitachi.com>, 関山友輝 / SEKIYAMA，TOMOKI <tomoki.sekiyama.qu@hitachi.com>, "der.herr@hofr.at"
+        <der.herr@hofr.at>, Geet Tapan Telang <geet@hitachi.co.in>, "lucas.boehm@v-w-m.at" <lucas.boehm@v-w-m.at>, "bernhard.mathias@v-w-m.at"
+        <bernhard.mathias@v-w-m.at>, "Yashiro, Satoshi" <syashiro@hitachi.co.in>
+Subject: RE: HAZOP session April 6
+
+Dear Andi,
+
+Thank you very much for the HAZOP session.
+
+Firstly, we understood the mechanism of systematic study/analysis followed by capturing the same with traceability.
+
+Improvement points:
+1. Indication/Protection can be separately captured, we were often confused to put "detection" or "mitigation" points. Interpretation column will also help.
+2. HAZOP tool:  ajax calls can be  made on edit instead of submitting the page every time. We need to refresh the page.
+3. Pre-requisites apart from use case and table -- such as itimer, jitter etc need to be mentioned,, Atleast the domains have to be clarified like timer issues etc.
++Basically, it will help us come better prepared.
+
+Good points:
+1. Guide words were clear and hence discussion was focused and we understood.
+2. Teaching method with HAZOP intro, Use case and then Hands-on is systematic.
+3. Defining Item and  attributes made it simpler for understanding the use case and scenarios.
+
+Recommendation:
+1. 1sub-study leader in each geography can be also assigned and that will make consensus building more engaging.
+2. Some 5 minute coffee breaks inbetween would be nice :)
+
+Overall, we liked the session and got to learn HAZOP in action. Thanks.
+
+Best,
+Krishnaji
+----<snap>---
+
+
+	more work on integrating PLY lexer into DB4SIL2.
+
+7.4.:	PLY lexer is looking good now.
+
+	Discovered some corner cases were the regex did not work, i guess there
+	will be more, but overall it is working rather well.
+
+	The next step is to parse the tokenized output. I started off with
+	defining a simple state machine:
+
+	+--------+  CALLSTART  +----------+  ASYNCSTART +-------------+
+        |        |------------>|          |------------>|             |
+        | UNKOWN |             |IN_SYSCALL|             | ASYNC_EVENT |
+        |        |<------------|          |<------------|             |
+	+--------+  CALLEND    +----------+  ASYNCEND   +-------------+
+
+	The first step is to run through the state machine and just write data
+	into the meta/PER_TEST files so sanity checks of the current stat can
+	be made.
+
+8.4.:
+	postprocessing DB4SIL2 -- parsing tokenized ftrace output.
+
+	init LOPA paper -- first in my diss repo then moved it to SIL2LinuxMP repo.
+
+	IRC "weekly" meeting.

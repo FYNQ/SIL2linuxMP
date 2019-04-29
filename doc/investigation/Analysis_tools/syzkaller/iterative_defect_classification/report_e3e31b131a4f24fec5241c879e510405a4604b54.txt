@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=e3e31b131a4f24fec5241c879e510405a4604b54
+Bug-fix commit:      https://patchwork.kernel.org/patch/10403803/
+
+Assessment: Use after free because reference was dropped too soon
+Defect-type: Bad Access (Read)
+Confidence: high
+Locality: interprocedural
+Rationale: ptr_ring_cleanup was called on tfile after tfile was already freed. So we have a typical use after free, that is fixed by moving the ptr_ring_cleanup to a point where tfile is still available. So the defect is a bad access.
+
+CWE-416: Use After Free

@@ -1,0 +1,697 @@
+
+March 1
+
+ Cleanup of ISO 9001 docs continued
+
+ Preperation slideset SIL2LinuxMP status - first shot
+ (in March_5_6_Munich/outline)
+
+ Cont. kernel cleanup patches 
+  * API consolidation
+     192.168.1.215:~/cocci/jiffies/i2c-wmt/
+     0001-i2c-busses-use-msecs_to_jiffies-for-time-conversions.patch
+  * API conformance
+     192.168.1.215:~/cocci/completion/API_conformance/signed_retrun/tegra
+     0001-i2c-tegra-match-return-type-of-wait_for_completion_t.patch
+    March 1 Reviewed-by: Alexandre Courbot <acourbot@nvidia.com>
+
+March 2
+
+ first shot at working_instructions/document_status - complete and 
+ spell-checked - updated CMP (CI review) accordingly
+ indexed and linked.
+
+ completed outline for OpenSPACE workshop
+ added to doc/other/OpenSPACE_March5/outline
+ indexed and linked
+
+ updated Check_before_sending.txt (patch submission) use .i files for compile
+ test config verification and diff .i files for context checking.
+  
+  * API consolidation
+     192.168.1.215:~/cocci/jiffies/mac80211/
+      0001-mesh_plink-use-msecs_to_jiffies-for-proper-time-conv.patch
+      0002-mesh_plink-fixup-type-of-timeout-to-match-usage.patch
+    Applied: Mar 3 Johannes Berg <johannes@sipsolutions.net>
+
+March 3
+ 
+ Seminar proposal for LinuxCon japan initial draft sent out for comments
+ added to doc/other/LinuxCon/2015_JP/seminar.txt
+ indexed and linked.
+
+ Abstract for LinuxCon Japan - first shot - review from Carsten pending
+
+ QEMU x86_64 setup for testing randfifo proposal (RT-mailing cleanup)
+ 192.168.1.214:/root/qemu/notes for setup procedure.
+ 
+  * API consolidation
+     192.168.1.215:~/cocci/jiffies/sunrpc/
+      0001-SUNRPC-use-jiffies_to_msecs-for-converting-jiffies.patch
+     192.168.1.215:~/cocci/jiffies/ide-tape/
+      0001-ide_tape-convert-jiffies-with-jiffies_to_msecs.patch
+      Review note by Joe Perches <joe@perches.com>
+      %d -> %u prefered -> v2
+      v2_0001-ide_tape-convert-jiffies-with-jiffies_to_msecs.patch
+ 
+ Cleanup of ISO 9001 docs continued - Quality Manual procedural refs mainly
+ updated pm/pm_docs/ISO9001/QM/
+ 
+ slideset for OpenSPACE workshop - first shot completed (.tex)
+ added to doc/other/OpenSPACE_March5/slides/slides.tex
+ figures added to doc/other/OpenSPACE_March5/slides/figures/
+ indexed and linked
+
+ Basic communication information pm/team/index.html (VWM,ARTech,OT done)
+ BWM - TODO: main phone !
+ indexed and linked
+TODO: WST, KUKA, MBDA, Pils, Linutronix, INRIA, ISPRAS, DSLab 
+
+March 4
+
+ mail: Joe Perches <joe@perches.com> -shell script for converting
+      printk -> pr_
+      https://lkml.org/lkml/2009/5/17/222
+
+ RT: RT mainlining - rand_fifo patch testing on qemu
+     base Debian 7.8 rootfs setup
+     Network setup host<->vhost
+     basic patch - moved over to per_cpu now - kfifos are lockless for
+           single reader/writer so no locks needed at this point.
+           ..it compiles...
+   TODO: kfifo documentation missing in Documentation !
+     testing/debuging in qemu - problem with GDB
+
+  * API consolidation
+     192.168.1.214:/root/cocci/completion/API_verify/signed_return/i2c-nomadik
+      [PATCH 1/2] i2c: nomadik: match return type of wait_for_completion_timeout
+      [PATCH 2/2] i2c: nomadik: match status to return type of read_i2c
+      Acked by Linus Walleij <linus.walleij@linaro.org>
+      (sent Feb 8 2015)
+     192.168.1.214:/root/cocci/completion/API_verify/signed_return/bnx2fc
+      0001-bnx2fc-match-wait_for_completion_timeout-return-type.patch  mail
+      0002-bnx2fc-match-wait_for_completion_timeout-return-type.patch
+
+ Abstract for LinuxCon Japan - merged review notes from Carsten - cleaned up
+ adde to doc/other/LinuxCon/2015_JP/abstract_JP
+ indexed and linked.
+
+March 5/6 OpenSPACE meeting Muenchen
+
+March 7
+
+ projects.osadl.org setup
+ adding users and configuring ssh keys
+ initializing repository for SIL2LinuxMP
+
+ Discussion with Georg Schiesser about CM/Workflow
+ for SIL2LinuxMP.
+
+March 8
+
+mail: linux-next: Stephen Rothwell <sfr@canb.auug.org.au>
+      no linux-next tree on Monday due to holiday.
+
+  * API consolidation
+     192.168.1.214:/root/cocci/completion/API_verify/signed_return/wm8996
+       0001-ASoC-wm8996-match-wait_for_completion_timeout-return.patch
+       0002-ASoC-wm8996-ensure-lower-bounds-of-1-for-timeout.patch
+  A number of finding see:
+  192.168.1.214:/root/cocci/completion/API_verify/signed_return/wm8996/mail 
+TODO: API check for snd_soc_dai_set_pll which returns < 0 or > 0 but never 
+      == 0 and is used incorrectly in
+sound/soc/blackfin/bfin-eval-adau1x61.c:bfin_eval_adau1x61_hw_params()
+sound/soc/blackfin/bfin-eval-adau1x81.c:bfin_eval_adau1x81_hw_params()
+sound/soc/blackfin/bfin-eval-adav80x.c:bfin_eval_adav80x_hw_params()
+sound/soc/fsl/fsl-asoc-card.c:fsl_asoc_card_set_bias_level()
+sound/soc/fsl/fsl-asoc-card.c:fsl_asoc_card_set_bias_level()
+sound/soc/blackfin/bfin-eval-adau1373.c:bfin_eval_adau1373_hw_params()
+e.g:
+ 95         ret = snd_soc_dai_set_pll(codec_dai, ADAU1373_PLL1,
+ 96                         ADAU1373_PLL_SRC_MCLK1, 12288000, pll_rate);
+ 97         if (ret)
+ 98                 return ret;
+
+snd_soc_dai_set_pll returns the remaining time or negative so it should be
+checking for ret < 0 not ret !
+
+  192.168.1.214:/root/cocci/completion/API_verify/signed_return/wm5100
+    0001-ASoC-wm5100-match-wait_for_completion_timeout-return.patch
+  192.168.1.214:/root/cocci/completion/API_verify/signed_return/wm2200
+    0001-ASoC-wm2200-match-wait_for_completion_timeout-return.patch
+  192.168.1.214:/root/cocci/completion/API_verify/signed_return/arizona
+    0001-ASoC-arizona-match-wait_for_completion_timeout-retur.patch
+
+
+TODO: add all relevant licenses to
+      doc/other/legal/licenses/
+ 
+ Cleanup of ISO 9001 docs continued - Quality Manual TODO tags mainly
+ updated pm/pm_docs/ISO9001/QM/
+ most fixed now - some references still missing
+TODO: through out the additional specific references - those are not
+      needed here !
+ 
+ first shot at working_instructions/server_setup.txt - complete 
+ indexed and linked.
+ 
+ first shot at working_instructions/CM_Rules.txt - complete, spell-checked
+ indexed and linked.
+
+
+March 9
+
+mail: Mar 08 Michael Cronenw "gcc-help Optimizes out TLS variable called in
+      a child function" - possible bug in gcc-4.8/4.9/5.0 added to 
+      tools/gcc-help
+      Mar 09 Jonathan Wakely
+<snip>
+>> You can also try -fsanitize=undefined to detect undefined behaviour at
+>> runtime.
+<snip>
+      added to tools/gcc-help
+TODO: check the -fsanitize compiler flag details
+
+      Mar 09 To Mandar.Pital "Workshop for SIL2LinuxMP PMT (Process, 
+      Methods and Tools) Planning" - notes on possible agenda sent
+      added to sil2
+  
+  * API consolidation
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/fuse-tegra20
+      0001-soc-tegra-match-wait_for_completion_timeout-return-t.patch
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/aic94xx
+      0001-aic94xx-match-wait_for_completion_timeout-return-typ.patch
+Finding:
+<snip> (line numbers pertain to 4.0-rc2 linux-next)
+358     leftover = wait_for_completion_timeout(&completion,
+359                                            AIC94XX_SCB_TIMEOUT);
+360     tascb->completion = NULL;
+
+looks racy - atleast I was not able to figure out what would prevent
+complete() from accessing a NULL pointer if the timeout condition
+ever occured (similarly on line 524/525+545)
+<snip>
+
+ mail sent to "RFC scsi: aic94xx: use of complete() looks racy"
+ To: "James E.J. Bottomley" <JBottomley@parallels.com>
+ Cc: linux-scsi@vger.kernel.org
+
+ ATC Distribution started
+ pm/pm_docs/ATC_Distribution/
+  ATCD.tex front-page
+  Introduction.tex
+  Requirements.tex
+  ATC_Req.tex 
+ more or less done - test-case specification in Requiremetns.tex
+ missing and some of the checking in ATC_Req.tex need a review.
+ indexed/linked 
+
+March 10
+
+mail: Mar 10 Tilmann.Ochs "Linux submodule picture"
+      sent link to http://www.makelinux.com/kernel_map/
+      added to sil2
+      Mar 09 gregkh@linuxfoundation.org - vt:/tty: patches queued
+      Mar 09 Chad Dupuis - bnx2fc - Acked-by
+      Mar 09 Mark Brown - ASoC: patches - confirmed
+      Mar 09 James Bottomley - scsi:  ncr5380: patches - confirmed
+ 
+ Starting Debian AR:
+  IEC 61508 Ed 2 T1 Tools requirements development
+  Justification for development system bign classified as T1
+  pm/pm_docs/Debian_AR/
+ Requirements dumped into
+  pm/pm_docs/ATC_Distribution/ATC_Req.tex
+
+ BSSC(96)2 Issue 1 (PRACTICES FOR SMALL SOFTWARE PROJECTS)
+  review/notes continued - sectoin "3.6 TR PHASE"
+  added to doc/standards/Bssc962.notes.html
+  
+  * API consolidation
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/rsxx
+     0001-rsxx-match-wait_for_completion_timeout-return-type.patch
+     finding:
+      Nothing prevents struct completion from going out of
+      scope on timeout - so a late call to complete() would
+      access garbage ! -> High probability of being cought by
+      an invalid spin_lock magic -> oops.
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/ceph
+     0001-ceph-match-wait_for_completion_timeout-return-type.patch
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/
+     0001-i2c-mxs-match-wait_for_completion_timeout-return-typ.patch
+     Finding: mxs_auart.c
+      0001-mxs-auart-fix-broken-goto-statement.patch
+   
+March 11
+
+mail: patch feedback
+      Mar 11 Thierry Reding "[PATCH] i2c: tegra: match return type of
+       wait_for_completion_timeout" - Acked-by
+      Mar 11 Thierry Reding "[PATCH] soc: tegra: match 
+       wait_for_completion_timeout return type" - applied
+      added to kernel
+
+https://piuparts.debian.org/:
+<snip>
+"piuparts is a tool for testing that .deb packages can be installed, upgraded, and removed without problems. piuparts is short for "package installation, upgrading and removal testing suite" and is a variant of something suggested by Tollef Fog Heen."
+<snip>
+
+<snip>
+Debian Project Quality Assurance
+Policy is your friend. Trust the Policy. Love the Policy. Obey the Policy.
+<snip>
+
+TODO: add to Debian assessment report
+
+  * API consolidation
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/fc_fcp
+     0001-scsi-match-wait_for_completion_timeout-return-type.patch
+     finding:
+      the init_completion should probably be reinit_completion !
+TODO: check control flow.
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/ath10k
+     0001-ath10k-match-wait_for_completion_timeout-return-type.patch
+     finding:
+      unreadable/ugly-code in ath10k_flush - code passed to wait_event_timeout
+      in the parameter list.
+      cleanup:
+       v2 0001-ath10k-move-code-out-of-the-parameter-list.patch
+       one fix from Sergei Shtylyov <sergei.shtylyov@cogentembedded.com> pending
+
+    Discussion about coding style and readability issues - thread saved to
+    folder kernel. No real conclusion other than "it depends"
+
+March 12
+
+mail: Mar 12 Daniel Kasak "btrfs and linux-rt"
+       btrfs failure/boot issues reported - added to folder rt
+      Mar 11 Yan, Zheng "[PATCH] ceph: match wait_for_completion_timeout 
+       return type" - queued after a short discussion on the usefulness of
+       type safe code - patch applied
+      Mar 11 Yan, Zheng "[PATCH] ceph: use msecs_to_jiffies for time 
+       conversion" - applied  
+      Mar 12 To Mandar.Pital "Re: Workshop for SIL2LinuxMP PMT (Process, 
+       Methods and Tools) Planing" - added to sil2
+      Mar 12 Trond Myklebust "[PATCH] SUNRPC: use jiffies_to_msecs for
+       converting jiffies" - applied
+
+Close TODO March 9: check the -fsanitize compiler flag details
+     "gcc-4.9 Undefined Behavior Sanitizer"
+     From gcc-4.9 changes:
+     " UndefinedBehaviorSanitizer (ubsan), a fast undefined behavior 
+       detector, has been added and can be enabled via 
+       -fsanitize=undefined. Various computations will be instrumented to 
+       detect undefined behavior at runtime. UndefinedBehaviorSanitizer is 
+       currently available for the C and C++ languages."
+     initial infos (patch) at 
+       http://gcc.gnu.org/ml/gcc-patches/2013-06/msg00264.html ->
+       "Note that it's very alpha"
+     Effectively though this is not a fixed set of checkes but a framework 
+       for providing such checks.  GCC 4.9 documentation lists:
+         -fsanitize=undefined - turn on the instrumentation it self
+         -fsanitize=shift - check result of shift operation
+         -fsanitize=integer-divide-by-zero - should be clear
+         -fsanitize=vla-bound - check variable array length > 0
+         -fsanitize=null - check for null dereference
+         -fsanitize=signed-integer-overflow - should be clear
+     see also: http://en.wikipedia.org/wiki/AddressSanitizer
+       gcc 4.8 on additional compiler instrumentation.
+  Conclusion: watch this as it would be interesting but
+       currently this is bleeding edge.
+ 
+  Debian AR continued:
+    IEC 61508-3 Ed 2 - Annex A tables check
+    map rigour against Annex C
+    added to: pm/pm_docs/Debian_AR/
+TODO fix up requirements from Annex A/C
+    added to: pm/pm_docs/ATC_Distribution/qualification.notes
+    covers tools requirements at OS level (atleast the T1 tools)
+
+  Updated task-set in TIP to reflect the distribution selectoin
+    efforts. pm/pm_docs/TIP/Plan.tex,doc-cntr.tex updated 
+  
+  * API consolidation
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/ath10k
+     0001-ath10k-htc-match-wait_for_completion_timeout-return-.patch
+     0002-ath10k-wmi-match-wait_for_completion_timeout-return-.patch
+     -> finding - wrappers to wait_for_completion_timeout callsites
+        were checking for error as ret <= 0 though it should be == only
+        0003-ath10k-core-drop-check-for-unreachable-negative-retu.patch
+
+March 13
+
+mail: Mar 13 kbuild test robot "[nfs:testing 1/4] net/sunrpc/sched.c:92: 
+       warning: format '%lu' expects type 'long unsigned int', but argument 3 
+       has type 'unsigned int'
+      Note: I do not get this build wraning with gcc-4.9 (crosstool-ng) for
+            xtensa_defconfig - but it is obviously wrong !
+            cleanup posted. added to kernel
+      Mar 13 Michal Kazior "[PATCH 2/3 RFC] ath10k: wmi: match
+       wait_for_completion_timeout return type"
+       Suggest to emit -ETIMEOUT or 0 (success)
+       added to kernel
+TODO: check if that would be consistent with call sites 
+      Mar 13 Guenter Roeck "arm64 crash in today's next due to 'blk-mq: fix 
+       use of incorrect goto label in blk_mq_init_queue error path'
+        http://server.roeck-us.net:8010/builders/qemu-arm64-next/builds/132/steps/qemubuildcommand/logs/stdio
+       added to workflow
+      Mar 13 Guenter Roeck "Re: question regarding your build system"
+       https://github.com/groeck/linux-build-test
+       automated build for patch testing 
+        added to kernel
+TODO: set it up
+      Mar 13 - discussion about CodingStyle handling/spec.
+
+  * API consolidation
+    192.168.1.214:/root/cocci/jiffies/sunrpc/
+     fix format bug and while at it fix checkpatch warning
+     0001-SUNRPC-fix-build-warning-due-to-format-missmatch.patc
+    192.168.1.214:/root/cocci/jiffies/fsl_ifc_nand/
+     -> build crosstool-ng for powerpc64-unknown-linux-gnu- working
+     0001-mtd-fsl_ifc_nand-use-msecs_to_jiffies-for-time-conve.patch
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/fsmc_nand
+     RESEND: 0001-mtd-fsmc_nand-fix-handling-of-wait_for_completion_ti.patch
+     0002-mtd-fsmc_nand-match-wait_for_completion_timeout-retu.patch
+     Findings: W=1 reports to -Wsign-compare (both not problematic though)
+    192.168.1.214:/root/cocci/completion/API_verify/signed_return/ath10k/
+     v2_0001-ath10k-mac-match-wait_for_completion_timeout-return-.patch
+      did not apply - not quite sure why - regenerated and reposted.
+     v2_0001-ath10k-htc-match-wait_for_completion_timeout-return-.patch
+      sent as 1/1 patch rather than as part of a set - braindead mistake.
+
+   
+
+  Debian AR continued:
+    merged pm/pm_docs/ATC_Distribution/qualification.notes
+
+  Preperation BMW Car-IT review meeting (19. March)
+    dumped doc/other/review_BMW_March19/outline
+    not indexed/linked
+ 
+  updated Check_before_sending.txt (patch submission) rebuild .o with
+   W=1 ...not -W ... to see all warnings.
+   added some notes on indentation rules and alignment with (
+   192.168.1.214:/root/Patches/
+    0001-checkpatch-catching-all-world-writable-debugfs_creat.patch
+    fixed up checkpath.pl to check for all world writable debugfs files
+   
+March 14
+
+mail: Mar 13 Joe Perches "checkpatch: catch all world writable 
+       debugfs_create_file" cleanup - problem nicely visible with
+       git grep -E -n "debugfs.*\b0[0-7][0-7][2367]"
+      Mar 13 Joe Perches "[PATCH] checkpatch: match more world writable 
+       permissions" - the really clean solution!
+      Mar 12 Jonathan Wakely "need help finding the patch for Bugzilla"
+       from a discussion about backporting a fix from gcc-4.3 to gcc-4.2 !
+<snip>
+And although it won't matter if you don't plan to distribute the
+patched GCC, be aware that the fix might be GPLv3+ and the 4.2 branch
+is GPLv2+.
+<snip> 
+       added to gcc-help, legal
+
+  * API consolidation
+    192.168.1.214:/root/cocci/comletion/API_verify/signed_return/ath10k/
+     v2 core/wmi cleanup
+      0002-ath10k-core-harmonize-error-case-handling-in-ath10k_.patch
+      0001-ath10k-wmi-match-wait_for_completion_timeout-return-.patch
+       findings:
+<snip>
+drivers/net/wireless/ath/ath10k/wmi.c: In function 'ath10k_wmi_event_mgmt_rx':
+drivers/net/wireless/ath/ath10k/wmi.c:1501:6: warning: variable 'buf_len' set but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ath/ath10k/wmi.c: In function 'ath10k_wmi_main_op_pull_fw_stats':
+drivers/net/wireless/ath/ath10k/wmi.c:1809:22: warning: variable 'num_vdev_stats' set but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ath/ath10k/wmi.c: In function 'ath10k_wmi_10x_op_pull_fw_stats':
+drivers/net/wireless/ath/ath10k/wmi.c:1864:22: warning: variable 'num_vdev_stats' set but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ath/ath10k/wmi.c: In function 'ath10k_wmi_10_2_op_pull_fw_stats':
+drivers/net/wireless/ath/ath10k/wmi.c:1925:6: warning: variable 'num_vdev_stats' set but not used [-Wunused-but-set-variable]
+drivers/net/wireless/ath/ath10k/wmi.c: In function 'ath10k_wmi_10_2_4_op_pull_fw_stats':
+drivers/net/wireless/ath/ath10k/wmi.c:2004:6: warning: variable 'num_vdev_stats' set but not used [-Wunused-but-set-variable]
+<snip>
+
+  RT-mainlining: randfifo v2      
+   add a lock to the fifo and use
+   only a trylock to serialize the fifo access.
+<snip>
+randfifo - interupt performance
+/dev/random - 32k extracted (4 find 2 recursive grep while ping-flooding)
+root@squeeze182:/home/hofrat/git/SIL2LinuxMP/doc/other/review_BMW_March19# ping -f 192.168.1.214
+PING 192.168.1.214 (192.168.1.214) 56(84) bytes of data.
+.
+--- 192.168.1.214 ping statistics ---
+16075463 packets transmitted, 16075462 received, 0% packet loss, time 5671458ms
+rtt min/avg/max/mdev = 0.061/0.309/2.178/0.097 ms, ipg/ewma 0.352/0.303 ms
+stadrd 4.0-rc3 - interrupt performance
+root@squeeze182:/home/hofrat/git/SIL2LinuxMP/pm/weekreports/hofrat# ping -f -c 1607546
+3 192.168.1.214
+PING 192.168.1.214 (192.168.1.214) 56(84) bytes of data.
+ 
+--- 192.168.1.214 ping statistics ---
+16075463 packets transmitted, 16075463 received, 0% packet loss, time 5702206ms
+rtt min/avg/max/mdev = 0.061/0.311/6.311/0.099 ms, ipg/ewma 0.354/0.318 ms
+
+<snip>
+  IPG == "Inter-Packet Gap":
+   http://en.wikipedia.org/wiki/Interpacket_gap
+  EWMA == "Exponential Weighted Moving Average"
+   http://en.wikipedia.org/wiki/Moving_average_(finance)#Exponential_moving_average
+
+   Trivial IO BM
+     dd if=/dev/zero of=/root/testfile bs=512 count=1000 oflag=direct
+     dd if=/dev/zero of=/root/testfile bs=1G count=1 oflag=dsync
+     with cache off/on
+     - hdparm -W0 /dev/sda
+     - hdparm -W1 /dev/sda
+   other IO-benchmarks:
+     bonnie++-1.03e.tgz
+     fio-2.1.10.tar.gz
+      apt-get install libaio-dev
+      apt-get install librdmacm-dev
+      build: ./configure ; make
+      192.168.1.214:/root/random/io/fio_runs/
+      ../fio-2.1.10/fio --name=random-writers --ioengine=libaio --iodepth=4 \
+      --rw=randwrite --bs=32k --direct=0 --size=64m --numjobs=4
+      * 4 runs each
+        -> impact on I/O performance seems measurable.
+     iostone.zip
+     iozone3_430.tar
+     added to src/bm/io/
+      indexed and linked.
+
+  Checking out linux-build-test
+    192.168.1.215 (autosub box)
+    git clone https://github.com/groeck/linux-build-test
+    reviewing docs and setup infos
+    from the documentation this looks very complete
+
+  Preperation BMW Car-IT review meeting (19. March) cont.
+    review of relevant definitons in 61508-4
+    updated doc/other/review_BMW_March19/outline updated (development system)
+    not indexed/linked - tracked in git
+
+March 15
+
+mail:
+     Mar 15 Wolfram Sang   
+        all 13 applied for next.
+        some with update of naming ret -> time_left 
+     Mar 15 Patchwork 
+       [linux-i2c] Patch notification: 13 patches updated
+     Mar 14 Sergei Shtylyov "Re: [PATCH 2/2] ath10k: core: harmonize error 
+       case handling in ath10k_core_start" - bad split of patch which would
+       mess up bisection as both applying or reverting an individual patch 
+       would result in a build failure
+     Added to Check_before_sending.txt
+
+  Randfifo v4 - cleaned up a bit
+   no preemption any more - lock-pushdown still needed.
+   performance looks more or less the same (both random and I/O,net)
+   sent out for first internal review.
+
+  Repo cleanup:
+   cleanup of notes - merging and committing of
+   odds and ends fixup to plans.
+   some work on SAMP - still some way to go with SAMP.
+
+  * API consolidation
+    192.168.1.214:/root/cocci/comletion/API_verify/signed_return/xhci-hub/
+     0001-xhci-match-return-type-of-wait_for_completion_timeou.patch
+    192.168.1.214:/root/cocci/comletion/API_verify/signed_return/md/
+     0001-dm-log-userspace-match-wait_for_completion_timeout-r.patch
+     finding:
+<snip>
+  CC [M]  drivers/md/dm-log-userspace-base.o
+drivers/md/dm-log-userspace-base.c: In function 'userspace_set_region_sync':
+drivers/md/dm-log-userspace-base.c:744:6: warning: variable 'r' set but not used [-Wunused-but-set-variable]
+<snip>
+     0001-dm-log-userspace-base-fix-compile-warning.patch
+  
+  Preperation BMW Car-IT review meeting (19. March) cont.
+    updated doc/other/review_BMW_March19/Debian_QA_overview
+    updated doc/other/review_BMW_March19/Debian_Legal_overview (update from EWC)
+    not indexed/linked - tracked in git
+
+March 16
+ 
+mail:
+     Mar 16 Peter Ujfalusi "Re: [PATCH] mfd: twl6040: match 
+      wait_for_completion_timeout return type" - Acked-by
+ 
+  * API consolidation
+    192.168.1.214:/root/cocci/comletion/API_verify/signed_return/twl6040/
+     0001-mfd-twl6040-match-wait_for_completion_timeout-return.patch
+    192.168.1.214:/root/cocci/comletion/API_verify/signed_return/ath10k/
+     v3 0001-ath10k-harmonize-error-case-handling-in.patch
+     problem with v2 was that split patches here would break bisection - 
+     reported by Sergei Shtylyov <sergei.shtylyov@cogentembedded.com>
+    192.168.1.214:/root/cocci/jiffies/dln2/
+     0001-mfd-dln2-use-msecs_to_jiffies-for-time-onversion.patch
+    192.168.1.214:/root/cocci/comletion/signed_return/qla4xxx/
+     RESEND Dec 23 2014: 0001-scsi-qla4xxx-drop-duplicate-init_completion.patch
+  
+  Preperation BMW Car-IT review meeting (19. March) cont.
+    updated doc/other/review_BMW_March19/Debian_QA_overview
+    added doc/other/review_BMW_March19/SIL2LinuxMP_ISO9001
+      mapping of ISO9001 QA/CM more or less complete
+TODO: CM (61508-1 Ed 2 Clause 5/6) Req mapping/review (Georg ?)
+    not indexed/linked - tracked in git
+  
+  Repo cleanup:
+   SAMP strategy notes - mapping to IEC 61508-1 Ed 6 added
+   general note on R/low for PM/CM in SIL2 !
+
+March 17
+
+mail:
+      Mar 16 Sebastian Andrz "[ANNOUNCE] 3.18.9-rt5"
+       <snip>
+       Changes since v3.18.9-rt4
+       ...
+       - lazy preempt on x86_64 is enabled again. It seems that it fixed
+          itself.
+TODO: figure out why it stoped working and wy it started working agin
+      it seems this is a whitespot.
+      Mar 17 Alexander Sverd "[PATCH] i2c: davinci: fixup wait_for_completion_timeout 
+        handling" - Acked-by
+      Mar 17 Arend van Sprie "[PATCH] brcmfmac: cfg80211: use msecs_to_jiffies for 
+        time conversion" - Acked-by
+
+  Contacts:  
+   Carsten - SIL2Linux_Project_Preparation_1632015.txt
+TODO: put that into the communications directory and index/link it all.
+
+
+  API cleanup:
+   reviewing i2c-davinci.c - this might be quite a generic problem
+<snip>
+commit 900ef800a2a4c08aa28af4785a5b2d5d7e199103
+Author: Mike Looijmans <mike.looijmans@topic.nl>
+Date:   Fri Mar 14 07:42:28 2014 +0100
+
+    i2c: davinci: don't use interruptible completion
+    
+    When a signal is caught while the i2c-davinci bus driver is
+    transferring, the driver just "abandons" the transfer and leaves the
+    controller to fend for itself. The next I2C transaction will find the
+    controller in an undefined state and often results in a stream of
+    "initiating i2c bus recovery" messages until the controller arrives in a
+    defined state. This behaviour also sends out "half" or possibly even
+    mixed messages to I2C client devices which may put them in an undesired
+    state as well. So, let's get simply uninterruptible.
+    
+    Signed-off-by: Mike Looijmans <mike.looijmans@topic.nl>
+    Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+<snip>
+TODO: check if this does not mandate a generic fix !
+
+  * API consolidation
+     192.168.1.214:/root/cocci/comletion/API_verify/signed_return/i2c-davinc/
+      0001-i2c-davinci-fixup-wait_for_completion_timeout-handli.patch
+     192.168.1.214:/root/cocci/comletion/API_verify/signed_return/i2400m/
+      RFC 0001-wimax-i2400m-fixup-completion-handling-for-resetting.patch
+      finding: possibly inconsistent context (struct completion on stack)
+               incorect/missleading comment (removed)
+  
+  Preperation BMW Car-IT review meeting (19. March) cont.
+    updated doc/other/review_BMW_March19/Compliance route
+    compliance route outline
+  
+  Repo cleanup:
+    cleanup of core docs for BMW - even if they are not yet done
+    - for review meeting on the 19th - sent out for review
+      QM.pdf, QO.pdf, QP.pdf
+      PP.pdf, TIP.pdf
+      CMP.pdf, SAMP.pdf
+      ATC.pdf, DebianAR.pdf
+
+March 18/19 
+
+ Muenchen meeting at BMW
+
+March 23
+
+mail: Mar 23 Lee Jone "[PATCH] mfd: dln2: use msecs_to_jiffies for time 
+        conversion" - applied.
+
+ Background: cgroups
+    first overview: 
+          - http://en.wikipedia.org/wiki/Cgroups
+          - unprivileged containers
+          - LXC (on unmodified mainline)
+            o https://linuxcontainers.org
+            o https://linuxcontainers.org/lxc/getting-started/ + PALLOC
+          - namespace isolation PID,IPC,network,user,mount,uts -> model Plan 9
+          - kmemcg -> merge PALLOC ?
+          - kernefs: http://lkml.org/lkml/2014/1/28/502
+TODO: ATC run for LXC ?
+
+       
+
+  Use-Case specification started:
+    def: list of steps defining interactions between role and system
+         reference application <--> system
+         ref: doc/investigation/Use-case.pdf
+         Ref UseCase: pm/pm_docs/UseCase/DRM_Intro.tex
+         DRM -> NASA
+         note: ISO 26262 and IEC 61508 Ed 2 do not seem to define use-case
+    ref: http://en.wikipedia.org/wiki/Use_case
+    pm/pm_docs/UCS/
+
+March 24
+
+mail: gregkh@linuxfoundation.or "patch iio: vf610_adc: cleanup 
+        wait_for_completion return handling" added to staging-next
+
+  short phone discussion about SIL2LinuxMP startup of work with arsten.
+  writup of git access "howto" for partners
+  for initial sendout by osadl (Mrs Spura)
+
+  Workflow/tool discussion with georg - rather than
+  give all of them accounts only provide git access (git shell in /etc/passwd)
+  and improve management by use of a meta repo
+  georg is looking into the tools options
+  test-run on Thursday.
+
+March 25
+
+  Prep ground-station seminar - no work on SIL2LinuxMP
+
+March 26
+
+mail: http://www.brendangregg.com/linuxperf.html
+      infos on perf usage, profiling of drivers and kernel threads
+      looks quite usefull (from kernelnewbies)
+      gregkh@linuxfoudation.org patches
+       "misc: tifm: match return type of wait_for_completion_timeout" added 
+        to char-misc-testing
+       "misc: mic: fixup return type of wait_for_completion_timeout" added 
+        to char-misc-testing
+       "misc: carma: fixup return type of wait_for_completion_timeout" added 
+        to char-misc-testing
+      Artem Bityutski "Re: linux-next: unnecessary merge in the ubifs tree"
+       on merging to retain --ff - added to workflow,next
+
+  repo cleanup (again) - drop/merge/push notes and accumulated TODO files
+TODO: need proper .gitignore files...
+  moved it all to gitolite

@@ -1,0 +1,335 @@
+9.10 8h 
+
+4h	review of schematics rpi adapter module:
+	 pull up for IC3 mcp23s17s missing
+	 r12 680R ch to 1k
+
+	process:
+		1) look at IC symbol and footprint (pin nr to mode)
+		2) IC supply caps missing?
+		3) on bus pull ups missing
+		4) not used pins connected as mentioned in datasheet
+		5) serial line resistor missing for current limitation? (1k)
+		6) serial termination for reflexion on bus
+		7) connector pins correct?
+
+	Finished review and fix findings. 
+	order of 2 pcbs at pcb-pool.de (Beta-layout).
+	Next step: order parts for pick and place next week. will order at RS and call vwm if they have 
+		 parts on stock which they do not need. 
+
+4h	ltp: 
+		discussion with andi about review process of ltp.
+		sent out first shot of review process on internal mailing list
+			problem is that partners cannot work with patches with their 
+			mail client from their company. (see at workshop)
+			so we must develop an alternative review process
+
+	discussion with stefan from elektrobit about pthread_attr_setstack()
+	the ltp test the [EINVAL] error in 6-1.c and not in 4-1.c was my link fault
+	but should be cleared on mailinglist.
+	 
+	first shot on open patches:
+		memset(), read(), pthread_getattr_np(), write(), close()
+		open() is not finished. was my part at the workshop. -> TODO
+
+10.10 5h
+
+	1h	Discussion with andi about review problem with SIL2 partners.
+			they cannot send patches via email.
+		develop new process about that and send it out internal to ot mail
+------------------
+1) add a header (see below) into the LTP-analysis-template
+(doc/review/LTP/) and do the review inside this template. 
+
+HEADER:
+APIcall()
+
+Author: Author
+Date: Date issued
+Status: initial draft, final draft, reviewed and unreviewed possible,
+        final (must have been reviewed)
+Tracking: GIT
+Format: ascii text
+
+Reviewed-by: Date , Name
+
+2) After finishing the analysis an "pull request" will be send to CM
+
+3) Then an "review request" will be send on
+        sil2review mailinglist .        
+        
+        [LTP] open(): review request
+
+
+4) The reviewer pull the file and adds comments and sends an "pull
+request" to the cm
+
+5) The discussion should start on mailinglist
+--------------------------
+
+	2h first shot review of patches LTP from the workshop. 
+		A bunch of tests are missing. -> not in LTP at the moment and need to be coded
+		Some analysis were done on shared memorys and pipes..but at the moment
+		we are only considering files. So this needs a little fix up.
+
+	2h search for parts for rpi adapter.
+		smd parts are finished. the connectors are open.
+
+
+		
+11.10 10h
+	
+	3h review of LTP memset() patch
+		in the patch there is no reference to 
+		ltp/testcases/kernel/syscalls/memset/memset01.c
+	patch needs to be reviewed. -> send out on mailinglist
+	write small test code for memset for me.
+--------------------
+/*
+ * NAME
+ *	memset.c -- test setting and return value 
+ *
+ * CALLS
+ *	memset(3)
+ *
+ * ALGORITHM
+ * overwrite first 4 char with x through memset 	
+ * compare retunr value of memset with passed arg
+ */
+
+#include <stdio.h>
+#include <string.h>
+
+int main (void) {
+	char str[50];
+	char *rc;
+
+  	strcpy(str,"teststring ");
+ 	puts(str); 
+
+	rc = memset(str,'x',4);
+	if (rc == str){
+		printf("Return value of memset as expected:\n");
+		printf("memset:%p == str:%p\n", rc, str );	
+	}
+
+   	puts(str);
+   
+   return 0;
+}
+---------------------
+
+	3h repeat some basic stuff of c programming and programm some basic stuff about:
+	   array struct and pointer 
+	   ref: http://openbook.rheinwerk-verlag.de/c_von_a_bis_z/012_c_zeiger_002.htm
+
+	3h      start on ltp
+		ltp read tests are full of functions defined in tst_test.h
+			need to understand tst_test.h ....first.
+			ltp/include/tst_test.h
+		SAFE_LSEEK is in tst_safe_macros.h line 326 defined.
+	working through ltp/doc/c-test-tutorial-simple.txt 
+	
+	1h HAZOP of send response interrupted and terminate
+	Review of patches on mailinglist
+
+12.10 10h
+	
+	1h	working through ltp/doc/c-test-tutorial-simple.txt
+	1h	working through ltp/doc/test-writing-guidelines.txt
+
+		Notes:
+		#include "tst_test.h" is needed because this includes common test API 
+		functions and the test harness. main() is function tst_test.h
+
+	8h	review of LTP: pthread_attr_init() summary
+		first shot on coding of additional tests for read-back of 
+		Scope, 
+		Inherit Scheduler, 
+		Scheduling Policy, 
+		Scheduling Priority.
+
+	extend 1-1.c ->1-2.c of read back Scope, Inherit Scheduler, Scheduling Policy
+	Scheduling Priority need to be more investigated because its not set per default. 
+	
+	Scope:
+	Linux supports PTHREAD_SCOPE_SYSTEM, but not PTHREAD_SCOPE_PROCESS.
+	man pthread_attr_setscope
+
+	Inherit Scheduler:
+	The default setting of the inherit-scheduler attribute in a newly 
+	initialized thread attributes object is PTHREAD_INHERIT_SCHED.
+		see manpage pthread_attr_setinheritsched	
+
+	Scheduling Policy:
+	SCHED_OTHER is the standard Linux time-sharing scheduler
+        that is intended for all threads that do not require the special real-time mechanisms.
+		see manpage sched
+		see src pthread.h
+	pthread_attr_setschedpolicy() to have effect when calling pthread_create,
+	the caller must use pthread_attr_setinheritsched to set the  inherit-scheduler 
+	attribute of the attributes object attr to PTHREAD_EXPLICIT_SCHED.
+	
+	I dont know how sched priority is assigned with SCHED_OTHER. manpage anncounce that 
+	sched_priority should be 0 by SCHED_OTHER ---maybe i get nice value (man sched)
+	need further investigation to understand whats going on.
+	
+	lucas@lucas-pc:~/Documents/git_OT/ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init$ ./1-2 
+	Sched_priority:-388042596
+	Test PASSED
+	lucas@lucas-pc:~/Documents/git_OT/ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init$ ./1-2 
+	Sched_priority:565940044
+	Test PASSED
+	lucas@lucas-pc:~/Documents/git_OT/ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init$ ./1-2 
+	Sched_priority:1680113836
+	Test PASSED
+	lucas@lucas-pc:~/Documents/git_OT/ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init$ ./1-2 
+	Sched_priority:-106476548
+	Test PASSED
+
+	The problem was that i wrote:
+	printf("Sched_priority:%i\n", &sched_priority.sched_priority); instead of
+	printf("Sched_priority:%i\n", sched_priority.sched_priority);
+
+	So i get back the address and not the priority!!!!!!!
+
+	new test checked in in ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_init/1-2.c
+	pushed send patch on ltp list
+
+13.10 3h
+	
+	working through ltp/doc/c-test-tutorial-simple.txt
+	working through ltp/doc/test-writing-guidelines.txt
+		look at basic functions of the ltp test project like
+			SAFE_MACROS, tst_brk() and so on.
+	at the first shot it seems a bit mess and an overkill but afgter further 
+	investigation i can say it makes sense and by using this functions you can focus 
+	on the main problem and do not need to check retuurn values ...
+	
+
+
+14.10 6h
+	
+	2h Order of components by RS for rpi adapter module
+		see that footprintpackage not correct M0805-> change all resistor to R0805 
+		resistor R59 should be R0805 but its R1206....need to befixed.
+
+	
+	4h working on read testcase 1 found SIL2 Workshop in Vienna (see mailinglist):
+	   Count bytes are read from the current file offset and
+           the offset is advanced by count. Current offset is modified
+           by e.g. seek(). Return value equals count.
+
+	  its very hard to understand whats exactly meant ? but my interpretation is
+	  read sets the fd till count then shift it up with lseek and read it back
+		chekjed in in ltp as read05.c
+
+         other tests are not clear :
+
+	 need to search how:
+	 the file offset is not suitably aligned??
+
+15.10 6h
+	
+	ltp review process:
+		*API call analyzed through HAZOP. ->look at API table HAZOP tool
+		*Check expected tests -> manpage, opengroup
+		*API restrictions from Use-Case context considered? -> SAC table and HAZOP
+		*All tests Use-Case relevant?
+		*All available LTP tests for API analyzed? ->search ltp repo for API call
+		*Check Use-Case Relevant tests if ltp test covers expected test.
+		*Check shortcomings
+		
+
+	Discussion with andi on mailinglist about READ TESTCASE (1) :
+
+On Sat, 2017-10-14 at 19:32 +0200, Andreas Platschek wrote:
+> On Sat, 14 Oct 2017, Lucas Boehm wrote:
+> 
+> > On Sat, 2017-10-14 at 19:23 +0200, Andreas Platschek wrote:
+> > > On Sat, 14 Oct 2017, Lucas Boehm wrote:
+> > > 
+> > > > Hi,
+> > > > i ve no idea whats exactly the meaning of:
+> > > > 
+> > > > Expected Tests:
+> > > > +       1> Count bytes are read from the current file offset
+> > > > and
+> > > > +          the offset is advanced by count. Current offset is
+> > > > modified
+> > > > +          by e.g. seek(). Return value equals count.
+> > > > 
+> > > > 
+> > > > So eg:
+> > > > 
+> > > >         char buf[512]
+> > > > 
+> > > >         lseek(fd, 0, SEEK_SET);
+> > > >         read(fd, buf, 256); -> retun 256
+> > > >         lseek(fd, 10, SEEK_CUR);
+> > > >         read(fd, buf, 256); return 246
+> > > 
+> > > Is this for read() ? 
+> > > 
+> > 
+> > Yes this is for read 
+> > > I'd say the intention is to check whether the count that is
+> > > returned
+> > > is
+> > > correct. If he did this with the first read() only than he'd know
+> > > that
+> > > thecount is correct if the requested amount was available.
+> > > Therefore
+> > > he
+> > > then alters the offset by ten (he could also have just reduced
+> > > the
+> > > size
+> > > of the buffer imho) and thus the second read has to return the
+> > > correct
+> > > number of bytes which is 10 less than requested.
+> > > 
+> > 
+> > the code is my my one ive written today to check this issue.
+> > but for me it was not 100% CLEAR what the expected test is.
+> 
+> and THAT was not clear from your question. ALSO the authors of the
+> test evaluation mention that there is a partial test for this, but
+> only
+> 
+> ---<snip>---
+>         Missing test case for (1): offset is advanced.
+> ---<snip>---
+> 
+> that would have been of interest as well ...
+;)
+> 
+> Looks to me like your pseudo-code matches the expected test-case.
+> 
+ok thx
+> andi
+> 
+> > > So a basic test if
+> > > 
+> > > -> the offset is counted correctly, and
+> > > -> if the return value of read is correct
+> > > 
+> > > andi
+> > > 
+> > > > 
+> > > > ????
+
+
+	look at timerfd_create(): read()  testcase (11)
+	errno is set to EINVAL if fd was created via a call to
+        timerfd_create(2) and the wrong size buffer was given to read();
+        -1 is returned.
+
+	first shot on timerfd_create() not much programmed with that function in the past.
+	read manpage...and code some small programm
+	at this stage i would say that we are only considered files in our hazop and this testcase
+	is obsolete at the moment but for learing ltp i think its a good example and
+	i think we would need timer someway in our usecase....
+	test checked in in ltp repo under syscall/read/read06.c
+	
+

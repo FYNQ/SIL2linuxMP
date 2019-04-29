@@ -1,0 +1,14 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=f24c906091454ef0daa8bb9e7f5dfae727ecf32a
+Bug-fix commit:      https://patchwork.kernel.org/patch/10374085/
+
+Assessment: Use after Free
+Defect-Type: Bad Access (Read)
+Confidence: low
+Locality: local
+Rationale: The value shown in an error message was maybe already freed when the message is printed. This causes an access to a no longer existent value. The fix is printing other values.
+
+
+Notes:
+	this seems to be really 'special' defect. But since I couldn't bend other definitions I had to introduce a new defect-type.
+
+CWE-825: Expired Pointer Dereference

@@ -1,0 +1,168 @@
+**** BEGIN LOGGING AT Fri May 20 13:40:04 2016
+
+May 20 13:40:04 *	Now talking on #sil
+May 20 15:36:09 *	localhost (hofrat@i.love.debian.org) has joined #sil
+May 20 15:36:48 <localhost>	Hi - sorry hab erst mit verzoegerung die mail gesehen.
+May 20 15:37:08 <localhost>	telephon liegt jedenfalls hier bei mir - geleutet hats nicht :(
+May 20 15:37:12 <andi>	kein Problem
+May 20 15:37:38 <andi>	14:06 hab ich angerufen ...
+May 20 15:37:42 <andi>	und es hat auch geläutet.
+May 20 15:38:29 <andi>	Auf jeden Fall hab ich jetzt auf den 4 boards (2x rpi3 2xpine64) DB4SIL2 laufen
+May 20 15:38:38 <localhost>	kann sein - die basestation ist ja auch verbunden - aber das telephon hat nicht geleutet 
+May 20 15:38:43 <localhost>	ok - also agenda ?
+May 20 15:38:45 <andi>	Verarbeitung am "server" (im moment nur ein quad-core atom)
+May 20 15:39:36 <andi>	nur die SSD am server is fast voll :-)
+May 20 15:40:16 <andi>	und mein Problem ist immer noch munin ... fuckein systemd. unter wheezy hatte ich damit nie irgendwelche probleme :-(
+May 20 15:40:30 <andi>	agenda == weekly meeting. du wolltest ein leeres Form herrichten :-)
+May 20 15:41:38 <localhost>	yup - wollte ich 
+May 20 15:42:07 <localhost>	hab mirs als TODO aufgeschrieben.
+May 20 15:42:43 <localhost>	also schreib ich mal fuer DB4SIL2 auf
+May 20 15:42:43 <localhost>	.
+May 20 15:42:44 <localhost>	DB4SIL2:
+May 20 15:42:44 <localhost>	  - 4 embedded board operationsal
+May 20 15:42:44 <localhost>	  - server currently atom board - needs to be replaced
+May 20 15:42:44 <localhost>	  - next steps:
+May 20 15:42:44 <localhost>	    o solve munin problem (systemd issue ?)
+May 20 15:42:47 <localhost>	    o data merge concept (proposal sent by mail)                                
+May 20 15:42:47 <localhost>	.
+May 20 15:42:49 <localhost>	passt das so ?
+May 20 15:43:21 <localhost>	.
+May 20 15:43:22 <localhost>	  - next steps:
+May 20 15:43:22 <localhost>	    o solve munin problem (systemd issue ?) (andi)                              
+May 20 15:43:22 <localhost>	    o data merge concept (proposal sent by mail) (andi)
+May 20 15:43:23 <localhost>	.
+May 20 15:43:30 <localhost>	...assignemtn fehlte...
+May 20 15:45:31 <andi>	ok. bin davon ausgegangen dass das eh alles ich bin :-)
+May 20 15:45:55 <localhost>	ja eh - aber das soll ja irgendwo auch eindeutig sein.
+May 20 15:46:11 <andi>	ja, das mit munin is komisch. ich kann die embedded boards testen (mit telnet drauf und daten abholen) -- das geht.
+May 20 15:46:47 <andi>	aber der server holt sich die daten ned und versuchts auch gar ned (lt. logfile)...
+May 20 15:47:37 <localhost>	hast du mal im bts geschaut ?
+May 20 15:48:01 <andi>	bts?
+May 20 15:48:46 <localhost>	bugtracking system
+May 20 15:48:51 <localhost>	bugs.debian.org
+May 20 15:49:41 <andi>	achso. nein, noch nicht, aber ich wäre auch davon ausgegangen,d ass das beim googlen ziemlich weit oben angezeigt worden wäre wenn da
+May 20 15:49:47 <andi>	was drin wäre.
+May 20 15:49:51 <andi>	kann ich aber noch checken.
+May 20 15:50:33 <localhost>	stimmt warscheinlich aber who knows - hab schon erlebt das bei google sachen nicht auftauchen von denen ich genau weiss wo sie sind (z.B. die diss vom Fan Ye hab ich unlengst mit
+May 20 15:50:42 <localhost>	terms gesucht die sicher drinn sind)
+May 20 15:51:16 <localhost>	.
+May 20 15:51:41 <localhost>	Ausser DB4SIL2 - nochwas was ich aufnehmen sollte ?
+May 20 15:52:07 <localhost>	HW maessig ist da nochwas offen ?
+May 20 15:52:31 <andi>	ja einiges.
+May 20 15:52:35 <localhost>	...und diese tools/scripts fuers Pi sind die eingscheckt ?
+May 20 15:52:55 <andi>	auf den boards laufen jetzt die noch die non-rt kernel die im .img drauf sind.
+May 20 15:53:25 <andi>	da gibts keine speziellen tools, das ist das ganz normale test_client.py vom db4sil2
+May 20 15:53:53 <andi>	die posixtestsuite muss ich noch crosscompile -- im moment verwend ich nur unix tools als test executables...
+May 20 15:54:00 <andi>	aber sonst gibts keine Einschränkungen.
+May 20 15:54:48 <localhost>	ok - hab ich dazugeschmissen - sonst noch was ?
+May 20 15:54:56 <localhost>	.
+May 20 15:54:57 <localhost>	DB4SIL2:
+May 20 15:54:57 <localhost>	  - 4 embedded board operationsal - 19" rack
+May 20 15:54:57 <localhost>	  - server currently atom board - needs to be replaced
+May 20 15:54:57 <localhost>	  - some simple tools for controlling relayboards (test_client.py)
+May 20 15:54:57 <localhost>	  - next steps:
+May 20 15:54:59 <localhost>	    o solve munin problem (systemd issue ?) (andi)
+May 20 15:54:59 <localhost>	    o data merge concept (proposal sent by mail) (andi)
+May 20 15:55:01 <localhost>	    o get RT kernels on all of the boards (currently non-RT distro
+May 20 15:55:01 <localhost>	      kernels in use) (andi)
+May 20 15:55:03 <localhost>	    o crossbuild posixtestsuit for ARM (andi)                                   
+May 20 15:55:03 <localhost>	    o start using other test-cases as well (andi)
+May 20 15:55:04 <localhost>	.
+May 20 15:55:09 <andi>	nope. ausser den certfarm/DB4SIL2 gschicten mach ich grad nix.
+May 20 15:55:29 <andi>	hardwaremäßig hab ich gestern die power Geschichten im subrack halbwegs in ordnung gebracht.
+May 20 15:56:01 <andi>	Jetzt is hinten ein stücker plexiglas angebracht auf dem eine Reihe USB stecker montiert sind die die 5V vom PC Netzteil bekommen.
+May 20 15:56:09 <andi>	d.h. das ist jetzt auch halbwegs in Ordnung.
+May 20 15:56:40 <localhost>	ok - abschaetzung wie weit in % das rack ist ? 80% done ?
+May 20 15:56:53 <localhost>	,,,also das test-subrack
+May 20 15:57:48 <andi>	Hardwaremäßig sollte das ziemlich passen -- außer eben dann die echten boards einbauen. Und die bekannten Probleme mit den reset pins auf den raspberry pis gibts auch nocht.
+May 20 15:57:56 <andi>	80% wird passen.
+May 20 15:58:42 <localhost>	ok - dann definieren wir das in diesem ersten subrack keine weiteren boards dazukommen - das ist das test-setup fuer die embedded DB4SIL2 und wird "as-is" mal vollstaendig integriert
+May 20 15:59:09 <localhost>	- somit ist das jetzt:
+May 20 15:59:10 <localhost>	.
+May 20 15:59:11 <localhost>	DB4SIL2:
+May 20 15:59:11 <localhost>	  - 4 embedded board operationsal - 19" subrack 80% done
+May 20 15:59:11 <localhost>	  - server currently atom board - needs to be replaced
+May 20 15:59:11 <localhost>	  - some simple tools for controlling relayboards (test_client.py)
+May 20 15:59:11 <localhost>	  - next steps:
+May 20 15:59:13 <localhost>	    o solve munin problem (systemd issue ?) (andi)
+May 20 15:59:13 <localhost>	    o data merge concept (proposal sent by mail) (andi)
+May 20 15:59:15 <localhost>	    o get RT kernels on all of the boards (currently non-RT distro
+May 20 15:59:15 <localhost>	      kernels in use) (andi)
+May 20 15:59:17 <localhost>	    o crossbuild posixtestsuit for ARM (andi)
+May 20 15:59:17 <localhost>	    o start using other test-cases as well (andi)
+May 20 15:59:19 <localhost>	    o replace atom test-server with actual server (i7) (andi)                   
+May 20 15:59:19 <localhost>	    o setup server and rack space in server room (hofrat)
+May 20 15:59:21 <localhost>	.
+May 20 15:59:32 <localhost>	...BTW die meeting form die leere gibts eigentlich eh nur fuer TIP
+May 20 15:59:57 <andi>	ok. so passt das.
+May 20 16:00:21 <andi>	dann könnten wir das bei dir integrieren sobald du den serverraum soweit hast...
+May 20 16:00:36 <localhost>	yup
+May 20 16:01:27 <localhost>	der pointer zur gamma distribution ist eingtlich nur gamma distributionen in R rechnen/ausgeben -das war aber nicht das probolem - es geht um das fitting - das machen die scheinbar manuell - werde mir das was basteln muessen
+May 20 16:01:34 <localhost>	im wesentlichen ist das mal so
+May 20 16:01:47 <andi>	ok, ich hab das ned so genau gelesen...
+May 20 16:02:11 <andi>	aber ich dachte das dein Problem ist dass du das mit papier und bleistift machst.
+May 20 16:02:20 <localhost>	1) parameter abschaetzen (z.B. mean als erster anhaltspunkt)
+May 20 16:02:40 <localhost>	2) uptimized fit (least square oder so)
+May 20 16:03:11 <localhost>	aber was ich wirklich will ist eigentlich MLE und da haeng ich noch
+May 20 16:03:29 <localhost>	sollte mit R auch gehen aber das muss ich mir da scheinbar doch selber schreiben (schau mir grad module an)
+May 20 16:03:48 <localhost>	fuer cyclictest daten (first target - since its the simplest) 
+May 20 16:04:08 <localhost>	Ill start this based on raw data from QA-Farm
+May 20 16:04:40 <localhost>	next target is the patch problem - I have a solution I think - nust need to see that it is sound before showing it around (thats where the learning basics comes in again...)
+May 20 16:04:50 <localhost>	so overall the state is
+May 20 16:04:50 <localhost>	.
+May 20 16:04:51 <localhost>	PRA/LOPA
+May 20 16:04:51 <localhost>	  - mostly lots of background reading in the past weeks (50% done)
+May 20 16:04:51 <localhost>	  - statistics - parameter estimation of gama distributions
+May 20 16:04:51 <localhost>	    MLE vs parameter estimation methods - playing with R (20%)
+May 20 16:04:53 <localhost>	  - Extreemvalue distribution (Type I/II)                                       
+May 20 16:04:53 <localhost>	  - epistemic distributions suitable for prior distributions
+May 20 16:04:55 <localhost>	    uniform, triagle (expert opinion), lognormal (not really clear why
+May 20 16:04:55 <localhost>	    that is recommended though).
+May 20 16:04:57 <localhost>	  - next steps:
+May 20 16:04:57 <localhost>	    o example based on cyclictest data -> with extremvalue distributions
+May 20 16:04:59 <localhost>	      (hofrat)
+May 20 16:04:59 <localhost>	    o simple PRA example for systematic fault estimation based on 
+May 20 16:05:01 <localhost>	      actual data (bugzilla or the like) (hofrat)
+May 20 16:05:01 <localhost>	.
+May 20 16:05:28 <localhost>	...missed...
+May 20 16:05:29 <localhost>	    o example based on total number of paths estimation
+May 20 16:05:29 <localhost>	      (DB4SIL2) (hofrat)                                                        
+May 20 16:05:30 <localhost>	.
+May 20 16:05:47 <localhost>	so thats it - thats what Im working on (slowly crawling is a better description...)
+May 20 16:05:59 <localhost>	.
+May 20 16:06:34 <localhost>	I will need a review meeting next week or in 2 weeks latst for some of my statistic jugling - Im quite unsure about a few things that Im doing ...
+May 20 16:07:01 <andi>	oh, I checked on the LOPA book today... it seems it got lost somewhere ... it was sceduled to arrive on 26.4 but did not. So tried to contact the seller today...
+May 20 16:07:11 <andi>	lets see if something comes back ...
+May 20 16:07:34 <andi>	ok, so I should start studying so I am able to actually review ...
+May 20 16:07:55 <localhost>	well if not then you can have my copy next time - I think those parts that I need at this moment shoudl be digested by next week
+May 20 16:08:02 <localhost>	.
+May 20 16:08:05 <localhost>	last point management
+May 20 16:08:06 <localhost>	.
+May 20 16:08:07 <localhost>	Management:
+May 20 16:08:07 <localhost>	  Defined process for weekly meetings -> OTorg                                  
+May 20 16:08:07 <localhost>	  TODO: Prepare weekly meeting form (hofrat) for intermediate PIP phase
+May 20 16:08:08 <localhost>	.
+May 20 16:08:09 <andi>	yeah, but still, we payed for it.
+May 20 16:08:20 <localhost>	thats really it for this meeting - more next time
+May 20 16:08:48 <localhost>	sure - just if it turns out to be a bottleneck then you can take my copy in the meantime.
+May 20 16:09:50 <andi>	ok. 
+May 20 16:10:07 <localhost>	BTW: KUKA seems to really be gearing up for reviews - now if we can get them to fix the workflow then they really could be a key player and THAT would resolve the deadlock for SIL2LinuxMP
+May 20 16:10:30 <andi>	too early for optimism :-)
+May 20 16:11:01 <localhost>	...ha - optimism is prove-in-use !
+May 20 16:12:33 <localhost>	ok - thats it from my side - Im just sending you eamil
+May 20 16:12:46 <localhost>	about two books I would like to order (not work realted)
+May 20 16:12:51 <localhost>	could you check if you can get them ?
+May 20 16:13:27 <andi>	sure.
+May 20 16:13:56 <localhost>	ok - so next friday 14:00 next IRC session ? May 27 2016 that is
+May 20 16:14:02 <andi>	ok. then ... let me know when you are done with the server-room / when we cans tart to integrate.
+May 20 16:14:24 <andi>	If you want do it later I could quickly check... I think next week it should also be possible to do it later.
+May 20 16:15:42 <localhost>	integration should be ok by end of May - I finisched up the back wall yesteday - sidewal today - then its "only" the floor left :)
+May 20 16:15:57 <localhost>	14:00 is fine for georg I think so thats ok.
+May 20 16:16:57 <andi>	ok. 
+May 20 16:17:10 <andi>	should I check the irc log into SIL2LinuxMP repo?
+May 20 16:17:16 <localhost>	goody - thanks !
+May 20 16:17:59 <localhost>	yes - check it in - and Ill try to be properly prepared nex week - I got really lost with MLE of gamma distributions today and completly forgot about it.
+May 20 16:18:30 <andi>	ok. 
+May 20 16:18:44 <andi>	have fun with your wall :-)
+May 20 16:19:20 <localhost>	....thanks I´ll go enjoy myself..
+May 20 16:19:36 *	localhost has quit (Quit: jumping into fun...)

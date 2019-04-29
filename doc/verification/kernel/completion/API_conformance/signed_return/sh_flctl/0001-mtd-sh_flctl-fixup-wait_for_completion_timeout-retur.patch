@@ -1,0 +1,61 @@
+From 0be1cd991466aa8d2d3947cec866a97bb0635f8a Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Fri, 1 May 2015 10:22:51 +0200
+Subject: [PATCH 1/2] mtd: sh_flctl: fixup wait_for_completion_timeout return
+ handling
+
+wait_for_completion_timeout returns unsigned long not int so the check for
+<= should be == and the type unsigned long. This fixes up the return value
+handling and returns -ETIMEDOUT on timeout rather than 0.
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+call sites: 
+read_fiforeg,write_ec_fiforeg assume > 0 == success
+and the comment in flctl_dma_fifo0_transfe states
+        /* ret > 0 is success */
+        return ret;
+since it is only checking for > 0 in the callsites 
+returning -ETIMEDOUT should be fine.
+
+Patch was compile tested with ap325rxa_defconfig (implies
+CONFIG_MTD_NAND_SH_FLCTL=y)
+
+Patch is against 4.1-rc1 (localversion-next is -next-20150501)
+
+ drivers/mtd/nand/sh_flctl.c |    6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/mtd/nand/sh_flctl.c b/drivers/mtd/nand/sh_flctl.c
+index c3ce81c..0a44b75 100644
+--- a/drivers/mtd/nand/sh_flctl.c
++++ b/drivers/mtd/nand/sh_flctl.c
+@@ -354,6 +354,7 @@ static int flctl_dma_fifo0_transfer(struct sh_flctl *flctl, unsigned long *buf,
+ 	dma_cookie_t cookie = -EINVAL;
+ 	uint32_t reg;
+ 	int ret;
++	unsigned long time_left;
+ 
+ 	if (dir == DMA_FROM_DEVICE) {
+ 		chan = flctl->chan_fifo0_rx;
+@@ -388,13 +389,14 @@ static int flctl_dma_fifo0_transfer(struct sh_flctl *flctl, unsigned long *buf,
+ 		goto out;
+ 	}
+ 
+-	ret =
++	time_left =
+ 	wait_for_completion_timeout(&flctl->dma_complete,
+ 				msecs_to_jiffies(3000));
+ 
+-	if (ret <= 0) {
++	if (time_left == 0) {
+ 		dmaengine_terminate_all(chan);
+ 		dev_err(&flctl->pdev->dev, "wait_for_completion_timeout\n");
++		ret = -ETIMEDOUT;
+ 	}
+ 
+ out:
+-- 
+1.7.10.4
+

@@ -1,0 +1,29 @@
+
+drivers/mtd/nand/sh_flctl.c:flctl_dma_fifo0_transfer
+
+config:
+  arch/sh/configs/ap325rxa_defconfig:CONFIG_MTD_NAND_SH_FLCTL=y
+  arch/sh/configs/sdk7786_defconfig:CONFIG_MTD_NAND_SH_FLCTL=m
+
+file:
+  0001-mtd-sh_flctl-fixup-wait_for_completion_timeout-retur.patch
+  0002-mtd-sh_flctl-fix-allignment-of-function-argument.patch
+  finding: unused variable
+    0003-mtd-sh_flctl-remove-unused-variable-and-assignment.patch
+
+
+mail: mtd-sh_flctl
+ --to="David Woodhouse <dwmw2@infradead.org>" --cc="Brian Norris <computersforpeace@gmail.com>" --cc="Vinod Koul <vinod.koul@intel.com>" --cc="Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>" --cc="Kuninori Morimoto <kuninori.morimoto.gx@renesas.com>" --cc="Wolfram Sang <wsa@the-dreams.de>" --cc="Arnd Bergmann <arnd@arndb.de>" --cc="linux-mtd@lists.infradead.org" --cc="linux-kernel@vger.kernel.org" 
+
+sent:
+ May 1 2015
+ V2 May 2 2015
+
+call sites
+read_fiforeg,write_ec_fiforeg assume != 0 == success
+and the comment in flctl_dma_fifo0_transfe states
+        /* ret > 0 is success */
+        return ret;
+since it is only checking for > 0 in the callsites
+returning -ETIMEDOUT should be fine.
+

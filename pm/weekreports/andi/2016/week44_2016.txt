@@ -1,0 +1,40 @@
+31.10.:
+	looked into the problem of showing that the growth of the kernel is
+	relatively continuous, and if there are jumps, they should be explainable.
+	
+	One idea I had for this, was to create a graph were directories and files
+	are the nodes, and their relation ship (file in direcotry, etc.) as edges.
+	And make an animation of the graph growing over time. The question is, how
+	to best do this, so I look at different libraries, most notably: networkx
+
+
+01.11.: AUSTRIAN HOLIDAY
+
+02.11. & 03.11.:
+	All the different graph plotting frameworks I looked at are bloated, difficult
+	to install, and don't offer the thinks I need, so I figured the best way to
+	do this, is to draw graphs with graphviz, and then use ffmeg to create an
+	animation / movie out of the resulting graphs, e.g. like this:
+
+ffmpeg -r 1 -pattern_type glob -i '*.png' -s 2880x2667 -c:v libx264 -qscale 10 test.mp4
+
+	One problem with this is, that if the .png are done indiviually, adding just one
+	node will impact the layouting algorithm and the graph won't be just growing
+	but nodes are moving around between frames.
+
+	One solution I am looking at is to go through all relevant version (currently
+	just hardcoded into the git command in the python code) and create a graph
+	of all files and directories ever added in grey. and then, the files and
+	directories in the version displayed in the frame are colored. This way, they
+	SHOULD hopefully all stay in the same place.
+
+	After discussion with georg, another way to do this would be, to have a graph
+	routed and then add/remove nodes as needed by the version. This seems a very
+	good option as well, but the first test i did failed -- doing the pre-routed
+	graph was not a problem, BUT converting it to a .png somehow rerouted agaoin...
+	maybe I did something wrong, so I need to look at that again.
+
+	Anyhow, for actual analysis it is probably better to simply plot the nur.
+	of directories, files over time and add some other values like mean of files
+	per directories, nr. of files added per version ... that will be better
+	suitable for analysis.

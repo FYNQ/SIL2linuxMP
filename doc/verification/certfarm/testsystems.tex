@@ -1,0 +1,56 @@
+\section{Test Systems}
+
+Since we do not have an actual hardware at the moment (September 2016), we set the first subrack up with low-cost systems, namely two raspbery pi3 (https://www.raspberrypi.org/products/raspberry-pi-3-model-b/)
+and pine64 (https://www.pine64.com/product), as we expect the actual
+SIL2LinuxMP hardware to be an arm64 platform and both of these boards
+feature an arm64 \gls{cpu}. 
+
+The four boards are available in OpenTechs LAN via the following configurations (ip address, users and passwords):
+
+\begin{verbatim}
+192.168.1.181	rpi3-1.certfarm
+	user:	pi
+	passwd: raspberry
+	user:	root
+	passwd: nopasswd
+
+192.168.1.182	rpi3-2.certfarm
+	user:	pi
+	passwd: raspberry
+	user:	root
+	passwd: nopasswd
+
+192.168.1.184	pine64-1.certfarm
+	user:	pine64user
+	passwd: password
+	user:	root
+	passwd: nopasswd
+
+192.168.1.185	pine64-2.certfarm
+	user:	debian
+	passwd: debian
+	user:	root
+	passwd: nopasswd
+\end{verbatim}
+
+In addition we have the NFS server for storage of ouput data from the certfarm
+(e.g. DB4SIL2), this server also runs munin, as well as the \texttt{controlpi}, an
+older raspberry pi, which has a relay card connected, which can be
+used to reboot the test targets remotely, and which can be used to
+get a serial connection to the test systems.
+
+These two systems can be accessed via the OpenTech LAN as well:
+
+\begin{verbatim}
+192.168.1.108	FSBACKUP.certfarm (NFS + Munin for certfarm)
+	user:	sil4
+	passwd: nopasswd
+	user:	root
+	passwd: nopasswd
+
+192.168.1.180	controlpi.certfarm
+	user:	pi
+	passwd: raspberry
+	user:	root
+	passwd: nopasswd
+\end{verbatim}

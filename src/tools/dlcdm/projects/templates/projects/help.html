@@ -1,0 +1,294 @@
+{% extends parent_template|default:"base.html" %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block org_content %}
+
+
+<h2> Encoding of Download Links</h2>
+
+<p class="note">
+NOTE: In the following you need to replace HOSTNAME by your hostname or IP
+address (and if applicable Portnumber).</p>
+
+<h3> Commit Data </h3>
+
+<p class="dllink">
+http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/commit_data.csv
+</p>
+
+<p class="desctext">
+Downloading this .csv file gives you a file with the following columns:
+</p>
+
+<table class="ftable">
+	<th> Column </th>
+	<th> Type </th>
+	<th> Explanation</th>
+	<tr>
+		<td> hash </td>
+		<td> String </td>
+		<td> SHA1 hash of the GIT commit.</td>
+	</tr>
+	<tr>
+		<td> author</td>
+		<td> String </td>
+		<td> Name of the commits Author.</td>
+	</tr>
+	<tr>
+		<td> authored_date </td>
+		<td> String </td>
+		<td> Date on which the commit was written.</td>
+	</tr>
+	<tr>
+		<td> lines_added </td>
+		<td> Integer </td>
+		<td> The number of lines added by this commit. </td>
+	</tr>
+	<tr>
+		<td> lines_removed </td>
+		<td> Integer </td>
+		<td> The number of lines added by this commit. </td>
+	</tr>
+	<tr>
+		<td> is_a_merge </td>
+		<td> Boolean </td>
+		<td> Indicates whether this commit is a merge or not. </td>
+	</tr>
+	<tr>
+		<td> nr_introduced_bugs </td>
+		<td> Integer </td>
+		<td> The number of bugs in this commit -- This is the number of Fixes: Tags in other commits that point to this commit. </td>
+	</tr>
+
+</table>
+
+<p class="desctext">
+In addition to the above shown download of all commits in a project, the
+downloaded data can be restricted to certain sets. This can either be:
+</p>
+
+<ul>
+	<li>Restricted by git tags.</li>
+	<li>Restricted by Time again offers to options:</li>
+	<ul>
+		<li>Restricted by Month and Year.</li>
+		<li>Restricted by a From- and To-Date.</li>
+	</ul>
+</ul>
+
+<h4> Restricted by git tags.</h4>
+
+<p class="desctext">
+In the current version this is restricted to the version tags of linux trees, were the
+version starts with a "v" and then the version numbers. However in the version number,
+the dots are replaced by underscores, so e.g. "v4.4" becomes "v4_4".
+</p>
+
+<p class="desctext">
+The overall link structure looks as follows:
+</p>
+
+<p class="dllink">
+http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/v&lt;FromVersion&gt;/v&lt;ToVersion&gt;/developer_data.csv
+</p>
+
+<h4> Restricted by Month and Year.</h4>
+
+<p class="desctext">
+The purpose of this functionality is to allow easy download of data per-Month.
+</p>
+
+<p class="desctext">
+The overall link structure looks as follows:
+</p>
+
+<p class="dllink">
+http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/&lt;YEAR&gt;/&lt;MONTH&gt;/developer_data.csv
+</p>
+
+<h4> Restricted by Month and Year.</h4>
+
+<p class="desctext">
+The purpose of this functionality is to allow easy download of data in a certain
+time-frame other than month (see above).
+</p>
+
+<p class="desctext">
+The overall link structure looks as follows:
+</p>
+
+<p class="dllink">
+http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/&lt;FromDate&gt;/&lt;ToDate&gt;/developer_data.csv
+</p>
+
+<h3> Developer Data </h3>
+
+<p class="dllink">
+http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/developer_data.csv
+</p>
+
+<table class="ftable">
+	<th> Column </th>
+	<th> Type </th>
+	<th> Explanation</th>
+	<tr>
+		<td>name</td>
+		<td>String</td>
+		<td>The developers name.</td>
+	</tr>
+	<tr>
+		<td>commits</td>
+		<td>Integer</td>
+		<td>The number of commits in by this developer in the project.</td>
+	</tr>
+	<tr>
+		<td>signed_commits</td>
+		<td>Integer</td>
+		<td>Number of commits with a Signed-Off-By tag from this developer.</td>
+	</tr>
+	<tr>
+		<td>reviewed_commits</td>
+		<td>Integer</td>
+		<td>Number of commits with a Reviewed-By tag from this developer.</td>
+	</tr>
+	<tr>
+		<td>acked_commits</td>
+		<td>Integer</td>
+		<td>Number of commits with an Acked-By tag from this developer.</td>
+	</tr>
+	<tr>
+		<td>tested_commits</td>
+		<td>Integer</td>
+		<td>Number of commits with a Tested-By tag from this developer.</td>
+	</tr>
+	<tr>
+		<td>reported_commits</td>
+		<td>Integer</td>
+		<td>Number of commits with a Reported-By tag from this developer.</td>
+	</tr>
+</table>
+
+<h3> Individual Developer Data </h3>
+
+
+<p class="dllink">
+ http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/developer_&lt;DEVELOPERSLUG&gt;.csv
+</p>
+
+<table class="ftable">
+	<th> Column </th>
+	<th> Type </th>
+	<th> Explanation</th>
+	<tr>
+		<td>hash</td>
+		<td>String</td>
+		<td>Hash of a commit authored by this developer.</td>
+	</tr>
+	<tr>
+		<td>author</td>
+		<td>String</td>
+		<td>The name of the author... again -- we should actually know that. We might just remove this!??</td>
+	</tr>
+	<tr>
+		<td>authored_date</td>
+		<td>String</td>
+		<td>Date string of the date when the commit was authored.</td>
+	</tr>
+	<tr>
+		<td>is_a_merge</td>
+		<td>Boolean</td>
+		<td>Indicates whether or not this is a merge or a regular commit.</td>
+	</tr>
+
+</table>
+
+
+<h3> FixesTag Data </h3>
+
+<p class="dllink">
+ http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/fixes_data.csv
+</p>
+
+<table class="ftable">
+	<th> Column </th>
+	<th> Type </th>
+	<th> Explanation</th>
+	<tr>
+		<td>fixed_commit__hash</td>
+		<td>String</td>
+		<td>Hash of the commit this <b>Fixes:</b> tag is located in (Fixing Commit).</td>
+	</tr>
+	<tr>
+		<td>fixed_commit__author</td>
+		<td>String</td>
+		<td>Author of the commit this <b>Fixes:</b> tag is located in (Fixing Commit).</td>
+	</tr>
+	<tr>
+		<td>fixed_commit__authored_date</td>
+		<td>String</td>
+		<td>authored_date of the commit this <b>Fixes:</b> tag is located in (Fixing Commit).</td>
+	</tr>
+	<tr>
+		<td>intro_hash</td>
+		<td>String</td>
+		<td>Hash of the commit as found in the <b>Fixes:</b> tag. (Fixed Commit).</td>
+	</tr>
+	<tr>
+		<td>intro_commit__hash</td>
+		<td>String</td>
+		<td>Hash of the commit as resolved from the intro_hash (Fixed Commit).</td>
+	</tr>
+	<tr>
+		<td>intro_commit__author</td>
+		<td>String</td>
+		<td>Author of the commit as resolved from the intro_hash (Fixed Commit).</td>
+	</tr>
+	<tr>
+		<td>intro_commit__authored_date</td>
+		<td>String</td>
+		<td>authored_date of the commit as resolved from the intro_hash (Fixed Commit).</td>
+	</tr>
+	<tr>
+		<td>time_to_fix</td>
+		<td>Integer</td>
+		<td>The duration between fixed_commit__authored_date and intro_commit__authored_date in <b>days</b></td>
+	</tr>
+</table>
+
+<p class="note">
+NOTE: The time_to_fix is limited to days, as it is not seen advantageous to go into more detail, because the range is from 0 to a few thousand days and hours won't make a big difference AND due to the time-zones this would turn into an unnecessary endeavour.
+</br>
+Therefore we decided to stick with days.
+</p>
+
+<h3> Checkpatch Data </h3>
+
+<p class="dllink">
+ http://&lt;HOSTNAME&gt;/commitdm/&lt;PROJECTNAME&gt;/checkpatch_data.csv
+</p>
+
+<table class="ftable">
+	<th> Column </th>
+	<th> Type </th>
+	<th> Explanation</th>
+	<tr>
+		<td>chash</td>
+		<td>String</td>
+		<td>Hash of the Commit this checkpatch data is for.</td>
+	</tr>
+	<tr>
+		<td>checkpatch_errors</td>
+		<td>Integer</td>
+		<td>Number of Checkpatch errors in this commit.</td>
+	</tr>
+	<tr>
+		<td>checkpatch_warnings</td>
+		<td>Integer</td>
+		<td>Number of Checkpatch warnings in this commit.</td>
+	</tr>
+
+</table>
+{% endblock %}

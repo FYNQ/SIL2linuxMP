@@ -1,0 +1,949 @@
+\begin{frame}
+\frametitle{Debian GNU/Linux - Outline}
+
+\begin{itemize}
+\item Why Debian GNU/Linux
+\item Short Overview
+\item Packages and Releases
+\item Organisation and Policies
+\item Bug-Tracking
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Why Linux}
+
+\small{
+\begin{verbatim}
+>  Other than the fact Linux has a cool name, could 
+>  someone explain why I should use Linux over BSD?
+
+No.  That's it.  The cool name, that  is.  We  worked 
+very hard  on creating  a  name that  would appeal to 
+the majority of people, and  it  certainly  paid off: 
+thousands of  people  are using linux just to be able 
+to say "OS/2? Hah. I've got Linux. What a cool name". 
+386BSD made the mistake  of  putting a lot of numbers 
+and weird abbreviations into the name, and is scaring 
+away  a  lot  of  people  just because  it sounds too
+ technical.
+
+        -- Linus
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Why Debian ?}
+
+\begin{itemize}
+\item Long Term
+\item Stable Policies
+\item Large Community
+\item Winde Architecture support
+\item Security
+\item Availability of resrouces
+\end{itemize}
+
+That is not saying other distributions are bad or don't concieder these issues!
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian intro}
+
+\begin{itemize}
+\item Kernel: Linux (Hurd/kFreeBSD in the works)
+\item Core Software: a lot of GNU software
+\item Addons: Other free software projects
+\item Non-Free: integration of contrib/non-free software
+\item 
+ \begin{itemize}
+  \item Debian lenny 29k packages
+  \item Debian squeeze 32k++ packages
+  \item Debian wheezy 37++ packages
+ \end{itemize}
+\end{itemize}
+
+  All packages in Debian are free according to the Debian Free Software Guidelines
+  
+\end{frame}
+
+\begin{frame}
+\frametitle{Resources Overview}
+
+\begin{itemize}
+\item Home-Page: www.debian.org and local mirrors www.at.debian.org 
+\item The Mailing lists: http://lists.debian.org/
+\item IRC Channels for on-line help:\\
+  http://www.at.debian.org/doc/developers-reference/resources.html\#irc-channels
+\item Development Policies and DLC
+\item QA: http://qa.debian.org/
+\item Documentation and Test Systems 
+\item Licensing and Legal Information 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{The organisation of Debian}
+
+Its center piece is the The Constitution
+http://www.at.debian.org/devel/constitution
+
+\begin{itemize}
+\item The General Policies: http://www.at.debian.org/doc/debian-policy/
+\item The Organisation: http://www.at.debian.org/intro/organization
+\item Package Maintainers: http://www.at.debian.org/devel/people
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian QA}
+\begin{itemize}
+ \item Coordination of mass bug filings and transitions
+ \item Tracking of maintainers Missing In Action (MIA)
+ \item Development of tools (e.g. Package Tracking System (PTS) and
+   the Developer's Packages Overview
+ \item Constantly running systematic checks on the entire archive and
+   publishing the results at piuparts.debian.org and
+   lintian.debian.org. 
+ \item Mass-bug filing about various problems (of severity important or
+   higher), either detected by piuparts/lintian or by rebuilding the
+   whole archive
+ \item Emergency maintenance of orphaned packages
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Package Tracking System}
+
+\begin{itemize}
+\item mailto: pts@qa.debian.org
+\item subscribe <sourcepackage> [<email>]
+\item unsubscribe <sourcepackage> [<email>]
+\end{itemize}
+
+notification of commits, bugs, maintainer mails, announce of new sources, etc. 
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mailing list overview}
+
+Currently there are 227 mailing lists on lists.debian.org
+
+\sf{
+\begin{itemize}
+\item Users
+\item Developers
+\item Internationalization and Translations
+\item Ports
+\item Bug tracking system
+\item Miscellaneous Debian
+\item Linux Standard Base
+\item Software in the Public Interest
+\item Other
+\end{itemize}}
+
+Mailing list intro/policies: http://www.at.debian.org/MailingLists/
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Introduction to the debian distribution}
+
+\begin{itemize}
+\item Free Software http://www.gnu.org/copyleft/copyleft.html
+\item Open Source http://www.opensource.org/docs/osd
+\item Social Contract:\\
+  http://www.debian.org/social\_contract
+\item Debian Free Software Guidelines
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Free Software Guidlines (DFSG)}
+
+\begin{itemize}
+\item Free Redistribution must be permitted (free or for fee)
+\item Source Code must be provided
+\item Derived Works are permitted based on debian packages
+\item Integrity of The Author's Source Code is protected
+\item No Discrimination Against Persons or Groups
+\item No Discrimination Against Fields of Endeavor
+\item Distribution of License - the license is passed with the SW 
+\item License Must Not Be Specific to Debian - independance from Debian
+\item License Must Not Contaminate Other Software
+\item Example Licenses concidered free GPL,BSD and Artistic
+\end{itemize}
+
+The DFSG was the basis for the OSD !
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Packages}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{What is a Package ?}
+
+\begin{itemize}
+\item The base element of a Debian distribution
+\item Unit of development
+\item Well defined and versioned set of functionality
+\item An instalable/deinstalable - managable entity
+\end{itemize}
+
+In general a system can be keept clean reproducible and manageable if all software installed in package based - mixing packages with source-builds is not a good idea for production systems.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Types of Debian Packages}
+
+\begin{itemize}
+\item main\\
+the actual distribution - guaranteed to be free
+
+\item Contrib\\
+Packages in this area are freely licensed by the copyright holder but depend on other software that is not free.
+\item Non-Free\\
+Packages in this area have some onerous license condition restricting use or redistribution of the software.
+\end{itemize}
+
+ Well defined policies and procedures for different categories of packages
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Debian DLC Overview}
+  
+ Debian distribution development life-cycle
+
+\begin{verbatim}
+ unstable distribution (sid)
+ -> testing distribution (jessi)
+  -> stable distribution (wheezy)
+   ---> point releases of stable distributions (7.8)
+    -> current oldstable (squeeze)
+     -> obsolete stable (lenny,etch,sarge,woody,
+        potato, slink,hamm,bo,rex,buzz)
+\end{verbatim}
+
+ development is at package granularity not distribution granularity. Old releases are to be found at http://archive.debian.org/debian/
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Growth of Distribution}
+
+\begin{itemize}
+ \item lenny: 29k packages
+  \begin{itemize}
+   \item Debian 5.0.0 February 14th, 2009
+   \item 5.0.10 released March 10th, 2012
+  \end{itemize}
+ \item squeeze: 32k packages 
+  \begin{itemize}
+   \item Debian 6.0.0 February 6th, 2011 
+   \item 6.0.10 released July 19th, 2014
+  \end{itemize}
+ \item wheezy: 37k packages
+  \begin{itemize}
+   \item Debian 7.0 May 4th, 2013
+   \item 7.8 released January 10th, 2015
+  \end{itemize}
+\end{itemize}
+
+ The overlap of update/release allows stable transitions in sensitive
+systems.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Stable Distribution}
+
+ stable distribution: the  latest  official release of the Debian GNU/Linux stable and well tested software - changes only if serious bugs or security issues are found.
+
+\begin{itemize}
+\item Debian GNU/Linux 7.8 was released January 10th, 2015
+\item Errata page: http://www.debian.org/releases/stable/errata
+\item Point Release: proposed update
+\small{
+\begin{verbatim}
+  # proposed additions for a point release
+  deb http://ftp.us.debian.org/debian \
+      proposed-updates main contrib non-free
+\end{verbatim}}
+\end{itemize}
+
+If you want to contribute to testing - these proposed updates are not yet
+fully tested. Debian maintainers are very carful to add packages to the
+stable distributions.
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Testing distribution}
+
+\begin{itemize}
+\item intended to become part of the next stable distribution
+\item testing" does not get the timely security updates
+\item Not accepted in testing unless strict criteria are fullfilled 
+\item Packages in testing have no release-critical bugs filed
+\end{itemize}
+
+ If you need someting that is in testing - use it - and report (both failure and success).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Testing is not "wild grounds"}
+
+Current testing: jessie
+
+\begin{itemize}
+\item started as a copy of wheezy
+\item much stabler than unstable or experimental distributions
+\item http://www.debian.org/releases/testing/ for details
+\item by when ?...we said it's done when it's done...
+\end{itemize}
+
+ wheezy now (2015) debian current - but when assessing debian it is crucial to look at how did it get there (QA assessment)
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Unstable - sid}
+
+\begin{itemize}
+\item Packages  in  unstable  are  the  least  tested and may contain problems  severe enough to affect the stability of your system.
+\item "unstable" is also not supported by the security team
+\item development work that is done in Debian, is uploaded  to  this  distribution
+\item Only experienced users should consider using this distribution.
+\item "sid" is subject to massive changes and in-place library updates
+\item using "sid" can (will) result  in  a very "unstable" systems - use at your own risk.
+\end{itemize}
+
+This  distribution  will  never get released;  instead,  packages  from it will propagate into testing and then into a real release.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Arch support}
+
+ Not all packages are supported on all architectures (some simply make no snese - others were not ported) - generally though packages are available for all of the officially supported architectures.
+
+\begin{itemize}
+\item (Alpha)
+\item AMD64, Intel x86, Intel IA-64
+\item ARM, EABI ARM
+\item HP PA-RISC
+\item MIPS (big/little endian)
+\item PowerPC
+\item IBM S/390
+\item SPARC
+\end{itemize}
+
+Check details at http://www.debian.org/releases/stable/ - sometimes support is not (yet) complete or limited to specific cores.
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Policies and Organisation}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Teams}
+
+\begin{itemize}
+\item Debian Release Team 
+\item Debian Infrastructure Team 
+\item Debian Security Team
+\item Debian Audit Team
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Release Team}
+
+http://www.debian.org/intro/organization\#distribution
+
+\begin{itemize}
+\item Debian Management -- $<$debian-release@lists.debian.org$>$
+\item Manager: Adam D. Barratt, Neil McGovern
+\item Stable Release Managemer: Adam D. Barratt,Philipp Kern
+\item Debian Quality Assurance -- $<$debian-qa@lists.debian.org$>$
+\item Testing -- $<$debian-testing@lists.debian.org$>$
+\item Bug Tracking System -- $<$owner@bugs.debian.org$>$
+\item Security Team -- $<$TEAM@SECurity.debian.org$>$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Infrastructure Team}
+
+\begin{itemize}
+\item Server Managment
+\item Web-page management (report 404 to them!)
+\item Management of Debian pools
+\item Mailing list management
+\item Long term Archives
+\end{itemize}
+
+http://www.debian.org/contact\#infrastructure
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Security Team}
+
+Debain Security Team Home Page: http://www.debian.org/security/
+
+\begin{itemize}
+\item focus on security response
+\item security updates
+\item Debian Security Advisories (DSA) http://www.debian.org/
+\item debian-security-announce - DSA announcment list
+\item Maintain Security updates:\\
+  deb http://security.debian.org/ wheezy/updates main contrib non-free
+\item Securing Debian Manual:\\
+  http://www.debian.org/doc/user-manuals\#securing
+\end{itemize}
+
+A security team is not much good without users reporting issues !
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Security Audit Team}
+
+\begin{itemize}
+\item prioritizing packages by security sensitivity
+\item prioritation guidlines: http://www.debian.org/security/audit/packages
+\item proactive code auditing using free tools (i.e. flawfinder,RATS,pscan)
+\item auditing Debian packages for security issues
+\item on finding vulnerabilities -$>$ DSA http://www.debian.org/security/audit/advisories
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Why this policy stuff ?}
+
+ Debian is a large number of developers
+
+\begin{itemize}
+\item working independantly
+\item in different time-zones
+\item changing over time
+\item bound only by the common goals of Debian GNU/Linux
+\end{itemize}
+
+ Keepting this together requires a quite rigit set of rules - far more rigid than found in most commercial companies.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{What do Policies provide ?}
+
+The General Policies: http://www.debian.org/doc/debian-policy/
+
+\begin{itemize}
+\item terminology (namespace management !)
+\item License rules and Coding Style
+\item Package prioritization, section, etc.
+\item Packaging: well defined package content, versioning, path and naming 
+\item call conventions to ensure compatibility
+\item dependency and legacy management 
+\item template and formating conventions to be used
+\item Documentation rules
+\end{itemize}
+
+ Policies are what ensure interoperability of distributed developers and portability of packages.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Specific Policies}
+
+Specific policies for:
+\begin{itemize}
+\item Menu systems
+\item emacs
+\item Languages: perl, Java, Python, php, tcl/tk
+\item Filesystem Hirarchy
+\item CLI
+\item debconf
+\item Databas applications
+\item ...
+\end{itemize}
+
+ The specific policies are an amendment to the general policies.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Bug Tracking}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Assessing Bug-tracking}
+
+A good distribution has good bug-tracking
+
+\begin{itemize}
+\item if there are no bug-reports then that does not mean there are none
+\item if a bug-tracking system is not in use it is no good
+\item if a bug-tracking system is not transparent it helps very little
+\item if users don't take time to report bugs - but-tracking can't help
+\end{itemize}
+
+Debian Bug-tracking is a good starting point for evaluating debian in the context of a particular product
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{The Debian Bug Tracking system}
+
+roughly 700000 bugs reported to date (Feb 2013) \\
+Bugs are:
+
+\begin{itemize}
+\item all bug-reports publically viewable
+\item assigned to maintainers
+\item clasified
+\item tagged during processing 
+\end{itemize}
+
+Asessment: take your package list - check all bugs.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Bug processing}
+
+\begin{itemize}
+\item http://Bugs.debian.org
+\item User message to submit@bugs.debian.org
+\item A bugtracking number is assigned and forwarded to debian-bugs-dist
+\item if the mail contains a "Package" tag with a valid package name the maintainer gets a copy.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Writing a bug-report}
+
+\begin{itemize}
+\item  Send multiple reports for multiple bugs
+\item  Don't file bugs upstream - debian maintainer will do that if its not debian related.
+\item  via e-mail: submit@bugs.debian.org
+\item via web:\\
+ http://www.debian.org/Bugs/Reporting\\
+ http://www.debian.org/Bugs/\#pkgreport
+\end{itemize}
+
+Process documentation ? Yes -$>$ http://www.debian.org/Bugs/Reporting
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Web interface}
+
+\begin{itemize}
+\item http://bugs.debian.org/release-critical/
+\item http://bugs.debian.org/number
+\item http://bugs.debian.org/mbox:number
+\item http://bugs.debian.org/package
+\item http://bugs.debian.org/src:sourcepackage
+\item http://bugs.debian.org/maintainer@email.address
+\item http://bugs.debian.org/from:submitter@email.address
+\item http://bugs.debian.org/severity:severity
+\item http://bugs.debian.org/tag:tag
+\end{itemize}
+
+ http://bugs.debian.org/cgi-bin/pkgreport.cgi?pkg=libc6-i386;dist=stable
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mail report}
+
+\begin{itemize}
+\item mail to: submit@bugs.debian.org
+\item Subject = initial  bug  title  in  the tracking system
+\item Package: $<$packagename$>$
+\item Version: $<$packageversion$>$
+\item The bug-report body
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Bug report body}
+ 
+\begin{itemize}
+\item exact and complete text of any error messages
+\item exactly what to do to demonstrate the problem (screen -L)
+\item package dependencies (with versions)
+\item description of the behavior you find incorrect (sometimes its not!)
+\item System information
+\end{itemize}
+
+suggested fix or patches are of course also most welcome !
+
+\end{frame}
+
+\begin{frame}
+\frametitle{System information}
+
+\begin{itemize}
+\item Debian release details (point release i.e. 5.0.3)
+\item Architecture - i.e. PowerPC (cat /proc/cpuinfo)
+\item kernel version you're using (type uname -a) 
+\item in case of patched kernels infos on the patches 
+\item dpkg -s libc6 (for version information of relevant packages)
+\item if a hardware problem is suspected - incoude all hardware (lspci -v/lsusb -v) 
+\end{itemize}
+  
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Severity of bugs}
+
+Valid severities are: 
+\begin{itemize}
+\item critical 
+\item grave
+\item serious
+\item important
+\item normal
+\item minor
+\item wishlist
+\item fixed
+\end{itemize}
+
+ The severity is generally set by the maintainer - an initial value may be set by the reporter of the bug.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Bug taggs}
+
+Valid tags are:
+
+\begin{itemize}
+\item patch, wontfix, moreinfo, unreproducible, confirmed, pending, fixed
+\item potato, woody, sid, sarge, sarge-ignore, etch, etch-ignore, lenny,
+lenny-ignore, squeeze, wheezy
+\item help, security, d-i, ipv6, lfs, l10n
+\item upstream, experimental, fixed-in-experimental, fixed-upstream
+\end{itemize}
+
+Details of tags at: http://www.at.debian.org/Bugs/Developer
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Debian Bug-reporting system}
+
+\begin{itemize}
+\item aptitude install reportbug; reportbug
+\item apt-get install reportbug
+\item reportbug --file \$(which command\_that\_failed)
+\item emacs: M-x debian-bug (requires debian-el package)
+\end{itemize}
+
+Assessment: well integrated into the debian environment
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Tracking down bugs}
+
+\begin{itemize}
+\item apt-file search file\_you\_suspect
+\item dpkg --status package matched
+\item querybts package-name (part of the reportbug package)
+\item reportbug -q --template  -T  none  -s  none  -S  normal  -b  --list-cc  none -qPACKAGE 
+\end{itemize}
+
+Assessment: Tools support available to aid high quality bug reporting
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mail interface}
+
+\begin{itemize}
+\item mailto: request@bugs.debian.org
+\item subject not relevant - body defined commands (see below)
+\item searchable via http://bugs.debian.org/from:submitter@email.address
+\item response is always 2 mails - protocol+data
+\end{itemize}
+
+Assessment: easy to use fully documented -$>$ Details at http://www.debian.org/Bugs/server-refcard
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mailinterface Commands}
+
+\begin{itemize}
+\item index 
+\item index-summary by-package
+\item index-summary by-number
+\item index-maint
+\item index-packages
+\item index packages package
+\item send bugnumber
+\item send-detail bugnumber
+\end{itemize}
+
+Assessment: sufficiently expressive to allow automation (monitoring!)
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Terminators}
+
+\begin{itemize}
+\item \# comment
+\item quit
+\item stop
+\item thank
+\item thanks
+\item thankyou
+\item thank you
+\item --
+\end{itemize}
+
+Assessment: ... and its a polite tool...
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example: Query}
+
+\sf{
+\begin{verbatim}
+ index-packages
+ thanks
+\end{verbatim}}
+
+ retrieve the list of all packages available 
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Example: Response}
+
+Response (within a few minutes)
+
+\sf{
+\begin{verbatim}
+ Processing commands for control@bugs.debian.org:
+ > index-packages
+ Sending index of packages.
+ > thanks
+ Stopping processing here.
+ Please contact me if you need assistance.
+ Debian bug tracking system administrator
+ (administrator, Debian Bugs database)
+\end{verbatim}}
+
+Assessment: Traceable actions and procedures - status monitoring
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Response Data (2nd mail)}
+
+\sf{
+\begin{verbatim}
+ ...
+     * libc6 (maintainer: GNU Libc Maintainers
+       <debian-glibc@lists.debian.org>) has 193 bugs
+ ... 
+    * libc6-i386 (maintainer: GNU Libc Maintainers
+       <debian-glibc@lists.debian.org>) has 1 bug
+ ...
+\end{verbatim}}
+
+Assessment: status of package available.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Getting details}
+
+\sf{
+\begin{verbatim}
+index packages libc6-i686
+thanks
+\end{verbatim}}
+
+Details for each package can now be retrieved that will provide full bug information.
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Details: Response}
+
+\begin{itemize}
+\item Maintainer
+\item related packages
+\item current bug-status overview
+\item bug-details - sorted by severity
+\item summary
+\end{itemize}
+
+We will not show all of it though - its a bit long...
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example libc6-i386}
+
+{\tiny
+\begin{verbatim}
+Outstanding bugs -- Wishlist items; Will Not Fix (1 bug)
+* #364698 [libc6-i386] libc6-i386: Want "extern int errno"
+  to keep working (not possible with NPTL)
+  Reported by: Nadim Shaikli <shaikli@yahoo.com>; Date: Tue, 25 Apr
+  2006 03:33:02 UTC; Severity: wishlist; Tags: wontfix; Filed 6 years
+  and 307 days ago; Modified 3 years and 250 days ago;
+Summary
+     * Status
+        + 1 Outstanding
+     * Severity
+        + 1 Wishlist items
+     * Classification
+        + 1 Will Not Fix
+\end{verbatim}}
+
+Assessment: 1 bug that is almost 4 years old in a bug tracking system that has 800k bug reports and a few million users -$>$ stable package
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example libc6-i686}
+
+{\tiny
+\begin{verbatim}
+Outstanding bugs -- Normal bugs; Unclassified (2 bugs)
+* #287121 [n|  |  ] [libc6-i686] streamtuner: segmentation fault
+  Reported by: Marco Bisetto <biso@0xa0.com>; Date: Fri, 24 Dec 2004
+  18:18:01 UTC; Severity: normal; Filed 10 years and 61 days ago;
+  Modified 10 years and 58 days ago;
+* #425769 [n|  |  ] [libc6-i686] libc6-i686: valgrind detects CRC
+  error in package
+  Reported by: "Andrew T. Young" <aty@mintaka.sdsu.edu>; Date: Wed,
+  23 May 2007 20:45:02 UTC; Severity: normal; Found in version
+  glibc/2.3.6.ds1-13; Filed 7 years and 276 days ago; Modified 7
+  years and 55 days ago;
+Outstanding bugs -- Minor bugs; Unclassified (1 bug)
+* #218519 [m|  |  ] [libc6-i686] libc6-i686: LD_DEBUG=statistics
+  doesn't show timings
+  Reported by: Juergen Kreileder <jk@blackdown.de>; Date: Fri, 31 Oct
+  2003 21:33:19 UTC; Severity: minor; Found in version 2.3.2.ds1-8;
+  Filed 11 years and 116 days ago; Modified 11 years and 116 days
+  ago;
+Summary
+     * Status
+          + 3 Outstanding
+     * Severity
+          + 2 Normal bugs
+          + 1 Minor bugs
+     * Classification
+          + 3 Unclassified
+\end{verbatim}}
+
+None of these are present in the current glibc and they were not crticial
+for the systems in use (my systems).
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{libc6-i386/libc6-i686}
+
+\begin{itemize}
+ \item total bug reports:
+ \item i386/i686 glibc reports: 4 total
+ \item last i368/i686 glibc bug: 2007
+ \item criticality: not critical (in fact the segfault case was not
+confirmed)
+ \item bugs in current glibc: "No reports found"
+\end{itemize}
+
+ A check of this type can be automated, sent periodically, summarized and
+helps asess the stability of the distribution/package in use.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{RC Bugs Debian overview}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{graph.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Long-term development}
+
+\begin{verbatim}
+ Bug Number     Date
+
+  100000     7  Jun 2001 
+  200000     4  Jul 2003
+  300000     17 Mar 2005
+  400000     23 Nov 2006
+  500000     24 Sep 2008
+  600000     12 Oct 2010
+  700000     7  Feb 2013 
+  778000     12 Feb 2015
+\end{verbatim}
+
+ The bug reporting is highly active (bood !) and the bug reports are slowing
+down even though the number of packages is increasing.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item Debian GNU/Linux - managed development
+ \item Open Source -$>$ fully transparent, concepts, policies,....bugs
+ \item Functionality: 37k++ packets
+ \item Security: reviewed, audited and monitored
+ \item Legal: clear policies and licenses
+ \item Data Retention: back to Debian 1.0
+\end{itemize}
+
+Assessment conclusion: Low risk, Suitable as critical component in product
+\textbf{IF selected properly}
+ 
+\end{frame}

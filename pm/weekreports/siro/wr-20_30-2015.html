@@ -1,0 +1,127 @@
+<html>
+<body>
+<a href="../index.html"> Weekreports</a>
+<h2>Week Summary</h2>
+<ul>
+<li>In anticipation of heavy use of regular expressions in the various
+scripting tasks ahead, <br>developed a compact guide for regex usage with various Unix shell utilities and major<br> scripting languages, Python and AWK, from work notes;<br>
+<p>
+<ul>
+<li>Tutorial located at <code>doc/other/HOWTOs/regex</code></li>
+<li>Indexed in <code>doc/other/HOWTOs/regex/index.html</code></li>
+</ul>
+<p></p>
+<li>Revision and exercises on various GIT tasks.
+<p></p>
+<li>Fixing kernel release plots according to suggestions in Nicholas' mail 23/04/2015<br> Indexed in <code>src/investigation/kernel/release_cycle_plots/index.html</code></li>
+</ul>
+</p>
+<h2>April 20</h2>
+<ul>
+<li>Worked on Chapter 1 of the Regex tutorial</li>
+</ul>
+<h2>April 21</h2>
+<ul>
+<li>Cleanup work on AWK Regex, Python Regex, Grep regex, etc. Work documented in various Chapters of the Regex tutorial</li>
+</ul>
+<h2>April 22</h2>
+<ul>
+<li>Revision and exercises in various GIT tasks:
+<ul>
+<li></li>
+</ul>
+</ul>
+<h2>April 26</h2>
+Fixing python-gnuplot scripts according to Nicholas e-mail 23/04/2015
+<ul>
+<li>Month resolution is too course grained i.e.
+releases of the same month are not distinguishable.
+<p></p>
+Options:
+<ul>
+<li>Day resolution: For example, for the 2.6 releases alone, the six year range (2005 - 2011) will require an x-axis of 365 * 6 = 2190 units long.</li>
+<li>Week resolution: Gives a reasonable x-axis range;
+for example, for the 2.6 release,  2190/7 = 313units. Nevertheless, more complexity in code?</li>
+</ul>
+<p></p>
+<li> Trying week resolution:
+<ul>
+<li>From:
+<code><br>
+$ python<br>
+Python 2.7.3 (default, Feb 27 2014, 19:58:35) <br>
+[GCC 4.6.3] on linux2<br>
+Type "help", "copyright", "credits" or "license" for more information.<br>
+>>> import re<br>
+>>> from git import Repo<br>
+>>> repo = Repo('./linux')<br>
+>>> tags = repo.tags<br>
+>>> tags[2].name<br>
+'v2.6.12'<br>
+>>> tags[2].commit<br>
+<git.Commit "26791a8bcf0e6d33f43aef7682bdb555236d56de"><br>
+>>> tags[2].commit.committed_date<br>
+time.struct_time(tm_year=2005, tm_mon=6, tm_mday=17, tm_hour=19, tm_min=48, tm_sec=29, tm_wday=4, tm_yday=168, tm_isdst=0)<br>
+</code><br>
+could use the <code>tm_yday</code> parameter:
+<ul>
+<li>divide this by 7 to represent number of week of the year in <code>git_tag_info.py</code></li>
+<li>offset week number entries in <code>/tmp/git_tag_info.txt</code> by a multiples of 12 for subsequent years in <code>gen_2.6_gti.sh</code> to generate x-axis info for <code>gen_2.6_gnuplot_data.py</code>
+</ul>
+This won't work since some release days are not necessarily a week apart e.g.
+<code><br>
+$ cat git_2.6_tag_info.py<br>
+[...]<br>
+	str11=t.commit.committed_date[7] # now printing tm_yday insted of tm_mday<br>
+[...]<br>
+<br>
+$ cat /tmp/git_tag_info.txt  | awk '$1 ~ /2005/' | sort -n --key=2,2 | less<br>
+<br>
+Year   Month     Day   Major     Minor   Release<br> 
+2005       4     106       2         6    12-rc2 <br>
+2005       4     110       2         6    12-rc3 <br>
+[...]<br>
+2005       7     209       2         6    13-rc4 <br>
+2005       8     214       2         6    13-rc5 <br>
+[...]<br>
+2005       8     214       2         6    13-rc5 <br>
+2005       8     219       2         6    13-rc6 <br>
+2005       8     236       2         6    13-rc7 <br>
+2005       8     240       2         6        13 <br>
+[...]<br>
+</code><br>
+<i>X-axis</i> will have to be in day units...
+</li>
+</ul>
+</li>
+<p></p>
+<li>For plotting v2.6.xx values on the <i>Y-axis</i>:
+<ul>
+<li>First of all there exists no floating point number with more than one 
+decimal e.g. 2.6.xx on a plot scale. Therefore I will be using the release number + minor to offset i.e.:<br>
+<code><br>
+2.6.12 => 2.72<br>
+2.6.13 => 2.73<br>
+2.6.14 => 2.74<br>
+(etc)<br>
+</code><br>
+With respect to the <code>-rc*</code> lettering, these will be interpreted from the day release info. 
+</code><br>
+</li>
+</ul>
+</li>
+<p></p>
+<li>Including 3 different plot schemes to allow people to view resolution issues for themeselves:
+<ul>
+<li><code>src/investigation/kernel/release_cycle_plots/v2.6.x_rel_cycle_only</code> Plot includes only v2.6 releases</li>
+<li><code>src/investigation/kernel/release_cycle_plots/v2.x_v3.x_rel_cycles_only</code> Plot includes both v2.6 and v3.x releases</li>
+<li><code>src/investigation/kernel/release_cycle_plots/complete_rel_cycle</code> Plot includes all releases since v2.6.12 till v4.0 (April 2015)</code>
+</ul>
+</ul>
+<h2>April 29</h2>
+<ul>
+<li> Fixing commits according to CM suggestions</li>
+</ul>
+<a href="mailto:siromugabi@gmail.com">Siro</a>
+<body>
+</html>

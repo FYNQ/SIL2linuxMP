@@ -1,0 +1,91 @@
+\subsection{7.4.8 Requirements for software integration testing}
+
+ This is to be covered in the verification plan (=$>$ 7.9)
+
+\subsubsection{7.4.8.1 origin of integration tests}
+
+\emph{Software integration tests shall be specified during the design and
+      development phase (see 7.4.5)}
+
+\textbf{Interpretation:}\\
+
+For systems primarily comprised of pre-existing softwre components this can
+not be directly applied as the individual components need not have a
+complient development (see 61508-4 Ed 2 3.2.8 Note) thus in SIL2LinuxMP this
+would mean that software integration tests shall be derived from the
+design and development documentation of the selected components.
+This is part of the component selection activity
+
+\subsubsection{7.4.8.2 integration test specification requirements}
+
+\emph{The software system integration test specification
+      shall state the following:
+
+\begin{itemize}
+ \item \emph{a) the division of the software into manageable integration
+                sets;}
+ \item \emph{b) test cases and test data;}
+ \item \emph{c) types of tests to be performed;}
+ \item \emph{d) test environment, tools, configuration and programs;}
+ \item \emph{e) test criteria on which the completion of the test will be 
+                judged;}
+ \item \emph{f) procedures for corrective action on failure of test.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+For pre-existing software modules a documentation and an analysis of 
+existing module integration testing and their procedures shall be 
+evaluated against these criteria and gaps mitigated. Any corrective 
+actions should be fed back to the original module development for peer 
+review/confirmation.
+
+\subsubsection{7.4.8.3 confirmation of correct module interaction}
+
+\emph{The software shall be tested in accordance with the software
+      integration tests specified in the software system integration test
+      specification. These tests shall show that all software modules and 
+      software elements/subsystems interact correctly to perform their 
+      intended function and do not perform unintended functions.}  
+
+Note this is effectively a restatement of 7.4.7.2 in the context of the
+integrated system. Note 1 - 3 are identical and Note 4 does not apply 
+(exhaustive testing is out-of-scope for more or less any system at
+integration level)
+
+\textbf{Interpretation;}\\
+
+The interpretation of 7.4.7.2 applies here as well - effectively testing can
+not show the absence of side-effects but point inspections (e.g. covering
+the interfaces used by the other modules e.g. glibc system call interface)
+will need to be addressed by point-inspection and statistical evidence.
+
+
+\susubsection{7.4.8.4 documented integration test results}
+
+\emph{The results of software integration testing shall be documented,
+      stating the test results, and whether the objectives and the test 
+      criteria have been met. If there is a failed integration test, the
+      reasons for the failure shall be documented.}  
+
+\textbf{Interpretation:}\\
+
+To a large extent the integration tests will be covered by selection
+criteria - if a software module can not be integrated then this needs to 
+be detected during selection (see e.g. ATC\_Distribution, ATC\_Tools).
+
+The results of software acceptance and test criteria shall cover software
+module integration aspects and results documented in the
+respective module assessment report (e.g. ATC\_Distribution -$>$ Debian\_AR)
+
+\susubsection{7.4.8.5 impact analysis for any modification}
+
+\emph{During software integration, any modification to the software shall be
+      subject to an impact analysis which shall determine all software 
+      modules impacted, and the necessary reverification and re-design
+      activities.}
+
+While no re-design is planed for SIL2LinuxMP there are some patches that are 
+applied to the core software modules. An impact analysis of the patches on
+the software modules is thus mandatory.
+

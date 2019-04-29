@@ -1,0 +1,192 @@
+
+\subsection{Debian GNU/Linux}
+
+ The SIL2LinuxMP development system is potentially safety related and most 
+likely also needs to undergo some level of security asessemen. The use of
+pre-existing and uncertified software component poses a certain
+risk, thus we investigated what the chances of arguing - Debian GNU/Linux 
+version 7.8 and followed by 8.1 (the exact subversion for the final
+reference system is not yet confirmed, currently 8.1 is the basis for the
+live-DVD) at an informal level would be. To evaluate the usability 
+of Debian GNU/Linux a first
+assessment of available information was conducted and is summarized
+in this section. No evaluation against formal criteria (IEC 61508 Ed
+2 or IEC 15408 \footnote{also called Common Criteria}) has been done yet,
+the information provided here is though largely in line with the needs of
+61508-3 Ed 7.4.4.7.
+
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item locating information - all relevant information was directly
+      avaialble on debian.org or via links provided there. individual 
+      informations were located within minutes.
+\item home-page: http://www.debian.org
+\item build config management: best starting point probably http://www.debian.org/./releases/stable/releasenotes 
+\item bug-reporting: dedicated bugzilla and elaborate \gls{bts} for
+statistics see the per package statistics at
+https://packages.qa.debian.org/FIRST\_LETER/PACKAGE.html e.g.
+https://packages.qa.debian.org/g/glibc.html
+\item bug-tracking location: http://www.debian.org/Bugs/
+\item changelog: per package information and tracking see https://qa.debian.org/developer.php
+\item changlog location: per package - automatically included during
+      instalation (see debian package format and packaging rules) for
+      details see http://packages.qa.debian.org
+\item FAQ/HOWTO: http://www.debian.org/doc/manuals/debian-faq/,
+http://www.debian.org/releases/stable/installmanual
+\item documentation: http://www.debian.org/doc/
+\item mailing-list: about 150 lists in total see https://lists.debian.org/completeindex.html
+\item mailing list location: https://lists.debian.org/
+\item mailing archive location: per list at https://lists.debian.org/LIST\_NAME
+\item maintainer: project/subsystem maintainers listed at:
+https://nm.debian.org/public/people/dm\_all, per package maintainer
+found on the respective package page e.g.
+https://packages.qa.debian.org/g/glibc.html
+\item status: active, maintained
+\item last modification: last release June 6 2015 - 8.1.
+\item archives (format): debian source packages
+\item repository (type): subversion mainly
+\item License: package specific, all in main are open-source licenses
+and GPL compatible, packages in non-free have a large varitey of
+licenses.
+\item Branches: testing and unstable as well as topic branches (e.g.
+debian-med)
+\item Testing: in form of a seperate release see
+      http://www.debian.org/doc/manuals/debian-faq/ch-ftparchives\#s-testing
+\item Examples: not applicable
+\item Configuration example: default configurations provided by
+      installer (base, laptop, data-base server, etc) soee instalation manual
+\item Debian builder configuration at packet granularity (see
+      \texttt{src/tools/live-dvd/build.sh}
+\item Projects using package: too many to list further conversion of
+      packages is possible.
+\item Publications about Project: too many to list - probably the best
+starting point for publications is https://wiki.debian.org/DebianEvents 
+\item Distributions providing package: not applicable
+\item Dependencies: Self-contained basically - individual packages of
+      course do depend on their respective projects.
+\item Roadmap: see "Index of releases" at http://www.debian.org/./releases/,
+      specifically the debian-devel-announce mailing list provides a 
+      monitoring for the "roadmap"
+\end{itemize}
+
+\subsubsection{Additional Information}
+
+\begin{itemize}
+ \item special purpose variants for specific domains are also being
+developed - one of them being for medical devices: see http://www.debian.org/devel/debian-med/
+ \item Driver support tools and libraries - note that sites like
+       https://learn.adafruit.com and http://elinux.org/BeagleBoard/SPI
+       generally also support Debian and thus tools/library support for 
+       typical local buses are available
+ \begin{itemize}
+  \item libi2c-dev - user-space i2c prgramming library
+  \item i2c-tools - basic set of I2C tools 
+  \item \gls{spi} support in RaspbarryPi - did not find this in official
+        debian.org packages though but that is probably because the
+        \gls{spi} drivers are quite streight forward - example code of using
+        \gls{spi} devices on Debian is easy to find.
+  \item see also https://www.kernel.org/doc/htmldocs/device-drivers/spi.html
+ \end{itemize}
+ \item All libraries and servers as well as key protocol support
+       needed for the SIL2LinuxMP development environment were verified to
+       be available - specifically:
+ \begin{itemize}
+  \item libmodbus alongs with examples
+  \item wireshark/nettop for network monitoring/debugging
+  \item can-utils - though these are currently provided only in
+        unstable and have not hit mainline yet.
+ \end{itemize}
+ \item All Security related packages seen necessary seem to be
+       available including:
+ \begin{itemize}
+  \item tor - anonymizing overlay network for secure remote management
+  \item SELinux - tools, documentation and sample configurations for
+        node security
+  \item encrypted filesystem capabilities and tools
+ \end{itemize}
+ \item Language support
+ \begin{itemize}
+  \item C obviously is fully supported with all necessary debug ,
+        trace and runtime monitoring tools including performance
+        evaluation tools
+  \item Java seems to be fully supported (but Im not java person)
+  \item python and other essential scriptiong is fully spported
+  \item SQL fully supported with a plethora of servers to select from
+ \end{itemize}
+\end{itemize}
+
+ Non-technical issues: Overall it seems unlikely that a critical component would not be available with reasonable effort.
+
+\begin{itemize}
+ \item Functionally very complete
+ \item Completly documented organisation and responsibilities
+ \item Well structured and complete QA
+ \item The high-level of stability is largely attributed to the
+       procedural efforts and the multi-level path into
+       main-line packages.
+ \item Resources are available long-term through appropreiate arvhives
+ \item Community interface well developed and well structured allowing
+       good access to technology information
+ \item Human resources aspects - Debian.org provides contacts to
+       Debian developers including some in .at
+ \item Legal aspects are considered at the organisational level, so if
+       we use no non-free packages it is highly unlikely to get into a legal
+       mess. This is an aspect most other distros do not include.
+\end{itemize}
+
+\subsubsection{Comment}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+ \item Pro:
+  \begin{itemize}
+   \setlength{\itemsep}{0pt}
+   \item Supports Linux and FreeBSD kernel
+   \item Fully supports the target
+   \item Robust organisation and QA
+   \item Resources avaialble including human resources
+   \item Legal and security risks probably negligable
+  \end{itemize}
+ \item Con:
+  \begin{itemize}
+   \setlength{\itemsep}{0pt}
+   \item Safety arguments for Debian as T1 tool still needs
+         to be discussed with \gls{ca}.
+   \item Some packages of interest are not available as Debian packages
+         (at this point only rmtoo)
+  \end{itemize} 
+\end{itemize}
+
+
+\subsubsection{Risk \& stability}
+
+\textbf{Overall risk of usage}: low \\
+\textbf{Overall effort of usage}: low \\
+\textbf{Risk Mitigation}:\\
+ \begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item Detailed evaluation of available evidence for the full system
+        as well as the individual packages. Notably a detailed
+        evaluation of QA (formal gap analysis).
+  \item Develop preliminary safety concept Debian GNU/Linux as T1 tool and 
+        get it approved by \gls{ca}.
+  \item Feedback any findings to the Debian community.  
+  \item Build-test rmtoo on Debian 8.X and investigation the privious 
+        rmtoo Debian package (available only for Debian 6)
+ \end{itemize}
+
+\textbf{Rational}:\\
+ The risk of Debian it self is low but in the specific case we
+intend to argue it as a T1 tool for the development system and in a second
+step as a SIL0 or QM component for the safety related system, and to our 
+knowledge both has not been done. Never the less we qualify the risk as low
+given the extensive QA in place and the requirements that IEC 61508 places 
+on T1 tools.
+\textbf{Recomendation}:\\
+
+\begin{itemize} 
+ \item A periodic review against guiding regulatory and statutory
+       frameworks is recommended.
+ \item Coordinate efforts with the Debian folks.
+ \item Review of the status of socketcan package
+\end{itemize} 

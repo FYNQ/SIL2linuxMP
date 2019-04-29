@@ -1,0 +1,22 @@
+
+script: check_HZ_dependent_ignore_1.cocci
+
+config: x86_64_defconfig + CONFIG_8139CP=m
+
+file:
+ 0001-8139cp-make-timeout-HZ-independent.patch
+
+mail: 8139cp:
+ --to="David S. Miller <davem@davemloft.net>" --cc="Varka Bhadram <varkab@cdac.in>" --cc="Jiri Pirko <jiri@resnulli.us>" --cc="Alexander Duyck <alexander.h.duyck@redhat.com>" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org" 
+sent:
+ May 27 2015
+
+findigns:
+  CC [M]  drivers/net/ethernet/realtek/8139cp.o
+drivers/net/ethernet/realtek/8139cp.c: In function 'cp_tx_timeout':
+drivers/net/ethernet/realtek/8139cp.c:1252:6: warning: variable 'rc' set but
+not used [-Wunused-but-set-variable]
+
+ unchecked return even though this is ultimately doing kmalloc(  GFP_ATOMIC)
+
+ This one looks like a bad corruption type bug !

@@ -1,0 +1,153 @@
+
+Addressing the differences between ISO 26262 and IEC 61508
+
+Author: Mandar Pitale
+Review: ----
+Date: 02.07.2015
+Expires: 000
+Keywords: 26262, Differences
+Status: initial draft 
+Phase: investigation
+Ref: ISO 26262-6:2011(E) --> Table 12,  IEC 61508-3 (c) IEC:2010 --> Table B.2 
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+>    On Mon, 22 Jun 2015, Mandar Pitale wrote:
+> 
+>    >    Hello Nicholas,
+>    >
+>    >
+>    >
+>    >    Considering:
+>    >
+>    >    SIL1 is comparable with ASIL A
+>    >
+>    >    SIL2 is comparable with ASIL B/C
+>    >
+>    >    SIL3 is comparable with ASIL D
+>    >
+>    >    SIL3 is of higher integrity than ASIL D
+>    >
+>    >
+> 
+>    at a qualitative level yes - not at every detail
+> 
+>    >
+>    >    61508-3 (c) IEC:2010, Table B.2 Says
+>    >
+>    >
+>    >
+>    >    - Structural test coverage (statements) 100 % is HR from SIL2
+>    > Onwards
+>    >
+>    >    - Structural test coverage (branches) 100 % is HR from SIL3 Onwards
+>    >
+>    >    - Structural test coverage (conditions, MC/DC) 100 % is HR only for
+>    > SIL4
+>    >
+>    >
+>    >
+>    >    where as
+>    >
+>    >
+>    >
+>    >    ISO 26262-6:2011(E), Table 12 Says
+>    >
+>    >    - Statement coverage is ++ for ASIL A onwards
+>    >
+>    >    - Branch coverage is ++ for ASIL B onwards
+>    >
+>    >    - MC/DC (Modified Condition/Decision Coverage) + + only for ASIL D
+>    >
+> 
+>    sure - on the other hand 26262 is very soft about the case where you do
+>    not achive full Branch or MC/DC whereas 61508-3 B.2 7b) says 100% staement
+>    coverate ... 7d) says 100% MC/DC - conversely 26262
+> 
+>    NOTE 4 A rationale is to be given for the level of coverage achieved (e.g.
+>    for accepted dead code or code segments depending on different software
+>    configurations), or else code not covered can be verified using
+>    complementary methods (e.g. inspections).
+> 
+>    so is 26262 really "harder" here ??
+> 
+>    --> I agree with you that 26262 is not stringent as the 100% coverage is
+>    not mentioned.
+> 
+>    >
+>    >
+>    >    In addition there are differences for the following as well:
+>    >
+>    >    - Equivalence classes
+>    >
+>    >    - Defensive programming
+>    >
+>    >
+>    >
+>    >    There may be more differences. How can we address such differences?
+>    Simply
+>    >    by following the more stringent method to make both the standards
+>    happy?
+>    >
+> 
+>    I'm sure there are more details that differ but compliance does not say
+>    satisfy the tables but is satisfaction of each objective and there
+>    requirements/subrequirements - so that can be achieved and adequately
+>    argued - driving it by comparison of tables (checklist-saftey) is not
+>    going to work out (and derived standards don't really care about that too
+>    much).
+> 
+>    `a I agree that the tables are guidance but several times these tables as
+>    taken as a basis as it has clear distinction (+ and ++ or R and HR)
+>    >
+>    >
+>    >    Let me know your thoughts.
+>    >
+>    there are 3 basic answer to this
+> 
+>    1) GAMAB like approach - its not the individiual measure its the
+>       sum of measures that counts and the argument why e.g. branch coverage
+>       is not selected at SIL2 would need to be provided for 61508 as well
+>       - in 26262 you could argue a branch coverage of 0% as well - it might
+>       not be simple - but its possible - the sum of the measures is to
+>       achieve the objectives - the tables are (good) guidance not more.
+> 
+>    2) checklist type approaches don't really work and I do not think that
+>       comparing tables with one parameter (recomendation level) makes sense
+>       overall the match is very good (branch coverage ++ at ASILB but Note 4
+>       softens the achieve coverage vs. 61508-3 B.2 7c) 100% actually is not
+>       that different at the effective level).
+> 
+>    3) the compliance route for re-using an element in ISO 26262 context is
+>       not compliance with ISO 26262 "item development" but compliance with
+>       another accepted standard (in this case IEC 61508 Ed 2) going throug
+>       26262-8 Clasue 12 12.4.4.1
+> 
+>       so the discrepency between ASIL B demands regarding -6 9.4.4 would need
+>       to be argued - but I think that this is necessary anyway given 61508-3
+>       B.2 7c)
+> 
+>    `a What are you referring to here with "9.4.4"? It points to the Table 11"
+>    Table 11 -- Methods for deriving test cases for software unit testing"
+
+version issues ?
+
+Part 6
+9.4.4 To evaluate the completeness of test cases and to demonstrate that there is no unintended functionality, the coverage of requirements at the software unit level shall be determined and the structural coverage shall be measured in accordance with the metrics listed in Table 14. If necessary, additional test cases shall be specified or a rationale shall be available.  
+
+EXAMPLE          Analysis of structural coverage can reveal shortcomings in requirement-based test cases, inadequacies
+in requirements, dead code, deactivated code or unintended functionality.
+      Table 14 -- Structural coverage metrics at the software unit level
+-->> statement/branch/MCDC
+
+> 
+>    `a In the end I didn't clearly understand the stance about Branch
+>    coverage.
+
+Essentially if we use 61508-3 Ed 2 as basis and would provide an argument why we do not use branch coverage (...its "only" R) it would not be that much different than the argumetn why you did not achieve 100% coverage which would be needed in the 26262-6 case as well (I doubt we CAN achieve 100% branch coverage in something like the Linux kernel) - so the effective difference of the two standards is, in my opinion, not significant in this case.
+
+Mandar - pleas do collect such non-compliance in a formal list (check it into doc/investigation/TIP_Task3/26262_notes.txt or the like so that they are recorded and can then be used to verify the mapping which is one of the subtasks of TIP_Task3. (template would best be pm/templates/ascii_document.txt)
+
+thx!
+hofrat

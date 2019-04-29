@@ -1,0 +1,91 @@
+2016-04-20 6h
+
+georg@tunix:~$ "
+> autosampler
+> morgen frueher 1300?
+> kanada deutsch
+> treshhold, dann sample
+> trigger
+> zb ueber 5 mu, dann take sample
+> 15.30 lukas weg
+> 13:30 DORT
+> csv mitloggen=
+> nico unterwegs?
+
+MAIL sampler ist bereits bei ihnen, nur zwei wochen
+
+> modbus feature
+> incl testing?
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ date
+Wed Apr 20 23:24:49 CEST 2016
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ "
+> todo byte-sum for autosampler
+> python
+> week rep
+> iec 61508
+> jhs
+> vwm enable logic
+> byte order
+> georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ evince autosampler/Datasheets/6700FR.pdf 
+> 
+> http://stackoverflow.com/questions/12492137/python-sum-of-ascii-values-of-all-characters-in-a-string
+> sum(bytearray("abcdefgh"))
+> 
+> 6700FR Refrigerated Sampler
+
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ python
+>>> "CS,xxxx is the byte-by-byte sum of the entire string “MO,...,CS,”"
+>>> print sum(bytearray("abcdefgh")) ## 804
+>>> sum(bytearray("STS,1,CS,")) ## >>> "STS,1,CS,581<CR>"
+>>> sum(bytearray("BTL,2,SVO,100,CS,")) ## >>> "BTL,2,SVO,100,CS,1039<CR>"
+>>> sum(bytearray("TI,35523.50000,CS,")) ## >>> "TI,35523.50000,CS,988<CR>"
+
+standalone serial example
+import serial
+serial.PARITY_NONE
+port = serial.Serial(port=COLIMINDER_RS232, baudrate=COLIMINDER_RS232_BAUD, parity=COLIMINDER_RS232_PARITY)
+port.write("VWM coliminder serial communication feature\r\n")
+
+import time
+time.sleep(5) # delays for 5 seconds
+
+from time import sleep
+sleep(0.1) # Time in seconds.
+
+serial option: timeout=1
+bytesize=serial.EIGHTBITS,
+parity=serial.PARITY_NONE,
+stopbits=serial.STOPBITS_ONE,
+
+
+
+Wed Apr 20 20:22:30 CEST 2016
+
+TODO ENABLE FEATURE LOGIC
+TODO update requirements docs
+TODO TRIGGER for autosampler
+
+TODO
+extend the capabilites and functionalities, custom
+ASCII encoding
+extend, modular
+references
+TODO modbus byte order, 0.0.0.0
+
+BinaryPayloadBuilder(endian=Endian.Little)
+client.write_registers(address, payload, skip_encode=True)
+
+
+.. attribute:: skip_encode
+
+This is used when the message payload has already been encoded.
+Generally this will occur when the PayloadBuilder is being used
+to create a complicated message. By setting this to True, the
+request will pass the currently encoded message through instead
+of encoding it again.
+
+classmethod fromRegisters(klass, registers, endian='<')

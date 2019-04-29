@@ -1,0 +1,164 @@
+# Get data
+
+## GCC Plugin
+
+The print_lines.py is GCC Python plugin script which is executed during compiling and extracts information. The output is located based on the information in the file path_out.txt in the linux kernel directory.
+
+The script is executed as followed:
+```
+make CC='gcc -fplugin=/home/markus/work_ot/c_analysis/gcc-python-plugin/python.so -fplugin-arg-python-script=../c_analysis/print_lines.py' init
+```
+### Parameter
+
+-fplugin: gcc-python plugin library path
+-fplugin-arg-python-script: the print_lines.py script
+init -> Test wise we only want to compile the init directory.
+
+The script logs every line executes and creates a structure like this:
+
+#### Example A
+
+```
+"parse_early_param": [
+{"loc": 442, "stmt": "\tif (done)"},
+{"loc": 442, "stmt": "\tif (done)"},
+{"loc": 446, "stmt": "\tstrlcpy(tmp_cmdline, boot_command_line, COMMAND_LINE_SIZE);"},
+{"loc": 447, "stmt": "\tparse_early_options(tmp_cmdline);"},
+{"loc": 448, "stmt": "\tdone = 1;"}
+],
+```
+which represents this:
+```
+/* Arch code calls this early on, or if not, just before other parsing. */
+void __init parse_early_param(void)
+{
+    static int done __initdata;
+    static char tmp_cmdline[COMMAND_LINE_SIZE] __initdata;
+
+    if (done)
+        return;
+
+    /* All fall through to do_early_param. */
+    strlcpy(tmp_cmdline, boot_command_line, COMMAND_LINE_SIZE);
+    parse_early_options(tmp_cmdline);
+    done = 1;
+}
+```
+
+As we see the return is not recognized! Also the closing brackets is executed.
+
+#### Example B
+
+```
+"do_pre_smp_initcalls": [
+{"loc": 877, "stmt": "\tfor (fn = __initcall_start; fn < __initcall0_start; fn++)"},
+{"loc": 878, "stmt": "\t\tdo_one_initcall(*fn);"},
+{"loc": 877, "stmt": "\tfor (fn = __initcall_start; fn < __initcall0_start; fn++)"},
+{"loc": 877, "stmt": "\tfor (fn = __initcall_start; fn < __initcall0_start; fn++)"},
+{"loc": 879, "stmt": "}"}
+```
+
+which represents this:
+
+```
+static void __init do_pre_smp_initcalls(void)
+{
+    initcall_t *fn;
+
+    for (fn = __initcall_start; fn < __initcall0_start; fn++)
+        do_one_initcall(*fn);
+}
+```
+
+# Extract
+
+```
+E.g. emits parsing information for the following source file:
+
+1: int foo(int x) {
+2:     int y;
+3: /* the square */
+4:     y = x*x;
+5:     return y;
+6: }
+7:
+8: #define MSG "bla.c"
+9:
+10: int main(int argc, char **argv) {
+11:     int val = 42;
+12:    /* call square */
+13:         val = foo(3);
+14:     return val;
+15:
+16: }
+```
+
+in the following format:
+| Field | Description |
+|-------|-------------|
+| type | macro (defines), node, function |
+| id | sequenze counter |
+| ident | name of variable |
+| base_type | init, void, char (base types) or struct defintions |
+| line | line number |
+| start-col | start column |
+| end-col | end column (start-col - end-col = length) |
+| *mode | (l)ocal, (g)lobal, (s)tructure |
+
+```
+{ "type": "macro", "id": 0, "ident": "MSG", "base_type": "", "file": "test2.c", "start-line": 8, "start-col": 9, "end-line": 8, "end-col": 13 },
+{ "type": "node", "id": 1, "ident": "foo", "base_type": "int ( ... )", "file": "test2.c", "start-line": 1, "start-col": 5, "end-line": 1, "end-col": 16 },
+{ "type": "function", "id": 2, "file": "test2.c", "start-line": 1, "start-col": 8, "end-line": 1, "end-col": 16 },
+{ "type": "node", "id": 3, "ident": "x", "base_type": "int", "file": "test2.c", "start-line": 1, "start-col": 9, "end-line": 1, "end-col": 14 },
+{ "type": "node", "id": 4, "ident": "main", "base_type": "int ( ... )", "file": "test2.c", "start-line": 10, "start-col": 5, "end-line": 10, "end-col": 33 },
+{ "type": "function", "id": 5, "file": "test2.c", "start-line": 10, "start-col": 9, "end-line": 10, "end-col": 33 },
+{ "type": "node", "id": 6, "ident": "argc", "base_type": "int", "file": "test2.c", "start-line": 10, "start-col": 10, "end-line": 10, "end-col": 18 },
+{ "type": "node", "id": 7, "ident": "argv", "base_type": "char **", "file": "test2.c", "start-line": 10, "start-col": 20, "end-line": 10, "end-col": 31 },
+{ "type": "pointer", "id": 8, "file": "test2.c", "start-line": 10, "start-col": 26, "end-line": 10, "end-col": 27 },
+{ "type": "pointer", "id": 9, "file": "test2.c", "start-line": 10, "start-col": 25, "end-line": 10, "end-col": 26 }
+```
+
+# Dissect
+
+Emits similar information to text-parsing but also considers the function body. The
+following example is based on the c example from above.
+
+FILE: test2.c
+```
+   1:5   g def  foo                              int ( ... )
+   1:9   l def  x                                int
+   2:9   l def  y                                int
+   4:9   l -w-  y                                int
+   4:13  l -r-  x                                int
+   4:15  l -r-  x                                int
+   5:16  l -r-  y                                int
+  10:5   g def  main                             int ( ... )
+  10:10  l def  argc                             int
+  10:20  l def  argv                             char **
+  11:13  l def  val                              int
+  11:13  l -w-  val                              int
+  13:9   l -w-  val                              int
+  13:15  g --r  foo                              int ( ... )
+  14:16  l -r-  val                              int
+```
+For easier lookup the c source from above:
+```
+<snip>
+11:     int val = 42;
+12:    /* call square */
+13:         val = foo(3);
+14:     return val;
+<snap>
+```
+The output above explained:
+
+```
+11:13 define (l)ocal variable of base type int
+11:13 write local variable int
+```
+
+So we get the information what variables we are using, in whats scope (local/global)
+and what base types we are using.
+
+
+

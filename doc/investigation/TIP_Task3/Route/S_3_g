@@ -1,0 +1,53 @@
+
+\subsection{7.4.2.13 g) credible failure mechanisms identified}
+
+\emph{There shall be evidence that all credible failure mechanisms of the
+      software element have been identified and that appropriate mitigation 
+      measures have been implemented.
+
+   NOTE 3  Appropriate mitigation measures include:}\\
+\begin{itemize}
+   \item \emph{ appropriate system architecture (e.g. partitioning,
+wrappers, diversity, credibility of checking of outputs);}
+   \item \emph{exception handling.}
+\begin{itemize}
+
+See also 61508-7 C.2.10.2 and Annex D
+
+\textbf{Interpretation:}\\
+
+ Suitable analysis and identifiation of "credible failure mechanisms" for
+ pre-existing FLOSS components. The list presented here thus is conditioned
+ on FLOSS and can not be applied to pre-existing software elements in
+ general.
+
+\begin{itemize}
+ \item Analysis of bug-tracking, operational history data
+ \item Analysis of patch set documentation (as changes are generally
+       motivated by the existence of undesired behavior)
+ \item Tools based source-code analysis
+ \item Statistical analysis of source-code (metrics, stability criteria)
+ \item Compliance with API standards (e.g. POSIX PSE 41)
+ \item Exploratory failure discovery - e.g. System HAZOP studies on core 
+       funcitonality.
+\end{itemize}
+
+ Interpretation/mapping of the mitigatin methods listed in the NOTE to
+ 7.4.2.113 g).
+
+\begin{itemize}
+ \item partitioning: see 61508-3 F.2 "Domains of behaviour" -$>$ containers
+       as 3ed level (next to MMU+OS)
+ \item wrappers: only mentioned in coding standard(61508-7 C.2.6.2)
+ \item diversity: inherent diversity as well as loosly coupled systems with
+       a virtual 2oo2 arch are being considered but have not yet been 
+       formalized. loosly coupled system not defined in standard.
+ \item credibility of checking of outputs: -$>$ application level (2nd
+       partition)
+ \item exception handling: NA to pre-existing software - atleast not in the
+       intended form (designed exception handling) it mighjt be
+       something to consider during testing/analysis \textbf{TODO: check
+       posix-testsuit with respect to exception handling}
+\end{itemize}
+
+

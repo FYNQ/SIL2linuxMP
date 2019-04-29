@@ -1,0 +1,829 @@
+\section{General Acceptance Requirements}
+
+ As both the server system (located at \acrshort{osadl}) and the development
+ PCs/Laptops are going to be a Linux based system the requirements
+ for the tools to be used need to be specified. Centralized tools
+ (e.g. bug-tracking and git-server) are though not treated differently than
+ local development tools with respect to assurance.  The verification of 
+ these requirements is then covered in the respective assessment report.
+
+\subsection{Compliance with \acrshort{iso}~9001 Section 4 and 7}
+ 
+ In this section we address relevant objective respectively 
+ clause/sub-clause with the respective requirements as stated in \acrshort{iso}~9001 
+ Ed 4 2008.
+
+\begin{itemize}
+\item actions are to be planed and plans recorded
+\item plans comply to standards or are reviewed for acceptance
+\item activities are traced (involved people, efforts and actions)
+\item records are maintained (integrity and completeness)
+\end{itemize}
+
+ This ATC\_Tools addresses the planing needs with respect to tools to be used in
+ SIL2LinuxMP. Compliance with respective standards is outlined for each of
+ the tools categories of off-line tools (on-line are practically de-scoped
+ here as they need to go through a regular compliance route (1S or 3S
+ basically \footnote{\acrshort{iec}~61508-3 Ed 2 7.4.2.12}
+
+\subsection{Addressing \acrshort{iso}~9001 Ed 4 2008 requirements}
+
+ \acrshort{iso}~9001 says little about tools - we indirectly see it addressed by
+
+\begin{itemize}
+ \item 4.2 Documentation requirements 
+ \item 6.2.2 Competence, training and awareness 
+ \item 6.3 b) process equipment (both hardware and software), and 
+\end{itemize}
+
+ these unspecific requirements are addressed in general but not in specific 
+ places related to tools. Specific requirements are derived from 
+ Clause 7.4.2 Purchasing information -- while the tools in use are
+ open-source and not formally purchased we apply the same requirements.
+
+\begin{itemize}
+ \item 7.4.1 \emph{"The organization shall ensure that purchased product 
+                    conforms to specified purchase requirements."}
+             addressed in the ATC\_Tools (this document) for the generic
+             requirements and specific requirements are covered in the
+             respective assessment reports.
+ \item 7.4.2 a) approval of equipment is addressed by the assessment report
+                being authorized.
+ \item 7.4.2 b) qualification of personnel is addressed by the working
+                instructions as well as the monitoring of tool usage (where 
+                applicable) if tools mandate training this will be provided
+                to cover the qualification needs.
+ \item 7.4.2 c) quality management system requirements are addressed by all
+                tools being covered by CM and managed by working
+                instructions.
+ \item 7.4.3 verification \emph{"The organization shall establish
+                          and implement the inspection or other activities 
+                          necessary for ensuring that purchased product 
+                          meets specified purchase requirements."} which is
+             the content of this \gls{atc}.
+\end{itemize}
+
+ For detailed mapping see the sections on "Safety-qualification Requirements"
+
+\subsection{Addressing \acrshort{iec}~61508 Ed 2 off-line tools requirements}
+
+\begin{verbatim}
+NOTE 2 
+  Appropriate off-line tools to support the development of software
+  should be used in order to increase the integrity of the software 
+  by reducing the likelihood of introducing or not detecting faults 
+  during the development.  Examples of tools relevant to the phases
+  of the software development lifecycle include:
+
+  a) transformation or translation tools that convert a software or
+     design representation (e.g. text or a diagram) from one ab-
+     straction level to another level: design refinement tools, 
+     compilers, assemblers, linkers, binders, loaders and code 
+     generation tools;
+  b) verification and validation tools such as static code analysers, 
+     test coverage monitors, theorem proving assistants, and 
+     simulators;
+  c) diagnostic tools used to maintain and monitor the software under
+     operating conditions;
+  d) infrastructure tools such as development support systems;
+  e) configuration control tools such as version control tools;
+  f) application data tools that produce or maintain data which are 
+     required to define parameters and to instantiate system func-
+     tions. Such data includes function parameters, instrument ranges,
+     alarm and trip levels, output states to be adopted at failure, 
+     geographical layout.
+\end{verbatim} [\acrshort{iec}~61508-3 Ed 2 7.4.4.2]
+
+\subsubsection{T1 tools definition}
+
+\begin{verbatim}
+software off-line support tool software tool that supports a 
+phase of  the software development lifecycle and that cannot 
+directly influence the safety-related system  during its run 
+time. Software  off-line  tools  may  be  divided  into  the 
+following classes:
+
+  T1 generates no outputs which can directly or indirectly 
+     contribute to the executable code (including data) of 
+     the safety related system;
+
+  NOTE 1 T1 examples include: a text editor or a requirements or design
+         support tool with no automatic code
+         generation capabilities; configuration control tools.
+
+\end{verbatim} [\acrshort{iec}~61508-4 Ed 2 3.2.11]
+
+ Note that we are explicitly not applying T1 to the installed development 
+ system (the distribution) but to its tools running on the selected
+ development system here only. All tools will utilize \gls{os} functions (libraries,
+ \gls{vfs}, etc.) but the \gls{os} does not directly contribute to safety related 
+ executables on the target systems it is therefor treated as T1 (see 
+ \acrshort{iec}~61508-3 Ed 2 7.4.4.2 Note 2 d).
+
+\subsubsection{Off-Line T1 tools mapping}
+
+This mapping applies to Off-line tools at \gls{tql} T1 only.
+
+Clause marked as de-scoped need approval/acceptance by \gls{ca}, until that is
+gained it is classified as wishful thinking only.
+
+Where a clause is marked as "not applicable to T1" this is referring to the
+T1 tools in SIL2LinuxMP only and not a general statement of non-applicability
+to the overall class of T1.
+
+\begin{itemize}
+\item 7.4.4.1 on-line tools -$>$ does not apply to off-line tools  -$>$ de-scope
+
+\item 7.4.4.2 Software off-line support tools shall be selected as a 
+              coherent part of the software development activities.
+Mitigation:
+\begin{itemize}
+ \item -$>$ Selection Criteria for each tool
+ \item -$>$ Selection Report for tool or group of tools
+\end{itemize}
+
+\item 7.4.4.3 The selection of the off-line support tools shall be justified.
+ The selection is based on recommendations in \acrshort{iec}~61508-3 Table A.3 -$>$ 4b 
+ \emph{"Tools and translators: increased confidence from use"} listed as
+ HR for SIL 2. The mapping is against \acrshort{iec}~61508-7 Ed 2 C 4.4
+ \begin{enumerate}
+  \item Assess usage history - avoidance of immature tools
+  \item Note down known defects and deficits - source: bug-tracking/community
+  \item Mitigate known defects - working instructions and procedures
+  \item Initiate informal monitoring tasks (e.g. working instructions
+        shall request reporting of defects to appropriate mailing list
+        as well as the internal SIL2LinuxMP mailing list.
+ \end{enumerate}
+
+\item 7.4.4.4 T2/T3 only -$>$ de-scope
+
+\item 7.4.4.5 T2/T3 only -$>$ de-scope
+
+\item 7.4.4.6 T3 only -$>$ de-scope
+
+\item 7.4.4.7 \emph{"The results of tool validation shall be documented
+                    covering the following results:"}
+ \begin{itemize}
+   \item a) \emph{"a chronological record of the validation activities;"}
+   \item b) \emph{"the version of the tool product manual being used;"}
+   \item c) \emph{"the tool functions being validated;"}
+   \item d) \emph{"tools and equipment used;"}
+   \item e) \emph{"the results of the validation activity; the documented
+                   results of validation shall state either that the software
+                   has passed the validation or the reasons for its failure;"}
+   \item f) \emph{"test cases and their results for subsequent analysis;"}
+   \item g) \emph{"discrepancies between expected and actual results."}
+ \end{itemize}
+
+ For T1 this is covered by available data and report analysis - no in-house
+ test-cases are provided. 
+
+\item 7.4.4.8 -$>$ 7.4.4.6 T3 only -$>$ de-scope
+
+\item 7.4.4.9 The compatibility of the tools of an integrated tool-set shall be
+         verified.
+Mitigation:
+\begin{itemize}
+  \item -$>$ Generic argument of Distribution: QA of Debian
+  \item -$>$ Package Management - tools shall be provided in the package
+        format of the selected distribution.
+  \item -$>$ explicit dependencies of the package are to be satisfied
+   \begin{itemize}
+    \item For tools that are part of the regular distribution the assessment
+          of community data is the prime evidence source.
+    \item For tools that are not integrated part of the selected
+          distribution a selection argument needs to be developed that
+          complies with the distribution package process.
+   \end{itemize}
+ \end{itemize}
+
+ An overall informal assessment of the distribution - covering at least:
+\begin{itemize}
+  \item Distribution integration process/robustness
+  \item Distribution life-cycle (QA/CM)
+\end{itemize}
+ shall be included in the distribution supporting the selected tool.
+
+\item 7.4.4.10 not applicable to the most T1 tools -$>$ request partial
+               de-scoping
+       Usability aspects shall be part of the selection criteria for T1 
+       tools including assessment of the familiarity with tools of the
+       designated engineers. Where this familiarity is not given adequate
+       training may be needed.
+       
+
+\item 7.4.4.11 mitigation of 7.4.4.10 non-compliance -$>$ not applicable
+               -$>$ de-scope for T1 off-line tools
+      Tools selection shall fail if usability concerns surface during usage
+      (Tools usage issues shall be covered by the periodic CM reporting
+       detecting any common issues with tools).
+
+\item 7.4.4.12 pertains to programming language of the safety-related system
+      -$>$ not applicable to T1 tools directly for those that do have 
+      "structured inputs or data" e.g. requirements management tools / 
+      transformation tools or helper programs (shell scripts) the formats 
+      should be "reasonably understandable" implying that any such abstract 
+      formats are at least properly documented.
+
+      reference to suitable documentation is to be included in the tools or
+      tools documentation.
+
+\item 7.4.4.13 coding style for selected programming language -$>$ not 
+               applicable to pre-existing T1 tools -$>$ de-scope, for 
+               helper tools (e.g. shell-scripts) a coding style shall
+               be defined.
+
+\item 7.4.4.14 code generators -$>$ not applicable to T1 -$>$ de-scope
+
+\item 7.4.4.15 T2/T3 only -$>$ de-scope
+
+\item 7.4.4.16 T2/T3 only -$>$ de-scope
+
+\item 7.4.4.17 Configuration management shall ensure that only tools compatible
+          with each other and with the safety-related system are used.
+ 
+Mitigation:
+ \begin{itemize}
+ \item -$>$ covered by 7.4.4.9 measures in the Debian case    
+ \item -$>$ for "tools from source"
+  \begin{itemize}
+    \item Approved selection criteria 
+    \item Tracking in git
+  \end{itemize}
+ \item -$>$ for in-house tools of low complexity (helpers)
+  \begin{itemize}
+    \item Approved language ("/bin/sh",python)
+    \item Tracking in git
+  \end{itemize}
+ \end{itemize}
+
+\item 7.4.4.18 tool upgrade policy
+
+\begin{itemize}
+ \item a) the functional differences (if any) will not affect tool compatibility 
+     with the rest of the tool-set; and
+  Mitigation:
+\begin{itemize}
+  \item -$>$ covered by 7.4.4.9 measures for anything from the selected distribution
+  \item -$>$ primarily library and dependent tools compliance (e.g. python versions)
+        for all others -$>$ selection criteria
+\end{itemize}
+ \item b) the new version is unlikely to contain significant new, unknown faults.
+     -$>$ While funny this is braindead.  (one of my favorite ! Author:
+     Donald Rumsfeld ?) 
+ Mitigation;
+  \begin{itemize}
+   \item Trending of the new version shall be conducted (review of
+         bug-tracking as well as monitoring of the same)
+  \end{itemize}
+\end{itemize}
+
+\item 7.4.4.19 Responsibility -$>$ SM
+\end{itemize}
+
+\subsubsection{Off-Line T2 tools mapping}
+
+This mapping applies to Off-line tools at \acrshort{tql}2/T2 only.
+
+Clause marked as de-scoped need approval/acceptance by \gls{ca}, until that is
+gained it is classified as wishful thinking only.
+
+Where a clause is marked as "not applicable to T2" this is referring to the
+T2 tools in SIL2LinuxMP only and not a general statement of non-applicability
+to the overall class of T2 tools.
+
+\begin{itemize}
+\item 7.4.4.1 on-line tools -$>$ does not apply to off-line tools  -$>$ de-scope
+
+\item 7.4.4.2 Software off-line support tools shall be selected as a 
+              coherent part of the software development activities.
+Mitigation: see T1 above
+
+\item 7.4.4.3 The selection of the off-line support tools shall be justified.
+ The selection is based on recommendations in \acrshort{iec}~61508-3 Table A.3 -$>$ 4b 
+ \emph{"Tools and translators: increased confidence from use"} listed as
+ HR for SIL 2. The mapping is against \acrshort{iec}~61508-7 Ed 2 C 4.4
+ \begin{enumerate}
+  \item Assess usage history - avoidance of immature tools
+  \item Note down known defects and deficits - source: bug-tracking/community
+  \item Mitigate known defects - working instructions and procedures
+  \item Initiate informal monitoring tasks (e.g. working instructions
+        shall request reporting of defects to appropriate mailing list
+        as well as the internal SIL2LinuxMP mailing list.
+ \end{enumerate}
+Mitigation: 
+\begin{itemize}
+ \item -$>$ Selection shall be from a mainstream tool either used:
+  \begin{itemize}
+   \item in a mainstream distribution
+   \item in the respective development community \footnote{e.g. cross-tools
+         from kernel.org}
+  \end{itemize}
+ \item -$>$ Review of the bug-tracking of:
+  \begin{itemize}
+   \item the respective tools project and;
+   \item review of bug-tracking of the distribution (if applicable) that 
+         the tool was selected from.
+  \end{itemize}
+ \item -$>$ Mitigation of known defects:
+  \begin{itemize}
+   \item Coverage of setup in the respective working\_instruction guide
+   \item Coverage of command-line options to be used in working\_instruction
+         guid (if necessary this may be moved to a seperate tools guide)
+   \item Summary of known defects (e.g. based on bug-tracking reviews) that
+         is brought to the attention of all involved developers (by
+         referencing or inclusion in the working instructions)
+  \end{itemize}
+ \item -$>$ Continuous monitoring:
+  \begin{itemize}
+   \item subscription of dedicated engineers to relevant mailing lists
+   \item reporting of any findings during the SIL2LinuxMP project to the
+         internal mailing lists
+   \item summary of tools related findings (during initial selection
+         and re-verification during PIP phase)
+  \end{itemize}
+\end{itemize}
+
+\item 7.4.4.4 
+
+\emph{"All off-line support tools in classes T2 and T3 shall have a
+specification or product documentation which clearly defines the behaviour
+of the tool and any instructions or constraints on its use."}
+
+Mitigation:
+\begin{itemize}
+ \item -$>$ Functionality and usage defined 
+  \begin{itemize}
+   \item (what is it good for
+   \item what can it detect and 
+   \item when to use it
+  \end{itemize}
+ \item -$>$ Practical usage guidance (HOWTOs, etc.)
+ \item -$>$ Availability of interpreted results (documented use-cases)
+ \item -$>$ Bug-reports/defect-reports for the tool assessed
+\end{itemize}
+
+\item 7.4.4.5 
+
+\emph{"An assessment shall be carried out for offline support tools in
+classes T2 and T3 to determine the level of reliance placed on the tools,
+and the potential failure mechanisms of the tools that may affect the
+executable software. Where such failure mechanisms are identified,
+appropriate mitigation measures shall be taken."}
+
+All T2 tools for SIL2LinuxMP are assumed to be V\&V related tools so the 
+potential failure mechanisms are restricted to non-detection of faults
+rather than actually generating faults (code level) but they may result in
+incoreect selections (replacing design-$>$implementation) in SIL2LinuxMP and
+thus can indirectly contribute to high-level systematic faults.
+
+Mitigation:
+\begin{itemize}
+ \item -$>$ Define the role of the tool:
+  \begin{itemize}
+   \item Selection of candidate component
+   \item Verification of selected component
+   \item Monitoring of fielded component
+  \end{itemize}
+ \item -$>$ Assessment of novelty of technology used
+  \begin{itemize}
+   \item Well established (e.g. gcov's insertion of counters in basic blocks)
+   \item Widely used (e.g. reference to community procedures)
+   \item Stability of data and interpretation (eas of interpretation)
+  \end{itemize}
+ \item -$>$ Complexity of technology (by review of tool manual - estimate of
+       probability of incorrect use)
+ \item -$>$ Assessment of suitability based on existing usage reports
+       notably review of bug-reports - light-weigth "statistics" e.g.
+       by reviewing and tallying available data to estimate the probability
+       of false negative results.
+ \item -$>$ Determination of the properties being assessed by each of the
+       tools in a tabular form so that overlap and thus diversity based 
+       mitigation of systematic faults can be achieved.
+ \item -$>$ where no overlap is available statistic "testing" of results
+       (e.g. manual point inspection on randomly selected code-sections)
+       could be considered (not quite sure how to model such an approach
+       yet: \textbf{TODO})
+\end{itemize}
+
+
+\item 7.4.4.6 T3 only -$>$ de-scope
+
+\item 7.4.4.7 \emph{"The results of tool validation shall be documented
+                    covering the following results:"}
+ \begin{itemize}
+   \item a) \emph{"a chronological record of the validation activities;"}
+   \item b) \emph{"the version of the tool product manual being used;"}
+   \item c) \emph{"the tool functions being validated;"}
+   \item d) \emph{"tools and equipment used;"}
+   \item e) \emph{"the results of the validation activity; the documented
+                   results of validation shall state either that the software
+                   has passed the validation or the reasons for its failure;"}
+   \item f) \emph{"test cases and their results for subsequent analysis;"}
+   \item g) \emph{"discrepancies between expected and actual results."}
+ \end{itemize}
+
+ For T2 this is covered by available data and report analysis as well as
+ as informal test-case (note that 7.4.4.7 is not mandated for T3 but it
+ would be ineffective to de-scope it as a "light-weight" validation is
+ also a mitigation of business risks).
+
+Mitigation:
+Mitigation:
+\begin{itemize}
+ \item -$>$ record of the validation activities
+  \begin{itemize}
+   \item informal description of community efforts
+   \item description of community validation data
+   \item validation data assurance by assessing the reliability of the data
+         sources \footnote{no bug-reports does not necessarily indicate low
+         bug rates - it might indicate unused bug-tracking facilities}.
+  \end{itemize}
+ \item -$>$ tool versions and associated manuals are defined (and recorded
+       in the tools assessment report)
+ \item -$>$ description of tools function being used for verification
+       purposes.
+ \item -$>$ reference system description/assessment report (recorded in the
+       tools assessment report)
+ \item -$>$ traceable results of execution validation activities including
+       intermediate results and/or raw data and/or data references
+       \footnote{for data that is from sources that might not be available
+long term a local data copy ("mirror") should be considered.}
+ \item -$>$ informal test cases and execution results (success/failure)
+       test-cases should be verifiable by other means (e.g. by
+       instrumentation of sources or point-inspection of sources being
+       analyzed by the tools).
+ \item recordings of any findings (discrepencies of results, discrepencies
+       of operations/documentation).
+\end{itemize}
+
+ While T2 tools formally do not need to address 7.4.4.7 the role of
+verification tools in SIL2LinuxMP is a bit different in that they are also
+used for continuous monitoring and trending thus subjecting them to a
+light-weight version of the requirements in 7.4.4.7 seems adviseable, if
+, for inidividual tools, this is found to result in excessive efforts
+de-scoping could be considered.
+
+\item 7.4.4.8 -$>$ 7.4.4.6 T3 only -$>$ de-scope
+
+\item 7.4.4.9 The compatibility of the tools of an integrated tool-set shall be
+         verified.
+Mitigation:
+\begin{itemize}
+  \item -$>$ Generic argument of Distribution: QA of Debian
+  \item -$>$ Package Management - tools shall be provided in the package
+        format of the selected distribution.
+  \item -$>$ explicit dependencies of the package are to be satisfied
+   \begin{itemize}
+    \item For tools that are part of the regular distribution the assessment
+          of community data is the prime evidence source.
+    \item For tools that are not integrated part of the selected
+          distribution a selection argument needs to be developed that
+          complies with the distribution package process.
+   \end{itemize}
+ \end{itemize}
+
+ An overall informal assessment of the distribution - covering at least:
+\begin{itemize}
+  \item Distribution integration process/robustness
+  \item Distribution life-cycle (QA/CM)
+\end{itemize}
+ shall be included in the distribution supporting the selected tool.
+
+\item 7.4.4.10 not applicable to the most T2 tools -$>$ request partial
+               de-scoping
+       Usability aspects shall be part of the selection criteria for T2
+       tools including assessment of the familiarity with tools of the
+       designated engineers. See notes on  7.4.4.4 above - where this 
+       familiarity is not given, adequate training may be needed and 
+       cross-checking of results by a second (independent SIL2LinuxMP 
+       participant) is adviseable.
+       
+
+\item 7.4.4.11 mitigation of 7.4.4.10 non-compliance -$>$ not applicable
+               -$>$ de-scope for T2 off-line tools
+      Tools selection shall fail if usability concerns surface during usage
+      (Tools usage issues shall be covered by the periodic CM reporting
+       detecting any common issues with tools as stated for T1).
+
+\item 7.4.4.12 pertains to programming language of the safety-related system
+      -$>$ not applicable to T2 tools directly for those that do have 
+      "structured inputs or data" e.g. requirements management tools / 
+      transformation tools or helper programs (shell scripts) the formats 
+      should be "reasonably understandable" implying that any such abstract 
+      formats are at least properly documented and assured by review within
+      the SIL2LinuxMP participants.
+
+      reference to suitable documentation is to be included in the tools or
+      tools documentation.
+
+\item 7.4.4.13 coding style for selected programming language -$>$ not 
+               applicable to pre-existing T2 tools 
+
+Mitigation:
+informal assessment of coding style/qulality for T2 tools shall be
+conducted by point inspections (depending on the tool size - a rough
+estimate would be 1 random location inspected per 3k \gls{loc})
+
+\item 7.4.4.14 code generators -$>$ not applicable to T2 -$>$ de-scope
+
+No designated T2 tool is code generating.
+
+\item 7.4.4.15 T2/T3 only -$>$ de-scope
+
+\emph{"Where off-line support tools of classes T2 and T3 generate items in
+the configuration baseline, configuration management shall ensure that
+information on the tools is recorded in the configuration baseline. This
+includes in particular:}
+\begin{itemize}
+ \item \emph{"a) the identification of the tool and its version;}
+ \item \emph{"b) the identification of the configuration baseline items for
+              which the tool version has been used;}
+ \item \emph{"c) the way the tool was used (including the tool parameters,
+              options and scripts selected) for each configuration baseline
+              item.}
+\end{itemize}
+
+ The goal of this clause as noted in the \emph{"NOTE The objective of this
+clause is to allow the baseline to be reconstructed."} is to ensure
+reconstruction of baselined elements. \gls{floss} T2 tools in SIL2LinuxMP are not
+code-generating but verification tools "only" thus the interpretation is
+that the tools usage shall be documented in a form allowing to re-generate
+the identical results for the specified SW-components bying analyzed.
+
+Mitigation:
+\begin{itemize}
+  \item -$>$ Tools output shall be placed under CM
+  \item -$>$ Verification tools shall be:
+   \begin{itemize}
+    \item automated to allow reproducibility of results
+    \item automation (scripts) shall have SW version checks/reporting
+          included
+    \item automated outputs shall be carry a uniq identifier (e.g. SHA1)
+   \end{itemize}
+  \item -$>$ Package Management - tool automation shall be provided as
+        distribution package (to ensure that dependencies are met)
+\end{itemize}
+
+\item 7.4.4.16 T2/T3 only -$>$ de-scope
+
+\emph{"Configuration management shall ensure that for tools in classes T2
+and T3, only qualified versions are used."}
+\begin{itemize}
+ \item -$>$ Tools versions are to be formally released internally
+ \item -$>$ A summary of all authorized tools (listing) shall be provided in
+a SIL2LinuxMP tools list as part of the 
+\end{itemize}
+
+Mitigation:  
+
+\item 7.4.4.17 Configuration management shall ensure that only tools compatible
+          with each other and with the safety-related system are used.
+ 
+Mitigation:
+\begin{itemize}
+ \item -$>$ covered by 7.4.4.9 measures in the case tools are used from the
+       selected distribution.
+ \item -$>$ for "tools from source"
+  \begin{itemize}
+    \item Approved selection criteria 
+    \item Tracking in git
+  \end{itemize}
+ \item -$>$ for in-house tools of low complexity (helpers)
+  \begin{itemize}
+   \item Approved language ("/bin/sh",python)
+   \item Tracking in git
+   \item Verification by manual execution of the respective steps and
+         comparison of results (assumption is that helpers do not
+         have high variability of config/input-data)
+  \end{itemize}
+\end{itemize}
+
+\item 7.4.4.18 tool upgrade policy
+
+\begin{itemize}
+ \item a) the functional differences (if any) will not affect tool 
+          compatibility with the rest of the tool-set; and
+  Mitigation:
+\begin{itemize}
+  \item -$>$ covered by 7.4.4.9 measures for anything from the selected 
+        distribution
+  \item -$>$ primarily library and dependent tools compliance (e.g. python
+        versions) for all others -$>$ selection criteria
+\end{itemize}
+ \item b) the new version is unlikely to contain significant new, unknown 
+          faults.
+ Mitigation;
+  \begin{itemize}
+   \item Trending of the new version shall be conducted (review of
+         bug-tracking as well as monitoring of the same)
+  \end{itemize}
+\end{itemize}
+
+\item 7.4.4.19 Responsibility -$>$ SM. All T2 class tools shall be formally
+      authorized (e.g. list of accepted tools/versions)
+\end{itemize}
+
+\subsubsection{Off-Line T3 tools mapping}
+
+\textbf{Evaluation Summary}
+\begin{table}[h!]
+\begin{tabular*}{13.7cm}{|p{1,2cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|}
+\hline        & T1      &  T2       &  T3       & \\
+\hline Clause & offline &  off-line &  off-line & on-line \\
+\hline 1      & -       &   -       &           & \\
+\hline 2      & X       &   X       &           & \\
+\hline 3      & X       &   X       &           & \\
+\hline 4      & -       &   X       &           & \\
+\hline 5      & -       &   X       &           & \\
+\hline 6      & -       &   -       &           & \\
+\hline 7      & O       &   O       &           & \\
+\hline 8      & -       &   O       &           & \\
+\hline 9      & X       &   X       &           & \\
+\hline 10     & -       &   -       &           & \\
+\hline 11     & -       &   -       &           & \\
+\hline 12     & -       &   N       &           & \\
+\hline 13     & -       &   N       &           & \\
+\hline 14     & -       &   N       &           & \\
+\hline 15     & -       &   X       &           & \\
+\hline 16     & -       &   X       &           & \\
+\hline 17     & X(2)    &   X       &           & \\
+\hline 18     & X(2)    &   X       &           & \\
+\hline 19     & X       &   X       &           & \\
+\hline 
+\end{tabular*}
+\end{table}
+
+\begin{enumerate}
+ \item (\#) may impact selection consideration but is not generally applicable
+ \item (O) Note mandated by \acrshort{iec}~61508 Ed 2 but adviseable never the less.
+ \item (2) if not covered by 7.4.4.9
+ \item (N) Not applicable here as this is looking at tools only not programming
+\end{enumerate}
+    languges.
+
+\textbf{Strategy:}
+\begin{enumerate}
+ \item Preference to use tools already integrated in the Distribution
+ \item Preference for tools that are compliant with support infrastructure
+       provided by the Distribution
+ \item Anything additional that is needed to build it all from source
+ \item no-go: conflicting library or support infrastructure that would
+       require some dirty workaround
+ \item Compliant with tools used by the relevant FLOSS project                 
+ \item Minimize the overall number of tools and related technologies -
+       notably when treating specific methods (-3 Annex A/B)                   
+ \item Continuous integration into a defined development environment
+       (Debian 8.1 based)                                                      
+\end{enumerate}
+
+
+\subsection{Acceptance Requirements}
+
+\begin{itemize}
+
+\item The selection of components/tools shall be traced/documented.
+
+\item The integration process shall be controlled by the configuration 
+      management procedures as defined by vendor in-house (CM procedures if 
+      standardized, can reference the standard otherwise we request a review of 
+      the respective CM guides may be necessary).
+
+\item Integration testing, if not available from the selected distribution, 
+      shall be applied to check that the utilized functionality agrees with
+      the stated acceptance criteria.
+
+\item Integration testing shall confirm that the control flows defined in 
+      the architecture definition have been implemented (not applicable to 
+      off-line tools).
+
+\item System testing shall verify compliance with system objectives, as
+      stated in the acceptance criteria.
+
+\item Selected components shall comply with the requirements specified in 
+      the Tools Requirements Specifications notably \gls{cots}/\gls{floss} requirements
+      and OS compliance requirements shall be satisfied.
+
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ To verify that the work products comply with the needs of SIL2LinuxMP
+ software components, suitable compliance evidence sources are defined
+ and embedded in a "development use-case".
+
+\subsubsection{Use-case definition}
+
+ The use-case is based on the core software components being installed on 
+ the development system and the target system, which is a NN PCs/Laptops using an 
+ x86 64 architecture (AMD or Intel) in an operational manner see
+ SIL2-Debian\acrshort{ar}-\acrshort{osadl} as well as the hardware specified by the full partners
+ (embedded target systems). Acceptance of the off-line tools is against the 
+ reference system \textbf{not} against the individual development systems.
+
+ This relaxation seems tolerable for the development systems as any final
+ results will be validated on the defined reference system.
+
+\textbf{Setup}
+
+ Basic setup of the test/development environment see SIL2-Debian\acrshort{ar}-\acrshort{osadl}
+ section \emph{Setup}.
+
+ Development tools classification:
+
+\begin{itemize}
+ \item T1 Tools:
+  \begin{itemize}
+   \item editors and general file-handling tools
+   \item git-core, git-email
+   \item build-essentials (excluding gcc), libncurses5-dev
+   \item make, autotools
+   \item custom shell scripts for defined build-step automation
+   \item latex packages (to build documents)
+  \end{itemize}
+ \item T2 Tools:
+  \begin{itemize}
+   \item sparse 
+   \item coccinelle - used in report mode not patch mode \footnote{from
+         source for now until the 1.0.0 release hits the main distributions which
+         should happen "soon"}
+   \item gcov/lcov 
+  \end{itemize}
+ \item T3 Tools:
+  \begin{itemize}
+   \item cross-build tool-chain.
+   \item yacc,lex
+  \end{itemize}
+\end{itemize}
+
+ All tools are to be installed on the reference system according to the
+ pm/working\_instructions/Build\_setup\_guide.txt. 
+
+\textbf{Setup}
+
+ As 
+
+\subsubsection{Operational Criteria}
+
+ Operational acceptance criteria are based on standard operational 
+ capabilities of GNU/Linux with the specific packages installed.
+
+  \begin{itemize}
+   \item GNU/Linux operates stable with all intended interfaces operational 
+   \item Stability and performance is assessed by successful execution of
+         tools specific test-suites if no acceptable test-data is available
+         from the distribution. As a minimum the following tests are to be
+         performed:
+    \begin{itemize}
+     \item Build and rebuild of the Linux kernel 4.0 \footnote{or what ever
+           the final selected versions of the core components is} (see also
+           pm/working\_instructions/kernel\_rebuild.txt) and verification by
+           execution of micro-benchmarks on the respective target systems
+           (passing if the results are "close" to those or better than,
+           those achieved with an official board-\gls{bsp} kernel).
+     \item Build and rebuild of glibc distribution package and verification
+           of behavior by openposix-testsuit
+     \item Build and rebuild of busybox and verification by a test-suit
+           (TODO which test-suits are available that could be applied)
+    \end{itemize}
+   \item Stability and performance of gcov/spatch and sparse is assessed by
+         successful execution on the Linux kernel (versions 4.0 for now) by:
+    \begin{itemize}
+     \item running gcov on the instrumented kernel sources (inputs are the
+           openposix-testsuit)
+     \item running all coccinelle scripts in mainline linux on the kernel
+           sources.
+     \item running the kernel build with C=1 (uses sparse by default) and
+           verifying results against existing reports (e.g. from \gls{lkml})
+    \end{itemize}
+   \item Compliance of interfaces is verified by execution of tools specific
+         procedures and confirmation of tool outputs.
+   \item All peripherals intended for use on the development system are 
+         operational with the default kernel (binary kernel provided in the
+         Debian distribution)
+   \item Manageability criteria are verified by:
+   \begin{itemize}
+    \item adding and removing of software packages - including tools, libraries 
+          and dependent packages.
+    \item a license compliance statement and the necessary packages/sources
+   \end{itemize}
+  \end{itemize}
+
+  These initial operational criteria are \textbf{not} yet a full
+ verification of any T2 or T3 tool rather then address "coherent selection" 
+ (\acrshort{iec}~61508-3 Ed 2 7.4.4.2) and "compatibility"
+ (\acrshort{iec}~61508-3 Ed 2 7.4.4.9)
+
+\subsubsection{Performance Criteria}
+
+ The performance criteria are based on current and reasonably anticipated 
+ performance needs of the SIL2LinuxMP project. Performance criteria are only
+ applied to tools that have significant runtime (e.g. compilers or static
+ code checkers) and not to general purpose tools like editors.
+
+ To detect "unreasonable" performance the individual participants will be ask
+ to report performance of tools on their respective working platforms - if
+ these correlate with the nominal performance of the system (\gls{cpu}-spec,
+ number of cores, \gls{ram}) then the tool can be defined to have expected
+ performance. Formal performance criteria are most likely not reasonable for
+ most tools (e.g. what is the speed of git ?).

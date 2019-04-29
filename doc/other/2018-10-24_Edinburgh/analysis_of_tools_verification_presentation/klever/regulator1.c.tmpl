@@ -1,0 +1,47 @@
+/*regulator1.c.tmpl*/
+#include <verifier/common.h>
+#include <verifier/nondet.h>
+
+struct regulator;
+// for arg_sign in regulator1_arg_signs
+/* NOTE Initialize enable counter to zero */
+int ldv_enable_count{{ arg_sign.id }} = 0;
+
+/* MODEL_FUNC Disable clock */
+int ldv_regulator_disable{{ arg_sign.id }}(void)
+{
+  /* NOTE Decrease enable counter */
+  ldv_enable_count{{ arg_sign.id }} = 0;
+  return ldv_enable_count{{ arg_sign.id }};
+}
+
+/* MODEL_FUNC Disable clock */
+int ldv_regulator_force_disable{{ arg_sign.id }}(void)
+{
+  /* NOTE Decrease enable counter */
+  ldv_enable_count{{ arg_sign.id }} = 0;
+  return ldv_enable_count{{ arg_sign.id }};
+}
+
+/* MODEL_FUNC Enable clock */
+int ldv_regulator_enable{{ arg_sign.id }}(void)
+{
+  int retval = ldv_undef_int();
+	if (!retval) {
+		/* NOTE Increase enable counter */
+		ldv_enable_count{{ arg_sign.id }} = 1;
+	} else {
+		ldv_assume(retval < 0);
+	}
+	return retval;
+}
+//endfor
+
+/* MODEL_FUNC Check that all regulators are disabled and unprepared at the end */
+void ldv_check_final_state(void)
+{
+	// for arg_sign in regulator1_arg_signs
+	/* ASSERT Regulator '{{ arg_sign.id }}' should be disabled before finishing operation */
+	ldv_assert("linux:drivers:regulator1::more at exit", ldv_enable_count{{ arg_sign.id }} == 0);
+	// endfor
+}

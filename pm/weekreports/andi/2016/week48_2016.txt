@@ -1,0 +1,105 @@
+28.11.:
+
+	Looking at django-treenav
+
+	create a superuser for admin/ interface:
+
+		python3 manage.py createsuperuser
+
+	the treenav menu items may be added via the admin/ interace, BUT they
+	are simply but into a table of the sqlite db so we can read/write them
+	manually/by script as well:
+
+sqlite> select * from treenav_menuitem;
+1|New Project|0|1|/foobar/||/foobar/|1|4|1|0|||primary-nav
+2|New Table|1|1||||2|3|1|1||1|new-table
+sqlite> 
+
+sqlite> .schema treenav_menuitem
+CREATE TABLE "treenav_menuitem" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "label" varchar(255) NOT NULL, "order" integer NOT NULL, "is_enabled" bool NOT NULL, "link" varchar(255) NOT NULL, "object_id" varchar(36) NOT NULL, "href" varchar(255) NOT NULL, "lft" integer unsigned NOT NULL, "rght" integer unsigned NOT NULL, "tree_id" integer unsigned NOT NULL, "level" integer unsigned NOT NULL, "content_type_id" integer NULL REFERENCES "django_content_type" ("id"), "parent_id" integer NULL REFERENCES "treenav_menuitem" ("id"), "slug" varchar(255) NOT NULL UNIQUE);
+CREATE INDEX "treenav_menuitem_af31437c" ON "treenav_menuitem" ("object_id");
+CREATE INDEX "treenav_menuitem_caf7cc51" ON "treenav_menuitem" ("lft");
+CREATE INDEX "treenav_menuitem_3cfbd988" ON "treenav_menuitem" ("rght");
+CREATE INDEX "treenav_menuitem_656442a0" ON "treenav_menuitem" ("tree_id");
+CREATE INDEX "treenav_menuitem_c9e9a848" ON "treenav_menuitem" ("level");
+CREATE INDEX "treenav_menuitem_417f1b1c" ON "treenav_menuitem" ("content_type_id");
+CREATE INDEX "treenav_menuitem_6be37982" ON "treenav_menuitem" ("parent_id");
+
+	Seems to be rather straight forward to use, I did not look at design
+	but the sample_project coming with django-treenav shows how to add the
+	menu to the template, so it should then be available from all views.
+
+	NOTE: treenav is BSD licensed, so that it probably is not usable from
+	point!?? check with hofrat and carsten...	
+	NOTE2: django is also BSD licensed...
+
+	https://www.gnu.org/licenses/license-compatibility.html#f1
+
+	Django unleashed, Page 249:
+		"By Design, a CBV handles only the HTTP verbs that are defined,
+		....
+		If a browser requests /tag/create/ using GET or POST, TagCreate
+		and tag_create() behave identically. However if a browser
+		requests the webpage using PUT or OPTIONS, then the two views
+		behave differently. The function view behaves as if GET
+		method had been used, while TagCreate returns an HTTP405 error."
+
+29.11.:
+
+	Django Unleashed, read up to page ...
+
+	Started OpenSLC as a reimplementation of HAZOPTool that allows easy
+	incorporation of other tools -- for now ogsn, but in the future ... 
+	as a start --> wrote requirements for HAZOPTool and for the project
+	management part.
+
+30.11.:
+	Session @Bullendorf
+
+01.12.:
+
+02.12.:
+
+	First check on how well it works to use django from a user space prgoram,
+	so basically, it is just simply copying manage.py and removing the last
+	line (that executes the command)...
+
+	The important parts are, that you need to set the environment variable
+	DJANGO_SETTINGS_MODULE:
+
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "suorganizer.settings")
+
+	only after that you may import modules from django (and thus from your
+	django project), so e.g. for the django unleashed example I added:
+
+        from organizer.models import Tag, Startup, NewsLink
+
+	and now, we can use those data models via the ORM, e.g.:
+
+	    result = Tag.objects.all()
+	    print(result)
+
+	    result = Startup.objects.all()
+	    print(result)
+
+	and getting details on a startup:
+
+-------------
+    try:
+        startup = Startup.objects.get(slug__iexact="arachnobots")
+        print("Name:{}\nDescription:{}\nFounded Date:{}\nSlug:{}\n".format(
+		startup, startup.description, startup.founded_date, startup.slug))
+    except Tag.DoesNotExist:
+        print("No Tag matches the given query.")
+-------------
+
+	prints out the details of this one startup:
+
+Name:Arachnobots
+Description:Remote-controlled inernet-enabled Spider Robots.
+Founded Date:2014-10-31
+Slug:arachnobots
+
+
+	So all in all it is rather easy and comfortable to use the django
+	ORM from a commandline tool, to fill in data, etc.

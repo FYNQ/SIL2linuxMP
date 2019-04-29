@@ -1,0 +1,48 @@
+In order to organize what kind of items we are getting from these proposed methods, I wanted to list them all for each analysis strategy.
+
+Nicholas' statistical methods:
+ a) bug occurance/fix trending per version
+ b) code independence level among subsystems(layers)
+
+Andi's DLCDM(development LifeCycle Data Miner):
+ c) developer independence level (based on company belongings)
+ d) developer skill level (based on amount of add/del/mod lines)
+ e) developer role (based on tags in commit log)
+
+Hashimoto's Small-World developer network analysis:
+ f) communication stability among developers
+ g) community evolvement trending
+ h) developer importance level (based on developer connections)
+
+Hitachi India's Patch Classification
+ i) bug severity per patch
+ j) modification reason(bug, security, feature add etc.) per patch
+
+
+From the understandings above, here are possible argumentations that could be delivered by combining the available items.
+
+Who is more likely to be involved in good/bad code ??
+  - from item a), d), h), i), we could measure developer reliability. Hence, the more reliable, the more likely that the related project is successful, and vice versa.
+
+Who is globally working across community/subsystem ??
+  - from b), e), h), we could see connection among subsystem via "global developers". And will be possible to find out "isolated(in negative meaning)" community.
+
+Which company has more power in OSS development ??
+  - from c), h), we could measure influences of companies/groups where OSS developers belong to. Which will affect component selection/assessment.
+
+How active/stable the OSS communities are ??
+  - from a) f) g) h), we could measure activity/stability level/trending. And the more consistent among each item, the more strongly and accurately it supports the arguments.
+
+
+Other possible analysis:
+
+Accept/Reject ratio is also one of the interests when assessing the review process.
+
+For example, we see 100 commits in a subsystem branch, and in case there are 50 patches in the main line repository that come from the subsystem branch,
+it means 50% of the subsystem commits are rejected (meaning review process is working).
+For repository hierarchy in the Linux Kernel (or other OSS project), it'll be interesting to measure patch passing rate for each review gate, 
+so we could compare/quantify 'review effectiveness' for each subsystem maintainer.
+
+For linux kernel repository, it's worth targeting subsystem branch analysis rather than kernel.org vanilla kernel.
+Because most of the subsystem developer works are invisible in the mainline repository.
+  -> Question to Andi's DLCDM analysis, which branch of the linux kernel development is Andi going to look for ??

@@ -1,0 +1,64 @@
+25.08.:
+	reading notes in SIL2LinuxMP/doc/investigation/TIP_Task3/Route
+		--> working on GSN tree of compliance routes
+
+	lockdep compliance routes -- adde notes to TIP_Task4, and
+	started a GSN that sketches an argumentation for lockdep.
+
+	weekly IRC meeting: next TUE, 16:00
+
+26.08.: 
+	lockdep compliance routes -- adde notes to TIP_Task4, and
+	started a GSN that sketches an argumentation for lockdep.
+
+27.08.: Meeting @Bullendorf, 9h++
+
+	ogsn:	--> strucutre gsn over multiple files
+		--> files shall be usable for multiple gsn trees
+		--> make ROOT a commandline option, so sub-trees can
+		    be plotted.
+
+	high-level Template --> always 3 strands:
+
+		System is adequately safe
+			-> process is compliant with relevant objectives 
+			-> implementation is adequately safe
+				.) analysis
+				.) testing
+
+	high-level strategy for kernel analysis tools that:
+
+		->  templates shall be provided (generic version of current lockdep tree), 
+			== process is compliant with relevant objectives
+		->  arguement for the evidence for each of the used tools
+			based on the template
+			== implementation is adequately safe
+				.) analysis (this includes documention!)
+				.) testing
+
+			NOTE: results are fed back into the community. In example,
+			amendments to doucmentation are up-streamed, test results
+			are published etc.
+			
+		->  an argumentation for the properties that shall be checked
+			by all tools, 
+		->  argument how/with which tool(s) the properties are
+			are checked, and how the tools cover all properties.
+			Evidence shall be provided in form of a matrix that
+			shows which tools check which properties.
+
+			One idea might be to assign a severity to properties,
+			and not only assure that all properties are checked,
+			but also, that properties with higher severity are
+			checked with more tools and/or tools with higher
+			reliance.
+
+			This would also highlight the fact that some properties
+			are checked by multiple tools --> diversity argument
+
+	Next TODO: develop this high-level strategy for T2 tools, and only afterwards
+	focus on lockdep in particualar. The goal is to present a first version of this
+	@BMW on Sep. 9th meeting.
+		
+
+28.08.:

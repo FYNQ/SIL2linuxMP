@@ -1,0 +1,154 @@
+
+\section{\gls{rmtoo} evidence data}
+
+\subsection{Basic information set for rmtoo}
+
+ Introduction to the tool - if it can not be assumed to be well known (e.g.
+ \acrshort{git}) this needs to be more detailed but don't make this a tutorial
+ (referencing the same is OK though).\\
+
+\begin{verbatim}
+   rmtoo is a free and open source requirements management tool.
+
+   rmtoo uses a different approach than most other requirements management
+   tools: it comes as a command line tool which is optimized for handling
+   requirements. The power of rmtoo lies in the fact that the development
+   environment can handle the input and output files - there is no need
+   for a special tool set environment.
+
+   Example: if you need to handle baselines (and there often is), rmtoo
+   can be configured using a revision control system (e.g. git). The
+   revision control system can handle different revisions, baselining,
+   tagging, branching and many other things extremely well - there is no
+   reason to reinvent the wheel and making it less efficient.  }
+\end{verbatim}
+
+\textbf{Let one thing do one thing.}\\
+
+$[$ http://rmtoo.florath.net/ $]$
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item locating information: minutes - rmtoo as search term in google does it
+\item home-page: http://rmtoo.florath.net - well structured, easy to navigate
+\item build config management: not really needed - script based
+\item bug-reporting: github issue tracker
+\item bug-tracking location: https://github.com/florath/rmtoo/issues as well
+as http://sourceforge.net/p/rmtoo/bugs/
+\item changelog: YES, looks clean (user visible and internal changes)
+\item changlog location: doc/release\_notes/VERSION\_NUMBER.txt, also
+available in a Debian compliant version as debian/changelog 
+\item FAQ/HOWTO: doc/examples, doc/other
+\item documentation: doc - looks quite complete, install to usage
+\item mailing-list: forum 
+\item mailing list location: http://sourceforge.net/p/rmtoo/discussion/
+\item mailing archive location: NA
+\item maintainer: Andreas Florath $<$sf@flonatel.org$>$
+\item status: active (see event log at bottom of home-page)
+\item last modification: Release 23 March 12, 2012 (home-page), Release 24 Mar 26, 2012 (github) bug fix release
+\item archives (format): zip, tar.gz (https://github.com/florath/rmtoo/releases)
+\item repository (type): git and svn
+\item License: GPL V3 for rmtoo it self, contributions under
+New BSD License (async, git, gitdb) and APACHE LICENSE 2.0 (odfpy)
+\item Branches: for each version (branch names == tag v23,v22...)
+\item Testing: integrated in archive/git
+\item Examples: doc/examples, documentation of rmtoo it self uses rmtoo.
+\item Configuration example: doc/other/FAQ
+\item Debian builder configuration: not needed - python scripts
+\item Projects using package: none found 
+\item Publications about Project: in git doc/other, on home-page presentations (linked)
+\item Distributions providing package: packaging for Debian was available
+for Debian 6 but was discontinued (no need as it is scripting only and runs
+out of git directly). The directory Debian/ in the distribution contains the
+basic Debian control files necessary to generate a package (not yet tested)
+\item Dependencies: python, python3-pip. graphviz, python-pygraph
+\item Roadmap: git top level Roadmap.txt
+\end{itemize}
+
+\subsection{Additional Information}
+
+\begin{itemize}
+ \item References alternative solutions (including some open source tools
+       OSRMT)
+ \item Seems like its really a mostly single author - bad
+ \item multiple mirrors: github, freecode, openhub
+ \item \gls{rmtoo} requirements are documented in Andreas Florath, 17. May 2011 in
+       the repository - some of the requirements are still open.
+ \item support of SCRUM artifacts
+       https://www.scrumalliance.org/why-scrum/core-scrum-values-roles
+ \item provides an analytics module
+\end{itemize}
+
+ Non-technical issues: defined procedures for new features see 
+ http://rmtoo.florath.net/ -$>$ Releases and Version Numbers
+
+\begin{itemize}
+ \item Functionally completeness: mostly complete - adding tags seems to be
+       a few lines of change only.
+ \item Documentation level: well documented, nothing found that would be
+       missing up to now (ogsn requirements written up in rmtoo)
+ \item Available QA: probably this is the only real weak point given the
+       single developer issue, though the code is clean
+ \item Dependability/Stability statement/arguments: NA
+ \item Long-term availability: seems that the install base is growing
+       steadily and it seems to be well supported though there is little 
+       activity since 2012
+ \item Community interface status: available, inactive
+ \item Human resources aspects: critical single point of failure
+ \item Legal aspects: no problematic licenses in use, clearly documented.
+\end{itemize}
+
+\subsection{Comment}
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+ \item Pro:
+  \begin{itemize}
+   \setlength{\itemsep}{0pt}
+   \item "do one thing" approach - leave taging, revisions etc, to the \gls{cms} (\acrshort{git})
+   \item Command line tool
+   \item Text files for input/output -$>$ automation and pre/post processing possible
+   \item Many different output formats supported
+   \item Clean: modular design, automated test environment
+  \end{itemize}
+ \item Con:
+  \begin{itemize}
+   \setlength{\itemsep}{0pt}
+   \item main author Andreas Florath is a single point of failure
+\begin{verbatim}
+    git log --pretty=format:"%an %ae" | sort | uniq -c
+      7 Andreas Florath andreas@florath.org
+    956 Andreas Florath sf@flonatel.org
+\end{verbatim}
+   \item relative inactive since 2012
+  \end{itemize} 
+\end{itemize}
+
+
+\subsection{Risk \& stability}
+
+\textbf{Overall risk of usage}: mid \\
+\textbf{Overall effort of usage}: low \\
+\textbf{Risk Mitigation}:\\
+ \begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \item Build up enough know-how to maintain/modify it in-house
+  \item Mitigation strategies - annual review of activities 
+ \end{itemize}
+
+\textbf{Rational}:\\
+Easy to install and use, cleanly documented, does what we need for
+requirements management without adding things we already have (SCM etc.)
+The command-line interface simplifies automation and testing.
+
+The risk is set to \textbf{mid} due to the main author being a single point
+of failure and the relatively long inactivity in the community interfaces.
+
+\textbf{Recommendation}:\\
+
+\begin{itemize} 
+ \item Periodic actions: manual review of community activity
+ \item Community actions: contact author - send him this assessment for
+       commenting (October 25, 2015)
+ \item Know-how buildup: assign task to team member
+\end{itemize} 

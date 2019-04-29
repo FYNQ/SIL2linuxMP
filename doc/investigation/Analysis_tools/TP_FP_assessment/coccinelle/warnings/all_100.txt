@@ -1,0 +1,100 @@
+001_ifnullfree.txt:./drivers/gpu/drm/amd/display/modules/stats/stats.c:190:3-8: WARNING: NULL check before some freeing functions is not needed.
+001_ifnullfree.txt:./drivers/scsi/lpfc/lpfc_init.c:12423:3-18: WARNING: NULL check before some freeing functions is not needed.
+001_ifnullfree.txt:./drivers/scsi/lpfc/lpfc_mem.c:265:2-18: WARNING: NULL check before some freeing functions is not needed.
+001_ifnullfree.txt:./drivers/scsi/qla4xxx/ql4_os.c:4176:2-18: WARNING: NULL check before some freeing functions is not needed.
+003_devm_free.txt:./drivers/bluetooth/hci_h5.c:264:2-7: WARNING: invalid free of devm_ allocated data
+005_kfree.txt:./drivers/gpu/drm/amd/powerplay/hwmgr/vega10_processpptables.c:634:28-37: ERROR: reference preceded by free on line 628
+005_kfree.txt:./fs/fuse/dev.c:2138:9-37: ERROR: reference preceded by free on line 2138
+008_badzero.txt:./drivers/macintosh/adb.c:674:14-15: WARNING comparing pointer to 0, suggest !E
+008_badzero.txt:./drivers/video/fbdev/controlfb.c:187:11-12: WARNING comparing pointer to 0
+010_kmerr.txt:./drivers/net/ethernet/sfc/efx.c:3070:1-20: alloc with no test, possible model on line 3100
+011_deref_null.txt:./net/batman-adv/gateway_client.c:289:15-29: ERROR: next_gw is NULL but dereferenced.
+017_platform_no_drv_owner.txt:./drivers/mailbox/hi6220-mailbox.c:374:3-8: No need to set .owner here. The core will do it.
+018_atomic_as_refcounter.txt:./drivers/md/md.c:454:5-24: atomic_dec_and_test variation before object free at line 460.
+018_atomic_as_refcounter.txt:./fs/xfs/xfs_log.c:3064:49-50: atomic_add_unless
+018_atomic_as_refcounter.txt:./kernel/events/core.c:1188:5-24: atomic_dec_and_test variation before object free at line 1193.
+019_debugfs_simple_attr.txt:./mm/huge_memory.c:2858:0-23: WARNING: split_huge_pages_fops should be defined with DEFINE_DEBUGFS_ATTRIBUTE
+020_memdup.txt:./drivers/s390/crypto/zcrypt_msgtype6.c:1285:19-26: WARNING opportunity for kmemdup
+024_drm-get-put.txt:./drivers/gpu/drm/hisilicon/hibmc/hibmc_drm_drv.c:401:1-14: WARNING: use get/put helpers to reference and dereference dev
+024_drm-get-put.txt:./drivers/gpu/drm/msm/msm_gem_submit.c:399:2-28: WARNING: use get/put helpers to reference and dereference & msm_obj -> base
+029_zalloc-simple.txt:./drivers/scsi/mvsas/mv_init.c:262:15-33: WARNING: dma_zalloc_coherent should be used for mvi -> rx_fis, instead of dma_alloc_coherent/memset
+030_alloc_cast.txt:./drivers/message/fusion/mptctl.c:2773:15-32: WARNING: casting value returned by memory allocation function to (SCSIDevicePage3_t *) is useless.
+032_ptr_ret.txt:./drivers/pci/controller/dwc/pcie-kirin.c:177:1-3: WARNING: PTR_ERR_OR_ZERO can be used
+035_mini_lock.txt:./drivers/gpu/drm/nouveau/nouveau_abi16.c:76:2-8: preceding lock on line 74
+035_mini_lock.txt:./fs/fuse/dev.c:1267:3-9: preceding lock on line 1243
+035_mini_lock.txt:./kernel/time/posix-timers.c:629:3-9: preceding lock on line 626
+035_mini_lock.txt:./kernel/trace/trace.c:5695:3-9: preceding lock on line 5692
+036_double_lock.txt:./fs/orangefs/devorangefs-req.c:195:2-11: second lock on line 195
+038_call_kern.txt:./drivers/xen/pvcalls-front.c:351:34-44: ERROR: function create_active called on line 417 inside lock on line 410 but uses GFP_KERNEL
+038_call_kern.txt:./drivers/infiniband/hw/hns/hns_roce_hw_v2.c:3450:40-50: ERROR: function hns_roce_v2_modify_qp called on line 539 inside lock on line 213 but uses GFP_KERNEL
+039_cond_no_effect.txt:./drivers/net/wireless/realtek/rtlwifi/btcoexist/halbtc8821a2ant.c:1787:11-13: WARNING: possible condition with no effect (if == else)
+039_cond_no_effect.txt:./drivers/net/wireless/realtek/rtlwifi/btcoexist/halbtc8723b2ant.c:1897:11-13: WARNING: possible condition with no effect (if == else)
+040_irqf_oneshot.txt:./drivers/mfd/arizona-irq.c:377:7-27: ERROR: Threaded IRQ with no primary handler requested without IRQF_ONESHOT
+040_irqf_oneshot.txt:./drivers/rtc/rtc-lp8788.c:281:8-33: ERROR: Threaded IRQ with no primary handler requested without IRQF_ONESHOT
+042_semicolon.txt:./drivers/isdn/hisax/q931.c:601:2-3: Unneeded semicolon
+042_semicolon.txt:./drivers/scsi/bfa/bfa_fcs_rport.c:2465:2-3: Unneeded semicolon
+042_semicolon.txt:./drivers/target/sbp/sbp_target.c:1022:2-3: Unneeded semicolon
+042_semicolon.txt:./drivers/media/platform/sti/c8sectpfe/c8sectpfe-dvb.c:146:3-4: Unneeded semicolon
+042_semicolon.txt:./drivers/media/platform/pxa_camera.c:1396:2-3: Unneeded semicolon
+042_semicolon.txt:./drivers/media/i2c/ov13858.c:1265:2-3: Unneeded semicolon
+042_semicolon.txt:./drivers/net/wireless/realtek/rtlwifi/rtl8723be/phy.c:377:3-4: Unneeded semicolon
+042_semicolon.txt:./fs/ubifs/sb.c:606:2-3: Unneeded semicolon
+042_semicolon.txt:./arch/nds32/kernel/cacheinfo.c:16:51-52: Unneeded semicolon
+043_orplus.txt:./drivers/scsi/FlashPoint.c:2250:40-41: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./drivers/scsi/mac53c94.c:280:44-45: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./drivers/net/ethernet/amd/lance.c:272:26-27: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./kernel/rcu/tree_plugin.h:217:19-20: WARNING: sum of probable bitmasks, consider |
+043_orplus.txt:./arch/arm/mach-iop13xx/include/mach/iop13xx.h:220:59-60: WARNING: sum of probable bitmasks, consider |
+044_ifcol.txt:./drivers/scsi/arm/acornscsi.c:207:4-49: code aligned with following code on line 208
+044_ifcol.txt:./drivers/tty/synclinkmp.c:1455:2-34: code aligned with following code on line 1457
+044_ifcol.txt:./drivers/block/DAC960.c:1385:2-61: code aligned with following code on line 1388
+046_boolinit.txt:./arch/x86/kvm/vmx.c:7960:2-12: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./arch/x86/kvm/vmx.c:12677:1-31: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/crypto/atmel-sha.c:2682:2-18: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c:5187:5-24: WARNING: Comparison to bool
+046_boolinit.txt:./drivers/gpu/drm/amd/display/dc/calcs/dce_calcs.c:158:46-64: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/gpu/drm/amd/display/dc/dml/dml1_display_rq_dlg_calc.c:334:3-11: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/hwmon/fschmd.c:56:12-20: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/ide/umc8672.c:170:5-18: WARNING: Comparison of bool to 0/1
+046_boolinit.txt:./drivers/net/ieee802154/at86rf230.c:873:1-10: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/net/macsec.c:3230:1-21: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/net/wireless/realtek/rtlwifi/rtl8723ae/phy.c:229:5-13: WARNING: Comparison to bool
+046_boolinit.txt:./drivers/pinctrl/qcom/pinctrl-ssbi-gpio.c:328:3-15: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/pinctrl/qcom/pinctrl-ssbi-gpio.c:334:3-15: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/rtc/rtc-ab-b5ze-s3.c:620:1-18: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/spi/spi-bcm2835.c:239:1-16: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/spi/spi-gpio.c:369:6-12: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/staging/rtl8723bs/core/rtw_ap.c:2351:5-11: WARNING: Comparison to bool
+046_boolinit.txt:./drivers/staging/rtl8723bs/core/rtw_mlme_ext.c:6823:8-21: WARNING: Comparison to bool
+046_boolinit.txt:./drivers/usb/gadget/udc/lpc32xx_udc.c:3271:2-14: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/video/fbdev/intelfb/intelfbdrv.c:232:12-16: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/video/fbdev/neofb.c:2202:3-12: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/video/fbdev/pm2fb.c:1782:3-10: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/watchdog/bcm63xx_wdt.c:51:12-20: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/watchdog/lantiq_wdt.c:56:12-20: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/watchdog/nic7018_wdt.c:48:12-20: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/watchdog/octeon-wdt-main.c:500:1-13: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./drivers/watchdog/pnx833x_wdt.c:58:12-20: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./drivers/watchdog/wdrtas.c:52:12-27: ERROR: Assignment of bool to non-0/1 constant
+046_boolinit.txt:./fs/cifs/smb2misc.c:413:5-51: WARNING: Comparison to bool
+046_boolinit.txt:./kernel/rcu/rcutorture.c:1668:6-15: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./net/caif/caif_dev.c:218:1-12: WARNING: Assignment of bool to 0/1
+046_boolinit.txt:./sound/soc/omap/ams-delta.c:377:2-21: WARNING: Assignment of bool to 0/1
+048_boolconv.txt:./drivers/gpu/drm/amd/display/modules/color/color_gamma.c:1739:44-49: WARNING: conversion to bool not needed here
+048_boolconv.txt:./drivers/gpu/drm/amd/amdgpu/soc15.c:933:40-45: WARNING: conversion to bool not needed here
+052_bugon.txt:./fs/fscache/cache.c:376:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./net/ipv4/ip_output.c:776:3-6: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./net/key/af_key.c:946:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./net/xfrm/xfrm_policy.c:300:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+052_bugon.txt:./security/selinux/ss/policydb.c:441:2-5: WARNING: Use BUG_ON instead of if condition followed by BUG.
+054_returnvar.txt:./drivers/virt/fsl_hypervisor.c:688:5-8: Unneeded variable: "ret". Return "0" on line 696
+054_returnvar.txt:./drivers/scsi/ipr.c:9484:5-7: Unneeded variable: "rc". Return "0" on line 9500
+054_returnvar.txt:./drivers/usb/gadget/udc/fotg210-udc.c:487:5-8: Unneeded variable: "ret". Return "0" on line 510
+054_returnvar.txt:./drivers/net/wireless/intel/iwlegacy/3945-mac.c:247:5-8: Unneeded variable: "ret". Return "- EOPNOTSUPP" on line 249
+054_returnvar.txt:./drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_utils_fw2x.c:37:5-8: Unneeded variable: "err". Return "0" on line 43
+054_returnvar.txt:./scripts/gcc-plugins/structleak_plugin.c:167:14-17: Unneeded variable: "ret". Return "0" on line 197
+055_array_size.txt:./drivers/acpi/acpica/rsdumpinfo.c:18:48-49: WARNING: Use ARRAY_SIZE
+056_boolreturn.txt:./arch/x86/pci/mmconfig-shared.c:503:10-11: WARNING: return of 0/1 in function 'pci_mmcfg_check_reserved' with return type bool
+056_boolreturn.txt:./security/apparmor/policy_unpack.c:242:9-10: WARNING: return of 0/1 in function 'unpack_X' with return type bool
+059_unsigned_lesser_than_zero.txt:./drivers/char/tpm/eventlog/tpm2.c:198:6-10: WARNING: Unsigned expression compared with zero: size > 0
+059_unsigned_lesser_than_zero.txt:./drivers/net/wireless/mediatek/mt76/mt76x2_dfs.c:547:6-12: WARNING: Unsigned expression compared with zero: factor > 0

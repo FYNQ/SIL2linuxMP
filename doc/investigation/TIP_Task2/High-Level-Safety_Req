@@ -1,0 +1,353 @@
+
+   * First set of high-level requirements - mapping Use-case functionality (IEC 61508-1 7.2-7.3)
+   * Derived high-level safety requirements - roughly 61508-1 Ed 2 7.4-7.5
+
+Generic properties including
+ * isolation
+ * temporal limits (jitter/latency)
+ * WDT timeout accuracy
+ * ...
+
+Basis - part 1 - mapping
+
+7.4 Hazard and risk analysis
+
+7.4.1 Objectives
+
+ To satisfy the objectives procedures are outlined in a first informal
+manner - this will need some refinement and then needs to go
+into formal procedural specs e.g. working_instructions/safety as well
+as being integrated in the SAMP.
+
+7.4.1.1 The first objective of the requirements of this subclause is to determine 
+   * the hazards,
+   * hazardous events 
+   * and hazardous situations relating to the EUC and the EUC control system 
+     - in all modes of operation
+     - for all reasonably foreseeable circumstances,
+       o including fault conditions (see 7.4.2.3 -> proc 1)
+       o and reasonably foreseeable misuse  (see 7.4.2.3 -> proc 3)
+
+Process:
+ Define Use-case
+    * typical and rare scenarios (addressing 7.4.2.3)
+    * modes of operation
+    * known system level fault modes (domain specific -> domain experts)
+ -> conduct HAZOP (justification -> 7.4.2.10) on Use-Case (addressing 7.4.2.4)
+ -> for every finding that has 
+    * direct involvement of the core platform or
+    * whos actions depend on the core platform services or
+    * which depend on tools for detection/mitigation during the build
+      process
+    -> develop finding: input to 7.4.1.2
+ -> conduct Threat analysis (62443/CC what PP ?)
+    * malvolent use and interaction
+    * unauthorized usage
+
+7.4.1.2 The second objective of the requirements of this subclause is to
+   * determine the event sequences leading to the hazardous events determined in 7.4.1.1.
+
+Constraint: in which the core platform is involved
+Process:
+  * Determine dependency of events from 7.4.1.1 on core platform
+  * Determine the interfaces
+    - procedural interfaces/dependencies
+    - technical interfaces
+    - implicit interfaces (e.g. OOM events)
+  * Map determined events to core-platform services
+  * Map to core-platform service behaviors (subsystems/modes/protections)
+  * tag services/subsystems as safety related or not safety related
+
+This mapping is input to the HAZOP (and Threat analysis) and is to be
+included in the respective HAZOP/Threat analysis documentation.
+
+Inputs: 
+  * Use-case
+  * Preliminary architecture
+  * Technical description of core-platform components
+
+7.4.1.3 The third objective of the requirements of this subclause is to determine the EUC risks 
+associated with the hazardous events determined in 7.4.1.1.
+
+Constraint by mapping from .4.1.2 to core-platform services/subsystems
+identified to be safety related.
+
+Process:
+ (addressing 7.4.2.1)
+ for all findings in 7.4.1.1
+  * Hazard classification by:
+    - risk - severity*probability at a qualitative level (see
+      7.4.2.5/7.4.2.7+7.4.2.8)
+      output -> risk matrix per use-case.
+    - controlability
+    - certainty of assessment (qualitative gut feeling)
+    and (in order of precedence - see 7.4.2.2) enumerate:
+    a) possible elimination by re-design of Use-case (see 7.4.2.4 Note 2)
+       o by re-definition of services/components or adding SACs to the same
+         (see 7.4.2.4 Note 1 - so this is a SAC <-> service iteration loop)
+       o by updating functional requirements of services/components
+       o or introduction of of scope/context limitations
+       o specifying suitable processes and working instructions (see note in
+         7.4.2.2 on "good engineering practices")
+    b) possible technical mitigations
+       o based on mapping of components (extensions/additional V&V/etc.)
+       o addition of external dedicated safety components (e.g. WDT)
+       o by placing external dependencies (e.g. end-to-end verification)
+    c) possible response to occurrance
+       o Usage constraints
+       o Usage procedures -> safety manual
+  * Document classification and available strategies 
+    - as GSN tree easing refinement
+    - as finalized first version of core-platform component requirements
+
+Outputs:
+  Risk matrix per use-case (see 7.4.2.7)
+  GSN tree - layered safety case (draft version probably only)
+  agreed SRS (atleast complete final-draft)
+
+7.4.2 Requirements
+
+7.4.2.1 A hazard and risk analysis shall be undertaken...
+  with clear relation to scope definition (Use-case)
+  so that changes can effectively (and efficient) re-enter 7.4.2.1 if 
+  changes occur.
+
+Strategy: basically the goal is to iterate between HAZOP and arch/component
+          to the point where there should be no significant changes at later
+          phases. The basis for managing this phase and its changes should
+          be encoding in a high-level GSN tree.
+
+7.4.2.2 Consideration shall be given to the elimination or reduction of the hazards.
+
+Basically inherent to any serious HAZOP - see process outline in 7.4.1.3
+SAMP - Software Assurance Management Plan
+
+7.4.2.3 The hazards, hazardous events and hazardous situations of the EUC and the EUC control 
+        system shall be determined under all reasonably foreseeable circumstances.
+
+Constraint: Use-case define the "foreseeable circumstances" of the system
+
+Strategy: split this into three separate procedures of which two are to be
+          applied at this phase
+Processes:
+  1 hazards, hazardous events and hazardous situations including fault conditions-> HAZOP
+  2 human factors -> update procedures/maintenance but there is no direct
+      interation with the core-platform so this probably should be de-scoped
+      here.
+TODO: this needs an ok from CA !
+  3 reasonably foreseeable misuse and malevolent or unauthorised action -> threat model -> 62443
+      
+7.4.2.4 The event sequences leading to the hazardous events determined in
+   7.4.2.3 shall be determined.
+
+Covered by: HAZOP/Threat analysis
+Note: possibly these can be joined (Andis mail from May 12)
+
+7.4.2.6 The consequences associated with the hazardous events determined in
+  7.4.2.3 shall be determined.
+
+HAZOP input Use-Case -> domain experts are needed for this 
+
+REQ: qualification constraint on HAZOP session participants needs to
+     consider this atleast for the relevant sessions !
+
+7.4.2.7 The EUC risk shall be evaluated, or estimated, for each determined
+  hazardous event.
+
+Addressed by 7.4.1.3 proc
+
+output: risk-matrix
+
+7.4.2.8 The requirements of 7.4.2.1 to 7.4.2.7 can be met by the application
+of either qualitative or quantitative hazard and risk analysis techniques (see IEC 61508-5).
+
+(BUG: technically not a requirement this is a note to 7.4.2.7)
+
+REQ: A justification for qualitative methods shall be included in HAZOP and
+     visible in GSN
+
+Other than that addressed by 7.4.1.3 proc
+
+7.4.2.9 (BUG - the text in 61508-1 Ed2 is again not a requirement...)
+
+Interpretation: appropriateness techniques are to be applied
+
+3 parts to this:
+  * appropriate for domain -> full partners (domain experts)
+    - "availability of accurate data upon which the hazard and risk 
+       analysis is to be based." -> domain experts of full partners !
+  * appropriate for the technical procedure  -> SM (as manager of HAZOP sessions)
+  * suitability of participants -> generic HAZOP req
+TODO: specify HAZOP (or rather ref Bishop MOD 00-74 is a piece of crap -
+      there must be a suitable IEC for this -> locate it!)
+
+7.4.2.10 The hazard and risk analysis shall consider the following:
+
+ Basically this is "HAZOP in a nut-shell"
+ covered by HAZOP
+
+7.4.2.11 The information and results that constitute the hazard and risk
+  analysis shall be documented.
+
+HAZOP report + GSN (layered safety case concept)
+Threat analysis (if not joined in the HAZOP)
+
+Probably this should go into a separate CI as HAZOP-SIL2-PARTNERNAME
+and be non-public ??
+
+TODO: review by participants
+
+7.4.2.12 The information and results that constitute the hazard and risk analysis shall be maintained for the EUC and the EUC control system throughout the overall safety lifecycle, from the hazard and risk analysis phase to the decommissioning or disposal phase.
+
+Strategy - probably we can/must delegate this in the sense that
+      the SIL2LinuxMP HAZOPS are "well defined inputs" to the respective
+      in-house hazard analysis - SIL2LinuxMP can not maintain it until
+      disposal of products.
+TODO: clarify with CA and get formal acceptance of this delegation
+      (from CA and full participants).
+
+Note: Tracking "tracking the progress on outstanding hazard and risk
+      analysis issues." -> GSN
+
+7.5 Overall safety requirements
+
+Objectives
+ specify:
+ * overall safety functions requirements and 
+ * overall safety integrity requirements,
+
+Stratege:
+ * SEooC -> define SIL/SC to be 2
+ * Use-Case HAZOP -> safety functional requiremetns 
+
+
+
+7.5.2.1 A set of all necessary overall safety functions shall be developed
+based on the hazardous events from the hazard and risk analysis.
+== overall safety functions requirements specification
+ 
+ Examples: prevent task A from accessing task Bs memory
+           prevent deadlock in core components
+
+
+Generic overall safety functions:
+
+ * Provision of temporal isolation 
+ * Provision of temporal correctness within defined bounds
+ * Provision of spatial isolation
+ * Provision of application level fault containment
+ * Prevention of unintended interference of components/functions 
+ * Prevention of unexpected behavior
+   (by provision of a well defined function set for use by safety
+    functions.)
+ * Provision of defined API subset for use in safety functions up to an
+   SC/SIL of 2
+   (All generic functions designated for use in safety related functions
+    shall be qualified to SC2/SIL2)
+ * Provision of generic safety functions to mitigat generic component
+   inherent hazards or contibutions to hazards.
+   (No generic function on its own provides a specific safety fucntion for
+    the deployed applications (system specific))
+ * Provision of generic (system level) monitoring mechanisms (functions)
+ * TODO: data/text integrity (e.g. pointers) ==> do we need logical
+         supervision as mandatory capability or do we just put SEU-rates
+         on the system and let the HW figure this out ?
+
+(Source: 1st/2nd SIL2LinuxMP Arch workshop + previous systems + prototypeing)
+          
+7.5.2.2 => Use-case does not seem to include security needs ?
+
+ TODO: verify that there is consent on this !
+ 
+7.5.2.3 For each overall safety function, a target safety integrity
+requirement shall be determined
+
+ bounded by SIL2 ==> All generic safety related functionality provided is 
+                     bounded by SIL2/SC2
+ Deployment must verify that no hazard mitigation needs to make
+   higher integrity assumptions than SIL2/SC2 
+TODO: note that in safety manual (Annex D)
+
+NOTE 5 For situations where an application sector international 
+       standard exists that includes appropriate methods for directly 
+       determining the safety integrity requirements, then such 
+       standards may be used to meet the requirements of this subclause.  
+
+See also 61508-3 7.2.2 Note 3
+\emph{NOTE 3 The safety needs to be addressed by software is the set of safety
+functions and corresponding safety integrity requirements assigned to
+software functions by the design of the E/E/PE system. (The complete set of
+system safety needs is a larger set that includes also safety functions that
+do not depend on software). The completeness of the software safety
+requirements specification depends crucially on the effectiveness of earlier
+system lifecycle phases.}
+
+Thus the defined subset of functions permitted for use in safety related
+applications is the set of safety functions.
+
+
+
+7.5.2.4 The overall safety integrity requirements shall be specified in 
+        terms of either
+ * the risk reduction required to achieve the tolerable risk, or
+ * the tolerable hazardous event rate so as to meet the tolerable risk.
+
+ To be specified by the Use-Case env conditions - but SIL2LinuxMP simply
+ puts SIL2 compliant limits on all functions as well as the system.
+
+7.5.2.5 
+
+Strategy: De-scope - simply makes no sense for SIL2LinuxMP - by def this
+          is SIL2
+
+7.5.2.6 Preexisting system
+
+This may be claimed for the SIL2 container running applications controlled
+/monitored by teh SIL2 container.
+
+ a) the rate of dangerous failure claimed for the EUC control system shall be
+    supported by data acquired through one of the following:
+    * actual operating experience of the EUC control system in a 
+      similar application;
+    * a reliability analysis carried out to a recognised procedure;
+      an industry database of reliability of generic equipment;
+ b) the rate of dangerous failure that can be claimed for the EUC control
+    system shall be no lower than 10 ­5 dangerous failures per hour;
+ c) all reasonably foreseeable dangerous failure modes of the EUC control
+    system shall be taken into account in developing the specification for
+    the overall safety requirements;
+ d) the EUC control system shall be independent from the E/E/PE
+    safety-related systems and other risk reduction measures.
+
+ b) => only for isolated SIL0 applications (not in scope)
+ c) => constraint on generic functionality
+ d) => does not directly apply to SIL2LinuxMP
+       assessment of indepdendence of containers is the key issue
+       here to allow running applications in the SIL0 container and
+       allow monitoring in SIL2 Container
+       (EUC == SIL0 container, safety-related control == SIL2 cotnainer)
+
+ 7.5.2.7 - designate it as safety related - by default.
+           formally de-scope as it is clearly answered in 7.5.2.4/7.5.2.5
+
+Open Issues:
+ * is there a need to run safety related applications in the SIL0 container?
+   TODO (July 26): NO - clarified in 2nd Arch workshop.
+
+
+7.6 Overall safety requirements allocation
+
+7.6.2.1 => Use-Case (context DRM)
+
+ * SIL2LinuxMP does not cover any "other risk reduction measures." 
+   
+
+7.6.2.2 =>
+
+ * Defined selection criteria
+ * Use of well-defined languages only
+ * Use of well specified API and interfaces only
+ * Automation for continuous checking of requirements (e.g. compliance
+   with internal API, coding styles, assuptions).
+ * Where automatic checking is not possible procedures are to be defined.
+

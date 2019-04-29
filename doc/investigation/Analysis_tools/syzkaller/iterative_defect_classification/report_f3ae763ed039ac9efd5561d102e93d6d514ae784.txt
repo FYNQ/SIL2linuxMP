@@ -1,0 +1,16 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=f3ae763ed039ac9efd5561d102e93d6d514ae784
+                     https://syzkaller.appspot.com/bug?id=0b04063585a8a7b2f0e974dca9546227d02635c2
+                     https://syzkaller.appspot.com/bug?id=c504dee3a5df3e305a212305756d1e8cb9111c60
+                     https://syzkaller.appspot.com/bug?id=19b50082fb599522159f404f581fb392fe344616
+                     https://syzkaller.appspot.com/bug?id=0232ff0435fb8443866f171153aa027f2ebade49
+                     https://syzkaller.appspot.com/bug?id=630665657d2104a892d886f27f2a44f5fddf930b
+                     https://syzkaller.appspot.com/bug?id=b297474817af98d5796bc544e1bb806fc3da0e5e
+Bug-fix commit:      https://patchwork.kernel.org/patch/10374557/
+
+Assessment: Forgot to wake up threads after removing the bit that locked them.
+Defect-type: Ressource Management
+Confidence: medium
+Locality: interprocedural
+Rationale: The threads are waiting on a bit which is managed wrongly, by not notifying them after it's removed. So this is a defect of type 'Ressource Management'
+
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')

@@ -1,0 +1,5 @@
+     * Critical sections protected by i.e. spinlock_t and rwlock_t are now
+       preemptible. The creation of non-preemptible sections (in kernel)
+       is still possible with raw_spinlock_t (same APIs like spinlock_t)
+
+     * If interrupts or preemption are disabled you need to use a raw_spinlock_t

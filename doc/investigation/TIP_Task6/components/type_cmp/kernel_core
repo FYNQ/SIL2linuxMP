@@ -1,0 +1,232 @@
+S bool != int, ./kernel/sched/completion.c:286 WARNING: return of wrong type
+bool != int, ./kernel/workqueue.c:1530 WARNING: return of wrong type
+bool != int, ./kernel/workqueue.c:2815 WARNING: return of wrong type
+bool != int, ./kernel/workqueue.c:2895 WARNING: return of wrong type
+S bool != struct kobject *, ./kernel/livepatch/core.c:131 WARNING: return of wrong type
+char * != char [ PATH_MAX ], ./kernel/sched/debug.c:114 WARNING: return of wrong type
+S comp_t != int, ./kernel/acct.c:336 WARNING: return of wrong type
+const char * != char [ ARRAY_SIZE ( tnts ) + sizeof ( "Tainted: " ) ], ./kernel/panic.c:272 WARNING: return of wrong type
+const char * != char *, ./kernel/kallsyms.c:309 WARNING: return of wrong type
+cycle_t != u64, ./kernel/trace/trace.c:339 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6359 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6361 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6362 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6368 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6370 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6371 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6376 WARNING: return of wrong type
+enum fbq_type != int, ./kernel/sched/fair.c:6381 WARNING: return of wrong type
+enum group_type != int, ./kernel/sched/fair.c:6241 WARNING: return of wrong type
+enum group_type != int, ./kernel/sched/fair.c:6244 WARNING: return of wrong type
+enum group_type != int, ./kernel/sched/fair.c:6246 WARNING: return of wrong type
+enum hrtimer_restart != int, ./kernel/time/alarmtimer.c:198 WARNING: return of wrong type
+enum print_line_t != int, ./kernel/trace/trace_functions_graph.c:1121 WARNING: return of wrong type
+enum print_line_t != int, ./kernel/trace/trace_functions_graph.c:1126 WARNING: return of wrong type
+enum print_line_t != int, ./kernel/trace/trace_functions_graph.c:1135 WARNING: return of wrong type
+enum print_line_t != int, ./kernel/trace/trace_functions_graph.c:1181 WARNING: return of wrong type
+enum regex_type != int, ./kernel/trace/trace_events_filter.c:350 WARNING: return of wrong type
+ftrace_func_t != void ( unsigned long ip , unsigned long parent_ip , struct ftrace_ops * op , struct pt_regs * regs ), ./kernel/trace/ftrace.c:260 WARNING: return of wrong type
+ftrace_func_t != void ( unsigned long ip , unsigned long parent_ip , struct ftrace_ops * op , struct pt_regs * regs ), ./kernel/trace/ftrace.c:5230 WARNING: return of wrong type
+S int != bool, ./kernel/rcu/tree.c:3538 WARNING: return of wrong type
+int != long, ./kernel/module.c:3402 WARNING: return of wrong type
+int != long, ./kernel/sched/completion.c:192 WARNING: return of wrong type
+int != long, ./kernel/sched/completion.c:229 WARNING: return of wrong type
+C int != ssize_t, ./kernel/trace/trace.c:988 WARNING: return of wrong type
+A int != unsigned int, ./kernel/irq/irqdesc.c:210 WARNING: return of wrong type
+A int != unsigned int, ./kernel/irq/irqdesc.c:316 WARNING: return of wrong type
+T int != unsigned int, ./kernel/locking/lockdep.c:2959 WARNING: return of wrong type
+       TODO: change mark_lock_irq case to return 1
+             change mark_lock to bool (which is what it is used as
+S int != unsigned int, ./kernel/locking/percpu-rwsem.c:113 WARNING: return of wrong type
+A int != unsigned int, ./kernel/sched/fair.c:162 WARNING: return of wrong type
+S int != unsigned long, ./kernel/rcu/srcu.c:271 WARNING: return of wrong type
+S int != unsigned long, ./kernel/sched/fair.c:4811 WARNING: return of wrong type
+C int != unsigned long, ./kernel/trace/ring_buffer.c:1684 WARNING: return of wrong type
+C int != unsigned long, ./kernel/trace/ring_buffer.c:1689 WARNING: return of wrong type
+C int != unsigned long, ./kernel/trace/ring_buffer.c:1830 WARNING: return of wrong type
+
+TODO: fix ring_buffer_resize - not just a type issue 
+ This looks like a inconsistent def of ring_buffer_resize - the size it
+ returns is never 0 unless it is passed as 0 but the comment states it is
+ 0 on success (only one place where this would be checked and that looks
+ buggy...)
+ Defered: as this is in the trace tool "only"
+
+loff_t != int, ./kernel/trace/trace.c:3355 WARNING: return of wrong type
+long != int, ./kernel/events/core.c:4065 WARNING: return of wrong type
+long != int, ./kernel/events/core.c:4072 WARNING: return of wrong type
+long != int, ./kernel/exit.c:1513 WARNING: return of wrong type
+long != int, ./kernel/power/user.c:392 WARNING: return of wrong type
+long != int, ./kernel/power/user.c:422 WARNING: return of wrong type
+long != int, ./kernel/power/user.c:445 WARNING: return of wrong type
+long != int, ./kernel/seccomp.c:485 WARNING: return of wrong type
+long != int, ./kernel/time/alarmtimer.c:734 WARNING: return of wrong type
+long != int, ./kernel/time/posix-clock.c:131 WARNING: return of wrong type
+long != int, ./kernel/time/posix-clock.c:149 WARNING: return of wrong type
+long != int, ./kernel/time/posix-cpu-timers.c:1390 WARNING: return of wrong type
+long long != unsigned long long, ./kernel/sched/debug.c:48 WARNING: return of wrong type
+ssize_t != int, ./kernel/events/core.c:3876 WARNING: return of wrong type
+ssize_t != int, ./kernel/events/core.c:3890 WARNING: return of wrong type
+ssize_t != int, ./kernel/events/core.c:7159 WARNING: return of wrong type
+ssize_t != int, ./kernel/irq/proc.c:132 WARNING: return of wrong type
+ssize_t != int, ./kernel/irq/proc.c:224 WARNING: return of wrong type
+ssize_t != int, ./kernel/ksysfs.c:84 WARNING: return of wrong type
+ssize_t != int, ./kernel/ksysfs.c:87 WARNING: return of wrong type
+ssize_t != int, ./kernel/livepatch/core.c:623 WARNING: return of wrong type
+ssize_t != int, ./kernel/locking/rtmutex-tester.c:308 WARNING: return of wrong type
+ssize_t != int, ./kernel/locking/rtmutex-tester.c:316 WARNING: return of wrong type
+ssize_t != int, ./kernel/params.c:549 WARNING: return of wrong type
+ssize_t != int, ./kernel/params.c:569 WARNING: return of wrong type
+ssize_t != int, ./kernel/params.c:880 WARNING: return of wrong type
+ssize_t != int, ./kernel/params.c:899 WARNING: return of wrong type
+ssize_t != int, ./kernel/power/main.c:346 WARNING: return of wrong type
+ssize_t != int, ./kernel/power/main.c:416 WARNING: return of wrong type
+ssize_t != int, ./kernel/power/main.c:433 WARNING: return of wrong type
+ssize_t != int, ./kernel/power/qos.c:679 WARNING: return of wrong type
+ssize_t != int, ./kernel/profile.c:449 WARNING: return of wrong type
+ssize_t != int, ./kernel/relay.c:1339 WARNING: return of wrong type
+ssize_t != int, ./kernel/time/posix-clock.c:66 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/ftrace.c:5458 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/ftrace.c:960 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:3456 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:3624 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:3928 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:3936 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:4270 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:4455 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:4485 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:4521 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:4988 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:4998 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:5234 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:5318 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:5322 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:5377 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:5926 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:6166 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:6177 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:6219 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:6229 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace.c:6398 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace_functions_graph.c:1410 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace_probe.c:660 WARNING: return of wrong type
+ssize_t != int, ./kernel/trace/trace_stack.c:253 WARNING: return of wrong type
+ssize_t != int, ./kernel/workqueue.c:4906 WARNING: return of wrong type
+ssize_t != int, ./kernel/workqueue.c:4919 WARNING: return of wrong type
+ssize_t != int, ./kernel/workqueue.c:4968 WARNING: return of wrong type
+ssize_t != int, ./kernel/workqueue.c:5002 38.c:388 WARNING: return of wrong type
+ssize_t != int, ./kernel/workqueue.c:5049 WARNING: return of wrong type
+
+ssize_t < int not critical (ssize_t is long so atleast as big as int and it
+is a signed type)
+
+C ssize_t != size_t, ./kernel/cgroup.c:2525 WARNING: return of wrong type
+  __kernel_size_t. size_t == unsigned long
+  __kernel_ssize_t, ssize_t == signed long
+  but: 
+  - release_agent: the path to use for release notifications (this file
+    exists in the top cgroup only)
+  so as this is a path it will not exceeed ULONG_MAX/2 even on 32bit
+  systems ==> safe to convert.
+
+ssize_t != size_t, ./kernel/cgroup_freezer.c:437 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/events/core.c:7166 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/events/core.c:7180 WARNING: return of wrong type
+
+ perf related - dirty code...
+
+ssize_t != size_t, ./kernel/gcov/fs.c:294 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/gcov/fs.c:550 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/kprobes.c:2426 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/ksysfs.c:160 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/ksysfs.c:176 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/ksysfs.c:57 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/ksysfs.c:88 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/latencytop.c:271 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/livepatch/core.c:619 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/locking/lockdep_proc.c:639 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/locking/lockdep_proc.c:644 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/locking/rtmutex-tester.c:331 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/module.c:1047 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/module.c:1078 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/module.c:1403 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/params.c:568 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/hibernate.c:1021 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/hibernate.c:1039 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/hibernate.c:1061 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/main.c:266 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/main.c:537 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/main.c:579 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/power/qos.c:685 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/profile.c:524 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/time/clocksource.c:839 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/time/test_udelay.c:134 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/time/timer_stats.c:392 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/ftrace.c:993 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:1005 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:3343 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:3405 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:3451 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:3628 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:3940 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:4459 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:4489 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:5002 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:5040 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:5238 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:5888 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:6182 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:6233 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace.c:6416 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace_functions_graph.c:1416 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/trace/trace_stack.c:272 WARNING: return of wrong type
+ssize_t != size_t, ./kernel/workqueue.c:4878 WARNING: return of wrong type
+struct cpumask * != cpumask_var_t, ./kernel/time/tick-broadcast.c:504 WARNING: return of wrong type
+struct cpumask * != cpumask_var_t, ./kernel/time/tick-broadcast.c:56 WARNING: return of wrong type
+u64 != unsigned long, ./kernel/bpf/helpers.c:43 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdesc.c:496 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdesc.c:628 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdesc.c:647 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdomain.c:411 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdomain.c:430 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdomain.c:497 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdomain.c:506 WARNING: return of wrong type
+unsigned int != int, ./kernel/irq/irqdomain.c:513 WARNING: return of wrong type
+unsigned int != int, ./kernel/printk/printk.c:748 WARNING: return of wrong type
+unsigned int != int, ./kernel/sched/rt.c:2295 WARNING: return of wrong type
+unsigned int != int, ./kernel/time/posix-clock.c:82 WARNING: return of wrong type
+unsigned int != irq_hw_number_t, ./kernel/irq/irqdomain.c:557 WARNING: return of wrong type
+unsigned != loff_t, ./fs/exofs/dir.c:60 ze_t, ./kernel/power/main.c:69 WARNING: return of wrong type
+unsigned long long != cycle_t, ./kernel/trace/trace.c:250 WARNING: return of wrong type
+S unsigned long != long, ./kernel/debug/kdb/kdb_support.c:611 WARNING: return of wrong type
+C unsigned long long != u64, ./kernel/time/sched_clock.c:111 WARNING: return of wrong type
+C void * != char *, ./kernel/trace/trace_event_perf.c:295 WARNING: return of wrong type
+C void * != char *, ./kernel/utsname_sysctl.c:32 WARNING: return of wrong type
+C void * != int *, ./kernel/cgroup.c:4164 WARNING: return of wrong type
+C void * != loff_t *, ./kernel/kprobes.c:2227 WARNING: return of wrong type
+C void * != pid_t *, ./kernel/cgroup.c:4193 WARNING: return of wrong type
+C void * != struct buffer_data_page *, ./kernel/trace/ring_buffer.c:4429 WARNING: return of wrong type
+C void * != struct ftrace_branch_data *, ./kernel/trace/trace_branch.c:297 WARNING: return of wrong type
+C void * != struct ftrace_branch_data *, ./kernel/trace/trace_branch.c:387 WARNING: return of wrong type
+C void * != struct ftrace_iterator *, ./kernel/trace/ftrace.c:3024 WARNING: return of wrong type
+C void * != struct ftrace_iterator *, ./kernel/trace/ftrace.c:3051 WARNING: return of wrong type
+C void * != struct ftrace_iterator *, ./kernel/trace/ftrace.c:3122 WARNING: return of wrong type
+C void * != struct ftrace_iterator *, ./kernel/trace/ftrace.c:3164 WARNING: return of wrong type
+C void * != struct ftrace_iterator *, ./kernel/trace/ftrace.c:3186 WARNING: return of wrong type
+C void * != struct ftrace_profile *, ./kernel/trace/ftrace.c:540 WARNING: return of wrong type
+C void * != struct gcov_iterator *, ./kernel/gcov/fs.c:115 WARNING: return of wrong type
+C void * != struct lock_stat_data *, ./kernel/locking/lockdep_proc.c:566 WARNING: return of wrong type
+
+C void * != struct resource *, ./kernel/resource.c:95 WARNING: return of wrong type
+C void * != struct timer_list_iter *, ./kernel/time/timer_list.c:342 WARNING: return of wrong type
+C void * != struct tracepoint_func *, ./kernel/tracepoint.c:154 WARNING: return of wrong type
+C void * != struct tracepoint_func *, ./kernel/tracepoint.c:170 WARNING: return of wrong type
+C void * != struct tracer *, ./kernel/trace/trace.c:3274 WARNING: return of wrong type
+C void * != struct tracer *, ./kernel/trace/trace.c:3289 WARNING: return of wrong type
+C void * != struct uid_gid_extent *, ./kernel/user_namespace.c:501 WARNING: return of wrong type
+C void * != u8 *, ./kernel/bpf/core.c:66 WARNING: return of wrong type
+C void * != union trace_enum_map_item *, ./kernel/trace/trace.c:3982 WARNING: return of wrong type
+C void * != union trace_enum_map_item *, ./kernel/trace/trace.c:4000 WARNING: return of wrong type
+C void * != unsigned int *, ./kernel/trace/trace.c:3814 WARNING: return of wrong type
+C void * != unsigned long [ ], ./kernel/trace/trace_branch.c:284 WARNING: return of wrong type
+C void * != unsigned long [ ], ./kernel/trace/trace_branch.c:374 WARNING: return of wrong type

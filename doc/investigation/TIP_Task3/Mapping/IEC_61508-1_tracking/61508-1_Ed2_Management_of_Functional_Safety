@@ -1,0 +1,267 @@
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+6 Management
+
+6.1.1 Objective: define responsibilities
+ 
+  NOTE: as responsibilities are split in SIL2Linux this
+        may need some formal "delegation"
+
+6.1.2 Obejctive: specify activites of responsible people
+
+  NOTE: rules for the effective implementation shall be specified/developed
+        6 is not concerned with the technical issues/methods focus is on
+		processes and responsibilities of people in relaton to processes
+
+6.2 Requirements
+
+6.2.1 "An organisation with responsibility for  and E/E/PE safety related 
+       systm, or for one or more phases of the overall, E/E/PE system of 
+	   software  safety lifecycle, shall appoint one or more persons to 
+	   take overall responsibility.
+
+	   - the system and for its lifecycle phases
+	   - coordinating the safety related activies caried out in those 
+	     phases
+	   - the interface between those phases and other phases carried 
+	     out by other organisations
+	   - carrying out the requirements of 6.2.2 to 6.2.11 and 6.2.13
+	   - coordinating functional safety assessments (see 6.2.12b) and 
+	     clause 8) - particularly where those carrying out the functional 
+		 safey assessment differ between phases - including communication, 
+		 planing, andintegrating the documentation, judgements and 
+		 recommendations.
+	   - ensuring that functional safety is achieved and demonstrated in 
+	     accordance with the objectives and requirements of this standar"
+
+
+  REQ: SM_61508-1.6.1
+       OSADL shall appoint one overall safety manager for SIL2Linux for 
+	   management of the software safety lifecycle "Generic OS".
+
+  REQ: OSADL shall provide the infrastructure for effective and
+       traceable communication (email, git, web, and meetings)
+
+  REQ: Coordination of functional safety between the system process on the
+       side of the participating partners and SIL2Linux shall be the
+	   responsibility of SIL2Linux.
+
+  NOTE: this implies the authority to intervene in or reject procedures or
+        results suggested by participating partners, this authority shall
+		be confirmed by the partners (e.g. in the formal agreement)
+		(see note at end of 6.2.1)
+
+  REQ: U_61508-1.6.1
+       Participating partners shall appoint a person responsible for the
+	   system safety lifecycle of the use-case (systems)
+
+  REQ: U_61508-1.6.2
+       Participating partners shall trace activites related to the software
+	   life-cycle of "Generic OS" available to SIL2Linux (or ideally 
+	   directly use the CM resource of OSADL)
+
+6.2.2 "The policy and strategy for achieving functional safety shall be 
+       specified, together with the means for evaluating their 
+	   achievement, and the means by which they are communicated within 
+	   the organisation"
+
+  NOTE: Organisation == OSADL, Safety Critical Linux Working Group
+        Policy: Centralized responsibility for SIL2LinuxMP component at 
+		        OSADL (Planing, CM, QA, V&V, Development)
+		Evaluation: CM,QA,V&V activities as well as the CA-Liaison process
+		Communication: electronic means, periodic workshops and review 
+		               meetings (including meetings with CA)
+  REQ: SM_61508-1.6.3
+       The project and safety policy shall be formal stated in a policy
+       statemen brought to the attention of all participating partners.
+       All policy documents are centrally managed by OSADL Safety Critical 
+       Linux Working Group.
+
+  REQ: Evaluation is to be based on Use-Case (systems) and is to be 
+       specified in a seperate 
+	    - Configuratoin Management Plan, 
+		- Quality Assurance Plan, 
+		- Validation and Verification Plan 
+		- as well as through the documented Liasison process with CA. 
+
+  REQ: All communication shall be recorded in written (searchable) form
+       and committed in a traceable form to the appropriate CM resource
+       The primary communication shall be e-mail and recorded meatings.
+
+6.2.3 "All persons, departments and organisations responsible for carrying
+       out activities in the applicable overall, E/E/PE system or software
+	   safety lifecycle phases (including persons responsible for verifi-
+	   cation and functional safety assessment and, where relevant, 
+	   licensing authorities or safety regulatory bodies) shall be 
+	   identified, and their responsibilities shall be fully and clearly 
+	   communicated to them".
+
+  NOTE: The Safety Critical Linux Working Group will be considered a 
+        department in the context of interpreting this standard
+
+  NOTE: in SIL2Linux the system lifecycle drivers are the participating 
+        partners and the means of communicatin is the submitted Use-case
+		the responsibilities for participating parterns are to be detailed
+		in a seperate document:
+		 - Use Case Specification
+		under the control of participating partners, though SIL2Linux will
+		guide and support this effort where needed.
+
+ REQ: SM_61508-1.6.4
+      Safety assessment is on the Use-Case and to be submitted to CA for
+	  acceptance following internal CM,QA and V&V processes.
+
+ REQ: U_61508-1.6.1
+      For each Use-Case participating partners are to name a responsible 
+	  person that will serve as the interface to participating partner for
+	  safety and system lifecycle issues.
+ 
+ REQ: U_61508-1.6.2
+      Participating partners shall provide adequate traceability of 
+	  documents and communication to SIL2Linux.
+
+Summary 6.2.1-6.2.3 Assign responsibility, ensure authority, ensure communication.
+
+6.2.4 "Procedures shall be developed for definint what information is to be
+       communicated between relevant parties, and how that communication 
+	   will take place"
+
+ REQ: SM_61508-1.6.5
+      SIL2Linux shall define the communication methods and traceability
+      requirements in the working instructions "communication_guidlines"
+
+ REQ: U_61508-1.6.3
+      Participating Partners shall comply with the guidlines set forth 
+	  in the working instructions "communication_guidlines", where this
+	  compliance is ot going to be met, SIL2Linux safety management is 
+	  to be notified and a justification provided.
+
+6.2.5 "Procedures shall be developed for ensuring prompt followup and 
+       satisfactory resolution of recommendations relating to E/E/PE 
+	   safety related systems, including those arrising from:
+       a) hazard and risk analysis 
+       b) functional safety assessment
+       c) verification activities
+       d) validation activities
+       e) configuration management
+
+REQ: CM_61508-1.6.1 (CM entry point)
+
+       f) incident reporting and analysis"
+
+REQ: CM_61508-1.6.2 under CM -> CCB
+
+ NOTE: a-e is covered in CM, QA and V&V
+       f is to be covered by a component monitoring process as well as
+	     a SIL2Linux specific bug-tracking (bugzilla)
+
+  REQ: prompt follow-up shall be ensured by defined contact person at every 
+       participating partner. Notification is in electronic form.
+	   - incident based
+	   - periodic (e.g. every 6 month - TODO: agree with CA)
+
+  REQ: incident reporting (bugzilla) shall be under CM control and basic
+       QA applied (e.g. input filtering)
+
+REQ: CM_61508-1.6.3 bugreporing under CM (ticket uniq ids etc.)
+     -> CCB
+
+ -> establish mechanism and get approval from CA.
+
+
+6.2.6 "Procedures shall be developed for ensuring that all detected hazardous events are analyzed, and that recommendation s are made to minimize the probability of a repeat occurrence."
+
+ -> Bug tracking
+  -> Monitoring (e.g. of gcc/glibc/kernel mailing lists
+   -> QA Farm !
+
+6.2.7 "Requirements for periodict fundtional safety audits shall be specified, including:
+ a) the frequency of the functional safety audits
+ b) the level of independence of those carrying out the audits
+ c) the necessary documentation and follow-up activities.
+
+ See NPR NASA "Safety and Mission Assurance (SMA) Audits, Reviews, and Assessments" NPR 8705.6B !
+
+6.2.8 "Procedures shall be devleoped for
+ a) initiating modificaton to the E/E/PE safety-related system (see 7.16.2.2) | -> PR Policy -> CCB (if needed)
+
+  REQ: CM_61508-1.6.4 
+
+ b) obtaining approval and authority for modifications | CCB 
+    -> CA liaison process
+
+    -> to be addressed in the CMP
+	-> reuse of standard procedures where possible
+           -> rational for NPR 7150.2A !
+  REQ: CM_61508-1.6.5
+ 
+ TODO: translate to REQ
+
+6.2.9 "Procedures shall be developed for maintaining accurate information on hazards and hazardous events, safety functions and E/E/PE safety related systems."
+
+ -> traceability -> CM
+
+  REQ: CM_61508-1.6.6
+
+ -> incident reporting and tracking POLICIES / CCB!
+
+  REQ: CM_61508-1.6.7
+
+ TODO: translate to REQ
+
+2.6.10 "Procedures shall be developed for configuration management of the E/E/PE safety related system during the overall, E/E/PE system and software safety lifecycle  phases, including in particular:
+ a) the point, in respect tf specific phases, at which formal configuration control is to be implemented
+ b) the procedures to be used for uniequely identifying all constituent parts of  an item (hardware and software) ?huh? system ?? no need ?? BUG !
+ c) the procedures for preventing unauthorized items from entering service. (for software CM/CMS workflow !! specification of CIs )
+
+ TODO: translate to REQ
+  REQ: CM_61508-1.
+
+Summary 6.2.5-6.2.10 "Safety Planing/Assuracne Planing" Develop procedures or map to existing "best-practice" (in my opinion this is to be prefered)
+
+6.2.11 Training and information for the emergecncy services
+         -> request de-scoping - does not apply to SIL2LinuxMP
+
+6.2.12 Planing.
+
+   Management documents -> specify management and technical
+    activities that are needed to achieve, demonstrate and maintain
+	functional safety.
+
+    a) what measures were slected ?
+	b) what activites and how are to be done to ensure functional safety ?
+	   what will be done to demonstrate the achievement ?
+    c) procedures for analyzing performance of maintenance and oeprations
+	   - detection of systematic faults
+	   - methods detection of recurring faults
+	   - assessing if design assumptions (e.g. failure rates) were correct
+	   (long term monitoring !)
+	  
+  Management tasks:
+   *   methods for selectin appropriate organisation
+   *   selection of personelle and appropriate indpendence
+   *   how to handle changes of responsibilities/persons 
+   *   resolution of disputes.
+
+6.2.13 Ensure competence long term
+  - define requirements for competence (6.2.1-6.2.3)
+  - define management == periodic monitoring of competence
+  - define training needs and refreshing !
+  - "competence traceability" (continuous asessment)
+
+6.2.14 "checklist competence in context"
+
+6.2.15 documentation and tracing of competence
+
+6.2.16 monitor 6.2.1-6.2.15 (kind of redundant...)
+
+6.2.17 suppliers (not really applicable) should have quality assurance systems in place (actually this is a loophole in IEC ... if I do not have 6.2.2-6.2.16 in place I "outsource it" and ref 6.2.17 with a statement of "appropriatelness of the QA"
+
+ REQ: CM_61508-1.6.8 CM status reporting I guess
+
+6.2.18 is kind of a no-brainner - not sure what the poin of it is ??
+       more or less it just says "do it"
+
+Summary 6.2.12-6.2.14 Safety Management

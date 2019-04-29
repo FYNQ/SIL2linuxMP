@@ -1,0 +1,79 @@
+georg@tunix:~$ date
+Thu Sep 17 14:13:23 CEST 2015
+georg@tunix:~$
+georg@tunix:~$ "
+> playing with containers
+>
+> PROBLEM1: debian needs hda/sda, several more kernel modules
+> 2: launcher is ugly, need host-side PID of unshare/init container for cgroup stuff and also for netlink netns
+> 3: maybe it would be better to add files into git instead of generating them, its no longer compact
+>
+> TODO: container limitaions are applied some time after they are started, is that ok?
+> is there a trick to setup limits before starting them?
+>
+> dont want busybox binaries, broken symlinks, and kernel modules in git
+> gonna try a seperate repo for that
+>
+> etc/modules not used by busybox init
+>
+> PATH problems
+>
+> problems with busybox ip link, cannot add multiple veth, like:
+> ip link add dev a1 type veth peer name b2
+>
+> networking problems:
+> iptables -t nat -A POSTROUTING -o ^[[2~ePPP0 -j MASQUERADE
+> iptables -t nat -A POSTROUTING -o ppp0 -j MASQUERADE
+> no iptables, do i really need that?
+>
+> from container: can ping 192.168.0.1 and 10.0.2.15, but not 192.168.0.2 and 10.0.2.2
+>
+> telnet doesnt really work, both host and container problems
+> maybe nc -l -p 23 -e /bin/sh
+>
+>
+> date
+> 1830
+> quatschen mit nico, OTMS repo und mail
+> git remote add origin ssh://georg@opentech.meinserver.at/home/git/busybox-container.git
+>
+> found a veth naming conflict workaround, just name them later
+>
+> strange, now adding multiple veth works?
+>
+> now debian ...
+> mails with nico
+
+Thu Sep 17 23:30:32 CEST 2015
+cleanup
+see also: georg@tunix:~/projects.osadl.org/SIL2LinuxMP-georg/src/investigation/kernel/namespace-TODO
+
+Fri Sep 18 00:02:58 CEST 2015
+just re-wrote the wheezy debootstrap script, and moved wheezy fixes into qemu-launcher
+looks good now
+gonna give jessie a short try
+sed -e 's/wheezy/jessie/g' wheezy-ext4.sh >jessie-ext4.sh
+TODO echo root:nopasswd | chpasswd
+
+with real dev/console:
+Failed to set the kernel's timezone, ignoring: Operation not permitted
+Failed to mount devtmpfs at /dev: Operation not permitted
+
+TODO: also, have a look at /dev/pts
+
+georg@tunix:~/projects.osadl.org/busybox-container$ git log --oneline 
+7d12efe container3 with debian wheezy
+f02559f container2 configuration
+bad2f83 added copy for container2
+d600736 veth naming conflict workaround
+47efd4d version 1
+3314d2e container dev must be populated by host
+6a8398a add container1 rootfs
+ef7cf10 add usr/local unshare nsenter and nlnetns
+5937fde add linux 3.16.0-4-amd64 kernel and modules
+5bedb4a add essential directory structure
+b8705ec add toplevel etc
+38f1ef2 busybox symlinks
+2d31aa1 add latest amd64 busybox binary
+
+Fri Sep 18 00:39:30 CEST 2015 ## done for today

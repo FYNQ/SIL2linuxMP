@@ -1,0 +1,64 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows,positioning,shapes,} 
+\begin{document}
+\centering
+\begin{tikzpicture}[node distance=1cm, auto,]
+
+\tikzset{
+    %Define style for blocks
+    blockx/.style={rectangle,rounded corners,draw=black, very thick,
+	text width=4cm,minimum height=2em,align=center},    
+    % Define arrow style
+    connection/.style={ultra thick,shorten <=1pt,shorten >=1pt,>=stealth'},
+    circ/.style={circle, draw=black, very thick,
+    text width=6.5em,minimum height=2em,align=center},
+    elip/.style={ellipse, draw=black, very thick,
+    text width=6.5em,minimum height=2em,align=center},
+    dia/.style={diamond, draw=black, very thick,
+    text width=6.5em,minimum height=2em,align=center}
+}
+
+\node [dia] (v1) {Valve 1\\ open to Waste};
+\node [blockx,below=1cm of v1,rotate=90, xshift=-2cm,yshift=0.7cm] (dosageT) 
+	{Dosage Tee connection \\ Reagent A \\Reagent B};
+\node [circ, right=2cm of dosageT,yshift=-0.5cm] (ReagentA_pump) {Reagent A pump};
+\node [circ, right=2cm of dosageT,yshift=-3.5cm] (ReagentB_pump) {Reagent B pump};
+\node [circ, below=7cm of v1] (fillpump) {fill pump};
+\node [dia, left=2cm of fillpump] (v2) {Valve 2\\ open to Waste};
+\node [dia, left=2cm of v2] (v3) {Valve 3\\ open to Valveblock};
+\node [dia, above=2cm of v3] (v4) {Valve 4\\ open to SAMPLE 1};
+\node [blockx, left=2cm of v3,minimum height=2cm,text width=8cm] (valveblock) {Valveblock V5-V8};
+
+\draw [connection] (v1.south) -- (dosageT.east);
+\draw [connection] (dosageT.330) -- (ReagentA_pump.west);
+\draw [connection] (dosageT.220) -- (ReagentB_pump.west);
+\draw [connection] (dosageT.west) -- (fillpump.north);
+\draw [connection] (fillpump.west) -- (v2.east);
+\draw [connection] (v2.west) -- (v3.east);
+\draw [connection] (v3.west) -- (valveblock.east);
+\draw [connection] (v4.south) -- (v3.north);
+
+\node [elip, above=1cm of v4] (sample1) {SAMPLE 1};
+\node [elip, left=1cm of v4] (sample2) {SAMPLE 2};
+\node [elip, right=2cm of v4] (waste) {Waste container};
+
+\draw [connection] (sample1.south) -- (v4.north);
+\draw [connection] (sample2.east) -- (v4.west);
+
+\draw [connection] (v1.west) -| (waste.north);
+\draw [connection] (v2.north) -- (waste.south);
+
+\node [elip, above=1cm of valveblock, xshift=-2.5cm] (aqd) {aqua destil.};
+\node [elip, below=1cm of valveblock, xshift=-2.5cm, text width=3cm] (w1) {Wash solution 1};
+\node [elip, above=1cm of valveblock, xshift=2.5cm, text width=3cm] (w2) {Wash solution 2};
+\node [elip, below=1cm of valveblock, xshift=2.5cm] (nc) {not connected};
+
+\draw[connection] (aqd.south) -- node [] {Valve 8} (valveblock.510);
+\draw[connection] (w2.south) -- node [] {Valve 7} (valveblock.385); 
+\draw[connection] (w1.north) -- node [] {Valve 6} (valveblock.210);
+\draw[connection] (nc.north) -- node [] {Valve 5} (valveblock.330);  
+
+
+	\end{tikzpicture} 
+\end{document}

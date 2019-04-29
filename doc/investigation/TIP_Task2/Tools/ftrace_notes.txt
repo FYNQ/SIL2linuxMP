@@ -1,0 +1,103 @@
+Title: ftrace - Function Tracer
+commit: eac6d7a9431f
+Date: May 4 2015
+Author: Steven Rostedt
+Keywords:
+Summary:
+ * Introduction
+   - kernel internal tracer
+   - debugging or analyzing latencies
+   - frame work for tracing not just a function tracer
+     o latency tracing
+     o interrupts enabled/disabled
+     o premption enabled/disabled
+     o event tracing (static event points in the kernel)
+   - control: enabled/configured via the debugfs
+ * Implementation Details -> ftrace-design.txt
+ * The File System  
+   - debugfs holds the control files and data/output files
+   - selecting ftrace option will create a tracing directory below debug/
+   - overview of the key files in tracing/
+     o current_tracer - currently configured tracer if any
+     o available_tracers - all tracers configured into the kernel
+     o tracing_on 0/1 - turns off/on trace recording and displays status 0/1 
+     o trace - current trace data (from ring-buffer) "human readable"
+     o trace_pipe - a blocking event data stream 
+     o trace_options - amount traced and options for tracer/events
+     o options - same as trace_options just in individual files 0/1 for off/on
+     o tracing_max_latency - trigger on new maximum latency for recording
+     o tracing_thresh - threshhold trigger for trace recording
+     o buffer_size_kb - per CPU trace (ring) buffer size (PAGE_SIZE alligned)
+     o buffer_total_size_kb - sum total size of all trace buffers
+     o free_buffer - free ring buffer on close
+     o disable_on_free - stop tracing when buffer is closed
+     o tracing_cpumask - limit tracing to these CPUs
+     o set_ftrace_filter - per function tracing (very low overhead)
+     o set_ftrace_notrace - per function trace disable
+     o set_ftrace_pid - trace this pid only
+     o set_graph_function - function that should trigger function tracing
+     o available_filter_functions - list of traceable functions 
+     o enabled_functions - list functions with callbacks attached and type
+     o function_profile_enabled - invocation histograms and timing per func
+     o trace_stats - overruns, entries, bytes...etc.
+     o kprobe_events - enable dynamic trace events
+     o kprobe_profile - dynamic kprobe stats
+     o max_graph_depth - trace depth for function graph trace (in functions)
+     o printk_formats - content of printk ref pointers in trace data
+     o saved_cmdlines - mapping of pid/comm for display of trace events
+     o snapshot - snapshot of current runninng trace
+     o stack_max_size - max stack size found by strack tracer
+     o stack_trace - largest stacks bt
+     o stack_trace_filter - limit stack trace to these functions
+     o trace_clock - which clock to use for timestaming event data
+     o trace_marker - user-space interface to inject data into ring-buffer
+     o uprobe_events - dynamic trace points in applications
+     o uprobe_profile - uprobe statistics (what ?? exactly ??)
+     o instances - multiple concurrent trace buffers
+     o events - static tracepoints in the kernel and enabling files (0/1)
+     o per_cpu - per CPU trace information
+ * The Tracers
+   - list of tracers
+     o function - trace all kernel functions on entry
+     o function_graph - trace all kfuncs on entry and exit
+     o irqsoff - areas with interrupts disabled
+     o preemptoff - areas with preemption disabled
+     o preemptirqsoff - combines irqsoff and preemptoff 
+     o wakeup - wakeup time of the highest prio task
+     o wakeup_rt - wakeup time of the highest prio rt task
+     o nop - trace nothing
+ * Trace format details - no point in cpying this here
+   - output format
+   - fields and there units
+   - encoding of irq on/off context, delay ranking, etc.
+ * trace_options
+   - disable one of the options: echo noprint-parent > trace_options
+   - enable one of the options: echo sym-offset > trace_options
+   - available options:
+     o print-parent - include the calling function (parent)
+     o sym-offset - include hex offset within the function
+     o sym-addr - include the functions address
+TODO: evaluate effectivness of kernel address randomization
+     o verbose - make it all "human readable"
+     o raw/hex/bin - numeric input for postprocessing by tools
+     o block - nonblocking read of trace_pipe
+     o stacktrace - allow backtracing when trigger cond is satisfied
+     o trace_printk - enable/disable printk from writing to buffer
+     o branch - branch tracing
+TODO: branch coverage ??
+     o annotate - mark start of new bufer in trace
+     o userstacktrace - trace the user-threads stack
+     o sym-userobj - resolve user-objects (with ASLR on!)
+     o printk-msg-only - only log the actual string message
+     o context-info - event data only ? (for what ?)
+     o latency-format - additional latecny trace related data
+     o sleep-time - cumulative scheduled-out time reporting
+     o graph-time - cumulative time of all called/nested functions 
+     o record-cmd - record pid only (reduction of overhead)
+     o overwrite - control overwriting/preserving of ring-buffer when full
+     o disable_on_free - stop tracing when the buffer is freed
+     o irq-info - include interrupt, preempt count, need resched data
+     o markers - allow root to write to trace markers
+     o function-trace - enable disable function trace during latency traceing
+   * irqsoff
+

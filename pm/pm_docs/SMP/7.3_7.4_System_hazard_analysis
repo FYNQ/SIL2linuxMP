@@ -1,0 +1,654 @@
+
+\subsection{7.3 Overall (hazard) scope definition}
+
+ The main goal of the scope definition outlined in 7.3 is not so much to
+define the system in a functional sense but to determine the reach of hazards-inducing events.
+All (implicit and explicit) interfaces to the EUC and its
+control/protection system are to be defined though with a focus on hazardous
+events and their propagation more than on physical  boundaries. Specifically
+if a system were to permit remote updates then the hazard boundary could
+extend to the server systems providing the update images even if there is no
+direct and/or permanent connection -- our take on 7.3 is that this server
+would be considered within the boundaries of the system.
+
+\subsubsection{7.3.1.1 1st objective: definition of boundary}
+
+\emph{The first objective of the requirements of this subclause is to
+      determine the boundary of the EUC and the EUC control system.}
+
+\textbf{Interpretation:}\\
+ SIL2Linux assumes that the EUC and the EUC control/protection system are 
+physically unified (internal logical separation may be present)
+\footnote{See IEC~61508-4 Ed 3.4.1 Note 3} and utilize a common set of
+generic functionality. 
+
+\textbf{Strategy:}\\
+The boundary of the overall safety related system is defined as being the
+explicit communication/data interfaces. Implicit environmental interfaces
+(e.g. EMV or thermal radiation) are not considered with respect to the
+software other than that protection elements for these environmental
+interfaces may also utilize the same generic functions) \footnote{Note that
+"the same" may or may not be a common physical entity e.g. common text
+segment -- separation/partitioning and or \glx{FCU}s are treated in the
+software architecture specification}.
+  
+\subsubsection{7.3.1.2 2nd objective: boundary of hazard analysis}
+
+\emph{The second objective of the requirements of this subclause is to
+      specify the scope of the hazard and risk analysis (for example process
+      hazards, environmental hazards, etc.).
+
+\textbf{Interpretation:}\\
+ The scope of any hazard and risk analysis is bounded by the generic
+interfaces provided by SIL2LinuxMP. This limitation implies that any
+deviation from specification of a function provided must be assumed to be a
+contribution to a possible hazard.
+
+\textbf{Strategy:}\\
+ If the cause of deviation from specification cannot be fully mitigated in
+the context of SIL2LinuxMP provided elements -- that is that the application
+\footnote{ application: task related to the EUC rather than to the E/E/PE
+system IEC~61508-4 Ed 2 3.2.4} either will not be affected by the deviation,
+or application level constraints in form of \glx{SAC}s are provided.
+
+\subsubsection{7.3.2.1 - definition of system boundary}
+
+\emph{The boundary of the EUC and the EUC control system shall be defined so
+      as to include all equipment and systems (including humans where 
+      appropriate) that are associated with relevant hazards and hazardous 
+      events.}
+
+\emph{NOTE   Several iterations between overall scope definition and hazard
+      and risk analysis may be necessary.}  
+
+\textbf{Interpretation:}\\
+ For the considerations of generic components, the applications (in the sense
+of IEC~61508-4 Ed 2 3.2.4) are external "equipment" in the sense that they
+impose stress on the generic functionality, and assurance must be given that
+the outputs of generic functions are correct or detectably incorrect.
+Further any of the explicit interfaces (peripherals + IPC in the broadest
+sense of the meaning) determine the boundary of the generic system.
+
+\textbf{Mitigation:}\\
+ Use cases provide a first approximation of static resources as well as
+configuration elements that are expected to interact with the generic
+elements. DRMs provide a limited behavioral model, roughly categorized by
+modes of behavior \footnote{Note that this term is used to distinguish 
+from modes of operation IEC~61508-4 Ed 2 3.5.16).
+
+ Each use case is to define the system boundary with respect to the
+analytical scope and a basic set of DRMs providing a first behavioral model
+for analysis of transitional issues, including transition to any safe-state
+\footnote{See IEC~61508-4 Ed 2 3.1.13 safe state NOTE}.
+
+\subsubsection{7.3.2.2 - hazard analysis scope definition}
+
+\emph{The physical equipment, including the EUC and the EUC control system,
+      to be included in the scope of the hazard and risk analysis shall be
+      specified.}
+
+\textbf{Interpretation:}\\
+ The physical equipment in SIL2LinuxMP corresponds with the reference systems
+provided by the project Full Partners, including all physical interfaces that are
+operationally connected (safety related or not). Human factors are though
+explicitly descoped with the exception of security related issues pertaining
+to data transfer and software element exchange.
+
+\textbf{Mitigation:}\\
+ The physical equipment in SIL2LinuxMP is given and assumed to be suitable
+for purpose up to an integrity level of 2. Further constraints of the
+hardware with respect to software based monitoring needs and/or any system
+response to "going out-of-spec" (e.g. over-temperature) are assumed to be
+defined in the respective hardware manuals. Notably any mechanism available
+for diagnostic coverage and enhancement of isolation (e.g. MMU) are assumed
+to provide the necessary hardware integrity as well as suitable systematic
+capabilities at the hardware level (FIT values and process/technology
+documentation). Any assumptions made on the hardware capabilities
+(systematic and random) are documented as assumptions for the software
+elements being analyzed. Any statement of overall safety capability is
+conditioned on the assumptions placed on the hardware and the environment.
+These assumptions are to be documented in the safety manual \footnote{See
+annex D of IEC~61508-2/-3 Ed 2 as well as 61508-7 Ed 2 C.2.10.2 for a brief
+summary}.
+
+\subsubsection{7.3.2.3 - specified external hazard analysis events}
+
+\emph{The external events to be taken into account in the hazard and risk
+      analysis shall be specified.}  
+
+Note -- for a hazard analysis, events can be meaningfully treated in the case
+of generic elements; for a risk analysis, this is not technically doable as
+the impact of an event can not be defined out-of-context. This is "resolved"
+by bounding the overall SIL/SC value that can be covered by SIL2LinuxMP to 
+SIL/SC 2 - any risk analysis for a deployment case that would conclude that
+a risk would exceed SIL/SC 2 would thus be out-of-scope for SIL2LinuxMP.
+
+\textbf{Interpretation:}\\
+ All divergence from specified behavior of generic functions are internal
+events. External events are all those events that are due to intended or
+foreseeable unintended service requests on the generic elements (including
+peripheral interfaces).
+
+\textbf{Mitigation:}\\
+ Given the generic nature of SIL2LinuxMP there are basically two reasonable
+sources of relevant external events:
+\begin{itemize}
+ \item Valid assumptions/domain know-how from previously developed systems
+       at full partners \footnote{See 61508-1 Ed 2 7.4.1.3 Note 2}.
+ \item Generic results of explorative hazard identification methods - e.g. 
+       software HAZOP.
+\end{itemize}
+The first method noted will effectively be more of a review input to
+SIL2LinuxMP, actively a generic HAZOP on the use case/DRMs is our primary
+methodology to identify potential hazards. This de-rating of domain know-how
+is due to all intended products exhibiting significantly new concepts at the
+design and in some cases at the high-level requirements which limits the
+applicability of assumptions based on previously developed systems.
+
+\subsubsection{7.3.2.4 - reference equipment specification}
+
+\emph{The equipment and systems that are associated with the hazards and
+      hazardous events shall be specified.}
+
+\textbf{Interpretation:}\\
+ The hardware system and all peripheral connectors are to be specified in
+for the reference systems along with abstract specifications of connected
+end-points \footnote{abstract specification here refers to bandwidth, data
+item size, interrupt rate etc. rather than a particular
+sensor/actor/service}.
+
+\textbf{This needs an ack by CA}
+
+\textbf{Mitigation:}\\
+ For the Full Partners' use cases, a reference system is provided (runnable
+hardware element). The reference system consists of:
+\begin{itemize}
+ \item A complete core-system (bootable) suitable for execution of target
+       software elements and any analytical instrumentation.
+ \item The sensor/actor or remote services are specified in abstract terms
+       suitable for a analytical methods application on generic 
+       services/function of SIL2LinuxMP
+ \item Specification of any constraints and/or diagnostic coverage elements
+       that mandate software attention and/or system response to allow
+       assuring operations within specification of the aggregated hardware
+       elements.
+\end{itemize}
+ All statements of hazard analysis and/or constraints (as well as inherent 
+properties assumed) refer to these specific reference system. For any
+application of results of SIL2LinuxMP to different systems an impact
+analysis as well as possibly partial re-execution of life-cycle phases is
+needed - this is though not covered by SIL2LinuxMP.
+
+ Impact analysis may be based on the safety manuals for the selected
+elements as well as the specification of reference systems \textbf{Note that
+it is not yet assured that the reference system specification can be made
+public though}.
+
+\subsubsection{7.3.2.5 - specification of relevant event types}
+
+\emph{The type of initiating events that need to be considered (for example
+      component failures, procedural faults, human error, dependent failure
+      mechanisms that can cause hazardous events) shall be specified.}
+
+\textbf{Interpretation:}\\
+ as is
+
+\textbf{Mitigation:}\\
+ The event types to be considered are deduced from the use case/DRM as well
+as any known/common hazard cases and hazard analysis results. Initiating 
+events are categorized not by phenomena but by mitigation type to ease
+traceability of initiating events to mitigation measures.
+
+ The event types are mapped via GSN tree to the generic mitigation measures
+for generic elements and SACs for any applications as well as SACs emitted
+for procedures or deployment environment.
+
+\subsubsection{7.3.2.6 - documentation of findings}
+
+\emph{The information and results acquired in 7.3.2.1 to 7.3.2.5 shall be
+      documented.}
+
+\textbf{Interpretation:}\\
+ All activities containing hazard and hazard analysis related information for 
+the reference system and generic elements shall be documented in a manner that
+it is readily available to all involved parties.
+
+\textbf{Mitigation:}\\
+ Central repository for all relevant information as well as continuous
+dissemination of information to partners. Hazard analysis efforts are
+to be managed under CCB (see CI: CMP-SIL2-OSADL).
+
+\subsection{7.4 Hazard and risk analysis}
+
+ 7.4 focusses on the hazard and risk analysis of the system under
+development be it the EUC and/or EUC control/protection (EUC/CP) system. 
+While 7.3 provided the boundary for hazards that can interfere with the 
+EUC/CP 7.4 focusses on the "internal" hazard sources - though not limited to
+technical hazards. The final goal of 7.4 is to have a statement of the
+systems risk based on the hazard analysis - for SIL2LinuxMP this is to some
+extent shifted to the deployment as the actual risk can not be determined
+given the lack of the actual system. Its replacement by the use case/DRM is
+incomplete and so any results of executing 7.4 (and results of executing -3
+7.4.2.13) are only valid once the actual deployment environment/system is
+known and assessed against assumptions made in the SIL2LinuxMP process.
+ 
+\subsubsection{7.4.1.1 - 1st objective definition of hazard scenarios}
+
+\emph{The first objective of the requirements of this subclause is to
+      determine the hazards, hazardous events and hazardous situations 
+      relating to the EUC and the EUC control system (in all modes of 
+      operation) for all reasonably foreseeable circumstances, including 
+      fault conditions and reasonably foreseeable misuse.
+
+\textbf{Interpretation:}\\
+ In the context of SIL2LinuxMP "all reasonably foreseeable circumstances,
+including fault conditions and reasonably foreseeable misuse" are encoded in
+the use case/DRMs of the full partners. 
+
+\textbf{Strategy:}\\
+ Feed 7.3/7.4 into the use case/DRM specification (and/or evaluation of the
+use case/DRMs). The goal is to achieve an as complete as possible coverage
+for the anticipated actual deployment cases. Ideally, any real deployment
+case is a strict subset of assumptions made during use case/DRM
+specification.
+
+ For SIL2LinuxMP the use case/DRM is the replacement for the actual system
+in question.
+
+\textbf{This strategy needs an Ack by CA}
+
+\subsubsection{7.4.1.2 - 2nd objective determination of hazard sequences}
+
+\emph{The second objective of the requirements of this subclause is to
+      determine the event sequences leading to the hazardous events determined 
+      in 7.4.1.1.}  
+
+\textbf{Interpretation:}\\
+ The set of generic functionality that is provided by the SIL2LinuxMP
+platform for use in safety-related software elements is to be analyzed for
+initiating events that can lead to the same "going out of spec". 
+
+\textbf{Strategy:}\\
+The strategy for handling of identified events (initiating or intermediate) 
+is to form the set of protective measures in SIL2LinuxMP and integrate them
+into technical elements, processes and procedures (SACs). These measures (at
+all levels) - in order of precedence - are:
+\begin{itemize}
+ \item Elimination of event \footnote{See 7.4.2.2 below}
+ \item Provisions to tolerate the event while staying within spec
+ \item Detection and reaction to events
+ \item Detection and escalation of events
+ \item Implicit detection of event (e.g. by external detection in an
+       NooM/NooMD system architecture
+ \item Procedures to manage going out of spec (practically not in scope of
+       SIL2LinuxMP as we can not make reliable statements of the specific 
+       context of developed hazardous events)
+\end{itemize}
+
+\subsubsection{7.4.1.3 - 3ed objective 
+
+\emph{The third objective of the requirements of this subclause is to
+      determine the EUC risks associated with the hazardous events determined 
+      in 7.4.1.1.}  
+
+Note see the somewhat specific definition of EUC risk in 61508-4 3.1.9
+\emph{risk arising from the EUC or its interaction with the EUC control system}
+
+\textbf{Interpretation:}\\
+
+The interpretation pertains to 61508-4 Ed 2 3.1.9 EUC risk rather than
+7.4.1.3 it self which is left as is with the following definition of EUC
+risk applied:
+
+\textbf{EUC risks} of systems that aggregate the EUC functionality, EUC control
+and protection functionality in a single physical system element are all risks
+arising from the interaction of EUC execution elements and any EUC control 
+respectively EUC protection elements through intended and unintended
+interfaces.
+
+\textbf{This needs an Ack by CA}
+
+\textbf{Strategy:}\\
+ The determination of the actual risk is descoped in SIL2LinuxMP. This is
+due to the actual deployment system not being known. The strategic solution
+to this shortcoming is to define an upper bound on the risk reduction that
+can be claimed for a single element of SIL2LinuxMP - any deployment of
+SIL2LinuxMP then must assure, by system level analysis covering 7.4, that no
+reliance on any capability provided exceeds this boundary \footnote{This is
+in line with the model in ISO 26262-8 Ed 1 2009, Clause 12.4.2 b) "the planing 
+of qualification of a software component"}.
+
+\textbf{This strategy needs an Ack by CA}
+
+\subsubsection{7.4.2.1 - system hazard analysis}
+
+\emph{A hazard and risk analysis shall be undertaken which shall take into
+      account information from the overall scope definition phase (see 7.3). If
+      decisions are taken at later stages in the overall, E/E/PE system or
+      software safety lifecycle phases that may change the basis on which the
+      earlier decisions were taken, then a further hazard and risk analysis 
+      shall be undertaken.}  
+
+\textbf{Interpretation:}\\
+ An explorative hazard analysis method as well as the use of sector specific 
+(valid) assumptions based on domain know-how, at system level shall be 
+conducted. Recording of process and rational shall be suitable for
+re-entering the analysis if later changes at the use case/DRM level or 
+the specific of the actual deployment case, introduce changes affecting
+the system/hazard assumptions.
+
+\textbf{Mitigation:}\\
+ System HAZOP on the use case/DRMs as "virtual system" conducted/recorded
+according to an accepted methodology \footnote{Redmill HAZOP
+
+\subsubsection{7.4.2.2 - elimination of hazards}
+
+\emph{Consideration shall be given to the elimination or reduction of the
+      hazards.}
+
+\textbf{Interpretation:}\\
+ At the requirements and design level respectively at the level of SACs
+elimination of hazards and/or initiating events of hazards shall be the
+highest priority mitigation.
+
+Note that it is unclear why 7.4.2.2 states that hazard elimination is not
+within the scope of 61508~Ed~2 - this is contradicted in statements in
+-2 7.4.7.3, -3 7.4.2.6 as well as explicitly noting it as one of the
+properties for tools to be considered in -7 Table F.3. In general certain
+fault classes can only be resolved by elimination (many of the systematic
+faults) and thus 61508~Ed~2 clearly covers hazard elimination extensively.
+ 
+
+\textbf{Mitigation:}\\
+ The first opportunity for hard elimination is in the system design 
+iteration over system architecture design in the context of
+hazard, initiating events.
+
+ Hazard elimination by minimizing the safety related role of elements at
+the design level \footnote{see also 61508-3 Ed 2 7.4.2.6} by minimizing
+the safety related functionality of elements (e.g. by configuration)
+
+ Note that selection is also a key procedure that has great potential in
+hazard elimination notably with the diverse/multi-version offerings of
+FLOSS (see also the 7.X procedures)
+
+\subsubsection{7.4.2.3 - consideration for EUC operational scenarios}
+
+\emph{The hazards, hazardous events and hazardous situations of the EUC and
+      the EUC control system shall be determined under all reasonably 
+      foreseeable circumstances (including fault conditions, reasonably 
+      foreseeable misuse and malevolent or unauthorized action). This 
+      shall include all relevant human factor issues, and shall give 
+      particular attention to abnormal or infrequent modes of operation 
+      of the EUC. If the hazard analysis identifies that malevolent or 
+      unauthorized action, constituting a security threat, as being 
+      reasonably foreseeable, then a security threats analysis should 
+      be carried out.}  
+
+\textbf{Interpretation:}\\
+ as is
+
+\textbf{Mitigation:}\\
+Bu creating a system description in form of:
+\begin{itemize}
+ \item use case (focus on functional scope and overall resources), and
+ \item DRMs (focus on modes of behavior and mode transition)
+\end{itemize}
+as the basis for a system level HAZOP as the first explorative method and
+assumptions based on the domain know-how of the participants. Finally 
+application sector versions of this standard may also provide relevant 
+inputs to achieving completeness with respect to foreseeable circumstances.
+
+ Note that the HAZOP in question is a unified HAZOP covering safety and
+security aspects. This HAZOP is extended by a set of security related
+guidewords. \footnote{see doc/other/2015-12-08_TUEV/threat_analysis/ for an
+overview).
+ 
+\subsubsection{7.4.2.4 - determine hazard event sequences}
+
+\emph{The event sequences leading to the hazardous events determined in
+      7.4.2.3 shall be determined.}
+
+\textbf{Interpretation:}\\
+ For each of the identified hazards the initiating events shall be
+determined and the propagation of the hazards or initiating events
+determined. And (addressing NOTE 1 and 2) where possible elimination (by 
+selection of alternative element/element-version, configuration of element 
+or constraints of use) shall be sought.
+
+\textbf{Mitigation:}\\
+ The key point is to determine at what point in the event sequence an
+elimination of propagation conditions or other intervention is possible
+to prevent the hazardous condition to manifest it self.
+
+ Given the complexity of the elements in question the primary analysis is at
+the defined interfaces of elements (e.g. system call interface for the
+kernel or library API for libc, etc.) and mitigation sought at the element
+interfaces. Where this is not possible SACs may be imposed to, ideally
+eliminate, or if that is not possible with acceptable constraints, mitigated
+at application level.
+
+ Mitigation by modification of pre-existing elements is not intended for
+elements selected in SIL2LinuxMP.
+
+\subsubsection{7.4.2.5 - estimation of hazard likelihood}
+
+\emph{The likelihood of the hazardous events for the conditions specified in
+      7.4.2.3 shall be evaluated.}
+
+\textbf{Interpretation:}\\
+ For each of the identified hazards a qualified estimate of the probability
+shall be evaluated or pre-defined upper bounds given.
+
+\textbf{Mitigation:}\\
+ The probability is evaluated for systematic and random conditions. 
+\begin{itemize}
+ \item For random faults the probability is determined based on the hardware
+       assumptions and the modes of behavior (from the DRMs) are used to
+       define maximum mission times (all types of SEE).
+ \item For systematic faults qualitative measures of elements are evaluated
+       to deduce an overall estimate of systematic capabilities. For
+       hardware elements this results in assumptions/requirements, for
+       software this is treated in the compliance route for IEC~61508-3 
+       7.4.2.13 for a pre-defined bounds of SC2.
+\end{itemize}
+
+Note this is in some ways inconsistent with the SIL2LinuxMP approach of
+predominantly utilizing pre-existing elements - thus this is addressed in
+7.X - specifically 7.X.2.2.
+
+\textbf{TODO: this needs some discussion with CA based on 7.X}
+
+Note: 7.4.2.5 and 7.4.2.6 really should be in refers order her - see note on
+categories if effects at the end of 7.4.2.6.
+
+\subsubsection{7.4.2.6 - determination of hazard consequences}
+
+\emph{The consequences associated with the hazardous events determined in
+      7.4.2.3 shall be determined.}
+
+\textbf{Interpretation:}\\
+ The consequence of hazardous events on the correctness and/or side-effects
+of generic functions shall be determined. Consequences need to be
+differentiated with respect to the potential to allow for a false-positive
+output of a safety-related dependent function.
+
+\textbf{Mitigation:}\\
+ For each of the hazards or initiating events a semi-formal analysis (e.g.
+FMEA at the interface level) for the generic element boundary towards its
+safety-related dependent function shall be conducted. The consequence of the 
+hazards or initiating events should be categorized as
+\begin{itemize}
+ \item no effect
+ \item detectable effect -$>$ SAC (e.g. mandatory defensive measures)
+ \item undetectable effect
+\end{itemize}
+
+ Any finding in the undetectable effect category needs to then be treated
+with additional care with respect to the likelihood (see 7.4.2.5 above).
+
+ The proactive measures of any findings of undetectable effect also need to
+be feed into the analysis/testing process of the specific element and/or
+functionality affected (see 61508-3 Ed 2 7.4.2.13 a) specifically references
+to 7.2.2.8/7.2.2.10 and 7.4.2.13 b) and references there to all of 7.4.7) 
+\footnote{For details on the interpretation/mapping see
+pm/pm\_docs/Compliance\_Route/}
+
+\subsubsection{7.4.2.7 - risk estimation for determined hazards}
+
+\emph{The EUC risk shall be evaluated, or estimated, for each determined
+      hazardous event.}
+
+\textbf{Interpretation:}\\
+ At a qualitative level the risk of hazards and initiating events in the
+context of the use case/DRMs shall be determined. 
+
+\textbf{Mitigation:}\\
+ As SIL2LinuxMP is providing generic elements and the applications are only
+represented in an abstract form of use case/DRMs, a final judgement of risk
+is not feasible. The prime results here would be a qualitative
+classification with respect to residual risk of element that would then be
+used during assessment of any deployment case.
+
+ The risk of a generic element can thus only be a lower-bounds of claims
+made if no additional protective measures are taken and the application it
+self is not violating any assumptions made.
+
+ These constraints will need to be included (by reference or inclusion)       
+in the element safety manual (conforming to Annex D of part 2 and 3).
+
+\subsubsection{7.4.2.8 - NOP}
+
+\emph{The requirements of 7.4.2.1 to 7.4.2.7 can be met by the application
+      of either qualitative or quantitative hazard and risk analysis techniques
+      (see IEC~61508-5).}
+
+\textbf{Interpretation:}\\
+ This is not a requirement, rather this is simply a reference to part 5
+as "qualitative or quantitative" analysis techniques effectively covers all
+possibilities. 
+
+\textbf{Mitigation:}\\
+ None - any selected hazard and risk analysis techniques satisfies this
+"requirement" - this should probably be a NOTE. 
+
+\textbf{Request formally descoping 7.4.2.8 as a NOP}
+
+\subsubsection{7.4.2.9 - NOP}
+
+\emph{The appropriateness of the techniques, and the extent to which the
+      techniques will need to be applied, will depend on a number of factors,
+      including:}
+\begin{itemize}
+ \item \emph{the specific hazards and the consequences;}
+ \item \emph{the complexity of the EUC and the EUC control system;}
+ \item \emph{the application sector and its accepted good practices;}
+ \item \emph{the legal and safety regulatory requirements;}
+ \item \emph{the EUC risk;}
+ \item \emph{the availability of accurate data upon which the hazard and
+             risk analysis is to be based.}
+\begin{itemize}
+
+\textbf{Interpretation:}\\
+ This is a set of criteria that need to be applied to method selection 
+related to 7.4.2.1 to 7.4.2.7 conditioned on the properties of the element
+being analyzed.
+
+\textbf{Mitigation:}\\
+ Note that technically no mitigation is possible as this is not a
+requirement that can be checked {other than trivially stating that it "has
+been considered"). Except for the last point noted all of the criteria noted
+would have to have been considered in 7.4.2.1-7.4.2.7 respectively depend on 
+competency (e.g. legal noted explicitly in 6.2.14 j) already.
+
+ We treat this as a set of:
+\begin{itemize}
+ \item method selection assessment criteria and
+ \item competency assessment criteria 
+\end{itemize}
+to be considered in selection 
+
+\textbf{TODO: do we need a ATC_methods ? probably...}
+
+\textbf{Request formally descoping 7.4.2.9 as a non-requirement if covered
+        by method selection}
+
+\subsubsection{7.4.2.10 - specific per hazard documentation demands}
+
+\emph{The hazard and risk analysis shall consider the following:}
+\begin{itemize}
+  \item \emph{each determined hazardous event and the components that
+              contribute to it;}
+  \item \emph{the consequences and likelihood of the event sequences with
+              which each hazardous event is associated;}
+  \item \emph{the tolerable risk for each hazardous event;}
+  \item \emph{the measures taken to reduce or remove hazards and risks;}
+  \item \emph{the assumptions made during the analysis of the risks,
+              including the estimated demand rates and equipment failure
+              rates;}
+  \item \emph{any credit taken for operational constraints or human
+              intervention shall be detailed.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+ as is. 
+
+\textbf{Mitigation:}\\
+ 7.4.2.10 shall be considered when defining the information being gathered
+for the element/element-function analysis (e.g. HAZOP or FMEA) and
+documented in the context of the analysis.
+
+ These aspects respectively specific informations shall be collected in a
+structured way (e.g. as a GSN) to allow effective impact analysis as well
+as assessment of the generic qualification argument for any later specific
+deployment case.
+
+ The recording of the above considerations shall be  included (by reference
+or inclusion) in the element safety manual (conforming to Annex D of part
+2 and 3).
+
+\subsubsection{7.4.2.11 -
+
+\emph{The information and results that constitute the hazard and risk
+      analysis shall be documented.}  
+
+\textbf{Interpretation:}\\
+ All activities generating relevant information for the hazard analysis
+phase shall be documented in a manner that it is readily available to all
+involved parties and can be traced to the specific methods. All informations
+shall be structured in a manner ensuring that the expected iteration between
+hazard analysis and element selection/configuration can be effectively
+conducted.
+
+\textbf{Mitigation:}\\
+ Central repository for all relevant information as well as continuous
+dissemination of information to partners in form of specific workshops
+and/or topic sessions. Coordination of record formats (e.g. templates)
+to ensure that a consistent view of internally generated hazard related
+information and inputs from partners is achieved.
+
+ The specific process for hazard analysis shall be recorded in a working
+instruction allowing to reproduce (or at least retrace) results and the
+rational for these results (arguments/evidence).
+
+\subsubsection{7.4.2.12 - hazard information retention}
+
+\emph{The information and results that constitute the hazard and risk
+      analysis shall be maintained for the EUC and the EUC control system
+      throughout the overall safety lifecycle, from the hazard and risk analysis
+      phase to the decommissioning or disposal phase.}
+
+\textbf{Interpretation:}\\
+ The generic analysis data and process specification shall be made available
+in a form and format (long-term readability) so that any deployment of the
+SIL2LinuxMP elements can maintain the hazard analysis over the life-time of
+the system.
+
+\textbf{Mitigation:}\\
+ Records, as required in 7.4.2.11, shall be included (by reference or
+inclusion) in the final CDP. All relevant material shall be in text-based
+format sources so as to ensure that there are no specific tool dependencies to
+access them (e.g. readable content and meta-information as in .tex). This
+also shall apply to images as far as possible, where this is not possible
+formats that are suitably well specified shall be in use (e.g. png
+\footnote{see http://www.w3.org/TR/PNG/ for the format specification}

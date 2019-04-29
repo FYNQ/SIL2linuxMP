@@ -1,0 +1,62 @@
+
+script: check_HZ_dependent_ignore_1.cocci
+
+config: x86_64_defconfig + SCSI_LOWLEVEL=y, CONFIG_SCSI_QLA_ISCSI=m
+
+file:
+ 0001-qla4xxx-pass-timeout-as-HZ-independent-value.patch
+ V2: fixup schedule_timeout while at it.
+     not posted (as the first patch is not in yet.
+     no need to set the state in every loop
+
+mail: qla4xxx
+ --to="QLogic-Storage-Upstream@qlogic.com" --cc="James E.J. Bottomley <JBottomley@odin.com>" --cc="linux-scsi@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 27 2015
+
+finding:
+
+ Looks like it is not well maintained...
+
+  CC [M]  drivers/scsi/qla4xxx/ql4_nx.o
+drivers/scsi/qla4xxx/ql4_nx.c: In function 'qla4_82xx_pci_mem_bound_check':
+drivers/scsi/qla4xxx/ql4_nx.c:594:2: warning: comparison of unsigned
+expression 
+>= 0 is always true [-Wtype-limits]
+drivers/scsi/qla4xxx/ql4_nx.c:596:6: warning: comparison of unsigned
+expression 
+>= 0 is always true [-Wtype-limits]
+drivers/scsi/qla4xxx/ql4_nx.c: In function 'qla4_82xx_pci_set_window':
+drivers/scsi/qla4xxx/ql4_nx.c:612:2: warning: comparison of unsigned
+expression 
+>= 0 is always true [-Wtype-limits]
+drivers/scsi/qla4xxx/ql4_nx.c: In function 'qla4_82xx_pci_is_same_window':
+drivers/scsi/qla4xxx/ql4_nx.c:689:2: warning: comparison of unsigned
+expression 
+>= 0 is always true [-Wtype-limits]
+drivers/scsi/qla4xxx/ql4_nx.c: In function 'qla4_8xxx_ms_mem_write_128b':
+drivers/scsi/qla4xxx/ql4_nx.c:1217:9: warning: comparison of unsigned
+expression
+ >= 0 is always true [-Wtype-limits]
+drivers/scsi/qla4xxx/ql4_nx.c: At top level:
+drivers/scsi/qla4xxx/ql4_nx.c:1846:10: warning: no previous prototype for
+'ql4_8
+4xx_ipmdio_rd_reg' [-Wmissing-prototypes]
+drivers/scsi/qla4xxx/ql4_nx.c: In function
+'qla4_84xx_minidump_process_rddfe':
+drivers/scsi/qla4xxx/ql4_nx.c:2646:23: warning: variable 'data_size' set but
+not
+ used [-Wunused-but-set-variable]
+drivers/scsi/qla4xxx/ql4_nx.c: In function
+'qla4_84xx_minidump_process_rdmdio':
+drivers/scsi/qla4xxx/ql4_nx.c:2743:11: warning: variable 'poll' set but not
+used
+ [-Wunused-but-set-variable]
+drivers/scsi/qla4xxx/ql4_nx.c: In function
+'qla4_84xx_minidump_process_pollwr':
+drivers/scsi/qla4xxx/ql4_nx.c:2814:47: warning: variable 'mask' set but not
+used
+ [-Wunused-but-set-variable]
+
+

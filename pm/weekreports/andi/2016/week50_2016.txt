@@ -1,0 +1,134 @@
+12.12. & 13.12.:
+
+	dlcdm -- the biggest junk was to add the project organization, now it
+	is possible to have data on mulitple projects.
+
+	other things were to add style sheets, make more data accesible, some
+	fixes regarding encoding, etc.	
+
+
+14.12.:
+	took the day off.
+
+15.12.:
+
+	time to deploy a server that can be used by hofrat and khashimoto to
+	test dlcdm... for that I need to used postresql instead of sqlite,
+	and apache instead of the django test server.
+
+	install and use postgresql with django:
+
+
+andi@sunnyside:/home/andi# apt-get install postgresql postgresql-server-dev-9.6
+
+root@sunnyside:/home/andi# pip3 install psycopg2
+
+add db and user to postgresql:
+
+root@sunnyside:/home/andi/working_git/SIL2/dlcdm_rewrite/src/tools/dlcdm# sudo su - postgres
+postgres@sunnyside:~$ createdb dlcdm_db
+postgres@sunnyside:~$ createuser -P dlcdm
+Enter password for new role: 
+Enter it again: 
+postgres@sunnyside:~$ exit
+
+change settings for django to:
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': 'dlcdm_db',
+        'USER': 'dlcdm',
+        'PASSWORD': 'dlcdm',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
+
+that's already it ... just run migrate and start the test-server and we are
+using postgresql instead of sqlite.
+
+Next up: apache:
+
+https://docs.djangoproject.com/en/dev/howto/deployment/wsgi/modwsgi/
+
+so basically it boiled down to:
+
+apt-get install apache2
+apt-get install libapache2-mod-wsgi-py3
+
+and of course we need an apache2 config file into /etc/apache2/sites-available/:
+
+-----djano.conf:---------
+<VirtualHost *:80>
+        ServerAdmin webmaster@localhost
+
+        # Available loglevels: trace8, ..., trace1, debug, info, notice, warn,
+        # error, crit, alert, emerg.
+        # It is also possible to configure the loglevel for particular
+        # modules, e.g.
+        #LogLevel info ssl:warn
+
+        ErrorLog ${APACHE_LOG_DIR}/error.log
+        CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+
+#My site Name
+ServerName dlcdm
+
+#Demon process for multiple virtual hosts
+WSGIDaemonProcess dlcdm python-path=/home/andi/dlcdm
+WSGIProcessGroup dlcdm
+
+#Pointing wsgi script to config file
+WSGIScriptAlias / /home/andi/dlcdm/dlcdm/wsgi.py
+
+Alias /static/ /home/andi/dlcdm/static/
+
+<Directory /home/andi/dlcdm/static>
+Require all granted
+</Directory>
+
+<Directory /home/andi/dlcdm/dlcdm/>
+<Files wsgi.py>
+Require all granted
+</Files>
+</Directory>
+
+</VirtualHost>
+--------------------
+
+and enable it:
+
+a2ensite django.conf
+
+making the site available from other hosts than localhost, the ALLOWED_HOSTS
+in dlcdm/settings.py needs to be configured, e.g. for everyone in my
+private network:
+
+ALLOWED_HOSTS = ['192.168.1.11']
+
+and since that is NAT'ed by my firewall, also need to add my official IP address:
+
+ALLOWED_HOSTS = ['192.168.1.11', '62.178.184.4']
+
+that is necessary, because django checks the IP in the HTTP Request against
+ALLOWED_HOSTS.
+
+finish up chapter15 of django-unleashed
+
+17.12.:
+
+	I used get_objects_or_404() from the very beginning, but it would also
+	be good to use get_list_or_404() if more than one object is retrieved.
+
+	This works fine in some places, but I have problems when I want to use
+	the distinct() method, becaust as the name says get_list_or_404() returns
+	a list, and distinct() works on django querysets. i found tried some
+	variaations, but it seemst hat I have to do it manually when using
+	distinct().
+
+	
+	comparing gather_git_data.py for linux-next and linux-stable afterwards,
+	its about ~2.5 days vs. 7hours -- just due to the fact that most of the
+	commits in linux-stable also are in linux-next.

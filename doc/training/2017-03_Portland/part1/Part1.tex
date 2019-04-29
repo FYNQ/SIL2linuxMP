@@ -1,0 +1,1057 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification Summary},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={COTS, FLOSS, Safety}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Concepts of Complex Safety Critical Systems}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Capitalize on Complexity
+\item Inherent Diversity
+\item A bit of statistics
+\item Conclusions
+\end{itemize}
+
+}
+
+
+\section{Context}
+
+\frame{
+\frametitle{Why GNU/Linux for Safety}
+
+\begin{itemize}
+\item Satisfy Demands:
+ \begin{itemize}
+ \item \textbf{multicore} there is no real alternative
+ \item \textbf{security} demands of C2C/C2X
+ \item \textbf{performance} demands in cognitive systems -$>$ multi-core
+ \item functional requirements of e.g. autonomous systems (HAD)
+ \end{itemize}
+\item Satisfy Certification
+ \begin{itemize}
+ \item standardization (notably requirements)
+ \item established concepts
+ \item breadth of deployment
+ \item development model (DLC data)
+ \end{itemize}
+\end{itemize}
+
+Using well-selected FLOSS for safety has clear technical advantages -
+developing the reusable generic arguments is a key element in SIL2LinuxMP.
+}
+
+\begin{frame}[fragile]
+\frametitle{Standards Context}
+
+\begin{center}
+\includegraphics[width=7cm]{share/images/context.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{Complex software and Safety}
+
+\emph{"As far as practicable the design shall keep the safety-related part of the software simple"} [61508-3 Ed 7.4.2.6]
+
+\vspace{0.5cm}
+\pause
+
+\emph{"This Standard does not discourage the use of software in safety-critical systems. When designed and implemented correctly, software is often the first, and sometimes the best, hazard detection and prevention mechanism in the system."} [NASA NPR 8719.13B 1.2]
+
+\vspace{0.5cm}
+\pause
+\begin{center}
+\textbf{61508 Ed 2 essentially is guidance on complexity management at all levels of the DLC}
+\end{center}
+
+}
+
+
+\begin{frame}
+\frametitle{What changed ?}
+
+\begin{itemize}
+ \item Performance demands
+  \begin{itemize}
+   \item UP -$>$ SMP/MP
+   \item 32bit -$>$ 64bit
+   \item Large caches
+   \item Large memory footprint
+  \end{itemize}
+ \item Non-determinism: caches, BTB, dynamic wait-states/retries
+ \item Power-management: frequency-scaling, variable latency
+ \item Complex OS - migration, pinning, per-core ops, physical concurrency
+ \item Security - all the fun you can have in life in one problem
+ \item Automotive industry discovered functional safety !
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Security - who needs security ?}
+
+\begin{center}
+\epsfxsize=4cm
+\epsffile{zombies_ahead.jpg}
+\epsfxsize=4cm
+\epsffile{zombie_in_area.eps}
+\end{center}
+
+\begin{itemize}
+ \item TPMS - unencrypted wireless protocol
+ \item Over-the-air updates on the requirements list
+\end{itemize}
+
+  And there is \textbf{NO} smooth migration path from the MCU world
+\end{frame}
+
+\begin{frame}
+\frametitle{What is the consequence ?}
+
+\begin{itemize}
+ \item In simple system linear composition models kind of worked
+ \item In complex systems they are utterly useless
+  \begin{itemize}
+   \item if you enumerate all faults of each single unit - you know almost
+         nothing about the system behavior under fault condition
+  \end{itemize}
+ \item Methods don't work 
+  \begin{itemize}
+   \item FMEA on 1B gates quad-core CPU ?
+   \item even a single fault analysis on a quad-core is unrealistic
+   \item nondeterminism is built into the system - pLRUt cache-replacement,
+etc.
+  \end{itemize}
+ \item An Intel quad-core is a perfect random number generator with the ability
+       to also execute functionally deterministic algorithms.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Partitioning the problem (thats not really new...)}
+
+\begin{itemize}
+ \item safe vs. non-safe
+ \item 
+\emph{As far as practicable the \textbf{design} shall keep the safety-related part of the software simple.} $[$ 61508-3 Ed 2 7.4.2.6 $]$
+ \item Move: temporal/spatial isolation -$>$ logical isolation
+ \item Build: gray-channels
+  \begin{itemize}
+   \item HW example (checker channel)
+   \item SW example (wrapper library)
+  \end{itemize}
+\end{itemize}
+
+\pause
+
+\begin{enumerate}
+ \item System safety requirements
+ \item System hazard analysis
+ \item Allocation to hardware, software and other technologies
+\end{enumerate}
+\pause
+What can happens if you do not follow that route ?
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Generic vs context aware solution approach}
+%\begin{center}
+\epsfxsize=10cm
+\epsffile{images/complexity_of_safety_functions.eps}
+%\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Systematic and random fault solution space}
+%\begin{center}
+\epsfxsize=10cm
+\epsffile{images/complexity_of_safety_functions2.eps}
+%\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Example: Combining concepts}
+   
+\begin{center}
+\epsfxsize=5cm
+\epsffile{logical_isolation.png}
+...
+\epsfxsize=4cm
+\epsffile{gray_channel.png}
+\end{center}
+
+ \begin{itemize}
+  \item Design/Arch level:Logical isolation and Gray Channel
+  \item ALSR/KASLR, rand. heap placement, SLAB\_FREELIST\_RANDOM
+  \item CC\_STACKPROTECTOR\_STRONG, VMAP\_STACK
+ \end{itemize}
+\end{frame}
+    
+\section{Capitalize on Complexity}
+\begin{frame}[fragile]
+\frametitle{}
+\begin{center}
+\textbf{Capitalize on Complexity}
+\end{center}
+\end{frame}
+ 
+\begin{frame}[fragile]
+\frametitle{Safety: Manage complexity}
+\begin{itemize}
+\item Traditional safety essentially is a two step process
+ \begin{itemize}
+  \item Plan A: eliminate hazards -$>$ complexity reduction
+  \item Plan B: mitigate hazards -$>$ complexity increase
+ \end{itemize}
+\item ...focussed on the top of the V-model
+ \begin{itemize}
+  \item Requirements minimization
+  \item Design simplification/minimization
+ \end{itemize}
+\item ...and don't forget the bottom of the V-model
+ \begin{itemize}
+  \item Maintainability and continuous update
+ \end{itemize}
+\end{itemize}
+
+IEC 61508 Ed 2 is a RIDM based complexity management standard in many ways.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{HSE Assessment}
+
+\begin{table}[h]
+\begin{tabular*}{10.1cm}{|p{5,4cm}|p{1,7cm}|p{1,7cm}|}
+\hline  
+Primary cause by phase                                 & Frequency & Phase \% \\
+\hline 
+\sffamily{Inadequate functional req. spec}       & 4        & 12 \\
+\sffamily{Inadequate SIL req. specification} & 11       & 32 \\
+\textbf{Total inadequate specification}                      & 15       & \textbf{44} \\
+\hline 
+\textbf{Total inad. design and impl.}          & 5        & \textbf{15} \\
+\hline 
+\textbf{Total inad. install./comm.}     & 2        & \textbf{6} \\
+\hline 
+\sffamily{Inadequate operation}                                   & 1        & 3 \\
+\sffamily{Inadequate maintenance}                                 & 4        & 12 \\
+\textbf{Total inadequate op/maint.}          & 5        & \textbf{15} \\
+\hline 
+\sffamily{Inadequate modification}                                & 7        & 20 \\
+{\sf Inadequate de-commissioning}                            & 0        & 0 \\
+\textbf{Total inad. change after comm} & 7        & \textbf{20} \\
+\hline 
+\end{tabular*}
+\end{table}
+HSE, UK, \emph{HSG 238 - Out of control - Why control systems go wrong and how to prevent failure}, 2003
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Deterministic model/illusion of input/output}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{simple.png}
+\end{center}
+
+Most valid for simple 16bit MCU, no caches, while(1){...} type bare-metal
+safety elements (still common !)
+\end{frame}
+
+\begin{frame}
+\frametitle{Avoiding common pitfalls}
+
+  Making systems more complex
+\emph{To the extent required by the E/E/PE hardware architecture design,
+and considering the possible increase in complexity, the software safety
+requirements specification shall consider the following:}
+ \begin{itemize} 
+  \item \emph{software self-monitoring}
+  \vspace{-0.3cm}
+  \item \emph{monitoring of the programmable electronics hardware, sensors, and actuators}
+  \vspace{-0.3cm}
+  \item \emph{periodic testing of safety functions while the system is running}
+  \vspace{-0.3cm}
+  \item \emph{enabling safety functions to be testable when the EUC is operational}
+  \vspace{-0.3cm}
+  \item \emph{software functions to execute proof tests and all diagnostic tests in  order to fulfil the safety integrity requirement of the E/E/PE safety-related system}
+ \end{itemize} 
+\emph{NOTE \textbf{Increased complexity resulting from the above considerations may require the architecture to be revisited.}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Re-use \textbf{not} re-write}
+
+\begin{itemize}
+  \item Rewriting complex software is not the solution - the problem is
+    \textbf{not} the code but requirements and design.
+  \item Violates security best practices (use common core libraries, use high level languages)
+  \item Significantly changing pre-existing elements invalidates field data
+   \begin{itemize}
+     \item -$>$ risk of breaking the process
+     \item -$>$ risk of more latent bugs (code level)
+   \end{itemize}
+  \item Rewriting Linux would be a 60B USB waste
+  \item $3_S$ is not a fall back, it is the more adequate approach for 
+        complex systems if the elements selection is properly handled.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{GNU/Linux violates IEC 61508}
+
+ How can we qualify software elements that are in obvious violation to the
+requirements of IEC 61508 Ed 2 ?
+
+\begin{itemize}
+ \item Limited use of interrupts
+ \item Limited use of pointers
+ \item Limited use of recursion
+ \item No unstructured control flow in programs in higher level languages
+ \item No automatic type conversion
+\end{itemize}
+
+ ... sure Linux kernel, glibc, busybox (and most of your code...)
+violates these "requirements".
+\pause
+ ...Are they requirements ?
+\pause
+ No - they are for route $1_S$ code for sure \textbf{AND} they must be
+addressed for route $3_S$ code as well.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Addressing non-compliance}
+
+\begin{itemize}
+ \item 61508 Ed 2 tables and measures (part 7) set requirements for new code
+ \item If pre-existing code is assumed then you assess against these
+requirements
+ \item Claim: this pre-existing component violates ... but the risk it
+              exhibits is tolerable
+ \item You need to provide an argument and evidence
+  \begin{itemize}
+   \item Linux kernel uses goto
+   \item Linux kernel has many automatic type conversions
+   \item Linux kernel recursions are tolerably safe
+  \end{itemize}
+\end{itemize}
+
+IEC 61508 Ed 2 is not a checklist or cookbook - its a set of
+\textbf{objectives} and requirements that allow to achieve these objectives
+- no system satisfies all clauses.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{What POST/BIST/DC (..and all their renaming)}
+
+\begin{itemize}
+ \item Context aware safety goals to start with
+ \item Context aware selection/application of measures
+ \item Explicit diversity for complex systems: cost issue/efficiency issue\\
+ \item Minimize the problem of silent DC failure
+ \item Minimize the problem of noisy DC failures -$>$ alarm showers
+ \item Minimize the dependency on specific solutions (cost/maintenance)
+ \item Alternative: automated + inherent diversity 
+ \item Alternative: gray-channel complex elements
+ \item Alternative: root-voter (a very speculative concept)
+\end{itemize}
+  
+ Put simple: Bottom up does not work for complex system 
+ 
+\end{frame}
+
+\begin{frame}
+\frametitle{Example: ECC}
+
+\begin{itemize} 
+ \item fix 1 bit errors - detect 2 bit errors:
+  \begin{itemize}
+   \item data word 32 bit
+   \item add ECC -$>$ 4bits (36bit RAM...PDP11 revisited ?)
+   \item ECC checking -$>$ checker logic needed in the hot path
+   \item SAFETY: who checks the checker ? ECC error injection needed !
+  \end{itemize}
+ \item Cost
+  \begin{itemize}
+   \item increased complexity, divert from mainstream processors
+   \item constraints on OS/applications 
+   \item what is with long operation times - the automotive trick of 1h
+         does not apply to all domains !
+  \end{itemize}
+\end{itemize} 
+ 
+\end{frame}
+
+\begin{frame}
+\frametitle{Plan A}
+   
+\begin{itemize}
+ \item Plan A: eliminate hazards -$>$ complexity reduction revisited
+  \begin{itemize}
+   \item Diverse 2oo2:
+    \begin{itemize}
+     \item implicit DC rather than explicit
+     \item focus on randomizing the hazard preconditions
+     \item covers random faults mostly, covers systematic faults (at what level?)
+    \end{itemize}
+   \item HowTo:
+    \begin{itemize}
+     \item classify: common vs rare
+     \item verification: testing (common) + independence (rare)
+    \end{itemize}
+  \end{itemize}
+ \item Plan B: sprinkle DC and risk independent preemptive mitigations on
+               the hardware (why ? because we can...).
+\end{itemize}
+ 
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Extended "environment filter" model of input/output}
+\begin{center}
+\epsfxsize=5cm
+\epsffile{real.png}
+\end{center}
+
+...hard to put this into proper proportion - the generic part is far larger
+than the safety related part in general (OS, libc, drivers....)
+
+Capitalize on Complexity: Can we utilize the "fuzzy" path to randomize the environment ?
+\end{frame}
+
+\section{Inherent Diversity}
+\begin{frame}[fragile]
+\frametitle{}
+\begin{center}
+\textbf{Inherent Diversity}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What is inherent diversity ?}
+
+\begin{itemize}
+ \item Build on the system inherent non-determinism
+ \item Practical example: sched\_replica
+ \item Practical example: pBseq
+ \item How can it be argued
+ \item What can it address in a virtual NooM system
+ \item Practical example: Channel splitting
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Architecture level hazard elimination 1}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/channel_rep.png}
+\end{center}
+
+\begin{itemize}
+ \item Random faults in the complex system covered.
+ \item Data and software, camera CCF still in place...
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Architecture level hazard elimination 2}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/channel_split.png}
+\end{center}
+
+\begin{itemize}
+ \item ...add almost "for free" data diversity ?.
+ \item Software, camera CCF still in place...
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Architecture level hazard elimination 3}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/split_checker.png}
+\end{center}
+
+\begin{itemize}
+ \item Add "global" DC on the entire chain ? HW/OS as gray-channel ?
+ \item Software CCF still in place...
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Architecture level hazard elimination 4}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/diverse_checker.png}
+\end{center}
+
+\begin{itemize}
+ \item Residual OS lib CCF diversified sufficiently ?
+ \item Anything left at the design level ? 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Design level hazard elimination 1 - Partitioning}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/arch4.png}
+\end{center}
+
+\begin{itemize}
+ \item Maintenance requires partitioning ? 
+ \item Monitoring needed -$>$ continuous assessment
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Design level hazard elimination 2 - LOPA}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/arch4_div_hard.png}
+\end{center}
+
+\begin{itemize}
+ \item Security demands -$>$ IEC 62443/IEC 15408 ?
+ \item Non-interference in mixed criticality ? 
+ \item Internal CCFs related to monitoring ?
+ \item Inherent diversity sufficient to assure non-interference
+\end{itemize}
+
+But this is mostly orthogonal to the High-level design - this is the first
+level of decomposition of the nodes A and B
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Inherent diversity - examples}
+
+\begin{itemize}
+ \item system call diversity
+  \begin{itemize}
+   \item common paths -$>$ testing + field-data
+   \item rare paths -$>$ statistic independence + replication
+  \end{itemize}
+ \item execution randomness - and how to capitalize on it
+\end{itemize}
+
+...a bit of data to show what this could look like...
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Simple system calls}
+
+10000 runs - single call-tree
+\begin{verbatim}
+sys_arch_prctl             SyS_brk
+sys_geteuid                sys_getppid
+SyS_getrlimit              sys_getuid
+SyS_lseek                  SyS_read
+SyS_rt_sigaction           SyS_rt_sigprocmask
+SyS_sched_get_priority_max SyS_sched_get_priority_min
+SyS_set_robust_list
+\end{verbatim}
+
+Calls are simple: 
+\begin{itemize}
+ \item =$>$ Code Review doable
+ \item =$>$ Testing doable with small test-samples
+ \item =$>$ Field data may be quite relevant
+\end{itemize}
+\end{frame} 
+
+\begin{frame}[fragile]
+\frametitle{High complexity system calls}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/mid_compl_calls_4_1.png}
+\end{center}
+
+\begin{itemize}
+ \item =$>$ Code review effort excessive
+ \item =$>$ Need significantly more than 10k samples
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What with RT if its so random ?}
+
+i3 4 Threads, load 0,8,16,32 winner model
+
+\begin{center}
+\includegraphics[width=4.4cm]{i3_idle_log.png}
+\includegraphics[width=4.4cm]{i3_load8_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=4.4cm]{i3_load16_log.png}
+\includegraphics[width=4.4cm]{i3_load32_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...and one more for the HW folks}
+
+i3 4 Threads, load 0,8,16,32 idempotent operation
+
+\begin{center}
+\includegraphics[width=4.3cm]{1_pwm_pinned.jpg}
+\includegraphics[width=4.3cm]{2_pwm_pinned.jpg}
+\end{center}
+ 
+\begin{center}
+\includegraphics[width=4.3cm]{4_pwm_pinned.jpg}
+\end{center}
+ 
+ 54 vs 22 vs 8 microseconds worst case.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Adjusted DLC}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/DLC_split2.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Explicit randomization: kernel config}
+
+\begin{itemize}
+ \item ALSR/KASLR, rand. heap placement, SLAB\_FREELIST\_RANDOM
+ \item CC\_STACKPROTECTOR\_STRONG, VMAP\_STACK
+ \item SPARSEMEM\_VMEMMAP
+ \item page\_migration
+ \item KSM enabled/disabled
+ \item zbud,zsmalloc
+\end{itemize}
+
+Note that some of these measures are only relevant in a 2oo2 system, some
+only would be relevant if applied to specific software-elements (e.g. safety
+related drivers).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Explicit randomization: application level}
+ \begin{itemize} 
+  \item 32bit vs 64bit ABI
+  \item call-by-value vs call-by-reference
+  \item compiler flag diversity
+  \item security "obfuscators" e.g. pitsfield
+ \end{itemize} 
+
+ More on this in a separate slide set if of interest
+
+\end{frame}
+
+\section{Statistics}
+\begin{frame}[fragile]
+\frametitle{}
+\begin{center}
+\textbf{Statistics}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Goal:}
+
+\begin{itemize}
+ \item Covering residual systematic faults
+ \item Enabling architectural mitigations
+ \item Managing/quantifying uncertainty -$>$ recalls are costly !
+ \item Address the limitations of highly-complex systems
+ \item Provide key evidence for pre-existing (route $3_S$) elements
+\end{itemize}
+
+We will discuss route $3_S$ in more detail later - for now its
+"Assessment of non-compliant development", that is the demonstration of the
+adequacy of an element "as-is" and the process behind it, that was
+ \textbf{not} initially intended for safety related systems.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Clean approach:}
+The problem of valid/relevant metrics
+\begin{itemize}
+ \item postulate your hypothesis
+ \item design test metric 
+ \item sample -$>$ statistic
+ \item confirm/reject based on quantified criteria (e.g. $\alpha$ level)
+ \item Not realistic unfortunately because we do not yet know what we are
+       looking for in many cases and complex systems rarely have simple
+       cause-consequence models that are relevant.
+\end{itemize}
+ 
+ The "clean" solution is the reference - but we know we must divert from
+ this.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Dirty approach:}
+ \begin{itemize}
+  \item hypothesis -$>$ plausible assumptions
+  \item analyze available indirect data: e.g. bugs -$>$ bug-fixes
+  \item analyze available metrics -$>$ data-base
+  \item approximate/biased sample -$>$ assess assumptions
+  \item for relevant effects -$>$ clean approach based on SRS
+  \item verify process/methods/metrics by independent CA
+  \item continuous monitoring to ensure validity of claims
+ \pause
+   \begin{itemize}
+    \item Risk: you might have to pull the plug because you violate your
+                metrics \pause ... no need to wait until you kill someone
+   \end{itemize}
+ \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Limitations}
+
+\begin{itemize}
+ \item Independence violations: clustered findings/fixes
+ \item Temporal uncertainties: time is \textbf{NOT} continuous
+ \item zero-truncation and zero-inflation
+ \item evolution of underlying process
+ \item indirect data -$>$ increased error terms
+ \item small data sets -$>$ borrowing strength
+ \item Nonhomogenous population -$>$ heterosedasticity issues
+ \item Data uncertainty: timestamp 1.1.1970, 14.2.2038 ?
+ \item ...
+\end{itemize}
+
+ Real data is not clean -$>$ RIDM: manage/quantify uncertainty
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Prediction on kernel 1}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_9DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_14DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_19DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_24DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Prediction on kernel 2}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_29DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_34DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_39DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_44DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{LTS non-LTS coupling}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/sublevel_coupling_v44_v49.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Prediction on kernel v4.9}
+\begin{center}
+\epsfxsize=5cm
+\epsffile{DoF/v4_9_full_9DoF.png}
+\epsfxsize=5cm
+\epsffile{DoF/v4_9_full_11DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Stratifying}
+
+\begin{itemize}
+ \item identify high-risk subsystems over trending
+ \item identify high-level dependencies/layering
+ \item subset assessment based on specific configuration
+ \item per patch statistics for subset/subsystem
+ \item Testing: 
+  \begin{itemize}
+   \item temporal capabilities/interference
+   \item extreme-value distributions for conservative prediction
+   \item temporal monitoring at runtime -$>$ SAC
+  \end{itemize}
+\end{itemize}
+
+Its not really clean any more as it is based on snooping the data 
+technically a no-go: Mitigation -$>$ assessment by independent authority
+in our case TueV Rheinland will review the statistical models and if they
+are valid.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Subsystem Risk example}
+
+\begin{itemize}
+ \item /kernel vs full kernel 
+ \item /include vs /fs
+\end{itemize}
+
+\begin{itemize}
+ \item How fast does a subsystem stabilize -$>$ identify risk
+ \item How much does the full kernel "say" about a subsystem -$>$ borrowing
+       strength
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{full kernel vs /kernel 1}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_9DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_kernel_9DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_14DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_kernel_14DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{full kernel vs /kernel 2}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_19DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_kernel_19DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_24DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_kernel_24DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{full kernel vs /kernel 3}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_29DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_kernel_29DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_full_34DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_kernel_34DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{/include vs /fs 1}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_include_9DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_fs_9DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_include_14DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_fs_14DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{/include vs /fs 2}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_include_19DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_fs_19DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_include_24DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_fs_24DoF.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{/include vs /fs 3}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_include_29DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_fs_29DoF.png}
+\end{center}
+\begin{center}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_include_34DoF.png}
+\epsfxsize=3.6cm
+\epsffile{DoF/v4_4_fs_34DoF.png}
+\end{center}
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}[fragile]
+\frametitle{}
+\begin{center}
+\textbf{Conclusion}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusions part 1}
+\begin{itemize}
+ \item Analysis of enumerateable cases -$>$ statistic assessment
+ \item We need new methods/tools/procedures
+ \item We need new know-how transferred to the engineers (fix your NDAs please)
+ \item The safety process must be extended into field-monitoring
+ \item ISO 26262 is a bad starting point - IEC 61508 Ed 2 (and HSE/NASA reports...)
+ \item Functional safety: \textbf{no system - no safety}
+ \item Autonomous driving is the hardest point to start with...
+\end{itemize}
+
+The main take-way (I hope): Do not even try to apply traditional MCU FuSa to a
+nB Gate MPSoC - if we do not capitalize on inherent complexity of the
+systems they are essentially intractable
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{The Goal}
+
+\begin{center}
+\includegraphics[width=5cm]{images/sil2linux-bigpicture.png}
+\end{center}
+
+\begin{center}
+\textbf{Many thanks to Darren Hart} for a lot of productive discussion time that helped shape concepts and models.
+\end{center}
+
+\begin{center}
+ \textbf{Thanks !}
+\end{center}
+\end{frame}
+
+
+\end{document}

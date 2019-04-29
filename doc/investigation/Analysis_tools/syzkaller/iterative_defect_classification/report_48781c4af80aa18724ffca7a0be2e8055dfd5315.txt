@@ -1,0 +1,15 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=48781c4af80aa18724ffca7a0be2e8055dfd5315
+                     https://syzkaller.appspot.com/bug?id=aec313f3f7ebc2ee0abb1104a3631ab8fd1e90f2
+Bug-fix commit:      https://patchwork.kernel.org/patch/10412079/
+
+Assessment: Removing an id larger than the highest id from an IDR, when the underlying radix tree is full caused crash.
+Defect-type: Initialization
+Confidence: medium
+Locality: interprocedural
+Rationale: The slot variable is not initialized and will not be set by __radix_tree_lookup. So the __radix_tree_delete gets passed an unitialized pointer, causing undefined behavior. Initializing slot to NULL and checking it after the __radix_tree_lookup call fixes the bug, so it is defect type 'Initialization'.
+
+
+Notes:
+Could also be type 'Checking', but checking wouldn't have prevented the bug when not also initializing it at the same time.
+
+CWE-456: Missing Initialization of a Variable

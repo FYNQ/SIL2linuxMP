@@ -1,0 +1,133 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage[pdfauthor={Andreas Platschek},%
+%draft,%
+pdftitle={Requirement for project},%
+pdfsubject={Requirement description for project},%
+pdfkeywords={placeholder for some keywords},%
+pagebackref=true,%
+pdftex, bookmarks=true, colorlinks=true]{hyperref}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\parindent0em
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\defaultfontfeatures{Mapping=tex-text}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+\usepackage{float}
+
+\usepackage{supertabular}
+\usepackage{longtable}
+\usepackage{nameref}
+\usepackage{graphicx}
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\titleformat*{\subsubsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 SRS \textbf{RMTOO Example DRAFT}}{}
+                        \setfoot{}{\pagemark}{}}
+
+\newenvironment{preventpagebreak}
+  {\par\nobreak\vfil\penalty0\vfilneg
+   \vtop\bgroup}
+  {\par\xdef\tpd{\the\prevdepth}\egroup
+   \prevdepth=\tpd}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}SIL2 System Requirements Specification - \textbf{SIL2 SRS}\\\end{center}\Large \textbf{CI: SRS-SIL2-OSADL}}
+
+\title{SIL2LinuxMP System Requirement Specification\\\Large SIL2 SRS}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organization:     & Open Source Automation Development Lab \\ 
+Working Group:    & Safety Critical Linux Working Group \\ 
+Author:           & Nicholas Mc Guire\\[.5cm]
+Release:          & 0 \\
+Revision:         & 1 \\
+Revision Number:  & 0.1 \\
+Date:             & November 3, 2015 \\
+Expires:          & - \\
+Ref:              & IEC 61508-3 Ed2, 2.7.2 (as guideline) \\
+Status:           & \textbf{Unreviewed Draft} \\
+Reviews:          & - \\
+Authorization:    & - \\
+Format:           & \LaTeX \\
+Tracking          & GIT; RMTOO (tracking of requirements) \\
+QA:               & bi-annual review \\
+License:          & Creative Commons \\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\textbf{SIL2LinuxMP}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{latex/doc-ctrl.tex}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\input{latex/Introduction.tex}
+\newpage
+%\input{artifacts/reqsprios.tex}
+
+
+\input{artifacts/reqtopics.tex}
+
+\newpage
+\section{Safety Case}\label{sec:safetycase}
+\input{artifacts/SRS_GSN.tex}
+
+%\section{Requirements Count Statistics}
+%\includegraphics{artifacts/stats_reqs_cnt.pdf}
+\newpage
+\input{latex/acronyms.tex}
+
+\newpage
+\input{latex/bibliography.tex}
+
+\label{LastPage}~
+\end{document}

@@ -1,0 +1,185 @@
+
+Table A.5 - Software design and development - software module testing and integration
+
+
+1  Probabilistic testing                                      C.5.1 R
+2  Dynamic analysis and testing                               B.6.5 
+                                                          Table B.2 HR
+3  Data recording and analysis                                C.5.2 HR
+4  Functional and black box testing                           B.5.1 
+                                                              B.5.2 
+                                                          Table B.3 HR
+5  Performance testing                                    Table B.6 R
+6  Model based testing                                       C.5.27 R
+7  Interface testing                                          C.5.3 R
+8  Test management and automation tools                       C.4.7 HR
+9  Forward traceability between the software design 
+   specification and the module and integration test 
+   specifications                                            C.2.11 R
+10 Formal verification                                       C.5.12 -
+
+
+\subsubsection{Probabilistic testing}
+
+\emph{Aim: To gain a quantitative figure about the reliability properties of
+           the investigated software.}
+           $[$ 61508-7 Ed 2 C.5.1 $]$
+
+At the architectural level probabilistic testing is to focus on isolation
+and containment properties of containers. As the kernel is a CCF in the
+system the focus here is on the system call level and on the RT interference
+between containers. At the element level probabilistic testing is utilized
+for two core aspects;
+\begin{itemize}
+ \item Variance of execution path
+ \item Independence of execution path sequence
+\end{itemize}
+under the condition that the execution is actually successful (We have not
+yet observed failures of the set of standard POSIX library/system-calls that
+are utilized in the openposix test-suit).
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: NA
+ \item SW:
+  \begin{itemize}
+   \item module level: variance/indepdendence of paths
+   \item system level: non-interference of FCUs (functional, spatial,
+         temporal)
+  \end{itemize}
+\end{itemize}
+
+refs: 
+\begin{itemize}
+ \item posixtestsuite - POSIX conformance test suite report log (debian
+       package) and sources posixtestsuite-1.5.2.tar.gz
+ \item crashme - Stress tests operating system stability (debian package)
+       running within containers - focus system calls
+ \item rt-tests - Test programs for rt kernels (debian package)
+       though we probably will be using the source version.
+       long-term assessment of temporal isolation \footnote{see also
+       http://www.osadl.org/QA}
+\end{itemize}
+
+Note the official Debian distributions provide test-results for the posix
+test-suit:
+\begin{verbatim}
+          wheezy(7.8)  jessie (8.1)
+PASS       5274         5005
+FAIL       91           244
+UNTESTED   75           74 
+\end{verbatim}
+
+The posix testsuit based system testing for variance and independance is
+automated in the SIL4DB (prototype operational) and is needed to ensure that
+the tests are actually exhaustively exercising the kernel level paths. 
+
+\subsubsection{Dynamic analysis and testing}
+
+\emph{Aim: To detect specification failures by inspecting the dynamic
+           behaviour of a prototype at an advanced state of completion.} 
+           $[$ 61508-7 Ed 2 B,6.5}
+
+The architecture development and validation focussed on early prototyping
+and subsequent element analysis (LoC, Nr Funcs, etc.) to reduce the
+test-configuration space. Analysis and testing is based on the partitioning
+of functions into:
+\begin{itemize}
+ \item verified functions
+ \item guartntees of non-interference
+ \item and dont use (no safety evidence) or use-after-verification
+\end{itemize}
+
+The target of dynamic analysis and testing are the first two categories. The
+allocation of any given core-element function to one of the categories is
+done based on the use-cases (full partner input).
+
+The technical basis for analysis and testing of the subsets is the SIL4DB
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: NA
+ \item SW:
+  \begin{itemize}
+   \item module level: test-suits (generic, stress, use-case specific)
+   \item system level: FCUs (stress, RT)
+  \end{itemize}
+\end{itemize}
+Treatement of Table B can be found below.
+
+\subsubsection{Data recording and analysis}
+
+\emph{Aim: To document all data, decisions and rationale in the software
+           project to allow for easier verification, validation, assessment and
+           maintenance.}
+
+It is not really clear to me what this is doing here as each and every
+clause ends with a statement that results are to be documented and the
+overall CM requirements (61508-3 Clause 6.2) really covers this. All
+test-results are documented and managed under CM.
+
+No allocation for this one.
+
+\subsubsection{Functional and black box testing}
+
+\begin{enumerate}
+ \item \emph{Aim: To document all data, decisions and rationale in the software
+                  project to allow for easier verification, validation,
+                  assessment and maintenance.}
+                  $[$ 61508-7 Ed 2 C.5.2 "Data recording and analysis" $]$
+ \item \emph{Aim: To reveal failures during the specification and design
+                  phases. To avoid failures during implementation and the
+                  integration of software and hardware.}
+                  $[$ 61508-7 Ed 2 B.5.1 "Functional testing" $]$
+ \item \emph{Aim: To check the dynamic behaviour under real functional
+                  conditions. To reveal failures to
+                  meet functional specification, and to assess utility and
+                  robustness.}
+                  $[$ 61508-7 Ed 2 B.5.1 "Black-box testing" $]$
+\end{enumerate}
+
+\begin{enumerate}
+ \item Treated at the level of CM/QA (see previous point above)
+ \item Functional testing - the intent to cover requirements and design
+       phase can be addressed by conformance testing of elements (glibc,
+       core-utils in busybox) addressing integration issues at the software
+       level (kernel$<$-$>$ glibc $<$-$>$ busybox). Integration issues 
+       pertain largely to compatibility issues in the context of pre-existing
+       elements and generate selection criteria. Testing is focussed on the
+       directly accessible interfaces (core-utils and glibc POSIX API
+       subset) as well as on the peripherals (e.g. Ethernet)
+ \item Black-box testing - given the complexity and therefor significant
+variance in execution path, black-box testing is actually "gray-box" testing
+in the sense that execution paths and code-coverage is recorded and used to
+evaluate the level of test-repetition needed to achieve coverage. So
+resonable coverage of black-box testing in complex fotware systems has two
+aspects:
+\begin{itemize}
+ \item Coverage of inherent variance (due to input independent state-space
+       "movement") including stresstesting (e.g. with "stress" - A tool to
+       impose load on and stress test a computer system (debian package))
+ \item Coverage of input variance -$>$ equivalence-class testing by tools
+       like KLEE.
+\end{itemize}
+\end{enumerate}
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: TBD
+ \item SW:
+  \begin{itemize}
+   \item module level: KLEE based testing of core-utils and Use-cases,
+                       conformance testing of standard API (POSIX subset)
+   \item system level: SIL4DB varinace and indepdendence recording
+                       coverage data for assessment of test-based assurance
+                       temporal behavior: load profiles
+                       (idle...stress...overload)
+  \end{itemize}
+\end{itemize}
+
+Note that this is overlapping with measures 1 and 2 to some extent
+(normative) also probabilistic testing and black-box testing have
+significant procedural and methodological overlap.
+
+
+

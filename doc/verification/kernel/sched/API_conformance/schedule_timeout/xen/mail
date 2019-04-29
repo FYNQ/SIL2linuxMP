@@ -1,0 +1,21 @@
+
+script: check_state_schedule_timeout.cocci
+./arch/x86/xen/smp.c:499:2-18: 
+        consolidation with schedule_timeout_*() recommended
+
+config: x86_64_defconfig +
+CONFIG_HYPERVISOR_GUEST=y,CONFIG_PARAVIRT=y,CONFIG_XEN=y:
+
+file:
+ 0001-x86-xen-use-schedule_timeout_interruptible.patch
+
+mail: x86/xen:
+ --to="Konrad Rzeszutek Wilk <konrad.wilk@oracle.com>" --cc="Boris Ostrovsky <boris.ostrovsky@oracle.com>" --cc="David Vrabel <david.vrabel@citrix.com>" --cc="Thomas Gleixner <tglx@linutronix.de>" --cc="Ingo Molnar <mingo@redhat.com>" --cc="H. Peter Anvin <hpa@zytor.com>" --cc="x86@kernel.org" --cc="xen-devel@lists.xenproject.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 29 2015
+
+finding:
+arch/x86/xen/smp.c:104:27: warning: no previous prototype for
+'cpu_bringup_and_idle' [-Wmissing-prototypes]
+

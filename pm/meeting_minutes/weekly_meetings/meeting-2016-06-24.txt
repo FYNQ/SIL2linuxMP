@@ -1,0 +1,182 @@
+2016-06-24 13:59:24 PING :projects.osadl.org
+2016-06-24 14:00:36 :root!root@i.love.debian.org JOIN :#sil
+2016-06-24 14:00:57 :root!root@i.love.debian.org PRIVMSG #sil :Hi Andi
+2016-06-24 14:02:00 :andi!andi@i.love.debian.org PRIVMSG #sil :hi
+2016-06-24 14:04:29 PING :projects.osadl.org
+2016-06-24 14:09:25 :root!root@i.love.debian.org PRIVMSG #sil :Bertossi just pushed a fix for the SRS build, was it really broken?
+2016-06-24 14:09:34 PING :projects.osadl.org
+2016-06-24 14:10:52 :andi!andi@i.love.debian.org PRIVMSG #sil :not that I know about... but I haven't built it in a while... I'll check it out.
+2016-06-24 14:12:56 :root!root@i.love.debian.org PRIVMSG #sil :Thanks. Just reviewed it: he added Georg Waibel to the inventors, and removed all "Solved by: TBD" from the requirements
+2016-06-24 14:13:11 :andi!andi@i.love.debian.org PRIVMSG #sil :jup. exactly
+2016-06-24 14:13:28 :andi!andi@i.love.debian.org PRIVMSG #sil :so the fix was just a configuration ... without it the SRS would not build
+2016-06-24 14:14:33 :andi!andi@i.love.debian.org PRIVMSG #sil :called hofrat... he'll be here in a minute.
+2016-06-24 14:14:39 PING :projects.osadl.org
+2016-06-24 14:14:51 :localhost!hofrat@i.love.debian.org JOIN :#sil
+2016-06-24 14:15:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :Hi !
+2016-06-24 14:15:05 :root!root@i.love.debian.org PRIVMSG #sil :Hi
+2016-06-24 14:16:41 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :Whos turn is it for recording ? If its me I forgot to prep...
+2016-06-24 14:17:32 :andi!andi@i.love.debian.org PRIVMSG #sil :hi, I remember you saying you'd prepare  :-)
+2016-06-24 14:17:57 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :ok - well I did not - actually was expecting this tomorow - but I just checked it is friday today - sorry.
+2016-06-24 14:17:58 :andi!andi@i.love.debian.org PRIVMSG #sil :I think we did not have meeting minutes the last two times ... only IRC logs.
+2016-06-24 14:18:26 :andi!andi@i.love.debian.org PRIVMSG #sil :sorry we had to take a day away from you :-)
+2016-06-24 14:18:37 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :ok - well then I would say lets simply list the engineering efforts of last week and next steps (some of which we did discuss on monday)
+2016-06-24 14:18:54 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :shall I start ?
+2016-06-24 14:19:02 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2016-06-24 14:19:15 :root!root@i.love.debian.org PRIVMSG #sil :ok
+2016-06-24 14:19:28 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :so main focus is stil PRA
+2016-06-24 14:19:44 PING :projects.osadl.org
+2016-06-24 14:20:07 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :first parameters (as discussed monday) - brute force (linear) regression and ANOVA multivariat analysis
+2016-06-24 14:20:38 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :need to reformat my data set - added age of commits
+2016-06-24 14:20:42 :andi!andi@i.love.debian.org PRIVMSG #sil :actually... our session was on tuesday :-)
+2016-06-24 14:21:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :ok - well then Ive been off by a day for some time ...
+2016-06-24 14:21:25 :andi!andi@i.love.debian.org PRIVMSG #sil :but then it should be thursday... something is really wrong here :-)
+2016-06-24 14:21:38 :root!root@i.love.debian.org PRIVMSG #sil :@andi: you didnt take a day from him, you gifted him one ;-)
+2016-06-24 14:22:14 :andi!andi@i.love.debian.org PRIVMSG #sil :@root: no the day he lost is probably the one you gave to Flo ... :-)
+2016-06-24 14:22:15 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :huh - no I thought its thurday - so I had consistent offset - no random dates !
+2016-06-24 14:22:48 :andi!andi@i.love.debian.org PRIVMSG #sil :ah ... ok ... then it is consisteng :-)
+2016-06-24 14:22:49 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :anyway - just looking at two sets is going to be hard mainly because the fixes are often not independent - so if you look at e.g. ext4 fixes 
+2016-06-24 14:22:51 :andi!andi@i.love.debian.org PRIVMSG #sil :my bad.
+2016-06-24 14:23:06 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :it applies to multiple files for the same fix/bug
+2016-06-24 14:23:24 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :sometimes the bug introduced is fixed in different fixes 
+2016-06-24 14:23:30 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :so they are somewhat correlated 
+2016-06-24 14:23:43 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :the spread is very large and so Im not really seing anyhing resonable
+2016-06-24 14:23:56 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :yet 
+2016-06-24 14:23:59 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :e.g. 
+2016-06-24 14:24:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :size      age
+2016-06-24 14:24:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :178+14    309
+2016-06-24 14:24:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :135+9     951
+2016-06-24 14:24:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :41+34     305
+2016-06-24 14:24:01 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :81+0      72
+2016-06-24 14:24:01 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :15+2      72
+2016-06-24 14:24:03 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :69+54     2241
+2016-06-24 14:24:03 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :27+15     292
+2016-06-24 14:24:16 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :or if looked at with file changes as size
+2016-06-24 14:24:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :size  age
+2016-06-24 14:24:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :9     309
+2016-06-24 14:24:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :5     951
+2016-06-24 14:24:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :8     305
+2016-06-24 14:24:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :4     72
+2016-06-24 14:24:19 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :2     72
+2016-06-24 14:24:19 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :1     2241
+2016-06-24 14:24:21 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :3     292                                                                       
+2016-06-24 14:24:21 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :.
+2016-06-24 14:24:36 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :so I need more data and Im trying to generate it in part automatically
+2016-06-24 14:24:49 PING :projects.osadl.org
+2016-06-24 14:25:29 :andi!andi@i.love.debian.org PRIVMSG #sil :mulitple patches for one bug-fix ... that is a whole new thing we did not even consider on monday/tuesday...
+2016-06-24 14:25:31 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :(atleast for thos that have lines like
+2016-06-24 14:25:32 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :.
+2016-06-24 14:25:33 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :Addresses https://bugzilla.kernel.org/show_bug.cgi?id=33682
+2016-06-24 14:26:11 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :or the like in them
+2016-06-24 14:26:40 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :what happens sometime is that some large commit introduced multiple bugs
+2016-06-24 14:26:47 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :and those are then fixed independently
+2016-06-24 14:27:13 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :or a bug is introduced that then needs more than one (seemingly  independent) fix - like when API changed
+2016-06-24 14:27:56 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :so - to sum it up - Im slowly making progress on data for PRA - where this will move to I do not yet know.
+2016-06-24 14:28:35 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :nest steps: more basic data and scanning of scatter-plots to locate potential relevant parameters
+2016-06-24 14:29:00 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :2) prep for safety seminar at Linutronix on June 27/28 in Uldingen.
+2016-06-24 14:29:32 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :3) visit to TTTech - intro OSADL/SIL2LinuxMP - intersting - lots of context info but other than that - done
+2016-06-24 14:29:36 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :.
+2016-06-24 14:29:46 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :thats it from my side
+2016-06-24 14:29:47 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :.
+2016-06-24 14:29:54 PING :projects.osadl.org
+2016-06-24 14:29:54 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2016-06-24 14:30:11 :andi!andi@i.love.debian.org PRIVMSG #sil :I started to look into gcc plugins this week the first 2-3h were reall
+2016-06-24 14:30:11 :andi!andi@i.love.debian.org PRIVMSG #sil :y nice,
+2016-06-24 14:30:11 :andi!andi@i.love.debian.org PRIVMSG #sil :because everything worked out great... and I had a first example that
+2016-06-24 14:30:11 :andi!andi@i.love.debian.org PRIVMSG #sil :produced a function-callgraph in NCC format. It seems that inlines (implicit as well as explicit are correctly handled) ... at least judging
+2016-06-24 14:30:11 :andi!andi@i.love.debian.org PRIVMSG #sil : the small examples I used.
+2016-06-24 14:30:22 :andi!andi@i.love.debian.org PRIVMSG #sil :BUT function pointer traversing is not working in that plugin.
+2016-06-24 14:31:51 :andi!andi@i.love.debian.org PRIVMSG #sil :the rest of Wednesday and Thurday I spent playing with my plugin to see hwo I could resolve that issue ... nothing yet, but it looks promising, at least I see all the calls now, but if it is a call via a funciton pointer, I am not able to resolve it (yet).
+2016-06-24 14:32:08 :andi!andi@i.love.debian.org PRIVMSG #sil :I'll talk to Markus if he is able to do this ...
+2016-06-24 14:32:43 :andi!andi@i.love.debian.org PRIVMSG #sil :But it looks promising, just need more experience.
+2016-06-24 14:33:08 :andi!andi@i.love.debian.org PRIVMSG #sil :One nice thing is alos, that you can compile the kernel image and at the same time generate the function call graph.
+2016-06-24 14:33:22 :andi!andi@i.love.debian.org PRIVMSG #sil :this ensures that the callgraph is actually for that kernel...
+2016-06-24 14:33:27 :andi!andi@i.love.debian.org PRIVMSG #sil :another advantage over ncc.
+2016-06-24 14:33:30 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :I also think that is a good way to go and gcc plugins might be a very basic need also for all sorts of static analysis/api-compliance ettc.
+2016-06-24 14:33:38 :andi!andi@i.love.debian.org PRIVMSG #sil :jup.
+2016-06-24 14:33:47 :andi!andi@i.love.debian.org PRIVMSG #sil :next steps: 
+2016-06-24 14:34:10 :andi!andi@i.love.debian.org PRIVMSG #sil :--) find a way to do function pointer traversing
+2016-06-24 14:34:22 :andi!andi@i.love.debian.org PRIVMSG #sil :--) use the plugin on kernel/glibc/busybox
+2016-06-24 14:34:51 :andi!andi@i.love.debian.org PRIVMSG #sil :The other things I did was only some minor things on the next certfarm rack (power supply, etc.)
+2016-06-24 14:34:58 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :I think we really should focuson kernel+glibc and forget bb for now
+2016-06-24 14:34:59 PING :projects.osadl.org
+2016-06-24 14:35:16 :andi!andi@i.love.debian.org PRIVMSG #sil :ok. 
+2016-06-24 14:35:38 :andi!andi@i.love.debian.org PRIVMSG #sil :thats what I focus on anyway, just had bb there for completeness...
+2016-06-24 14:35:52 :andi!andi@i.love.debian.org PRIVMSG #sil :and today I wrote some texts for the new webpage as shawn requested.
+2016-06-24 14:36:17 :andi!andi@i.love.debian.org PRIVMSG #sil :I'll send those out early next week as I would like to read them once more for myself...
+2016-06-24 14:36:42 :andi!andi@i.love.debian.org PRIVMSG #sil :thats it.
+2016-06-24 14:37:00 :root!root@i.love.debian.org PRIVMSG #sil :gcc call graph session with us and maybe mkreidl?
+2016-06-24 14:37:14 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :whats the issue with 107 ?
+2016-06-24 14:37:45 :andi!andi@i.love.debian.org PRIVMSG #sil :not sure if I can already give a session. I can show you what I do, but I am not sure that it is a good way to do it like this yet :-)
+2016-06-24 14:37:57 :andi!andi@i.love.debian.org PRIVMSG #sil :unresolved... 107 does not respond...
+2016-06-24 14:38:19 :andi!andi@i.love.debian.org PRIVMSG #sil :but it is not that important, I got gcc plugins working on my machine (debian jessie and gcc-6.0)
+2016-06-24 14:38:41 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :ok - then ill leave it as is until you hop by.
+2016-06-24 14:38:48 :andi!andi@i.love.debian.org PRIVMSG #sil :installation with default jessie is a problem, as some header files have changed in later gcc versions 
+2016-06-24 14:38:59 :andi!andi@i.love.debian.org PRIVMSG #sil :and gcc plugin already assumes the new header files
+2016-06-24 14:39:19 :andi!andi@i.love.debian.org PRIVMSG #sil :don't know the details, only found comments on that in the gcc plugin documentation.
+2016-06-24 14:39:33 :andi!andi@i.love.debian.org PRIVMSG #sil :yes, just power it down...
+2016-06-24 14:39:40 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :ok - will do that
+2016-06-24 14:40:04 PING :projects.osadl.org
+2016-06-24 14:40:11 :root!root@i.love.debian.org PRIVMSG #sil :I did work on the ISCO autosampler code, because it's urgent, we can borrow the device soon again and we need to have all the code ready when we have the device.
+2016-06-24 14:40:20 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :BTW one little issue I forgot before - I only found a single fix up to now that was a fix of a previous bug-fix - so that in it self also could be an important metric...just that its in the IRC log...
+2016-06-24 14:40:52 :andi!andi@i.love.debian.org PRIVMSG #sil :so a bug-fix was not a fix and hat do be fixed?
+2016-06-24 14:41:05 :andi!andi@i.love.debian.org PRIVMSG #sil :or  bug-fix that introduced a new bug that had to be fixed?
+2016-06-24 14:41:05 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :it was a fix but added a new bug :)
+2016-06-24 14:41:21 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2016-06-24 14:41:52 :root!root@i.love.debian.org PRIVMSG #sil :decision initramfs vs busybox init: talked with Nico, and the plan is to use
+2016-06-24 14:41:54 :root!root@i.love.debian.org PRIVMSG #sil :a kernel with all required modules compiled in statically, so we dont need any
+2016-06-24 14:41:56 :root!root@i.love.debian.org PRIVMSG #sil :module loading logic. The disadvantage is that we cannot use plain debian
+2016-06-24 14:41:58 :root!root@i.love.debian.org PRIVMSG #sil :kernel packages for testing, but thats OK.
+2016-06-24 14:42:17 :root!root@i.love.debian.org PRIVMSG #sil :=== TODO ===
+2016-06-24 14:42:19 :root!root@i.love.debian.org PRIVMSG #sil :* OT week reports: I intend to commit most of them today and tomorrow, the rest
+2016-06-24 14:42:21 :root!root@i.love.debian.org PRIVMSG #sil :during the next week such that next FRI all of them are in JHS and SIL repo
+2016-06-24 14:42:23 :root!root@i.love.debian.org PRIVMSG #sil :* SIL: double check mkreidl irc auth keys
+2016-06-24 14:42:25 :root!root@i.love.debian.org PRIVMSG #sil :* JHS: hikey: still troubles with 1.8V rs232 troubles, prob due to GND problems
+2016-06-24 14:42:27 :root!root@i.love.debian.org PRIVMSG #sil :* VWM: MON or TUE session at VWM
+2016-06-24 14:42:29 :root!root@i.love.debian.org PRIVMSG #sil :* VWM: usb connection problem diagnostics and mail notification
+2016-06-24 14:42:31 :root!root@i.love.debian.org PRIVMSG #sil :* VWM: ISCO autosampler control logic code and user documentation
+2016-06-24 14:42:33 :root!root@i.love.debian.org PRIVMSG #sil :* VWM: cubietruck wlan
+2016-06-24 14:42:35 :root!root@i.love.debian.org PRIVMSG #sil :* VWM SSD problems, bad sata controller? driver? ubuntu vs debian
+2016-06-24 14:42:37 :root!root@i.love.debian.org PRIVMSG #sil :* OT: FRI 14:00 periodic IRC session
+2016-06-24 14:42:39 :root!root@i.love.debian.org PRIVMSG #sil :* SIL: next CM report FRI 2016-07-01
+2016-06-24 14:42:41 :root!root@i.love.debian.org PRIVMSG #sil :* schedule session with Lukas, Nico and me for design v2, lucas 2weeks AUS
+2016-06-24 14:42:43 :root!root@i.love.debian.org PRIVMSG #sil :* SIL: more 61508
+2016-06-24 14:42:45 :root!root@i.love.debian.org PRIVMSG #sil :* SIL: little bit more PDF cleanup
+2016-06-24 14:42:47 :root!root@i.love.debian.org PRIVMSG #sil :* SIL: port qemu namespace+cgroup+netlink stuff to baremetal
+2016-06-24 14:42:49 :root!root@i.love.debian.org PRIVMSG #sil :* JHS: jan documentation patch v2
+2016-06-24 14:42:51 :root!root@i.love.debian.org PRIVMSG #sil :* JHS: more code reading
+2016-06-24 14:42:53 :root!root@i.love.debian.org PRIVMSG #sil :* SIL: double check SRS build and merge bertossi
+2016-06-24 14:43:53 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :as noted my problem is that it seems that you are focussing on VWM only at the moment and thats not going to work for us - Im really trying to put as much of your time into VWM as possible but it cant be 100% since its not funded so pleas do make sure that
+2016-06-24 14:44:10 :localhost!hofrat@i.love.debian.org PRIVMSG #sil : a) you do make *some* *recorded* progress on the JHS/SIL project
+2016-06-24 14:44:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil : b) commit weekreports 
+2016-06-24 14:44:27 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :other than that its ok.
+2016-06-24 14:45:09 PING :projects.osadl.org
+2016-06-24 14:45:19 :root!root@i.love.debian.org PRIVMSG #sil :yes, I'm really looking forwand when I have commited all the missing ones.
+2016-06-24 14:46:12 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :well pleas do get that in - I will need that data when Im in Ultingen...
+2016-06-24 14:46:30 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :.
+2016-06-24 14:47:01 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :Org stuff - the full partner meeting will be postponed to later in July - lets see if it happens and when - will notify you (plans are still to hold it at ARTEch)
+2016-06-24 14:47:31 :root!root@i.love.debian.org PRIVMSG #sil :ok
+2016-06-24 14:47:32 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :Other than that - nothing really specific - no real input from any side yet
+2016-06-24 14:47:57 :andi!andi@i.love.debian.org PRIVMSG #sil :ok. btw. I forgot that I a supposed to go to the doctor with anika on Wednesday ... so we might have to stick with friday for next week ...
+2016-06-24 14:48:34 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :andi: thats bad I thought I´ll get a ride home...oh well :)
+2016-06-24 14:48:54 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :ok - then friday next week in Bullendorf - 12:00 ?
+2016-06-24 14:48:55 :andi!andi@i.love.debian.org PRIVMSG #sil :well, you can, but you'd have to wait until... probably around 10
+2016-06-24 14:49:09 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :no - not an issue
+2016-06-24 14:49:17 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :georg - friday 12:00 ?
+2016-06-24 14:49:30 :root!root@i.love.debian.org PRIVMSG #sil :ok, I'm fine with that
+2016-06-24 14:49:38 :andi!andi@i.love.debian.org PRIVMSG #sil :ok friday ... I'll probably be there around 10 ... as usual.
+2016-06-24 14:50:14 PING :projects.osadl.org
+2016-06-24 14:50:32 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :good - then thats it - and I will try and pre for the next one...
+2016-06-24 14:50:39 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :Andi can you check in the raw log ?
+2016-06-24 14:51:29 :andi!andi@i.love.debian.org PRIVMSG #sil :sorry, I am working from my laptop... and did not turn on logging ...
+2016-06-24 14:51:33 :andi!andi@i.love.debian.org PRIVMSG #sil :george?
+2016-06-24 14:51:37 :root!root@i.love.debian.org PRIVMSG #sil :I can do that
+2016-06-24 14:51:45 :andi!andi@i.love.debian.org PRIVMSG #sil :thx!
+2016-06-24 14:51:45 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :georg: thanks !
+2016-06-24 14:52:09 :localhost!hofrat@i.love.debian.org PRIVMSG #sil :so thats it I guess - thanks - see you next friday then
+2016-06-24 14:52:17 :root!root@i.love.debian.org PRIVMSG #sil :thanks, bye
+2016-06-24 14:52:19 :andi!andi@i.love.debian.org PRIVMSG #sil :ok!
+2016-06-24 14:52:23 :andi!andi@i.love.debian.org PRIVMSG #sil :later!
+2016-06-24 14:52:36 :localhost!hofrat@i.love.debian.org QUIT :Quit: anna got rabits - need to go give them a pat...
+2016-06-24 14:52:53 :root!root@i.love.debian.org PART #sil
+2016-06-24 14:52:55 :andi!andi@i.love.debian.org QUIT :Quit: Leaving
+2016-06-24 14:55:19 PING :projects.osadl.org

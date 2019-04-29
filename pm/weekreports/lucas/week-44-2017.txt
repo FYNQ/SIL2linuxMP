@@ -1,0 +1,261 @@
+30.10 9h
+	working on use case adapter pcb
+	check power supply if there is an shortcut and if the supply regulator are working->OK
+		All other tests need to be done after i buiold up the next cables. 
+	make cable for pheripherals... connector from rpi to board..
+	extend for interface description.
+		doc/design/coliminder/peripherals/
+	Need to put the HW to me back home from nicholas..
+	searching for cheap measurement cables..
+	need to buy smd container box to sort the parts of the use case afapter board.
+
+31.10 5h
+	Meeting in Bullendorf with nicholas and andi
+	some clean up of office and sort tools for use case prototype build up
+
+2.11 10h
+	build up use case rpi adapter pcb. 
+	need to work on the coliminder to fitin the rpi adapter and the stepper eval boards
+	made new cables 
+	amplifier of coliminder must be replaced..is an test one and not the "standard" one.
+	
+	write new test code for testing the valves interface :
+
+# External module imports
+import RPi.GPIO as GPIO
+import time
+
+
+GPIO.setmode(GPIO.BCM) # Broadcom pin-numbering scheme
+GPIO.setup(27, GPIO.OUT) # LED pin set as output
+GPIO.setup(4, GPIO.OUT) # PWM pin set as output
+GPIO.setup(22, GPIO.OUT) # PWM pin set as output
+GPIO.setup(5, GPIO.OUT) # PWM pin set as output
+GPIO.setup(6, GPIO.OUT) # PWM pin set as output
+GPIO.setup(13, GPIO.OUT) # PWM pin set as output
+GPIO.setup(26, GPIO.OUT) # PWM pin set as output
+GPIO.setup(23, GPIO.OUT) # PWM pin set as output
+try:
+	while 1:
+		GPIO.output(4, GPIO.LOW)
+		GPIO.output(27, GPIO.LOW)
+		GPIO.output(22, GPIO.LOW)
+		GPIO.output(5, GPIO.LOW)
+		GPIO.output(6, GPIO.LOW)
+		GPIO.output(13, GPIO.LOW)
+		GPIO.output(26, GPIO.LOW)
+		GPIO.output(23, GPIO.LOW)
+                time.sleep(10)
+                GPIO.output(27, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(4, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(22, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(5, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(6, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(13, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(26, GPIO.HIGH)
+                time.sleep(2)
+                GPIO.output(23, GPIO.HIGH)
+                time.sleep(10)
+except KeyboardInterrupt: # If CTRL+C is pressed, exit cleanly:
+	GPIO.cleanup() # cleanup all GPIO
+
+
+test for 74HC123 chipselect expander:
+
+# External module imports
+import RPi.GPIO as GPIO
+import time
+from RPiMCP23S17.MCP23S17 import MCP23S17
+
+decod_A = 18
+decod_B = 22
+decod_C = 32
+
+try:
+	GPIO.setmode(GPIO.BOARD) # Broadcom pin-numbering scheme
+	GPIO.setup(decod_A, GPIO.OUT)
+	GPIO.setup(decod_B, GPIO.OUT)
+	GPIO.setup(decod_C, GPIO.OUT)
+	GPIO.output(decod_A,GPIO.LOW)
+	GPIO.output(decod_B,GPIO.LOW)
+	GPIO.output(decod_C,GPIO.LOW)
+
+	print "Deco Y3"
+	GPIO.output(decod_A,GPIO.HIGH)
+	GPIO.output(decod_B,GPIO.HIGH)
+	GPIO.output(decod_C,GPIO.LOW)
+	time.sleep(10)
+	print "Deco Y4"
+        GPIO.output(decod_A,GPIO.LOW)
+        GPIO.output(decod_B,GPIO.LOW)
+        GPIO.output(decod_C,GPIO.HIGH)
+        time.sleep(10)
+	print "Deco Y5"
+        GPIO.output(decod_A,GPIO.HIGH)
+        GPIO.output(decod_B,GPIO.LOW)
+        GPIO.output(decod_C,GPIO.HIGH)
+        time.sleep(10)
+	print "Deco Y6"
+        GPIO.output(decod_A,GPIO.LOW)
+        GPIO.output(decod_B,GPIO.HIGH)
+        GPIO.output(decod_C,GPIO.HIGH)
+        time.sleep(10)
+	GPIO.cleanup()
+	exit()
+
+
+except KeyboardInterrupt: # If CTRL+C is pressed, exit cleanly:
+        GPIO.cleanup() # cleanup all GPI
+
+3.11 4h
+	clean up office and prepare for new table and new arbeitsplatz
+
+4.11 8h
+	4h bild up new table and sort all tools...restructure new office 
+	4h first shot on daisy chain tet of stepper control module
+	    my oszilloscope is dead-> go to vwm to pick up new one.
+	    stepper works were some problems to understand the exact daisy chain.
+		but AN4290 Application note L647x, L648x and powerSTEP01 family communication protoco
+		helps a lot.
+		only 8 byte can be write or read then new one CS must be released btw the bytes
+		 	
+
+
+import spidev
+# External module imports
+import RPi.GPIO as GPIO
+import time
+
+decod_A = 18
+decod_B = 22
+decod_C = 32
+LEDLE = 8
+LEDOE = 10
+
+GPIO.setmode(GPIO.BOARD) # Broadcom pin-numbering scheme
+GPIO.setup(decod_A, GPIO.OUT)
+GPIO.setup(decod_B, GPIO.OUT)
+GPIO.setup(decod_C, GPIO.OUT)
+GPIO.setup(LEDLE, GPIO.OUT)
+GPIO.setup(LEDOE, GPIO.OUT)
+GPIO.setup(LEDLE, GPIO.HIGH)
+GPIO.setup(LEDOE, GPIO.HIGH)
+
+GPIO.output(decod_A,GPIO.LOW)
+GPIO.output(decod_B,GPIO.LOW)
+GPIO.output(decod_C,GPIO.LOW)
+time.sleep(2)
+
+
+
+spi = spidev.SpiDev()
+spi.open(0, 0)
+spi.max_speed_hz= 1000000
+try:
+	spi.xfer2([0x41,0x41,0x41])
+	spi.xfer2([0x3F,0x3F,0x3F])
+	spi.xfer2([0x00,0x00,0x00])
+	spi.xfer2([0x00,0x00,0x00])
+#	spi.readbytes(3)
+#	spi.readbytes(3)
+	time.sleep(0.1)
+
+except KeyboardInterrupt:
+	spi.close()
+
+		
+6.11 7h
+	communication with ADC AD 7689 on measurement cell module fails. 
+	no answer from adc. communication protocol seems to be ok.
+		Check supply
+		check voltage level of signals
+		check send signals wit bus analyzer
+		..
+	no guess whats wrong...
+	Port expande test fails. nothing doing...
+		Check supply
+		check voltage level of signals
+		check send signals wit bus analyzer
+	in the end i found the failure !!!! 
+		Incorrect schematic Reset pin of port expander tied to low but 
+		it must be biased to HIGH!!!!!!! Solder workaround and finally it work!
+		
+pi@raspberrypi:~ $ cat mdctest.py 
+# External module imports
+import RPi.GPIO as GPIO
+import time
+from RPiMCP23S17.MCP23S17 import MCP23S17
+
+decod_A = 18
+decod_B = 22
+decod_C = 32
+LEDLE = 8
+LEDOE = 10
+
+GPIO.setmode(GPIO.BOARD) # Broadcom pin-numbering scheme
+GPIO.setup(decod_A, GPIO.OUT)
+GPIO.setup(decod_B, GPIO.OUT)
+GPIO.setup(decod_C, GPIO.OUT)
+GPIO.setup(LEDLE, GPIO.OUT)
+GPIO.setup(LEDOE, GPIO.OUT)
+
+GPIO.output(decod_A,GPIO.LOW)
+GPIO.output(decod_B,GPIO.LOW)
+GPIO.output(decod_C,GPIO.LOW)
+time.sleep(2)
+
+
+try:
+	mcp1 = MCP23S17(bus=1, ce=2, deviceID=0x00)
+	mcp1.open()
+
+	print "set all pins to outputs"
+	for x in range(0, 16):
+		GPIO.output(decod_A,GPIO.HIGH)
+		mcp1.setDirection(x, mcp1.DIR_OUTPUT)
+		GPIO.output(decod_A,GPIO.LOW)
+		time.sleep(0.1)
+	print "FAN UP"
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(1, MCP23S17.LEVEL_HIGH)
+	GPIO.output(decod_A,GPIO.LOW)
+	print "Heater 1 up"
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(2, MCP23S17.LEVEL_HIGH)
+	GPIO.output(decod_A,GPIO.LOW)
+	print "Heater 2 up"
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(3, MCP23S17.LEVEL_HIGH)
+	GPIO.output(decod_A,GPIO.LOW)
+	print "CIRC up"
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(5, MCP23S17.LEVEL_HIGH)
+	GPIO.output(decod_A,GPIO.LOW)
+
+	time.sleep(10)
+
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(1, MCP23S17.LEVEL_LOW)
+	GPIO.output(decod_A,GPIO.LOW)
+
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(2, MCP23S17.LEVEL_LOW)
+	GPIO.output(decod_A,GPIO.LOW)
+
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(3, MCP23S17.LEVEL_LOW)
+	GPIO.output(decod_A,GPIO.LOW)
+
+	GPIO.output(decod_A,GPIO.HIGH)
+	mcp1.digitalWrite(5, MCP23S17.LEVEL_LOW)
+	GPIO.output(decod_A,GPIO.LOW)
+
+except KeyboardInterrupt: # If CTRL+C is pressed, exit cleanly:
+	GPIO.cleanup() # cleanup all GPIO
+

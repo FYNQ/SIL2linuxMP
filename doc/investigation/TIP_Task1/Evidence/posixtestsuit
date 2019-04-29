@@ -1,0 +1,31 @@
+
+brief inprecise assessment of posix testsuit (1.5.2)
+
+ on preemptive kernel -> no issues
+ on RT kernel -> multiple hangs due to
+    while(1){
+ 	sched_yield();
+    }
+    on ncpu threads of prio max !
+ this is a posix testsuit bug basically as sched_yield does NOT guarantee
+ any progress in SCHED_FIFO (it simply is imediately rescheduled)
+ 
+ => RT backdoor not effective as sched_yield does not go throught softirqd
+    thus there is no actual time accounting and the rt timer for protecting
+    is never scheduled (as it is operating via ksoftirqd at prio -2)
+
+ => The test-cases failing are all of the same type and the fixes are
+    relatively trivial - the sched_yield needs to be replaced and/or the
+    priority reduced - having ncpu threads at sched_get_prioirity_max()
+    doing while(1) sched_yield(); is a live-lock.
+
+ The overall effort to review and cleanup the posix testsuit could be quite
+ a lot (1.5.2 that is - which seems to be the latest one).
+
+ The use of the posix testsuit in the sil4db basically works again after
+ fixing a few of the test-cases  - the impact of GCOV+ftrace is also a
+ certain problem which has been partially fixed up in the exchange with tglx
+ the key point being that ftrace code was dropped from coverage and the
+ sched_timer code was dropped from coverage (bad)
+ that though could be covered manually (not much)
+

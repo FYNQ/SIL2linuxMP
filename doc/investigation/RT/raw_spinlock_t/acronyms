@@ -1,0 +1,37 @@
+
+TIF Thread Information Flags
+bprm -> binprm -> struct linux_binprm -> LINUX BINary ProgRaM 
+       ref: fs/exec.c:do_execve_common
+       ref: include/linux/binfmts.h:struct linux_binprm
+se     Schedule Entity
+       struct task_struct.se
+       ref: include/linux/sched.h
+       struct task_group **se
+       ref: kernel/sched/sched.h
+sd     Scheduling Domain
+       ref: kernel/sched/sched.h
+rd     Root Domain
+       ref: kernel/sched/sched.h
+SMAP   Supervisor Mode Access Prevention (see ASM_CLAC/ASM_STAC)
+       ref: https://lwn.net/Articles/517251/
+       ref: http://software.intel.com/sites/default/files/319433-014.pdf
+badata struct bootmem_data 
+       ref: include/linux/bootmem.
+nid    node ID (memory nodes)
+       ref: include/linux/mmzone.h
+pfn    (globally unique) page frame number 
+       ref:
+
+ASM
+===
+x86:
+
+ASM_CLAC 
+  Clear AC bit in EFLAGS -> user-space page access 
+                          -> page fault due to SMAP 
+                           -> kernel oops
+  ref: SMAP
+
+ASM_STAC Set   
+  AC bin in EFLAGS -> allow access of user-space pages to kernel
+  ref: SMAP

@@ -1,0 +1,909 @@
+diff -uwrs /tmp/PP_01//doc-ctrl.tex pm_docs/PP//doc-ctrl.tex
+--- /tmp/PP_01//doc-ctrl.tex	2014-09-08 10:38:48.000000000 +0200
++++ pm_docs/PP//doc-ctrl.tex	2014-09-14 11:00:07.000000000 +0200
+@@ -2,9 +2,10 @@
+ \textbf{ChangeLog}
+ 
+ \begin{table}[ht]
+-\begin{tabular*}{13.7cm}{|p{3,0cm}|p{3,0cm}|p{3,0cm}|p{3,0cm}|}
++\begin{tabular*}{16.0cm}{|p{1,2cm}|p{3,2cm}|p{3,2cm}|p{6,7cm}|}
+ \hline Version & Author & Date & Comment \\
+ \hline 0.1 & Nicholas Mc Guire & August 30, 2014 & 1st draft \\
++\hline 1.0 & Nicholas Mc Guire & September 14, 2014 & 1st release \\
+ \hline 
+ \end{tabular*}
+ \end{table}
+@@ -12,24 +13,23 @@
+ \textbf{Reviews:}
+ 
+ \begin{table}[ht]
+-\begin{tabular*}{13.7cm}{|p{1,2cm}|p{3,2cm}|p{2,0cm}|p{5,6cm}|}
++\begin{tabular*}{16.0cm}{|p{1,2cm}|p{3,2cm}|p{3,2cm}|p{6,7cm}|}
+ \hline Version & Reviewer & Date & Comment \\
+-\hline 0.1     & Andreas Platschek & September 7, 2014 & see
+-pm/Review/Review\_PP.platschek.txt\\
+-\hline 0.1     & Carsten Emde & September 8, 2014 &
+-pm/Review/Review\_PP.emde.txt\\
++\hline 0.1 & Andreas Platschek & September 7, 2014 & see pm/Review/Review\_PP.platschek.txt\\
++\hline 0.1 & Carsten Emde & September 8, 2014 & see pm/Review/Review\_PP.emde.txt\\
++\hline 0.2 & Carsten Emde & September 14, 2014 & see pm/Review/Diff1.2\_PP.emde.txt\\
+ \hline
+ \end{tabular*}
+ \end{table}
+ 
+ \textbf{Authorization:}
+ \begin{table}[ht]
+-\begin{tabular*}{13.3cm}{|p{2,0cm}|p{3,2cm}|p{3,2cm}|p{3,2cm}|}
+-\hline Name              & Organisation & Date & Signature \\
++\begin{tabular*}{16.0cm}{|p{4,8cm}|p{3,2cm}|p{3,2cm}|p{3,1cm}|}
++\hline Name              & Organization & Date & Signature \\
+ \hline Carsten Emde      & OSADL        &      &           \\
+ \hline Nicholas Mc Guire & OpenTech     &      &            \\
+ \hline
+ \end{tabular*}
+ \end{table}
+ 
+-\textbf{Status:} Draft: complete, reviewed, unauthorized
++\textbf{Status:} Final: complete, reviewed, authorized
+diff -uwrs /tmp/PP_01//Introduction.tex pm_docs/PP//Introduction.tex
+--- /tmp/PP_01//Introduction.tex	2014-09-09 10:56:28.000000000 +0200
++++ pm_docs/PP//Introduction.tex	2014-09-14 11:19:34.000000000 +0200
+@@ -1,54 +1,70 @@
+ \section{Introduction}
+ 
+- Introduction SIL2LinuxMP
++This document contains the list of participants and a rationale of
++starting the SIL2LinuxMP project. In addition, contractual conditions
++and license aspects are covered. 
+ 
+-\subsection{Customers and service provider}
++\subsection{Customers, service providers and certification authority}
+ 
+-Customers are all SIL2LinuxMP Participants:
+-All customers are  participants of the OSADL SIL2LinuxMP project and
++Customers are all participants of the SIL2LinuxMP project. They will
+ have signed the letter of intent and the subsequent participation
+-agreement.
+-
+-\begin{table}[ht]
+-\begin{tabular*}{13.7cm}{|p{4,0cm}|p{4,0cm}|p{4,4cm}|}
+-\hline Representative & Company      & Type \\
+-\hline ---- & A\&R Tech, Vienna, Austria & Full partner \\
+-\hline ---- & Sensor-Technik Wiedemann, Kaufbeuren, Germany & Full partner \\
+-\hline ---- & BMW Car-IT, Munich, Germany & Full partner \\
+-\hline ---- & ---------------------- & Full partner \\
+-\hline ---- & MBDA Italia, Rome, Italy & Reviewing partner \\
+-\hline ---- & KUKA Laboratories, Augsburg, Germany & Reviewing partner \\
+-\hline ---- & Linutronix, Uhldingen-Muehlhofen, Germany & Reviewing partner \\
+-\hline ---- & ---------------------- & reviewing partner \\
++agreement. Within the SIL2LinuxMP project, representative persons may
++be responsible for management issues (M), technical issues (T) or both
++(M/T). 
++
++\begin{table}[h]
++\begin{tabular*}{16.8cm}{|p{5,7cm}|p{5,5cm}|p{2,1cm}|p{1,8cm}|}
++\hline \bf{Company} & \bf{Representatives} & \bf{Partner level} & \bf{Status}\\
++\hline A\&R Tech, Vienna, Austria & M/T: Mathias Auchtmann & Full & \bf{Accepted}\\
++\hline BMW Car-IT, Munich, Germany & M/T: Tilmann Ochs, M/T: Lukas Bulwahn & Full & \bf{Accepted}\\
++\hline Sensor-Technik Wiedemann, Kauf\-beuren, Germany & M: Kai-Daniel Niestroj, T: Andreas Stangl & Full & \bf{Accepted}\\
++\hline Daimler AG, Sindelfingen, Germany & M: Ralph Scharpf, T: Michael Smuda von Trzebiatowski & Full & \it{Pending}\\
++\end{tabular*}
++\begin{tabular*}{16.8cm}{|p{5,7cm}|p{5,5cm}|p{2,1cm}|p{1,8cm}|}
++\hline MBDA Italia, Rome, Italy & M: Gianluca Grasso, T: Giu\-seppe Procopio & Reviewing & \bf{Accepted}\\
++\hline Linutronix, Uhldingen-Muehl\-ho\-fen, Germany & M/T: Thomas Gleixner & Reviewing & \it{Pending}\\
++\hline KUKA Laboratories, Augsburg, Germany & M/T: Guenter Schreiber & Reviewing & \it{Pending}\\
++\hline t.b.d. & t.b.d. & Reviewing & t.b.d.\\
+ \hline
+ \end{tabular*}
+ \end{table}
+ 
+- Service provider is the accademic and regulatory parters as well
+-as OSADL and OpenTech.
++Service providers are the academic partners, the regulatory body, and
++the executing partners OpenTech and OSADL.
+ 
+-\begin{table}[ht]
+-\begin{tabular*}{13.7cm}{|p{4,0cm}|p{4,0cm}|p{4,4cm}|}
+-\hline ---- & ISPRAS                 & Academic partner \\
+-\hline ---- & DSLab                  & Academic partner \\
+-\hline ---- & TUeV SueD              & Regulatory body \\
+-\hline Carsten Emde     & OSADL     & Executing partner \\
+-\hline Nicholas Mc Guire & OpenTech  & Executing partner \\
++\begin{table}[h]
++\begin{tabular*}{16.8cm}{|p{5,7cm}|p{5,5cm}|p{2,1cm}|p{1,8cm}|}
++\hline \bf{Institution} & \bf{Representatives} & \bf{Partner level} & \bf{Status}\\
++\hline ISPRAS, Moscow, Russia & Alexey Khoroshilov & Academic & \bf{Accepted}\\
++\hline DSLab, Lanzhou, China & Kinggo Chow & Academic & \bf{Accepted}\\
++\hline INRIA, Paris, France & Julia Lawall & Academic & \it{Pending}\\
++\hline TUeV Sued Rail, Munich, Germany & Bernhard Noelte & Regulatory body & \bf{Accepted}\\
++\hline OpenTech, Bullendorf, Austria & Nicholas Mc Guire & Executing & \bf{Accepted}\\
++\hline OSADL, Heidelberg, Germany & Carsten Emde & Executing & \bf{Accepted}\\
+ \hline
+ \end{tabular*}
+ \end{table}
+ 
+- Further TUeV Rheinland will serve as the Certification Authority for
+- SIL2LinuxMP.
++Certification authority will be TUeV Rheinland.
++
++\begin{table}[h]
++\begin{tabular*}{16.8cm}{|p{5,7cm}|p{5,5cm}|p{2,1cm}|p{1,8cm}|}
++\hline \bf{Company} & \bf{Representatives} & \bf{Partner level} & \bf{Status}\\
++\hline TUeV Rheinland, Cologne, Germany & Robert Heinen, Heinz Gall, Klaus Kemp & Regulatory body & \bf{Accepted}\\
++\hline
++\end{tabular*}
++\end{table}
+ 
+  Overall project responsibility is in the hands of OSADL.
+ 
+ \subsection{Contract}
+ 
+- Contract is in preparation phase and should be signed once the
+-consortium has reached its full size. Contract will be signed by 
+-Dr. Carsten Emde $<$carsten.emde@osadl.org$>$ for OSADL eG
+-and t.b.d. for the SIL2LinuxMP Participants.
++A letter of intent to participate at the SIL2LinuxMP project was made
++available and signed by a number of interested parties since December
++2012. When the prerequisites of the letter of intent will be met, a
++participation agreement will be exchanged between the customers,
++OpenTech and OSADL and signed by all of them stating that they agree to
++start the project.
+ 
+ \subsection{Problem statement}
+ 
+@@ -57,21 +73,22 @@
+ exclusively cover a minimal and simple functionality. Such nodes 
+ usually run on simple single-core processors and use a minimum 
+ software set \footnote{IEC 61508-3 Ed 2 7.4.2.6 As far as practicable
+-the design shall keep the safety-related part of the software simple.} 
+-. But with the growing complexity of systems, e.g. including network 
++the design shall keep the safety-related part of the software simple.}.
++But with the growing complexity of systems, e.g. including network 
+ security requirements, complex control algorithms and even cognitive 
+ functions, much more nodes would be required than the policy of using
+ small and simple nodes can handle. The main reason for this limitation
+ is related to the exponentially increasing requirement of inter-node 
+ communication.  Thus, it may still be possible to keep the single nodes
+-simple - but at the cost of an over-boarding overall system complexity
++simple -- but at the cost of an over-boarding overall system complexity
+ that can no longer be managed.
+ 
+- In our opinion KISS was always a design principle, aiming at ensuring
+-that the requirements and design, ideally, fit into the minds of the
+-developers and users, but not about necessarily keeping the
+-implementation simple. This is very nicely expressed by
+-the NASA Software Safety Standard.
++In our opinion KISS\footnote{"Keep it simple, stupid" is a design
++principle introduced in the 60s by the US Navy} was always a design
++principle, aiming at ensuring that the requirements and design, ideally,
++fit into the minds of the developers and users, but not about
++necessarily keeping the implementation simple. This is very nicely
++expressed by the NASA Software Safety Standard.
+ \vspace{0.4cm}
+ 
+ \emph{"This Standard does not discourage the use of software in
+@@ -81,31 +98,31 @@
+ \vspace{0.4cm}
+                                                        
+  A further development of the past decade simply is that the target
+-hardware for a lot of safety related systems and their software
++hardware for a lot of safety-related systems and their software
+ components have been single core CPUs, which can be qualified as an
+-close to extinct species by mid 2014 \footnote{practically all
+-hardware vendor announcements made in 2014 are multi-core systems}. 
+-Aggravating the issue is the fact that many of the traditional safe 
+-RTOS simply do not support multi-core and adding multi-core support
+-often amounts to a re-design and re-implementation -- more than
++close-to-extinct species by mid 2014\footnote{Practically all hardware
++vendor announcements made in 2014 are multi-core systems}.  Aggravating
++the issue is the fact that many of the traditional safe RTOS simply do
++not support multi-core, and adding multi-core support often amounts to a
++re-design and re-implementation. Moving an OS/RTOS to a multi-core
++environment is a fundamental design change that will effectively
++invalidate most of traditionally used software components rather than
+ just limiting the benefit of re-using "proven-in-use" concepts and 
+-components and moving an OS/RTOS to a multi-core environment is a 
+-fundamental design change that will effectively invalidated most of
+-traditionally used software components.
+-
+- Finally we can observe a significant change in the dynamics of
+-development - CPUs that would last for 2 decades are becoming rare,
+-and while they do exist, using them de-couples projects from main
++components.
++
++Finally, we can observe a significant change in the dynamics of
++technical evolution: CPUs that would last for two decades are becoming
++rare, and while they do exist, using them de-couples projects from main
+ stream technology and with that from know-how and vital experience.
+-Keeping safety related systems a step or two behind the hype is a
+-matter of common sense, but letting it fall to far behind effectively
+-puts safety related systems in uncharted lands again as "well-tested"
++Keeping safety-related systems a step or two behind the hype is a matter
++of common sense, but letting it fall too far behind effectively puts
++safety-related systems in uncharted lands. In this case, "well-tested"
+ processors and software components run in environments they were never
+-designed for and run applications that were not envisioned during the
+-OS/RTOS design.
++designed for and run applications that were not envisioned at the time
++when the OS/RTOS was designed.
+ 
+- One possible - and maybe not the only possible - answer to these
+-challenges is to utilize main-stream multi-core ready open-source RTOS
++One possible -- and maybe not the only possible -- answer to these
++challenges is to utilize main-stream multi-core ready Open Source RTOS
+ like GNU/Linux RTOS (based on RT\_PREEMPT). Precisely this is the goal
+ of the SIL2LinuxMP project.
+ 
+@@ -117,8 +134,8 @@
+ 
+ \begin{itemize}
+  \item Prepare GNU/Linux for safety related systems.
+- \item Take multi-core into account - single core is a solved issue.
+- \item Determine a compliance route against IEC 61508 Ed 2
++ \item Take multi-core into account -- single-core is a solved issue.
++ \item Determine a compliance route against IEC 61508 Ed 2.
+  \item Through IEC 61508 Ed 2 support derivative standards by
+        considering the specific constraints of different domains.
+ \end{itemize}
+@@ -130,38 +147,39 @@
+ 
+  It is though clear that GNU/Linux RTOS as such can not be certified
+ -- any certification occurs in system context, software on its own is
+-not a system. Therefor the focus is on specifying and implementing a
++not a system. Therefore, the focus is on specifying and implementing a
+ conformance route by developing a consistent and complete set of
+-procedures and assurance/evidence demands, that will be re-usable for
++procedures and assurance/evidence demands that will be re-usable for
+ arguing GNU/Linux RTOS in the context of a particular system. The
+ systems provided by the full participants can be seen as essentially
+-a first hand validation of the approach.
++a first-hand validation of the approach.
+ 
+-\subsection{Open-source notes}
++\subsection{Open Source notes}
+ 
+  Results that are modification, extensions or derived from existing
+-open-source projects will be released under appropriate open-source
++Open Source projects will be released under appropriate Open Source
+ licenses to the public. 
+ \vspace{0.5cm}
+ 
+  Qualification procedures, processes and methods developed during
+-SIL2LinuxMP will be released under an open-source License (e.g. GNU
++SIL2LinuxMP will be released under an Open Source license (e.g. GNU
+ FDL Version 1.2)
+ \vspace{0.5cm}
+ 
+- Documents as well as intermediate data in the repository, is mad
++Documents as well as intermediate data in the repository are made
+ publicly available under GNU FDL 1.2. 
+ \vspace{0.5cm}
+ 
+   Patents that may arise from collaborative work by participants engineers
+- and staff at OSADL eG. or OpenTech EDV Research GmbH in the context of the 
+- SIL2LinuxMP project can be filed by participants provided they grant a 
+- royalty free patent licenses for the use in code under the GNU General 
+- Public Licenses Version 2. 
++and staff at OSADL eG or OpenTech in the context of the SIL2LinuxMP
++project can be filed by participants provided they grant a
++non-discriminatory, royalty-free and unlimited patent license for the
++use in code under the GNU General Public Licenses Version 2\footnote{see
++GNU General Public License Version 2, June 1991, Clause 7}.
+ 
+ \subsection{Provision of certificate}
+ 
+  Certificates are provided to the four full partners for the certified
+- reference systems. Release of any further certificates to members of
+- OSADL will be possible against a fee that is bound to continued activities of
+- SIL2LinuxMP.
++reference systems by TUeV Rheinland. Release of any further certificates
++to members of OSADL will be possible against a fee that is bound to
++continued activities of SIL2LinuxMP.
+diff -uwrs /tmp/PP_01//Objectives.tex pm_docs/PP//Objectives.tex
+--- /tmp/PP_01//Objectives.tex	2014-09-08 10:38:48.000000000 +0200
++++ pm_docs/PP//Objectives.tex	2014-09-14 10:03:13.000000000 +0200
+@@ -1,20 +1,19 @@
+ \section{Objective of the project}
+ 
+ \textbf{Top-level goal}: Qualified GNU/Linux RTOS on a multi-core
+-embedded platform at safety integrity level 2 according to IEC 61508
+-Ed 2 2010.
+-
++embedded platform at safety integrity level 2 (SIL2) according to IEC
++61508 Ed 2 2010.
+ 
+ \subsection{Objectives}
+ The primary objectives of the SIL2LinuxMP project is to:
+ \begin{itemize}
+  \item Analyze the safety requirements and constraints of using
+-       GNU/Linux RTOS in an IEC 61508 Ed compliant safety related
+-       system..
+- \item Develop the necessary process, procedures and methods to
+-       qualify a well defined GNU/Linux system, applying a 
+-       Use-case/DRM based approach, based on the functional
+-       needs from full partners..
++       GNU/Linux RTOS in an IEC 61508 Ed 2 2010 compliant
++       safety-related system.
++ \item Develop the necessary processes, procedures and methods to
++       qualify a well-defined GNU/Linux system, applying a 
++       use-case/DRM based approach, based on the functional
++       needs from full partners.
+  \item Apply the developed methods by effectively qualifying a set
+        of concrete systems verified by an accepted certification body
+        as confirmed Certification Data Package (CDP).
+@@ -23,16 +22,16 @@
+  A secondary objective is to deliver fully documented, case studies that 
+ can serve as basis for use in training as well as reference for OSADL
+ members constituting a technical basis for the development of Linux
+-based safety related products.
++based safety-related products.
+ 
+- As this work is conducted at an open-source institution we also include
++As this work is conducted at an Open Source institution we also include
+ educational objectives for participating partners. Key objectives for
+ the participant are first hand experience in safety management,
+-and associated configuration and quality issues of open-source based
+-development as well as technical issues of open-source analysis and 
++and associated configuration and quality issues of Open Source based
++development as well as technical issues of Open Source analysis and 
+ technology trade-offs (selection).
+ 
+- The emphasis of the project is on safety related component handling 
++The emphasis of the project is on safety-related component handling 
+ and qualification strategies/evidence structuring (layered
+ claim:argument:evidence). The level and detail of documentation 
+ must be such that each of the potential solutions developed can
+@@ -41,26 +40,25 @@
+ \subsection{Hand-over}
+ 
+  The know-how transfer to participating partners will be managed by 
+-documents and complimented by workshops and seminars. A key in
+-effective hand-over of technology will also be the active participation
+-of the full and reviewing partners in all phases of the software
+-and safety life-cycle. While documents
+-are suitable to communicate results as well as record overall work 
+-efforts it is not that effective in communicating work-flow details 
+-and lessons learned -- for this purpose hands-on workshops are going
+-to be offered allowing detailed discussions and application of
+-concepts to concrete exercises.
++documents and complemented by workshops and seminars. A key in effective
++hand-over of technology will also be the active participation of the
++full and reviewing partners in all phases of the software and safety
++life-cycle. While documents are suitable to communicate results as well
++as record overall work efforts, it is not that effective in
++communicating work-flow details and lessons learned -- for this purpose,
++hands-on workshops are going to be offered allowing detailed discussions
++and application of concepts to concrete exercises.
+ 
+ Engineers, utilizing a case study, must be equipped with the following 
+ skill set:
+ 
+ \begin{itemize}
+- \item Improved overall understanding of software safety
++ \item Improved overall understanding of software safety.
+  \item Understanding of the technical foundations of the proposed
+-       solutions
++       solutions.
+  \item Technical understanding of the prototype implementation.
+  \item The ability to apply developed processes, procedures and
+-       methods to open-source components.
++       methods to Open Source components.
+  \item Understand the modified development and safety life-cycle.
+ \end{itemize}
+ 
+@@ -90,25 +88,23 @@
+ 
+ \begin{itemize}
+  \item To contribute assessments and lessons learned to the process
+-       level of open-source projects being utilized.
++       level of Open Source projects being utilized.
+  \item To contribute documentation that was developed during this
+-       project back to the developers
++       project back to the developers.
+  \item To prepare any changes and adjustments for mainlining in the
+-       respective projects
+- \item Not only exploit the peer-reviewed capabilities of the open-source
++       respective projects.
++ \item Not only exploit the peer-reviewed capabilities of the Open Source
+        community, but also feed back our findings to improve the (already
+        very good) review process of the community.
+ \end{itemize}
+ 
+- The last is a simple quality issue - by no means does OpenTech have
+-the experience and capabilities of the broader Linux developer
+-community. The first three are a matter of effective maintenance 
+-and testing.
+-
+- Generally out-of-tree patches in core facilities are hard
+-(impossible) to maintain and keep stable - even more so as the 
+-real-time infrastructure in the kernel can be expected to undergo 
+-some significant modification in the near future during the 
+-mainlining of the residual patch-sets from the RT\_PREEMPT patch 
+-set.
++The last is a simple quality issue -- by no means does OpenTech have the
++experience and capabilities of the broader Linux developer community.
++The first three are a matter of effective maintenance and testing.
++
++Generally out-of-tree patches in core facilities are hard (impossible)
++to maintain and keep stable -- even more so as the real-time
++infrastructure in the kernel can be expected to undergo some
++significant modification in the near future during the mainlining of
++the residual patch-sets from the RT\_PREEMPT patch set.
+ 
+diff -uwrs /tmp/PP_01//Plan.tex pm_docs/PP//Plan.tex
+--- /tmp/PP_01//Plan.tex	2014-09-08 10:38:48.000000000 +0200
++++ pm_docs/PP//Plan.tex	2014-09-14 01:43:28.000000000 +0200
+@@ -7,12 +7,12 @@
+ described in document SDP-SIL2-OSADL.
+ 
+  During the project, the following basic documents will be created and 
+-maintained to ensure planed and traceable activities. 
++maintained to ensure planned and traceable activities. 
+ 
+ \begin{itemize}
+ \item Basic set of ISO 9001 Ed 4 2008 documents, Quality Policy, 
+       QP-OSADL, Quality Objectives, QO-OSADL and Quality Manual,
+-      QM-OSADL provide the foundation of planed processes and their
++      QM-OSADL provide the foundation of planned processes and their
+       execution.
+ \item Software Assurance Management Plan (SAMP-SIL2-OSADL):\\
+       Covering general quality, safety and other assurance 
+@@ -51,19 +51,19 @@
+ 
+  For the duration of the project staff of OSADL and staff of
+ OpenTech as well as designated engineers from participating partners
+-will collaborate using a GIT server at OSADL providing the the
++will collaborate using a GIT server at OSADL providing the
+ platform for version control. It will by accessible to all team 
+ members and from a suitable time point on, to the public (the exact
+ nature of this access has not been determined it could be a read-only
+ access or a separate repository). 
+ 
+ Further, on request, the work trees (read-write) of participating
+-engineers can be hosted by OSADL (see SIL2\_Workflow for details)
++engineers can be hosted by OSADL (see SIL2\_Workflow for details).
+ 
+ Electronic mail and Internet-relay-chat (IRC) will be the primary
+ means of traceable communication between the team members. For this 
+ purpose, a dedicated mailing list will be created at OSADL, IRC 
+-services will be provided at a named location (not yet set)
++services will be provided at a named location (not yet set).
+ 
+ \subsection{Deliverables}
+ 
+@@ -82,32 +82,31 @@
+  \item Archived mailing list and IRC meetings
+ \end{itemize}
+ 
+- We note that a key "deliverable" will be the workshops for
+-hand-over of technology and investigation results. This are formally no
+-deliverables as they constitute activities, never the less they are a
+-key in handing over technology beyond documents and make it even
+-easier for participants to fully exploit the actual deliverables.
++We note that a key "deliverable" will be the workshops for hand-over of
++technology and investigation results. These are formally not
++deliverables as they constitute activities; nevertheless, they are a key
++in handing over technology beyond documents and make it even easier for
++participants to fully exploit the actual deliverables.
+ \vspace{0.5cm}
+ 
+  Documents that are formal configuration items (CIs) are assigned by
+-CM/QM/PM and managed in the CMS - a majority of documents (notably
+-investigation) are informal and use simplified templates for
+-recording and are assigned defined location in the repository (for 
+-naming conventions,formats, work-flow see pm/working\_instruction/ files).
+- All of the intermediate and final results are managed in a
+-CMS (git) and prepared with a HTML overlay tree for ease of
+-navigation. 
++CM/QM/PM and managed in the CMS -- a majority of documents (notably
++investigation) are informal and use simplified templates for recording
++and are assigned defined location in the repository (for  naming
++conventions, formats, work-flow see pm/working\_instruction/ files). All
++of the intermediate and final results are managed in a CMS (git) and
++prepared with a HTML overlay tree for ease of navigation. 
+ \vspace{0.5cm}
+ 
+- Traceability is via GIT and week-reports for details and through
+-defined Milestones at the global project level (formal reports).
++Traceability is via GIT and week-reports for details and through defined
++milestones at the global project level (formal reports).
+ 
+ \subsection{Overall plan}
+ 
+- The overall phase plan of the SIL2LinuxMP project is 
+-a high-level de-composition to allow detailed planing, the intent
+-is not to provide a detailed work breakdown. This is provided in the
+-respective phase plans (detailed plans)
++The overall phase plan of the SIL2LinuxMP project is a high-level
++de-composition to allow detailed planing, the intent is not to provide a
++detailed work breakdown. This is provided in the respective phase plans
++(detailed plans)
+ 
+  The project phases for SIL2LinuxMP and the respective plans are:
+ \begin{enumerate}
+@@ -115,8 +114,8 @@
+  \item Process specification - Selection \& Evaluation Plan (CI: SEP-SIL2-OSADL)
+  \item Prototype Integration and qualification - Prototype
+        Implementation Plan (CI: PIP-SIL2-OSADL)
+- \item Consolidation and Finalizing of CDP - we expect that some
+-       cleanup efforts and defect mitigation will be needed - no plan
++ \item Consolidation and Finalizing of CDP -- we expect that some
++       cleanup efforts and defect mitigation will be needed -- no plan
+        yet for this.
+ \end{enumerate}
+ 
+@@ -141,30 +140,30 @@
+    \item scope definition (system and functional requirements)
+    \item safety requirements
+    \item initial safety case concept
+-   \item architecture definition - SIL2LinuxMP
++   \item architecture definition -- SIL2LinuxMP
+   \end{itemize}
+   \begin{itemize}
+-   \item 1st Workshop - preliminary safety case concept review
+-   \item 2nd Workshop - high level architecture and evaluation targets
++   \item 1st Workshop -- preliminary safety case concept review
++   \item 2nd Workshop -- high-level architecture and evaluation targets
+   \end{itemize}
+- \item Phase 2 Process specification:
++ \item Phase 2 Process Specification:
+   \begin{itemize}
+    \item initial safety concept development
+     \begin{itemize}
+      \item final architecture/component set and detailed scope initial
+            functional requirements of use-cases
+-     \item use-case based hazard assessment - categorization
+-     \item mapping of IEC 61508 Ed2 - certification route and "road-map"
+-     \item safety case concept review - safety case layering
++     \item use-case based hazard assessment -- categorization
++     \item mapping of IEC 61508 Ed2 -- certification route and "road-map"
++     \item safety case concept review -- safety case layering
+     \end{itemize}
+     \begin{itemize}
+-     \item informal acceptance of mapping/route by TueV 
+-    \end{itemize}
+-     \textbf{Assumption:} we assume that by the end of M6 all participating
+-             companies would be able to provide 2 hardware systems of the 
+-             initial certification  targets - if not efforts may need 
+-             shifting). 
+-     \textbf{Note} A team communications review is being considered between 
++     \item informal acceptance of mapping/route by TUeV 
++    \end{itemize}
++     \textbf{Assumption:} We assume that by the end of M6 all participating
++             companies would be able to provide two hardware systems of the 
++             initial certification targets -- if not, efforts may need 
++             shifting.\\ 
++     \textbf{Note:} A team communications review is being considered between 
+              M6-M7 to ensure that the necessary robustness of communication
+              in this multi-disciplinary team is established.
+    \item procedure specification
+@@ -173,28 +172,28 @@
+       \item Evidence evaluation procedures and criteria
+       \item Tools categorization and qualification demands for build-tools,
+             evaluation-tools, evaluation infrastructure (long-term testing)
+-      \item Test-methods, test-evidence and assurance demands -
+-            procedural issues and OSADL Cert-Farm integration
++      \item Test methods, test evidence and assurance demands --
++            procedural issues and OSADL Cert Farm integration
+     \end{itemize}
+     \begin{itemize}
+      \item First dissemination activities (publication and OSADL seminars)
+     \end{itemize}
+   \end{itemize}
+- \item Phase 3 Prototype Integration and qualification:
++ \item Phase 3 Prototype Integration and Qualification:
+   \begin{itemize}
+-   \item component evaluation - application of selection process
++   \item component evaluation -- application of selection process
+     \begin{itemize}
+      \item Establish sources of evidence for selected 
+            components
+      \item Develop and document procedures (statistics,
+            formal-methods based screening)
+      \item Conduct evaluation and document results
+-     \item Test-methods development and integration
++     \item Test methods development and integration
+            into long-term tests Cert-Farm
+     \end{itemize}
+-   \item result evaluation - assurance data
++   \item result evaluation -- assurance data
+     \begin{itemize}
+-     \item Initial evaluation of evidence base - TueV review
++     \item Initial evaluation of evidence base -- TUeV review
+      \item Determine short comings of evidence/mitigation 
+            needs
+      \item Develop mitigations (i.e. wrapper libraries, 
+@@ -204,8 +203,8 @@
+    \item consolidation of assurance data 
+     \begin{itemize}
+      \item Produce safety manual (IEC 61508-2/3 appendix D)
+-     \item Formal recording start at Cert-Farm
+-     \item Continuous test-runs launch and initial test-reporting
++     \item Formal recording start at Cert Farm
++     \item Continuous test runs launch and initial test reporting
+      \item CDP draft documents
+     \end{itemize}
+   \end{itemize}
+@@ -214,9 +213,9 @@
+    \item final Certification Data Package
+     \begin{itemize}
+      \item Consolidation of CDP
+-     \item Cert-Farm evaluation (first 3 month data set)
++     \item Cert Farm evaluation (first 3 month data set)
+      \item Upstream tools and methods to relevant components
+-     \item Evaluation report by TueV on CDP
++     \item Evaluation report by TUeV on CDP
+     \end{itemize}
+   \end{itemize}
+ \end{enumerate}
+@@ -225,7 +224,7 @@
+ project are
+ \begin{itemize}
+  \item Dissemination activities (workshops and publications)
+- \item Support for product certification utilizing CDP jointly with TueV Rheinland 
++ \item Support for product certification utilizing CDP jointly with TUeV Rheinland 
+ \end{itemize}
+ 
+ 
+@@ -234,20 +233,21 @@
+ This time-lines are preliminary as of September, 2014.
+ 
+ \begin{itemize}
+-\item M0-M4 - initial investigation
+-\item M2-M7 - scope definition
+-\item M3-M11 - clarification of procedural issues
+-\item M11-M14 - component evaluation
+-\item M12-M17 - result evaluation
+-\item M15-M20 - consolidation
+-\item M20-M24 - final Certification Data Package
++ \item M0-M4: initial investigation
++ \item M2-M7: scope definition
++ \item M3-M11: clarification of procedural issues
++ \item Stop/go decision
++ \item M11-M14: component evaluation
++ \item M12-M17: result evaluation
++ \item M15-M20: consolidation
++ \item M20-M24: final Certification Data Package
+ \end{itemize}
+ 
+- It must be expected that the accuracy of effort estimation will
+-decrease from early to later phases reflects the uncertainty of the
+-project planing as this project does have some key results that are
+-not yet known and thus only speculative effort estimation is possible,
+-adjustments and tailoring, with the consent of project partners, may be
++It must be expected that the accuracy of effort estimation will decrease
++from early to later phases. This reflects the uncertainty of the project
++planning as this project does have some key results that are not yet
++known and thus only speculative effort estimation is possible.
++Adjustments and tailoring, with the consent of project partners, may be
+ needed.
+ 
+ \subsection{Milestones}
+@@ -255,11 +255,12 @@
+ \begin{itemize}
+  \item Milestone 1: Investigation phase completed: M4 
+  \item Milestone 2: Process specification completed: M11
++ \item Stop/go decision
+  \item Milestone 3: Integrated and qualified prototype: M20
+  \item Milestone 4: Certification Data Package accepted: M24
+ \end{itemize}
+ 
+- Details of status beyond the milestones can be found in the detailed
++Details of the status beyond the milestones can be found in the detailed
+  plans for each phase in the section "Transition Criteria". The plans
+  relating to these project phases are as follows:
+  \begin{itemize}
+@@ -270,4 +271,4 @@
+ 
+  At the start of project only the TIP-SIL2-OSADL is more or less
+  completed, the next phase plan will be available latest at the
+- 2nd workshop with TueV Rheinland (M4).
++second workshop with TUeV Rheinland (M4).
+diff -uwrs /tmp/PP_01//PP.tex pm_docs/PP//PP.tex
+--- /tmp/PP_01//PP.tex	2014-09-08 10:38:48.000000000 +0200
++++ pm_docs/PP//PP.tex	2014-09-14 11:23:02.000000000 +0200
+@@ -8,6 +8,7 @@
+ \usepackage{ifxetex}
+ \ifxetex
+ \usepackage{fontspec}
++\defaultfontfeatures{Mapping=tex-text}
+ \setmainfont{Nimbus Roman No9 L}
+ \else
+ \usepackage[utf8]{inputenc}
+@@ -25,7 +26,7 @@
+ \newcommand{\quoted}[1]{{``#1''}}
+ 
+ \newpagestyle{bodypage}{\sethead{}{SIL2 PP \textbf{Draft}}{}
+-                        \setfoot{}{\pagemark/16}{}}
++                        \setfoot{}{\pagemark/17}{}}
+ 
+ \begin{document}
+ \begin{titlepage}
+@@ -43,19 +44,19 @@
+ \begin{center}
+ \vspace{-.5cm}
+ \begin{tabular}{p{4cm}p{10cm}}
+-Organisation:     & Open Source Automation Development Lab \\ 
++Organization:     & Open Source Automation Development Lab \\ 
+ Working Group:    & Safety Critical Linux Working Group \\ 
+ Author:           & Nicholas Mc Guire \\[.5cm]
+-Release:          & 0 \\
+-Revision:         & 1 \\
+-Revision Number:  & 0.1 \\
+-Date:             & August 29, 2014 \\
+-Expires:          & March 2, 2015 \\
++Release:          & 1 \\
++Revision:         & 0 \\
++Revision Number:  & 1.0 \\
++Date:             & September 14, 2014 \\
++Expires:          & March 13, 2015 \\
+ Ref:              & IEC 61508-7 Ed 2 B.1.1, ISO 9001 Ed 4 2008 \\
+-Status:           & {\bf reviewed, unauthorized, Draft} \\
++Status:           & {\bf Reviewed, authorized, final} \\
+ Format:           & \LaTeX \\
+ Tracking          & GIT \\
+-QA:               & initial review and formal approval \\
++QA:               & Initial review and formal approval \\
+ License:          & GNU FDL Version 1.2 \\
+ \end{tabular}
+ \end{center}
+@@ -82,6 +83,6 @@
+ \include{Objectives}
+ \include{Plan}
+ \include{Risk}
+-\include{acronyms}
++\include{Acronyms}
+ 
+ \end{document}
+diff -uwrs /tmp/PP_01//Risk.tex pm_docs/PP//Risk.tex
+--- /tmp/PP_01//Risk.tex	2014-09-08 10:38:48.000000000 +0200
++++ pm_docs/PP//Risk.tex	2014-09-14 01:43:28.000000000 +0200
+@@ -1,9 +1,9 @@
+ \section{Risk management}
+ 
+- The prime defence against risks inherently present in a R\&D project
+-is planing and well established communication. Failures due to pureley
++The prime defense against risks inherently present in a R\&D project
++is planing and well established communication. Failures due to purely
+ technical reasons are generally quite rare, in R\&D projects they have
+-a relative higher ocurrence rate though, most notably when complex
++a relative higher occurrence rate though, most notably when complex
+ team structures are in place, thus the project invests a significant
+ portion of the overall effort in the technology investigation phase
+ (1st phase) and communication and know-how dissemination efforts. A 
+@@ -17,16 +17,16 @@
+ \subsection{Specific project risks}
+ 
+ \begin{table}[h]
+-\begin{tabular*}{14.0cm}{|p{2,0cm}|p{2,5cm}|p{2,5cm}|p{2,5cm}|p{2,5cm}|}
++\begin{tabular*}{16.8cm}{|p{0,5cm}|p{9,5cm}|p{1,7cm}|p{1,5cm}|p{1,5cm}|}
+ \hline Nr. & Risk & Probability & Impact & Severity \\
+-\hline 1 & one of engineers quits during the projects & low & medium & medium\\
+-\hline 2 & external team members do not produce adequate output & medium & low & medium\\
+-\hline 3 & project flow ineffective or goes off track & low & high & high\\
+-\hline 4 & hardware problems with reference system  & low & medium & medium\\
+-\hline 5 & inadequate technical documentation available & low & high & medium\\
+-\hline 6 & significant procedural obstacles make certification infeasible  & low & high & high\\
+-\hline 7 & the complexity of the DRM/Use-case is too high & low & medium & low\\
+-\hline 8 & insufficient or ineffective communication in the team & medium & medium & high\\
++\hline 1 & One of the engineers quits during the projects & low & medium & medium\\
++\hline 2 & External team members do not produce adequate output & medium & low & medium\\
++\hline 3 & Project flow is ineffective or goes off track & low & high & high\\
++\hline 4 & Hardware problems with reference system & low & medium & medium\\
++\hline 5 & Inadequate technical documentation available & low & high & medium\\
++\hline 6 & Significant procedural obstacles make certification infeasible & low & high & high\\
++\hline 7 & The complexity of the DRM/Use-case is too high & low & medium & low\\
++\hline 8 & Insufficient or ineffective communication in the team & medium & medium & high\\
+ \hline
+ \end{tabular*}
+ \end{table}
+@@ -36,12 +36,12 @@
+ \begin{enumerate}
+ \item engineer's tasks should be defined and allocated in a traceable
+ manner so that it can be re-assigned to another team member. Internal 
+-timelines should be planed in a way that a loss of one team member 
++timelines should be planned in a way that a loss of one team member 
+ does not have a major influence on the deadlines. 
+ 
+ Engineers will be required to document their work with sufficient
+ detail so the transfer of their tasks to another team member is
+-possible. The consortium is informed of any such events imediately\\
++possible. The consortium is informed of any such events immediately\\
+ 
+ \item constant tracking of engineer's output must be in place. 
+ Weekreports, periodic team meetings and e-mail/irc communication 
+@@ -50,14 +50,14 @@
+ The intent of tracking is not to monitor engineering efforts but to
+ monitor engineering content (know-how, technologies and intermediate
+ results) allowing to detect on time if diversion from plans is
+-occuring.
++occurring.
+ 
+ \textbf{Rational for impact=low}: As external engineers are providing input 
+ for their specific use-case and hardware platform, and a failure would 
+ mostly affect that partners use-case/platform, the overall project 
+ impact should be low.
+ 
+-\item A systematic communication of confirguration management and quality
++\item A systematic communication of configuration management and quality
+ management concepts along with templates and process definitions
+ (working\_instructions) as well as adequate monitoring and review
+ activity will minimize the risk of the project as a whole going 
+@@ -67,40 +67,40 @@
+ project management and technology development experience and would be
+ able to locate such diversion early on. 
+ 
+-The Consortium is informed if there is indication that the project
++The consortium will be informed, if there is indication that the project
+  would not be evolving as expected or if quality issues arise that 
+-can not be adeuqately delt with.
++cannot be adequately delt with.
+ 
+-\item Hardware replacement will be done if time permits (if it becomes
+-appearent during the initial investigation phase). If one reference 
+-system drops out it will be tolerated and replaced at a later point in 
+-time (possibly missing project deadlines for that particular platfor)
++\item Hardware replacement will be done, if time permits (if it becomes
++apparent during the initial investigation phase). If one reference 
++system drops out, it will be tolerated and replaced at a later point in 
++time (possibly missing project deadlines for that particular platform)
+ 
+-The consortium is informed of any hardware related problems and the
++The consortium will be informed of any hardware related problems and the
+ decision of how to deal with it (drop problem platform, asynchronous 
+-continuation or postpone problem platform to a later point in time)
+-will be taken by the consortium.
++continuation or postpone problem platform to a later point in time) will
++be taken by the consortium.
+ 
+ \item The early investigation phase will focus on establishing the basic
+ technology know how to ensure that adequate information is available.
+ 
+ If any serious deficiencies in documentation of critical components
+-(hardware or software/tools) were detected we would notify the 
++(hardware or software/tools) were detected, we would notify the 
+ consortium and re-evaluation/shift of efforts or termination of
+ project after the end of the investigation phase (M4) can be 
+ decided.\\
+ 
+-\item The early second phase (process specification - completed by
++\item The early second phase (process specification -- completed by
+ M11) will establish the processes, procedures and methods necessary
+ to satisfy the claim:argument:evidence demands of the safety concept.
+ 
+-If it were determined, based on cusultation with our CA, that the 
++If it were determined, based on consultation with our CA, that the 
+ satisfaction of the safety concept is infeasible or highly unlikely,
+ the consortium would be notified and re-planing or termination of 
+ the project can be decided.\\
+ 
+ \item One of the key challenge of SIL2LinuxMP is to specify "enough" 
+-functionaliyt that the DRM/use-case is actually a usabel subset of 
++functionaliyt that the DRM/use-case is actually a usable subset of 
+ the functionality GNU/Linux could provide and is constraint "enough" 
+ that we actually can handle it.  This trade-off is not a technical 
+ issue as much as it is a project risk and economic issue.                                                      
+@@ -117,10 +117,10 @@
+ appropriate DLC/SLC phase to amend the platforms capabilities
+ \end{itemize}
+ 
+- Therefore we assign a low severity as it would not impede the
++ Therefore, we assign a low severity as it would not impede the
+ provided results.
+ 
+-\item Given the team size and the heterogenity of the SIL2LinuxMP team
++\item Given the team size and the heterogenity of the SIL2LinuxMP team,
+ it is crucial to ensure that the communication be robust (in the sense
+ that a common understanding is achieved) and efficient. 
+ 
+@@ -131,8 +131,8 @@
+ allowing to correct communication related defects on-time.
+ \end{enumerate}
+ 
+- Given the initial discussion with our designated certificatio
+-authority TueV Rheinland and the contiuous working on the topic of
++Given the initial discussion with our designated certification
++authority TUeV Rheinland and the continuous working on the topic of
+ Linux for safety related systems over the past years, we do not see a
+ significant technical risk for SIL2LinuxMP as expressed in the above
+ risk matrix.

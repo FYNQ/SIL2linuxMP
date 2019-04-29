@@ -1,0 +1,194 @@
+﻿SIL2Linux Full-Partner Workshop Oct 14th 2016
+
+Location/Date:
+   Augsburg
+   Oct 14th 2016
+   10:00 - 16:00
+
+Participants:
+   Nicholas Mc Guire
+   Kai-Daniel Niestroj (STW)
+   Lukas Bulwahn (BMW)
+   Christian Hartmann (KUKA)
+   Ahsan Saeed (KUKA)
+   Quirin Gylstorff (KUKA)
+   Frank Roland (KUKA)
+   Robert Bertossi (KUKA)
+   
+Agenda:
+   Project Status
+   Status Full-partners
+   Project progress tracking
+   Project plan on a timeline
+   Budget estimation/planning
+   Content of the new contract
+   
+Workshop:
+Expectations for today's workshop:
+   KUKA: How can be progress through March 2017? What kind of resources do we need?
+   We should decide what we need and then go home to aquire these resources.
+   -> Commitment! Improve communication.
+
+   STW: What needs to be done? Align timelines between full-partners. Need commitment. Improve communication.
+
+   BMW: Understand where the project stands. How can BMW help to push the project further?
+
+   McGuire: Decide whether to change the scope of the project? (-> One platform, one use-case) It seems 
+   having 4 use cases does not work. We tried to deepen the communication, but failed. How can we 
+   improve communication? Full-partners should prepare better.
+   Do we have to change our methods of communication? How can we manage and aquire resources?
+
+Project Status:
+   We did not get enough manpower from full-partners. We could hire an engineer and a mathematician 
+   to work on the project. But we need money for that.
+
+   TÜV does not see major problems with our methods.
+
+   We're automating analysis of Linux git and source code to gather most of the data we need to certify 
+   the software. Other tool development ongoing (f.e. for GSN).
+
+   Working together with OSADL legal experts to analyze problems: Security, Safety, legal compliance. 
+   Result: We should be able satisfy the requirements from the three corners. Security needs further 
+   analysis (HAZOP together with TÜV).
+
+   Certify systematic capabilities requires a complete interface specification and that does not 
+   exist for Linux. Might be out of scope of this project.
+
+   Test systems run: 2x 4core Arms, 2x 2core Arms. 80% automation achieved for the tests; rest will follow.
+
+   We have to solve of the problem of the Platform: we need a complete interface specification for that! 
+   Otherwise TÜV will not give a definite statement. Bootloader would be out-of-scope, if we just go for 
+   the systematic capability without Hardware.
+
+   Hardware test systems: ARTECH's will be ready in Q1 2017 but it is not clear if we can use it by then; 
+   Intel also wants to provide hardware.
+
+   Statistical methods: Used for validating some safety claims (some system calls may take numerous 
+   different routes through the kernel and are very difficult to analyse otherwise).
+
+Status Full-partners:
+   KUKA: we did not work full-time (because of other projects). We want to invest more at least through 
+   to the end of 2017. We'd like to certify the software as a compliant item (systematic capability). 
+   That would be an important milestone (June 2016) for us to reduce risk.
+   Answer McGuire: Write down generic requirements to achieve a complete specification of the hardware 
+   interface (hardware<->kernel), otherwise we cannot progress. TÜV Rheinland wants this. TODO DISCUSS
+   KUKA: We need to discuss this with TÜV Süd.
+
+   STW: Completed a hardware platform, but we'll scrap that and work perhaps with ARTECH with the same 
+   hardware platform. We focus on another projects, but we're still in the project for our future products. 
+   So it might be difficult to aquire resources for the next year. Georg Waibel should be able to 
+   work for SIL2Linux (50%).
+   Answer McGuire: We need to know when exactly the persons will work for the project!
+
+   BMW: BMW-Intel cooparation for autonomous driving. We do not know right now, whether we will use 
+   SIl2Linux results in the future. We could still support this project for strategic reasons, but 
+   we will not supply resources except for money. This may include calling on external partners to work 
+   on work items of the project.
+
+   ARTECH (by McGuire): We're working full time on the hardware platform. Until this is finished, we 
+   cannot work on the project. We may work again for the project starting in the middle of 2017.
+
+   Intel (by McGuire): We see this as risk mitigation (strategic reasons). No concrete plan for a product. 
+   Can it be done? How much does it cost? We want to be full-partners for the project. We want to define 
+   a "demo project" (hardware, software stack) and certify this at the end of the project.
+
+Project tracking:
+   What can be done to make the progress more transparent?
+
+   Ideas:
+      Effective meeting planning (frequency/cycle Bi-weekly)
+      Good practices/Lessons learned from similar (successful) projects (Kanban board)
+      Tasks/Actions/Reponsibilties-Mapping
+      Progress in .txt format (grep/cat..possible)
+      Face-to-Face meeting at least once a month (AND Full-partners need to be prepared)
+      Project coordinator -> possible solutions (KUKA/OSADL/Third-party) -> Feedback from KUKA/OSADL until 21.10.
+
+   Project coordinator got the most votes: Should take over coordination activities from McGuire, so that 
+   he can focus on technical stuff.
+   Proposal McGuire: Either OSADL or KUKA.
+   Proposal BMW: Consider a third party (external service provider).
+   KUKA and OSADL will consider their options and provide feedback at the end of the next week (21st October).
+
+Project Plan:
+   McGuire: 
+   - Change of scope: Do we want that? -> McGuire is very sceptical based on statements of TÜV Rheinland. 
+     Generic certification of a Linux kernel is not possible. This could be discussed further between 
+     KUKA and TÜV Süd.
+   - Use generic requirements for certification? -> Generic analysis might be more work than using a specific 
+     hardware architecture.
+
+   McGuire: Safety arguments and methods are based heavily on specific hardware capabilities. Ultrascale and 
+   Intel x86_64 board (supplies Safety manual) are candidates for reference hardware.
+
+   Do we certify a checklist? or a set of methods (static analyses, statistics, ...) that leads to a certification?
+
+   McGuire: Even if we set a milestone for "just" the systematic capabilities, we would still need to consult 
+   specific safety manuals of processors to create arguments and claims. Otherwise generic arguments and 
+   assumptions will probably not hold for any specific hardware platform.
+
+   McGuire: We have described methods and showed results (static and statistical) to TÜV and promised to 
+   automate this and put the results in a database. TÜV said that they would can accept these results for 
+   the safety claims. Right now, we are in the process of automating.
+
+   Assumption: We will use the Intel board as our reference hardware platform. When the Ultrascale board 
+   is ready, we will use that too. We will monitor the progress of the Renesas board and will at least 
+   study the Safety manual, when it is ready.
+
+   Intel Full-Partner? KUKA says OK, STW needs to discuss this with management, ARTech needs to be consulted
+
+   Intel can (probably) provide a board for statistical tests at the end of the year.
+
+   End of October:
+   - when is the intel board and safety manual available? At most this can be the end of the year. 
+     If this is not met, the project cannot be completed in 2017!
+   - when is the prototype implementation of the reference application ready?
+
+   Proposal:
+   End of October -> Deadline for Intel -> Availability of safety manual with Intel board
+   Prototype implementation on Intel -> 03/2017
+   -> Fixed version numbers for all components that are included in the certification package (kernel, glibc…)
+   Generation of certification data package based on processes -> on going process -> target date: 12/2017
+   -> Consultation with certification authority -> on going process - starting one month after prototype implementation
+   Status meeting with certification authority -> 07/2017
+
+
+   Tasks (see also flipchart):
+   - Define UseCase for reference platform and application (End of 11/16)
+   - Define DRMs for reference platform and application (End of 01/17)
+   - Hazard analysis for prototype (End of 02/17)
+   - Event sequence diagrams (End of 05/17)
+   - PRAs (09/17 - 12/17)
+   - Database for certification package. (??)
+
+   TODO: Relate these tasks and the timeline to the "big picture" diagram.
+
+   Requirements for Developers: Python, R, Statistics, Static Code Analysis (formal methods)
+
+Budget Estimation:
+   McGuire can provide a more detailed project plan at the end of October.
+   An employee of McGuire can work on the safety concept (UseCase, DRM), but we need budget for him.
+   McGuire provides a job description for working in project starting 03/17. (end of next week)
+   Budget TÜV should be adequate through the end of 2017, because the project did not use much of it yet.
+
+   McGuire will organize a letter of intent from OSADL about SIL2Linux V2 (starting 04/17). 
+   Full-partners must decide before christmas 2016.
+
+   -> flipchart
+
+Contents of new contract:
+   We need a new contract for continuation. Otherwise we would need to ask for permission from all Review partners.
+   BMW: Proposal: Let's try to gain a few more review partners while we're at it (using Intel's full-partnership as argument).
+   McGuire: Propose Munich as meeting place for monthly meetings.
+
+   The new letter of intent should be based on the first to make things easier for the legal divisions of the partners.
+   NDA: Sign NDAs between McGuire and full partner, if needed.
+
+Things to be done until the next meeting (3rd Nov in Munich at BMW):
+   - First draft of letter of intent
+   - Statement from Intel: when will the board be available
+   - New Project plan
+   - Feedback concerning project coordinator from OSADL and KUKA
+
+Project communication:
+   - bi-weekly IRC meetings: date of first meeting to be decided in the next full-partner meeting in Munich
+

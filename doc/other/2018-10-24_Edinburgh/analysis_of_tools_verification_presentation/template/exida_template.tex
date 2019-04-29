@@ -1,0 +1,326 @@
+\documentclass[10pt, xcolor=dvipsnames]{beamer}
+
+%\usepackage{beamerthemesplit}
+%\usetheme{Antibes}
+
+\usetheme{CambridgeUS} % i think it is the best, only 1 title, horizontally, above title
+%\usetheme{Antibes} %- ok wiht substructure, showing 1 at a time, similar to Juan
+%\usetheme{Montpellier}  % similar to antibes but with a line separator
+
+\usepackage{eso-pic} %placing exida logo
+\usepackage[nodayofweek,level]{datetime}
+\date{\displaydate{globaldate}}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+
+\usepackage{tikz}
+\usepackage{tikzpagenodes}
+\usetikzlibrary{calc}
+\usepackage{fp}
+\usepackage{etoolbox}
+
+\usepackage[english]{babel}
+
+\usepackage[style=footnote-dw,backend=bibtex]{biblatex}
+\bibliography{bibliography.bib} % you need to have biber and texlive-bibtexextra linux package installed
+\usepackage{multirow}
+\usepackage{xcolor,colortbl}
+
+\usepackage{wrapfig}
+
+
+\newcommand{\mymail}{}
+\newcommand{\mail}[1]{\renewcommand{\mymail}{#1}}
+\newcommand{\insertmail}{ \ifdefempty{\mymail}{}{e-mail: \mymail}}
+
+\newcommand\textline[4][t] {%
+	\par\smallskip\noindent\parbox[#1]{.333\textwidth}{\raggedright#2}%
+	\parbox[#1]{.333\textwidth}{\centering#3}%
+	\parbox[#1]{.3\textwidth}{\raggedleft#4}\par\smallskip%
+}
+
+\newrobustcmd*{\footfullcitenomark}{%
+	\AtNextCite{%
+		\let\thefootnote\relax
+		\let\mkbibfootnote\mkbibfootnotetext}%
+	\footfullcite}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{headerbg}{RGB}{99, 100, 102}
+\definecolor{exidaR}{RGB}{255, 0, 0} 
+\definecolor{exidaY}{RGB}{255, 204, 0}
+\definecolor{lightred}{RGB}{255, 128, 128}
+\definecolor{fontcolor}{RGB}{74,75,77}
+\definecolor{footnotegraycolor}{RGB}{109,110,113}
+\definecolor{footnoteredcolor}{RGB}{240,76,35}
+
+\setbeamercolor{section in head/foot}{bg=headerbg}
+\setbeamercolor{subsection in head/foot}{bg=headerbg}
+\setbeamercolor{subsection in head/foot}{fg=white}
+\usecolortheme[named=headerbg]{structure}
+
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{frametitle}{bg=headerbg}
+\setbeamerfont{frametitle}{size=\large}
+
+\setbeamercolor{normal text}{fg=fontcolor}
+
+\defbeamertemplate{itemize item}{image}{\small\includegraphics[height=1.6ex]{template/item-exida-eps-converted-to.pdf}}
+\setbeamertemplate{itemize item}[image]
+
+\newcommand{\exidaW}{4pt}
+
+% Grey background - not used
+%\setbeamertemplate{background canvas}{%
+%	\begin{tikzpicture}[remember picture,overlay]
+%	\shade[top color=gray!60, bottom color=white, shading angle=45]
+%	([shift={(0cm,0cm)}]current page.north west)
+%	rectangle
+%	([shift={(0cm,0cm)}]current page.south east);
+%	\end{tikzpicture}%  
+%}   
+
+\setbeamertemplate{frametitle}
+{%
+	\nointerlineskip%
+	\begin{beamercolorbox}[wd=\paperwidth]{frametitle}%
+
+	\begin{columns}[t]
+		\begin{column}{0.13\textwidth}
+				\includegraphics[height=1cm]{template/logo-exida-eps-converted-to.pdf}		
+		\end{column}
+		\begin{column}[t]{0.82\textwidth}
+			\vspace{-3.82ex}
+			
+			\usebeamerfont*{frametitle}\insertframetitle%
+			\ifx\insertframesubtitle\@empty%
+				\strut\par%
+			\else
+				\par{\usebeamerfont*{framesubtitle}{\usebeamercolor[fg]{framesubtitle}\insertframesubtitle}\strut\par}%
+			\fi%%
+		\end{column}
+	\end{columns}
+
+	\end{beamercolorbox}%		
+}
+
+
+\AddToShipoutPictureFG{%
+	\begin{tikzpicture}[remember picture, overlay]
+	\fill[exidaY] 
+	(current page.north east) --
+	($(current page.north east) -(\exidaW,0)$) --
+	($(current page.south east) -(\exidaW,0)$) --
+	(current page.south east);
+	\end{tikzpicture}
+	
+	\begin{tikzpicture}[remember picture, overlay]
+	\fill[exidaR] 
+	($(current page.north east) -(\exidaW,0)$) --
+	($(current page.north east) -(2*\exidaW,0)$) --
+	($(current page.south east) -(2*\exidaW,0)$) --
+	($(current page.south east) -(\exidaW,0)$);
+	\end{tikzpicture}%
+
+   % maybe we can hide it on page that have the big logo 
+%	\put(\LenToUnit{0.83\paperwidth},\LenToUnit{\paper-0.95cm}){\includegraphics[height=0.9cm]{template/logo-exida-eps-converted-to.pdf}}
+}
+
+\setbeamercolor*{title}{fg=black}
+\setbeamercolor*{subtitle}{fg=gray!120}
+\setbeamertemplate{navigation symbols}{}
+
+%\makeatletter
+%\newdimen\beamer@headheight
+%\beamer@headheight=1cm
+%\setbeamertemplate{headline}{
+%{%
+%	\leavevmode%
+%	\@tempdimb=2.8375ex%
+%	\ifnum\beamer@subsectionmax<\beamer@sectionmax%
+%		\multiply\@tempdimb by\beamer@sectionmax%
+%	\else%
+%		\multiply\@tempdimb by\beamer@subsectionmax%
+%	\fi%
+%	\ifnum\@tempdimb<\beamer@headheight%
+%		\setlength{\@tempdimb}{\beamer@headheight}%
+%	\fi%
+%	\advance\@tempdimb by 1.825ex%
+%	\begin{beamercolorbox}[wd=.01\paperwidth,ht=\@tempdimb]{section in head/foot}%
+%	\end{beamercolorbox}%
+%	\begin{beamercolorbox}[wd=.149\paperwidth,ht=\@tempdimb]{section in head/foot}%
+%		\newdimen\@temppl
+%		\@temppl=\@tempdimb
+%		\advance\@temppl by -1cm%		
+%		\advance\@temppl by -1.825ex%		
+%		\vspace*{\@temppl}
+%		\includegraphics[height=1cm]{template/logo-exida-eps-converted-to.pdf}%
+%
+%	\end{beamercolorbox}%
+%	\begin{beamercolorbox}[wd=.35\paperwidth,ht=\@tempdimb]{section in head/foot}%
+%		\vbox to\@tempdimb{\vfil\insertsectionnavigation{.35\paperwidth}\vfil}%
+%	\end{beamercolorbox}%
+%	\begin{beamercolorbox}[wd=.55\paperwidth,ht=\@tempdimb]{subsection in head/foot}%
+%		\vbox to\@tempdimb{\vfil\insertsubsectionnavigation{.55\paperwidth}\vfil}%
+%	\end{beamercolorbox}%
+%%	\fi%
+%}
+%}
+%\makeatother
+
+\setbeamertemplate{title page}
+{
+	\vbox{\includegraphics[width=0.5\textwidth]{template/logo-exida-eps-converted-to.pdf}}%
+	\bigskip	
+	\begin{center}
+		\usebeamerfont{title}\inserttitle\par
+		\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par
+		\bigskip
+		\usebeamerfont{institute}\insertdate\par
+	\end{center}
+
+	\begin{flushright}
+		\begin{minipage}{.4\textwidth}
+			\begin{flushleft}
+				\usebeamerfont{author}\insertauthor\par
+				\usebeamerfont{institute}\insertinstitute\par
+%				\usebeamerfont{institute}\textcolor{footnoteredcolor}{\textit{exida.com}} \usebeamerfont{institute}GmbH\par
+				\usebeamerfont{institute}\insertmail\par
+				
+
+			\end{flushleft}
+		\end{minipage}
+	\end{flushright}
+	\usebeamercolor[fg]{titlegraphic}\inserttitlegraphic
+	
+	\setbeamertemplate{headline}{}
+	\setbeamertemplate{footline}{}
+}
+
+
+\setbeamertemplate{footline}
+{
+%	\leavevmode
+	\hbox
+	{
+		\usebeamerfont{author in head/foot} 
+%		\usebeamerfont{footline}
+		\textline[t]{\displaydate{globaldate}} {Copyright © \textcolor{footnoteredcolor}{\textit{exida}} \space 2000-2018} {		\insertframenumber/\inserttotalframenumber}
+	}
+%	\vskip0pt%
+}
+
+\setbeamertemplate{endpage}{%
+\section*{}
+	{
+%		\makeatletter
+%		\newdimen\beamer@headheight
+%		\setbeamertemplate{headline}{
+%%			\begin{beamercolorbox}[wd=.01\paperwidth,ht=\beamer@headheight]{section in head/foot}%
+%%			\end{beamercolorbox}%
+%			\begin{beamercolorbox}[wd=.149\paperwidth,ht=\beamer@headheight]{section in head/foot}%
+%				%				\newdimen\@temppl
+%				%				\@temppl=\@tempdimb
+%				%				\advance\@temppl by -1cm%		
+%				%				\advance\@temppl by -1.825ex%		
+%				%				\vspace*{\@temppl}
+%				\includegraphics[height=1cm]{template/logo-exida-eps-converted-to.pdf}%
+%			\end{beamercolorbox}%
+%			\begin{beamercolorbox}[wd=.35\paperwidth,ht=\beamer@headheight]{section in head/foot}%
+%%				%				\vbox to\@tempdimb{\vfil\insertsectionnavigation{.35\paperwidth}\vfil}%
+%			\end{beamercolorbox}%
+%			\begin{beamercolorbox}[wd=.55\paperwidth,ht=\beamer@headheight]{subsection in head/foot}%
+%%				%				\vbox to\@tempdimb{\vfil\insertsubsectionnavigation{.55\paperwidth}\vfil}%
+%			\end{beamercolorbox}%
+%		}
+%		\makeatother
+
+%		uncomment to remove gray bar at the top
+%		\setbeamertemplate{headline}{}
+		\setbeamertemplate{footline}{}
+		\begin{frame}{}
+			\begin{tikzpicture}[remember picture, overlay]
+			\fill[headerbg]
+			($(current page.north east) - (0, 0.7\paperheight)$) --
+			($(current page.north west) - (0, 0.7\paperheight)$) --
+			(current page.south west) --
+			(current page.south east);
+			\end{tikzpicture}
+%			\put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.5\paperheight}){\includegraphics[height=0.4\textheight]{template/logo-exida-eps-converted-to.pdf}}
+			
+			\begin{center}
+				\vbox{\vspace{-1em} \includegraphics[width=0.5\textwidth]{template/logo-exida-eps-converted-to.pdf}}%
+				\vbox{\vspace{7em} \usebeamerfont{title}\usebeamercolor[fg]{frametitle}{Thank you!}}
+				\vbox{\vspace{1em} \usebeamercolor[fg]{frametitle}\insertmail}
+			\end{center}
+		\end{frame}
+	}
+}
+
+\AtBeginDocument{
+	% Creates title page of slide show using above information
+	{
+		\setbeamertemplate{headline}{}
+		\setbeamertemplate{footline}{}
+		\setbeamertemplate{frametitle}{}
+		\begin{frame}%[noframenumbering]
+			\titlepage
+		\end{frame}
+	}
+}
+
+\AtBeginSection{
+	{
+		\setbeamertemplate{footline}{}
+		\setbeamertemplate{headline}{}
+		%insert into horizontal box and compare if its width is 0
+		%if so, then do not display
+		\setbox0=\hbox{\insertsectionhead\unskip}\ifdim\wd0=0pt
+
+		\else
+		\begin{frame}[noframenumbering]
+			\begin{center}
+				\vbox{\vspace{-1em} \includegraphics[width=0.5\textwidth]{template/logo-exida-eps-converted-to.pdf}}%
+				\vbox{\vspace{4em} \usebeamerfont{title}\usebeamercolor[fg]{fontcolor}{\insertsectionhead}}
+			\end{center}
+		\end{frame}
+		\fi
+	}
+}
+
+\AtEndDocument{\usebeamertemplate{endpage}}
+
+
+\usepackage{listings}
+
+\lstdefinestyle{cppstyle}
+{	
+	language=C++,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue}\ttfamily,
+	stringstyle=\color{red}\ttfamily,
+	commentstyle=\color{ForestGreen}\ttfamily,
+	morecomment=[l][\color{magenta}]{\#}
+}
+
+\lstdefinestyle{pythonstyle}
+{	
+	language=python,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{blue}\ttfamily,
+	stringstyle=\color{red}\ttfamily,
+	commentstyle=\color{green}\ttfamily,
+	morecomment=[l][\color{magenta}]{\#}
+}
+
+\newcommand{\contentspage}
+{
+	\section*{}
+	\begin{frame}
+	\frametitle{Agenda}
+		\tableofcontents
+	\end{frame}
+}

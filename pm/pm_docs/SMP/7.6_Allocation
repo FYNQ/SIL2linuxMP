@@ -1,0 +1,390 @@
+\subsection{Overall safety requirements allocation}
+
+ The intent here is to have a developed, technology independent, set of
+system level or overall safety funtional requirements and
+integrity/systematic capability requirements and then enter into allocation
+to hardware and softare. While this is always a phase of significant
+iteration/trade-off in system development, it is even more coupled if
+pre-existing component candiates with limited flexibility are to be the
+technical basis. Thus the requiremtns of 7.6 "Overall safety requirements
+allocation" which focusses on the technical safety functions to hardware and
+software elements, their interdependencies and resulting constraints, must
+be conducted in a tight-loop iteration with 7.X "E/E/PE safety-related
+software element selection" while emitting SACs on the hardware elements.
+
+ While the focus in SIL2LinuxMP is on the provision of generic software
+elements it is not possible to neglect the specifics of the hardware
+elements. In part any resonable hardware assumptions will mandate some level
+of mitigation by diagnostics implemented in software and constraints on the
+level of independence that can be made on software and hardware elements.
+
+ The basis for some of the hardare related decisions are thus the referenz
+systems of the full partners - it is thus not possible to generalize the
+strategies and mitigations of 7.6 comletely - any deployment will need to
+re-open 7.6 and verify that the assumptions and constraints aswell as the
+satisfaction of requirements that the hardware emitted on software elements
+holds for the specific case.
+
+ Note that 7.X is titled "E/E/PE safety-related software element selection"
+to make it clear that the focus has been placed on software element
+selection and that this is not a fully generic approach (yet).
+
+ While 61508 Ed 2 is covering safety-related systems both at the hardware
+and software level, the focus in this mapping interpretation is somewhat
+slanted towards software issues. It is the express intent of SIL2linux to 
+cover those systems that would utilize pre-existing software as a prime or 
+prominent set of elements - thus while some statements might not explicitly
+mention hardware issues these are implied in all statements here.
+
+\subsubsection{7.6.1.1 - 1st objective - allocation to E/E/PE systems}
+
+\emph{The first objective of the requirements of this subclause is to
+allocate the overall safety functions, contained in the specification for
+the overall safety requirements (both the overall safety functions
+requirements and the overall safety integrity requirements), to the
+designated E/E/PE safety-related systems and other risk reduction measures.}
+
+\textbf{Interpretation:}\\
+ SIL2LinuxMP strives for SIL2/SC2 at the system level whereby the system is
+a single physical system comprised of the EUC control/protection system in a
+1oo1D architecture (hardware). As SIL2LinuxMP is assuming a multicore
+hardware and depends in part of the replicated structures in this hardware
+as well as isolation (fault containment) capabilities of such a hardware,
+we intend to treat the partially isolated computing resources ("containers")
+as the designated E/E/PE safety-related systems to which allocation of
+safety requirements is to take place.
+
+\textbf{Strategy:}\\
+ There are two highly interrelated aspects of allocation to be considered:
+\begin{itemize}
+ \item Allocation of safety requirements to ideal containers (as FCUs
+       (HW/SW))
+ \item Assessment of actual dependencies and level of isolation between 
+       containers with respect to IE of potential hazards.
+\end{itemize}
+ These two aspects, while interrelated can be developed as a hierarchy of
+mitigation potentials and then - driven by the Use-Case/DRMs - selected
+along with the actual element realizing these potentials as actual
+capabilities with their specific constraints and assumptions.
+
+ The first level alocation thus is at the level of potentials, resulting in
+a conceptually sound design (system archtiecture -$>$ system software
+architecture) from which element potentials can then be alocated resulting
+in the effective element requiremnts as a subset of their actual functional
+capabilities.
+
+\subsubsection{7.6.2.1 - designated safety-related systems definition}
+
+\emph{The designated safety-related systems that are to be used to achieve
+      the required functional safety shall be specified. The tolerable risk 
+      may be met by}
+\begin{itemize}
+ \item \emph{E/E/PE safety-related systems; and/or}
+ \item \emph{other risk reduction measures.}
+\end{itemize}
+
+\emph{NOTE This standard is applicable only if the tolerable risk is met at
+      least in part by an E/E/PE safety-related system.}
+
+\textbf{Interpretation:}\\
+The designated safety-related systems that are to be used to achieve
+the required functional safety shall be specified. The tolerable risk 
+are to be met by the E/E/PE safety-related systems.
+
+NOTE1: The EUC, EUC control/protection system can be realised in part of in
+       whole by one or more E/E/PE safety-related systems.
+
+NOTE2: Other risk reduction measures may constitute part of the environment
+       assumption/constraints and may influence the assessment of
+       hazards/risks but are not an integral part of SIL2LinuxMP it self.
+
+\textbf{Mitigation:}\\
+ The multicore processor system with the integrated generic SIL2LinuxMP core
+facilities consittue the designated safety-related systems. Any assumptions
+made with respect to other risk reduction measures are to be documented in
+the element safety manual.
+
+\textbf{TODO: this needs an ack from CA as the role of other risk reduction
+        measures is significantly changed by this interpreation}
+
+\subsubsection{7.6.2.2 - consideration of skills and resources}
+
+\emph{In allocating overall safety functions to the designated E/E/PE
+      safety-related systems and other risk reduction measures, the skills and
+      resources available during all phases of the overall safety lifecycle 
+      shall be considered.}  
+
+\textbf{Interpretation:}\\
+ as is
+
+\textbf{Mitigation:}
+ TODO
+
+\subsubsection{7.6.2.3 - safety function to element mapping}
+
+\emph{Each overall safety function, with its associated overall safety
+      integrity requirement developed according to 7.5, shall be allocated 
+      to one or more of the designated E/E/PE safety-related systems and/or
+      other risk reduction measures, so that the tolerable risk for the
+      safety function is achieved. This allocation is iterative, and if it
+      is found that the tolerable risk cannot be achieved, then the 
+      specifications for the EUC control system, the designated E/E/PE 
+      safety-related systems and the other risk reduction measures shall
+      be modified and the allocation repeated.}
+
+\textbf{Interpretation:}
+ Each overall safety function, with its associated overall safety integrity 
+bounds developed according to 7.5, shall be allocated to one or more of the
+designated safety-related systems elements and/or SACs \footnote{Which may 
+include other risk reduction measures e.g. iWDT}, so that the tolerable
+risk for the safety function is achieved. This allocation is iterative,
+and if it is found that the tolerable risk cannot be achieved, then the 
+specifications for the EUC control system, the designated safety-related 
+system element and/or SACs shall be modified and the allocation repeated.}
+
+NOTE1: specifically any assumptions with respect to independence and
+       non-interference made during allocation shall be recorded in
+       sufficient detail to allow detection of any violation of assumptions
+       in later phases.
+
+NOTE2: As SIL2LinuxMP is targeting generic functionality risk reduction,
+       technically this can only be achieved by reduction of the 
+       frequency/likelihood of the hazardous/initiating event but not by
+       reduction of the consequences that are out of scope of SIL2LinuxMP,
+       however the reduction potential of consequences in the context of 
+       deployment scenarios shall still have precedence over reduction of
+       likelyhood.
+
+\textbf{Mitigation:}\\
+ During the alocation phase the first consolidated preliminary architecture
+shal be developed that maps all designated safety-related system elements
+and interfaces between the same. The level of logical isolation assumed
+shall be specified. This process is an iterative process that based on 
+assumptions and constraints for each of the designated safety-related system
+elements and the safety-related dependent functions permitted for these
+elements (derived from the Use-Case/DRM applications broken down into
+functional requirements they emit on underlying elements).
+
+ For each of the designated safety-related system elements the assumptions
+and constraints shall be documented and included as part of the ATC to be
+verified in the respective element AR.
+
+ Mitigations, notably diagnostic coverage, for designated safety-related
+system elements shall be tabulated in a way that common mitigations (and
+thus potential CCFs) are clearly visible.
+
+\textbf{TODO: this needs some discussion with CA based on 7.X and multicore
+              assumptions}
+
+\subsubsection{7.6.2.4 - completeness of target failure measure allocation}
+
+\emph{The allocation indicated in 7.6.2.3 shall be done in such a way that
+      all overall safety functions are allocated and target failure measures 
+      are defined for each safety function}u (subject to the requirements 
+      specified in 7.6.2.10).}
+
+\textbf{Interpretation:}\\
+ The allocation of safety functions shall be complete with respect to the
+mapping to its logical position within the overall architecture and with
+respect to the upper bounds on target failure measures that may be claimed
+for any safety-related depedndent function.
+
+\textbf{Mitigation:}\\
+ For all functionality intended for utilization in safety-related dependent
+functions the target failure measures are set as a predetermined upper bounds
+on the average frequency of a dangerous failure of the safety-related
+dependent function $[h^{-1}]$ for continuous mode of operation, conforming
+to SIL2/SC2. A continuous mode of operation is assumed (see 7.6.2.5 below)
+
+\textbf{TODO: 7.6.2.4/5 probably should be joined as they are really
+        addressing the same thing here - 7.6.2.5 is technically a
+        subrequirement of 7.6.2.4}
+
+\textbf{TODO: request joining of 7.6.2.4/5}
+
+\subsubsection{7.6.2.5 - consideration of modes}
+
+\emph{The safety integrity requirements for each safety function shall be
+      specified in terms of either}
+
+\begin{itemize}
+ \item \emph{the average probability of a dangerous failure on demand of
+             the safety function, for a low demand mode of operation, or}
+ \item \emph{the average frequency of a dangerous failure of the safety
+             function $[h^{-1}]$ for a high demand or a continuous mode
+             of operation.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+The safety integrity requirements for each safety function shall be
+specified in terms of either:
+
+\begin{itemize}
+ \item the average frequency of a dangerous failure of the safety
+       function $[h^{-1}]$ for a high demand or a continuous mode
+       of operation,or.
+ \item the average probability of a dangerous failure on demand of
+       the safety function, for a low demand mode of operation, if
+       the function can not be converted to a continuous mode of
+       operation at the design level.
+\end{itemize}
+
+NOTE: Any low-demand mode safety-related generic function is currently seen
+      to be problematic unless they can be shown to be independent of
+      non-redundant generic software elements (.e.g. a independent thermal
+      shutdown circuit or the like)
+
+\textbf{Mitigation:}\\
+ All safety-related generic functions are currently assumed to be utilized 
+in a continuous mode of operation and thus appropriate measures for average 
+failure rates/likelihood is assumed.
+
+ If any safety-related dependent function is categorized as low-demand mode
+then it shall be verified that no generic function is used that is not also
+in use for a continuous mode function. If this does not hold then the
+\begin{itemize}
+ \item a redesign shall be the first mitigation and;
+ \item if this is not feasible, runtime-tests for the generic function shal
+       be provided so that the generic function is converted to a continuous 
+       mode of operation.
+\end{itemize}
+ The treatement of any generic safety-related functions where nither is 
+possible are an open issue at thos point (e.g. panic() in the linux kernel)
+
+see also 7.5.2.3 above
+
+\textbf{TODO: resolve low-demand function handling}
+
+\textbf{TODO: This needs an ack by CA}
+
+\subsubsection{7.6.2.6 - suitability of allocation techniques}
+
+\emph{The allocation of the safety integrity requirements shall be carried
+      out using appropriate techniques for the combination of probabilities.}  
+
+\textbf{Interpretation:}\\
+ as is
+
+\textbf{Mitigation:}\\
+ For the treatement of systematic capabilities the first level of analysis
+is a HAZOP on Use-Case/DRMs paired with a interface level FMEA. As the
+quantificaiton of systematic failure rates is not feasible probabilistic
+methods notably PRA \footnote{see NASA SP-2011-3421 "Probabilistic Risk
+Assessment Procedures Guide for NASA Managers and Practitioners" in
+conjuntion with NASA SP-2009-569 "Bayesian Inference for NASA Probabilistic
+Risk and Reliability Analysis"} are presently the envisioned methods.
+
+NOTE1: see IEC 61508-5 A.5.4 notably 4) and 5) as well as 7.6.2.7/8 below
+       as SIL2LinuxMP, by definition, contains the kernel as system level CCF
+  
+NOTE2: SIL/SC decopositions invoking 61508-3 Ed 2 7.4.2.10/11 at the level
+       of safety-related dependent functions are not intended for SIL2LinuxMP
+       and any such de-composition would need to exclude the kernel level 
+       functionality (or come up with something real nifty...)
+
+NOTE3: A prime requirement on any of the applied methods is that the results
+       can be readily re-assessed in the context of the final deployment
+       case. SIL2LinuxMP is targetint generic functionality and thus there
+       is a high probability that the analysis caried out by any method is 
+       incomplete with respect to the specifics of an actual deployment
+       case.
+
+For details of intended methods see the respective method section below, for
+an overview of method flow see the introduction section of this document.
+
+\textbf{TODO: fit in the overall methods into the big-picture once its
+        consolidated}
+
+\textbf{TODO: pending approval of overall method-set and flow by CA once the
+        overall method-set is consolidated}
+
+\subsubsection{7.6.2.7 - element independence requirements}
+
+\emph{The allocation shall proceed taking into account the possibility of
+      common cause failures. If the EUC control system, E/E/PE safety-related
+      systems and other risk reduction measures are to be treated as 
+      independent for the allocation, they shall:} 
+\begin{itemize}
+ \item \emph{be independent such that the likelihood of simultaneous
+             failures between two or more of these \textbf{different systems 
+             or measures} is sufficiently low in relation to the required 
+             safety integrity;}
+ \item \emph{be functionally diverse (i.e. use totally different approaches 
+             to achieve the same results);
+ \item \emph{be based on diverse technologies (i.e. use different types of
+             equipment to achieve the same results);
+ \item \emph{not share common parts, services or support systems (for
+             example power supplies) whose failure could result in a
+             dangerous mode of failure of all systems;} 
+ \item \emph{not share common operational, maintenance or test procedures.}
+\end{itemize}
+
+\emph{Within common cause analysis, limiting and constraint conditions for the
+realisation of E/E/PE safety-related systems such as the aspect of necessary
+separation of different channels of an E/E/PE system, subsystem or element,
+for example by space, shall be checked ­ this may not allow for example for
+two channels/microprocessors on one board or for on-chip redundancy (see IEC
+61508-2, Annex E).}
+
+\textbf{Interpretation:}\\
+ Given these requirements of independence we do not see that any generic
+component of SIL2LinuxMP can be treated as entirely independent and thus the
+overall process outlined in the introduction section, was conceived with 
+dependencies in mind.
+
+At a formal level 7.6.2.7 is thus not satisfied by SIL2LinuxMP or any of its
+generic and safety-related dependent functions \footnote{Given the
+requirements for indepedence noted here, we belive that no safety related
+system utilizing an OS that provides more than a single safety-related
+function could satisfy 7.6.2.7}
+
+\textbf{Mitigation:}\\
+ All safety related functions (generic and dependent) need to consider 
+dependencies of generic functions.
+
+ The first level of dependency treatment is by creating a hierarchy of
+potential mitigation capabilities of cadidate elements (e.g. as GSN tree)
+allowing to detect and manage dependencies on mitigation contributions.
+ A second high-level dependency treatment is at the level of Use-Case/DRM
+based HAZOP and interface-FMEA with the express requirement to flag any
+mitigations that are shared. 
+ Finaly the agregate of migitation measures developed into a set of
+partitioned services agregated in the overall systme architecture (with
+defined interconections) is treated as a dependent set of measures in the
+context of LOPA on the preliminary architecture.
+
+\textbf{TODO: comon cause treatment at the SAC level will be needed}
+
+\textbf{TODO: treatment at the method level is not resolved yet}
+
+\subsubsection{7.6.2.8 - CCF treatement at the allocation level}
+
+\textbf{If not all of the requirements in 7.6.2.7 can be met then the E/E/PE
+        safety-related systems and the other risk reduction measures shall not
+        be treated as independent for the purposes of the safety allocation. 
+        Instead, the allocation shall take into account relevant common cause 
+        failures between the EUC control system, the E/E/PE safety-related 
+        systems and the other risk reduction measures.}  
+
+\textbf{Interpretation:}\\
+ as is
+
+\textbf{Mitigation:}\\
+ CCF treatment is agrevated by the fact that systematic capabilities can not
+be numerically specified and thus "trivial" treatment of CCFs by FT/ESD/ET
+methods at the numeric level is not feasible. The treatment of dependency
+thus needs to resort to probabilistic methods with respect to stte of
+knowledge. For this we propose the utilization of RIDM in combination with
+PRA \footnote{see SP-2011-3421 specifically Chapter 7 "Modeling and
+Quantification of Common Cause Failures" in conjunction with Chapter 9 
+"Software Risk Assessment"}. The treatment of systematic capabilities in
+SIL2LinuxMP is where we see the greatest divergence from traditional safety
+related systems treatment.
+ 
+\textbf{TODO: this migitation is not yet completely developed and will need
+        refinment based on the sepecific definition of involved methods}
+
+\textbf{TODO: A principle acceptance of the method flow as well as the 
+        principle acceptanc eof suitability of propsosed method set 
+        by CA is needed before we can finally endorse this approach}
+

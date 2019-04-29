@@ -1,0 +1,84 @@
+Document Review Notes 
+
+Title: Semantic Patches - Documenting and Automating Collateral Evolutions
+       in Linux Device Drivers
+URL: wget http://www.emn.fr/z-info/coccinelle/ols07-padioleau.pdf
+Author: Yoann Padioleau, Julia L. Lawall, Gilles Muller
+Date: 2009
+Keywords: 
+Summary: 
+ 1 Introduction
+ * Linux internal libraries, which encapsulate generic functionalities 
+   related to the various busses/device types and evolve rapidly.
+ * transform collateral evolution from manual to a automated workflow.
+   to reduce time and unreliable human operations.
+ * Not line-oriented/lexical but semantics-oriented - semantic patches
+ * DEF: collateral evolution - distributed/asynchronous evolution that
+        is not independent and needs coordination...something like that...
+ 2 Evolutions and Collateral Evolutions
+ * Problem: implicit rules for using API elements. 
+ * API changes e.g:
+   - change names
+   - or gain or lose arguments
+   - encapsulate struct elements in getter and setter functions.
+   - protocol changes (e.g. up/down,lock/unlock)
+   - error checking/processing needs
+   - encoding non-local effects !
+ 3 Semantic Patch Tutorial  
+ * Example: 3.1 The "proc_info" evolution
+   - removing a reference count from Scsi_Host and removal of
+     scsi_host_hn_get/scsi_host_put
+   - change of API *and* protocol
+   - side-effect: 
+      o proc_info needed to change (removed argument)
+      o removal of a local variable
+      o removal of null checking code
+ * 3.2 A semantic patch, step by step
+   - similar to patch:
+      o modifiers + and - in the first column to add/remov
+      o surrounding lines serving as context
+      o dont-care with "..."
+      o patch is that the meaning of a semantic patch is
+      o insensitive to newlines, spaces, comments, etc.
+   - 3.2.2 Metavariables
+      o metavariable: variable that matches an arbitrary term 
+      o kinds: identifier, expression,
+      o DEF: transformation specification or rule == set of metavariables
+      o NOTE: idexpresseions and typedefs are per file not per rule !
+              so only needed once
+      o onece a metavariable obtains a value it keeps this value until the
+        end of the current rule and in any subsequent rules that inherit it.
+      o A metavariable may take on multiple values, if the rule matches at
+        multiple places in the code.
+
+   - 3.2.3 Multiple rules and inherited metavariables
+      o all rules are applied to the file in sequence
+      o rules can be "stacked"
+        - idenfier rules
+        - transformation rules
+      o metavariables can be defined in one rule and ref'd in a nother one
+        where it has the *same* value
+      o each rule can declare new and inherit previously declared metavariables
+      o inherintance is explicit by re-declaring in the new rule -> ref old
+      o if a rule matches multiple times and a metavariable is inherited
+        then this inheriting rule is applied once for each possible set of
+        bindings of the metavariables.
+   - 3.2.4 Sequences (are cfg related)
+      o "..." match any sequence of code.
+      o "..." matches paths in the control-flow graph rather than an arbitrary
+         block of code.
+   - 3.2.5 Nested Sequences
+      o "..." -> <... ...> everywhere or "global"
+   - 3.2.6 Isomorphisms
+      o concept of isomorphism 
+      o nullpointer example
+ * 3.3 All Together Now
+   - "?" operator: marks lines that may be present in the code 
+   - prototype: When the type of a function changes, spatch automatically 
+                updates its prototype, if it is in the *same* file.
+ * 4 More Features, More Examples
+
+
+
+Comments: 
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>

@@ -1,0 +1,262 @@
+
+Title: Control groups
+Author: LWN.net, Neil Brown
+Date: July 23, 2014 (part 1)
+Keywords: isolation, non-interference, cgroups
+Summary: review notes of LWN.net series on cgroups
+
+Control groups, part 1: On the history of process grouping
+ Author: Neil Brown
+ Published on LWN July 1, 2014
+ * Context for cgroups
+ * first appearance Sixth Edition of Unix mid 1970s (implicit groups)
+ * term control group appears first in V7 UNIX
+ * DEF - grouping of processes:
+   - identification of common property for grouping a set of processes
+   - independent name/entity representing the group (not bound to any
+     specific attribute of a member process e.g. tty)
+   - interface to explicitly join/leave a group (rather than implicit)
+   - ability to interact with the group as a whole
+   simple example: closing the group of descendants with prctl() 
+   PR_SET_CHILD_SUBREAPER preventing escape or (implicit case) 
+   signals to all processes sharing the controlling terminal.
+ * 4.4BSD session ("login groups
+ * simple layering model:
+   - One level would represent the login sessions
+   - one would represent the applications running in those sessions, 
+   - and one could be used for jobs within an application.
+   Linux can provide the first and second session IDs and process-group IDs
+   but not the 3ed missing.
+ * Generally the issue is a hierarchical structure and the interface
+   for the same rather than some level of layering implied by the 
+   UI design. Leaving groups was a necessity early on (job control/background
+   jobs that would not be killed on exit of the parent) but creating
+   new session/groups is not that obviously useful when looking at it from 
+   a terminal perspective.
+
+Control groups, part 2: On the different sorts of hierarchies
+ Author: Neil Brown
+ Published on LWN July 9, 2014
+ * Everything a hierarchy (if you just look from the right direction)
+ * Control groups (cgroups) allow processes to be grouped hierarchically
+ (*) cgroups interact with the three core needs: 
+     - sharing resources, 
+     - limiting resource usage,
+     - and identifying processes.
+ * Usage of hierarchy
+   - sorting by organisational attributes or by "reasons" resource classifier
+   - inheritance for subgroups
+   - single or multiple interlinked hierarchies
+   - single/simple hierarchies may limit the abilities - interlinking 
+     complexity is not necessarily high 
+ * Hierarchy types
+   - classifier hierarchy -> all elements are leafs 
+   - organisation hierarchy -> elements may be internal nodes
+ * device hierarchy history and sysfs
+ * "three parent" hierarchy via symlinks represented by amending "/" with 
+   ":" as in /sys/dev/block/8:0 (directory based hierarchy)
+ * "classification" versus "organization"
+   - /sys/devices/ (directory based with tree == HW struct
+     problem: HW physical hierarchy need not fit interaction hierarchy
+              e.g. signals/power from different sources
+   - /sys/class/ (symlinks)
+   - /sys/bus/ (symlinks)
+   - access rules: Linux/Documentation/sysfs-rules.txt
+ * notes on the hierarchy of the kernel source code.
+ * design questions for cgroups
+   - organisation vs classification
+   - use of non-hierarchical classifiers (links,suffixes)
+   - processes in internals nodes or leaves only 
+   - what operations need to operate on sets of groups
+Control groups, part 3: First steps to control
+Author: Neil Brown
+Published on LWN July 16, 2014
+ * how control is exercised in cgroups (basis 3.15)
+ * cgroups -> separate/independent "subsystems"/"resource controller" 
+Q: how much independence/non-interference ?
+ * twelve distinct subsystems total 
+ * DEF - a subsystem can:
+   - store state data in each cgroup
+   - interact via attribute files in the cgroup fs
+   - accept/reject an attachment request
+   - accept/reject a child cgroup creation request
+   - be notified of forks or exit events
+ 1) debug subsystem (which is not a "resource controller")
+ * never rejects an "attach" or "create" request
+ * doesn't care about forking or exiting
+ * purpose: make internal data visible (processes and cgroups it self)
+TODO: so it can be monitored ? 
+ ----
+ 2/3) Identity - non-recursive attr. (ID is the prerequisite to control)
+ * net_cl and net_prio -> tag a socket created from within the cg
+   - sk_classid set by net_cl used to apply IPT selectively to procs in a cg
+   - sk_classid can also be used for packet classification
+   - sk_cgrp_prioidx to set the priority of network packets (overrides 
+     SO_PRIORITY socket option)
+ * Tradeoff: 
+   - light weight thus cheap and have more (and sometimes overlapping)
+   - only one more powerful
+ * subgroups are not really sub-classifications -> mainly organisational tree
+ ----
+ * Ways of working with hierarchy
+   - demands on the underlying infrastructure are use-case dependent
+ * hierarchical arrangement: devices,freezer and perf_event
+ 4) devices: 
+   - MAC for /dev/*
+   - allow or deny all accesses
+   - whitelist/blacklist exceptions
+   - strict hierarchy of decreasing perms parent -> child
+     o allows upper levels to set policy that the lower levels must follow
+   - tradeoff: complex update (rare) and simple checking (frequent)
+   - configuration is handed to the children (pushed-down)
+ 5) freezer (a group level SIGSTOP or SIGCONT interface)
+   - freezer.state (THAWED|FROZEN)
+   - via virtual signal - signal handling checks if the cgroup is frozen
+   - to enforce this: notification when a process forks is needed
+ 6) perf_events
+   - collect performance data for some process set
+   - cgroup_is_descendant() (which needs to walk up) checks for membership
+   - relatively expensive - net has its own checking 
+ 7) cpuset: where it all began (predate cgroup proper)
+   - resource configuration: CPU and NUMA nodes -> processors and memory nodes
+   - runtime changes may mandate nontrivial/expensive migration
+   - the cpuset subsystem will sometimes look upward in the hierarchy to find 
+     extra resources to use in an emergency.
+ ----
+ * Commonalities of 1-7 - no accounting
+   - weak hierarchy due to lack of accounting
+   - these 7 could live with a single hierarchy 
+ * Differences in control:
+   - imposing control: devices, freezer, cpuset 
+   - identification to enable control: net_cl, net_prio
+   - no control at all (information only): debug, perf_event
+ * Differences in control data (decision making
+   - system wide per operation: devices (access)
+   - object local: cpuset, net_cl
+ * Difference in resolution (up or down the tree or both)
+Control groups, part 4: On accounting
+Author: Neil Brown
+Published on LWN July 23, 2014
+ * Control group design and structure for accounting
+   - resource usage accounting
+   - 2.10BSD: cpu time, page faults, memory, disk-I/O...gather by parent
+   - per process management: getrusage()/setrlimit()
+   - accounting is the basis for controlling groups which cpuacct,cpuset,
+     memory,blkio and hugetlb.
+   - accounting is hierarchically - it matches the current state of the group
+ 8) cpuacct - accounting for the sake of accounting - a digital accountant !
+   - the simplest accounting subsystem - pure accounting no control
+   - cpuacct is an accident - initially only as demo it was found to be useful!
+   - collects total CPU time per-cpu of each group (user and system)
+   - cpuacct data is never used in the kernel internally
+ 9/10) Sharing out the memory - memory and hugetlb
+   - support library for tracking usage and imposing limits
+   - DEF res_counter - stores a usage, hard, soft limit of the resource
+         as well as a high watermark and failure (resource denied) counter
+   - cg memory res_counters for:
+     o user-process memory
+     o sum of memory and swap
+     o kernel memory on behalf of the process
+   - cg hugetlb res_counters for:
+     o memory allocated in huge pages
+   - on request of resource
+     1) walk up the parent pointers check resource limits
+     2) while at it update the usage at each ancestor 
+     ...and all this with spinlocks grabbed and released at each level!
+TODO: sounds like a nice bseq lock use-case !?
+   - to reduce the locking madness the memory cg will allocate memory
+     in 32 pages and put keep them in "stock" for the next requests
+     o if the 32 pages are denied the actual request size is tried.
+     o if a different cgroup request memory then the old
+       "stock" is dropped and a new on allocated.
+   - deallocation is per task (not per CPU) and uses batch mode as well
+   11) cpu - (the third cpu cg after cpuset and cpuacct) - for tuning the 
+       scheduling  
+   - the cpu cgroup subsystem is used to request group scheduling
+     o one-Nth for each member in the hierarchy
+   o "restrictions are often pushed down the hierarchy while accounting 
+      data is often propagated up a parallel hierarchy"
+   12) blkio - the subsystem subsystem
+   - allows registration of "policies"that act like cgroup subsystems
+   - policies: "throttle" (bandwidth) and "cfq-iosched" (scheduling priority)
+   - blkio is known internally as blkcg
+Control groups, part 5: The cgroup hierarchy
+Author: Neil Brown
+Published on LWN July 30, 2014
+ * what hierarchies are needed and how they are supported 
+ * Classic cgroup hierarchies
+   - several separate cgroup hierarchies - via cgroup fs
+   - mounting a cgroup creates a root cgroup containing all processes
+   - mkdir/rmdir/mv to create/delete/rename cgroups within a given parent
+   - write PID to cgroup.procs to move a process to this cgroup (example of
+     organisational hierarchy mechanism - distinct create and populate)
+   - a hierarchy is associated with a fixed set of cgroups
+   - each subsystem can be attached to at most one hierarchy
+   - attachment can only be modified as long as there are no subgroups
+   - range: 1 hierarchy for 12 cgroups...12 hierarchies for one cgroup each
+     o this choice, once made, is system-wide and difficult to change !
+ * "real" resource controllers, cpuset, memory, hugetlb, blkio
+ * Example: network resources management
+   - Brief intro NTC (managed by tc) and its relation to cgroups
+     o attachment of qdiscs to network devices
+     o classful qdiscs can have qdiscs attached to each class -> qdisc hierarchy
+     o one hierarchy for each network interface (or one for all)
+     o configurable filters are used to direct packets into qdiscs
+     o net_cl cgroup subsystem can assign a "class ID" as classifier to qdiscs 
+ * Problem of single vs. multi hierarchy and combinatorial explosion...
+ * Containers
+   - delegate part of the hierarchy to a separate administrative domain
+   - by mounting a cgroup subtree in the namespace of that container
+ * Level of separation (and subsystem independence)
+   - visibility: ancestors for imposing rate limits/siblings for fair sharing
+   - excessive separation of resource control -> ineffective co-operation
+   - a data stream may be handled by different processes at different phases
+     using different devices
+ * Resolving the disconnect:
+   - bind it all to PIDs at the resource entity level (e.g. pages)
+   - create a separate identifier (e.g. what net_cl does)
+     (so its process vs data view basically)
+   - use multiple identifiers for each basic entity (e.g struct page_cgroup)
+ * Suggestion:
+   - keep cpu, blkio, memory, and hugetlb in separate hierarchies
+   - keep all the non-accounting subsystems together in an admin hierarchy
+Control groups, part 6: A look under the hood
+Author: Neil Brown
+Published on LWN August 6, 2014
+ * focus on internals of interconnections between processes and cgroups
+ * background: comp/resource cost of comparative approaches
+   - Q x M x N vs Q + M x N ? don't get it
+   - Q: does the single hierarchy simplicity outweigh the cost many cgroups ?
+ * threads and processes overview: session, process group, process, and thread
+ * bit of struct task_struct background - relation list handling
+ * Cgroups linkages - no surprises:
+   - process and cgroups
+     o struct list_head sibling;   /* my parent's children */
+     o struct list_head children;  /* my children */
+     o struct cgroup *parent;      /* my parent */
+   - linkage between threads and cgroup
+     o css_set (Cgroup Subsystem State SET) and cgrp_cset_link
+     o each thread is attached to precisely one css_set
+     o cgrp_cset_link links the css_sets (<< num proc.)
+     o cgrp_cset_link - one per cg hierarchy via per cg cset_links
+       struct cgrp_cset_link {
+           struct cgroup       *cgrp;
+           struct css_set      *cset;
+           struct list_head    cset_link;
+           struct list_head    cgrp_link;
+       };
+   - walking to expensive to locate the reverse mapping (cg that provides...)
+     o css_set contains an array of *[subsystem num] as direct link to the cgs
+       struct cgroup_subsys_state *subsys[CGROUP_SUBSYS_COUNT];
+ * locking - one cg specific lock group_rwsem to protect the list of threads
+Control groups, part 7: To unity and beyond
+Author: Neil Brown
+Published on LWN August 13, 2014
+ * This is primarily a discussion of unified hierarchy vs. other 
+   hierarchies - interesting but not too helpful for the problems at
+   hand.
+ * some notes on "trivial" benchmarking to get a first const estimate.
+ * worth reading 
+
+Comments: While the cgroup infrastructure is a bit volatile (e.g. unified hierarchy - see Documentation/cgroups/unified-hierarchy.txt (currently experimental), this series of articles never the less is a good starting point for cgroups -  notably as it introduces the generic problem of hierarchy in depth which is at the core of the cgroup design .
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>

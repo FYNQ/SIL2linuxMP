@@ -1,0 +1,430 @@
+\subsubsection{Addressing the method sets of Annex A/B}
+
+ IEC 61508 Ed 2 uses the term "techniques and measures" that can be applied
+to achieve certain properties during development, as we are focussing here
+on pre-existing elements we are looking at potentials of methods that could 
+have been applied or maybe can be applied after-the-fact, to make this
+change visible we refere to methods and no longer to measures. 
+
+The actual
+level of applicability (qualitative and in some cases also quantitative) is
+not yet determined - to determin this we first need to develop understanding
+of the potentials - what method is actually applicable given the elemet
+specific \gls{dlc}, \gls{dlc} data and factual activities ? From these potentials we
+then can enter into a first gap-analysis which allows us to uncover
+systematic shortcommings in the elements \gls{dlc} at a qualitativ level.
+
+ The transition to quantification, which is essential so that the subjective
+bias can be atleast reduced and reliable trigger criteria can be
+established, is one major contribution the methods outlined here are
+striving for even if it currently only will result in semi-quantitative
+results.
+
+ A key property of pre-existing software elements we are looking at
+here,that must be taking into account when applying this approach, is that
+all of them were subjected to an evolutionary development not only of code
+but also of methods/tools. There are rare - if any - jumps in the
+development \footnote{e.g. the 2.4.11 kernel is such an example} - one of 
+the properties that make these elements in principle
+suitable for mission critical and potentially for safety-critical systems.
+
+ The overall goal is to achieve the same level of systematic faul mitigation
+comensurated with the size,cmplexity, novelty of design and novelty of
+technology of the specific element. Thus the methods are not treated at the
+system level but rather threatment must be at the element level. As an
+example busybox has undergoon an evolutionary development that is quite
+different from the Linux kernel simply because it is significantly smaller
+and of much lower comlexity (functions in busybox are often completely
+independent while this is quite rare in the kernel) thus the "methods-set"
+needed to achieve the assurance level can be different not only with respect
+to methods selected but also with respect to the rigour at which they are
+applied.
+
+ The overall process is decomposed into the following subprocessses that are
+then outlined by way of example.
+
+\begin{enumerate}
+ \item Selection of appropriate method set by taging
+ \item Qualitative assessment by property matrix of selected methods
+ \item Treatement strategy selection
+   \begin{itemize}
+   \item by applying methods to existing code "after-the-fact"
+   \item mapping existing methods to the intended contributions of methods
+   \item or by providing arguments why the reduced coverage of the properties
+         addressed by the proposed method set is tollerable.
+  \end{itemize}
+ \item Consolidation of method set -$>$ tailored, element specific, tables
+ \item Specification of individual methods 
+ \item Acceptance:
+  \begin{itemize}
+   \item Method set for given \gls{dlc} phase
+   \item Interpretation of 61508-7 methods respectively specification of
+         replacement methods
+  \end{itemize}
+ \item Integration of overall method sets in the \gls{atc} of the respective
+       element
+\end{enumerate}
+
+\textbf{Selection and taging}
+
+ First we take the available list of recommended methods and simply evaluate
+which of them are feasible at all as assessment criteria for pre-existing
+elements or could be applied to a pre-existing element, by reviewing the
+overview of the methods in IEC 61508-7 Ed 2. For each of the methods the
+recommendation of IEC 61508-3 Ed 2 Annex A is given and the tentative 
+selection.
+
+Selection is marked as one of three
+\begin{itemize}
+ \item NA (Not Addressed), 
+ \item S  (Primary selection), 
+ \item A  (Additional method available), 
+\end{itemize}
+
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{1,0cm}|p{9,8cm}|p{2.0cm}|p{1,0cm}|p{1,0cm}|}
+\hline     & Technique/Measure                          & Ref.      & Recom.
+& Select.\\
+\hline 1   & Fault detection                            & C.3.1     & R  &S\\
+\hline 2   & Error detecting codes                      & C.3.2     & R  &S\\
+\hline 3a  & Failure assertion programming              & C.3.3     & R  &A\\
+\hline 3b  & Diverse monitor techniques (with independence between  
+             the monitor and the monitored function in the same
+             computer)
+                                                        & C.3.4     & R  &A\\
+\hline 3c  & Diverse monitor techniques (with separation between the 
+             monitor computer and the monitored computer) 
+                                                        & C.3.4     & R  &NA\\
+\hline 3d  & Diverse redundancy, implementing the same software 
+             safety requirements specification
+                                                        & C.3.5     & -  &NA\\ 
+\hline 3e  & Functionally diverse redundancy, implementing different 
+             software safety requirements specification
+                                                        & C.3.5     & -  &NA\\ 
+\hline 3f  & Backward recovery                          & C.3.6     & R  &NA\\
+\hline 3g  & Stateless software design (or limited state design) 
+                                                        & C.2.12    & -  &NA\\ 
+\hline 4a  & Re-try fault recovery mechanisms           & C.3.7     & R  &A\\
+\hline 4b  & Graceful degradation                       & C.3.8     & R  &NA\\
+\hline 5   & Artificial intelligence - fault correction & C.3.9     & NR &NA\\
+\hline 6   & Dynamic reconfiguration                    & C.3.10    & NR &NA\\
+\hline 7   & Modular approach                           & Table B.9 & HR &S\\
+\hline 8   & Use of trusted/verified software elements  & C.2.10    & HR &NA\\
+\hline 9   & Forward traceability between the software 
+             safety requirements specification and 
+             software architecture                      & C.2.11    & R  &S\\
+\hline 10  & Backward traceability between the software 
+             safety requirements specification and 
+             software architecture                      & C.2.11    & R  &S\\
+\hline 11a & Structured diagrammatic methods            & C.2.1     & HR &A\\
+\hline 11b & Semi-formal methods **                     & Table B.7 & R  &A\\
+\hline 11c & Formal design and refinement methods       & B.2.2, 
+                                                          C.2.4     & R  &A\\
+\hline 11d & Automatic software generation              & C.4.6     & R  &A\\
+\hline 12  & Computer-aided specification and design 
+             tools                                      & B.2.4     & R  &NA\\
+\hline 13a & Cyclic behaviour, with guaranteed maximum cycle time 
+                                                        & C.3.11    & HR &A\\
+\hline 13b & Time-triggered architecture                & C.3.11    & HR &NA\\
+\hline 13c & Event-driven, with guaranteed maximum 
+             response time                              & C.3.11    & HR &S\\
+\hline 14  & Static resource allocation                 & C.2.6.3   & R  &A\\
+\hline 15  & Static synchronization of access to 
+             shared resources                           & C.2.6.3   & - &NA\\
+\hline
+\end{tabular*}
+\end{table}
+
+ Note that 8 (Use of trusted/verified software elements) is the goal at
+system level but would be a loop if applied at the element level. A further
+Highly Recommended (HR) method 11a (Structured diagrammatic methods) is also
+marked as A simply because it is not possible given the restricted set of
+methods that are explicitly mentioned \footnote{see IEC 61508-7 C.2.1.1 for a
+discussion of the overall intent of Structured diagrammatic methods} to
+apply it directly - it can though be treated using the general intent (IEC
+61508-7 C.2.1.1) and the property contributions (IEC 61508-3 Table C.2) as a
+basis.
+ 
+\textbf{Property matrix generation}
+
+ The property matrix is not in any way a proof of conformance - note that we
+are deliberately ignoring the "only one of the alternate or equivalent
+measure should be satisfied" \footnote{see Table A.2 guidance at the end of the
+table} as we are not selecting methods but asessing potentials. The
+interpretation of the matrix is to derive a first indication at a
+qualitative level if all of the properties are addressed in some way. If a
+property is not addressed at all that would be a gap that mandates
+addtitional attention.
+
+\textbf{Contributions of selected methods Annex C Table C.2 - Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design:}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behaviour} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1   & - & - & - & - & X & - & X & X \\
+\hline 2   & - & - & - & - & - & - & X & - \\
+\hline 7   & - & X & X & X & X & X & X & X \\
+\hline 9   & X & - & - & - & - & - & - & - \\
+\hline 10  & - & X & - & - & - & - & - & - \\
+\hline 13c & - & - & - & X & X & X & - & - \\
+\hline
+\end{tabular*}
+\end{table}
+
+ While the selected methods indicate that a certain level of coverage has
+been achieved it also shows that some of the properties are weak in the
+sense of only being addressed in a single method. Note that this is a
+qualitative statement as the individual methods often only can cover a
+certain subset of overall capabilities of a systems in the first place - so
+it is a means for identification of gaps but \textbf{not} a statement of
+completness if all properties are covered.
+
+The second matrix is then created using the same concept but rather than
+addressing the overall element we allow for partial or modul level methods
+to be taken into account. That is this matrix is extended by methods that
+might be only used in parts of the lements or the elements creation process.
+
+\textbf{Potential additional methods of limited scope:}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behaviour} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1   & - & - & - & - & X & - & X & X \\
+\hline 2   & - & - & - & - & - & - & X & - \\
+\hline 3a  & - & o & - & o & o & o & o & o \\
+\hline 3b  & - & - & o & o & o & o & o & o \\
+\hline 4a  & - & - & - & - & o & - & o & o \\
+\hline 7   & - & X & X & X & X & X & X & X \\
+\hline 9   & X & - & - & - & - & - & - & - \\
+\hline 10  & - & X & - & - & - & - & - & - \\
+\hline 11a & - & o & - & o & - & o & - & - \\
+\hline 11b & o & o & o & - & o & o & - & - \\
+\hline 11c & o & o & o & - & o & o & - & - \\
+\hline 11d & o & o & o & - & - & - & o & - \\
+\hline 13a & - & o & o & - & o & o & - & - \\
+\hline 13c & - & - & - & X & X & X & - & - \\
+\hline 14  & o & o & o & o & o & o & - & - \\
+\hline Rank& 7 & 13& 9 & 10& 16& 13& 13& 9 \\
+\hline
+\end{tabular*}
+\end{table}
+
+ The selected methods are weighted with 3 (those that can be applied or have
+been applied on the element) and the additional methods (those that have
+only been applied in subsystems/modules of the element) are weighted as 1
+here and the cumulative contribution to the property listed in the last
+collumb as Rank \footnote{The weighting with 3 and 1 is based on personal
+judgement and should not be seen as anything solid - the weighting it self
+would need to be justified for any practical table assessment}.
+
+ The rational for this is that we asume that methods would not be deployed
+(e.g. formal methods) if there was not a need. So in this sense the
+pre-existing component development community will have reinforced the
+desireable properties by additional methods based on experience or lessons
+learned and thus these additional methods are worth evaluating with respect
+to specific contributions they provide for those subsystems/modules that
+have a higher potential to contribute to systematic faults.
+
+ This recording potentials rather than selecting methods is why we list
+equivalent methods (indicated by letters) as they will be contributing to
+different modules/subsystems in most cases.
+
+ The overal matrix of selected and additional methods now describes the
+property coverage of the element and against this serves as identification
+of gaps - a relative gap here is visible at \emph{Completeness with respect
+to software safety requirements specification} which may need additional
+measures to achieve a stuiable level of assurance.
+
+\textbf{Per method strategy selection}
+
+For each of the methods one next evaluates what strategy is possible. The
+treatement is listed in order of preference - applying a method as-is is
+prefered but not in it self an assurance of compliance \footnote{}. And as
+61508-3 Ed 2 Annex A introduction states:
+
+\begin{verbatim}
+   Given the large number of factors that affect software systematic 
+   capability it is not possible to give  an algorithm for combining 
+   the techniques  and measures  that will be correct  for any given 
+   application.
+\end{verbatim}
+
+  \begin{enumerate} 
+   \item \textbf{by applying methods to existing code "after-the-fact" without
+         modification}, which we consider permissible though IEC 61508 Ed2
+         does not explicitly make a statement to this ends.
+   \item \textbf{mapping existing methods to the intended contributions of
+         methods}.
+         The formal justification for this being stated in the introduction
+         to Annex A of 61508-3 Ed 2 \emph{Other measures and techniques may
+         be applied providing that the requirements and objectives have been
+         met. See Annex C for guidance on selecting techniques.}
+   \item or \textbf{by providing arguments why the reduced coverage of the
+         properties addressed by the proposed method set is tollerable.}
+         Which is implicitly stated as the methods applied must be suitable
+         for purpose - effectively this means that they must fit 
+         \begin{itemize}
+          \item the level of risk contribution of the element 
+          \item the actual technologies of the element so that the results
+                of applying specific methods is actually relevant.
+          \item into an overall set of methods to achieve the overall
+                inteended goal of the respective phase.
+         \end{itemize}
+  \end{enumerate}
+
+%TODO: treatement of 11a as -7 C.2.1.1 -$>$ goals + contributions
+
+The methods we now work out in detail are selected as examples of "selecting
+methods of the same category" here 3a and 3b as additional methods, the
+selection of a highly-recommended method here 7, the treatmend of a
+highly-recommended method as "only" additional method (11a) du to the strategy
+being \emph{mapping existing methods to the intended contributions of
+methods} and finally the treatment of a recommended method as additional
+method (14).
+
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{1,0cm}|p{9,8cm}|p{2.0cm}|p{1,0cm}|p{1,0cm}|}
+\hline     & Technique/Measure                          & Ref.      & Recom.
+& Select.\\
+\hline 3a  & Failure assertion programming              & C.3.3     & R  &A\\
+\hline 3b  & Diverse monitor techniques (with independence between  
+             the monitor and the monitored function in the same
+             computer)
+                                                        & C.3.4     & R  &A\\
+\hline 7   & Modular approach                           & Table B.9 & HR &S\\
+\hline 11a & Structured diagrammatic methods            & C.2.1     & HR &A\\
+\hline 14  & Static resource allocation                 & C.2.6.3   & R  &A\\
+\hline
+\end{tabular*}
+\end{table}
+  
+\begin{itemize}
+ \item 3a  Failure assertion programming:
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.1 Fault detection and diagnosis}\\
+         \emph{Aim: To detect faults in a system, which might lead to a
+                    failure, thus providing the basis for counter-measures 
+                    in order to minimise the consequences of failures.}\\
+         \emph{C.3.3 Failure assertion programming}\\
+         \emph{Aim: To protect against residual specification and
+                    implementation faults in software which adversely affect
+                    safety.}
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2.2.8 a), 7.2.2.10 a-4)
+     \item Design: 7.4.2.7
+     \item Verification: 7.9.2.12, Table A.2-3a, -7 C.2.6.2 
+    \end{enumerate}
+   \item Contribution potential:
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3a  & - 
+           & R2 \tiny{(Post-assertions may check compliance with detailed
+                       requirements)}
+           & -
+           & R2 \tiny{(Pre-assertions limit the input space)}
+           & R2 \tiny{(Post-assertions check for expected / acceptable 
+                       outputs)}
+           & R2 \tiny{(Pre-assertions limit the input space and hence the
+                       required test space)}
+           & R3 \tiny{(Effective for the targeted failures)}
+           & R3 \tiny{(Effective for the targeted failures)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Asessment Method/tool:\\
+         Automated/Coccinelle.\\
+         Scan the entire kernel for assertion programming pattters, count
+         them and determine the coverage of checked function calls. No
+         differenciation between pre/post checking respectively no specific
+         response is being verified (assertion.cocci). It is assumed that 
+         the response is resonable given code-review in the kernel and
+         the kernel coding-guidlines.
+   \item Usage:\\
+         Argument of addressing fault coverage at design level, argument for
+         self monitoring of code. 
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3a  & - 
+           & R1 \tiny{(Post-assertions may check compliance with detailed
+                       requirements)}
+           & -
+           & R1 \tiny{(Pre-assertions limit the input space)}
+           & R1 \tiny{(Post-assertions check for expected / acceptable 
+                       outputs)}
+           & R1 \tiny{(Pre-assertions limit the input space and hence the
+                       required test space)}
+           & R1 \tiny{(Effective for the targeted failures)}
+           & R1 \tiny{(Effective for the targeted failures)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item occurrences in allnoconfig subset: 
+           6311 assertion, 35717 function calls, 416 files, 138076 \gls{loc}
+     \item confidence in method: medium (it is not evaluating pre/post or
+                                         error response and script not yet
+                                         reviewed)
+     \item A contribution at the level of rigour R1 seems justified for A.2 3-a)
+    \end{itemize} 
+  \end{itemize}
+ \item 3b  Diverse monitor techniques (support for safety applications):
+ \item 7   Modular approach:
+ \item 11a Structured diagrammatic methods:
+ \item 14  Static resource allocation:
+\end{itemize}
+ 
+\textbf{Sepcify consolidation of method set}
+
+\textbf{For a particular application, the appropriate combination of
+        techniques or measures are to be stated during safety planning, with
+        appropriate techniques or measures being selected unless the note 
+        attached to the table makes other requirements.}
+
+\textbf{Specification of individual methods}
+
+\textbf{Acceptance and integration into element \gls{atc}}
+

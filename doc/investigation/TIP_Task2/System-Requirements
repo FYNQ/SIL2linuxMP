@@ -1,0 +1,128 @@
+
+7.10 E/E/PE system safety requirements specification
+
+7.10.1  Objective
+The objective of the requirements of this subclause is to define the E/E/PE
+system safety requirements, in terms of the E/E/PE system safety functions
+requirements and the E/E/PE system safety integrity requirements, in order
+to achieve the required functional safety.  
+
+
+System safety requirements
+
+Assumptions:
+ * Mixed criticality systems SIL2/SIL0 (QM)
+ * Multicore system 
+ * Grouping of tasks into NR_CPUS possible
+
+Defined:
+ * SC2/SIL2 for all safety related functions
+
+Requirements:
+ * Languages
+   - system functions provided in C and assembly language
+   - generators (e.g. bc) verified (e.g. in top level KBuild)
+   - tools extension (static instrumentation) compliant with software
+     elements
+ * API
+   - all system functions are at the highest SC/SIL claimed for the system
+   - No experimental API/features supported in privileged context
+   - No binary only extensions/blobs in system context
+   - System level configurations at runtime uses defined APIs only
+   - Present but unused functions addressed by
+     o exclusion by configuration
+     o analysis and testing
+ * Separation 
+   - Separation between system and application-space
+     o layer of protections analysis to establish isolation related hazards
+   - Separation of privileges (minimum 2 levels, user/root)
+   - Independent context for privilege levels.
+   - Only standard devices in system context
+   - Devices assigned to specific FCUs
+ * Asynchronous notification
+   - Allocation of asynchronous interrupts to specific computing entity
+     (e.g. CPU core)
+   - Priorities of interrupts
+   - Bounded interrupt response times for high-priority interrupts
+   - Bounded scheduling delays for high-priority tasks (timer interrupt)
+ * Dynamic memory 
+   - Physical memory managed by system
+   - Allocation of RAM Banks to tasks/task-groups (physical separation)
+   - Limits on allocation for non-privileged tasks/task-groups
+     (enforced limits)
+   - User allocation in virtual address space only
+   - System memory locked in physical RAM
+   - Critical user memory can be locked in physical RAM
+     o bounds on maximum locked memory for user-space tasks
+ * Devices
+   - Standard devices managed by system 
+   - Non-standard device interrupts managed by system
+   - Standard drivers executed in privileged (kernel) context
+   - Non-standard drivers executed in user-space (e.g. UIO)
+
+review note andi: should UIO also include "high-complexity" drivers or
+	something like that? Maybe we find some driver that is a mess but
+	just too complex to deal with -- e.g. a driver for some measurement
+	card -- this could then be pulled into UIO and reduce the work on
+	the kernel?
+
+ * IPC
+   - IPC honors separation of task/task-groups (e.g. cgroups/namespaces)
+   - Limited/monitored IPC between tasks of different task-groups
+
+review note andi: what does monitoring include? 
+
+   - Only standard IPC mechanisms are provided by system
+   - Non-standard IPC in unprivileged space only
+ * User-space FCUs
+   - Safe API subset (depending on SIL/SC)
+   - Separation of task group resources 
+     o Monitored/enforced resource limits
+   - Priority based scheduling of tasks/task-groups
+   - Separation of task group namespaces
+   - Allocation of task group to specific CPU
+   - Allocation of task groups to specific CPU
+
+review note andi: kick out one of the two above?
+
+   - Tasks/task-sets of different (defined) priority
+     o Protection against unbounded priority inversion
+   - Separation of mass-storage
+
+review note andi: What protection do you have in mind? Can containers do that, or
+	do we need something else? imho it could also be possible to use disk
+	encryption, and each system function having it's own encrypted partition,
+	thus making sure that the wrong partition can't be read/written.
+
+   - Separation of task address spaces
+   - Monitoring of tasks/task-groups (generic exceptions)
+   - IPC 
+     o Limited/monitored IPC between tasks of same task-group
+ * Monitoring
+   - Self monitoring of system components
+     o Runtime checking of System/User-space boundary 
+     o System logging of critical events
+     o System response to critical events (e.g. OOM)
+   - System monitoring of tasks/task-sets
+     o System intervention on misbehaved tasks/task-sets
+   - System halt independent of task/task-set states possible
+
+Allocation to HW (partial)
+
+ * Separation
+   - Multicore - independence of Cores (duplicated resources)
+   - At least two instruction privilege levels provided by hardware
+   - Supports per-cpu interrupts
+ * Memory 
+   - DRAM (rambanks)
+     o independence of DRAM level registers
+     o OS-level address bits 
+     o Cache coloring (implicit)
+   - EDAC/ECC ??
+   - MMU
+   - supports common address space view
+ * High-resolution timer
+   Stable high-resolution timer (as detected/supported by PREEMPT_RT)
+ * Basic CPU level exceptions supported
+ * Ethernet and serial (RS232) supported
+ * Mass storage support (TODO: what ?)

@@ -1,0 +1,243 @@
+\documentclass{beamer}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Use-Case},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Use-Case}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{SIL2LinuxMP Linux Qualification - Use-Case}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{June 20, 2017}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Context}
+
+\begin{frame}
+\frametitle{What is SIL2LinuxMP?}
+
+\begin{itemize}
+ \item A collaborative industrial R\&D project of OSADL
+ \item Mitigation of business risk of partners by clarification
+       of key questions regarding pre-existing software 
+ \item First steps to a complete compliance route for complex
+       pre-existing FLOSS software
+ \item Formal adjustments of guiding standards
+ \item An adjusted set of measures and techniques
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Who is behind SIL2LinuxMP?}
+
+\begin{itemize}
+ \item Managed by OSADL eG
+ \item Operated by a consortium of industry partners
+ \item Supported by OSADL's accademic partners
+ \item Technical lead: OpenTech EDV Research GmbH, Austria
+ \item Certification Authority: TueV Rheinland
+ \item Safety Consultant: TueV Sued Rail
+\end{itemize}
+
+ The required changes amount to a paradigm change - we cannot
+handle this by simply tweaking traditional approaches
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL2LinuxMP Context}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/context.png}
+\vspace{0.5cm}
+\pause
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Process Overview - Big Picture}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/big_picture.eps}
+\end{center}
+
+\end{frame}
+
+\section{Process}
+
+\begin{frame}
+\frametitle{Generic Use-Case - Abstraction}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/scenario1.png}
+\end{center}
+\begin{itemize}
+ \item Safety application as pseudocode
+ \item "best-effort" estimation of OS-resource profile -$>$ assumptions
+ \item Defined analysis scope -$>$ impact-analysis -$>$ reuse
+ \item Systematic exploratory decomposition of Use-Case
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Development / Safety Lifecycle (DLC/SLC)}                                                   
+\begin{enumerate}
+ \item Classify each clause - mapping preparation
+  \begin{itemize}
+   \item Endorse as-is
+   \item Endorse with changes
+   \item De-scope
+  \end{itemize}
+ \item Provide mapping / interpretation
+  \begin{itemize}
+   \item Define the compliance route
+   \item Create the mapping
+   \item Interpret each clause
+  \end{itemize}
+ \item Document
+  \begin{itemize} 
+   \item Define terms, if necessary
+   \item Document any open issues
+   \item Request formal ack by the Certification Authority (CA), if necessary
+  \end{itemize}
+ \item Provide extensions where needed
+  \begin{itemize}
+   \item Formal introduction of selection
+  \end{itemize}
+\end{enumerate}
+  
+\end{frame}
+
+\begin{frame}
+\frametitle{DLC Adjusted for Software Selection}
+
+\begin{center}
+\includegraphics[width=5.2cm]{share/images/61508_3_figure6.png} 
+\pause
+\includegraphics[width=5.2cm]{share/images/DLC_split2.png}
+\end{center}
+
+Selection has been formalized in the context of 61508-1 Ed 2 as Clause 7.X
+"E/E/PE safety-related software element selection" 
+\end{frame}
+
+\begin{frame}
+\frametitle{Pre-existing Elements}
+\begin{enumerate}
+ \item Develop elemenet potentials
+  \begin{itemize}
+   \item What can the element contribute
+   \item What assurance could it provide for these contributions
+  \end{itemize}
+ \item Manage dependencies
+  \begin{itemize}
+   \item Determine dependencies on other elements / tools
+   \item Determine dependencies on methods / techniques and/or metrics
+   \item Document dependencies
+  \end{itemize}
+ \item Potential architecture impact
+  \begin{itemize} 
+   \item Which elements cannot be co-located
+   \item Which elements contribute to the same safety function
+   \item At what level / layering can elements contribute
+  \end{itemize}
+\end{enumerate}
+  
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL2LinuxMP High-Level Architecture}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/arch4_div_hard.png}
+\end{center}
+
+\begin{itemize}
+ \item Develop potentials -$>$ architecture dependencies
+ \item Group elements -$>$ logical isolation needs
+ \item Select suitable mechanisms -$>$ Partitioned architecture
+ \item Multicore-HW is still an open issue though
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item Process decomposition is mostly clarified
+ \item Procedure outlines mostly available - some interation will be needed
+       once we actually apply all steps to the Use-Case
+ \item The key contributions of SIL2LinuxMP are:
+  \begin{enumerate}
+   \item Full mapping / interpretation of Route $3_S$
+   \item Amendments and clarification for pre-existing elements
+   \item Hazard-driven decomposition of an abstract Use-Case / Design Requirement Mission (DRM)
+   \item High level of tools and assurance data automation
+   \item Outstanding: Verification of process by certifying an actual system
+  \end{enumerate}
+\end{itemize}
+
+ We currently expect that SIL2LinuxMP will be technically done with respect
+to the SW stack by Q1 2018, but there are large uncertainties regarding HW
+and what impact they will have. 
+
+\end{frame}
+
+\end{document}

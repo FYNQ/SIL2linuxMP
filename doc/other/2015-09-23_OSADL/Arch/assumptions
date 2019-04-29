@@ -1,0 +1,21 @@
+
+Hardware assumptions (incomplete)
+
+ Hardware limits monitored (thermal, voltage)
+ Operation atleast within spec (frequency,vibration,radiation)
+ Robust priviledge level enforcement (2-levels)
+ Multicore assumptions:
+   Shared units are known
+   HW isolation support sufficiently reliable (MMU/TLB,Cache-sets,MESI,...)
+   Per-cpu timers/timer-interrupt
+    
+
+Software support assumptons
+
+  Mainline support for hardware features in use
+  Priviledged operations limited to core-system 
+  Isolation:
+    RAM-bank/Cache colloring/Cache partitioning -$>$ PALLOC
+    User-space independence -$>$ replication of core libs per container
+    ASR -$>$ side-effect freedom on shared resources (Core-0, kernel)
+    Virtualized device support -$>$ veth for IPC

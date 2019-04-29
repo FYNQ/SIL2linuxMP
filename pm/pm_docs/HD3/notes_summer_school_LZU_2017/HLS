@@ -1,0 +1,109 @@
+
+Summary of the SACs found by the first round of analysis based
+on the initial design inent only. The SACs show some 
+inconsistency due to human error (SAC 3 missing, SAC 10 was duplicated !)
+but we left this in here - the summary table and relatively
+trivial consistency checks uncovers things like this easily
+Never the less automation would of course be adviseable with 
+respect to managing such trivial issues as uniq IDs.
+
+Monitor:
+0  UP   Adequate instalation commisioning assumed
+1  DOWN Periodic reporting of monitor shall be provided
+2  DOWN Periodic plausibility check for changes in hallway based on previous
+        features detected
+4  UP   Appropriate operational procedures ensuring timely activation
+5  DOWN A controled feature source (e.g. a blinking light) shall be provided
+6  DOWN Trending over observations sshall be provided
+7  DOWN A unrecoverable failure of the detection system shall leed to
+        issuing an alarm
+
+Detect Bicycle: (ID was detected in use twice -> 10 and 10B)
+8  DOWN Timing of observations shall be recorded
+9  DOWN Timeout supervision shall be provided
+10 DOWN Detection status shall be record
+10B UP  A well defined bicylce feature set assumed available and tested
+11 UP   Bicylce feature set assumed to be re-verified periodically
+12 DOWN Unclassified objects shall be recorded
+13 UP   Bicylce feature set assumed to be partitioned into
+        resonable subsets
+14 DOWN bicylce detection shall be based on satisfying a valid
+        subset of bicylce features.
+15 DOWN the level of detection assurance shall be recorded.
+16 DOWN Processing times shall be monitored and trended.
+17 UP   Adequate performance evaluation of detection technology assumed
+
+Detect Parking:
+18 DOWN Speed of objects shall be estimated/recorded
+19 DOWN Invariant hallway features shall be checked for periodically. 
+20 DOWN Empty halway shall be detected and recorded.
+21 DOWN Bicycles shall be tracked (position and speed) from entry to exit,
+        dissapearing bicylcles detected.
+22 DOWN Status shall include the current number of objects considered parked
+        and moving as well as the number of bicycles considered parked and
+        moving.
+3  DOWN process time and transition shall be recorded
+23 DOWN Permissible processing sequences or process relatios shall be
+        provided for sanity checking.
+24 DOWN Parking or non-parking of monitored objects shall be included in
+        object status (ensures continuous operation of Detect-Parking)
+25 DOWN Average object speed shall be analyzed based on status
+        records.
+26 DOWN Synchronous parking of multiple objects, notably all
+        objects, shall be treated as a suspected error case.
+27 DOWN State updates of objects shall be periodic and temporally
+        monitored (variance, maximum).
+
+Alarm:
+28 DOWN The alarm capability shall be periodically invoked in a way not
+        false-alarming humans but allowig verification of function.
+29 DOWN The alarm media (optical, acoustic) shall be monitored for
+        necessary intensity of alarm
+30 DOWN If alarm media found congested at a critical level the alarm shall
+        be issued ensuring that it can still be noticed.
+31 DOWN The alarm capability shall be invoked at varying intensity.
+32 UP   The alarm is assumed to be of specified intensity initially.
+33 DOWN The alarm media monitoring shall be trended/sanity checked for underreading
+34 DOWN The alarm capability shall be invoked for a defined time during testing
+35 DOWN Only one function for invocation of the alarm shall be in use (same for
+        testing and actual alarm)
+36 DOWN Test-conditions shall be directly derived from parking detection.
+37 DOWN Alarm status shall be recorded
+
+The list of SACs is taken as a first design refinment, all of these SACs extend
+the initial design intent in the one or other manner, some course grain and some
+a very detailed level. 
+
+To derive the Technology agnostic derived item list we need to consolidate
+the SACs - some might be similar, some even redundant, some so 
+closely related that they could be rewritten as one some noted
+in the HAZOP items (e.g Detect-Parking:Less Note: HLS_21 and HLS_18 can
+probably be joined) this will be determined during consolidation. Sometimes
+the seemingly obvious consolidation of SACs is actually not helpful
+so it is better to note it only as an option and see what the desing
+process emits.
+
+In principle we can consolidate SACs by:
+ * Ad-hoc engineering judgement
+ * Classification by ad-hoc categories
+ * Classification by documented attributes
+We prefere the 3ed method, but it depends of course on the number
+of SACs and how "obvious" grouping may or may not be - in any 
+cas the semi-formal "documented attributes" will not hurt and for sure
+increas your understanding of the system under fault condition. If one
+has more than a few dozen SACs arguably the 3ed method becomes
+a mandatory pre-requisite to the grouping or one simply does not have
+a broad enough understanding of the fault behavior. This is what
+we develop in the next 2 sections which describe the three
+options by examples.
+
+In deriving items from SACs the SACs provide a mini-specification and
+that may imply that this needs to be generalized or explained
+so for derived elements we suggest extending the HAZOP with the formal
+keyword "Origin" which lists the relevant SACs and any other information
+that has been gathered along the way (e.g. close relations of SACs, etc)
+Note that SACs that extend the design are protections at the 3ed level
+SACs that refine existing SACs are still SACs at the second level
+of extension (different criticality). Such corrections/refinments of SACs
+should be taken into account in lower level references.
+

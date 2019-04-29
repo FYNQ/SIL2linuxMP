@@ -1,0 +1,79 @@
+\documentclass{scrartcl}
+
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.9}% supress warning
+
+\begin{document}
+
+\section{Introduction}
+In this document, we want to present a supportive method for tool assessment by investigating the usage of certain tools in Linux Kernel Development.
+\\
+For this, we employ quantitative methods only.
+
+\section{Data Extraction}
+We chose a simple approach to data extraction, based solely on the git log of a recent (v4.19-rc2) linux-stable tree.
+
+\subsection{Release Versions}
+\texttt{git log v<release> --grep <filter> --oneline} and count the results for each Linux release.
+
+\subsection{LTS Versions}
+\texttt{git log v<lts-release>..linux-<lts-release>.y}
+
+\section{Preliminary Results}
+
+\begin{figure}[h]
+	\centering
+	\input{aggregated_zero.tex}
+	\caption{Patches in Releases}\label{fig:zero}
+\end{figure}
+Figure~\ref{fig:zero} shows the accumulated number of patches, mentioning the tool, for each release version. One can see from it, that the amount of patches in the mainline kernel differs by orders of magnitude.
+We even had to exclude sparse in this plot, to maintain readability. Sparse has around 6000 commits at this point.
+
+\begin{figure}[h]
+	\centering
+	\input{backports.tex}
+	\caption{Backported Patches}\label{fig:backports}
+\end{figure}
+
+\begin{table}[h]
+	\centering
+	\input{backport_percentage.tex}
+	\caption{Percentage of Backports}\label{tab:percentage}
+\end{table}
+
+In figure~\ref{fig:backports}, we illustrate the varying amount of backports per tool, per long term release.
+We further show these differences in table~\ref{tab:percentage}.
+
+Little to no correlation between this and~\ref{fig:zero} can be seen, indicating a difference of these tools in functionality and usage.
+The first assumption is trivial to prove by qualitative analysis, the latter requires more effort and deeper analysis.
+
+\section{Known Issues}
+The grep filters are known to be weak (high FP rate, high FN rate, more thorough analysis needed)
+
+False Assumptions: We do not want to argue that patches should be backported more, just on tool usage, adoption and investigate the development process.
+
+\section{Next Steps}
+
+Nicholas mentioned that grepping for coccinelle in the commit message might be insufficient, often cocci is only mentioned in the patches after the \texttt{--} (but not included in the final commit message in the repository).
+
+Nevertheless, that does not invalidate the fact above (it might only skew the use of coccinelle that we would assume from the number of commits with coccinelle that we observed).
+
+There are multiple explanations why the coccinelle patches are not backported:
+\begin{itemize}
+	\item The commits that mention coccinelle are refactorings.
+	The use of coccinelle is not to fix stuff, but to refactor and clean-up code that was not `broken', only written confusingly.
+	These patches are not intended to be backported.
+
+	\item The commits that mention coccinelle are fixing only newly introduced warnings (on new code).\\
+	$\rightarrow$ The new coccinelle warnings are already fixed during the merge window/rc development phase.\\
+	$\leftrightarrow$ There is no need to backport the fixes.
+
+	\item The maintenance and backporting process ignores those bug-fixes.
+
+\end{itemize}
+
+Looking at the characteristics of the patches (with a random sample on the recent releases) could verify how large the three different classes are; if the third class is large, we would have identified a process issue. If the second class is large, we can assess that coccinelle is continuously used during development before the release.
+
+\end{document}

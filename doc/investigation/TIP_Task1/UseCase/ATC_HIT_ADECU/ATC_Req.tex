@@ -1,0 +1,374 @@
+\section{System Acceptance Test Requirements Specification}
+
+From the overall system requirements specification for the ADECU,
+the SRS SIL2LinuxMP shall be the basis.
+
+Ideally the requirements specification are the glue logic from top level
+requirements to standards or generic (COTS) components there is no intent
+to duplicate standards here - references to respective standards are
+give when seen necessary.
+
+ As the SRS is not yet available in its entierty, basically the documentation
+ of the prototype was used as far as it pertains to software components along
+ with specific requirements concerning generic HW/SW components and tools.
+
+ Starting at the SRS requirements and a set of implied requirements those that
+ can be satisfied by standardized components are mapped to the appropriate
+ standards, all other requirements are detailed as far as reasonably possible
+ or references to further detailing documents given. This is notoriously
+ incomplete, but these seems to be an inherent problem. This requirements
+ specification cover no application specific requirements out side the scope
+ of generic OS related applications (generic UNIX capabilities and services).
+ Specific requirements are only considered as far as they affect generic
+ components (e.g. libraries)
+
+ Note on tractability: in some cases traces can be shown back to the
+ requirements from the SRS only specific extensions are included here.
+
+\subsection{General Requirements}
+
+\subsubsection{Introduction}
+
+ As CCP anticipates utilization of FLOSS/COTS components, adjustments in
+ project structure and management as well as configuration management and
+ development practice are needed. This set of requirements covers the
+ FLOSS/COTS related requirements that impact the OS specifics, based on
+ the adjustment of the overall development methodology to fit FLOSS/COTS
+ integration needs.
+
+ Critical aspects targeted with this requirements set are:
+
+\begin{itemize}
+ \item preventing de-coupling from community efforts
+ \item maximize utilization of community performance/test data
+ \item ensure efficient access to relevant information within the CCP team
+ \item feeding back generic (non product specific "distinguishing" developments to the respective communities
+ \item establishing basic rules to ensure long term availability
+ \item evading of legal conflicts due to license violations
+ \item building awareness on what might be critical and thus should be flagged for in depth review by legal staff.
+\end{itemize}
+
+\textbf{Reference Material}
+
+ This is still somewhat incomplete though a starting point never the less
+
+\begin{itemize}
+ \item GPL V2 http://www.gnu.org/copyleft/gpl.html
+ \item LGPL V2 http://www.gnu.org/copyleft/lgpl.html
+ \item Debian Policy Guidelines http://www.debian.org/doc/debian-policy/
+ \item OSD http://www.opensource.org/docs/osd
+ \item OSD Rational: http://www.opensource.org/docs/definition.php
+\end{itemize}
+
+\subsubsection{Generic COTS related requirements}
+
+ See SIL2LinuxMP SRS
+
+\subsubsection{Generic Security related requirements}
+
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 258.1 \\
+\hline Origin      &  \\
+\hline Synopsis    & Malicious attacker shall not be able to affect safety-related functionalties over Ethernet.\\
+\hline Description & Linux and the userland shall have functionalities and shall be configured to protect from malicious attackers over Ethernet. \\
+\hline Comment     & The assumed attack points would be Ethernet. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\subsubsection{Generic Dependability related requirements}
+ 
+ De-scoped for acceptance testing
+
+\subsubsection{Generic QA/CM related requirements}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & XXX \\
+\hline Origin      & Top \\
+\hline Synopsis    & All subsystem requirements shall be specified \\
+\hline Description & For each subsystem/component/element requirements are
+                     to be provided in a traceable form.\\
+\hline Comment     & top level QA/CM requirements hook.\\
+\hline Type        & GCR\\
+\hline Checking    & review (bad checking - too complex...)\\
+\hline
+\end{tabular*}
+\end{table}
+
+\subsection{Kernel Requirements}
+
+\subsubsection{References}
+
+\begin{itemize}
+ \item Single Unix Specification Version 3 susV3-2002
+ \item IEEE 1003.1-2001 System interface specification
+ \item IEEE 1003.13 real-time (don't have the date of 1003.13)
+ \item HSE RR1336 2001
+ \item Kernel Selection Criteria (TODO)
+ \item Kernel Configuration documentation (TODO for kernel provider)
+ \item Documentations/* in the linux-stable source tree.
+ \item ... probably still a bit ocnomplete.
+\end{itemize}
+
+\subsubsection{Generic Kernel Requirements}
+
+The following are required in ADECU in addition to kernel requirements in SIL2LinuxMP SRS.
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 258.10 \\
+\hline Origin      & 258.1 \\
+\hline Synopsis    & Packet filter support \\
+\hline Description & The Linux kernel shall be capable of filtering incoming packets via Ethernet\\
+\hline Comment     & The user programs shall receive only designated types of packets. The other packets shall be discarded by the kernel. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 258.11 \\
+\hline Origin      & 258.1  \\
+\hline Synopsis    & Traffic shaping support \\
+\hline Description & The Linux kernel shall be capable of shaping traffic\\
+\hline Comment     & --  \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 258.12 \\
+\hline Origin      & 258.1  \\
+\hline Synopsis    & Traffic control per connection \\
+\hline Description & The Linux kernel shall be capable of controling connection based on the frequency of packets for each connection\\
+\hline Comment     & Excessive communication should be ignored or discarded to protect from DoS attacks. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+
+\subsubsection{Generic Driver Support Requirement}
+
+ Networking is not covered here (see above) due to its particularity in the 
+ UNIX environment of being included in the kernel core. This is technically
+ slightly inconsistent but yields a better structure we believe.
+
+ Note that a number of native drivers might be available that are not
+ listed here - it is assumed though that only those specified here
+ are active (configured) in a deployed system. For development
+ and/or test setups additional drivers may be involved.
+
+ The requirements that are identical to CCP requirements have the same numbers
+ as those in CCP.
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+ \hline Req         & 125.2 \\
+ \hline Origin      & Dependability  \\
+ \hline Synopsis    & Staging drivers are to be disabled \\
+ \hline Description & Staging drivers are known to be not only instable but may 
+              adversely impact overall kernel functionality and 
+              stability. No staging driver shall be in use or configured. \\
+ \hline Comment     & If it really turns out to be unavoidable then a rigorous
+          check of the driver would be needed, but if at all possible
+          this should be avoided. \\
+ \hline Type        & FUR \\
+ \hline Checking    & module test \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.3 \\
+\hline Origin      &  \\
+\hline Synopsis    & MMC/SD/SDIO card support \\
+\hline Description & SD cards are in use as mass storage devices and should
+             be supported appropriately \\
+\hline Comment     & No details available yet - see this as a place holder \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.4 \\
+\hline Origin      & 125.3 \\
+\hline Synopsis    & MMC/SD/SDIO card write cycles exceeding 10E7 \\
+\hline Description & The SD cards in use shall have industry grade characteristics
+              and support atelast 10E7 write cycles. \\
+\hline Comment     & Note that even 10E7 is not much so commit intervals of selected
+          filesystems must be carefully chosen so as to achieve a resonable
+          life expectation of the SD cards. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.5 \\
+\hline Origin      &  \\
+\hline Synopsis    & Health monitoring (as far as available in mainline kernel
+           pertaining to the selected hardware) shall be enabled \\
+\hline Description & Many drivers/subsystems provide health monitoring capabilities
+              that are suitable for production systems (low overhead , low
+              data rates) as far as such monitoring is available it should
+              be enabled. \\
+\hline Comment     & ...and of course also tested. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.6 \\
+\hline Origin      & 125.5 \\
+\hline Synopsis    & Watchdog Timer Support \\
+\hline Description & A Watchdog Timer is to be supported so as to allow to
+               bring the CCP into a defined state if software/system level
+               errors occure. \\
+\hline Comment     & No details available yet - so this needs updating  \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.7 \\
+\hline Origin      &  \\
+\hline Synopsis    & SPI support \\
+\hline Description & All SPI interfaces shall be supported concurrently \\
+\hline Comment     & Currently all the special purpose devices are conncected
+          via SPI, thus full support for SPI is mandatory. All available
+          SPI interfaces (4 ?) are to be supported concurrently. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.8 \\
+\hline Origin      & 125.7/125.5 \\
+\hline Synopsis    & Debug support for SPI drivers \\
+\hline Description & Debugging support for SPI shall be available atleast on the
+               deelopment system. As far as permissible it may be retained for
+               production systems. \\
+\hline Comment     & If SPI debugging can be left on for production is to be
+           evaluated/tested - not sure at this point. \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.9 \\
+\hline Origin      &  \\
+\hline Synopsis    & I2C support \\
+\hline Description & On board I2C controlers are to be supported \\
+\hline Comment     & No details availabl yet - so this needs updating \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125.10 \\
+\hline Origin      & 125.9/125.5 \\
+\hline Synopsis    & SPI debuging (Core,bus,algorithm) shall be enabled for development
+            system \\
+\hline Description & The full capabilitiees of SPI debugging shall be available
+               atleast in the development system. IF performance impact is
+               tollerable it may be retained for production systems \\
+\hline Comment     & No details availabl yet - so this needs updating \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 256.1 \\
+\hline Origin      &  \\
+\hline Synopsis    & CAN support \\
+\hline Description & On board CAN controllers are to be supported \\
+\hline Comment     & CAN controller as well as CAN protocol shall be supported \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+
+
+\subsection{OS Requirements}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & XXX \\
+\hline Origin      &  \\
+\hline Synopsis    & busybox shall be supported in the core\\
+\hline Description & A busybox based root filesystem is to be provided for
+                     the ADECU core.\\
+\hline Comment     & Using .so libs\\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & XXX \\
+\hline Origin      &  \\
+\hline Synopsis    & minimum SIL2 busybox shall be provided\\
+\hline Description & A busybox based RTE (ramdisk) is to be provided for
+                     the SIL2 Container.\\
+\hline Comment     & Using .so libs and only the bare minimum services
+                     configured for the specific Use-Case.\\
+\hline Note        & \textbf{TODO: minimum BB config} \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & XXX \\
+\hline Origin      &  \\
+\hline Synopsis    & Stable Debian GNU/Linux for SIL0\\
+\hline Description & A Debian GNU/Linux based root filesystem for
+                     the SIL0 container shall be provided.\\
+\hline Comment     & operating from a seperate mass-storage media\\
+\hline Note        & \textbf{TODO: specific Debian config} \\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}

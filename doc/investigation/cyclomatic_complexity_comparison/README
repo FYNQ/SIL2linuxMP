@@ -1,0 +1,138 @@
+This is just a first step looking into the difference between the cyclomatic
+complexity as caclulated by static code analysis (pmccabe) and the gcc-plugin.
+The difference is expected to be rather small due to the fact that
+pre-processor macros and inlines are already resolved in the gcc-plugins 
+calculation.
+
+For now only the fixed output for both tools for v4.9.8 is used, and the
+filenames are hardcoded in the comparision script, thus it only has to
+be executed:
+
+andi@sunnyside:~/working_git/SIL2/andi/doc/investigation/cyclomatic_complexity_comparison$ python3 CC_compare.py
+GCC GREATER: cpuhp_reserve_state: 3 < 4
+DIFF: 1
+SAME CC: resource_list_create_entry: 3
+WARNING: inat_get_avx_attribute in pmccabe but not gcc-plugin output!
+PMCCABE GREATER: allocation_policy_show: 5 > 4
+DIFF: 1
+SAME CC: e820_reserve_setup_data: 3
+SAME CC: __bitmap_andnot: 3
+SAME CC: perf_register_guest_info_callbacks: 1
+SAME CC: send_sigurg_to_task: 2
+SAME CC: rb_erase: 2
+SAME CC: walk_system_ram_res: 4
+SAME CC: pgd_alloc: 4
+SAME CC: move_vma: 16
+<SNIP>
+
+The output just runs over all functions in the pmccabe output, so for 8308
+funcitons:
+
+andi@sunnyside:~/working_git/SIL2/andi/doc/investigation/cyclomatic_complexity_comparison$ wc -l pmccabe_v4.9.8 
+8308 pmccabe_v4.9.8
+
+out of those, 5451 have the same cyclomatic complexity as calculated by
+the gcc-plugin:
+andi@sunnyside:~/working_git/SIL2/andi/doc/investigation/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "^SAME CC: " | wc -l
+5451
+
+So for 65% it is exactly the same.
+
+NOTE: I did use different configs for pmccabe and gcc-plugin, so this has to be
+re-done at some point with the exact same configs...
+
+Next, in the output we have lines that start with "WARNING:" that's the functions that are in
+the pmccabe output but not in gcc-plugins, so basically functions that were inlined (explicitly
+as well as implicitly) and user-space tools:
+
+WARNING: printf in pmccabe but not gcc-plugin output!
+
+so printf won't be in the gcc-plugin as those are not built using the plugin...
+another example are macros that were resolved:
+
+WARNING: SYSCALL_DEFINE0 in pmccabe but not gcc-plugin output!
+
+makes sense that this is not there anymore either...
+*probably* also inlines, did not verfiy that yet though.
+
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "WARN" | wc -l
+295
+
+And we have functions were the cyclomatic complexity is greater for one of the two tools:
+
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "GCC GREAT" | wc -l
+1571
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "PMCCABE GREAT" | wc -l
+688
+
+In addition, if on of either tools is greater the CC_compary.py prints the
+difference, here is a quick histogram of the difference in the CC:
+
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py  | grep DIFF | cut -d ":" -f2 | sort -n | uniq -c
+   1205  1
+    386  2
+    296  3
+    124  4
+     54  5
+     41  6
+     21  7
+     24  8
+     12  9
+      7  10
+      9  11
+      7  12
+     13  13
+      6  14
+      6  15
+      5  18
+      2  19
+      1  20
+      1  21
+      1  27
+      1  29
+      1  32
+      1  40
+      1  62
+      3  64
+      6  65
+      3  66
+      9  67
+      1  68
+      1  69
+      1  72
+      1  73
+      4  128
+      1  134
+      1  195
+      1  201
+      1  258
+      1  259
+
+
+While the majority is -- unsurprisingly not very far apart, we do have some big differences as well, so lets look at those:
+
+GCC GREATER: alloc_large_system_hash: 19 < 278
+DIFF: 259
+
+GCC GREATER: rhashtable_init: 16 < 274
+DIFF: 258
+
+GCC GREATER: dma_generic_alloc_coherent: 9 < 210
+DIFF: 201
+
+GCC GREATER: kmem_cache_open: 18 < 213
+DIFF: 195
+
+GCC GREATER: slab_order: 4 < 138
+DIFF: 134
+
+GCC GREATER: wb_min_pause: 6 < 134
+DIFF: 128
+
+Those cases were the gcc-plugin gets the higher complexity, the highest I could find for pmccabe is:
+
+PMCCABE GREATER: chacha20_block: 36 > 4
+DIFF: 32
+
+I looked into the code, but I could not come up with a reasonable explaination
+ad-hoc... that will need further investigation why this is happening...

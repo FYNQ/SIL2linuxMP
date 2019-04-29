@@ -1,0 +1,693 @@
+
+		migrate_disable - topology control primitives
+		=============================================
+
+Copyright 2014 OSADL 
+   Author:   Nicholas Mc Guire
+  License:   The GNU Free Documentation License, Version 1.2
+               (dual licensed under the GPL v2)
+Reviewers:   NONE
+Written for: 3.12
+
+CONTENTS
+
+1. Introduction
+2. Why migration ?
+3. The Design
+4. Semantics
+5. Implementation
+6. Some Examples
+7. Guidelines 
+
+
+1. Introduction
+ 
+ Beginning with the 3.0 release of PREEMPT-RT the -rt patch-set introduced
+ a topology management primitive: migrate_disable(). This allows consistent
+ references of per-CPU variables rather than relying on the implied migration
+ disabling of e.g. preempt_disable(). migrate_disable potentially allows to
+ handle per_cpu objects without the need stall -rt by disabling preemption.
+ Potentially because migrate_disable is not a data lock, rather it is a 
+ pure topology lock - thus ensuring that per_cpu references stay in scope
+ - safe concurrent access is to be handled as usual by appropriate 
+ data related locks.
+
+ Topology management
+  With multi-core being de-facto the norm the cost of cross-core and 
+  especially cross-socket access can no longer be ignored. Topology needs to
+  be explicitly considered when looking at data objects and potential call 
+  paths. Currently topology management is quite limited in Linux. One can pin 
+  tasks to cores and numa aware memory access is provided but the basic 
+  assumption in the kernel is that tasks that are not explicitly pinned 
+  (e.g. pthread_setaffinity and friends) are free to be pushed around as 
+  load-balancing might see fit. To take care of per_cpu issues - which are 
+  assumed to be short-running, it is tolerable to simply prevent preemption
+  for the duration of a live per_cpu reference. For non-RT that is fine, this 
+  is a potential source of latency, but in a range that is seen to be 
+  acceptable. For RT kernels this changes. Why ? because the primitives that
+  are in use to protect per_cpu objects partially are transformed into 
+  preemptible primitives to ensure that rt-priorities can be honored and 
+  thus would allow for inconsistency of per_cpu references if migrated while
+  holding a non-rt safe lock which implied migration protection.
+
+ Concurrency management
+  concurrency management primitives are designed with the assumption that they
+  protect concurrent access to shared data objects, but they are not designed
+  with the assumption that a data object being protected could go out of 
+  (topologic) scope or be otherwise invalidated "under the hood" - so 
+  concurrency management primitives are simply put not topology aware. That 
+  said, kernel space concurrency management primitives "solved" this problem
+  by implicitly preventing migration and thus, even if a per_cpu object is 
+  referenced no further measures to manage topologic issues is needed. This 
+  is to some extent a limitation of non-PREEMPT_RT rather than a feature. 
+
+ actually not really an RT issue but...
+  The introduction of topology sensitive objects has incurred an increase of
+  the overall complexity - though it has not at the same time introduced 
+  suitable management primitives. Currently locking primitives are in use
+  to protect per cpu data objects that also disable preemption and with that
+  implicitly migration. With PREEMPT-RT that changes as many of the lock
+  primitives now become preemptible.
+  To resolve this lack of explicit topology management primitives the -rt 
+  patch-set introduces the migrate_disable/enable primitives and some helpers
+  along with it that allow to explicitly disable migration while not 
+  disabling preemption.
+
+  There are though concerns with introducing the rt-specific 
+  migrate_disable/enable primitives in the general kernel:
+
+   "Make migrate_disable() be a preempt_disable() for !rt kernels. This
+    allows generic code to use it but still enforces that these code
+    sections stay relatively small.
+
+    A preemptible migrate_disable() accessible for general use would allow
+    people growing arbitrary per-cpu crap instead of clean these things
+    up." PeterZ LKML
+
+  Essentially though it would be needed in non-rt as well - enforcing reasonable
+  use is though not the job of a topology management primitive just as 
+  unreasonably large critical sections can not be handled by concurrency 
+  management primitives but rather are to be handled at the engineering level.
+ 
+  In this sense:
+
+    #define get_cpu()       ({ preempt_disable(); smp_processor_id(); })
+    #define put_cpu()       preempt_enable()
+
+  is much more invasive than should be necessary. It should be
+
+    #define get_cpu()       ({ migrate_disable(); smp_processor_id(); })
+    #define put_cpu()       migrate_enable()
+
+  as provided by the get_cpu_light()/put_cpu_light() primitives in -rt.
+  though the actual implementation of migrate_disable/enable have a
+  significantly longer runtime which limits the effectiveness of replacing
+  preempt_disable by migrate_disable (more on this in the implementation 
+  section) due to the need to take care of CPU hotplug issues.
+
+
+2. Why Migration ?
+
+ Problem being addressed by migrate_disable
+
+  * retaining the migration protection properties of the non-preemptive locks
+  * preemption safe per cpu access
+  * preemption safe per cpu locks
+
+
+ Locks and managing migration:
+
+  As long as access to an object is globally visible in a system we have pure 
+  concurrency issues to handle. With growing physical system sizes and the 
+  distributed nature of resources, problem partitioning becomes a necessity 
+  to cope with complexity. Constraining the visibility of data objects to a 
+  subset of computing resources on the other hand is not related to concurrent
+  access - actually one can view topologically constraint objects like per_cpu
+  as minimizing concurrency issues as the probability of local contention is 
+  simply smaller than of global contention (lower probability of contention 
+  actually occuring). Migration with held locks on 
+  globally referencable objects is perfectly fine so in this sense it also 
+  makes little sense for concurrency management primitives in general 
+  to prevent migration. Problems only pop up as soon as references are local
+  and thus consisteny only preserved if the task is not pushed to a different
+  cpu while holding a local reference.
+
+   The problem of locking and migration is actually orthogonal and needs 
+  independent treatment - and maybe more important - independent consideration
+  during design of code. 
+
+  To show in what way they are orthogonal lets consider a concurrent access
+  to a local data object:
+
+  1 case)
+
+                access
+       |     |  per_cpu  |    |
+     lock   pin        unpin unlock
+
+  would be safe - the properties required are
+   * references are valid (by pinning)
+   * access is consistent/exclusive (by locking)
+  a concurrent access is blocked by the lock and once any thread acquired the 
+  lock it would enter the migrate disable section exclusively - so both
+  properties hold. If migration were to happen between the locking and
+  the pinning the per_cpu object of the new CPU would be used and all is fine.
+
+  2 case)
+
+                access 
+       |     |  per_cpu  |    |
+      pin  lock       unlock unpin
+   
+  would also be safe - 
+   * access is consistent/exclusive 
+   * references are valid
+  as the task is pinned during the exclusive (lock protected) access the 
+  data is guaranteed to be consistent. 
+
+  3 case)
+             
+               access 
+      |     |  per_cpu  |    |
+     lock  pin       unlock unpin
+
+  still safe ! though strange. access between pin and unlock provides both 
+  required properties. A concurrent access would pin the task and block in the 
+  lock, after the first task releases the lock the unblocked task would get
+  consistent access until it unpins which is longer than the time the lock
+  is held - so again consistent and exclusive. 
+  
+  4 case)  
+             
+               access 
+      |     |  per_cpu  |    |
+     pin  lock        unpin unlock
+
+  safe (and strange) as well !  
+ 
+  so locking and migration protection are orthogonal as claimed with respect
+  to globally visible locks.
+  That said - it may not make sense to allow every combination for 
+  readability - just like it is convention to unlock locks in reverse 
+  order from taking them even though technically unlocking may happen in any 
+  (random) order without jeopardizing the lock correctness.
+
+
+ Preemption safe per cpu access in -rt
+
+   Accessing to per cpu data should use the rt-safe get_cpu_light/putt_cpu_light
+  as its topology management in addition to locks for the object in question 
+  as needed to take care of concurrency. 
+  This way the per cpu object access still may be preempted by a higher 
+  priority instance. so for an -rt code section safe access is when the 
+  per cpu object is referentially safe and concurrency is managed
+
+    get_cpu_light + lock
+    access...
+    put_cpu_light + unlock
+
+  the order of migration management and concurrency management is not relevant,
+  the only thing relevant is that both are taken care of while the per cpu 
+  object is accessed. Ideally the involved locks would in no way limit 
+  migration. Thus the semantics would be clean in the sense that lock/unlock
+  is for exclusive access only and get/put_cpu is handling consistency of
+  reference only. Note though that the spin|read|write_lock* do disable 
+  migration since there is no way to know what it has been used for and as it
+  might be protecting references held migration must be disabled (this is
+  not very likely to change in the future either).
+
+  This is preferable as it puts no limit on the combination of lock type and
+  objects being protected for concurrency, including ensuring the lock 
+  preemption and priority inheritance properties of -rt.
+
+ 
+ Per_cpu locks
+
+  If the lock is a per_cpu lock then it must be accessed with migration 
+  disabled though, if that were not the case we would get inconsistent
+  local locks (locking on one CPU and unlocking on a different CPU). so for
+  a per_cpu lock the only permitted order is
+ 
+               access 
+      |     |  per_cpu  |    |
+     pin per_cpu    per_cpu unpin
+         lock       unlock 
+
+  To use a per-CPU lock to guard the per_CPU variables one needs to declare
+  the per_cpu lock and then can use local access. 
+
+   * DEFINE_LOCAL_IRQ_LOCK(lvar)
+   * get/put_locked_var(lvar, var)
+   * local_*lock*/unlock(lvar)
+
+  A somewhat odd case is to lock a per cpu lock on a specific cpu with
+   local_lock*_on(lvar,cpu) (e.g. in mm/page_alloc.c - see 
+   the mm-page-alloc-use-local-lock-on-target-cpu.patch )
+
+
+3. The Design
+
+  The Linux kernel has the infrastructure for management of topology basically
+  in place - cpu masks. This allows limiting per task cpu resources that are
+  used as well as binding a cpu to exactly one cpu. The binding is in principle
+  dynamic - so why a separate interface ?
+
+  The problem with using cpu mask (cpumask_t) for short term migration 
+  disable/enable is that it would be too expensive and further it would 
+  require an additional "old mask" in the task_struct (which is a sensitive
+  struct to add even a long).
+  Basically the cpu mask, while per task, can be manipulated by other 
+  processes concurrently. This would create additional locking dependencies
+  for consistency and raises priority inversion issues. Further the data 
+  structures that would need to be modified can be relatively complex, 
+  compared to a single per task integer. Aside from this there is no nesting 
+  tracking available so to trace the nesting depth and properly unroll the 
+  migrate_disable sections again would have required adding at least
+  an additional integer anyway. 
+
+  migrate_disable/enable though does need to be coordinated with the possible
+  external modifications of the cpu masks of a task. Further when being 
+  scheduled out while migration is disabled the cpumask must be temporarily
+  limited to the single cpu that migration was disabled on. To "signal" such 
+  changes the migrate_disable variable tracks this state change in bit 30 of
+  p->migrate_disable - the assumption being that no sane system would reach 
+  a nesting level of 2G.
+  This bit is evaluated in migrate_disable when it transits to 0 in which case
+  the cpumask of the task is restored to the previous setting.
+  The way this is done is to modify tsk_cpus_allowed() to return only the
+  current cpu if migrate_disable > 0 and once set back to 0 return the real
+  cpumask of the task - so no need to actually store the tasks real cpu mask
+  anywhere.
+
+  Coordination of temporary affinity being set is done with bit 30 of 
+  migrate_disable, for which the following helpers are used:
+   update_migrate_disable - set the MIGRATE_DISABLE_SET_AFFIN bit in
+     migrate_disable which is then checked when being schedule.
+   migrate_disabled_updated - check for the MIGRATE_DISABLE_SET_AFFIN bit
+   migrate_disable_count - used to filter out the MIGRATE_DISABLE_SET_AFFIN
+     bit to get the correct nesting count
+
+ 
+ task_thread_info/task_struct:
+
+  elements in in struct task_struct respectively struct task_thread_struct 
+  related to topology control used in the migration code:
+
+  task_struct:
+  * int nr_cpus_allowed - when a task is pinned nr_cpus_allowed = 1, this 
+    value is set to the hamming weight of cpus_allowed.
+  * cpumask_t cpus_allowed - the bit-mask of the CPUs on which a task may be
+    scheduled. 
+  * int migrate_disable - an int tracking the nesting level of 
+    migrate_disable/enable
+
+  task_thread_info
+  * cpu - the current CPU the task is running on
+
+
+4. Semantics
+
+ In Linux the control over what CPU you are running on is provided by the cpu
+ mask of the process. Setting the affinity basically manipulates this mask 
+ which is then honored during scheduling decisions as well as migration (e.g.
+ migrate_me()) - the default being all CPUs allowed if not explicitly 
+ constraint. migrate_disable takes a different approach by introducing a per 
+ task variable indicating disabling of migration and the nesting level. This 
+ variable is then explicitly checked in code-paths that need to stay CPU 
+ local. So migrate_disable is intentionally just a short term cpu pinning
+ though normally without change of the CPU mask otherwise used for this 
+ purpose. The exception to this is if a task that has disable migration is
+ scheduled out, e.g. due to being preempted by a higher-priority task. In
+ this case the current cpu mask is replaced by a mask containing only the
+ its current cpu so that it resumes execution on the right CPU when being
+ rescheduled and the referential consistency of per_cpu objects taken before
+ preemption are guaranteed.
+
+ In this sense migrate_disable is a boolean migration lock. Note that the
+ nesting level is not used other than for tracking nesting so semantically 
+ migration is enabled (p->migrate_enable == 0) or disable 
+ (p->migrate_disable > 0) only.
+
+ Main properties:
+
+ The properties of migrate_disable/enable depend on the kernel configuration
+ (RT_FULL/non-RT_FULL as well as SMP being set). 
+
+ CONFIG_PREEMPT_RT_FULL
+  * calls to migrate_enable/migrate_disable must be balanced 
+  * call may nest to "arbitrary" depth though nesting is undesirable
+  * nested calls do not change the properties of the task in any way - so 
+    basically if migration is already disable there is no point in disabling 
+    it again
+  * migrate_disable() will pin the CPU so it can not be unplugged.
+  * migrate_enable() will unpin the CPU for possible unplugging.
+  * inspection of p->migrate_disable never needs to be protected by a lock
+    as it is per task and is not checked/used by any other tasks
+  * setting of p->migrate_disable also does not need preemption or migration
+    protection.
+
+ !CONFIG_SMP
+  * for non-SMP migrate_enable/disable degenerate to a barrier()
+
+ !CONFIG_PREEMPT_RT_FULL
+  * for non-RT migrate disable degenerates to preempt_disable and
+    migrate_enable degenerates to preempt_enable.
+ 
+
+ Topology control:
+
+ explicit topology control:
+  via calls that change the p->nr_cpus_allowed and p->cpus_allowed
+    which are generally used for long-term affinity settings (see note
+    on scheduling while migration_disable)
+  via calls that change p->migrate_disable 
+    providing short term/light weight "pinning"
+
+ topology control during scheduling:
+  To ensure that a task scheduled out with migration disabled actually is
+  woken again on the same CPU (or referential consistency would be broken)
+  the cpu mask is temporarily ignored and nr_cpus_allowed is set to 1. The
+  later ensures that the task is not pushable and rather than consulting the
+  cpumask the current cpu which is stored in task_thread_struct is used.
+
+ implicit topology control:
+  preempt_disable() - a task that can't be preempted will also not be migrated
+     to a different CPU.
+  get_cpu_var() - which calls prempt_disable() and thus prevents migration
+  raw_*lock_irq* - which disable hardware interrupts and thus prohibit
+     preemption as well as migration.
+  local_irq_disable - which disable hardware interrupts
+  spin|read|write_lock which are preemptible (even the _irq* variants which do 
+     not actually disable interrupts) but call migrate_disalbe() under the
+     hood (see layering below)
+
+ preemptible API that disable migration:
+   local_bh_disable 
+   migrate_disable
+  Per CPU:
+   get_cpu_light
+   get_local_var
+   get_local_ptr
+  Preemptible locks:
+   spin_lock*
+   read_lock*
+   write_lock*
+
+  wrapper locks that disable migration:
+   kernel/lglock.c:lg_local_lock/unlock: API ??
+   mm/memory.c:pagefault_enable: why ?
+   kernel/cpu.c:_cpu_down: TODO
+
+
+
+5. Implementation
+
+ location: kernel/sched/core.c
+
+ summary:
+  do nothing if called in an atomic section
+  use migrate_disable/enable to record state of task with respect to
+     migratability in p->migrate_disable
+  limit the CPUs allowed mask on schedule() with migration disabled by 
+     conditioning the mask returned by tsk_cpus_allowed (include/linux/sched.h)
+     on p->preempt_disable
+  restore CPUs allowed when re-enabling migration if the task had been 
+     scheduled out while migration was disabled.
+
+
+ migrate_disable
+  
+  Disable migration of a task. Path descriptions:
+
+  If in_atomic():
+   Do nothing, 
+
+  transition 0->1:
+
+   A migration disabling task must pin the CPU so that the hotplug subsystem
+  can not remove it while a task is limited to exactly this one CPU.
+  as incrementing p->migrate_disable (which will cause tsk_cpus_allowed to
+  return the current CPU as the only permitted CPU) and pinning this CPU must 
+  be done on the same CPU these operations must be done with preemption 
+  disable which also prevents migration at this point.
+  p->migrate_disable is implicitly checked for being 0 as if it were not then
+  one would take the recursive call branch and not reach this point.
+
+    preempt_disable();
+    preempt_lazy_disable();
+    pin_current_cpu();
+    p->migrate_disable = 1;
+    preempt_enable();
+
+  recursive calls:
+
+   The recursive call simply is tracking the level of recursion and otherwise
+  does nothing (no state change) a lock is not needed as p->migrate_disable
+  is a per process variable and not shared.
+
+    if (p->migrate_disable) {
+            p->migrate_disable++;
+            return;
+    }
+
+ update_migrate_disable:
+
+  If a task is scheduled out __schedule() will check for p->migrate_disable
+ being set via a call to update_migrate_disable(). This will immediately return
+ if p->migrate_disable==0 or if the tasks affinity has already been changed.
+ In case these two conditions are not met the task nr_cpu_allowed is set to
+ 1 and the MIGRATE_DISABLE_SET_AFFIN (bit 30 of p->migrate_disable) is set so 
+ that migrate_enable() knows to fix up things when re-enabling migration.
+
+ migrate_enable:
+
+  Re-enable migration. Path description:
+
+  if in_atomic():
+   Do nothing
+
+  transition 1->0:
+
+   When re-enabling migration without having been scheduled out while 
+  migration was disabled, it is simply p->migrate_disable=0 and unpinning 
+  of the CPU. 
+
+         p->migrate_disable = 0;
+
+     /* unpin_current_cpu must be called with preemption disabled*/
+     preempt_disable();
+     unpin_current_cpu();
+     preempt_enable();
+     preempt_lazy_enable();
+
+  Unpinning the CPU basically just wakes up the hot-plug thread and that 
+  will then try to unplug the CPU if necessary.
+
+  recursive calls (fast):
+
+   The recursive call is tracking the level of recursion with 
+  migrate_disable_count rather than using p->migrate_disable as bit 30 of
+  p->migrate_disable is used as flag for indicating that the tasks cpu mask
+  has been set (MIGRATE_DISABLE_SET_AFFIN set) no lock required (non-shared 
+  per task variable).
+
+    if (migrate_disable_count(p) > 1) {
+            p->migrate_disable--;
+            return;
+    }
+
+  migrate_enable after scheduling:
+
+   In case that a task was scheduled out while migration was disabled the 
+  tasks p->nr_cpus_allowed is temporarily set to 1 (cpumask_of(task_cpu(p))
+  which can only be exactly one CPU so the hamming weight is 1), this is then
+  used for checking if a task could be pushed (e.g. in switched_to_rt()). The
+  tasks real cpu mask was not modified by returning the tasks real cpu mask
+  is conditioned on p->migrate_disable==0 in tsk_cpus_allowed. So to reset to
+  the proper p->nr_cpus_allowed the hamming distance of the p->cpus_allowed
+  is recalculated after setting p->migrate_disagble to 0. This must be done
+
+
+      rq = this_rq();
+      raw_spin_lock_irqsave(&rq->lock, flags);
+
+      /*
+       * Clearing migrate_disable causes tsk_cpus_allowed to
+       * show the tasks original cpu affinity.
+       */
+      p->migrate_disable = 0;
+      mask = tsk_cpus_allowed(p);
+      if (p->sched_class->set_cpus_allowed)
+              p->sched_class->set_cpus_allowed(p, mask);
+      p->nr_cpus_allowed = cpumask_weight(mask);
+      raw_spin_unlock_irqrestore(&rq->lock, flags);
+
+  resetting p->migrate_disable and recalculating the p->nr_cpus_allowed needs
+  protection against possible concurrent changes changes of cpus_allowed as
+  this otherwise could lead to an inconsistency of p->nr_cpus_allowed and
+  p->cpus_allowed.
+
+6. Some Examples
+
+   The example and checking noted here is from 3.12.13-rt21 and may change in
+  the near future, never the less we hope the descriptions of the use-cases
+  here help a bit to understand other code sections.
+
+  Optimizations:
+
+   If you want to use migrate_disable/enable to reduce the preemtion off
+  sections of code for RT then roughly the following applies:
+
+  -     preempt_disable                                                      
+  +     migrate_disable                                                      
+  +     local_lock
+
+  +     local_unlock
+  +     migrate_enable
+  -     preempt_enable
+
+   But rather than using the API directly it is adviseable to
+  use the appropriate wrappers like
+   
+  #include <linux/locallock.h>
+
+    static DEFINE_PER_CPU(spinlock_t, my_pcp_lock) = \
+    __SPIN_LOCK_UNLOCKED(my_pcp_lock);
+    ...
+    get_cpu_light();
+    spin_lock_local(&__get_cpu_var(my_pcp_lock));
+    ...
+    spin_unlock_local(&__get_cpu_var(my_pcp_lock));
+    put_cpu_light();
+
+  or use an even fancier wrapping like:
+
+  #include <linux/locallock.h>
+
+    static DEFINE_LOCAL_IRQ_LOCK(unicast_lock);
+    ...
+    inet = &get_locked_var(unicast_lock, unicast_sock);
+      // preemptible migrate_disabled section of code - references to
+      // per cpu data objecs are safe but not protected against 
+      // concurrent access. Adding the local lock also makes it reentrant.
+    put_locked_var(unicast_lock, unicast_sock);
+
+   see: http://www.spinics.net/lists/linux-rt-users/msg07218.html
+
+    In other cases if one wants to remove the preempt_disable/enable wich is
+   kind of a local BKL (see: tombstone) but needs a section of code imgration
+   protected not just the acess to a single per_cpu object, then one can
+    consider introducing a local lock:
+
+    +static DEFINE_LOCAL_IRQ_LOCK(my_pcp_lock);
+       ...
+    -  preempt_disable();                                                      
+    +  local_lock(my_pcp_lock);                                                 
+         //preempt and migration safe section as local_lock is calling 
+         //migrate_disable
+         __this_cpu_add(some_pcp_object,a_value);
+
+    -  preempt_enable();                                                       
+    +  local_unlock(my_pcp_lock);                                               
+
+    Note that in the case of local_lock/unlock it is not the lock API that is
+   calling migrate_disable but get_local_var.
+
+   see:
+    
+    Keep in mind though that preemption disable push-downs to migration disable
+   only make sense if the section being converted is atleast in the order of
+   30 to 40 assembler instructions, below that the impact on RT is probably
+   negative and the preempt_disable/enable prefereed.
+
+    There also are worries about the impact that migrate_disable/enable usage
+   would have on scalability. A part of the discussion can be found here
+   Link: http//www.spinics.net/lists/linux-rt-users/msg06636.html
+   And a first in depth evaluation by Paul Mc Kenney presented at RTLWS14
+   "On migrate_disable() and latencies"
+   Link: https://www.osadl.org/?id=1198 (TODO: link to paper !)
+ 
+  Examples from the kernel (3.12.13-rt21:  
+
+   kernel/irq/manage.c:irq_thread:
+
+     Originally the interrupt handler thread was also feeding the entropy pool
+    by calling add_interrupt_randomness(irq, flags). But this is not desireable
+    to have that take place directly in the interrupt handler as it causes 
+    latencies so it was delegated to the forced threaded interrupt, that then
+    handler does the random insertion. The specific changes also needed to 
+    store the return IP of the hard interrupt handler in the irq descriptor 
+    (for which the rt patch adds a field) which is then used when the per_cpu
+    entropy pool is fed.
+
+     To preserv the referencial consistency of the per_cpu pool access the call
+    in irq_thread to add_interrupt_randomness is placed under migration
+    protetction:
+
+      migrate_disable();
+      add_interrupt_randomness(action->irq, 0,
+                       desc->random_ip ^ (unsigned long) action);
+      migrate_enable();
+
+    see: kernel/irq/manage.c for details and the patch
+    random-make-it-work-on-rt.patch for the complete story.
+
+
+   net/core/dev.c:netif_rx :
+    TODO
+    ?? not clear why this
+    would be needed see get_rps_cpu in net/core/dev.c
+    notably netif_receive_skb does NOT migrate_disable ??
+      figure these out - document why its needed as examples !
+      (mail sent)
+       enqueue_to_backlog calls 
+        sd = &per_cpu(softnet_data, cpu);
+      so that is migration safe.
+
+  Checking
+   * WARN_ON_ONCE(!current->migrate_disable) 
+   * currently there are no in_migrate_disable() or the like as its per task, 
+     you can safely inspect current->migrate_disable without grabbing a lock.
+
+ Note that migrate_disable is actually quite expensive and must disable 
+ preemption internally for short periods of time as well - so it makes no
+ sense to replace preempt_disable/enable by migrate_disable/enable for
+ code sections that are just a few instructions. 
+
+7. Guidelines - Migration Rules
+
+ When is it needed ?
+  * if a reference to a per_cpu object is held while allowing preemption
+    example:
+    Note that spinlocks/rwlocks in RT are preemptible, but call migrate_disable
+    enable under the hood.
+  * most likely if you are using any API from include/linux/locallock.h
+  * when using the __get_cpu* primitives.
+
+ When is it NOT needed 
+  * if a globally visible lock is already in use as these disable migration
+  * if the code passes the cpu as argument to its calls rather than using the
+    current cpu - e.g. per_cpu(var, cpu)
+  * any code in_atomic() 
+
+ When must you check ?
+  with other words what calls are currently assuming a particular state of
+  migration: currently none 
+
+ Where should it be ?
+  as far down as possible in the call-chain so that the schedulers restriction
+  on pushing tasks around is minimized.
+
+ Nesting level
+  currently not used for anything other than tracking. Essentially 
+  migrate_disable behaves like a boolean so do not rely on any particular
+  value other than 0 or > 0.
+
+
+Ref:
+PeterZ LKML
+ Signed-off-by: Peter Zijlstra <a.p.zijlstra@chello.nl>
+ Link: http://lkml.kernel.org/n/tip-275i87sl8e1jcamtchmehonm@git.kernel.org
+
+Some hoplug details related to migration
+ Link: //www.spinics.net/lists/linux-rt-users/msg06698.html

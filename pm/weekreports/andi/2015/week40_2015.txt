@@ -1,0 +1,53 @@
+28.10.: 
+	- RTLWS proceedings -- add papers that were received so far.
+	- update general sections
+
+29.10.:
+	- sil4db -- new warmup phase using strace instead of ftrace,
+		first successful test over the whole posixtestsuite
+
+30.10.:
+	- rmtoo + OGSN Requirements
+	- integration of OGSN into rmtoo
+		how can we make OGSN and rmtoo play together?
+
+		Ideally we need full tracability in SIL2LinuxMP, that is:
+			.) Traceability in time --> GIT
+			.) Traceability from top-level goal to evidence --> GSN
+			.) Traceability of rationale behind safety requirements
+				(GSN <=> safety requirements)
+
+		While the first one is already well taken care of, and the
+		second one is already addressed by the prototype of OGSN, but
+		for full traceability this needs to be amended by a mechanisms
+		that allows the third point -- a relationship between the GSN
+		and the safety requirements -- needs to be establisthed as well.
+
+		Ideally OGSN is either integrated into rmtoo, or both are
+		built in a way to establish that traceability.
+
+		I already started to look into the rmtoo code a bit trying to
+		figure out where/how such a feature could be integrated, or
+		if it is better to have a separate tool. Probably it would be
+		good to use rmtoo with minor chagnes, and then have separate
+		OGSN that s only integrated via the Makefile.
+
+		In that scenario, each safety requirement in rmtoo has a separate
+		field "ArguedBy" that contains a list of Goals in the GSN.
+		And each Entity in the GSN also has a field "ArguedBy" that
+		contains a list of safety requirements.
+
+		In the resulting tex code of both, rmtoo and OGSN shall then
+		be references between goals <=> safety requirements.
+
+		In addition a separate tool could check if each requirement
+		is connected to an existing goal (and vice versa). And provide
+		a table of how they map to each other.
+
+	- safety6 review
+	- PQM book
+
+01.10.:
+	- safety6 review done
+	- PQM book
+		

@@ -1,0 +1,189 @@
+
+Week 1:
+
+1. 4h, Used 4h ZA from Monday 31. extended patch_checker to test series patches. New parameter -s
+        -t ... start tag, -s ... endtag -> creates format-patch series!
+       handle non utf-8 characters, in patch files:  import codecs, open file with:
+       f = codecs.open(spfname, "r",encoding='utf-8', errors='ignore') and write file again.
+       utf-8 compliant file!
+
+2. 6h  Get more statistics, how many lines added and removed total. How many hunks have been applied!?
+   2h  Dokumentation Readme.txt
+   1h  Write Abstract for patch impact tool, update documentation.
+
+3. 5h  Finsh report.py to print out more patch impact statistics. Generating report for v4.3..v4.4-rc1
+       resolve a couple of bugs (replaces - with = for impact ranges (3-6) -> (3=6). Otherwise we
+       have a conflict with lines removed.
+       Setting up patch impact checker on 192.168.2.103 from zero !
+   3h  Implement and test function to fix non utf-8 characters in source files
+   1h  At the moment I generate a single diff file with all the patches. It seems the patch
+       library has a problem with patches bigger than ~70MB. So next will be to use a patch series
+       with separate files for each patch. But this gonna be programm for 4th August!
+
+   2h  Rebase and change commits according working instructions
+
+4. 7h  Rebase and change commits according working instructions
+
+---------
+35h -> +3h
+
+
+Week 2:
+
+7. 3h Cleanup PIC code !
+   4h Replace single patch file with series patch files!
+
+8. 6h
+   - Generate data for v4.4-rc1 .. v4.4.79
+   - Create logger to write build log into build/%tag%/%kconfig%/build.log file.
+   - Fix todo 32 and try to find out how the gap between stack top and first
+     variable is 0x1134 ?
+9. 7.5h
+   - Check kernel, glibc manual why a mmaped file triggers a segfault after
+     an access that happened 3 pages after the end of maped memory range.
+     See todo 23
+   1.5h
+   - Hazop mit lukas, Nico and Andi
+
+10. 6h
+   - gdb debug malloc over commit creating patch for todo 23
+   - PIC creating threads for running tool parallel
+   - progress bar
+   - testing PIC
+   2h:
+   - Hazop Andi, Lukas Nico
+
+11. 4h
+   - Adaption check_series start test runs, proper logging
+
+
+
+
+12. 3h
+   - Move check_series from threads to pool !
+   - Fix sort tags -> now we just juse a file with a the tag order !
+
+13. 1h
+   - Review results
+
+---------
+-3.5 h
+
+14. 2h + 5h
+   - Review/Cleanup old patches Andi, Nico
+   - Create patches, Prep Hazop,
+
+
+15. 1h  (Feiertag)
+   - Hazop Andi, Nico
+    1h
+   - Review patches
+
+16. 2h
+   - Hazop Andi, Nico, Lukas
+    1h
+   - Review patches
+    2h
+     Downgrade debian buster -> stable (stretch)
+    1h
+     Starting with 64bit kernel config -> gcc 6.3. needs Makefile modification
+     -> 4.9. compiler is not available in stretch! At the moment we patch the
+     Makefile to jump this obstacle!
+    3h
+     Reduction of dumped data for PIC analysis. As my computer runs out of memory (16GB)
+
+
+17. 2h
+    - Hazop mit Lukas, Nico
+    3h
+    - todo 33 mq_send (sizes, queue length)
+    4h
+    - modify extract.c in sparce to reduce extract data. With a x86_default_config
+      it takes very long time to check one kernel build.
+
+18. 2h
+    - Hazop mit Andi, Nico
+    2h
+    - Cleanup todo 33, checkin, review ...
+    4h
+    - PIC reduce extract data testing, using different kernel config
+      Testing, i7_minimal config optimize, verify!
+
+19/20.
+    2h
+    - Generate data for v4.3 .. v4.40 minor bug fixes
+
+---------
++ 5h
+
+
+21. 2h
+    - Hazop mit Lucas, Nico
+    3h
+    - TODO 43 - Reference implementation of pthread_cond_timedwait
+    3h
+    - create series report file on sub system level
+
+22. 2h
+    - Hazop mit Lucas, Nico
+    2h
+    - Prep Todo 38 -> doc is not good, lack of information debootstrap or busybox?
+    4h
+    - Finish series report
+
+23. 2h
+    - Hazop mit Lucas, Nico
+    6h
+    - extend PIC to work with ARM Arch, python plugins are working on x86 only no arm.
+      lack of documentation.
+
+24. 4h
+    - Eval home much time prints_lines.py from python to C would take.
+     Basic print statement plugin is done, missing data export via json
+
+25. 2h
+    - admin, sync with andi,
+
+    1h
+    - read gcc plugin script in kernel directory!
+    7h
+    - research with examples from interneti
+
+26. 2h
+    - admin, document research
+    - 61508-3 7.4.4
+
+-----------
++/- 0
+
+28. 4h Hospital Schwaz
+    1h
+    - reading coliminder master thesis
+    3h
+    - review patches from weeky summary open patches (week 35)
+    2h
+    - requirements for pic c plugin
+
+29. 2h Dentist
+    1h
+    - review/send patches
+    5h
+    - URD, SRD for PIC
+
+30: 2h
+    - Hazop
+    2h
+    - URD,SRD PIC docs
+    4h
+    - plugin walk gimple -> research to if it possible to get used types
+    - plugin try to debug plugins works on simple C but not C++ plugins
+    1h
+    - genertate results with total patches
+
+31. 1h
+    - SRS, URD
+    10h
+    - GCC Plugin, rewrite debug_tree
+
+-----------
++2

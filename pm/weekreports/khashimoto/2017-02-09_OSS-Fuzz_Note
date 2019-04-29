@@ -1,0 +1,20 @@
+Recently google announced one fuzzer framework called OSS-Fuzz, which is well organized and experienced with real products.
+
+http://llvm.org/docs/LibFuzzer.html
+https://github.com/google/fuzzer-test-suite
+
+It is capable of detecting Heartbleed and many other famous bugs in a few seconds.
+It detects, memory access errors, undefined behavour, buffer overflow, and many corner case errors,
+if the fuzzer test driver is implemented in a defined format like this.
+
+int LLVMFuzzerTestOneInput(const uint8_t *Data, size_t Size) 
+
+
+Currently experienced projects are FreeType, openssl, libpng, libxml, sqlite, woff2, pcre etc..
+
+This could be useful for continuous test framework.
+
+Constraint is that that fuzz target must be compilable by LLVM, and the followings as described here (http://llvm.org/docs/LibFuzzer.html#how-good-is-my-fuzzer).
+ It must tolerate any kind of input (empty, huge, malformed, etc).
+ It must not exit() on any input.
+ It must be as deterministic as possible

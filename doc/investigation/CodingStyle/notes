@@ -1,0 +1,178 @@
+
+Coding style treatement in IEC 61508
+
+Note: part 4 does not define coding style
+      nor does IEEE 610.12/IEEE 24765 2010/ISO 26262-1/...
+So lets start with a definition whata coding style actually is :)
+
+A coding style defines structuring of language symbols independent of syntax
+It may constraint semantics but it is not there to define semantics
+Prime goal: ease of communicating code-level concepts for collaboration 
+Properties addressed: clarity, understandability, maintainability,            
+
+What a coding style typically addresses
+
+* nomenclature (functions, variables, macros, etc)
+* permitted code constructs
+* prohibited/constraint code constructs
+* code-related issues like formating, space and delimiters
+* documentation formating and tags
+
+Coding style it self is not a defence against faults rather it is a
+pre-requisite to ease detection of the same during code review procedures
+in the initial code submission process (SubmittingPatches)
+
+
+Requirements on a coding style
+
+* conciseness - if it does not fit in your brain it is useless
+* completeness - it needs to cover all code constructs
+* consistency - rules may not contradict each other
+* automation - humans are bad ad repetitive work
+* integration - must be part of routine procedures
+
+How does Linux kernel do it ?
+
+* CodingStyle - simple and relateively short (40+ rules)
+* checkpatch.pl - exhaustive and fussy (400+ rules)
+* ammendment by tooling (sparse/coccinelle) to cover some aspects that are
+  not sufficiently addressable by coding style
+* ammendment by procedures (SubmittingPatches,SubmitChecklist)
+* patch review procedure
+* multi-layer integration process
+
+More on this later - first lets scare you a bit and then look at the boring
+part
+
+
+drivers/media/dvb-frontends/dib7000m.c:926 bad conditional
+\begin{verbatim}
+  /* P_dintl_native, P_dintlv_inv, P_hrch, P_code_rate, P_select_hp */
+  value = 0; 
+  if (1 != 0) 
+          value |= (1 << 6); 
+  if (ch->hierarchy == 1) 
+          value |= (1 << 4); 
+  if (1 == 1) 
+          value |= 1; 
+  switch ((ch->hierarchy == 0 || 1 == 1) ? 
+          ch->code_rate_HP : ch->code_rate_LP) { 
+\end{verbatim}
+
+drivers/staging/rtl8723au/hal/rtl8723a_bt-coexist.c:7264 else duplicates if
+\begin{verbatim}
+   ...
+   } else if (maxInterval == 2) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else if (maxInterval == 3) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   }
+\end{verbatim}
+
+
+drivers/ide/cmd640.c:680 redundant logic expression with sideeffect
+\begin{verbatim}
+  if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+          spin_unlock_irqrestore(&cmd640_lock, flags);
+          return 1;
+  }
+\end{verbatim}
+
+This has been in here sice kernel 2.3.X (predates git)
+The earlier 2.2.X kernels do not have this construct
+
+
+\tiny{
+\begin{verbatim}
+5bbcf924 cmd640.c (Bartlomiej Zolnierk 2007-10-20 676) 	spin_lock_irqsave(&cmd640_lock, flags);
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 677) 	outb(0x00, 0xCFB);
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 678) 	outb(0x00, 0xCF8);
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 679) 	outb(0x00, 0xCFA);
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 680) 	if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+5bbcf924 cmd640.c (Bartlomiej Zolnierk 2007-10-20 681) 		spin_unlock_irqrestore(&cmd640_lock, flags);
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 682) 		return 1;
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 683) 	}
+5bbcf924 cmd640.c (Bartlomiej Zolnierk 2007-10-20 684) 	spin_unlock_irqrestore(&cmd640_lock, flags);
+^1da177e cmd640.c (Linus Torvalds      2005-04-16 685) 	return 0;
+\end{verbatim}}
+
+But don't blame Linus torvalds...
+\tiny{
+\begin{verbatim}
+hofrat@debian:~/git/linux-next$ git log 1da177e
+commit 1da177e4c3f41524e886b7f1b8a0c1fc7321cac2
+Author: Linus Torvalds <torvalds@ppc970.osdl.org>
+Date:   Sat Apr 16 15:20:36 2005 -0700
+
+    Linux-2.6.12-rc2
+    
+    Initial git repository build. I'm not bothering with the full history,
+    even though we have it. We can create a separate "historical" git
+    archive of that later if we want to, and in the meantime it's about
+    3.2GB when imported into git - space that would just make the early
+    git days unnecessarily complicated, when we don't have a lot of good
+    infrastructure for it.
+    
+    Let it rip!
+\end{verbatim}}
+
+
+Number of parameters
+
+./fs/ceph/caps.c:send_cap_msg,line 968 out of control parameter list
+static int send_cap_msg(struct ceph_mds_session *session,                       
+                        u64 ino, u64 cid, int op,
+                        int caps, int wanted, int dirty,
+                        u32 seq, u64 flush_tid, u32 issue_seq, u32 mseq,
+                        u64 size, u64 max_size,
+                        struct timespec *mtime, struct timespec *atime,
+                        u64 time_warp_seq,
+                        kuid_t uid, kgid_t gid, umode_t mode,
+                        u64 xattr_version,
+                        struct ceph_buffer *xattrs_buf,
+                        u64 follows, bool inline_data)
+{
+
+looks bad ? yep - this is crule !
+
+lets look at the core
+* kernel, mm, ipc total and each of the subsystems
+* fs total and a subset selection
+* identify the "bad" guys
+
+
+FIGURE
+
+
+kernel/locking - here is the bad guy 
+
+FIGURE
+
+identifying the problem cases:
+
+both "bad" functions are in lockdep:
+
+\begin{itemize}
+<function(name='__lock_acquire',
+source_file='kernel/locking/lockdep.c',
+line='3068',
+column='12',
+parameter_number='9')>
+<function(name='print_bad_irq_dependency',
+source_file='kernel/locking/lockdep.c',
+line='1492',
+column='1',
+parameter_number='10')>
+\end{itemize}
+
+Can we handle this ? 
+ * careful selection !
+ * tools - automate it - no manual code review
+ * build up interface to the community - "fix once" is the goal
+ * push the tools out to the developers (once they are clean)
+ * build awareness in the community

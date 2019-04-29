@@ -1,0 +1,112 @@
+\begin{frame}                                                                   
+\frametitle{Problem statement}
+
+\begin{itemize}
+ \item FIT of MP sum of individual core elements
+ \item Shared infrastructure (interconnects/busses)
+ \item Model availability / Data availability =$>$ AVFs
+ \item on MP SoC SW-architecture and effective HW FIT rates are strongly coupled.
+\end{itemize}
+
+\end{frame} 
+\begin{frame}                                                                   
+\frametitle{Some Numbers}
+
+\begin{itemize}
+ \item Not that much available unfortunately
+ \item Xilinx reports on MFS impact -$>$ not that simple/clear
+ \item sparc64/Xeon/PowerPC numbers from literature 5k++
+ \item embedded ARM multicore (inofficial numbers) seem to be in the 4-5k range as well
+\end{itemize}
+
+\end{frame} 
+\begin{frame}[fragile]
+\frametitle{Xilinx Zynq 7000 SoC}
+
+\begin{verbatim}
+Device      MFS   FIT
+XC4VxXxxx   90nm  16
+XCE4VxXxx   90nm  12
+XC5VxXxxx   65nm  12
+XCE5VxXxxx  65nm  13
+XC6VxXxxx   40nm  11
+XCE6VxXxxx  40nm  16
+Zynq SoC    28nm  10
+UltraScale  20nm  21
+\end{verbatim}
+
+Source Xilinx UG116
+\end{frame} 
+
+\section{HW/SW-arch interplay} 
+
+\begin{frame}                                                                   
+\frametitle{Some speculative example of fit de-rating x86}
+
+\begin{itemize}
+ \item minimized container
+ \item homogenous diversity
+ \item application level derating
+\end{itemize}
+
+\end{frame}
+\begin{frame}                                                                   
+\frametitle{de-rated safe container}
+
+\begin{center}
+\epsfxsize=4cm
+\epsffile{share/images/arch3.png}
+\pause
+\epsfxsize=4cm
+\epsffile{share/images/arch3_derate.png}
+\end{center}
+\pause
+\begin{itemize}
+ \item limited to int operations
+ \item drop branch prediction
+ \item constraint ABI (via gcc arch flags)
+       e.g. no mmx/sse operations
+       no prefetch operations
+ \item dedicated interrupts only (per\_cpu)
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile] 
+\frametitle{homegenous-"diversity" (usage diversity)}
+
+\begin{center}
+\epsfxsize=4cm
+\epsffile{share/images/arch4.png}                                           
+\pause
+\epsfxsize=4cm
+\epsffile{share/images/arch4_div.png}
+\end{center}
+\pause
+\begin{itemize}
+ \item full 64bit ABI vs 32bit compaible ABI
+ \item FP operatoins vs int operations
+ \item automated diversity (e.g. coccinelle)
+ \item different optimization levels (-O2/-O3)
+ \item call-frame '-mpush-args' vs '-mno-push-args' ?
+ \item ASR and other security methods (underlaying CCFs)
+ \item RAM-bank/cache-colloring -$>$ Bank allocators
+ \item Inherent diversity
+\end{itemize}
+
+\end{frame}
+\begin{frame}                                                                   
+\frametitle{FIT derating application level}
+
+\begin{itemize}
+ \item applied to libraries and applications
+ \item prefetch/branch-repdiction   
+ \item mask bits / dynamic-dead-isntr (overwritten / unused)
+ \item NOP (un-ACE)
+ \item significant op bits / idle bits
+\end{itemize}
+\pause
+  -$>$ automation needed (quite involved)
+
+ref: doc/investigation/MP\_HW/
+
+\end{frame}

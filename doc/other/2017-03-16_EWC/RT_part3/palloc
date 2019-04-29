@@ -1,0 +1,90 @@
+
+root@debian:/git# git clone https://github.com/heechul/palloc
+root@debian:/git/palloc# make mc-mapping
+gcc -Wall   -c -o mc-mapping.o mc-mapping.c
+gcc mc-mapping.o -O2 -o mc-mapping -lrt -g
+
+root@debian:/home/hofrat/git/palloc# ./detect-mc-mapping.sh
+mc-mapping: no process found
+Run a background task on core1-3
+Now run the test
+Bit6: 326.55
+Bit7: 319.38
+Bit8: 314.88
+Bit9: 315.93
+Bit10: 318.10
+Bit11: 318.80
+Bit12: 316.41
+Bit13: 525.01  <-- 13
+Bit14: 521.11  <--
+Bit15: 524.86  <--
+Bit16: 506.13  <--
+Bit17: 535.47  <--
+Bit18: 531.70  <--
+Bit19: 525.46  <--
+Bit20: 519.61  <-- 20
+Bit21: 302.60
+Bit22: 302.58
+Bit23: 302.54
+
+root@debian:/home/hofrat/git/palloc# ./gen_combination.py 13 14 15 16 17 18 19 20 | .
+/detect-mc-mapping-xor.sh
+mc-mapping: no process found
+Run a background task on core1-3
+Now run the test
+Bit 13 <--> 14: 532.94
+Bit 13 <--> 15: 500.02
+Bit 13 <--> 16: 519.53
+Bit 13 <--> 17: 302.57  <-- XOR pair
+Bit 13 <--> 18: 515.69
+Bit 13 <--> 19: 517.92
+Bit 13 <--> 20: 520.10
+Bit 14 <--> 15: 505.99
+Bit 14 <--> 16: 516.11
+Bit 14 <--> 17: 520.07
+Bit 14 <--> 18: 302.55  <-- XOR pair
+Bit 14 <--> 19: 516.33
+Bit 14 <--> 20: 516.40
+Bit 15 <--> 16: 503.59
+Bit 15 <--> 17: 520.82
+Bit 15 <--> 18: 521.52
+Bit 15 <--> 19: 302.68  <-- XOR pair
+Bit 15 <--> 20: 523.63
+Bit 16 <--> 17: 519.05
+Bit 16 <--> 18: 509.43
+Bit 16 <--> 19: 520.46
+Bit 16 <--> 20: 302.52  <-- XOR pair
+Bit 17 <--> 18: 515.88
+Bit 17 <--> 19: 520.85
+Bit 17 <--> 20: 519.26
+Bit 18 <--> 19: 520.85
+Bit 18 <--> 20: 522.97
+Bit 19 <--> 20: 527.43
+
+umount cgroup memory and cgroup cpuset if it is mounted already
+and then setup palloc (actually not sure if this was needed but
+I was not able to find out for sure - it will not hurt...)
+
+umount /sys/fs/cgroup/memory/
+umount /sys/fs/cgroup/cpuset/
+
+bit 13,14,15,16 set == 0001e000 so that is our palloc_mask
+
+/bin/echo 0x0001e000 > /sys/kernel/debug/palloc/palloc_mask
+/bin/echo xor 13 17 > /sys/kernel/debug/palloc/control
+/bin/echo xor 14 18 > /sys/kernel/debug/palloc/control
+/bin/echo xor 15 19 > /sys/kernel/debug/palloc/control
+/bin/echo xor 16 20 > /sys/kernel/debug/palloc/control
+/bin/echo 1 > /sys/kernel/debug/palloc/use_mc_xor
+mount -t cgroup -o cpuset cpuset /sys/fs/cgroup/cpuset
+mount -t cgroup -o cpuset memory /sys/fs/cgroup/memory
+
+mkdir /sys/fs/cgroup/cpuset/part1
+echo 0 > /sys/fs/cgroup/cpuset/part1/cpuset.mems
+echo 0 > /sys/fs/cgroup/cpuset/part1/cpuset.cpus
+echo 0-1 > /sys/fs/cgroup/palloc/palloc.bins
+echo $$ > /sys/fs/cgroup/cpuset/part1/tasks
+echo 1 > /sys/kernel/debug/palloc/use_palloc
+
+the current shell and all its child process from now on will
+only receive physical memory from bin 0|1 

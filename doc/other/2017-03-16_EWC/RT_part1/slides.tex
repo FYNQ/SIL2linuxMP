@@ -1,0 +1,383 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux RTOS},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={LinuxRTOS, Introduction}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux RTOS - Introduction}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item A bit of History
+\item Current directions
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\begin{frame}[fragile]
+\frametitle{What is real-time}
+ 
+\begin{itemize}
+ \item Code where correctness depends on:
+  \begin{itemize}
+   \item value domain, \textbf{and}
+   \item point in time where value is available/stable
+  \end{itemize}
+ \item Properties
+  \begin{itemize}
+   \item deterministic not fast
+   \item a set of constraints to provide higher levels of determinism
+   \item good statistical guarantees of system timing (if you do not mess it up!)
+  \end{itemize}
+ \item RTOS
+  \begin{itemize}
+   \item An operating system that has provisions to allow executing
+   \item applications with defined temporal properties
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Why GNU/Linux}
+
+\begin{itemize}
+ \item GNU/Linux is a GPOS not an RTOS ?
+  \begin{itemize}
+   \item Multimilion lines - even a deployment in the 1M range
+   \item Not designed for RT
+  \end{itemize}
+\pause
+ \item RT is a system property 
+  \begin{itemize}
+   \item Mixed systems: complex colocated general purpos applications
+    \begin{itemize}
+     \item Full featured system
+     \item Multicore support
+     \item Broad arch, hardware support
+    \end{itemize}
+   \item Security: 
+    \begin{itemize}
+     \item keeping insecure communication local
+     \item software updates over the air
+     \item multiple priviledge levels needed
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+ One needs to look at the entire system not just one property.
+
+\end{frame}
+
+\section{History}
+
+\begin{frame}[fragile]
+\frametitle{real-time Linux evolution}
+
+\begin{itemize}
+ \item Modified mainline
+  \begin{itemize}
+   \item KURT
+   \item Low-latency
+   \item Resource kernel
+  \end{itemize}
+ \item Dual kernel concepts
+  \begin{itemize}
+   \item RTAI/RTLinux
+  \end{itemize}
+\end{itemize}
+
+ Real-time efforts for GNU/Linux started in 1996 and the first 10 years were
+ very experimental. In 2006 is where PREEMPT\_RT and Xenomai started as key
+ consolidation efforst. 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What the dual-kernel did not make it}
+
+\begin{itemize}
+ \item Limitations of the API
+ \item No memory protection - running in kernel space
+ \item Quite invasive patch - would never have gone mainline
+ \item Legal issues (at least with RTLinux)
+ \item Programming in two domains
+ \item Driver reuse limits/rewrite needs
+\end{itemize}
+
+  ...but who knows maybe Jailhouse will re-open this !
+
+\end{frame}
+
+\section{Current}
+
+\begin{frame}[fragile]
+\frametitle{real-time Linux future}
+
+\begin{itemize}
+ \item Dual kernel 
+  \begin{itemize}
+   \item Xenomai
+  \end{itemize}
+ \item Mainline Linux
+  \begin{itemize}
+   \item PREEMPT\_RT patch set (on the way into mainline)
+  \end{itemize}
+ \item Hpyervisors
+  \begin{itemize}
+   \item Jailhouse - utilizing HW virtualization/isolation
+  \end{itemize}
+\end{itemize}
+
+ The open-source community almost never produced just one solution
+ it always pays off to check alternatives - in a complex world 
+ there will probably never be a one-fits-all solution.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Evolution of PREEMPT\_RT}
+
+\begin{itemize}
+ \item Recycling might\_sleep() - knowing when we can have large delays
+ \item need\_resched() - conditional rescheduling
+ \item SCHED\_FIFO/SCHED\_RR
+ \item A lot of heuristics was used to "improve real-time"
+ \item Fine-grain locking - killing the BLK
+ \item SMP needs - delays hurt utilization
+\end{itemize}
+
+  much of the RT development was not actually driven by RT needs 
+  and a large part of the PREEMPT\_RT patch that went into mainline
+  did \textbf{not} go in due to RT (..in some cases it was deliberately
+  "sold" as something else to sneak in bits an pieces to prepare
+  for RT).
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What is the current PREEMPT\_RT patch set doing}
+
+\begin{itemize}
+ \item Fine grain locking
+  \begin{itemize}
+   \item Using local locks where possible
+   \item lazy operations - deferring non-rt work
+  \end{itemize}
+ \item Disabling features that are problematic
+  \begin{itemize}
+   \item RCU - disable accelerating last non-dyntick-idle CPU grace period
+   \item Memory allocator: Only SLUB is supported at the moment
+   \item Transparent hugepages: Currently not supported
+  \end{itemize}
+ \item Lock conversions
+ \item Alternative "lightweight" infrastructure
+  \begin{itemize}
+   \item swait\_queue instead of wait\_queue (eliminate/minimize lock overhead)
+  \end{itemize}
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Addressing the 'Big CPU lock' issue}
+
+\begin{itemize}
+ \item Disable/enable preemption
+  \begin{itemize}
+   \item Global context - the "soft" version of BKL
+   \item Weak semantics - not clear what it is protecting against
+   \item Rarely documented WHY it is needed
+  \end{itemize}
+ \item Local locks
+  \begin{itemize}
+   \item Well defined context (named lock, defined scope)
+   \item For non-RT local locks degenerate to 
+    \begin{itemize}
+     \item preempt disable/enable
+     \item interrupt disable/enable
+    \end{itemize}
+   \item Add documentation (even for non-Rt)
+   \item Add checking capabilities (e.g. lockdep)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Lock converions}
+
+\begin{itemize}
+  \item Add missing raw lock conversions (until fixed upstream)
+  \item Convert non raw locks to sleeping locks
+  \item Remove preemption/interrupt disable from locks and rely on the lock protection itself.
+  \item Prerequisites: threads interrupts and soft interrupts
+  \item Down-grade some locks for RT (e.g. multi-reader -$>$ single reader)
+\end{itemize}
+    
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{PREEMPT\_RT mainlining efforts}
+
+\begin{itemize}
+ \item Cleanup core infrastructure to allow merging RT
+ \item Resolution of design level conflicts, preparatory adjustments
+ \item Consolidate patch set
+ \item Build awareness - e.g. inclusion in build-bots, tools, etc.
+ \item Supported by: Altera, ARM, Google, Intel, IBM, NI, OSADL, TI
+ \item Current development: 4.9.13-rt12; stable: 4.4.50-rt62
+ \item Time-line: main-line cleanups completed by 2018
+ \item URL: https://wiki.linuxfoundation.org/realtime
+\end{itemize}
+
+ The RT solutions are functional, but not all of them are suitable for
+ mainline because they may hinder non-RT development due to intrusiveness 
+ or forced disabling of features.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{PREEMPT\_RT resources}
+
+\begin{itemize}
+ \item RT-Wiki: https://wiki.linuxfoundation.org/realtime
+ \item Patches: http://cdn.kernel.org/pub/linux/kernel/projects/rt/4.9/
+ \item Mailing list: linux-rt-users@vger.kernel.org
+ \item Maintainer: Thomas Gleixner
+ \item Stable Maintainer: Steven Rostedt
+ \item Tools Maintainer: Clark Williams
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Xenomai/Jailhouse resources}
+
+\begin{itemize}
+ \item Jailhouse:
+  \begin{itemize}
+   \item Repo: git://github.com/siemens/jailhouse.git
+   \item Mailing list: https://groups.google.com/group/jailhouse-dev/
+   \item Maintainer: Jan Kiszka
+  \end{itemize}
+ \item Xenomai:
+  \begin{itemize}
+   \item Repo: git clone https://git.xenomai.org/ipipe.git
+   \item Mailing list: https://xenomai.org/mailman/listinfo/xenomai
+   \item Maintainer: Philippe Gerum 
+  \end{itemize}
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item Open Source has strong offerings for real-time systems
+ \item The open source offerings do not cover everything though
+ \item Treat it like any other offering: open-your-mind, evaluate and
+       select.
+\end{itemize}
+
+\begin{itemize}
+ \item Real-time technology is still and will continue to evolve
+ \item Main direction as of Q1 2017: PREEMPT\_RT
+ \item Other projects to watch: Xenomai, Jailhouse
+\end{itemize}
+
+\begin{itemize}
+ \item Community Event: 18th Real Time Linux Workshop
+ \item Next workshop: probably in Prag Oct 20-21 2017
+\end{itemize}
+
+\end{frame}
+
+\end{document}

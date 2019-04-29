@@ -1,0 +1,184 @@
+\section{Context}
+
+\begin{frame}
+\frametitle{Outline}
+ \begin{itemize}
+  \setlength\itemsep{1.5em}
+  \item Context
+  \item Problem Statement
+  \item Solution Space
+  \item Logical Isolation
+  \item Conclusions
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{61508-3 Ed 2 7.4.2.13\\Route $3_S$}
+
+\begin{itemize}
+ \setlength\itemsep{1.5em}
+ \item Assessment of non-compliant development
+ \item (almost) all of 61508-3 Ed 2 from a different perspective
+ \item Some inconsistencies one needs to work around
+ \item Annex-C plays a key part in guiding interpretation
+\end{itemize}
+\vspace{0.5cm}
+\pause
+ \emph{ has been conceived with a rapidly developing technology in mind; the
+        framework is sufficiently robust and comprehensive to cater for future
+        developments;} [61508-3 Ed 2 INTRODUCTION]
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Main Elements Overview}
+\begin{center}
+\includegraphics[width=7cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+\end{frame}
+
+\section{Problem}
+
+\begin{frame}[fragile]
+\frametitle{Traditional Metrics Failing}
+
+\begin{itemize}
+ \setlength\itemsep{1.5em}
+ \item MC/DC on the Linux kernel ?
+ \item Limited use-of-pointers ?
+ \item Limited use-of-interrupts ?
+ \item Branch coverage - what does it say ?
+\end{itemize}
+\pause
+ Compliance is not about adherence to annexes or tables - it
+ is about achieving the objectives - if the objectives are out 
+ of date - the resulting system are not going to be safe.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Pre-existing SW in\\System context}
+
+\begin{center}
+\includegraphics[width=5.5cm]{share/images/61508_3_figure6.png}
+\pause
+\includegraphics[width=5.5cm]{share/images/DLC_split2.png}
+\end{center}
+
+\end{frame}
+
+\section{Solution}
+
+\begin{frame}[fragile]
+\frametitle{Systematic and random\\fault solution space}
+%\begin{center}
+\epsfxsize=12cm
+\epsffile{images/complexity_of_safety_functions2.eps}
+%\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Logical Isolation}
+
+\begin{itemize}
+ \item Design-Level Diversity (e.g. SICAS ECC)
+ \item Capitalizing on Security (ASR, SSP, etc).
+ \item Automated Code-level Diversity (pitsfield, coccinelle)
+ \item Inherent Diversity 
+\end{itemize}
+\pause
+Safety properties need to be in sync with security requirements
+or we will not build safe systems (61508-1 ED 2 7.4.2.3 -$>$ 62443)
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Inherent Diversity}
+
+\begin{itemize}
+ \item Multi-cores are highly random hardware
+ \item physical + pseudo concurrency -$>$ nondeterminism
+ \item non-deterministic optimizations - caches, dynamic wait-states, etc.
+ \item deliberate SW/HW randomization for security
+ \item Cross-core calls
+\end{itemize}
+\pause
+We can try to go on and force system to be deterministic
+but if we want to build effective, safe systems, we need
+to learn how to capitalize on complexity and stop fighting it.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Determinism from\\randomness ?}
+
+i3 4 Threads, load 0,8,16,32 winner model
+
+\begin{center}
+\includegraphics[width=4.4cm]{i3_idle_log.png}
+\includegraphics[width=4.4cm]{i3_load8_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=4.4cm]{i3_load16_log.png}
+\includegraphics[width=4.4cm]{i3_load32_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{\ldots and one more for\\the HW folks}
+
+i3 4 Threads, load 0,8,16,32 idempotent operation
+
+\begin{center}
+\includegraphics[width=4.3cm]{1_pwm_pinned.jpg}
+\includegraphics[width=4.3cm]{2_pwm_pinned.jpg}
+\end{center}
+ 
+\begin{center}
+\includegraphics[width=4.3cm]{4_pwm_pinned.jpg}
+\end{center}
+ 
+ 54 vs 22 vs 8 microseconds worst case.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{\ldots and one more for\\the HW folks}
+\begin{center}
+\includegraphics[width=11.5cm]{images/mid_compl_calls_4_1.png}
+\end{center}
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}[fragile]
+\frametitle{Regaining design space}
+\begin{center}
+\epsfxsize=6cm
+\epsffile{share/images/arch4.png}
+\end{center}
+\pause
+\begin{center}
+\epsfxsize=6cm
+\epsffile{share/images/arch4_div_hard.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+\begin{itemize}
+ \item Safety related systems need to capitalize on complexity.
+ \item Unifying Security and Safety will mandate rethinking methods.
+ \item Utilizing highly-complex HW/SW mandates context aware
+       logical isolation.
+ \item Inherent diversity seems to be an effective and efficient 
+       generic logical isolation potential.
+ \item The SIL2LinuxMP architecture allows building diversity
+       based approaches.
+\end{itemize}
+
+ SIL2LinuxMP is working on establishing the foundations \\
+\begin{center}
+ http://www.osadl.org/SIL2
+\end{center}
+\end{frame}

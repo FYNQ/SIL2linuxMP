@@ -1,0 +1,49 @@
+Document Review Notes - Init
+
+File: Init.pdf
+Title: Init
+Author: Wikipedia
+Date: 2015
+Keywords: init, flavours of init
+Summary:
+
+init process
+ started by kernel (hard-coded)
+ Daemon process 
+ system wide orphan adoption
+
+
+Flavours of init
+
+ Research Unix-style
+ initially  /etc/rc + /etc/ttys
+ very simple/very limited
+ adding new SW mandated editing core files !
+
+ BSD-style BSD 4.3:
+ add  /etc/rc.local - site specific startup
+ NetBSD 1.5/ FreeBSD 5.0:
+ fully modular - scripts in /etc/rc.d - inittab is no longer edited
+               - explicid dependencies (not file name ordering!)
+
+ SysV-style:
+ adds the runlevel concept - machine states from startup to shutdown
+ scripts provide transition between runlevels (start/kill)
+ standard" runlevels
+   0 - startup (no users/non-interactive - scripts only)
+   1 - single user mode - root user only - local maintenance
+   6 - shutdown of system
+ Chaning runlevels: telinit
+ Inspecting runlevels: who -r
+ hofrat@debian:~$ who -r
+         run-level 2  2015-09-28 15:30                   last=S
+
+Replacements for init:
+ why ? mainly:
+ - starts tasks serially, waiting for each to finish loading
+ - limitations of dependency management
+ 
+ 
+Comments: Notably the summary of alternatives is of interest here - the
+          rest is known. Usable quick summary (in addition to the man pages)
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>

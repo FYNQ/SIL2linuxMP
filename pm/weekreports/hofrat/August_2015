@@ -1,0 +1,1029 @@
+
+August 1 NOP
+
+August 2
+
+mail:
+      Patchwork: "[linux-i2c] Patch notification: 1 patch updated"
+        notification of patch status update - added to kernel, workflow
+      Andrea Arcangeli "[PATCH] userfaultfd: register syscall numbers for
+        x86 32bit and x86-64 64bit" - new syscall discussion.
+        - added to kernel, workflow
+
+ RTLWS17 abstract final submitted
+
+ TIP Task3 cont.                                                               
+   added to S_3_c - additional documentation needs.
+
+August 3
+
+mail:
+
+ Meeting with Andi - plans for work starup and first tasks
+
+ Safety Case outline started
+   Review of related documents/papers
+ 
+ TIP Task3 cont.                                                               
+   added to S_3_c - Table A.4 - will need alternatives here
+     somewhat inconsistent that Semiformal methods is HR but all
+     methods listed in B.7 are then "only" R - it is 
+     not to be expected that all should be used ??
+
+August 4
+
+mail: emc-developers, kernelnewbies, rt-users
+
+     Jul 21 Jeff Epler "[Emc-developers] More trouble for LinuxCNC's memory
+       model on ARM" - thread on the ARM memory model limitations and code
+       constructs that work on x86 but not ARM (and thus probably also not
+       on PPC) - thread added to emc-developers
+     Dave Hylands "Re: Where does the linux kernel put local variables"
+<snip>
+   If you look at the linker script file for the kernel
+   [2]http://lxr.free-electrons.com/source/arch/arm/kernel/vmlinux.lds.S#L244
+   , you'll see that INIT_TASK_DATA (which includes the kernel stack) is
+   between _data and _edata. This is the stack used for kernel booting and
+   then taken over by the init task.
+<snip>
+       - added to kernel
+   Aug 03 Clark Williams "[RT] oops in 4.1.3-rt3" 
+<snip>
+   extracted from the syslog with 'journalctl'
+<snip>
+     added to rt
+   04 Mark Brow "Re: next-20150729 build: 2 failures 49 warnings
+     (next-20150729)" - fixing up type issues like -Werror=implicit-int
+     evidence of systematic type-checking (by build bots)_added to bot,tools
+ 
+ TIP Task3 cont.                                                               
+   S_3_c Table A.4 alternatvies 
+   S_3_d Mostly done
+
+August 5
+
+mail:
+
+  Requirements process review VWM for Coliminder
+    PSS-05 basically - first steps agreed
+    P07 => current set
+    interviews/questionairs within 2 weeks
+    feasability study topics to be decsided
+    RTLWS17 migration paper - outline - go/no-go until  friday.
+
+  RT - trying to pinpiont ksoftirqd issue
+    idel ksoftirqd 7.3% (after boot)
+      -> launch cyclictest -S -> ksoftirqd 0.7%
+      -> stop cylcitest -> ksoftirqd 7.6%
+    it slowly gets more and more 
+  /proc/interrupts - only possibly relevant infos:
+    0:   54240628          0          0          0   IO-APIC-edge      timer
+  LOC:     460378   53739227   53721395   53747731   Local timer interrupts
+  after 12h:
+    3 root  -2   0    0      0      0 S   7.7  0.0  65:54.95 ksoftirqd/0
+   17 root  -2   0    0      0      0 S   0.7  0.0   5:20.69 ksoftirqd/1
+   29 root  -2   0    0      0      0 S   0.7  0.0   5:19.55 ksoftirqd/3
+   23 root  -2   0    0      0      0 S   0.3  0.0   5:23.29 ksoftirqd/2
+
+ TIP Task3 cont.                                                               
+   S_3_e started
+
+ Safety1 manual cleanup
+   basic material for session handout.
+
+August 6
+
+mail: mmotm, next
+      Michal Hocko "Re: mmotm 2015-08-05-17-06 uploaded"
+        patch for idle page tacking - might allow to do some level of
+        on-line checking of application behavior ? - added to mmotm,tools
+      Build bot for Mark Brown "ext-20150806 build: 2 failures 52 warnings
+        (next-20150806)" - seems like warnings/failurs are going up again
+   TODO: statistic over build bot findings/development - added to bot
+ 
+ TIP Task3 cont.                                                               
+   S_3_e cont.
+     lifecycle model notes
+
+ Safety6 manual completion - 61508 overview
+   core material for session 
+  
+August 7 M
+
+mail:
+      
+  DA Boehm - final version scan
+
+  Safety Concept - literature scan
+    Software criticality analysis of COTS/SOUP
+    Peter Bishopa,b, Robin Bloomfielda,b, Tim Clementa, Sofia Guerraa,
+    qulatative (semi-formal) analysis of criticality index at an
+    abstract level - suitable for Use-Case/DRMs.
+
+  Safety6 manual completion - 61508 workflow
+    quite a lot still - not sure if Ill get this done
+    it kind of exploded.
+
+
+April 8 M
+
+mail:
+      Aruna Hewapathirane "Re: Is there any tool can format source code
+        according to kernel coding rule?" - on tools for formating. added
+        thread to tools.
+
+ Safety6 manual completion cont.
+   tex problems after moving away from my beautiful ot.cls...
+   working with IEC 61508 cleanup mostly done
+
+ Prep team meeting tomorow.
+
+ Safety Case literature scan cont.
+   some notes - but not cleaned up yet (not that useful)_
+
+ 61508-1 Ed 2 Annex B 
+   TODO: => derive requirements/DB-template.
+
+
+August 9 M
+
+ bad - forgot August 9 recordings
+
+August 10
+
+ Workshop prep
+
+August 11
+
+ Workshop:
+
+August 12
+
+mail: next,rt,gcc-help
+      Richard Weinberger "unmet direct dependencies in -next" - discussion
+        thread on handling unmet dependencies - multiple resolutions -
+        thread added to workflow
+      DIXLOR "Iozone write benchmark" - iobenchmarks for rt
+        thread added to rt.tools
+      Marcin Krotkiew "Parentheses not honored when using FMA"
+        - side effects of standard applied on FMA (Fast Multiply
+        Add) - thread added to gcc
+      26 Oct 2013 Jonathan Wakely - Re: Weird LTO internal cross compiler
+        error (gcc 4.7.3 and 4.8.2)
+<snip>
+> Alright guys,I forgot the "-O2 -flto" flags in the last compiled package,
+> thats why it didnt work. Please delete this thread!
+
+We don't delete threads, they stay in the archive, but thanks for
+following up to confirm you solved the problem yourself.
+<snip>
+         added to gcc-help,workflow,tools
+
+  Workshop 
+    slides cleanup
+    completing examples
+     7.4.2.13 f)
+    TODO: info ld.so LD_POINTER_GUARD
+  
+  Background
+    Software Reuse and Reverse Engineering in Practice. P. A. V. Hall (ed.),
+      Chapman & Hall, - referenced in 61508-7 C.2.10.2 Assess a body of
+      verification evidence
+      No notes - not sure if this reference is that relevant - most of 
+        the information in here really seems out of date and hardly
+        applicable to todays SW situation.
+
+  TIP Task 3 cont.
+    7.4.2.13 f - interpretation partially done
+                 methods listed are not described in -7
+                 so they need to be defined/edeveloped.
+
+  Testing of live-DVD tools
+    repos:
+     *added SIL2LinuxMP key - maybe we should add a note that this is
+      needed as otherwise one gets a password prompt.
+      git pull of SIL2LinuxMP works
+     *linux-stable - local cloning is no problem but we need instructions
+      on how to update /usr/local/src/linux-stable.git
+      cd /usr/local/src/linux-stable.git
+      git fetch
+      cd ~/linux-stable
+      git pull
+     *sparse build
+      hofrat@debian:/usr/local/src/sparse$ make
+      GEN      version.h
+      Makefile:78: Your system does not have libgtk2, disabling test-inspect
+      Makefile:98: Your system does not have llvm, disabling sparse-llvm
+      ...probably this should be added to packet list
+      build is successful anyway.
+     *coccinelle build
+      build is ok - no issues there
+      make install must be run as root by default - alternative
+        would be to add ./configure path options (probably not an issue
+    runing tools
+     *cocci
+      cd ~/linux-stable (cloned from /usr/local/src/linux-stable.git)
+      hofrat@debian:~/linux-stable$ make x86_64_defconfig
+        HOSTCC  scripts/basic/fixdep
+        ..
+      HOSTLD  scripts/kconfig/conf
+      #
+      # configuration written to .config
+      #
+      hofrat@debian:~/linux-stable$ make coccicheck
+      ...
+      ./fs/proc/inode.c:60:7-24: WARNING: casting value returned by memory
+      allocation function to (struct proc_inode *) is useless.
+      ....
+     *sparse
+      hofrat@debian:~/linux-stable$ export PATH=~/bin:$PATH
+      hofrat@debian:~/linux-stable$ make C=1 kernel/sched/core.o
+        CHK     include/config/kernel.release
+        CHK     include/generated/uapi/linux/version.h
+      ....
+      kernel/sched/core.c:6752:29: warning: dereference of noderef expression
+      kernel/sched/core.c:6753:17: warning: dereference of noderef expression
+      kernel/sched/core.c:6754:29: warning: dereference of noderef expression
+      kernel/sched/core.c:6755:17: warning: dereference of noderef expression
+        CC      kernel/sched/core.o
+ 
+TODO: 
+      pm/working_instructions/Build_setup_guide.txt needs some notes for
+        the live-DVD I guess.    
+
+August 13
+
+mail: rt
+      John Kacur "[ANNOUNCE] rt-tests-0.93" - new rt tets
+        fixes and archive procedure streamlining - aside from the hwlat
+        watch option no new capabilities - added to rt,toolsn
+  
+
+  Review 62443 slides
+    image directory should probabbly  be a link
+      to /shared/images ??
+    content.tex
+      3.1.14 - maybe cite it directly ?
+      reasonably foreseeable misuse
+        use of a product, process or service in a way not intended by the
+        supplier, but which may result from readily predictable human behaviour
+      the reference to [11] -> IEC 60601 is kind of useless
+        given the 50 or so parts - maybe this could be narrowed
+        down a bit.
+
+      NOTE 5 cited is a bug in 61508 if a safety function creates
+             a new hazard it should not be delt with by another safety
+             function but rather by fixing the originally broken one.
+TODO: add to list of bad requirements !!
+
+  "If security threats have been identified, then a vulnerability analysis
+   should be undertaken in order to {\color{green}\bf specify security
+   requirements."
+      It is questionable if this "point-wise-band-aid" approach to
+      security really makes sense. Rather it should state
+      something like. 
+        If credible security threats have been identified then the system 
+        as a whole should be subjected to a threat analysis.
+      Rational: detection of threats is not systematic hear but driven
+                by safety analysis and thus (by definition) incomplete
+
+   Would it make sesne to "correlate" Security Levels with EALs:CC,IEC 15408
+
+   maybe the comparison between safety|security from BMW should be added.
+   see MA_LucasBoehm_Coliminder_Safety_V2.6.pdf p12 (figure 4) - dont have it
+   ref [8] T. O. BMW Car IT GmbH, ,,ISO26262 - KEY CONCEPTS", Maerz 2014.
+
+
+  TIP Task 3 cont
+    7.4.2.13 f - merged notes int
+    doc/investigation/TIP_Task3/Route/S_3_f
+ 
+  TIP TAsk 2 cont.
+    updated system requirements
+    
+  git screwup after changing CMP.pdf and not pushing
+    that change...fixed.
+  
+  Testing of live-DVD - rt and kernel build
+TODO: add rt-tests to /usr/local/src !
+      - git://git.kernel.org/pub/scm/utils/rt-tests/rt-tests.git
+      - https://git.kernel.org/pub/scm/utils/rt-tests/rt-tests.git
+      - https://kernel.googlesource.com/pub/scm/utils/rt-tests/rt-tests.git
+      add rt patch git to /usr/local/src 
+      - git://git.kernel.org/pub/scm/linux/kernel/git/rt/linux-rt-devel.git
+      size: rt-tests are small - linux-rt-devel is quite large 
+     *kernel:
+       hofrat@debian:/usr/local/src$ git clone
+       git://git.kernel.org/pub/scm/linux/kernel/git/rt/linux-rt-devel.git
+       Cloning into 'linux-rt-devel'...
+       remote: Counting objects: 4255839, done.
+       remote: Compressing objects: 100% (717309/717309), done.
+       4.2M Obojects - contains the full kernel as well ...
+       make localmodconfig (all resolutions as defaults offered)
+       -> make-kpkg kernel-image (final build step needs root - might want
+                                  to check how this could be avoiadd)
+        -> dpkg -i  
+         -> reboot - looks ok
+     *rt-tests:
+<snip>
+In file included from src/cyclictest/cyclictest.c:39:0:
+src/cyclictest/rt_numa.h:29:18: fatal error: numa.h: No such file or
+directory
+ #include <numa.h>
+                  ^
+compilation terminated.
+Makefile:63: recipe for target 'cyclictest.o' failed
+make: *** [cyclictest.o] Error 1
+<snip>
+    su -> apt-get install libnuma-dev
+TODO: add libnuma-dev to packet list
+    make is fine now
+    ./cyclictest -n -m -S -p 95 -i 100 -d 0 -A 0
+    looks resonable.
+
+  Background:
+    Software Reuse and Reverse engineeirn in practice
+      (ref in 61508-7 C.2.10.2) cont.
+
+August 14 M
+
+mail: Sebastian Kuzminsky "[Emc-developers] Prerelease: 2.7.0~pre7"
+        new EMC release approaching - useful test-case for "typical"
+        Machinetool load
+  
+ Testing of live-DVD - SIL2LinuxMP documents and DVD-rebuild
+   pm/pm_docs/PP/PP.pdf rebuild - no problems
+   doc/other/Network_Day_2015/Kernel_Code/slides.pdf rebuild - no problems
+   doc/investigation/TIP_Task6/components/param_cmp/param_distribution.png 
+     regenerated with gnuplot - no problems
+   live-DVD rebuild
+   hofrat@debian:~$ cd live/
+   hofrat@debian:~/live$ export
+   PATH=/usr/local/src/SIL2LinuxMP/src/tools/live-dvd/:$PATH
+   hofrat@debian:~/live$ build.sh
+   ...
+   [sudo] password for hofrat: 
+   hofrat is not in the sudoers file.  This incident will be reported.
+TODO: add to working instructions ?
+   -> added hofrat to sudoers
+   build running for about 2h then fails with
+<snip>
+WARNING: The following packages cannot be authenticated!
+  dctrl-tools
+E: There are problems and -y was used without --force-yes
+P: Begin unmounting filesystems...
+P: Saving caches...
+Reading package lists... Done
+Building dependency tree... Done
+<snip>
+     rerunning with screen for a full log -> mail to georg.
+     changed config/common APT from --yes to --force-yes
+       does not do the trick
+     rerunning now as root.
+NOTE: it reclones SIL2LinuxMP/coccinelle/sparse/linux-stable rather than
+      re-using the available SIL2LinuxMP repo - that could be fixed but 
+      its not tragic.
+  
+  TIP Task 3 cont
+    7.4.2.13 g 
+    doc/investigation/TIP_Task3/Route/S_3_g
+
+August 15 M
+
+mail: emc-developer,kernelnewbies
+      Andreas Platschek "Step-by-Step guide to ALARP"
+        notes on paper sent
+TODO: put that into the slideset - probably Principles
+      Georg Schies "Re: live-DVD" - build failure (August 13) 
+        clarification - added to georg.schiesser
+      Jeff Epler "[Emc-developers] Experimental 4.1 preempt-rt kernel
+        for Debian 8.1 amd64" - prebuild debian 4.1.3-rt3 kernel available
+        added to emc-developers
+      Saket Sinha "Re: Kernel Debugging using Qemu" - simple
+        step-by-step procedure - added to tools,kernelnewbies
+<snip>
+The kernel needs to be compiled with debugging support, for the same
+add -g option in KBUILD_CFLAGS and KBUILD_CXXFLAGS.
+CONFIG_DEBUG_INFO=y
+
+make ARCH=i386 menuconfig
+make ARCH=i386 bzImage -j 5
+Now we have compiled the 32 bit binaries
+
+
+Starting the qemu with the kernel image
+qemu -s -S  -kernel arch/x86/boot/bzImage -append "console=ttyS0"
+-serial mon:stdio -nographic
+OR
+qemu -s -S -smp 1,cores=1  -hda /dev/zero -kernel arch/x86/boot/bzImage
+
+
+Debugging using plane gdb
+$gdb vmlinux
+(gdb) target remote localhost:1234
+(gdb) b start_kernel
+(gdb) c
+<snip>
+TODO: give this a run on 4.1.3-rt3
+
+  Use-Case/DRM def. starting writeup
+    doc/investigation/TIP_Task1/UseCase/Use-case_outline.txt
+
+  Testing of live-DVD - SIL2LinuxMP documents and DVD-rebuild
+    clarification of apt-cacher-ng issue by georg
+      rerunning build.sh on 192.168.1.217
+      build completed
+      live-image-amd64.hybrid.iso working.
+
+  Session cleanup
+    merged all slides as is
+      doc/other/ARTECH_11082015
+      indexed and linked
+      Andis comments sent by mail NOT merged (or they are not traceable so
+        do this in two steps...
+
+  Weekly team meeting 
+    pm/meeting_minutes/weekly_meetings/August_14_2015.txt
+    indexed and linked.
+
+
+August 16 M 
+
+mail: cocci,emc-developers
+      Aug 15 Kris Borer "[Cocci] [PATCH] coccinelle: add style check for
+        assignment in if" - actually this is removing undefined behavior !
+        nice pathch. added thread to cocci
+      Aug 15 Jeff Epler "Re: [Emc-developers] Experimental 4.1 preempt-rt
+        kernel for Debian 8.1 amd64" - RT kernels as debian packages
+        avilable at:
+<snip>
+https://packages.debian.org/jessie-backports/linux-image-4.1.0-0.bpo.1-rt-amd64
+https://packages.debian.org/jessie-backports/linux-image-4.1.0-0.bpo.1-rt-686-pae
+<snip>
+TODO: check if this is updated relgularly and if so post to rt-users
+
+  nop
+
+August 17
+
+mail: kernelnewbies,rt-users,gcc-help
+      Aruna Hewapathirane " Kernel Debugging using Qemu"
+        sucessful execution and some notes on gdb 7.9 "fixes" used to get it
+        to work "Remote 'g' packet reply is too long" issues - added to
+        tools,kernelnewbies
+      Alex Goebel "Re: [RT] oops in 4.1.3-rt3" - similar
+        symptom as I got on my i7 reported - added rt
+      Sebastian Andrzej Siewior "[ANNOUNCE] 4.1.5-rt5" - where is rt4 ?
+        added to rt
+      James Kuyper "Pointer parameter in function optimized out -
+        incorrectly" - debuging of pointer issues - inacuracy of GDB and
+        diagnosing pointer mangling. - thread added to gcc-help
+      Uwe Kleine-K?nig "Re: [ANNOUNCE] rt-tests-0.93" procedure/trigger for
+        getting rt-tests into debian - added to workflow,rt
+
+  QM: fixed broken references in QM
+      updated a few of the TODO tags
+      pm/pm_docs/ISO9001/QM/QM.pdf updated
+      Review: request for review tag sent to andi
+
+  cleanup of safety1:
+    adding functional safety concept as one of the key concepts
+    doc/training/safety1
+    TODO:citations not working - no clue
+
+  TIP_Task3 cont.
+    Review of 61508-3 Annex F -> 7.4.2.13 f)
+    notes used for safety 6 examples. 
+    doc/training/safety6/exercises - first example more or less complete.
+
+  Kernel cleanups - doc:
+    raw_spinlock documentation cont.
+      merging notes 192.168.1.35:~/git/RT/Raw_Locks/
+      started reviewing all raw_spinlock users in mainline (aprox 230 cases)
+
+August 18
+
+mail: frama-c,kernelnewbies,rt-users
+      Tim Newsham "[Frama-c-discuss] specification question" - a series of
+        basic API specification questions - some seem quite useful for
+        user-space API anotations (value analysis plugin) - added to frama-c
+      Aug 17 Greg Kroah-Hartman "Re: [PATCH 0/1] staging: wilc1000: need
+        feedback about a patch"
+<snip>
+I'm also not going to take this type of changes from anyone that does
+not have the hardware to properly test it, do you have the hardware that
+this driver controls?
+<snip>
+        added to workflow,kernelnewbies
+      Aug 17 Brian Silverman "problems with chained IRQ handlers"
+        raw_spinlock and chained IRQ handlers (IRQ_NOTHREAD) - added to
+        rt,locking
+      amit mehta "[Off-topic] SCM using git" - a good example of a bad
+        example - added to workflow
+      Kenneth Adam Miller  " Safety in Kernel Development" - meaning
+        security... thread added to tools,kernelnewbies
+
+
+  RT 4.1.3-rt3 on i7
+    trace for ksoftirqd going wild sent to Thomas
+    -rt5 simply crashes on boot ...
+    next step: instrument do_softirq()
+      pure ftrace induced issue
+<snip>
+  reboot -> ksoftirqd/0 8%
+  echo function > current_tracer
+  echo 1 > tracing_on -> ksoftirqd/0 28%
+  echo 0 > tracing_on -> ksoftirqd/0 16%
+  echo nop > current_tracer -> ksoftirqd/0 8%
+<snip>
+
+  TIP_Task3 cont.
+    7.4.2.13 f note
+    Kali Linux 2.0 released
+    https://www.kali.org/
+    penetration testing - might be usable as one source of evidence
+      regarding activation of unintended functions (after all
+      that is what security attacks generally are doing)
+    https://en.wikipedia.org/wiki/Common_Vulnerabilities_and_Exposures
+      CVEs basically are systematic faults suitable for unintended code 
+      activation - here security measures (code level scanning) would
+      directly address 7.4.2.13 f) respectively 7.4.7.2)
+
+  C99 aligment requirements
+    reading up on 6.2.5/6.2.7 (gcc-help question on aligment
+    requirements in gcc) - note sent
+
+  
+  Kernel cleanups - doc cont
+    raw_spinlock documentation cont.
+      merging notes 192.168.1.35:~/git/RT/Raw_Locks/
+      cont. reviewing all raw_spinlock users in mainline
+        most of the low-level are quite clear
+
+August 19 M
+
+mail: kernelnewbies
+      Thomas Gleixner "Re: ftrace induced load"
+TODO: re-run with disabled gcov 
+      Chetan Nanda "Re: [Off-topic] SCM using git"
+<snip>
+   1. Better to have a proper review process in place, gerrit is one of the
+   best tools I have used so far for reviewing,
+<snip>
+   Note: hofrat@debian:~$ apt-cache search gerrit
+         git-review - git command for submitting branches to Gerrit
+TODO: checkout gerrit
+      seems to be MediaWiki specific tool not clear if it can be installed 
+      independently at all.
+  
+  RT 4.1.3-rt3 on i7
+    rebuild without GCOV 
+    rerun testcases.
+      -> idle 7%
+         function_graph 13%
+      HZ 100
+      -> idle 0.7%
+         function_graph
+    mail to tglx - perf results from tglx
+<snip>
+# perf stat -a sleep 30
+
+               GCOV=n               GCOV=y             Fact.
+
+ cycles:       34,886,139,008      488,505,988,250     * 14
+
+ instructions   5,771,614,915        7,153,263,006     * 1.24
+
+ So it's not the number of instructions which blows up the CPU
+ time. It's the memory access of the GCOV stuff.
+<snip>
+  
+ Kernel cleanups - doc cont
+    raw_spin_lock cocci scanner
+    hangs in printk.c 
+<snip>
+Skipping:./kernel/exit.c
+HANDLING: ./kernel/printk/printk.c
+Unable to parse #if condition: defined CONFIG_PRINTK
+<snip>
+    - not clear how to resolve this - config x86_64_defconfig
+    it does make progress but exteremly slowly - still running after
+    16h
+
+    SIL4LinuxDB on 192.168.1.225
+      switched to HZ 100 for test-run
+        4.1.3-sil4db100-rt3
+        4.0.5-rt4 with tglx gcov patch applied - 
+          died over night in scheduling tests
+          no oops :(
+          last message:
+<snip>
+=================================
+==> No.19    Now dealing with
+"/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam/10-1.test" 
+    The result will be stored in
+conformance#interfaces#sched_setparam#10-1.test 
+Write failed: Broken pipe
+hofrat@debian:~/SIL2/$ 
+<snip>
+
+August 20
+
+mail: rt-users
+      Thomas Gleixner "Re: [RT] oops in 4.1.3-rt3" - same issue though in
+        this case it looks ok (AMD box !)
+TODO: move 4.0.5-rt4 with gcov patch to an AMD box 
+
+  Meeting:
+    notes moved to
+    pm/meeting_minutes/team_meetings/August_20_2015
+    indexed and linked.
+
+  ATC_Distribution review for jessie
+    DebianAR basically still valid a few URLs would
+      need updating - essentially the liveDVD is a verification
+      for DebianAR jessie and probably should be formally included there
+      (review/checks done last week) - any changes should run through
+      a retesting and then DebianAR can be finalized.
+
+  SRS review of andis updates
+    sleepable contexa -> fioxed
+    Note on distros: gut feeling we should stick with Debian or it will get
+      out of hand 
+TODO: discuss at next team meeting.
+    Bug split proposal by andi
+      Move this to CCB and cover it in the bug reporting process
+        rather than in a elaborate set of requiremnts ?
+TODO: SIL2LinuxMP bugzilla needed.
+      working instructions +++
+    Note on shutdown -> Use-Case (modes of operation) probably
+      I dont think we want this in the rquiremnts at this point
+    On CAN/iptables -> Use-Case on the one hand
+       and iptables are a real kernel size issue - needs discussion.
+
+
+August 21
+
+mail: gcc-help
+      Mikhail Maltsev  "Re: declare global in gimple" - relevant possibly
+        for gcov per-cpu work - added to gcc-help
+
+  TIP Task 1 - Evidence:
+    Systematic testing of rt 4.0.5-rt4 with gco v selectively disabled
+    + added traps.o,dumpstack.o dumpstack_bits.o
+    nop,function,function_graph - look stable
+    disable ajecent cacheline prefetching in bios -> almost no effect 
+    posix testsuit
+<snip>
+=================================
+==> No.19    Now dealing with
+"/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam/10-1.test" 
+    The result will be stored in
+conformance#interfaces#sched_setparam#10-1.test
+<snip>
+    No kernel oops - hard lockup !
+    root@debian01:/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam# ./10-1.test
+    and we are dead on the spot!
+<snip>
+root@debian01:/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam# cat /debugfs/tracing/current_tracer
+nop
+root@debian01:/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam# cat /debugfs/tracing/tracing_on
+1
+root@debian01:/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam# sync
+root@debian01:/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam# ./10-1.test 
+...dead
+<snip>
+    The test-case is broken as it is using sched_yield() in a while(1) look
+    with sched_priority_max() on all CPUs - cause for the hang - the
+    alarm(s) protection does not trigger because ksoftirqd is never again
+    scheduled (prio 2 !) and therefor the while(1) can't be stopped *not*
+    even with the backdoor in /proc/sys/kernel/sched_rt_runtime_ns active !
+    writeup sent to Thomas. 
+
+  TIP Task3 cont.                                                               
+    7.4.2.13 g restarted
+    doc/investigation/TIP_Task3/Route/S_3_g
+     Use-Case/DRM is 7.3.2.2.g not 7.4.2.13.g
+
+  TIP Task5 cont.
+    Safety Case outline (minor update)
+    Section Safety started
+    doc/investigation/TIP_Task5/SC/safety_concept/Safety
+
+August 22 M
+
+mail: gcc-help
+      Aug 21 Thomas Dineen "Gcc Error"
+      Jonathan Wakely "Re: Gcc Error" (in less than 24h)
+<snip>
+> Sun5# !ma
+> make TA_Benchs
+> Running Target: TA_Bench Sun
+> gcc -D_REENTRANT -ggdb -w  -g -c IB_TWS_API.c Read_IB_Callbacks.c
+> gcc Main.c  -ggdb -w IB_TWS_API.o Read_IB_Callbacks.o `pkg-config --cflags
+> --libs gtk+-2.0 ` -lcurl -lm -lsocket -lnsl -ggdb -w -o TA_Bench.sun
+> Assembler: Main.c
+>         "/var/tmp//ccVeiKcL.s", line 15324105 : Out of memory for code
+> representation
+> make: *** [TA_Benchs] Error 1
+
+This error isn't even coming from GCC, it's coming from the assembler,
+which is part of Solaris and not part of GCC. It's trying to assemble
+a file that is at least 15 million lines long. That's probably your
+problem. Try splitting Main.c into smaller files.
+<snip>
+        15+ million lines in a single assembler file... - and its not even a
+        gcc error - added to gcc-help
+      Jeffrey Walton "Use of constraints when mapping C variables to ASM
+        symbolic names?" - useful discussion on details of inline asm - 
+        added to tools,gcc-help
+      Aug 21 Thomas Gleixner "Re: 4.0.5-rt4/4.1.3-rt3 hang - bad-news its
+        not ftrace/gcov" - confirmed test-case.
+        phone discussion: the accounting is broken (so the backdoor does not
+          work), the test-case is broken (sched_yield() here is plain wrong)
+          it might also be a ksoftirqd issue as that delivers alarm(1)
+          but is running with lower prio so it never delivers.
+TODO: document test-case issues and why it legally fails.
+        mail thread added to rt.
+      30 Oct 2013 Dennis Clarke "horrible 4.8.2 testsuite results Debian
+        wheezy and powerpc64-unknown-linux-gnu" - thread added to
+        gcc-help,tools.
+      Nov 04 Carsten Emde "Das musst Du unbedingt lesen ..."
+<snip>
+http://www.edn.com/design/automotive/4423428/Toyota-s-killer-firmware--Bad-design-and-its-consequences
+<snip>
+      added to SIL2
+<snip>
+   It wasn't loose floor mats or a sticky pedal that caused the sudden
+   acceleration of a 2005 Camry in an accident that killed one woman and
+   seriously injured another on an Oklahoma highway off-ramp in September
+   2007. The electronic throttle control system did it.
+<snip http://www.eetimes.com/document.asp?doc_id=1319897>
+      -> 7.4.2.13 f)
+
+  TIP Task5 cont.
+    Safety Case outline (minor update)
+    Section Overall_System_Description
+    doc/investigation/TIP_Task5/SC/safety_concept/Overall_System_Description
+    doc/investigation/TIP_Task5/SC/literature updated with Toyota cases of
+      unintended functionality.
+
+   TIP Task 1 cont.
+   SIL4LinuxDB on 192.168.1.225
+      with sched_setparam/10-1.c modified.
+      4.0.5-rt4 sil4db config 100Hz RT_FULL on
+        testruns -r 10
+TODO: get a new disk for 225!
+<snip>
+=================================
+==> No.50    Now dealing with
+"/home/long/project/posixtestsuite/conformance/interfaces/sched_setparam/9-1.test" 
+    The result will be stored in
+conformance#interfaces#sched_setparam#9-1.test 
+<snip>
+       strange I though that had passt last time...
+       9-1.c and 10-1.c had the problem seems that they are not necessarily
+       executed in that order (well why should they ?)
+       sched_setparam/ conformance testing now passes.
+       next hang:
+<snip>
+=================================
+==> No.273   Now dealing with
+"/home/long/project/posixtestsuite/conformance/interfaces/sched_yield/1-1.test" 
+    The result will be stored in conformance#interfaces#sched_yield#1-1.test 
+========>        Let's fill test message into result path first
+Timeout, kill pi test case
+Timeout, kill pi test case
+<snip>
+      it does not actually hang here with CPU/2
+      but it makes not progress ither
+      manually killed them -> testsuit continues.
+
+August 23 M
+
+mail:
+
+
+    TIP Task 1 cont.
+    SIL4LinuxDB on 192.168.1.225
+      next hang: 
+<snip>
+==> No.1630  Now dealing with
+"/home/long/project/posixtestsuite/conformance/interfaces/pthread_create/1-6.test" 
+    The result will be stored in
+conformance#interfaces#pthread_create#1-6.test 
+========>        Let's fill test message into result path first
+Write failed: Broken pipe
+<snip>
+       
+  TIP Task5 cont.
+    Safety Case outline 
+    Section Overall_System_Description
+    doc/investigation/TIP_Task5/SC/safety_concept/Overall_System_Description
+    doc/investigation/TIP_Task5/SC/literature 
+  
+  Kernel cleanups - doc:
+    raw_spinlock documentation cont.
+      typical examples
+      exception
+      192.168.1.35:~/git/RT/Raw_Locks/
+      started reviewing all raw_spinlock users in mainline (aprox 230 cases)
+      review of raw_spin_lock/unlock done
+      next trylock/irq/irqsave versions.
+
+August 24 M
+
+mail: cocci, gcc-help
+      Aug 22 Julia Lawall "[Cocci] tutorial"
+        at: http://coccinelle.lip6.fr/papers.php - added to cocci,tools
+      Aug 23 Stephan Gatzka "reproducible build" - on changes needed for
+        reproducible LTO builds - thread added to gcc-help,tools
+      Andrew Haley "Re: Unexpected value-at for NULL'd pointer with pthreads"
+<snip>
+> I'm happy to provide any other code or info, or try other debugging
+> tools.  I'm getting desperate trying to track this down, so any help
+> is appreciated.
+
+The rule for this is always super-simple:
+
+Provide a complete example with full instructions about how to
+reproduce the problem.
+<snip>
+       added to gcc-help,workflow 
+      
+
+  TIP Task3 cont.                                                               
+    handling of 7.4.2.13 h and i added to S_3_h/i
+      not much in h - basically ref systems and environment 
+        -> 7.4.2.13 g) Defined qualification environment
+
+August 25
+
+mail: gcc-help,cocci
+      Aug 24 Simon Dardis "Odd register-register move issue."
+        non-optimal (but not incorect) register-register operations
+        debuging basically through the gcc buildin dumps
+        (-fdump-tree-all-details-blocks in this case)
+        thread added to gcc-help,tools. 
+      Julia Lawall "[Cocci] [PATCH] coccinelle: api: suggest use of kvfree"
+        example of cocci.include_match and  p[0].current_element
+        added to cocci
+
+  team meeting 16:00-18:00
+    pm/meeting_minutes/weekly_meetings/August_25_2015.txt
+
+August 26
+
+mail: gcc-help,rt
+      Aug 25 Martin Sebor "parameter type of  -frandom-seed"
+        possible (negligable) gcc-bug - added to gcc-help
+      Aug 25 Thomas Gleixner "[PATCH] drivers: i2c: exynos5: irq spinlock
+        rt-safe" - why *no* raw spinlock is needed here - added
+        to locking,rt
+      9 Nov 2013 Joe Korty "Re: UDP jitter" 
+        "Look into OpenOnload.  The software is GPLed,..." added to rt
+
+  Background: 
+    "Component Based Software Development"
+    Ref: 61508-7 C.2.10.2 "Assess a body of verification evidence"
+  
+  Kernel cleanups - doc:
+    raw_spinlock documentation cont.
+      notes on mainline use of raw_spinlock_t added
+      moved first shot to doc/ohter/raw_spinlock_t/
+      not yet sure where this should go.
+
+  user-space devices:
+    http://linuxdriverproject.org/mediawiki/index.php/No_Linux_Driver_Needed
+TODO: 
+
+  Review of lockdep requiremetns
+    pm/pm_docs/SRS/Requiremetns.txt done
+    fixed up GCOV (bad wording)
+
+  TIP Task 3:
+    consolidate compliance route into a single document
+    pm/pm_docs/Compliance_Route/ started.
+      Intro cleanup (figure missing)
+      3_S_a and b merged.
+
+  Prep Workshop - Sep 9:
+    TODO: what design representation can be used for the kernel and glibc 
+    is open at this point - and this most likely is a critical issue
+      
+
+August 27
+
+mail: gcc-help
+      Stephan Gatzka "Re: parameter type of  -frandom-see"
+        using -frandom-seed=18464 for identical rebuilds - added to
+        gcc-help, tools
+
+ Meeting with Andi:
+   9:00-17:00 
+   papers
+   conferences
+   ogsn
+   lockdep compliance route
+   notes by andi in his weereport
+  
+  Background:
+    "Component Based Software Development" cont.
+    some notes in book - this is atleast a useful ref!
+    Ref: 61508-7 C.2.10.2 "Assess a body of verification evidence"
+
+  Email distcussion with Mandar 
+    on "Static Analysis of GCC and Glibc by CodeSonar"
+    again a discussion about silver-bullets ...OMG...
+
+August 28 M
+
+mail:
+
+
+  PhD Okech
+    Planing "problems" 
+      streamlining of work needed - looks like Peter got olost
+      writing up a plan.
+
+  TIP Task 4 - definition of test criteria
+    Buildenv live-DVD testing consoolidation
+    notes in pm/pm_docs/ATC_Distribution/testing
+  
+  TIP Task2 QM/CM tools - RMTOO - quick shot
+    Dependencies: 
+      - python-scipy
+    Installing
+      - tar -xzf rmtoo-23.tar.gz
+      - cd rmtoo-23
+      - export RMTOO_BASE_PATH=$PWD
+      - export PYTHONPATH=$PYTHONPATH:$PWD/bin
+      - make (with some warnings/errors it seems)
+      - xpdf -z 700 ./artifacts/requirements.pdf - looks like its working
+
+August 29 
+ 
+mail:
+      Aug 28 Han Xu "[PATCH v3 0/6] mtd: nand: gpmi: gpmi-nand DSM and
+        bitflip support" - patch set reviewed and comments sent - added
+        to kernel.
+ 
+  TIP Task 4 - definition of test criteria
+    Buildenv live-DVD testing cleanup and rerun
+    notes in pm/pm_docs/ATC_Distribution/testing
+TODO: a top level pm/pm_docs/build_all.sh might not be bad.
+
+
+  Kernel monotoring:
+    Patch review posted for IMX6
+      Han Xu - one lost error message and fa few
+               coding style issues. 
+
+  TIP Task2 QM/CM tools 
+    Bugtracking tool
+    after some google search back to bugzilla
+      - good track record
+      - widely used
+      - python library supoprt
+      - commandline tool support
+      - history -> assessment
+      - good security capabilities (well tested!)
+      - complete feature list https://www.bugzilla.org/./features/
+    unless someone really opposes I think that makes most sense.
+    (debian packages available in mailine debian)
+    Install on Deiban 8.1 (live-DVD system)
+
+  live-DVD 
+    running verifiation process 
+      - locate missing ! 
+      - kernel tools path not set => /etc/profile ?
+      -> mail sent to georg
+    test criteria and process written up
+    added to pm/pm_docs/ATC_Distribution/testing as Annex
+    ...\appendix{} not working -> \section for now
+TODO: quilt needs to be addd to build packages !
+    
+
+August 30
+
+mail:
+
+  live-DVD
+    minor fixups needed after rerun
+    some work on the ATC_Distribution/DebianAR
+      not completed yet.
+
+  work on RTLWS paper
+
+August 31
+
+mail: cocci
+      Aug 30 Julia Lawall - "[Cocci] [PATCH] coccinelle: tests: improve
+        odd_ptr_err.cocci" - patch improvement, covering additional cases
+TODO: maybe the other patches also should go through a review ?
+
+  DebianAR:
+    completed DebianAR pull-up for Debian 8.1
+    completed some missing information and added
+      some clarifications.
+      pm/pm_docs/DebianAR and pm/pm_docs/ATC_Distribution updated

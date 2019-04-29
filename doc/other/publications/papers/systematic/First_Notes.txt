@@ -1,0 +1,139 @@
+Title: Preventing Safety Systematically
+
+
+Abstract: Automotive industry has a decade long history of using a divide and
+	conquer strategy very successfully. For complex autonomous driving
+	systems it is most natural to continue this proven concept. Translating
+	this for autonomous driving means certified hardware and certified
+	software stack developed and maintained as independent items.
+	This approach is perfectly fine for systems were all failure modes are
+	known and behaviours under failure conditions are enumerable and
+	understandable. If applied were this pre-condition is not satisfied,
+	this a recipe to systematically prevent system safety.
+
+\section{Introduction}
+
+The current situation of how future safety critical applications that require
+highly complex software are approached is by splitting the problem into
+hardware and software and then further splitting the software part into items
+by functional units. Then the teams working on those functional units are
+expected to "make them safe". This approach is problematic, because instead of
+developing a sound safety concept for the whole system, it leads to multiple
+per-item safety concepts that either:
+
+\begin{item}
+\item Implement insane safety mechanisms in the item.
+\item Put safety restrictions on interfacing items that are only hard to
+      fulfill.
+\end{item}
+
+In the following, the extremes of these two cases are illustrated by example
+along the hardware / software interface. Furthermore the advantages of a true
+system safety solution are discussed.
+
+\section{Going for the Extremes} -- comparing the extreme cases were all safety
+   problems are moved into a) Hardware or b) Software.
+
+\subsection{Software Based Solutions}
+
+\subsubsection{Diverse Software / nVersion Programming}
+
+\subsubsection{Arithmetic Codes}
+
+One approach that is discussed frequently as a possible solution that is hardware
+independent are \textit{Arithmetic Codes}. This form of encoding offers a way
+to execute the same calculation twice -- once native and one by first
+projecting the numbers into a different space. This approach has been
+successfully used in relatively simple applications like a guideway transit
+system \cite{FORIN}. However, while this approach is brilliant from a mathematical
+point of view, there are some practical problems which are the reason why
+this form of error-detecting codes is not as widely used as one might expect
+from looking at it first. 
+
+The main problem is that for simple applications executed on simple platforms,
+the complexity of this approach grows with complexity of the platform and the
+application. Therefore newer applications of arithmetic codes are getting more
+complex, in example a Co-Processor based solution that implements arithmetic
+codes in an FPGA, as presented in \cite[p. 47-66]{BOULANGER}.
+
+The specific practical problem are in part problems that will make the
+implementation more complex and restrict the data types that can  be used:
+
+\begin{description}
+\item[Memory Usage] -- While simple applications that only depend on registers
+and do not use memory at all can be built using the relatively simple $ANB$ code
+\cite{DIAMOND, FORIN} the code becomes more complex if memory is used as the
+$ANBD$ code is necessary to detect faults in memory operations \cite{FORIN}. Now,
+while the $ANBD$ code itself does not look too scary, the problem is, that the
+management (generation/checking/disposal/recycling/etc.) of the dynamic
+signature D gets more complicated with the complexity of the application, as
+more signatures are used (e.g. because
+the function call trees get deeper (stack grows) or more data values need to be
+encoded). Also live time of values and thus of the signatures will vary
+greater, etc.
+
+\item[Width of Data Types] -- Looking at the basic $ANB$ version of the code, the
+value A is a multiplicative constant that increases the distance between two
+values, in order to create a number of invalid bit-patterns that -- if observed
+indicate an error. This approach has the practical problems, that it reduces the
+number of bits that may be used for actual calculations (past implementations
+used about half of the total bit-width for this). While this is already a
+problem for some applications, it also has to be recognized, that the distance
+between the values (the value of $A$) should increase with the complexity of the
+system, and may -- for highly complex applications -- well exceed this value of
+half the bits being used for error detections. You may think of the value of $A$
+as one parameter to increase/decrease the probability of detecting an error.
+The larger the chosen $A$, the higher the probability to detect an error, but the
+fewer bits are reserved for actual values in a real-word system.
+
+There is however a second relationship that has to be observed and that is the
+relationship between $A$ and the per-variable static ($B$) and dynamic ($D$)
+signatures. And since more complex software systems have the habit of using
+more variables, more signatures are needed and thus the value of $A$ has to be
+increased in order to provide enough static and dynamic signatures, thus
+potentially decreasing the number of bits usable for calculations.
+
+Of course it is in principle possible to use data types wider than the systems
+bit-width, but that would -- once more -- result in an impact on performance.
+
+\item[Floating Point] -- So far, only integer operations were considered. The
+reason for this is, that no arithmetic codes for floating point arithmetics
+are available, and thus the only way to achieve floating point operations is
+by instrumenting a soft-float library with arithmetic codes. The performance
+of this can be expected to be catastrophic, a rough estimation of this impact
+on performance was done in \cite{COMPARISON}.
+\end{description}
+
+The one thing those problems have in common is, that they have a severe impact
+on the performance of the system. An very rough estimation for basic mathematical
+operations is given in \cite{COMPARISON}.
+
+\subsection{Hardware Based Solution}
+
+
+\section{... commencerated with the complexity of the system.}
+
+\section{ Balancing HW/SW Efforts based on System View}
+
+
+\section{Approaching System Safety}
+
+\section{Conclusions}
+
+
+
+NOTES:
+
+follow-up paper: Divide and Conquer Strategies for System Safety
+
+Safety is partitioned along dependencies not along functions or HW/SW!
+
+
+
+==========================
+REFERENCES:
+
+\bibitem{DIAMOND} Joseph Diamond, \emph{Checking Codes for Digital Computers}, IRE, 1954
+\bibitem{FORIN} P. Forin, \emph{VITAL CODED MICROPROCESSOR PRINCIPLES AND APPLICATION FOR VARIOUS TRANSIT SYSTEMS}, IFAC/IFIP/IFORS Symposium on Control, Computers, Communications in Transportation, 1989
+\bibitem{BOULANGER} Jean-Louis Boulanger, \emph{Safety of Computer Architectures}, John Wiley and Sons, 2010
+\bibitem{COMPARISON} Andreas Platschek, Bernd Thiemann, Heimo Zeilinger, Thilo Sauter, \emph{Safe Calculation for Industrial Robotic Control}, in Proceedings of the 19th IEEE International Conference on Emerging Technologies and Factory Automation (ETFA’2014)

@@ -1,0 +1,938 @@
+
+January 1 M
+
+mail: linux-next
+      Dec 31 Sergey Senozhatsky"Re: [PATCH 6/8] cgroup: mount cgroupns-root
+        when inside non-init cgroupns" - good example of lock issue decoding
+see als http://lkml.org/lkml/2015/12/9/671
+<snip>
+> 1159 is  lockdep_assert_held(&css_set_lock)
+> 
+> [    2.880978] WARNING: CPU: 1 PID: 198 at kernel/cgroup.c:1159
+cset_cgroup_from_root+0xa8/0xaf()
+...
+> [    2.881068]  [<ffffffff811e8bc6>] dump_stack+0x4b/0x63
+> [    2.881073]  [<ffffffff81040889>] warn_slowpath_common+0x99/0xb2
+> [    2.881076]  [<ffffffff810b2d27>] ? cset_cgroup_from_root+0xa8/0xaf
+> [    2.881080]  [<ffffffff81040955>] warn_slowpath_null+0x1a/0x1c
+> [    2.881083]  [<ffffffff810b2d27>] cset_cgroup_from_root+0xa8/0xaf
+                                         -> cgroup_path_ns (inlined by gcc)
+> [    2.881086]  [<ffffffff810b58a4>] cgroup_path+0x51/0x83
+> [    2.881090]  [<ffffffff810b59fa>] cgroup_release_agent+0x75/0xed
+> [    2.881094]  [<ffffffff810566ea>] process_one_work+0x292/0x54b
+> [    2.881098]  [<ffffffff81057826>] worker_thread+0x291/0x383
+<snip>
+  -> cset_cgroup_from_root
+<snip>
+static struct cgroup *cset_cgroup_from_root(struct css_set *cset,
+                                            struct cgroup_root *root)
+{
+        struct cgroup *res = NULL;
+
+        lockdep_assert_held(&cgroup_mutex);
+        lockdep_assert_held(&css_set_lock);
+<snip>
+   level of lock:
+     one could add the lock directly in cgroup_path_ns
+     it seems though that all other callers of cset_cgroup_from_root
+     are assuming that any locks requiremed are held prior to calling
+     these wrappers -> cgroup_release_agent ?
+TODO: add css -> cgroup subsys state to /kernel
+       thread added to kernel
+
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.3_Scope first shot 
+      objectives 
+      random notes file added - since IEC can not agree on what level
+        of separation an EUC and EUC control/protection system has...     
+TODO: not sure where these need to go into.
+      started with requirements 7.3.2.1-4
+      Need to fix up ECU risk definition for SIL2LinuxMP -4 3.1.9 not
+        really that usable.
+        proposal added in interpretation of 7.3.1.3.
+
+  The Art of Software Testing, Second Edition. cont.                            
+    Chapters 8 - Debugging
+      Interesting reading but not really applicable here.
+    a few notes in book
+    (ref IEC 61508-7 - full list of locations see November 26 2015)
+
+January 2 M
+
+mail: 
+
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.3_Scope cont. 
+      7.4 started - objectives complted
+        requirements started.
+        7.4.2.6-7 kind of conflict with 7.X - need to address this by
+          cross-refs
+TODO: add cross-refs to 7.X (after carsten comleted review).
+
+  The Art of Software Testing, Second Edition. cont.                            
+    Chapters 9 - Agile methods/testing - mostly fosuccsed on extreme
+      programming - by this definition the Linux DLC
+      qualifies as agile method. 
+    some notes in book - not much usable in here - very "high-level"
+    (ref IEC 61508-7 - full list of locations see November 26 2015)
+
+  First consolidation of 7.X - full review / cleanup
+    -> added strategy proposals
+    -> added mitigation proposals
+    first cleanup completed - review request sent to carsten.
+
+January 3 M
+
+mail: gcc-help
+      Jeffrey Walton "Re: What is 'mov (%r11,%rax,1),%dl'?" - example of a
+        gcc induced crash ? conditioned on GCC 5.2 and -Os
+        ref http://www.cryptopp.com/docs/ref/misc_8cpp_source.html#l00060
+        added to gcc,tools
+  
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.3_Scope cont. 
+      7.4 continued
+        7.4.2.5-7.4.2.7 first shot - this is a potentially problematic 
+          interpretation - it is really not clea what level of hazard 
+          initiating events is resonable even less so for likelyhood.
+        7.4.2.8 is not a requirement - how can something like this get into
+          an IEC standard ?
+        7.4.2.9 not a requirement ither - but atleast usabl
+        first draft of 7.4 done.
+      Note that 7.4 is almost perfectly in line with  NASA PRA
+        see SP-2011-3421 Chapter 3
+
+  Background: Systems Safety HAZP and Software HAZOP
+    Felix Redmill, Moris Chudleigh, James Catmur, Wiley 1999
+      Chapter 1 Introduction: 
+        general intro - a few notes in book - nothing exiting.
+      Chapter 2: The role of hazard identification in the managemeent of
+                 safety.
+        Notably qualitative/matrix based approaches are described in a
+          usable form - notes in book
+
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+    Chapter 1 Introduction - overview and related documents
+    Chapter 2 Risk Management - basics RIDM/RISC/CRM
+    Chapter 3 PRA Overview 
+            3.1 Background
+              - history of PRA - NPPs ! 
+              - relation of PRA <-> RISC
+              - motivation for PRA and why it may be suitable for
+                SIL2LinuxMP
+            3.2 Example started (3.3.3.2)
+    Notes in hard-copy - some useful definitions and input for DRM
+      decomposition into scenarios.
+
+January 4 M
+
+mail:
+
+  Discussion/coordination with andi
+    9:00-14:00
+
+  finaly some snow here - no time for work !
+
+  Andis HAZOPtool on 202
+    looks good - works fine in text mode
+    Edit not yet working through.
+
+January 5 M
+
+mail: linux-next, rt
+      Jan 4 Mark Brown "Widespread boot failures on ARM due to "mm/page_alloc.c:
+        calculate zone_start_pfn at zone_spanned_pages_in_node()" - report
+        and bisect - a large set of 32bit ARM failed to boot.
+        resolved within hourse - thread added to workflow, next 
+
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+    Chapter 3 PRA Overview 
+            3.2 Example completed - notes in book
+            3.3 Summary
+    Chapter 4 Scenario Development
+      ESD/ET/FT basics - development process
+      Workflow notes - main steps and methods        
+
+  pbseq reruns on Power7 with changed gcc flags
+	`-msched-max-memory-insns=MAX-INSNS'
+	`-msched-max-memory-insns-hard-limit'
+
+  Seccomp: background
+    1st review of kernel/seccomp.c completed
+      is_ancestor could be bool rather than int ?
+TODO: def Secure computing mode 1
+      core mechanism:
+        0 terminated list of system calls in syscall_whitelist
+        do {
+                if (*syscall_whitelist == this_syscall)
+                        return;
+        } while (*++syscall_whitelist);
+        ...
+        do_exit(SIGKILL);
+     
+      unreachable(); -> infinite loop mechanism for invalid processes
+        but if this happens to a RT task -> lockup ?
+ 
+      BPF Berkeley Packet Filters
+      cBPF classic BPF
+      eBPF extended BPF
+    reviewing http://man7.org/linux/man-pages/man2/bpf.2.html
+    and http://man7.org/linux/man-pages/man2/seccomp.2.html
+    filter: filter arbitrary system calls and system call arguments !
+TODO: tc-bpf trafic shaping and monitoring of interpartition com.
+    BPF_PROG_TYPE_KPROBE
+    BPF_PROG_TYPE_SCHED_ACT
+    BPF_PROG_TYPE_SCHED_CLS documentation
+
+  Background: Systems Safety HAZP and Software HAZOP
+    Felix Redmill, Moris Chudleigh, James Catmur, Wiley 1999
+      Chapter 3: An Overview of HAZOP
+        mainly as context for later detailed chapters
+        basic 4 stage process
+          * Initiating -> 5
+          * Planing -> 6-8
+          * Do it -> 9
+          * Cleanup -> 10
+TODO: Points of HAZOP should be in the safety plan 
+        overview for newbies - quite usabe
+        notes in book
+
+January 6
+
+mail: linux-next, gcc-help, sparse, rt-users
+      Jan 5 Mark Brown "Re: Widespread boot failures on ARM due to 
+       "mm/page_alloc.c: calculateJ zone_start_pfn at 
+        zone_spanned_pages_in_node()" - thread continued
+<snip>
+Seems like I was mistaken here somehow or there's some other problem -
+I've kicked off another bisect for today's -next:
+
+   https://ci.linaro.org/view/people/job/tbaker-boot-bisect-bot/137/console
+
+and will follow up with any results.
+<snip>
+TODO: add to list of ci/bot systems.
+     note yet resolved - thread added to next, workflow
+<snip>
+> gcc -fsafestack file.c
+>
+> the pass would also be run on the code, but instead nothing happens.
+<snip>
+     Jan 5 Cristina Georgiana Opriceana "Fwd: GCC 5.2 Pass does not get
+       called"
+<snip>
+If this is an optimization pass then you need to enable optimization,
+using the -f option isn't sufficient. See
+https://gcc.gnu.org/wiki/FAQ#optimization-options
+<snip>
+         added to gcc-help
+       Jan 4 Paul E. McKenney "Re: [RFC v2 0/3] sparse: Introduce __private
+         to privatize members of structs"
+<snip>
+> Tested by 0day.
+> 
+> Looking forward to any suggestion, question and comment ;-)
+
+Queued for review and testing, along with Thomas's Reviewed-by.  If all
+goes well, I expect to send them upstream in the 4.6 merge window.
+<snip>
+         added to sparse, tools
+       Jan 3 Khem Raj "[PATCH] Makefile: Set CC/AR variable only if it
+         doesn't have a value" - intends to allow the use of clang/llvm
+         for rt-tests.
+<snip>
+I believe this idea has been discussed before, but it is hard to search
+for because few search engines will let you search on "CC ?=" and not
+just ignore the "?=".
+
+Also I am not sure why you are submitting this patch on -rt-users, it
+doesn't seem to be particularly relevant to the RT patchset.
+<snip>
+        thread added to rt, workflow
+      Jan 5 Luc Van Oostenryck - in response to "Nov 17 David Holmer" "Re:
+        [PATCH] Fix context checking detection of a reversed lock-pair within 
+        a basic block" - some notes on sparse patches and on this catch
+        (which does not seem to have any cases in the kernel though).
+        thread added to sparse
+      Andreas Platschek "Re: 7.X -- odd requirement" - thread added to andi
+        some review notes on 7.X and fixes/clarifications discussed.
+
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.5_System_Safety_Requirements started
+      7.5.1 Objectives - done - unclear what the note is for
+      7.5.2 Requirements started.
+        reading up on 62443 flow a bit - 7.4.2.3 and 7.5.2.2 seem out of 
+        order to me -> mail to andi.
+TODO: clarify
+      7.5 first shot completed - the security screwup of 61508 is an open issue
+    pm/pm_docs/SMP/7.6_Allocation started
+      intro and objectives added
+      need to cleanup my notes mess before going on.
+    started TeXifying it all - adding title page (SMP.tex), and basic files.
+  
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+    Chapter 5 Data collection and parameter estimation
+            5.1 PRA parameters
+              notably those with significant epistemic uncertainty are
+              of interest (Table 5.1)
+            5.2 Sources of Information
+              incident database standards
+                 ISO 6527:1982 NPP Reliability data exch. guidelines
+                 ISO 7385:1983 NPP Guidelines to ensure data quality
+                 ISO 14224:2006 Petroleum, petrochemical and natural gas 
+                           industries -- Collection and exchange of reliability
+                           and maintenance data for equipment
+              relevant taxonomy and definitions 5-6
+                available/unavailableo 5-6
+                unavailable substates: failed and functionally unavailable 5-6
+                potentially failed and potentially functionally unavailable 5-6
+                root-cause 5-7
+            classification process 
+      notes in book       
+  
+  Background: Systems Safety HAZP and Software HAZOP
+    Felix Redmill, Moris Chudleigh, James Catmur, Wiley 1999
+      Chapter 4 - Representation and Attributes
+              4.1 Representations - well more or less anything goes if
+                  "..must in some form or another capture the intent of the
+                   designer, and the HAZOP team must understand them"
+                  ...THAT sounds like almost anything...
+TODO: need some usable criteria here.
+                  state diagrams and functional programing languates are the
+                    hardest representations because it is hard to identify
+                    the attributes (why ?) - p44 interesting.
+                  limits of HAZOP with respect to conccurrency
+              4.2 Attributes
+                  basic assumption: the behavioral system specifics are in the
+                  attributes - all transfer data but at what speed,
+                  chunk-size, encoding,..which are attributes. So the design
+                  representation needs to describe the intent of transformation and the
+                  attributes then are used to study the transformations.
+                  SASD+FSM+DataDictionary shoudl be sufficient !
+        additional notes in book - nothing really exiting though
+
+January 7
+
+mail: linux-next, sparse
+      Stephen Rothwell "Re: linux-next: error while fetching the microblaze
+        tree" 
+<snip>
+> git server in under maintenance. Hopefully it will be solved soon.
+> Sorry for trouble.
+
+No trouble, just making sure it was not an oversight.
+<snip>
+        added to workflow,next
+        Luc Van Oostenryck "[PATCH] Fix size calculation of unsized bool
+          array"
+<snip>
+This stops sparse from issuing the error message
+        "error: cannot size expression"
+...
+The fix consists of using array_element_offset() for calculating
+the size of unsized arrays, like it is done elsewhere for sized ones.
+<snip>
+          added to sparse,tools
+TODO: update sparse in ref system as soon as this and a few otehr fixes are
+      merged upstream.
+  
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+    Chapter 5 Data collection and parameter estimation 
+    first reading done - notes in book
+    Chapter 6  started.
+
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.6_Allocation cont.
+      7.6.2.1 - 7.6.2.2
+        
+  Phone meeting RH/Intel/BMW tenzer/dotty  
+
+  kernel code review:
+    double conversion constructs in timeouts:
+In cases where its just constants gcc will emit the same code for
+the schedule_timeout_uninterruptible(value) and msleep(jiffies_to_msecs(value)
+e.g drivers/scsi/scsi_error.c:scsi_eh_restore_cmnd()
+
+<   104d:       48 8b 55 a0             mov    -0x60(%rbp),%rdx
+<       rtn = shost->hostt->queuecommand(shost, scmd);
+<       if (rtn) {
+<               if (timeleft > stall_for) {
+<                       scsi_eh_restore_cmnd(scmd, &ses);
+<                       timeleft -= stall_for;
+<                       msleep(jiffies_to_msecs(stall_for));
+<   1051:       bf 64 00 00 00          mov    $0x64,%edi
+
+vs:
+
+>   104d:       48 8b 55 a0             mov    -0x60(%rbp),%rdx
+>       rtn = shost->hostt->queuecommand(shost, scmd);
+>       if (rtn) {
+>               if (timeleft > stall_for) {
+>                       scsi_eh_restore_cmnd(scmd, &ses);
+>                       timeleft -= stall_for;
+>                       schedule_timeout_uninterruptible(stall_for);
+>   1051:       bf 64 00 00 00          mov    $0x64,%edi
+
+but for cases where the value is non-constant
+e.g. drivers/scsi/osst.c:osst_wait_ready()
+<        if (initial_delay > 0)
+<    2293:       7e 0f                   jle    22a4 <osst_wait_ready+0x34>
+<                msleep(jiffies_to_msecs(initial_delay));
+<    2295:       48 63 f9                movslq %ecx,%rdi
+<    2298:       e8 00 00 00 00          callq  229d <osst_wait_ready+0x2d>
+<                        2299: R_X86_64_PC32     jiffies_to_msecs-0x4
+<    229d:       89 c7                   mov    %eax,%edi
+<    229f:       e8 00 00 00 00          callq  22a4 <osst_wait_ready+0x34>
+<                        22a0: R_X86_64_PC32     msleep-0x4
+<
+<        memset(cmd, 0, MAX_COMMAND_SIZE);
+
+vs:
+
+>        if (initial_delay > 0)
+>    2293:       7e 08                   jle    229d <osst_wait_ready+0x2d>
+>                schedule_timeout_uninterruptible(initial_delay);
+>    2295:       48 63 f9                movslq %ecx,%rdi
+>    2298:       e8 00 00 00 00          callq  229d <osst_wait_ready+0x2d>
+>                        2299: R_X86_64_PC32     schedule_timeout_uninterruptible-0x4
+>
+>        memset(cmd, 0, MAX_COMMAND_SIZE);
+
+the jiffies_to_msecs actually is called and that minor overhead is not
+necessary. - wrapped it up in a coccinellescript
+  msleep_double_convert.cocci 
+  the opposite direction could also be cleaned up 
+    schedule_timeout(msecs_to_jiffies(30*HZ)) -> ssleep(30)
+    schedule_timeout(msecs_to_jiffies(200))   -> msleep(200)
+  respectively the interruptible variants.
+
+January 8
+
+mail:
+
+  meeting with Lucas Boehm (Coliminder Use-Case) 
+  
+  OpenRISC TMR with Markus kreidl
+
+January 9
+
+mail:
+
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+    Chapter 6 Uncertainties in PRA. cont.
+        1st reading of chapter 6 completed.
+        notes in book 
+    Chapter 9 Software Risk Assessment - started
+        9.1 concepts, key definitions and an overall view of the
+            approach - and the serious limit of the state-of-the-"art".
+            on software for safety in general with respect to faults 
+              at the design level that would have occured even if
+              implemented in hardware:
+              "The counterpoint to that, however, is that the
+               implementation of design logic in hardware devices is 
+               selflimited in complexity by the nature of such devices, 
+               whereas software poses almost no limits to the variety and 
+               complexity of system control logic and algorithms that can 
+               be incorporated into the design of a given system. As 
+               mentioned earlier, this possibility of unbounded complexity 
+               creates at the same time the potential for much broader
+               ranges of system functionality and for more 
+               difficult-to-anticipate modes of system malfunction or
+               failure."  
+           9.1.2 Software error development
+             1. The software designer or programmer commits an error 
+                (a "human error')
+             2. A software defect is introduced as a result of the above
+             3. The software portion containing the defect is called upon 
+                and executed at mission time, which produces an anomaly or 
+                failure (a "software error").  
+        Which fits well into the notion of 61508 that the primary issue are
+        high-level systematic faults (requirements and design) which is also
+        backed by field data (e.g. HSG 238 "Out of control - Why control 
+        systems go wrong and how to prevent failure" -> figure 10 and
+        notably table 2 the "Inadequate safety integrity requirements
+        specification" !
+
+
+
+        
+
+  kernel code review:
+    msleep - the while loop does not seem necessary and
+      the + 1 is not really clear what purpose it serves
+      it atleast pre-dates git... so I was not able to find
+      the rational for the + 1 (and its not documented).
+      msleep introduced in 2.6.7
+      but without the + 1
+      (unsigned long timeout = msecs_to_jiffies(msecs);) 
+      in 2.6.10-rc2 the msecs_to_jiffies(msecs) + 1; is introduced
+        Nishanth Aravamudan <nacc@us.ibm.com>
+        https://lkml.org/lkml/2004/11/19/294 seems to be the origin
+          while converting msleep to a macro.
+      As timeout is unsigned long and no larger than MAX_JIFFY_OFFSET
+      (which is LONG_MAX/2 - 1)
+      the while-loop is always true at the beginning (msecs_to_jiffies
+      will return >=0 always and with the +1 timeout is >= 1 so the
+      while is always true at the start) and
+      schedule_timeout_uninterruptible always returns 0 so the while loop
+      always terminates after the first loop -> not needed for the while()
+      msleep really should be a pure wrapper to
+        schedule_timeout_uninterruptible(msecs_to_jiffies(timeout))
+   and it should not be in use for small values anyway...
+   http://lkml.org/lkml/2007/8/3/250
+   patch sent as RFC
+
+  Overall safety approach - safety concept - summarized as a figure
+    pm/pm_docs/SMP/big-picture.txt
+      work on the introduction - and details in the general sections
+      Organisation
+      Monitoring 
+      Methods
+
+  Prep session Graz
+    
+
+January 10 
+
+mail: 
+      Andi - confirmed review of 7.6 + merge and will send
+             it all out to TueV.
+  
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.6_Allocation cont.
+      7.6.2.3-7.6.2.8
+        .7/8 really need a review of methods - just listed
+        them for now - not clear if this set will be accepted.
+    A key aspect that needs to be develoepd is the inherent 
+      capabilities of community developed (incremental/evolutionary)
+      software even if it is of high complexity. And the change of
+      process sceop (starting befor the project in the community 
+      (assessment of suitability of "upper-layers" based on historic 
+      data and concurrntly extending beyond the projcct (monitoring
+      and coverage of potential context - including tools)
+      specifically addressing:
+        SP-2011-3421 Chapter 9.1.2
+        * Type 1 - Design and specification defects, i.e., defects introduced
+          during the definition of functional and/or detailed specifications 
+          of a software module (Phase A and Phase B in the above 
+          representation of the software development process)
+        * Type 2 - Requirement translation and software coding defects, i.e.,
+          defects introduced during the translation of software specifications
+          into actual software code (Phase C of software development process)
+        * Type 3 - Parameter and data entry defects, i.e., defects introduced
+          during the "uploading" of mission specific parameters into a flight
+          software module..
+   (NOTE phase model is SP-2007-6105 SE NASA Systems Engineering Handbook)
+
+  Preperation for Graz session.
+  
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+    Chapter 9 Software Risk Assessment - started
+            SP-2009-596 Appendix-C
+            "BUGS refers to Bayesian inference Using Gibbs Sampling"
+            time to capitalize on BUGS !
+            9.2 Lessons Learned from Software Failures in Space Systems
+            Table 9.1 list of major mission failures of NASA 1998-2007
+              Two noteworthy pieces of evidence emerge from the data 
+              reported in Table 9-Io 
+              <snip>
+              *A. Software had a critical role in a large share (~ 60% in
+                  quantitative terms) of the failures suffered by NASA in
+                  high-stakes missions during the 1998 0 2007 decade.
+              *B. All these software related failures were rooted in
+                  software design faults, i.e., the software did exactly 
+                  what it was designed to do, but this was not the correct
+                  action to be executed under the specific mission conditions
+                  encountered.
+            ...
+            The second piece of evidence suggests that traditional "software
+            V&V," i.e., the processes carried out in current software 
+            assurance practice to demonstrate software compliance with
+            specifications - may be reasonably effective in identifying
+            and correcting software coding and data faults and preventing 
+            associated failures, but not as effective in preventing software 
+            design and specification errors.
+           <snip>
+          Which is a key point of using OSS/pre-existing elements where the
+          requirements consolidation took place (known defects) and design
+          has shown to be conformant/effective for specific use-scenarios.
+           (p 9-6)
+         9.3 Classification of Software Failures for Risk Modeling  
+           Conditional vs. Unconditional Failures
+           9-9 "..routine software functions are usually well understood and 
+                specified, thus unconditional failures are rarely caused by 
+                a design fault in systems that have been used for repeated 
+                missions;" OSS arg
+           Recoverable vs. Mission-critical Failures
+         9.4 Context-based Software Risk Model (CSRM)
+          
+January 11
+
+  Graz all day
+
+January 12 (a bit dead)
+
+mail cleanup
+
+TODO: check package scanmem
+      check CR dmtcp
+      FIGURES -> python-aafigure 
+
+January 13
+  
+  VWM
+
+January 14/15
+
+  BMW Munich
+
+January 16 dead
+
+January 17
+
+mail:
+
+  Background: SP-2011-3421 PRA Procedures Guide for NASA managemers and
+              Practitioners
+      Chapter 9 rerun completion (short dive into SRGM)
+        lots of notes on paper - second reading needed - > consolidation
+TODO: check noted/referenced tools
+  Perrow - Chapter 1-3 notes in book , much of this can be 
+           applied here (novelty of systems)
+
+  Background: Systems Safety HAZOP and Software HAZOP
+    Felix Redmill, Moris Chudleigh, James Catmur, Wiley 1999
+      Chapter 5: Study initiator
+        very general - not much in here
+        the notes on defininig study scope are helpful.
+
+January 18 M
+
+mail:
+      Mario Driumsi "Re: SIL2LinuxMP" - basic confirmation of 
+        interrest as BMW subcontractor.
+
+  Background: Probability Statistics and Reliability for Engineers and
+    Scientists Chapter 3 - first reading completed.
+
+  ATC_element: interpretation/mapping 
+
+  Background: Abstraction
+    isntalling Alloy:
+      http://alloy.mit.edu/alloy/downloads/alloy4.2.jar
+      installing on 192.168.1.225
+    playing with simple models
+      java -Xms512m -Xmx1024m -jar alloy4.2.jar &
+      trying to figure out how to run this from the commandline
+        as the book claims this is possible...
+    for verifying lustre: Kind 2 (seems to be usable on the commandline)
+      home: http://kind2-mc.github.io/kind2/
+        https://github.com/kind2-mc/kind2/releases/download/v0.8.0/kind2-v0.8.0-linux-x86-64.tar.gz
+        sources: https://github.com/kind2-mc/kind2/archive/v0.8.0.tar.gz
+      uses Z3 -> http://homepage.cs.uiowa.edu/~tinelli/classes/181/Fall15/Tools/Kind/bin/Linux/z3
+
+  FuSaCom: slides finalized
+    not yet sent - cant convert process big-picture ...ascii art
+
+
+January 19 M
+
+mail: debian-legal, cocci
+       Simon McVittie "Re: Is an AGPL2 possible?"  on the AGPLv2/v3 and the
+         concept/constraints of the same.
+         added to legal
+       Dec 18 SF Markus Elfring "Re: [Cocci] Documentation check for
+         parallelisation support?" - discussion on documentation and 
+         documentation update - added to cocci,workflow
+
+  Background: Systems Safety HAZOP and Software HAZOP
+    Felix Redmill, Moris Chudleigh, James Catmur, Wiley 1999
+      Chapter 6: Team selection and roles
+        notes in book.
+
+  Use-Case review with Lucas Boehm
+    some (mostly minor) changs committed to branch lucasb
+
+January 20 M
+
+mail: 
+      Andreas Platscheck "Re: Problems with callgraph" discussion
+        about callgraph generation , adn SIL4DB verification against cflow
+        CGs - thread added to andreas.platschek
+  
+  ATC_element: interpretation/mapping 
+    notes in pm/pm_docs/ATC_Element/notes cont. 
+      basic approach outlined - incomplete
+  
+  Background: Abstraction
+    Chapter 2 totorial done with 1 reading
+            3 logic started
+          some notes in book.
+
+  FuSaCom preperations cont.
+    cleanup of slides.
+      started gsn example
+
+January 21 
+
+mail: cocci, linux-serial
+      Julia Lawall "Re: [Cocci] Filter out field names"
+        detailed explaination of example - very good ref -> added to basics
+      Fugang Duan "[PATCH] tty: vt: fix the dead code at .vc_allocate()
+        function" - review of tty code changes that go back to linux 1.1.54!
+        added to workflow
+
+  API selection: Xenomai libcobalt is also a POSIX 1003.1c subset !
+TODO: check details
+
+  Kernel bug-scans:
+    Jan 1 2016
+      http://lkml.org/lkml/2016/1/1/4 - memory leak -> convert to spatch
+                                        but no corruption
+      http://lkml.org/lkml/2016/1/1/6 - coverty triggert on possible bad
+        allocation - confirmed.
+      http://lkml.org/lkml/2016/1/1/29 - alloc/dealloc race -> memory leak
+                                         but no corruption
+      http://lkml.org/lkml/2016/1/1/44 
+<snip>
+A proper changelog describes:
+  1) the problem and the resulting wreckage
+  2) the solution
+<snip>
+      EXAMPLE of hidden fault
+      http://lkml.org/lkml/2016/1/1/52
+<snip>
+> All calls to isp1704_write() are using parameter sequence of
+> isp1704_write(isp, reg, val) but the function is defined as
+> isp1704_write(isp, val, reg). Fix isp1704_write function definition
+> so that the driver to be functional.
+>
+> Signed-off-by: Ivaylo Dimitrov <ivo.g.dimitrov.75@gmail.com>
+Reviewed-by: Pali Rohá<pali.rohar@gmail.com>
+This problem is there since inclusion of driver itself. No idea why that
+driver could work... I remember that it detected correctly type of
+charger.
+I will test this patch on real N900 HW in one or two weeks to check how
+it behave after patching...
+<snip>
+       CPUSET testcase:
+       http://lkml.org/lkml/2016/1/1/61
+<snip>
+Commit be4c9dd7aee5 ("cpuset: enable onlined cpu/node in effective masks")
+leverages cpuset's cpus_allowed and its parent's effective_cpus to calculate
+the new_cpus by:
+cpumask_and(&new_cpus, cs->cpus_allowed, parent_cs(cs)->effective_cpus);
+However cpus_allowed will also be updated after the CPU is offline, in
+hotplug_update_tasks_legacy, so when the CPU is online again, it will use
+the old cpus_allowed mask to calculate the new_cpus, thus new_cpus will get
+incorrect value after each round of offline/online.
+This problem is found on ubuntu 15.10 with cpuset mounted:
+1. echo 0 > /sys/devices/system/cpu/cpu2/online
+2. echo 1 > /sys/devices/system/cpu/cpu2/online
+3. cat /sys/fs/cgroup/cpuset/cpuset.cpus
+   0-3
+4. cat /sys/fs/cgroup/cpuset/user.slice/cpuset.cpus
+   0-1,3
+5. taskset -c 2 ls
+   taskset: failed to set pid 0's affinity: Invalid argument
+This patch works around this problem by introducing a new
+mask cpumask_var_t cpus_sysfs inside struct cpuset,
+which will only be updated by writing value to sysfs.cpuset.cpus,
+and CPU offline/online will use this mask to set the new cpumask
+<snip>
+       COCCI generalizeable
+       http://lkml.org/lkml/2016/1/1/101
+       missing else for uncondition initialization
+<snip>
+                adsize = sizeof(struct short_ad);
+        else if (iinfo->i_alloc_type == ICBTAG_FLAG_AD_LONG)
+                adsize = sizeof(struct long_ad);
++       else
++               adsize = 0;
+<snip>
+        "...when != else S"
+        construct in cocci deos not seem to be supported ?
+        up to http://lkml.org/lkml/2016/1/1/101
+  
+  ATC_element: interpretation/mapping of tables
+    some notes - pm/pm_docs/ATC_Element/notes cont. 
+
+  HAZOP session example
+    Keywords (wikipedia with minor adjustments)
+      Functional:
+      NO/NOT		Complete negation of the design intent
+      MORE		Quantitative increase
+      LESS		Quantitative decrease
+      AS WELL AS 	Qualitative modification/increase/addition
+      PART OF		Qualitative modification/decrease/ommision
+      REVERSE		Logical opposite of the stated design intent
+      OTHER THAN 	Complete substitution - induced indirection
+
+      Temporal:
+      EARLY		Relative to the clock time
+      LATE		Relative to the clock time
+      BEFORE		Relating to order or sequence
+      AFTER		Relating to order or sequence
+
+      Example: 
+        get_sample 20-bit AD value6
+        context/DCD_CCD/DFD0 drawn up as bassi
+        Assumptions: AD/DA is a temperature/pwm-heater respectively
+                       The end actuator has a low-pass characteristic
+                     upper and lower bounds are known
+                       temperature 0-1000000 bit, pwm 0-100% == 0-1000000 bit
+                     the target temperature is in the mid range 
+                       temperature 40-60% of range
+                     the PI parameters are assumed to be more relevant than
+                       D (thermal inertia)
+                     overheating of more than 1% is considered critical
+                     delta_t of 1% takes atleast 100 sample periods at
+                       100% pwm
+                     underheating is non-critical but undesirable
+                     
+                     
+January 22 M
+
+mail: debian-legal,kernelnewbies
+      Jan 21 Elmar Stellnberger "C-FSL: a new license for software from
+        elstel.org" - again an attempt for a new license....
+<snip>
+http://www.elstel.org/qemu/
+tool to limit access to partitions
+<snip>
+        thread added to legal
+      Jan 21 John Locke "Re: CFS: Scheduler: How does each change in 'nice'
+        value result in 10% change in CPU time?" - discussion and examples
+        of nice settings impact on CFS behavior - added to kernelnewbies
+        tools
+ 
+  FuSaCom final slides done
+    review request to andi 
+
+  HAZOP session on IRC
+    Basically tool and process is ok - some streamlining might be needed
+  
+  Playing with Hitatchis minimization tool - much cleaner solution !
+    in one case there is a build failure after applying the patch due to
+    patch conflict - not sure if this is a procedural issue
+TODO: rerun with a clean tree
+
+January 23 M
+
+mail: 
+      Andreas Platschek "Re: [SIL2LinuxMP] Pruning function call graph"
+        verified correct resolution of function pointers for sys_read
+        tread added to sil2.
+TODO: include in ref-system ?
+
+  
+  Background: Probability Statistics and Reliability for Engineers and
+    Scientists Chapter 4 - started
+      a few notes in book - not much.
+  
+  ATC_element: mapping of tables cont.
+    overall flow "Bottom Harlf" assuming preliminary architecture is
+      available - the main issue is how to manage
+      the interation in a traceable way.
+TODO: write up preliminary archtiecture as a formal document
+
+January 24 M
+
+mail: gcc-help
+      Jan 22 John Marshall - " Surprising "parse error in template argument
+        list" - parser bug in g++ confirmed - added to buzilla.
+        not clear what version this affects though GCC 4.4 and 5.1 aswell as 6
+        are mentioned.
+  
+  Background: Probability Statistics and Reliability for Engineers and
+    Scientists Chapter 4 - done with first reading
+               Chapter 4 - cont distributions started.
+      a few notes in book.
+  
+  ATC_element: mapping of tables cont.
+    overall processs outline
+    example qualitative method assessment and allocation - kernel
+
+  Minimization
+    allnoconfig         : 416 Files 138076 LoC - so thats absolute 0
+    config_mu_smp_64bit : 447 Files 158187 LoC - multiuser, 64bit, SMP
+    config_cg_ns_seccomp: 456 Files 163920 LoC - cgrous, namespaces, seccomp
+    config_allcg_proc_rd: 505 Files 186216 LoC - all cgroups enables, proc
+                                                 fs and ramdisk support
+    config_block_ext2   : 554 Files 214416 LoC - block layer + ext2 base
+    config_pci_tty_tcpip: 976 Files 399700 LoC - pci, tty, net with only
+                                                 TCP/IP for IPv4
+       (+50 files)   tty: 604 Files 247836 LoC - tty only (CONFIG_TTY=y)
+       (+126 files)  net: 680 Files 292194 LoC - net TCP/IP-IPv4 only
+       (+254 files)  pci: 808 Files 291722 LoC - pci olny (CONFIG_PCI=y)
+       so the subsystems are nearly a linear composition with respect to the
+       files used ! -> metric of independence ?
+       sum of File diff 254+126+50 = 4303030
+       diff of File sum 422 => 8 "shared files" 
+       sum of LoC diff 77306+77778+33420 = 188504
+       Loc diff of sum 185284 => 3220 "shared LoC" in some form
+  This might be a useful analytical method to address subsystem CCFs.
+
+January 25 M
+
+mail:
+ 
+  FuSaCom Graz: SIL2LinuxMP overall safety management concept 
+                and compliance route.
+
+January 26 M
+
+mail: emc-developers
+      Nicklas Karlsson "[Emc-developers] Profibus, Python <--> Ada"
+<snip>
+I have been busy with other things for a few months. I started on an
+implementation in Ada but found raspi-profibus
+http://bues.ch/cms/hacking/profibus.html and think about using this
+instead.
+<snip>
+        added to emd-developers
+ 
+  ATC_element: mapping of tables cont.
+    example qualitative method substitution (RT properties)
+    mapping of tables
+
+  TueV meeting Jan 29 Koeln
+    started slidesets
+      * Route 3S Elements - developing element safety potentials
+      * Treatement of methods - tables in Annex A/B
+
+January 27
+
+mail:
+      Carsten Emde "Review" - 1st set of method handling review notes
+        added to sil2
+
+  ATC_element: mapping of tables cont.
+    Tables.tex - cocci scripts for evaluation of assertions 
+      some testing on 225 - but not really working yet.
+
+January 28 
+
+  Slides for TueV, FOSDEM, KUKA, BMW meetings
+    just review and notes
+
+  Travel to Koeln
+
+January 29
+
+  TueV all day
+
+
+January 30
+
+  FOSDEM
+
+January 31
+
+  FOSDEM

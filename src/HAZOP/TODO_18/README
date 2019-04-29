@@ -1,0 +1,130 @@
+These examples try to find out, if it is possible that seccomp can detect
+that a file should be opened as O_RDWR but was in fact just opened
+as O_RDONLY . To to this, I have two versions of the same program,
+which basically sets up seccomp rules to allow open with O_RDWR .
+
+To test these examples, you first need to build them:
+
+TODO_18$ gcc -Wall -o rw_scmp_fail rw_scmp_fail.c -lseccomp
+TODO_18$ gcc -Wall -o rw_scmp_success rw_scmp_success.c -lseccomp
+
+the exampels try to open a file /tmp/foobar, so lets create that one as well:
+
+TODO_18$ touch /tmp/foobar
+
+The examples don't output barely anything, so we use strace to observe what is
+going on, let's look at the good case first:
+
+andi@sunnyside:~/working_git/SIL2/andi/src/HAZOP/TODO_18$ strace ./rw_scmp_success 
+execve("./rw_scmp_success", ["./rw_scmp_success"], [/* 45 vars */]) = 0
+brk(NULL)                               = 0x55a74cc85000
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7faae259b000
+access("/etc/ld.so.preload", R_OK)      = 0
+open("/etc/ld.so.preload", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=0, ...}) = 0
+close(3)                                = 0
+open("/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=219133, ...}) = 0
+mmap(NULL, 219133, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7faae2565000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libseccomp.so.2", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\340\30\2\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=280872, ...}) = 0
+mmap(NULL, 2375936, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7faae2136000
+mprotect(0x7faae2165000, 2093056, PROT_NONE) = 0
+mmap(0x7faae2364000, 94208, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x2e000) = 0x7faae2364000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\320\3\2\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0755, st_size=1689360, ...}) = 0
+mmap(NULL, 3795360, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7faae1d97000
+mprotect(0x7faae1f2c000, 2097152, PROT_NONE) = 0
+mmap(0x7faae212c000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x195000) = 0x7faae212c000
+mmap(0x7faae2132000, 14752, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7faae2132000
+close(3)                                = 0
+mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7faae2563000
+arch_prctl(ARCH_SET_FS, 0x7faae2563700) = 0
+mprotect(0x7faae212c000, 16384, PROT_READ) = 0
+mprotect(0x7faae2364000, 90112, PROT_READ) = 0
+mprotect(0x55a74bafe000, 4096, PROT_READ) = 0
+mprotect(0x7faae259e000, 4096, PROT_READ) = 0
+munmap(0x7faae2565000, 219133)          = 0
+brk(NULL)                               = 0x55a74cc85000
+brk(0x55a74cca6000)                     = 0x55a74cca6000
+prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)  = 0
+seccomp(SECCOMP_SET_MODE_STRICT, 1, NULL) = -1 EINVAL (Invalid argument)
+seccomp(SECCOMP_SET_MODE_FILTER, 0, {len=15, filter=0x55a74cc86250}) = 0
+open("/tmp/foobar", O_RDWR)             = 3
+close(3)                                = 0
+exit_group(0)                           = ?
++++ exited with 0 +++
+
+So in those last lines, we can see that the file /tmp/foobar was successfully
+opened with O_RDWR. If we no go ahead and try to open it as O_RDONLY, the open()
+call will fail as it violates a seccomp rule:
+
+andi@sunnyside:~/working_git/SIL2/andi/src/HAZOP/TODO_18$ strace ./rw_scmp_fail
+execve("./rw_scmp_fail", ["./rw_scmp_fail"], [/* 45 vars */]) = 0
+brk(NULL)                               = 0x5559f1cd2000
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+mmap(NULL, 12288, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f129faa7000
+access("/etc/ld.so.preload", R_OK)      = 0
+open("/etc/ld.so.preload", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=0, ...}) = 0
+close(3)                                = 0
+open("/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=219133, ...}) = 0
+mmap(NULL, 219133, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7f129fa71000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libseccomp.so.2", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\340\30\2\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=280872, ...}) = 0
+mmap(NULL, 2375936, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f129f642000
+mprotect(0x7f129f671000, 2093056, PROT_NONE) = 0
+mmap(0x7f129f870000, 94208, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x2e000) = 0x7f129f870000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\320\3\2\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0755, st_size=1689360, ...}) = 0
+mmap(NULL, 3795360, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f129f2a3000
+mprotect(0x7f129f438000, 2097152, PROT_NONE) = 0
+mmap(0x7f129f638000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x195000) = 0x7f129f638000
+mmap(0x7f129f63e000, 14752, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7f129f63e000
+close(3)                                = 0
+mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f129fa6f000
+arch_prctl(ARCH_SET_FS, 0x7f129fa6f700) = 0
+mprotect(0x7f129f638000, 16384, PROT_READ) = 0
+mprotect(0x7f129f870000, 90112, PROT_READ) = 0
+mprotect(0x5559f0754000, 4096, PROT_READ) = 0
+mprotect(0x7f129faaa000, 4096, PROT_READ) = 0
+munmap(0x7f129fa71000, 219133)          = 0
+brk(NULL)                               = 0x5559f1cd2000
+brk(0x5559f1cf3000)                     = 0x5559f1cf3000
+prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)  = 0
+seccomp(SECCOMP_SET_MODE_STRICT, 1, NULL) = -1 EINVAL (Invalid argument)
+seccomp(SECCOMP_SET_MODE_FILTER, 0, {len=15, filter=0x5559f1cd3250}) = 0
+open("/tmp/foobar", O_RDONLY)           = ?
++++ killed by SIGSYS +++
+Bad system call
+
+So this time the open() was killed by seccomp due to wrong usage of flags.
+The only difference in the code really are the flags in the open(), this
+can be seen in a diff between those two source files:
+
+TODO_18$ diff rw_scmp_fail.c rw_scmp_success.c 
+51c51
+< 	fd = open(TMPFILE, O_RDONLY);
+---
+> 	fd = open(TMPFILE, O_RDWR);
+
+NOTE: While this may work in principle, I am not sure how practicle it is,
+because you basically set a rule for all files. So if you want to open files
+with different flags (e.g. config files vs. data files) then you would have
+setup the rulse for the first batch of open()'s (say for the config files),
+then reconfigure seccomp for the second barch of open()'s (data files). This
+may result in confusion at the application developers side.

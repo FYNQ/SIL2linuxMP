@@ -1,0 +1,157 @@
+bootstrap_nbi <- function(model, pd, orgd, n, p) {
+    # set a seed so that runs are reproducible - atleast for this session!
+    # and generate 1000
+    set.seed(1234)
+    seeds <- round(runif(n, 1, 1000), 0)
+    # run this in paralelle and rcombine data with rbind
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      # bootstrap data - same length as the original data
+      bd <- orgd[sample(seq(nrow(orgd)), size = nrow(orgd), replace = TRUE),]
+      # prediction based on a resampling from original data
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      # generate a random sample with the estimated lamda values
+      # hofrat
+      # fitdistr(bd, "negative binomial")
+      # generate a random sample with the estimated mu values using k from
+      # fitdistr(bd, "negative binomial") of the original data
+      fd <- fitdistr(orgd$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    # confidence range of interest - two tailed -> / 2
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+ formal introduction of negative binomail
+   poisson: $ var(Y) = \mu $
+   negbin: $ var(Y) = \mu + \mu^{2}/k $
+
+  As the dispersion parameter gets larger and larger, the variance converges
+ to the same value as the mean, and the negative binomial turns into a 
+ poisson distribution. So for:
+   
+   for k -> \inf negbin -> poisson
+
+ analysis of the model moving from the poison to the negative binomial
+  1) coefficients are the same
+  2) error terms change -> represent less certainty
+
+( ref: http://data.library.virginia.edu/getting-started-with-negative-binomial-regression-modeling/)
+%hofrat
+# prediction based on simulation
+# uncertainty in time-line - mitigation
+# -> Use three models
+#    1) replication with offset -> same variance
+#    2) calculate mean -> generate array
+#    3) take the time distribution it self and sample
+
+# Prediction 1:
+# grab the initial hours
+> newd <- d44$hour
+# extend the data range (use the mean diff as offset)
+# this is roughly extending it by 1 full year which is
+# probably the lmit.
+> newd <- append(newd, newd + max(d$hour) + 207, after = 39)
+# convert to data frame newd
+< newd <- data.frame(hour <- newd)
+> newd 
+ [1]   500   909  1101  1272  1416  1576  2225  2407  2758  2914  3097  3428
+[13]  3578  3978  4385  4769  5098  5240  5345  5767  5959  6177  6321  6494
+[25]  6712  6800  6851  6992  7069  7082  7312  7423  7498  7570  7689  7833
+[37]  7975  8035  8153  8860  9269  9461  9632  9776  9936 10585 10767 11118
+[49] 11274 11457 11788 11938 12338 12745 13129 13458 13600 13705 14127 14319
+[61] 14537 14681 14854 15072 15160 15211 15352 15429 15442 15672 15783 15858
+[73] 15930 16049 16193 16335 16395 16513
+> names(newd)
+# if not "hour" then fix it up with
+> colnames(newd) <- c("hour")
+# run the bootstraping over the prediction space
+> bp95nbi <- bootstrap_nbi(p, newd, d44, 10000, 0.95) 
+> bp90nbi <- bootstrap_nbi(p, newd, d44, 10000, 0.90) 
+> plot(d44$hour, d44$bugs, type = "p", pch = 21, xlim=c(0,17000), ylim=c(0,400),  panel.first = grid(20,20), xlab="hours", ylab="bugs")
+> lines(newd$hour, bp90nbi$lower, lty = 3, lwd = 1)
+> lines(newd$hour, bp90nbi$upper, lty = 3, lwd = 1)
+> lines(newd$hour, bp95nbi$lower, lty = 2, lwd = 2)
+> lines(newd$hour, bp95nbi$upper, lty = 2, lwd = 2)
+> lines(newd$hour, bp95nbi$pred, lty = 1, lwd = 1)
+> lines(d44$hour, fitted(p), lty = 1, lwd = 4)
+> leg.txt <- c("v4.4 samples", "fitted", "prediction", "90% confidence",  "95% confidence")
+> legend("topright", legend = leg.txt, pch = c(21,NA,NA,NA,NA), lty = c(NA,1,1,1,2), lwd = c(NA,4,1,1,2), merge = TRUE)
+
+# Sensitivity analysis of model
+# 1) remove outliers
+# 2) date vs lv
+
+
+# what do we do with these nice numbers now ?
+# suppose you want to add 10000 new commits - whats your probability of adding 10 bugs ?
+# suppose you want to add new commits until you added at most 10 bugs
+# -> probability of failure -> total commits/bugs
+# -> negbinonial distribution 
+# barplot(dnbinom(1:10000,1,3259/1131268), col="grey", names.arg=1:10000)
+
+# a first naive impact model:
+# the negbinom is the probability of the event happening on the *last* occurance
+# so we must sum over the events of interest. 
+# the probability of 1 bug in 100 commits if we have 3259 bugs in 1131268 commits
+# Q "suppose you want to add new commits until you added at most 10 bugs"
+# the 3259 is the cumulative number of bugs found from v4.4...v4.4.39
+# we can now extrapolate this based on the regression model 
+> f <- function(x){sum(dnbinom(1:100,x,3259/1131268))}
+# apply this now to 1-10 bugs
+> x <- seq(10)
+> sapply(x,f)
+ [1] 2.498909e-01 3.534643e-02 3.411200e-03 2.517305e-04 1.507889e-05
+ [6] 7.620334e-07 3.337961e-08 1.292856e-09 4.496023e-11 1.420941e-12
+> sum(sapply(x,f))
+[1] 0.2889161
+# note that adding 1 and 2 bugs accounts for more or less all - so if we
+# had a v4.4.39 in use and we would move on to v4.4.40 with an additional
+# 100 commits (bug-fixes that is) then we have to assume that we have a
+# 3% probability of adding a new bug (if the failure rate is as high
+# as found in the bulk of mainline kernel).
+# is this conservative ? yes - why ?
+# * because bug-fix commits are small
+# * they have better documentatin -> better review
+# * get more testing/specific testing (small delta -> focus on change)
+# * generally get more attention -> signed-off-by/reviewed-by etc.
+# Conclusion: we are quite safe with moving from a stable LTS version to
+#             the next (upgrading) atleast the very next dot release.
+
+ now lets ask how many of the bugs would be expected to be in the
+ commits of 4.4.39 if we assumed that the bugs found were all
+ onld - long-lasting bugs. v4.4 added roughly 10k commits. 
+ so we would get an expected value of:
+ f <- function(x,c){sum(dnbinom(1:x,c,1-3259/1131268))}
+ apply this now to 10000 commits
+
+> f(37,10000)
+[1] 0.9403782
+> f(38,10000)
+[1] 0.9579296
+
+# so 95% probability that <=38 bugs are "old" bugs as upper limit
+# the rest are new bugs. - does that match with the Fixes data ?
+# lets check that.
+# get the set of Fixes tags in v4.4.39
+git log v4.4.39 | egrep -e "^commit " -e "[fF]ixes: ([a-f0-9]*+){12} " > /tmp/44
+egrep -B 1 -e "[\s\S]*Fixes: ([a-f0-9]*+){12} " /tmp/44  > 4.4.39_fix2
+convert it to timestamps ./time_to_fix3.py 
+
+TODO: put that all into a cleaner python script... or use the DLCDB DB !
+
+bootstrap_nbi <- function(model, pd, orgd, n, p) {
+    seeds <- round(runif(n, 1, 1000), 0)
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      bd <- orgd[sample(seq(nrow(orgd)), size = nrow(orgd), replace = TRUE),]
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      fd <- fitdistr(orgd$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}

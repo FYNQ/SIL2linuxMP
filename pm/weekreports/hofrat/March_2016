@@ -1,0 +1,585 @@
+March 1
+
+ TU-Graz SIL2LinuxMP session 9:00-17:00
+ 
+March 2
+
+mail: linux-next
+      Mar 01 Dave Hansen "[PATCH] x86, pkeys: fix access_error() denial of
+        writes to write-only VMA" - test-case for low-level protection keys
+        testing - thread added to tools, next
+
+
+  Notes on meting with andi:
+    inline handling
+    (may also cover empty functions to some extent=
+     * compare with system map - all inlines are out
+     * compare with system map if compiled with  -finline-limit=0
+    Callgraph without the iinline functions (impliyit and explicit=
+    -> CCF analyse
+    -> subsystems still mnanually defined
+        -> subsystem from config
+        -> TODO: subsystem dependencies -> Kconfig
+    Org CCFs
+    -> author intersection
+    -> TODO: keyword scans on git commits )(corruption,bug,bugfix)
+
+  TODO: check if syscaller can/is triggering defensive structures !!
+
+  Kernel developer credit
+    signed-off-by, tested-by, acked-by
+    developer credit classification and groth over time -> 4-levels
+    a few naive experiments - and again its always nicely 
+    exponential distribution. 
+  Subsystem independence:
+    cocci-classifiers -> lists -> interesections
+      all3.cocci - test-runs on 192.168.1.225 (empty,wrapper,real)
+      caller.cocci now working properly
+      intersection of different subsystems
+mm & ipc 158
+mm & block 356
+mm & lib 356
+mm & crypto 356
+ipc & block 78
+ipc & lib 78
+ipc & crypto 78
+block & lib 78
+block & crypto 78
+lib & crypto 78
+mm_ipc_lib 81
+mm_ipc_block 69
+mm_lib_block 211
+        next step systematically process these and classify them.
+  
+  Clarified some of the open issues with Georg
+    so it looks like we are in sync again - lets see. 
+
+March 3
+
+mail:
+
+  API compliance - systematic review cont.
+    192.168.1.225:/cleanup/review/wake_up.notes added
+      the only thing that could be verified is that the type is
+      correct but the compiler takes care of that - context could
+      also be checked but I was not able to define it yet :)
+
+  Diversity - assessment of diversity
+    categories defined for structural diversity
+    types:
+      inherent diversity 
+      compiler diversity
+      automated diversity
+
+  CCF treatment in kernel
+    all4.cocci runs on 192.168.1.225
+    trivial python scripts to extract intersections 
+    -> first results sent to andi for verification
+
+  Late review of slides from Rober Heinen 
+    notes sent to carsten - basically full ack from my side
+    
+
+March 4 M
+
+mail: linux-next
+      29 Feb Dave Hansen "[PATCH] [v3] x86, pkeys: fix siginfo ABI
+        breakage from new field" - u64 vs __u32 - example of explicitly sized 
+        types and Ingo Molnar (Mar 01) on use of constant size structure elements
+        thread added to next, safety
+
+  API compliance - systematic review cont.
+    192.168.1.225:/cleanup/review/random.notes
+      TODO: clarify why is rand_initialize not __init ?
+
+  Diversity - assessment of diversity
+    diversity criteria and first analysis with simply coccinelle scripts
+    simple functions for now.
+
+  CCF analysis on 4.1.9 i7 minimum config - raw data collection:
+    hofrat@debian01:~/git/linux-stable$ git checkout v4.1.9 -b 4.1.9
+    hofrat@debian01:~/git/linux-stable$ cp \
+         ../SIL2LinuxMP/src/investigation/kernel/configs/i7_minimal_config .config
+    hofrat@debian01:~/git/linux-stable$ make oldconfig
+    hofrat@debian01:~/git/linux-stable$ export \
+         PATH=/home/hofrat/git/SIL2LinuxMP/src/tools/minimization/:$PATH
+    hofrat@debian01:~/git/linux-stable$ make C=2 CHECK=minimize.py  \
+         CF="-mindir /tmp/tree_i7_min/"
+    hofrat@debian01:/tmp/tree_i7_min$ spatch --sp-file all4.cocci mm > \
+         /tmp/mm_i7_min.all
+    still quite slow - disk full in an overnight run... crap
+<snip>
+HANDLING: lib/zlib_inflate/inftrees.c
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+IOError: [Errno 28] No space left on device
+while running simple python string:
+from coccinelle import *
+
+print "function:%s" % (func)
+
+:
+Failure in rule starting on line 59
+Fatal error: exception Yes_pycocci.Pycocciexception
+<snip>
+    mm stuck in mm/mmap.c
+    kernel stuck in kernel/sched/core.c
+    block stuck in block/ioctl.c
+    - need to fix func.cocci
+
+March 5 M
+
+mail: rt-users, kernelnewbies
+      Mar 05 Arnaldo Carvalho de Melo "Re: diagnosing unexpected 
+        sched_stat_wait" - usage example - added thread to tools,rt
+      Mar 05 Ronit Halder "kexec not working" - thread on kexec
+        not triggering on panic - not confirmed - thread added to
+        kernelnewbies, tools.
+  
+  CCF analysis on 4.1.9 i7 minimum config - raw data collection cont:
+    fixed called.cocci - the problem was that the position check was
+      wrong - fixed.
+    mm scan on i7 min config is down to 30s now - but seems to be
+      skipping some cases.
+      wrappers that are return E; added - so those seem complete now
+TODO: scann by subdirectory - working but incomplete - updated version
+      seems to be working correctly - updated
+        src/tools/cocci/classifier/all4.cocci 
+      i7 minconfig 7m53.254s
+      added include processing 
+      cd tree_i7_min (removed minimze.patch and diffstat.log):
+      time for D in `ls -d *` ; do spatch --include-headers -I ./include
+        --sp-file ../called.cocci --dir ${D} > ../${D}_i7_min.all ; done
+   simple set intersections mm/include to quantify dependencies:
+hofrat@debian01:~/git/minimize$ ./set3.py 
+mm functions,wrapper,empty available: 1451 292 44
+mm calls by fs 98 13 0
+mm calls by block 18 3 0
+mm calls by lib 13 4 0
+mm calls by crypto 2 0 0
+mm calls by arch 50 13 0
+mm calls by drivers 27 5 0
+mm calls by kernel 31 8 1
+mm calls by init 11 1 1
+include functions,wrapper,empty available: 2328 3852 1016
+include calls by fs 232 425 89
+include calls by block 102 135 16
+include calls by lib 59 115 16
+include calls by crypto 16 32 2
+include calls by arch 101 180 76
+include calls by drivers 168 451 119
+include calls by kernel 275 421 192
+include calls by init 15 19 38
+
+  running classifier on kernel/* + include
+hofrat@debian01:~/git/minimize/tree_i7_min/kernel$ for F in `find * -type f` ; do O=`echo ${F} | tr "/" "_" ` ; spatch --include-headers -I ./include --sp-file ../../called.cocci ${F} > ../../kernel/${O} ; done 
+hofrat@debian01:~/git/minimize/tree_i7_min/include$ for F in `find * -type f` ; do O=`echo ${F} | tr "/" "_" ` ; spatch --include-headers -I ./include --sp-file ../../called.cocci ${F} > ../../kernel/${O} ; done 
+hofrat@debian01:~/git/minimize/kernel$ ../setintersect.py > /tmp/kernel_func_depmap
+hofrat@debian01:~/git/minimize/kernel$ sort /tmp/kernel_func_depmap  >
+/tmp/kernel_func_depmap.sorted
+hofrat@debian01:/tmp$ tail -20 kernel_func_depmap.sorted
+trace_syscall.h calls  2  wrappers from  linux_sched.h
+uapi_linux_byteorder_little_endian.h calls  3  functions from
+uapi_linux_swab.h
+user.c calls  2  functions from  linux_list.h
+user.c calls  3  wrappers from  linux_spinlock.h
+workqueue.c calls  1  functions from  linux_sched.h
+workqueue.c calls  1  functions from  sched_completion.c
+workqueue.c calls  1  functions from  workqueue_internal.h
+workqueue.c calls  1  wrappers from  linux_mutex.h
+workqueue.c calls  1  wrappers from  linux_rcupdate.h
+workqueue.c calls  1  wrappers from  linux_topology.h
+workqueue.c calls  1  wrappers from  linux_wait.h
+workqueue.c calls  1  wrappers from  rcu_tree.c
+workqueue.c calls  1  wrappers from  sched_completion.c
+workqueue.c calls  2  wrappers from  linux_sched.h
+workqueue.c calls  3  functions from  linux_rcupdate.h
+workqueue.c calls  3  functions from  locking_mutex.c
+workqueue.c calls  3  wrappers from  linux_list.h
+workqueue.c calls  4  functions from  sched_core.c
+workqueue.c calls  5  wrappers from  linux_spinlock.h
+workqueue.c calls  6  functions from  linux_list.h
+
+  The filename processing needs fixing - and its not getting the count right 
+  yet - but its starting to work... 
+  .stupid me - filtered out the empty functions !! 
+
+March 6
+
+mail: cocci
+      Nicolai Stange "[Cocci] [PATCH v5 1/8] debugfs: prevent access to
+        possibly dead file_operations at file open"
+<snip>
+  http://lkml.kernel.org/g/20130401203445.GA20862@ZenIV.linux.org.uk
+  ("Yet another pipe related oops.")
+<snip>
+        but that would be nicely protected by inherent diversity or loos
+        coupling (race with module unload) - thread added to cocci.
+
+ 
+  CCF analysis on 4.1.9 i7 minimum config - 
+    added treatement of empty calls (will be optiniyed out - but
+    present here at code level)
+    cd kernel/ (contains all files from tree_i7_min in one directory)
+    grep "^c:" kernel_cgroup.c | cut -f 2 -d ":" | sort | uniq | wc
+    Number of calls in /kernel/cgroup.c is 289
+    ./setintersect.py | grep "^kernel_cgroup.c" > /tmp/cg
+    Number of calls 265
+    One identified problem: likely/unlikely is a macro and macros are
+      not expanded. mitigation: see coccinelle/demos/macro_fix_standard.h
+   
+    running this on directories again to filter out the layering gives me
+
+         init fs block crypto net security
+
+                  mm lib drivers
+
+                  kernel - arch
+
+                     include
+   
+   arguably include is not below but a parallel tree. but I guess
+   this makes sense (the only suprise for me is drivers !)
+   Brief howto - so that the overall process is documented
+   added to src/tools/cocci/classifier/HOWTO,setintersection.py
+
+  Final prep for Heidelberg sessions
+    slide-set review (VWM)
+    cleanup of presentations 
+
+March 7 M
+
+ travel to Heidelberg
+
+March 8/9
+
+ Workshop Heidelberg
+
+March 10 NOP - stuck in Heidelberg
+
+March 11
+
+ Workshop Bosch
+
+March 12 M
+
+mail: linux-next
+      Mar 02 Ross Zwisler "Re: ext2/3 using ext4 module mkdir IO error on
+        pmem DAX mount" - fs bug when mountin ext2/3 via ext4 module.
+        thread added to kernel,bugs
+      Mar 9-11 Stephen Rothwel - tree cleanup - dropping inactive
+        trees - simplifying merge and management.
+        added to next
+
+      just maili/notes cleanup 
+
+March 13
+
+mail: gcc-help
+      Mar 12 Oleg Endo "Re: Compiling Samba with LTO"  sp,e mptes 
+        on resolving LTO issues - relevant for diversification
+        added to tools, gcc-help
+
+  ATC_Kernel cont.
+    A.2-9 first shot finalized and merged.
+
+  Kernel cleanup with cocci - API consolidation scanners
+    scanning for wrappers available but not used
+      trying to automate this - first manual attempts are working
+      automation:
+        classify functions -> wrapper.cocci
+        scan for the intent of wrapper 
+          if non-local use of wrapper
+          -> replace by wrapper
+        so generate cocci script from code and then scan the kernel ... 
+        e.g. memblock_remove -> memblock_remove_range
+          all usage within memblock.c dont count
+            -> all users already using memblock_remove
+             spin_lock_bh -> local_bh_disable/spin_lock
+          1 case where it really can be replaced
+             net/sctp/socket.c:7265
+        writing seperate cocci scripts 192.168.1.225:~/git/linux-next
+          consolidate1.cocci (local_bh_disable/spin_lock -> spin_lock_bh)
+          consolidate2.cocci (spin_lock/unlock -> unlock_wait)
+
+March 14 M
+
+mail: linux-media
+      Driussi, Mario "Sil2LinuxMP" - possible use-case E-quad
+        added to sil2
+      Mauro Carvalho Chehab "Re: [PATCH] media: add GFP flag to media_*()
+        that could get called in atomic context" lockdep splat at
+<snip>
+http://pastebin.com/LEX5LD5K
+<snip>
+        added to kernel
+
+  Kernel cleanup:
+    api-consolidation patch for nf_contract
+      comile/runtime testing on 225
+
+  Kernel code reading notes
+    updated acronym list in
+      git/SIL2LinuxMP/kernel - added sched/clock.c acronyms/mnemonics
+
+  Randfifo - moving interrupt randomness processing
+    into a kthread and kicking it out of threaded irq handling
+    patch cleanup and testing on 225 (idle,ping -f, find /)
+
+March 15 NOP
+
+ All day in Vienna JHS meeting
+
+March 16
+
+mail: cocci, kernelnewbies, rt, next
+      Mar 14 Joe Perches "[Cocci] coccinelle: generalized removal of
+        unnecessary pointer casts?" - resolution/simplification by Julia
+        thread added to cocci.
+      Nar 11 Daniel Lundqvist "[Cocci] Remove remove unnecessary
+        parentheses." - parethesis again - added to cocci
+      Feb 17 Julia Lawall "[Cocci] --no-loops" - details to --no-loops
+        impact on matching 
+TODO: test example add it to basics 
+      Feb 15 Rob Groner "Finding when a chip was supported in the kernel"
+        some notes on using git --log and git describe - added to
+        kernelnewbies, tools
+      Dec 28 Julia Lawall "Cocci] commas in parameter lists" - treatement of
+        parameter lists and comas - added to cocci
+      Engleder Gerhard "RE: Eliminating Packet Latency" - possible
+        optimization patter that could be problematic for RT transition !
+        added to locking,rt
+      Linus Torvalds "Re: linux-next: manual merge of the rdma tree with the
+        net-next tree" - correction request to linux-next notifiers and a 
+        QA rant on top - added to workflow,next
+
+  Powerfailure in Bullendorf (again)
+    cleanup - all back to normal except 225 seems to have a more
+      serious failure - not booting.
+
+  Diversity options
+    doc/investigation/Diversity/* raw data and first writupe
+      automated diversity with coccinelle
+    Background infos - really nice summary of techniques:
+      Per Larsen, Andrei Homescu, Stefan Brunthaler, Michael Franz,
+      "SoK: Automated Software Diversity", University of California, Irvine
+      notes added to doc/investigation/Diversity/lit/
+    Compiler diversity:
+      review of gcc info page notably "3.10 Options That Control
+        Optimization". 
+TODO: clarify why  -finline-limit=0 seems to not turn off autoinlineing.
+
+March 17
+
+mail: cocci,rt-users,gcc-help
+      Mar 16 Nishanth Menon "[cocci: new build warnings]: next-20160316
+        setup_timer.cocci" - example of version dependency of coccinelle
+        added to tools,cocci
+      Mar 16 Steven Rostedt "Re: RFC on fixing mutex spinning on owner"
+        note on trace hook needs - added to rt,tools
+<snip>
+I probably should add a hook there to let the preemptoff tracer know
+that this is not an issue.
+<snip>
+      Matthias Pfaller " Re: Bus Fault" - some internals of how
+        stack protector works - added to gcc-help
+      Peter Zijlstra "Re: RFC on fixing mutex spinning on owner"
+        need_resched loop anotation discussion
+        Cocci scanner for need_resched loops - sent
+        (35:¨/git/linux-next/relax_lowlatency2.cocci)
+      Matt Godbolt "Re: Help in tracking down unusual apparent 5.2.0 LTO
+        issue" - thread on LTO issue and how to tackle them - added to 
+        gcc-help
+
+  225 dead (power supply)
+    after repluggin harddisk into identical cluster node
+    eth0/1 is renamed to eh2/3 ->
+TODO: check if it happens once the org HW is fixed
+    [    7.851072] r8169 0000:08:00.0 eth2: renamed from eth0
+    [    7.856822] r8169 0000:07:00.0 eth3: renamed from eth1
+    [    7.856830] systemd-udevd[1357]: renamed network interface eth0 to eth2
+    [    7.862822] systemd-udevd[1363]: renamed network interface eth1 to eth3
+    systemd randomizing HW assignments ? - its a security feature !
+
+  Diversity options cont.
+    notes in doc/investigation/Diversity/lit/
+      automated_software_diversity.notes.hofrat
+      reading up on some of the refs
+    SFI technologies
+      bittfields-0.7/examples-0.4 playground on 35 in SIL2/Diversity/
+      soruces in src/tools/SFI/
+      install/basic-notes in src/tools/SFI/bittfields.log (needs cleanup)
+
+  Kernel cleanup:
+    scanners for unused need_resched()
+      scr/tools/cooci/metrics/need_resched_unused.cocci
+    behavioral scanner for non-rescheduling loops
+      src/tools/cocci/behavior/relax_lowlatency2.cocci
+    The do{}while(); problem in coccinelle is really going to be
+      a limitation - add it to the tools TODO list.
+
+March 18 M
+
+mail: next,cocci,gcc-help
+      Julian Calaby "[PATCH 00/19] Pending Cleanup patches for 4.7"
+        treatement of uncritical patches and patchwork - management
+        of patches - added to next, workflow
+      Julia Lawall "Re: [Cocci] Remove remove unnecessary parentheses."
+        treatement of ( replacement if functions are removed
+        func(a,b) -> (a & b) - added to cocci
+      Britton Kerin "addr2line ends up off by 1 line numbers when -O0 is
+        used" - addr2line offset of 1 for -O0 wheras its correct for -O2/3
+        nice cornercase tool bug - added to gcc-help, tools
+      Guenter Roeck "linux-next: Crash in arm_pmu_device_probe() due to
+        'drivers/perf: arm_pmu: make info messages more verbose" - perf
+        changes, seemingly unrelated, causing crash on arm platform -
+        added to next, bugs
+      spflanze "Re: Bus Fault" - -fstack-check causing a bus-fault on
+        an STM32F373VCT6 running FREERTOS
+      Julia Lawall "Re: [cocci: new build warnings]: next-20160316
+        setup_timer.cocci" - update to github version necessary
+TODO: fixup live-DVD as soon as update is in git.
+        added to cocci,tools
+
+  Kernel cleanup:
+    make C=1 CHECK="scripts/coccicheck"
+      drivers/net/ethernet/chelsio/cxgb/cxgb2.o
+    produces a number of failures in
+      scripts/coccinelle/api/setup_timer.cocci
+    and one finding
+      drivers/net/ethernet/chelsio/cxgb/cxgb2.c:774:2-23: Move constant to
+        right.
+  
+  Diversity options cont.
+    notes in doc/investigation/Diversity/lit/
+      automated_software_diversity.notes.hofrat
+      reading up on some of the refs - slow quite a bit
+        of security terminology that needs "translation" into safety ctx
+    SFI technologies
+      bittfields-0.7/examples-0.4 playground on 35 in SIL2/Diversity/
+        cleaner solution seems to be to use sqeeze for now
+        gcc-4.9.2 has problems with some of the expected flags
+        as this is only a evaluation this should be fine.
+        URL: debootstrap --arch=i386 squeeze rootfs
+             http://archive.debian.org/debian-archive/debian/
+      install/basic-notes in src/tools/SFI/bittfields.log updated
+TODO: add this to maintenance assessment that the original disro
+      can be rebuilt long-term -> test by rebuilding a lenny - works
+      prefectly (ateleast at the cheroot level)
+
+March 18 M
+
+mail: netdev,gcc-help
+      David Miller "Re: [PATCH] net: consolidate lock/unlock into
+        unlock_wait" - why he will not take cleanup patches for older
+        drivers - added to workflow, kernel
+TODO: move those cleanups to a wontfix directory.
+      Hannes Domani "LTO Error: operand type mismatch for `div'"
+        some more LTO issues - seems like its taking quite some time
+        to stabilize - added to gcc-help, tools
+      Mar 02 Jay Foad "LTO vs zero length bit fields" - problem
+        report with LTO - not answered withint 2 weeks - added to
+        gcc-help, tools
+  
+  Diversity options cont.
+    gcc - struct attribute reviews
+      quick shot at modifying structs - first attemts not
+        sufficiently generalized but looks like this is doable.
+    SFI technologies
+      bittfields-0.7 in a squeeze container on 192.168.1.225~/SFI/rootfs
+        simplest way to resolve the compiler dependencies for now.
+    first rough writeup started - collecting data
+      * cocci only  (source level, asm level)
+      * compiler only (dissasm)
+      * ABI only      (dissasm)
+      * SFI only      (dissasm of .mo vs .o files)
+      * cocci + O2,32 vs O3,64
+      * cocci + SFI O3,32 vs O3,64
+<snip>
+SFI 32bit on org + simple cocci transforms 64bit
+                main         foo
+ident. offset : 0            0
+LoC           : 16 -> 49     15 -> 40
+Lines changed : 14 + 33 new  14 + 25 new
+Common opcode : 2            1
+Maximum common
+opcode sequenc: 1            1                                                               
+<snip>
+      nothing left that they share other than ret/retq and that is
+      not critical as any modification of ret/retq would rsult in 
+      returning (if at all) to a different location which is then
+      fully diverse. So effectively this is 100% diversity
+
+March 19 M
+
+mail:
+
+  Diversity options cont.
+    notes in doc/investigation/Diversity/lit/
+      automated_software_diversity.notes.hofrat
+      mapping it all to safety properties. - done
+  Diversity options cont.
+    SFI technologies - pittsfiled literature scan
+      https://people.csail.mit.edu/smcc/projects/pittsfield/pubs/proo f-tr/pittsfield-proof-tr06-035.pdf
+      https://people.csail.mit.edu/smcc/projects/pittsfield/pubs/usen ix-sec-2006/pittsfield-usenix2006.pdf
+      https://people.csail.mit.edu/smcc/projects/pittsfield/pubs/tr-2 005/pittsfield-tr.pdf
+
+  Compiler diversity:
+    brute force iteration over compiler flags gave me
+<snip>
+<built-in>: internal compiler error: in layout_type, at stor-layout.c:2111
+Please submit a full bug report,
+with preprocessed source if appropriate.
+See <file:///usr/share/doc/gcc-4.9/README.Bugs> for instructions.
+Preprocessed source stored into /tmp/ccHUSZbE.out file, please attach this
+to your bugreport.
+<snip>
+    all other single flag compile lines passed ok (some with legitimate
+    warnings of being useless) - reported to gcc-help
+    flags cant be analyzed by combinations (too many)
+      so iterate over depth 1 and 2 as initial indication
+    Basic scripting in get:
+     doc/investigation/Diversity/testing1/ flags.py/cmp_flags.py (hello.c)
+     doc/investigation/Diversity/testing2/ cmp_flags.py/cmp_flags2.py (call.c)
+
+March 20
+
+mail: gcc-bugzilla
+      pinskia@gcc.gnu.org "[Bug target/70334] use of only -fshort-double
+        leads to internal compiler error" - determined to be a duplicate in
+        a gcc-6.0 bug report and the explaination was also delivered:
+<snip>
+Dup of bug 60410 which was only fixed in 6.0.  Note -fshort-double is an ABI
+changing option so any use of it will cause incompatibilities with the rest
+of the libraries unless they were also compiled with it.
+<snip>  
+        added to gcc-bugzilla,tools
+    
+  Diversity options cont.
+    notes in doc/investigation/Diversity/lit/
+      first summary and slide set
+   Compiler diversity scripting cleanups to iterate over parameter "tree":
+     doc/investigation/Diversity/testing3/cmp_flags2.py (call_org.c)
+     diversified simple code shows a different gcc flags tree than
+       the original tree (at tree-depth 2 !)
+
+March 21 NOP
+
+mail:
+
+March 22 M
+
+  cleanup diversit sesion Munich tomorow
+    slides committed doc/other/2016-03-23_BMW/
+
+March 23 
+
+  Munich all day
+
+March 24 
+
+  travel back to .at - effectively NOP
+
+March 25-31 NOP
+
+  Taking a break from infinite fun with 61508  

@@ -1,0 +1,81 @@
+26.06:
+	1h finish up review of Annex Q / Annex R
+		(finish patches that fixed problems flagged in my
+		 review comments).
+
+	1h HAZOP session -- First Part of I/O Setup
+
+	7h -- FuSaCom Graz
+
+27.06:
+	2h fix up abstracts for RTLWS 18:
+		Layers of Protection Analysis for Pre-Existing Software
+		Unveiling Hidden Complexities in Source Code
+
+	1h HAZOP session -- Finish up HAZOP on I/O Setup
+
+	1h CM stuff (Alexey Koroshilov had access problems).
+
+28.06:
+	
+	2h HAZOP session + preparation
+		-> Basic I/O
+
+29.06:
+
+	1h Formulate missing rationales in ST_HAZOP
+
+	5h HAZOP session + preparation
+		-> Create File
+30.06:
+
+	2h slides for next weeks meeting @TÜV 	
+
+	5h HAZOP session (4h session + 1h preparation)
+		-> pthread_create
+		-> open (half done)
+
+	Found one interesting effect that we all did expect to work differently
+	(but that turned out to be documented anyway), here is the short
+	code example:
+
+---------
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <unistd.h>
+
+int main (int argc, char** argv) {
+	int ret;
+
+	ret = open("/tmp/foobar", O_CREAT | O_EXCL | O_WRONLY , S_IRUSR);
+	printf("%d\n", ret);
+	write(ret, "test string\n", 12);
+	close(ret);
+}
+---------
+
+	The interesting thing about this is, that we create the file with
+	S_IRUSR but open it O_WRONLY, and are indeed allowed to write.
+	This behaviour can be easily overlooked.
+
+	In POSIX (http://pubs.opengroup.org/onlinepubs/009695399/functions/open.html)
+	it is noted in the description of O_CREAT:
+
+	"Note that this mode applies only to future accesses of the newly
+	created file; the open() call that creates a read-only file may
+	well return a read/write file descriptor."
+
+	In the Linux manpage, it is documented by the following note in the
+	description of O_CREAT:
+
+	"Thus, all bits in the file mode whose corresponding bit in the file mode
+	creation mask is set are cleared. When bits other than the file permission
+	bits are set, the effect is unspecified. The third argument does not affect
+	whether the file is open for reading, writing, or for both."
+
+
+01.07:
+	1h HAZOP session 
+		-> finish up open	

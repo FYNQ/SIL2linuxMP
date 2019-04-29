@@ -1,0 +1,127 @@
+\section{\gls{ccb}}
+%qglystorff acrfull instead of gls?
+ Due to the small size of this project and the consequently relatively 
+ simple procedural complexity a small \gls{ccb} is installed. 
+
+ The \gls{ccb} performs two major tasks:
+ \begin{itemize}
+  \item Assess change requests and approve/reject them (see below) in the form of recommendations
+  \item Assign status to change requests.
+ \end{itemize}
+
+ Note that the actions of the \gls{ccb} may impact the status of \gls{pr}.
+
+ The members of the \gls{ccb} are:
+
+ \begin{itemize}
+  \item \gls{pm}  providing overall project scope insight as well 
+        as resource availability and possible constraints with respect to 
+	mitigation proposals
+  \item \gls{qa}: ensuring that the in place QA measures are adequate for the 
+        detected anomalies and that any corrective actions to detect or 
+	abetter detect comparable anomalies are taken.
+  \item \gls{cm}: ensuring that the \gls{cms} status accounting and the overall 
+        tracing is adequate for the detection of the type of anomaly
+	detected and any corrective actions (extension of tracing/trace 
+	data) would be put in place
+  \item \gls{sm}: to ensure the appropriateness of the analysis methods with 
+        respect to system (use-case) safety and adequacy of procedures.
+  \item \gls{ooc}: For changes at the code level the owner of the code, that is
+        the engineer that signed off the code sequence under scrutiny is
+	to participate in the review meeting
+  \item External experts: to achieve a certain level of independence
+        for thee anomaly evaluation as well as ensure that the necessary 
+	technical background is present for the \gls{pr} at hand. Depending on 
+	the depth and the complexity of the \gls{pr} the reliance on external 
+	experts is adjusted.
+ \end{itemize}
+
+ Note that given the size of this project we have merged the roles of \gls{qa} and \gls{sm} as well as \gls{pm} and \gls{cm}.
+%busao: This is not in line with section 6.
+%qgylstorff: agreed i would remove this line
+
+
+ \gls{ccb} members with fixed roles assigned (\gls{pm}, \gls{cm}, \gls{qa}, \gls{sm}) are to be recorded, \gls{ccb} members joining in on case-by-case manner are documented in the respective \gls{pr} or meeting minutes as well as in the results (recommendations and status change on recommendations)
+
+\subsection{\gls{ccb} invocation}
+%heinenr: How does this map to the definition in \gls{smp} like "Selection Phase".
+
+ The following table gives an overview of the \gls{ccb} to be invoked on changes in the software life-cycle. For external experts it is not simple to say if they will be needed or not, in principle this is a case-by-case decision though where the Expert field is tagged a rational would need to be given why no external expert was included. The inclusion of additional roles is always permitted, if such an additional inclusion occurs it shall be documented (to determine if a change to this table might be needed).
+
+%\begin{table}[h]
+\begin{tabular*}{14.7cm}{|p{2,6cm}|p{3,0cm}|p{0,8cm}|p{0,8cm}|p{0,8cm}|p{0,8cm}|p{0,8cm}|p{0,8cm}|}
+\hline Phase & Target of Change & \acrshort{pm} & \acrshort{sm} & \acrshort{cm} & \acrshort{qa} & \gls{ooc} & Experts \\
+\hline 
+\hline Requirements &       &   &   &   &   &   &  \\
+\hline & System Change      & X & X & X & X &   & X \\
+\hline & High-Level Change  & X & X & X & X &   & X \\
+\hline & Architecture Change &   & X & X &   &   & X \\
+\hline & Low-Level Change   &   & X &   &   & X &  \\
+\hline 
+\hline Design &             &   &   &   &   &   &  \\
+\hline & High-Level Change  & X & X & X & X &   & X \\
+\hline & Architecture Change &   & X & X &   &   & X \\
+\hline & Low-Level Change   &   & X & X &   & X &   \\
+\hline & Process Change     & X & X & X & X &   & X \\
+\hline 
+\hline Implementation &     &   &   &   &   &   &  \\
+\hline & Low-Level Change   &   & X & X &   & X &   \\
+\hline & Tools Change       & X & X & X & X &   & X \\
+\hline & Process Change     & X & X & X & X &   & X \\
+\hline 
+\hline Integration &        &   &   &   &   &   &  \\
+\hline & V\&V Change        &   & X & X &   & X &   \\
+\hline & Tools Change       & X & X & X & X &   & X \\
+\hline & Process Change     & X & X & X & X &   & X \\
+\hline 
+\hline 
+\hline Safety  &            &   &   &   &   &   &  \\
+\hline & PSA      Change    &   & X & X &   &   & X \\
+\hline & Level Change       &   & X & X & X &   &   \\
+\hline & CC Change          &   & X & X & X &   & X \\
+\hline & Process Change     & X & X & X & X &   & X \\
+\hline 
+\hline 
+\hline Legal   &            &   &   &   &   &   &  \\
+\hline & License Change     & X &   & X & X & X & X \\
+\hline & Process Change     & X &   & X & X &   & X \\
+\hline 
+\hline 
+\end{tabular*}
+%\end{table}
+\vspace{0.5cm}
+
+ Note: Safety issues are not yet formally considered but should be addressed where doable with reasonable efforts.
+
+ Where the merge of \acrshort{cm}/\acrshort{pm2} and \acrshort{qa}/\acrshort{sm} lead to a perceived inconsistency in the above tables (e.g. CC Change indicating \gls{cm} present but \gls{pm} not) the presence of one role mandated suffices to include the merged roles, thus the tables hold valid for this tailored role model.
+
+ If a change request is submitted and does not fit into any of the above categories, this is \textbf{not} an indication that it need not go through the \gls{ccb} - in this case \gls{sm} is to decide if a \gls{ccb} invocation is required. Such events should also lead to a review of the table presented here and if a category is found to be missing it shall be added and the new \gls{ccb} invocation rules made known to the engineering team.
+
+\subsection{Result handling}
+
+ Results of the \gls{ccb} are placed under revision control and are tracked in 
+ \gls{cms}. \gls{cm} is responsible for committing \gls{ccb} meeting minutes, findings and
+ suggestions. \gls{pm},\gls{qa},\gls{cm},\gls{sm} are to ensure follow up actions on
+ the recommendations, the responsibility for followup actions lies with 
+ the \gls{sm}. Status of compliance of changes is to be presented
+ to the \gls{ccb} and preserved for inspection by the \gls{ca}.
+
+ States recommendations can be in are:
+
+ \begin{itemize}
+  \item Proposed: A Recommendation was presented but not yet endorsed
+  \item Accepted: A Recommendation was presented and accepted for action, a rational for acceptance is placed under CM along with the tasks to be undertaken.
+  \item Rejected: A Recommendation was presented and rejected, the reason for rejection is documented and the proposed recommendation stays under CM along with the documented rejection.
+  \item Open: A Recommendation was presented but no actions to satisfy it have been completed yet (they may have been started)
+  \item Completed: A Recommendation has been fully integrated into the respective \gls{ci} but not yet reviewed for consistency and completeness
+  \item Approved: A Recommendation has been fully integrated into the respective \gls{ci} in a consistent manner
+  \item Closed: A Recommendation found to no longer apply (e.g. due to a change of technology) is marked closed, it is though retained in the \gls{cms} and remains under CM.
+ \end{itemize}
+
+ Depending on the complexity of a recommendation a task may be spawned to take consistent actions (e.g. a design change) or it may be sufficient to integrate it into the regular work flow including reviews (e.g. change of coding style).
+
+(this is in accordance with \acrshort{nasa} STD 8739.8)
+
+\emph{Proposed changes that are significant shall be accompanied by a risk analysis, to identify the potential impact of the change.} [\acrshort{nasa} STD 8739.8 6.4.2]
+
+ Closure of a change request shall include a statement on potential risk of change.

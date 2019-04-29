@@ -1,0 +1,92 @@
+23.01.2017
+Making view relation for data analysis on PostgreSQL, like:
+ SELECT DISTINCT a.author_id,
+    a.name,
+    count(a.author_id) AS total_count,
+    sum((a.is_a_merge)::integer) AS merges,
+    round((((sum((a.is_a_merge)::integer) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS mrg_t,
+    count(a.fixed_commit_id) AS fix_count,
+    round((((count(a.fixed_commit_id) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS fix_t,
+    count(a.reviewed_by) AS rev_count,
+    round((((count(a.reviewed_by) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS reviwed_t,
+    count(a.asked_by) AS asked_count,
+    round((((count(a.asked_by) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS asked_t,
+    count(a.reported_by) AS reported_count,
+    round((((count(a.reported_by) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS report_t,
+    count(a.signed_off) AS signed_count,
+    round((((count(a.signed_off) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS signed_t,
+    count(a.tested_by) AS tested_count,
+    round((((count(a.tested_by) * 100))::numeric / (((count(a.author_id))::double precision)::integer)::numeric), 2) AS tested_t,
+    sum(a.lines_added) AS lines_added,
+    (((sum(a.lines_added))::numeric / sum(sum(a.lines_added)) OVER ()) * (100)::numeric) AS l_added_t,
+    sum(a.lines_removed) AS lines_removed,
+    (((sum(a.lines_removed))::numeric / sum(sum(a.lines_removed)) OVER ()) * (100)::numeric) AS l_rem_t,
+    sum(a.checkpatch_errors) AS checkpatch_errors,
+    (((sum(a.checkpatch_errors))::numeric / sum(sum(a.checkpatch_errors)) OVER ()) * (100)::numeric) AS err_t
+   FROM ( SELECT "next_stable_2.6-4.09_authors_fix_commits".id,
+            "next_stable_2.6-4.09_authors_fix_commits".fixed_commit_id,
+            "next_stable_2.6-4.09_authors_fix_commits".author_id,
+            "next_stable_2.6-4.09_authors_fix_commits".name,
+            "next_stable_2.6-4.09_authors_fix_commits".reviewed_by,
+            "next_stable_2.6-4.09_authors_fix_commits".asked_by,
+            "next_stable_2.6-4.09_authors_fix_commits".reported_by,
+            "next_stable_2.6-4.09_authors_fix_commits".signed_off,
+            "next_stable_2.6-4.09_authors_fix_commits".tested_by,
+            "next_stable_2.6-4.09_authors_fix_commits".checkpatch_errors,
+            "next_stable_2.6-4.09_authors_fix_commits".lines_added,
+            "next_stable_2.6-4.09_authors_fix_commits".lines_removed,
+            "next_stable_2.6-4.09_authors_fix_commits".is_a_merge
+           FROM "next_stable_2.6-4.09_authors_fix_commits") a
+  GROUP BY a.author_id, a.name
+  ORDER BY (count(a.author_id)) DESC, (sum((a.is_a_merge)::integer)) DESC;
+
+  The data seemed to be not clean: a lot of duplicates in author submissions, wrong file ext. count, wrong directories structure
+ 
+24.01.2017
+Filtering data.
+Dir tree:
+ SELECT DISTINCT "Listing_dir_dir_id_filtered".dir,
+    split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) AS dir_root,
+    rtrim(((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)), '//'::text) AS dir_1,
+    rtrim(((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)), '//'::text) AS dir_2,
+    rtrim(((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)), '//'::text) AS dir_3,
+    rtrim(((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)), '//'::text) AS dir_4,
+    rtrim(((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)), '//'::text) AS dir_5,
+    rtrim(((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)), '//'::text) AS dir_6,
+    rtrim(((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)), '//'::text) AS dir_7,
+    rtrim(((((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 9)), '//'::text) AS dir_8,
+    rtrim(((((((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 9)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 10)), '//'::text) AS dir_9,
+    rtrim(((((((((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 9)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 10)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 11)), '//'::text) AS dir_10,
+    rtrim(((((((((((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 9)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 10)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 11)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 12)), '//'::text) AS dir_11,
+    rtrim(((((((((((((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 9)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 10)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 11)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 12)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 13)), '//'::text) AS dir_12,
+    rtrim(((((((((((((((((((((((((((split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 1) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 2)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 3)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 4)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 5)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 6)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 7)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 8)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 9)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 10)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 11)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 12)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 13)) || '/'::text) || split_part("Listing_dir_dir_id_filtered".dir, '/'::text, 14)), '//'::text) AS dir_13
+   FROM "Listing_dir_dir_id_filtered";
+   
+ Cleaning of dir tree:
+ SELECT DISTINCT next_stable_file_ext.ext,
+    next_stable_file_ext.id
+   FROM (next_stable_file_ext
+     LEFT JOIN dir_dir0_dir9_commit_id ON ((next_stable_file_ext.id = dir_dir0_dir9_commit_id.id)))
+  WHERE ((next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_root) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_1) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_2) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_3) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_4) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_5) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_6) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_7) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_8) OR (next_stable_file_ext.ext !~~ dir_dir0_dir9_commit_id.dir_9));
+
+Extracting file names
+SELECT DISTINCT "Listing_dir_files_changed_commit_id_chash".id,
+    unnest(string_to_array("Listing_dir_files_changed_commit_id_chash".changed_files, ', '::text)) AS files
+   FROM "Listing_dir_files_changed_commit_id_chash"
+  ORDER BY (unnest(string_to_array("Listing_dir_files_changed_commit_id_chash".changed_files, ', '::text)));
+Extracting file extensions
+   SELECT DISTINCT "Listing_files_commit_id_filtered".id,
+    reverse(split_part(reverse(regexp_replace("Listing_files_commit_id_filtered".file, '.*/'::text, ''::text)), '.'::text, 1)) AS ext
+   FROM "Listing_files_commit_id_filtered";
+   
+25.01.2017
+Cleaning/ Removing duplicates from developer listing
+Tutorial: O'Reilly - Learning Path - Data Science with R.
+
+26.01.2017
+Cleaning/ Removing duplicates from developer listing
+Reading: NORMAN FENTON, MARTIN NEIL. Risk Assessment and Decision Analysis with Bayesian Networks.
+
+26.01.2017
+Working with GIT tutorial (O'Reilly - Git Fundamentals for Web Developers).
+

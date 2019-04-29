@@ -1,0 +1,1086 @@
+
+April 1
+
+mail: sil2cm,next,gcc-help
+      georg CM administrateion stuff clarifications
+      added to sil2
+      Mar 31 Guenter Roeck "Re: linux-next: Tree for Mar 31 (build failures 
+        and culprits)" - cause kernel headers out
+        of date and some archs do not support kdbus
+        added to tools,next
+      Mar 28 Austin Lund "Maintaining full frame information without 
+        -mapcs-frame on ARM"
+<snip>
+It seems that -mapcs-frame is going away:
+
+https://gcc.gnu.org/ml/gcc-patches/2015-01/msg01001.html
+<snip>
+        added to tools,gcc-help
+TODO: monitor perf support with newer gcc on linux
+  Mandar.Pitale@bmw.de "RE: OSADL Document" - problems
+    problems locating the comments (only the highlighting is visible)
+    suspect its a pdf reader issue or a conversion fault.
+TODO: probably the method for submitting review comments should be defined !
+  Tilmann.Ochs@bm " AW: [Openspace] ORG Preparation Meeting"
+    tools CI (Cont. Integration) discussion - thread added to sil2
+    ref jenkins for debian: http://pkg.jenkins-ci.org/debian/
+
+  TIP Task 1 started, setup + notes
+    doc/investigation/TIP_Task1/ initalized
+    initial requirements started 
+    doc/investigation/TIP_Task1/Init_SRS/outline.txt
+    doc/investigation/TIP_Task1/Init_SRS/KernelGeneric.txt
+    doc/investigation/TIP_Task1/Init_SRS/COTSGeneric.txt
+
+April 2
+
+mail: 
+     Kalle Valo "ath10k: core:" patches - applied
+       added to kernel
+     Aaron Sierra "[PATCH] mtd: fsl_ifc_nand: use msecs_to_jiffies for time
+       conversion" discussion about using function or embedding it into
+       a core struct -> Joe Perches __builtin_constant_p
+       192.168.1.214:/root/Patches/const_p/test*.c the issue
+       seems that constants and "imediates" are treated differently !
+       fist patch for __builtin_constant_p posted ... rubish - blew it
+         completely and fooled my self...:)
+  
+ TIP Task 1 cont.
+    doc/investigation/TIP_Task1/Init_SRS/KernelGeneric.txt
+    doc/investigation/TIP_Task1/Init_SRS/COTSGeneric.txt
+    some cleanups
+
+  Tools: writing a simple requiremetns checker (python) and conversion tool
+    to CSV (which shoudl be generic enough)
+    src/tools/requirements/tocsv.py - basically working (incomplete) 
+
+April 3
+
+mail: cocci,rt,gcc-help
+      ron minnich "Add code to functions that use a certain variable"
+        details of references, multiple declarations of a specific
+        type, single vs 2-rule approach - thread added to cocci
+      Andy Ng "Tracing within functions." - ftrace references/config infos
+        ref: http://lwn.net/Articles/365835/ (Steven Rostedt 2009 - still 
+             seems to be valid 5 years on)  added to rt,tools
+      Andrew Haley  "GCC 4.8.4 4.9.2 nifti_swap_2bytes optimization bug" thread
+        on legal (standard conform) and non-conform pointer conversions and gcc's
+        compatibility - added to gcc-help
+      Georg - discussion about reporting issues...cont. added to sil2.
+        much of his mails need to go into the appropriate working instructions
+        e.g. server_setup.txt
+ 
+ TIP Task 1 cont.
+    doc/investigation/TIP_Task1/Init_SRS/outline.txt
+      moved to template - first shot at list 
+    doc/investigation/TIP_Task1/Init_SRS/KernelGeneric.txt
+      first set - incomplete but a starting point
+    formal TODO in doc/investigation/TIP_Task1/Init_SRS/TODO added
+      indexed and linked.
+    first blobs commited.
+    
+    doc/investigation/TIP_Task1/Init_SRS/COTSGeneric.txt
+      added, indexed and linked
+    started kernel config specifications (not clear if these should
+      go into a seperate document or be integrated in KernelGeneric.txt
+TODO: clarify
+
+April 4
+
+mail: coccinelle
+      Luis R. Rodrigu "Linux backports statistics - Generation / Modules /
+        patches / SmPL usage" use of SmPL in the backport efforts and some
+        statistics on backport changes. added to cocci,tools
+ 
+ Cont. kernel cleanup patches 
+  * API consolidation
+    192.168.1.215:~/cocci/completion/API_conformance/negative_check/edp_aux
+     0001-drm-msm-fixup-wait_for_completion_timeout-handling.patch
+     0002-drm-msm-fix-HZ-dependency-of-timeout.patch
+     0003-drm-msm-drop-redundant-output-in-debug-message.patch
+     0001-drm-msm-fix-buildwarning-missing-prototype.patch
+  192.168.1.214:/root/Patches/const_p/ 2nd try 
+   mechanism of include/generated e.g utsrelease.h in top level makefile
+   but thats not appropriate for timeconst.h
+   bc fun:
+    * can't pass any arguments
+    * ither use files or read();
+   reading Documentation/kernel-doc-nano-HOWTO.txt ( updateing the 
+     msecs_to_jiffies documentation )
+   0001-time-move-timeconst.h-into-include-generated.patch
+   0002-time-allow-gcc-to-fold-constants-when-using-msecs_to.patch
+   sent to Joe Perches for initial review
+
+ TIP Task 1 cont.
+  Reviewing
+  * Documentation/kbuild/kconfig-language.txt
+     Menu entries/attributes/dependencies 
+     Menu structure
+     Overall Kconfig syntax (defining the treee_
+  * Documentation/kbuild/kconfig.txt
+     Environment variables available to control the kernel config
+     Diffing and listing differences of configs, prevention of silent changes
+       with KCONFIG_NOSILENTUPDATE
+TODO: mandate this for the build-system environment 
+     Passing and using custom/allyesconfig/allmodconfig/allnoconfig
+     Testing with randconfig (doc with KCONFIG_SEED, control with 
+       KCONFIG_PROBABILITY)
+     Modes of menuconfig and usage
+
+     cleanup and simplified the requirements - was getting a bit too long.
+       doc/investigation/TIP_Task1/Init_SRS/KernelConfig.txt
+       added, indexed and linked.
+  Mapping notes - 61508 Ed 2 Part 3:
+   Note that Annex C table C5 lists "precisely defined test configuration"
+     as one of its attributes -> config into seperate document.
+Close TODO April 3 - split it out as it is treated seperately
+
+   6.2.3 Software configuration management shall
+   7.1.2.9 Table 1 Software module testing -> 7.4.7
+     <snip>
+       To ensure, in so far as it is appropriate, that configuration of 
+       PE systems by data fulfils the specified requirements for the 
+       software systematic capability
+     <snip>
+TODO: most of the current system test in KernelGeneric are probably
+      to be relabled to module test !
+   7.4.7 Software Modules - Software module testing -> mandates "precisely 
+      defined testing configuration." - doh.
+   7.4.8.2 "The software system integration test specification shall state
+      the following:
+      <snip>
+        d) test environment, tools, configuration and programs;
+      <snip>"
+   7.5 Programmable electronics integration 
+   7.5.2 Requirements
+    <snip>
+      precisely defined integration configuration.
+    <snip>
+   7.5.2.2 The software/PE integration test specification (hardware and 
+     software) shall state the following:
+    <snip>
+     d) test environment including tools, support software and configuration 
+        description;
+    <snip>
+   (update procedures)
+  7.8.2.8 Details of all modifications shall be documented, including
+     references to:
+    <snip>
+      c) software configuration management history;
+    <snip>
+  Annex D (safety Manual)
+   D.2.3 Element configuration:
+    <snip>
+      a) The configuration of the software element, the software and 
+         hardware run-time environment and if necessary the configuration 
+         of the compilation / link system shall be documented in the 
+         safety manual.
+      b) The recommended configuration of the software element shall be
+         documented in the safety manual and that configuration shall be 
+         used in safety application.
+    <snip>
+   D.2.4 The following shall be included in the safety manual:
+    <snip>
+      h) Element configuration: Details of the pre-existing element name(s) 
+         and description(s) should be given, including the version / issue / 
+         modification state.
+    <snip>
+
+April 5
+
+mail: Rob Clark "[PATCH] drm/msm: fix build warning - missing prototype"
+        the fix is ok but it would be simpler to declare edp_aux_transfer
+        static rather than adding it into edp.h
+        added to kernel
+TODO: resend patch
+      Joe Perches "[PATCH 1/2] time: move timeconst.h" and "[PATCH 2/2] 
+        time: allow gcc to fold constants when using msecs_to_jiffies" 
+        review comments - reworking time patches
+        added to kernel
+
+ TIP Task 1 cont.
+  kernel configuration validation - rebuild process
+  Rebuilding with identical CRC:
+  reading Documentation/kbuild/kconfig.txt - describes KBUILD_BUILD_TIMESTAMP
+    but that alone does not do it.
+    KBUILD_BUILD_VERSION is set via scripts/mkcompile_h and that increments
+    .version which will change the CRC.
+    patch submitted 192.168.1.214:/root/Patches/kbuild
+      0001-kbuild-add-documentation-of-KBUILD_BUILD_VERSION.patch
+<snip>
+root@debian:~/linux-next# uname -a
+Linux debian 4.0.0-rc4-lockdep-next-20150323 #1 SMP Mon Mar 23 13:48:04 EDT 2015 x86_64 GNU/Linux
+root@debian:~/linux-next# export KBUILD_BUILD_TIMESTAMP="Mon Mar 23 13:48:04 EDT 2015" 
+root@debian:~/linux-next# echo 0 > .version
+root@debian:~/linux-next# cp /boot/config-4.0.0-rc4-lockdep-next-20150323 .config
+root@debian:~/linux-next# git reset --hard next-20150323
+Checking out files: 100% (3289/3289), done.
+HEAD is now at 899e56a Add linux-next specific files for 20150323
+root@debian:~/linux-next# make oldconfig
+root@debian:~/linux-next# make
+  CHK     include/config/kernel.release
+  CHK     include/generated/uapi/linux/version.h
+  CHK     include/generated/utsrelease.h
+  ...
+  BUILD   arch/x86/boot/bzImage
+Setup is 15788 bytes (padded to 15872 bytes).
+System is 5912 kB
+CRC 190d4311
+Kernel: arch/x86/boot/bzImage is ready  (#14)
+  Building modules, stage 2.
+  MODPOST 19 modules
+root@debian:~/linux-next# CONCURRENCY_LEVEL=8 make-kpkg --initrd --append-to-version=-lockdep kernel-image
+
+  NOTE: the next-YYYYMMDD tags are not reliable though as it seems they will
+        be removed over time - so only use "real" tags.
+ 
+ Cont. kernel cleanup patches 
+   reading /Documentation/kbuild/makefiles.txt - kbuild commands and usage
+     mostly clear - some detail not (e.g. filechk target)
+   reading scripts/Kbuild.include wich describes the degails of the Kbuild
+     internal comman set including filechk !
+     - updated top level Kbuild to no longer rebuild
+     every time: cmd -> filechk and add the filechk_gentimeconst
+     function. rebuild -> CHK (no overhead)
+     change (e.g. updated HZ) -> UPD and almost everything is rebuilt.
+   192.168.1.214:/root/Patches/const_p/v3/  
+    0000-time (doc of set)
+    0001-time-move-timeconst.h-into-include-generated.patch
+    0002-time-allow-gcc-to-fold-constants-when-using-msecs_to.patch
+    0003-time-update-msecs_to_jiffies-doc-and-move-to-kernel-.patch
+ 
+   Buildtesting and impact check (size)
+    x86_64_defconfig:
+     without patches vmlinux 24628843
+     with patches    vmlinux 24628797
+    ppc64_defconfig:
+     without patches vmlinux 27412024
+     with patches    vmlinux 27412040 (no clue why it is bigger !)
+    multi_v7_defconfig:
+     without patches vmlinux.o 22901462
+     with patches    vmlinux.o 22899843
+
+  Mainlining RT
+   reworking randfifo
+   testing:
+     0001-randfifo-v4-no-preempt_disable.patch
+     /dev/ramdom output on idle sytem aprox 1.1k/h
+
+April 6
+
+mail: gcc-help
+      Joe Perches "[PATCH 2/3] time: allow gcc to fold constants when using
+        msecs_to_jiffies" - patch effect could not be confirmed - details of
+        test-case sent. added to kernel
+      Zhou Yunlong "Sil4Linux presentation and thesis verify part review "
+        independence analysis of paths - looks good! - added to sil2
+      Brian Norris "[PATCH] mtd: fsl_ifc_nand: use msecs_to_jiffies for time
+        conversion" - queued in l2-mtd.git
+        added to kernel
+      Kaushal Shriyan "Hurr durr I'ma sheep"
+<snip>
+   Hi,                                                                          
+   what does "Hurr durr I'ma sheep" mean in context to kernel version Linux     
+   4.0?                                                                         
+<snip> - not everything is documented !
+      Joe Perches - testcase showing that __builtin_constant_p() works as 
+        expected and it is some screwup on my side.
+      Markus Trippels "v8 LTO build fails on arm-linux-gnueabihf" 
+        possible gcc bug - added to gcc-help,sil2
+BUG ?: this could be relevant (gnueabihf!)
+      Alan Braithwaite <asbraithwaite@gmail.com> 
+<snip>
+     Linus put up a poll for the 4.0 code name on google+                       
+     [2]https://plus.google.com/+LinusTorvalds/posts/TvigQqA9m3w                
+                                                                                
+     That was the result.                                                       
+<snip> - 53 minutes later...
+
+      Nishanth Menon "LDP: next-20150402: twl4030 regression?"
+<snip>
+https://github.com/nmenon/kernel-test-logs/blob/next-20150402/omap2plus_defconfig/ldp.txt
+<snip>
+TODO: see if there is any summary page of such build logs on the net !
+       added to kernel
+
+ TIP Task 6 started (a bit off schedule)
+  initialized Task 6 hierachy
+  doc/investigation/TIP_Task6/Goal
+  review of cgroups as one of the possible measures for non-interference
+  started - notes of LWN article series in
+  doc/investigation/TIP_Task6/components/cg.notes.txt added
+  indexed and linked.
+  Note: Part 2 is interesting inpt to the linux kernel source hierarchy !
+  notes of LWN article series part 2 added to
+  doc/investigation/TIP_Task6/components/cg.notes.txt added
+ 
+ Cont. kernel cleanup patches 
+  back to the gcc manual - still not correctly working
+  6.39 An Inline Function is As Fast As a Macro
+  -Winline for checking if inlining is actually happening.
+<snip>
+ This combination of `inline' and `extern' has almost the effect of a
+macro.  The way to use it is to put a function definition in a header
+file with these keywords, and put another copy of the definition
+(lacking `inline' and `extern') in a library file.  The definition in
+the header file will cause most calls to the function to be inlined.
+If any uses of the function remain, they will refer to the single copy
+in the library.
+<snip>
+  6.54 Other built-in functions provided by GCC
+  -- Built-in Function: int __builtin_constant_p (EXP)
+  6.30 Declaring Attributes of Functions
+  error ("MESSAGE")
+  Updated test-case - this one correctly shows that gcc is working as
+    expected - added to
+    src/tools/gcc/investigation/inline_vs_define/test8.c + time.c + test.h timeconst.h
+    src/tools/gcc/investigation/inline_vs_define/ cleanup
+    indexed and linked.
+    fixed up the last littel difference - types and the case in the
+      if(__builtin_constant_p(m)) path - gcc is fine. 
+ 
+ TIP Task 1 cont.
+  moving weekreport notes on identical reuild into - 1st cleanup
+  added in first (somewhat messy) shot at kernel rebuild
+  pm/working_instruction/verification/kernel_rebuild.txt
+  indexed and linked.
+
+  Requirements cont.
+  /doc/investigation/TIP_Task1/Init_SRS/
+  started DriverGeneric.txt, FunctionGeneric.txt
+
+April 7
+
+mail: linux-next,gcc-help,rt-users
+      Nishanth Menon "LDP: next-20150402: twl4030 regression?"
+        thread on reporting and diagnosing with binsect in linux-next
+        added thread to next
+      Jeff Law "Fwd: gcc internal failure during optimization 
+        delete_trivially_dead_insns" notes on interpretation of valgrind 
+        output of the reported failure - added to gcc-help
+      Mike Galbraith "[PATCH v2 1/2] rtmutex Real-Time Linux: Fixing kernel
+        BUG at kernel/locking/rtmutex.c:997!" - interesting patch - wonder
+        why owner is set of the idle task and if that could not have some
+        strange sideffects - what happens if idle were boosted because it is
+        found to be the owner ?
+        added to rt.
+      Anupam Kapoor "Learning things" - ref to
+        http://pdos.csail.mit.edu/6.828/2014/
+        which looks quite useful for training (content and process wise)
+ 
+ TIP Task 1 cont.
+  Minimal SW map 
+  added to:
+    doc/investigation/TIP_Task1/Init_SRS/ sil2_min_map.fig/png
+    (not indexed/linked)
+  as basis for the minimum generic requirements 
+TODO: re-organize requirements to fit the SW map.
+  Background: scanning IEEE 830 (1998) 
+    Rational: 61508-3 7.2 Software safety requirements specification is useful
+              for the safety related requirements but not much help for 
+              documentation struct etc.
+              take the list in 7.2.2 Note 2 ==> IEEE 830 1998
+              for safety requirements 7.2.2 is of course to be applied on top
+              of any 830 recommendations.
+                "When software is embedded in some larger system, such as 
+                 medical equipment, then issues beyond those identified in 
+                 this recommended practice may have to be addressed."
+                 [IEEE 830-1998 1.1]
+    Clause 4: Considerations for producing a good SRS
+      notes merged into:
+      doc/investigation/TIP_Task1/Init_SRS/Intro 
+    Clause 5: The parts of an SRS
+      Reviewed - but only partially applicable given that we
+      are not going for design/implement but for "select"
+    Annex A: notably the recommendation on SRS organisation seem like 
+             a useful basis to manage the generic SRS.
+      indexed and linked.
+
+April 8
+
+ NOP (other stuff to do)
+
+April 9
+
+mail: rt-user,gcc-help
+      Peter Zijlstra/Thomas Gleixner "[PATCH v2 1/2] rtmutex Real-Time Linux: 
+        Fixing kernel BUG at kernel/locking/rtmutex.c:997!" thread 
+        added to rt,locking
+      Jeff Law "gcc internal failure during optimization 
+        delete_trivially_dead_insns", added to workflow, gcc-help
+<snip>
+> Please, let me know if you can help. 
+A patch against the trunk would be far more interesting.  gcc-4.9 is 
+already a year old and we're very much focused on gcc-5 (trunk).
+<snip> ... thats a bit suprisin g
+      Steven Rostedt "[PATCH] hwlat_detector: Detect hardware-induced
+        latencies" - on integrating hwlat into ftrace - nice that hwlat is
+        going mainline !
+        added to rt
+
+
+ TIP Task 6 cont.
+  Parts 4 notes added to
+  doc/investigation/TIP_Task6/cg.notes.txt
+  Palloc - some writeup and testing on 3.12 rt as well as with minimalistic
+    "containers" - not yet quite working.
+    some results and notes added (need cleanup) palloc.notes.txt
+  
+ TIP Task 1 cont.
+    cleanup of generic funcitonal requiremens - added to
+    doc/investigation/TIP_Task1/Init_SRS/FunctionalGeneric.txt 
+    should be quite complete - messed up the formating and numbering.
+    high-level network sec IPSec+IPT+TC ?? TBD 
+    kernel size increse and the myriads of modules...
+    atleast for the initial qualificaiont this might be too much.
+    doc/investigation/TIP_Task1/Init_SRS/NetworkSecurity.txt 
+    KernelConfig.txt cleanup - checking a few details
+    Kernel: playing with minimal kernel config that will still boot 
+            x86_64_defconfig-- 
+            kernel sizes - drivers default:
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+9206345 1068168  802816 11077329         a906d1 vmlinux
+            kernel sizes - kicked driver subsystems not needed:
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+7849433  993736  782336 9625505  92dfa1 vmlinux
+            kernel size - might still boot...
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+7500878  962328  778240 9241446  8d0366 vmlinux
+            kernel size - might still boot - net 
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+4359638  884016  729088 5972742  5b2306 vmlinux
+            kernel size - useless - everything disabled
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+2477647  675360  708968 3861975  3aedd7 vmlinux
+Bottom line for SMP is about 250k LoC
+            kernel size - allnoconfig
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+ 838019  120312 1214024 2172355  2125c3 vmlinux
+rough aproximation text/15=LoC
+ 200k LoC minimal kernel (no network)
+ 450k LoC SMP+network
+<snip>
+TODO: redo this cleaner and move to a file in TIP
+
+April 10
+
+mail: rt-users,coccinelle
+      Sebastian Andr "[patch] rt, hotplug: Use set_cpus_allowed_ptr() in
+        sync_unplug_thread()" - discussion about backtrace interpretation -
+        therad added to rt
+      Fabian Frederic "[Cocci] [PATCH 1/1 linux-next] scripts/coccinelle/
+        misc/bugon.cocci: update bug_on conversion warning" - API correctnes
+        check for BUG_ON with side-effect in condition !
+        added to cocci,tools
+      next - it seems that fallout is rising close to the 4.0 release
+
+ TIP Task 1 cont.
+  kernel configuration
+    starting at allnoconfig incrementally build kernel with minimal 
+    extended  config optinos
+     added to 
+    doc/investigation/TIP_TAsk1/Init_SRS/4.0_min_config_test.txt
+TODO: boot testing - not yet done
+    build failure when enabling SSP with modules off - this seems to 
+    be a kebuild bug !
+    m0 boot tested on i7 - ramdisk + network
+    config put in src/investigation/kernel/configs/
+    LoC: -> review of gcc manual proprocessor to figure out how 
+            one could filter out the #ifdef nightmare in the
+            kernel to extract a "clean" sourc tree.
+    gcc-manual: https://gcc.gnu.org/onlinedocs/
+    3.11 Options Controlling the Preprocessor
+    * -Wp,option to bypass the compiler driver -> directly to the preprocessor
+    * "The preprocessor's direct interface is undocumented and subject 
+       to change" ! -> avoid -Wp
+    * "If you want to pass an option that takes an argument, you must use 
+       -Xpreprocessor twice, once for the option and once for the argument"
+    * -fdirectives-only together with -E should do the trick
+      basically works but needs some postprocessing 
+      how to remove includes ? -nostdinc does not do it
+      -E -fdirectives-only result:
+<snip>
+root@debian:~/linux-next# grep -c ";" kernel/sched/core.c
+2628
+root@debian:~/linux-next# grep -c ";" kernel/sched/core.i
+21035
+<snip>
+     but it does eliminate the #ifdef...#endif code that should not be includd
+     it is expanding more than just the directoives though...
+     
+
+  TIP Task6 cont.
+   cut down kernel config with CGROUPS -> boot into cramfs/busybox then
+   create a container and lauch full featured Debian inside !
+   doc/investigation/TIP_Task6/arch/Init_Arch.txt
+   simple architecture figure
+   doc/investigation/TIP_Task6/arch/arch.fig
+   alternative view to 
+   doc/investigation/TIP_Task1/Init_SRS/sil2_min_map.fig
+  
+April 11
+
+mail: gcc-help,next
+      Jonathan Wakely "What optimizations are included in -Og?"
+        -Og is not documented but one can list all optimizations with
+        "gcc -Q -Og --help=optimizers" - added to tools,gcc-help
+      Michael Ellerma "linux-next: build failure after merge of the powerpc-mpe
+        tree" - kernel development could be lethal ! added to workflow, next
+ 
+ TIP Task 6 cont.
+  Parts 5 notes - hierarchy design issues
+  added to
+   doc/investigation/TIP_Task6/cg.notes.txt
+  Namespaces:
+   Documentation/namespaces/resource-control.txt - not much detail though
+   * related to memory cg - for limiting untrusted users
+   Documentation/namespaces/compatibility-list.txt
+   * some incompatibilities and known problems - not much in here either
+   kernel/user_namespace.c has some useful function level documentation but
+    no design intent documented.
+   https://lwn.net/Articles/531114/
+   notes for part 1 added to
+    doc/investigation/TIP_Task6/ns.notes.txt
+    indexed and linked.
+
+ TIP Task 1 cont.
+  Build failure for -fstack-protect-strong clarified
+<snip>
+This feature requires gcc version 4.9 or above, or a distribution       x  
+   gcc with the feature backported ("-fstack-protector-strong").           x  
+<snip>
+   but gcc --version is gcc (Debian 4.7.2-5) 4.7.2 
+      
+DONE: May 7 TODO: post to gcc-help about -fdirectives-only to resolve the include expansion
+
+   kernel config:
+    building minimal kernel config (for i3 for now)
+    documentation of dependency and invasivness at config level
+    doc/investigation/TIP_Task1/Init_SRS# vi notes
+    minimal kernel config for i3:
+    boots,loading modules ok, ext4 ok , hard dsik not accessible yet.
+    scsi_mod.ko not the problem -> turning on PRINTK support.
+      sd_mod,sg missing (sg probably no needed but sd will be )
+      sg not needed - sd_mod was the problem.
+<snip>
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+3040836  669312  486376 4196524  4008ac vmlinux
+<snip>
+    network: driver loading ok - not TCP/IP ...
+    ...so roughly 300k LoC without TCP
+<snip>
+root@debian:~/linux-next# size vmlinux
+   text    data     bss     dec     hex filename
+3416553  701160  507904 4625617  4694d1 vmlinux
+<snip>
+   ... 340k LoC with TCP !
+<snip>
+atl1c 0000:08:00.0: Unable to allocate MSI interrupt Error: -38
+atl1c 0000:08:00.0: atl1c: eth0 NIC Link is Up<100 Mbps Full Duplex>
+root@debian:~/linux-next# grep MSI .config
+# CONFIG_PCI_MSI is not set
+<snip>
+(initrd) modprobe ahci
+(initrd) modprobe sd_mod
+(initrd) modprobe atl1c
+(initrd) modprobe ext4
+(initrd) mknod /dev/sda b 8 0
+(initrd) mknod /dev/sda1 b 8 1
+(initrd) mkdir /mnt
+(initrd) ip addr add 192.168.1.214/24 dev eth0
+(initrd) ip addr add 127.0.0.1 dev lo
+(initrd) mount -t ext4 /dev/sda1 /mnt
+(initrd) chroot /mnt
+ 
+ connection attempt from rtl14 -> chroot i3
+<snip> 
+hofrat@rtl14:~$ ssh -v -l root 192.168.1.214
+OpenSSH_3.8.1p1, OpenSSL 0.9.7d 17 Mar 2004
+debug1: Reading configuration data /etc/ssh/ssh_config
+debug1: Connecting to 192.168.1.214 [192.168.1.214] port 22.
+debug1: Connection established.
+debug1: identity file /home/hofrat/.ssh/identity type -1
+debug1: identity file /home/hofrat/.ssh/id_rsa type -1
+debug1: identity file /home/hofrat/.ssh/id_dsa type -1
+ssh_exchange_identification: Connection closed by remote host
+<snip>
+  so the connection was established but then fails - not clear what
+  kernel config is missing. 
+
+   SRS:
+   updated module requirements - added to
+    atleast BLK_SD will be needed.
+    doc/investigation/TIP_TAsk1/Init_SRS/KernelGeneric.txt 
+   frist shot at complete set of driver requirements - added to
+    doc/investigation/TIP_TAsk1/Init_SRS/DriversGeneric.txt 
+    indexed and linked.
+   OT_Use_Case.txt - test-system specific requirements
+    doc/investigation/TIP_TAsk1/Init_SRS/OT_Use_Case.txt
+     not yet indexed/linked - still very incomplete.    
+
+April 12
+
+mail: rt-users
+     Jonathan Corbet "[PATCH] kbuild: add documentation of 
+       KBUILD_BUILD_VERSION" - not clear where to put the identical rebuild
+       info - added to kernel
+     Michal Marek "[PATCH] kbuild: add documentation of KBUILD_BUILD_VERSION "
+       info regarding rebuild can go into here - new patch - added to kernel
+     Anders Roxell "[PATCH] arch/arm64: Enable PREEMPT_RT_FULL" - arm64 support
+       for 3.18 kernel - added to rt,rt_patch
+ 
+ Cont. kernel cleanup patches 
+  * API consolidation
+    192.168.1.215:~/cocci/completion/API_conformance/negative_check/edp_ctrl
+     0001-drm-msm-match-wait_for_completion_timeout-return-typ.patch
+     0002-drm-msm-wait_for_completion_timeout-return-is-never-.patch
+     0003-drm-msm-drop-redundant-debug-output.patch
+
+
+ TIP_Task2 started (tools are not in Task1 but Task2 -)
+  Tools: looking into LTO build for dead-code elimination in the kernel
+   Documentation/lto-build
+   crosstools-ng compile and binutils version are fine
+   debian default will not do (4.8+)
+
+ TIP_Task1 cont.
+  kernel config - rebuild - updated rebuild documentation to exclude GCOV
+   rebuild with module signature also fails the rebuild test
+   not sure why. posted documentation to Marek/Corbet.
+  Basic device support udpated
+  block layer, mass storage, vfs, filesytems and virutal filesystems
+  doc/investigation/TIP_Task1/Init_SRS/DeviceGeneric.txt 
+
+ Propaganda (should this be a separate task ?) 
+  doc/other/short_summary/management_sum.pdf added indexed and linked.
+  merged carsens review notes - updated and pushed.
+
+Cont. kernel cleanup patches
+    testing with trivial module.
+    CONFIG_TEST_LKM lib/test_module.c (the test module
+     for module loading testing in the kernel)
+    this all looks just fine - what the hell am I missing ?
+    mail to Joe Perces - I do not get what I'm missing.
+   V2 sent out:
+   192.168.1.214:/root/Patches/const_p/v4/
+    0000-time
+    0001-time-move-timeconst.h-into-include-generated.patch
+    0002-time-allow-gcc-to-fold-constants-when-using.patch
+    0003-time-update-msecs_to_jiffies-doc-and-move-to-kernel-.patch
+   test with arm/powerp/x86 look good now.
+
+April 13
+
+  mail:
+       Rob Landley "[PATCH 1/3 V2] time: move timeconst.h into
+         include/generated" - rant on complexity of build systems with some
+         interesting thread refs. - maybe we do need a further "kill-the-BKL"
+         campagne... - added to kernel
+ 
+  TIP_Task1 cont.
+   Requirements elicitation: quick review of Requirements elicitation
+   (wikipedia) as input to a defined procedure.
+   needs to go into pm/working_instructions/... somewhere.
+   notes in 
+   doc/investigation/TIP_Task1/UseCase/Requirements-elicitation.txt
+    indexed and linked.
+TODO: as soon as the first batch of basic requirements is done
+      request the creation of usage scenarios for each of the systems
+      as input to the UseCase specification
+TODO: use the minimal system setup as "initial discussion prototype" for
+      requirements elicitation.
+
+ TIP Task 6 cont.
+  review of cgroups cont.
+  notes on LWN article series in
+  doc/investigation/TIP_Task6/components/cg.notes.txt added
+  part 6 notes added
+
+ TIP Task 2 cont.
+  Structure initialized indexed and linked
+  Tools requirements (61508-4 Ed 2 3.2.11/61508-3 Ed 2 7.4.4)
+TODO: what exactly is ment with "that incorporates an executable run-time
+      package into the executable code" linker/LTO ? (see 61508-4 Ed 2 
+      3.2.11 T3 note)
+TODO: clarify if "pure" compliance tools (e.g. posix testsuite) would be T1 
+      or T2 - gut feeling they should be T1
+  doc/investigation/TIP_Task2/Tools/OffLine.txt
+  doc/investigation/TIP_Task2/Tools/ToolsClassification.txt
+   started, indexed and linked.
+TODO: clarify interpretation of -7 C4.4 as general tools strategy  with CA
+TODO: 7.4.4.19 Responsibility -> SM probaly should be added to SAMP ?
+  OffLine.txt done for T1
+
+April 18 (back in .at)
+
+ mail: rt,gcc-help,debian-legal
+       Apr 13 Michal Marek "kbuild: add documentation of
+         KBUILD_BUILD_VERSION" update of the proposed use-case doc.
+         added to kernel.
+       Apr 13 Thierry Reding "[PATCH 1/3] drm/msm: match
+         wait_for_completion_timeout return type" - cleanup patch
+         formating clarification - added to kernel
+       Apr 14 Anton Gladky "MCD-ST Liberty SW License Agreement"
+         discussion thread on a HW bound SW license and the problems
+         for packaging even as non-free - added to legal.
+       Apr 16 Tilmann.Ochs "ping" - agenda for the 28th and discussion
+         about QM HW for ASIL B/D ! - added to sil2
+       Apr 16 Mike Snitzer "[git pull] device mapper changes for 4.1"
+         merge of dm cleanup patches - added to kernel
+       Arp 17 Jan Kiszka "[PATCH RT 3.18] ring-buffer: Mark irq_work
+         as HARD_IRQ to prevent deadlocks" thread on resolving the 
+         hardirq issues for tracers. thread added to rt,locking
+       April 14 Linus Torvalds "[PATCH 1/2] compiler/gcc5: Remove 
+         quirk for asm_volatile_goto()" - why not to remove a 
+         workaround for a gcc bug. added to gcc-help, tools
+
+ TIP Task 6 cont.
+   reviewing: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/6/html/Resource_Management_Guide/
+   but this also is using tools like cgexec etc. and not just raw 
+   shell configuration (which would be the prefered setup)
+   python and cgroups: http://events.linuxfoundation.org/sites/events/files/slides/cgroups.pdf added to doc/investigation/TIP_Task6/literature/
+   useful overview - nothing really new compared to the LWN series
+   Debian:
+     cgroup-bin - Tools to control and monitor control groups
+     so we would need a minimal cgroup-bin for busybox - that would be
+     a nice little startup project !
+   cgexec mechanism:
+     http://libcgroup.sourcearchive.com/documentation/0.34/cgexec_8c-source.html
+     * fork
+     * child: setup cgroups
+     * child: exec
+     * parent: exit -> init will take care
+     so this should be doable "by hand" without an elaborate
+     libcgroup ?
+   CPU load application on Debian
+     cpuburn: /usr/bin/burnP6
+     cpuburn: /usr/share/man/man1/burnP6.1.gz
+     looks like a usefull load for rt and overload testing of 
+       containers.
+  review of cgroups cont.
+  notes on LWN article series in
+  part 7 notes (not much though) added
+  doc/investigation/TIP_Task6/components/cg.notes.txt added
+  review of namespace cont.
+  notes for part 2 added to
+  doc/investigation/TIP_Task6/ns.notes.txt
+  example programs added to
+  src/investigation/kernel/namespace/
+  
+  TIP_Task1 cont.
+  requirements cleanup
+
+April 19.
+  
+  TIP_Task1 cont.
+  requirements cleanup
+  consolidating it all into pm/pm_docs/SRS/
+  Introduction.txt first shot done
+  pm/pm_docs/SRS/Introduction.tex
+  Requirements hierarchy notes +
+  merged all COTS requirements.
+  pm/pm_docs/SRS/Requirements.tex
+  Build fixed up.
+  initial SRS indexed and linked.
+  pm/pm_docs/SRS/SRS.pdf
+ 
+
+  TIP Task 6 Architecture:
+  IEC 61508-3 7.4.2.13 c)
+   c) The element's design shall be documented to a degree of precision, 
+      sufficient to provide evidence of compliance with the requirement 
+      specification and the required systematic capability. See 7.4.3, 
+      7.4.5 and 7.4.6, and Tables A.2 and A.4 of Annex A.
+
+   7.4.3 Requirements for software architecture design
+TODO: notes from 7.4.3 need to be explicitly addressed in the
+      architecture documentation.
+
+   7.4.3.1 Depending on the nature of the software development, responsibility
+           for conformance with 7.4.4 can rest with multiple parties. The 
+           division of responsibility shall be documented during safety 
+           planning (see Clause 6 of IEC 61508-1).
+BUG 7.4.4 -> 7.4.3
+    TODO: SAMP shall define SM as responsible for architecutre
+
+   7.4.3.2 The software architecture design shall be established by the
+           software supplier and/or developer, and shall be detailed. The
+           software architecture design shall:
+    DEF: software supplier == OSADL
+    a) select and justify
+       - namespaces
+       - control groups
+       - RT scheduling
+       - glibc POSIX interface/system-calls
+       - minimal RTE (busybox)
+TODO: start GenericRTERequirements.txt for the minial RTE.
+    b) be based on a partitioning into elements/subsystems,
+       Core: Kernel/Drivers
+              - kernel facilities (see kernel req))
+             Glibc
+             Busybox
+       Safety related Applications:
+             Container
+       Non-safety related Applicatins
+             Container 
+       for each element:
+       1) previous verifications (safety related ? or any - TODO clarify)
+       2) safety reated or not
+          RTE+SIL2 container is safety related
+          SIL0 container is safety related
+          SIL0 container tasks are non-safety rlated
+       3) SC of SW element - SIL2 for all safety related SIL0 otherwise.
+    c) SW<-->HW interactions
+       kernel only basically - no other direct hardware interaction (other
+       than of course CPU and RAM)
+    d) Design representation Structure Design
+    e) Design feature for safety integrity of data
+       Essentially this is the MMU and memory allocatin strategy for runtime
+       data, VFS/FS for file data. TODO: check if we can use security attr.
+    f) test-specification to verify the architectural elements.
+       TODO: container tests !
+    7.4.3.3 Any changes required to the E/E/PE System Safety Requirements
+            Specification (see 7.2.2) after applying 7.4.3.2 shall be agreed 
+            with the E/E/PE developer and documented.
+
+   7.4.5 Requirements for detailed design and development - software system
+         design 
+TODO: move this to a arch-mapping in TASK 6 somewhere.
+
+
+April 20
+
+mail: coccinelle,
+      Apr 19 Julia Lawall "[Cocci] version 1.0.0" - finally no
+        more -rc in the verions ! 
+TODO: update tools on 214. 
+
+  TIP Task 3 started
+    HL Safety Requirements - part 1
+    61508-1 Ed2 review and mapping
+    started in - structure initiated - goals defined
+    doc/investigation/TIP_Task3/HL_Requirements/IEC_61508-1_tracking
+    review of mapping notes and cleanup
+    indexed and linked.
+ 
+  Mapping for coding style started (meeting on April 28 Muenich)
+    first mapping of 61508-3/-7 Ed 2 done
+    added to doc/investigation/CodingStyle/refs
+      needs some cleanup.
+    cocci-script cleanup (parameter count) addressing C.2.6.2-c)
+      problems running with cocci 1.0.0-rc21 - mail to SF Markus Elfring
+      <elfring@users.sourceforge.net> sent 
+      working for v4.0 now - problem was a sqlite version  it seems
+      added to 
+      src/tools/cocci/metrics/list_parameter_numbers.cocci
+      modified script to print details of functions with >= 8 parameters
+      added to
+      src/tools/cocci/metrics/list_funcs_with_out_of_range_parameter_lists.cocci
+      indexed and linked.
+
+April 21
+
+mail:
+     Apr 19 To siro mugabi "Re: progress" - first review notes on
+       kversion.py still some work to do - added to sil2
+     Apr 20 akpm@linux-foun "[merged] checkpatch-match-more-world-writable-permissions.patch removed from 
+       -mm tree" - checkpatch.pl fixup fixup - added to kernel
+     To Georg Schiesser "/share" - rant on non-traceable changes and missing
+       documentation added to sil2
+     To Georg Schiesser "serious git problem" - missing procedur
+       documentation for date "fixup" or more general git CM fixups, added
+       to sil2
+     Georg Schiesser "Information about how to work on SIL2LinuxMP documents
+       in GIT" - from Astrid Spura - infos on git usage preperation for all
+       participants - added to sil2
+     Mandar.Pitale@bmw.com "RE: 28th" - document review comments in text
+       form - added to sil2
+
+  Mapping for coding style started (meeting on April 28 Muenich)
+   results for coding-style analysis
+   preparing number of parameters plots
+   sampling out bad code examples
+   cleaning up cocci scripts that located bad cases
+   added to src/tools/kernel/cocci/braindead/
+     bad_conditional.cocci
+     condition_with_no_effect.cocci
+     redundant_logic_expression.cocci
+     indexed and linked.
+   little bit of kernel archiology - old versions in /home/hofrat/attic/
+     origin of cmd640 condition with side-effect.
+   started slideset 
+     doc/investigation/CodingStyle/Coding_Style_slides
+
+TIP_Task1 cont.
+    requirements cleanup
+    TIP_Task1/Init_SRS/FunctionalGeneric.txt merged.
+    updated pm/pm_docs/SRS/SRS.pdf
+    merging TIP_Task1/Init_SRS/KernelGeneric.txt
+      refs added as far as they could be determined easily
+    updated pm/pm_docs/SRS/Requirements.tex
+    updated pm/pm_docs/SRS/SRS.pdf
+
+  TIP_Task3 cont.
+    general (top-down) mapping
+    doc/investigation/TIP_Task3/Mapping/IEC_61508-1_tracking/
+      cleanups - updated description in index
+      cleanup of notes (not all merged yet)
+    indexed and linked
+
+
+April 22
+
+mail: next, kernelnewbies
+      Mandar.Pitale "Re: Notes" - review notes on
+        first blob of documents - comments to his comments sent
+        added to sil2.
+        Request to push to git next time included
+      Kazi-Khaled "Re: Notes" - first review comments on TIP - answer
+        sent to clarify some open issues on TIP.
+        added to sil2.
+        Request to push to git next time included
+      sahil aggarwal "Links to understand File System" - request for 
+        infos on VFS->FS->Disk - ref to "simple fs"
+        https://github.com/psankar/simplefs - looks intersting
+        code looks clean and well commented, looks very usefull for
+        in-depth VFS understanding!
+      Thomas Gleixner "[PATCH 2/3 V2] time: allow gcc to fold constants when
+        using" notes on patch splitup/organisation - added to
+        workflow,kernel
+   
+  GIT: recloned the repo and feeding things into the clearn
+       tree - my timestamp screwup made it into the cleanup via
+       git stash (stupid me). Georg fixed it 
+  
+  TIP_Task1 cont.
+    requirements cleanup
+    merging TIP_Task1/Init_SRS/KernelGeneric.txt - next blob bugtracking
+      done refs added 
+    updated pm/pm_docs/SRS/Requirements.tex
+  NOTE: 61508-3 7.8.2.2  notes -> trending !!
+
+  Meeting with georg 
+    - discussion of git policy
+    - git reporting/statistics - will send him an example
+    - consolidation of /shared to be continued
+    - automation of git commit acceptance testing -> document in CM-report
+    - Task: minimal container assigned to georg as throgaway prototype
+
+April 23
+
+mail: kernelnewbies
+      Bruno Ferreira "Basic question about namespaces" - in kernel API
+        issues - thread added to kernelnewbies
+
+  Use-Case meeting with Lucas Boehm (9:00-)
+    HW selection - intel platform as option
+    SPI vs RS 485
+    Process issues and planing
+
+ TIP_Task1 cont.
+    requirements cleanup
+    TIP_Task1/Init_SRS/KernelGeneric.txt merging cont.
+      refs added and some missing generic functional req.
+    updated pm/pm_docs/SRS/Requirements.tex
+
+ Slides for April 28 cont.
+    figures almost usable.
+    IEC 61508 notes cleanup - incomplete
+
+April 24 (nop)
+
+mail: Tilmann.Ochs@bmw.de "[Openspace] Replanning ORG Ramp-Up Meeting Tuesday"
+        change of focus to SIL2LinuxMP collaboration.
+
+ Throughaway prototype:
+  Short call with Georg clearified some of the goals for the initial
+  brute force prototype (gc/ns subset - all hardcoded).
+
+April 25
+
+mail:
+     
+
+  Mapping for coding style cont. 
+    first mapping of 61508-3/-7 Ed 2 referencing specific technologies
+    update doc/investigation/CodingStyle/refs
+    slideset more or less complete (outline)
+    figure cleanup 
+
+  Prep meeting - architecture notes
+
+April 26
+
+  Prep meeting April 28/29 
+  review of IEC 61508 3/4/7
+  
+  architecture notes - CCF issues
+ 
+  slides for VM lecture (FH) 
+
+April 27
+
+  not much - off to Munich
+
+April 28 OpenSpace Munich
+April 29 BMW Car-IT Munich/ULM (not yet settled)
+
+April 30
+
+mail: sparse, gcc-help, cocci
+      Apr 29 Georg Schiesser "pm working-instructions" review request -
+        added to sil2
+      Tillman Ochs "latenzunterschied bank-switch" - palloc comparison data
+         sent (cmp.png - not checked in - data from 192.168.1.182:i7)
+      To Tillman Ochs "800-160" - Infos on NIST 800-160 sent (as agreed 
+         during Munich meeting april 28th) - added to sil2
+      Apr 29 Eliseo Mart??ne "[Cocci] Packages for release 1.0.0" -
+        distribution update "procedure" - Julia Lawall pings distros (and
+        some whitspace regressions in cocci) - added to tools,cocci
+      To Tillman Ochs "license issues Mentor Graphics" note on possible
+         problems with Mentor Graphics license from HW manual - added to
+         sil2
+      To Tillman Ochs "Serial console cable" for BMW reference board problem
+        that this is non-standard and 3.3V ! - added to sil2
+      Heiko Carstens "sparse/parse.c: ignore hotpatch attribute" -
+        discussion about handling of new gcc attributes in sparse - added to
+        tools,sparse
+      Mandar Pitale "Linux Qualification Feasibility" - notes/answers to
+        topic lists sent - added to sil2.
+
+  short phone discusison with Mathias Auchman regarding ARTech Use-Case
+    Agreed on holding a meeting in Vienna in May (together with WST if
+      possible) to discuss Use-Case issues.
+    Agreed on HW for SIL2LinuxMP -> current Zynq board and (provided 
+      new Zynq arrives on time -> switch to new Zynq.
+   
+  Meeting with Georg 14:30-17:00
+    Legal review ,metor graphics - discussion
+      mail sent to Tillman Ochs
+    Working Instructions
+      Agreed to move it all into a singe PDF files with
+        each sections as a seperate file.
+        updates are ok
+        hofrat should review until monday
+    Minimal container env (X86 / QEMU)
+      * move it to qemu
+      * selection/ordering of i3 based embedded ref for OT
+      * review mount namespace issues - host is visible ??
+        -> missing in kernel config 
+      * Possible Bac. topic for Georg.  
+
+  Cleanups only (mostly mail)
+  No real productive work today...
+
+Status estimagte:
+  TIP Task 1 - active 30%
+  TIP Task 2 - active 10%
+  TIP Task 3 - active 5% 
+  TIP Task 6 - active 10%

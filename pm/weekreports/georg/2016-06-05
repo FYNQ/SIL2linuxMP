@@ -1,0 +1,15 @@
+2016-06-05 5h
+
+georg@tunix:/var/lib/apt/lists$ sed -e 's/:.*//' httpredir.debian.org_debian_dists_jessie-backports_main_binary-amd64_Packages | sort | uniq -c | sort -n
+georg@tunix:~/2016-06-05-deb-pkg-fun$ sed -e 's/:.*//' /var/lib/dpkg/status | grep -v '^ ' | sort | uniq -c | sort -n
+
+IDEA: generic set operations: multiple files with lines, maybe sorted
+./prog ( fileA - Fileb ) '*' FileC
+http://unix.stackexchange.com/questions/11343/linux-tools-to-treat-files-as-sets-and-perform-set-operations-on-them
+https://en.wikipedia.org/wiki/Reverse_Polish_notation
+## 0 ∅ ∞ ! ^ ∈
++ ∪ union
+* ∩ intersection
+- \ complement, difference
+
+georg@tunix:~/2016-06-05-deb-pkg-fun$ ...

@@ -1,0 +1,488 @@
+February 1
+   
+  KUKA: SIL2LinuxMP intro and use-case discussion
+
+February 2
+
+  BMW: HW platform discussion
+
+February 3-4
+
+  BMW: SW platform discussion
+
+February 5
+
+mail: 
+      Robert Heinen "AW: SIL2LinuxMP -- Dokumente fü Meeting am 29.1.2016"
+        review notes Route.pdf/SMP.pdf - andi is mergign them
+        7.2.2.13 looks like a major issue
+        7.2.2.3 SCCFA needs a review based on the preliminary architectural
+                model and clarification of scope.
+        7.4.6.1 design representation needs clarification
+        the other comments/notes seem to be relatively streight forward how
+          to act on them.
+
+  mail cleanup for most of the day
+
+  Review of Route/SMP notes Heinen/Busa
+    clasifying them - really need a central Glossary !
+TODO: Glossary at repo level ?
+
+  Some discussion with andreas how to treat notes so they are traceable and
+    visible for all in a usable way -> keep them at the TeX comment level
+    so keep them out of the generated pdfs but make sure they are traceable
+
+February 6 M
+
+mail: cocci,
+      Feb 5 Sebastien Hinderer "[Cocci] The Coccinelle repository on GitHub"
+        mirror site now with full hisotry. discussion on topic branches
+        thread added to cocci.
+
+  Route/SMP review comments cleanup
+    agenda for 11. started added to
+      doc/other/2016-02-11-TueV/agenda
+    pm/pm_docs/Compliance_Route/
+      Introduction.tex comments done
+      DLC.tex comments done - input/output added to agenda
+TODO: cleanup first phase model.
+      7.4.2_interpreation_mapping comments done - self monitoring and
+        element level CCFs treatment by replication.
+
+  Agenda discussion for March 8/9 with Carsten/Andi
+
+  ATC Element: started systematic treatment of Annex A
+    pm/pm_docs/ATC_Kernel/Kernel_Tables.tex
+      61508-3 Table A.1 - started - *this* is now the ultimate fun !
+        enough fun for today.
+
+February 7
+
+mail: rt-users, cocci
+      Feb 5 Daniel Wagner "Re: [PATCH tip v6 2/5] kbuild: Add option to turn
+        incompatible pointer check into error" - v7 looks like its 
+        getting clean now. thread added to kernel,rt
+      Feb 6 Sebastien Hinderer "Re: [Cocci] The Coccinelle repository on GitHub"
+        merge of repos not possible in this case - delete and reclone
+        somuch to diverting from mainline repos.... added to cocci,tools
+      Feb 6 Carsten Emde "Re: Route" applied SIL2LinuxMP-Diff-2016-02-06.patch
+<snip>
+patching file pm/pm_docs/Compliance_Route/7.4.2_interpreation_mapping.tex
+patching file pm/pm_docs/Compliance_Route/DLC.tex
+patching file pm/pm_docs/Compliance_Route/Interpretation_Mapping.tex
+patching file pm/pm_docs/Compliance_Route/Introduction.tex
+patching file pm/pm_docs/Compliance_Route/Route.tex
+patching file pm/pm_docs/Compliance_Route/doc-ctrl.tex
+patching file pm/pm_docs/DebianAR/Introduction.tex
+patching file pm/pm_docs/RMTOOAR/Introduction.tex
+patching file pm/pm_docs/SMP/7.3_7.4_System_hazard_analysis
+patching file pm/pm_docs/SMP/7.6_Allocation
+patching file pm/pm_docs/ToolsAR/Introduction.tex
+<snip>
+        applied, added to sil2
+
+  ATC Element: cont. systematic treatment of Annex A
+    Table B.7 selection in A.2 context -> RFC to andi
+
+  ATC_Element kernel prep
+    summary of PSE 51 requirements
+      doc/requirements/kernel/PSE51
+    review of posix testsuit -> DB4SIL2
+
+February 8
+
+mail: next
+      Stephen Rothwell "inux-next: manual merge of the tty tree with the
+        tty.current tree" - merge problem - thread on resolution added
+        to workflow, next
+      Russell King "Re: linux-next: build failure after merge of the aio
+        tree" - 32/64 bit problem in __get_user - thread - with an 
+        interesting solution from Benjamin LaHaise - added to next,asm
+        test-case at: http://www.kvack.org/~bcrl/test_module2.c
+  
+  ATC Element: cont. systematic treatment of Annex A
+    Table B.7 selection in A.2 context -> RFC to andi
+  
+  ATC_Element kernel prep
+    summary of PSE 51 requirements - review of 2003 edition
+      update of doc/requirements/kernel/PSE51
+    quick shot at extending posixtestsuit-1.52 for open
+      looks relatively streight-forward - test on 225 ofr
+      a first trivial test-case
+    installed/rand LTB in its lates version as this includes a number of
+      test-cases not covered by posixtestsuit though not at the same level
+      or linking to specifications (not sure how usable it thus is for
+      conformance)
+      chmod 777 /opt/ (only for the adveturous!)
+      ./configure ; make all ; make install ; /opt/ltp/runltp
+    other test-projects
+      summary at: http://www.opensourcetesting.org/functional.php
+    First rough integration - TeX builds now with A.1 1a) integrated
+      ATC_Kernel/ATCE.tex header page added.
+
+  Background:
+    https://core.ac.uk/download/pdf/11887550.pdf
+      Methodology: multilevel filters
+        order: Licensing -> Community -> Functionality
+        not bad, usable ref.
+
+  gas note:
+    2.1 Enable Listings: `-a[cdghlns]'
+      for all the interleavings and readable asm along with 
+      --verbose asm. asm level macros -ahm (rather than then ahl that .lst
+      uses).
+
+February 9 M
+
+mail: 
+  
+  ATC_Element kernel prep
+    cont. work on Tables A.1 - B.7 integrated for semi-formal methods
+      sequence diagrams and FBDs not constraint to 61131-3.
+TODO: clarify with CA.
+
+  minimize.py - still some problems with nr. functions
+    does not match ctags - checks on 192.168.1.225
+
+February 10 
+
+ prep TueV meeting/travel to Koeln
+
+February 11
+
+ Tuev meeting all day
+
+February 12
+
+mail:
+
+February 13
+
+mail: rt-users
+      set of cleanup patches - migration treatement review needed agaainst
+        migration documentation.
+
+
+  Generic Use-case video sensor 
+    v4l based simple detection - opencv would be simple gut too large
+      dependencies for a SIL2 container.
+      grab working, normalize seems ok, edge (sobel) has problems
+
+  Background: Real-Time Embedded Systems
+    "Open Source operating system perspective"
+
+  Short session with Georg - sync on tasks
+   
+February 14 nop
+
+
+February 15 M
+
+mail;
+
+  tools metrics - parameter-nr not working with new cocci/SQLAlchemy version ?
+    cleanup of type param cocci spatches - working again
+    switching to sqlite3
+    checking kernel/ subdir
+    update of check_for_signature_return_match.cocci - just reporting
+    adding database -> classifier
+      empty,wraper,function working for allnconfig - verifying
+        257 empty functions
+        728 wrapper functions
+        728 ecthe functions
+      the 728 seems to be coincidence - pint inspection of about
+      20 funcs shou the results are correct.
+      added to src/tools/cocci/metrics/func_class.cocci
+
+  Background: Real-Time Embedded Systems
+    "Open Source operating system perspective"
+    cont. Case-study - working code - but still a problem
+      with dobel filter - some background on sobel filter reviewed
+
+February 16 M
+
+mail:
+
+  cocci scanners - all3.cocci/all4.cocci - verified for allnoconfig
+    scanner for inline functions missed __always_inline other than that
+    it looks ok.
+
+  travel planing Muenich/Heidelbert (Feb 17/18)
+    
+  Background:
+    Metrics and Models of SW Quality Engineering
+      (cont. from November...)
+    Chapter 3 started up to 3.2
+      notes in book - not too much directly usable
+      definitions/classification of metrics
+    (ref 61508-7 Ed 2 C.5.13 Complexity metrics)
+
+  Travel to muenich
+
+February 17 BMW Munich - review meeting
+
+February 18 OSADL Heidelberg - AR
+
+February 19 nop
+
+mail: 
+      Andreas Platsch "Re: syzkaller" - first notes on syzkaller
+        definitely looks usable - added to andreas.platschek.
+
+February 20 M
+
+mail:
+
+  Background: Probability Statistics and Reliability for Engineers and                   
+    Scientists Chapter 4 - started - a few notes in book.
+  
+
+  Background:
+    Metrics and Models of SW Quality Engineering
+    Chapter 3 first reading done - notes in book
+      not that much - software metrics are very
+      high-level
+    (ref 61508-7 Ed 2 C.5.13 Complexity metrics)
+
+  Preperation: safety sessions Neurenberg Feb 25
+
+February 21 M
+
+mail: kernelnewbies
+     Mulyadi Santosa "Re: call graph" - discussion about
+       callgraph generation for kernel code 
+<snip>
+http://deferred.io/2015/10/27/visualizing-linux-kernel-call-graphs.html
+<snip>
+       thread added to kernelnewbies,tools
+     Andreas Platschek "Re: A.1 3)" - VV traceability 
+       discussion with Andreas - added to andreas.platschek
+
+  Background:
+    Metrics and Models of SW Quality Engineering
+    Chapter 4 started
+    (ref 61508-7 Ed 2 C.5.13 Complexity metrics)
+  
+  ATC_Kernel
+    cont. work on Tables A.1 completed
+    A.2 started.
+    extending posixtestsuit-1.52 for open cont.
+      192.168.1.225
+      ~/SIL4DB/project/posixtestsuite/conformance/interfaces/dev_io_open/1-3.c
+root@debian01:/home/hofrat/SIL4DB/project/posixtestsuite# ./run_tests DEV
+Executing device I/O ests
+conformance/interfaces/dev_io_open/1-1: build: PASS
+conformance/interfaces/dev_io_open/1-1: link: PASS
+conformance/interfaces/dev_io_open/1-3: build: PASS
+conformance/interfaces/dev_io_open/1-3: link: PASS
+conformance/interfaces/dev_io_open/1-2: build: PASS
+conformance/interfaces/dev_io_open/1-2: link: PASS
+conformance/interfaces/dev_io_open/1-1.test
+conformance/interfaces/dev_io_open/1-1: execution: PASS
+conformance/interfaces/dev_io_open/1-3.test
+conformance/interfaces/dev_io_open/1-3: execution: PASS
+conformance/interfaces/dev_io_open/1-2.test
+conformance/interfaces/dev_io_open/1-2: execution: PASS
+
+      but 1-3.c is actually a nop as I have no clue yet how to
+      verify "The open file description is new, and therefore the file
+      descriptor shall not share it with any other process in the system."
+      attempt with fcntl not yet working.
+      1-4.c/1-5.c covers "The FD_CLOEXEC file descriptor flag associated
+      with the new file descriptor shall be cleared unless the O_CLOEXEC flag is
+      set in oflag." - the include in 1-5.c needs fixing though !
+  
+  Preperation: safety sessions Neurenberg cont.
+  
+
+February 22 
+
+mail: kernelnewbies
+      Anil Nair "Books Regarding Linux Kernel" - booklist summary
+<snip>
+Robert Love, Linux Kernel 
+Wolfgang Mauerer, Professional Linux Kernel Architecture
+Linux Kernel in a Nutshell
+Linux Device Drivers, Third Edition
+Linux Kernel Development (3rd Edition)
+<snip>
+        confirms current reading list - added to kernelnewbies
+  
+  Preperation: safety sessions Nuerenberg cont.
+  doc/other/2016-02-25_EWC/ - basic slides with only minor cleanup changes
+
+Feb 23-25 
+  Embedded World prep/trave Safety session and back
+
+February 26
+
+mail: rt-users, linux-next
+      Feb 25 Daniel Bristot "Re: Kernel thread's CPU affinity with isolcpus
+        kernel boot argument" - note on rcu and other kernel threads that
+        need to be MANUALLY moved - thread added to rt
+      Andreas Platschek - "Re: confused" - -7 C.3.4 -3 A.2-3b inconsistent.
+        added to andreas.platschek
+      Dave Hansen "[PATCH] x86, pkeys: fix siginfo ABI breakage from new
+        field" nice example of really unrelated brakage
+<snip>
+Stephen Rothwell reported:
+
+        http://lkml.kernel.org/r/20160226164406.065a1ffc@canb.auug.org.au
+
+that the Memory Protection Keys patches from the tip tree broke
+a build-time check on an ARM build because they changed the ABI
+of siginfo.
+<snip> - added to next, safety
+  
+  ATC_Kernel
+    cont. work on Tables A.1 completed
+    A.2 cont.
+      diverse monitoring C.3.4 - very confusing statement...
+    A.2 3b is a plain inconsistency -7 C.3.4 and -3 A.2 3b simply do not
+      commensurate - this is a 
+BUG_ON(-7 C.3.4 & -3 A.2-3b)
+
+February 27 
+
+mail:
+      Mike Galbraith "[patch] drm,radeon,i915: use
+        preempt_disable/enable_rt() where recommended." - looks like
+        mainlining rt is being supported by other groups as well !
+      Nick "Seg fault when app & shared lib built with -static-libstdc++"
+<snip>
+GCC 4.7.4, 32-bit:  pass
+GCC 4.8.3, 32-bit:  pass
+GCC 4.8.4, 64-bit:  pass
+GCC 4.9.2, 64-bit:  pass
+GCC 4.9.3, 32-bit:  FAIL (unless RTLD_DEEPBIND is specified)
+GCC 4.9.3, 64-bit:  pass
+<snip>
+        very nice (reproducible) example of a corner case gcc problem !
+        added to gcc-help, tools
+
+  ATC_Kernel cont.
+    A.2-1 mostly done
+    A.2-2 mostly done
+    error correction codes in FS -$>$ selection criteria
+    usage of MAGIC in the kernel.
+    A.2-3a - cleaned up and merged
+    A.2-3b - "implicit diversity" !! and no definition...
+      3b started - properties need to be defined first
+        pm/pm_docs/ATC_Kernel/A2.3b (notes)
+      review of 25765 - diversity/diverse software - not of much use
+        here - same with -4 !
+        enough of this mess for today... not even the terms are defined !
+    A.2-7 started 
+      definition of intrinsic requirements (attribution and/or method), 
+      design (representation and/or abstraction) and implementation faults
+      (e.g. language or type-conversion)
+  
+  Background:
+    nice summary intro slide-set - notably p9 !
+    http://www.cvaieee.org/html/past/100222-Safety-Critical-Systems.pdf
+   
+February 28
+
+mail:
+
+  ATC_Kernel cont.
+    A.2-7 cont.
+      Table B.9 - notably complexity control C.5.13 is of interest here.
+        -> metrics needed.
+        given table B.9 it is not clear how modularity can defend against
+        intrinsic design faults - and if so what contribution it can
+        provide. probably need to de-scope it here as well TBD
+      Table B.9 -> C.19 a really nice contradition to C.2 !
+BUG_ON(-3 C.2-7 & -3 C.19)
+      first shot done - quantification still somewhat open
+        only parameter counting implemented
+        TODO: discuss CFG metrics with andi
+    A.2-3b cont.
+      first shot done - the contributions really do not make 
+        that much sense for a generic case - probably this will
+        need to be flagged in the safety manual for additional review.
+    A.2-4a started - not sure if this is of much use
+      limit this to the veth "inter-container-communication"
+      first shot completed.
+    ATC_Kernel: Introduction outlined
+                Requiremnts outlined (based on ATC_Tools to be somewhat
+                consistent here...)
+                rough structure cleanup.
+    A.2-9 started.
+      syncing with A.1-2 need to fix the references there !
+TODO:
+
+  Background:
+    Metrics and Models of SW Quality Engineering
+    Chapter 4 cont.
+      4.2 in-process metrics - very vague
+      4.3 Metrics for software maintenance - sound good - but no notes
+          on how to get hold of the relevant data.
+      a few notes in book - not much here.
+    (ref 61508-7 Ed 2 C.5.13 Complexity metrics)
+
+February 29
+
+mail: rt-users
+      Feb 27 Mike Galbraith "[patch] locking/lglocks: use
+        preempt_enable/disable_nort() in lg_double_lock/lg_double_unlock"
+        Thomas Gleixner:
+<snip>
+> [    0.221272] CPU: 1 PID: 69 Comm: khelper Not tainted 4.0.0-rt4-lockdep
+> #71
+
+Can to verify that against some less random rt version?
+<snip> 
+        results in:
+<snip>
+Hohum, elves and gremlins at play I suppose.  I think it's safe to say
+oh, never mind to that one.
+<snip>
+        thread added to rt -> sticking to official version combinations is
+        a key selection criteria for exactly this reason.
+      Feb 28 Fendt, Oliver "AW: embedded world Conference 2016 Class 08,
+        Legal aspects" 
+<snip>
+https://github.com/Open-Source-Compliance/Sharing-creates-value
+<snip>
+        added to legal.
+
+  Preperation for Graz session tomorow - DLC details
+    safety management aspects.
+    some ideas on tasks - big data stuff, posix test-suit
+
+  API compliance - trying a systematic review appraoch again.
+    192.168.1.225:/cleanup/review/
+      mem_cgroup_from_id.notes,mem_cgroup_zone_lruvec.notes
+      one minor finding in mem_cgroup_from_id mail sent to
+        Johannes Weiner <hannes@cmpxchg.org>
+
+  TODO: clarify use of bool types - e.g. kernel/sched/rt.c seems
+          to dislike bool and uses int everywhere.
+          mail to PeterZ sent.
+ 
+  Coliminder presentation for Heidelberg
+    1st version from Lucas reviewed - comments sent
+      its all in git now.
+ 
+  ATC_Kernel cont.
+    A.2-9 cont.
+      Traceability issues could be handled generically by 
+        moving them into the SMP for all elements.
+      System arch vs kernel arch - actually the problem here
+        is that the kernel is defining the system software arch
+        on its own (hw adds some constraints/SACs) and this
+        needs to be treated seperately.
+ 
+  Background:
+    Metrics and Models of SW Quality Engineering
+    Chapter 4 cont.
+      4.4 Examples
+          Motorola Goal/Question/Metric - partially usable - atleast
+          these are concrete metrics and the source of data is clear
+          HP/IBM very high-level description - probably would need
+          to dig out the references.
+      4.4.1 is directly usable - in part this could be mapped to existing
+            data (e.g. life-of-bugs -> Faults in 2.6 paper
+    (ref 61508-7 Ed 2 C.5.13 Complexity metrics)
+

@@ -1,0 +1,253 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Status},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Status report}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{SIL2LinuxMP Linux Qualification - Status}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Document Structure
+\item Status of SIL2Linux
+\item Resource Setup
+\end{itemize}
+
+}
+
+\section{Context}
+
+\frame{
+\frametitle{Project Context}
+
+\begin{itemize}
+ \item Highly distributed
+ \item Asynchronous efforts (time-zone, scheduling)
+ \item Differing in-house cultures
+ \item Synchronization related issues are a significant risk in this project
+\end{itemize}
+
+ Umbrella mitigation: well structured and documented planing \ldots lets see.
+
+}
+
+
+\frame{
+\frametitle{Initial Documents - at SOW}
+
+\begin{itemize}
+ \item Top-level ISO 9001 + management docs
+ \item Defined repository structure
+ \item Formal list of initial CIs
+ \item working instructions
+ \item templates
+\end{itemize}
+}
+
+\frame{
+\frametitle{Key Documents (Top Level)}
+
+\begin{center}
+\includegraphics[width=6cm]{share/images/qm.png}
+\end{center}
+
+...this is of course incomplete - this is the top-level documents that will guide the SIL2LinuxMP project.
+
+}
+
+\frame{
+\frametitle{State of key Documents}
+
+ Basic set to be completed for SOW (April 1. 2015)
+
+\begin{itemize}
+ \item ISO 9001: QP-OSADL,QO-OSADL,QM-OSADL
+ \item Management: PP-SIL2-OSADL,TIP-SIL2-OSADL
+ \item QA/CM: CMP-SIL2-OSADL,SAMP-SIL2-OSADL
+ \item Work Environment: ECI-SIL2-OSADL
+\end{itemize}
+
+ ECI-SIL2-OSADL and SAMP-SIL2-OSADL still need significant work, the rest is 90\%+ at this point
+
+}
+
+\frame{
+\frametitle{Repository structure overview}
+
+\begin{itemize}
+\item Top Level directories: doc,src,pm
+ \begin{itemize}
+  \item doc: DLC phase subdirectories
+  \item src: tools, tests, benchmarks, experimental
+  \item pm: working\_instructions, weekreports, templates, pm\_docs, records
+ \end{itemize}
+\item Meta-information in an html overlay tree
+\end{itemize}
+
+GIT server: http://projects.osadl.org/SIL2LinuxMP.git
+}
+
+\frame{
+\frametitle{Workflow}
+
+\begin{center}
+\includegraphics[width=6cm]{share/images/workflow.png}
+\end{center}
+
+Distributed development with assurance of 4-eye principle.
+
+}
+
+
+\frame{
+\frametitle{Concept of working\_instructions}
+
+\begin{itemize}
+\item Problem:
+ \begin{itemize}
+  \item differing in-house practice (workflow/tools/etc.)
+  \item different vocabulary 
+ \end{itemize}
+\item Mitigation:
+ \begin{itemize}
+  \item rigorously define procedures
+  \item make it as easy to access as possible
+  \item make it as comlete as possible
+  \item include procedural compliance in CM/QA reviews
+ \end{itemize}
+\end{itemize}
+
+This is not a immutable set of rules - this first shot might well turn out
+to be close to unusable in practice - lets see.
+}
+
+\frame{
+\frametitle{Concept of templates}
+
+\begin{itemize}
+ \item KISS - no fancy stuff
+ \item ASCII text as far as possible 
+ \item allow automation of processing/checking 
+ \item keep information diffable !
+ \item minimize format variance but don't overdo it
+ \item improve searchability by defined key:value pairs
+\end{itemize}
+}
+
+\frame{
+\frametitle{Resources}
+
+\begin{itemize}
+ \item GIT server - in the works
+ \item Mailing list - basic server setup - don't have all the data yet
+ \item IRCD - TODO
+ \item Home-Page - did not even think about this yet.
+\end{itemize}
+
+ Plan: get this all operational by April 1 (except the Home-Page - no hurry on that)
+}
+
+\frame{
+\frametitle{Current Activities}
+
+\begin{itemize}
+ \item Main focus organisational stuff
+ \item Setup of core resources
+ \item Continue kernel cleanup patches
+ \item Go on diging through the standards... the fun part of life.
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{The Goal}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+\begin{center}
+ \textbf{Thanks !}
+\end{center}
+}
+
+\end{document}

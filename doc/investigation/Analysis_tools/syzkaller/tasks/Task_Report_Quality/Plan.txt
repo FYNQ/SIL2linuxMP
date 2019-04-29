@@ -1,0 +1,17 @@
+Goal: Show that syzkaller is a metric for system quality.
+
+-> Correlate syzkaller findings with bug fixes in history
+
+	- Bug fixes: Analysis of commits in subsystem (probably with a 'fixes' tag)
+
+	- Syzkaller findings
+		We have to argue that the amount of syzkaller findings is significantly different from system to system.
+		This can be done via comparison of the Expected value of findings, probably with a hypothesis test.
+		For this we require 2 things:
+		- Stability over time:
+			The distribution of findings/time should be somewhat stable, since we have to choose a run-time for the second point.
+			Otherwise people will complain that we chose a point where one system is performing exceptionally worse than the other.
+			For this we will run each system for 10h and see what the resulting curve looks like. We repeat this experiment for the sake of confidence.
+		- Expected value of findings:
+			We have to estimate the expected value of findings and ensure that it makes sense
+			For estimation we run syzkaller for a fixed time many times

@@ -1,0 +1,35 @@
+Fri.16 Dec. 2015
+  I needed several workarounds to complete building the LiveDVD.
+  Here're the procedures I took.
+
+  Environment Preparation:
+    I installed Debian GNU/Linux 8.2.0(jessie) For 64-bit PC (amd64) from the link below.
+    https://www.debian.org/releases/stable/debian-installer/
+
+    Installed live-build (as well as other utilities like git-core, qemu-system-x86, apt-cacher-ng etc.).
+    $ sudo apt-get install live-build
+
+    The lb version was 4.0.3-1.
+    $ lb -v
+    4.0.3-1
+
+  Workarounds:
+    I needed to manually apply the patch below to the installed script "/usr/lib/live/build/binary_iso".
+    https://anonscm.debian.org/cgit/debian-live/live-build.git/commit/?id=673a8da58bfa7aa96a68e56791ac49dbf9c79b4b
+      -XORRISO_OPTIONS="-R -r -J -joliet-long -l -cache-inodes"
+      +XORRISO_OPTIONS="-R -r -J -joliet-long -l -cache-inodes -iso-level 3"
+
+    Without this fix, the ISO image creation fails due to exceeding filesize limit 4GB.
+    This fix has been integrated in mainline, but not in 4.0.x.
+      Bug#775424: live-build: xorriso must be called with iso level 3 to support larger live systems
+      https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=775424
+
+    I also copied my network configurations(proxy etc.) from the host machine to the live-dvd resources(src/tools/live-dvd/config/includes.chroot). 
+    And I modified "/usr/local/src/update.sh" according to my internal network policies.
+
+    Additionally two fixes in "src/tools/live-dvd/build.sh" were needed as below, otherwise it could cause syntax error.
+      -if test ${OSADLIP} = 'yes';
+      +if test '${OSADLIP}' = 'yes';
+
+  After those, build.sh successfully generated 4.18GB live-image-amd64.hybrid.iso.
+  I also confirmed qemu.sh could boot up the live system as well.

@@ -1,0 +1,139 @@
+
+SIL4DB Overview
+
+ Student project of DSLab Lanzhou University
+ uses ftrace and gcov for kernel tracing
+ automated by means of python scripts
+ input current openposix-testsuit-1.52 (latest)
+ running on 4.1 
+   kernels voluntary,preemptive,PREEMPT_RT
+   HZ 100,1000
+
+
+Basic Procedure
+
+ warmup: run posix testsuit and extract system calls used
+ run each test k times
+   * fork 
+     -$>$ use child pid to setup ftrace filter
+     -$>$ exec test case
+ record
+   *  each path taken
+   *  time of each invoced kernel function
+   *  test pass/fail
+   *  code coverage data
+ post process data
+   * filter out interrupts
+   * determine effectiv set of paths and their distribution
+   * dump it all into a database
+
+Complexity and verification
+
+ Classify system calls
+ Automate testing
+   execution paths
+   code coverage
+   execution time variance
+ Assessments needed for
+   stability of results
+   context sensitivity 
+   path independence
+   kernel config dependencies
+
+Current setup
+
+  8 octocore i7 for testruns (running first test-series)
+    had to be manually deployed (still some problems)
+    some of the test-cases are deadlock-by-design...
+  1 DB server (not yet completed)
+    web-frontend not yet integrated (from student project at LZU)
+
+ Total setup should be 30 runtime systems, one DB and one backup system
+
+Sample deadlock
+
+ CODE
+
+\section{Early results}
+
+Simple system calls
+
+10000 runs - single call-tree
+\begin{verbatim}
+sys_arch_prctl
+SyS_brk
+sys_geteuid
+sys_getppid
+SyS_getrlimit
+sys_getuid
+SyS_lseek
+SyS_read
+SyS_rt_sigaction
+SyS_rt_sigprocmask
+SyS_sched_get_priority_max
+SyS_sched_get_priority_min
+SyS_set_robust_list
+\end{verbatim}
+
+Calls are simple 
+=$>$ Code Review doable
+=$>$ Testing doable with small test-samples
+
+Low complexity system calls
+
+ IMAGE
+
+=$>$ Code review probably still doable
+=$>$ Testing would need more than 10k samples 
+
+Mid complexity system calls
+
+ IMAGE
+
+=$>$ Code review effort excessive
+=$>$ Testing would need significantly more than 10k samples
+
+High complexity system calls
+
+              Nr traces   Nr trees
+SyS_clone      10000       9173
+SyS_execve     10000       9870
+SyS_exit_group 10000       9944
+
+
+The test setup is broken - it is not finding the end of
+call properly so this is a test-case bug probably.
+
+\section{Conclusion}
+
+Known issues
+
+  Some system calls are not correctly post-processed (end not found)
+  Some test-cases need adjustments for PREEMPT_RT
+  Data volume currently 30GB per run
+  Initial filtering runs quite inefficient (2.5h)
+
+Fixes planed
+
+  Postprocessing of problematic system calls:
+    - assume termination as soon as next syscall  is invoked
+  Test-case problems
+    - feedback to openposix testsuit as patches for review
+  Data volume
+    - split raw data in path and timing data then remove identical
+      call-trees retaining sequence number/order
+    - estimated reduction of data -$>$ 3-4GB per run
+  Initial filtering - still an open issue
+
+Conclusion
+
+  Moving SIL4DB up to 4.1 is kind of working
+  First results look usable and stable
+  Next steps:
+    Code cleanup (python) maybe partial reqrite needed
+    Documentation cleanup needed
+    Completion of test-harnes setup and start of automated long-term runs 
+    Additional test-cases e.g. name-space,cgroups,pi-tests etc.  needed
+
+SIL4DB seems like a usable basis for system level "gray-box" testing of the
+kernel and libc. Still some work to do...

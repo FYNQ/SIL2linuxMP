@@ -1,0 +1,115 @@
+Function Name: close()
+API Summary ID: API_10
+Status: Incomplete
+LTP tests:
+	ltp/testcases/kernel/syscalls/close/close01.c
+	ltp/testcases/kernel/syscalls/close/close02.c
+	ltp/testcases/kernel/syscalls/close/close08.c
+
+Expected Tests:
+
+
+	1> The close() function shall deallocate the file descriptor
+	   indicated by fildes. To deallocate means to make the file
+	   descriptor available for return by subsequent calls to open()
+	   or other functions that allocate file descriptors.
+	2> The close() function shall remove all outstanding record locks
+	   owned by the process on the file associated with the file
+	   descriptor.
+	3> If close() is interrupted by a signal that is to be caught, it
+	   shall return -1 with errno set to [EINTR] and the state of fildes
+	   is unspecified.
+	4> If an I/O error occurred while reading from or writing to the file
+	   system during close(), it may return -1 with errno set to [EIO];
+	   if this error is returned, the state of fildes is closed.
+	5> When all file descriptors associated with a pipe or FIFO special
+	   file are closed, any data remaining in the pipe or FIFO shall be
+	   discarded.
+	6> If the link count of the file is 0, when all file descriptors
+	   associated with the file are closed, the space occupied by the file
+	   shall be freed and the file shall no longer be accessible.
+	7> If a STREAMS-based fildes is closed and the calling process was
+	   previously registered to receive a SIGPOLL signal for events
+	   associated with that STREAM, the calling process shall be
+	   unregistered for events associated with the STREAM.
+	8> The last close() for a STREAM shall cause the STREAM associated
+	   with fildes to be dismantled.
+	   8.1) If O_NONBLOCK is not set and there have been no signals posted
+	        for the STREAM, and if there is data on the module's write
+		queue, close() shall wait for an unspecified time
+		(for each module and driver) for any output to drain before
+		dismantling the STREAM.
+	   8.2) If the O_NONBLOCK flag is set, or if there are any pending
+	        signals, close() shall not wait for output to drain, and
+		shall dismantle the STREAM immediately.
+    	9> If fildes is associated with one end of a pipe, then the last
+	   close() shall:
+	   9.1) cause a hangup to occur on the other end of the pipe.
+	   9.2) if the other end of the pipe has been named by fattach(),
+	        then it shall force the named end to be detached by fdetach().
+		If the named end has no open file descriptors associated with
+		it and gets detached, the STREAM associated with that end
+		shall also be dismantled.
+	10> If fildes refers to the master side of a pseudo-terminal, and this
+	    is the last close, a SIGHUP signal shall be sent to the
+	    controlling process, if any, for which the slave side of the
+	    pseudo-terminal is the controlling terminal.
+	    It is unspecified whether closing the master side of the
+	    pseudo-terminal flushes all queued input and output.
+	17> If fildes refers to the slave side of a STREAMS-based
+	    pseudo-terminal, a zero-length message may be sent to the master.
+	18> When there is an outstanding cancelable asynchronous I/O
+	    operation against fildes when close() is called, that I/O
+	    operation may be canceled. An I/O operation that is not canceled
+	    completes as if the close() operation had not yet occurred.
+	    All operations that are not canceled shall complete as if the
+	    close() blocked until the operations completed.
+	    The close() operation itself need not block awaiting such I/O
+	    completion. Whether any I/O operation is canceled, and which
+	    I/O operation may be canceled upon close(),
+	    is implementation-defined.
+	19> If a shared memory object or a memory mapped file remains
+	    referenced at the last close (that is, a process has it mapped),
+	    then the entire contents of the memory object shall persist
+	    until the memory object becomes unreferenced.
+	20> If this is the last close of a shared memory object or a
+	    memory mapped file and the close results in the memory object
+	    becoming unreferenced, and the memory object has been unlinked,
+	    then the memory object shall be removed.
+	21> If fildes refers to a socket, close() shall cause the socket to
+	    be destroyed.
+	22> If the socket is in connection-mode, and the
+	    SO_LINGER option is set for the socket with non-zero linger
+	    time, and the socket has untransmitted data, then close()
+	    shall block for up to the current linger interval until all
+	    data is transmitted.
+	23> Close shall return -1 and set errno to EBADF if fd isn't a valid
+	    open file descriptor.
+	24> Close shall return -1 and set errno to EINTR if the close() call
+	    was interrupted by a signal
+	25> Close shall return -1 and set errno to EIO if an I/O error
+	    occurred.
+
+
+Use-Case Relevant Tests:
+	ltp/testcases/kernel/syscalls/close/close01.c:
+		(1)
+	ltp/testcases/kernel/syscalls/close/close02.c:
+		(23)
+	
+Not relevant Tests:
+	ltp/testcases/kernel/syscalls/close/close08.c:
+		Does not cover any named expected test cases.
+
+	Pipes, FIFOs and streams are not relevant, therefore the following
+	test cases are not relevant as well:
+		(5), (7), (8), (9), (21), (22)
+
+	Asynchronous IO is not relevant, therefore the following test cases
+	are not relevant as well:
+		(18)
+
+Identified shortcomings:
+	Missing test cases:
+		(2), (3), (4), (6), (10), (11), (12), (13), (14), (15),
+		(16), (17), (19), (20), (24), (25)

@@ -1,0 +1,103 @@
+2016-04-06 9h
+
+ANDI IRC SESSION FR/SA?
+
+vwm modbus tcp python
+
+georg@tunix:~$ apt-cache search python modbus tcp
+collectd-core - statistics collection and monitoring daemon (core system)
+python-pymodbus - full Modbus protocol implementation
+georg@tunix:~$
+georg@tunix:~$ apt-cache show python-pymodbus
+georg@tunix:~$ sudo apt-get install python-pymodbus
+
+
+TODO sync vs async server
+di co hr ir
+Input Registers: readable, 16 bits (0 to 65,535), essentially measurements and statuses
+
+Read Input Registers 4
+Read Multiple Holding Registers 3
+Read/Write Multiple Registers 23
+Read FIFO Queue 24
+
+
+File Record Access
+Read File Record 20
+Write File Record 21
+
+
+distinction between entity number and entity address:
+
+todo which data do we want to provide? 32bit stuff with multiple 16bit regs? floating point? time-text-strings?
+we'll also need a client for testing
+
+Ethernet port 502 for the Modbus TCP/IP protocol.
+
+
+
+....
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/src$ python synchronous-client.py
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/src$ python synchronous-server.py
+
+PROBLEM: asserts fail => SOLUTION: client wants operation on shared variables, but server vars are not
+simple fix:
+block = ModbusSequentialDataBlock(0x00, [17]*100)
+store = ModbusSlaveContext(di=block, co=block, hr=block, ir=block)
+
+DO we want that? or just 16bit read-only InputREGS only?
+
+we could use custom packages, but i dont think thats a good idea, like:
+http://pymodbus.readthedocs.org/en/latest/examples/modbus-payload.html
+
+also, BIG or little endian?
+https://de.wikipedia.org/wiki/IEEE_754
+
+we could also do just one single long ascii string return, instead of registers?
+
+TODO race condition in the pymodbus updating-example
+ALSO: consistency problems we talked about at vwm: we MU value + error probalities must not be messed up, reading multiple times until consistent?
+
+TODO VWM register layout -- maybe also history?
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/modbus-tcp$ ./modbus-payload-server.py
+Traceback (most recent call last):
+  File "./modbus-payload-server.py", line 50, in <module>
+    block = ModbusSequentialDataBlock(1, builder.to_registers())
+AttributeError: 'BinaryPayloadBuilder' object has no attribute 'to_registers'
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/modbus-tcp$ vi modbus-payload-server.py
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/modbus-tcp$
+
+
+https://github.com/bashwork/pymodbus/commits/master/pymodbus/payload.py
++    def to_registers(self):
++        ''' Convert the payload buffer into a register
++        layout that can be used as a context block.
++
++        :returns: The register layout to use as a block
++        '''
++        fstring = self._endian + 'H'
++        payload = self.build()
++        return [unpack(fstring, value)[0] for value in payload]
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/modbus-tcp-payload-examples$ ./client.py
+Traceback (most recent call last):
+  File "./client.py", line 65, in <module>
+    decoder = BinaryPayloadDecoder.fromRegisters(result.registers, endian=Endian.Little)
+AttributeError: 'ExceptionResponse' object has no attribute 'registers'
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/modbus-tcp-payload-examples$
+
+
+ok, workaround: add more regs at the end at the server, then both work. ARGH
+OR, use addr==0
+
+TODO endian problems, why do i need >H on the server???
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/udev_autocopy/coliminder-data-november$ vi results_red_V01_01.csv
+UID;eStateEval;duration;activeSample;mUraw;mUoffset;mU;mUconfidence;AssayType
+1445591780;0;449.99097;1;-0.2588101;0.0;-0.2588101;0.99612665;300
+
+COL: [0,6,10,11] 0:UID, 6:mU, ?

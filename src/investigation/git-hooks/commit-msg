@@ -1,0 +1,55 @@
+#!/bin/sh
+#
+
+# Test if Signed-off-by is present:
+
+if ! egrep "Signed-off-by" $1 > /dev/null; then
+	echo >&2 "Missing Signed-off-by! COMMIT REJECTED!"
+	exit 1
+fi
+
+# This example catches duplicate Signed-off-by lines.
+# NOTE: The following 5 lines are part of the compit-msg.sample example
+# that is put into git repos by default.
+test "" = "$(grep '^Signed-off-by: ' "$1" |
+	 sort | uniq -c | sed -e '/^[ 	]*1[ 	]/d')" || {
+	echo >&2 Duplicate Signed-off-by lines.
+	exit 1
+}
+
+# Check for leading spaces in the Subject Line (those are not allowed)
+SUBJECT=$(mktemp)
+head -n1 $1 > $SUBJECT
+# Test if leading space in subject line:
+if egrep "^ " $SUBJECT > /dev/null; then
+	echo >&2 "Leading Space(s) in Subject Line! COMMIT REJECTED!"
+	exit 1
+fi
+
+# Check for period at the end of the Subject Line (those are not allowed)
+# Test if leading space in subject line:
+if egrep "\.$" $SUBJECT > /dev/null; then
+	echo >&2 "No Periods allowed at end of Subject Line! COMMIT REJECTED!"
+	exit 1
+fi
+
+# Check for exclamation mark at the end of the Subject Line (not allowed)
+# Test if leading space in subject line:
+if egrep "!$" $SUBJECT > /dev/null; then
+	echo >&2 "No exclamation marks allowed at end of Subject Line! COMMIT REJECTED!"
+	exit 1
+fi
+
+# Check length of Subject Line
+NRCHARS=$(wc -m "$SUBJECT" | cut -d " " -f1 )
+if test $NRCHARS -ge 80; then
+	echo >&2 Line too long: $NRCHARS characters while only 80 are allowed.
+	exit 1
+fi
+if test $NRCHARS -ge 60; then
+	echo >&2 WARNING: Your subject lines are getting long.
+	echo >&2 WARNING: *PLEASE* consider using shorter subjects next time.
+fi
+
+rm $SUBJECT
+return 0

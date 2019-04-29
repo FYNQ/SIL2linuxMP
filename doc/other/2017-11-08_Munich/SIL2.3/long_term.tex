@@ -1,0 +1,163 @@
+\section{Vision}
+
+\begin{frame}
+\frametitle{Long Term Vision}
+
+\begin{itemize}
+\item "Wer Visionen hat, soll zum Arzt gehen"\\
+{\tiny Former austrian chancelor Franz Vranitzky}
+\pause
+\item Establishing of Safety Engineering methods is not a vision but 
+      something that needs to be planed. 
+\item Planing starts with defining the problem rather than a vision
+      and developing the resolution from the problem while minimizing
+      the related risks.
+\end{itemize}
+
+To get started - \textbf{how did the others do it ?}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Establishing RTOS for Safety}
+
+\begin{itemize}
+ \item Introduce in mid-integrity systems initially
+ \item Conduct system level analysis of the specific solutions down to
+       the generic elements
+ \item Initially build fully context-specific solutions utilizing the
+       maximum available inherent protection capabilities to simplify
+       the demands on the generic element
+ \item Abstract the commonalities
+ \item Consolidate the solution ``patterns`` over examples
+ \item Generalize the constraints and assumptions
+\end{itemize}
+
+ There is no Safety Element out-of Context there is at best a superset
+of contextual assumptions that is so common that it fits multiple
+systems. But that superset is something that needs to {emerge}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Establishing RTOS Flow}
+
+\begin{center}
+\includegraphics[width=11cm]{baseline.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Standard Context}
+
+\begin{itemize}
+ \item Standards are the consolidated encoding of methods and techniques
+ \item Consolidation is \textbf{not} a top down process
+ \item The process used can though be designed for consolidation
+ \item If this will happen depends a lot on the organizations initially
+       working to introduce a technology
+ \item The standards context though is a key part of the equation
+\end{itemize}
+
+Do we have a standards framework that fits ? 
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Standards Context Avionics (simplified)}
+
+\begin{center}
+\includegraphics[width=6cm]{Avionics_std_rel.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Standard Context for Complex systems}
+
+Much of the problems we have to address are not FLOSS related at all
+they stem from the certification of complex systems
+
+\begin{itemize}
+ \item Standards are still focussed on Type-A systems
+  \begin{itemize}
+   \item All faults are known
+   \item Behavior under fault condition is known
+  \end{itemize}
+ \item Software is assumed to be relatively simple
+ \item Methods and techniques are inappropriate for complex HW/SW
+ \item IEC 61508 Ed3 is the place where \textbf{industry} needs to
+       fix this \textbf{or} set up a derived standard.
+\end{itemze}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Standard Context for FLOSS}
+
+\begin{itemize}
+ \item Route $3_S$ is not consistent in IEC 61508 Ed2 -$>$ consolidate
+ \item Many methods not applicable to pre-existing elements -$>$ define new
+       methods \textbf{in a clear relation to existing methods} and get
+       the methods signed off by CA
+ \item Annex C (properties) is to rigid in IEC 61508 -$>$ define procedures to
+       regain flexibility (Annex QR)
+ \item Partition the certification to allow re-use -$>$ ATC/AR per element
+ \item Adjust the system life-cycle to allow well defined introduction of
+       elements by \textbf{Risk informed Selection}
+\end{itemize}
+
+Putting a dedicated interpretation of IEC 61508 Ed2 (Ed3) out that focusses
+on pre-existing elements rather than ``allowing`` these (in an inconsistent
+way) - effectively a one-time effort of generic interpretation of Route $3_S$
+- is one long-term goal that we are trying to prepare with dissemination activities in SIL2.3
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Open Long term issues SIL2LinuxMP}
+
+Assuming that a super-LTS would be available for 7+ years (I do not believe that
+15 years is doable or in fact reasonable).
+
+\begin{itemize}
+ \item Formal maintenance phase handling (compliance route)
+ \item Organizational responsibility structure for joint maintenance tasks
+ \item Operational monitoring, incident notification mechanism, business model for such services, etc.
+ \item Updates (security patches)
+ \item Upgrades (performance patches and drivers)
+ \item Freeze and grow (continuous update - identification of failure points)
+ \item Criteria for update vs. back-port - completely open - but experience with
+       2.6.16/2.6.32 do show that infinite back-ports are maybe not the way to go.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Freez-and-grow}
+
+\begin{center}
+\includegraphics[width=10cm]{Freeze-n-grow.pdf}
+\end{center}
+
+{\scriptsize
+[Copyright (c) 2010, 2012, 2017 Open Source Automation Development Lab (OSADL) eG, Author: Carsten Emde]}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Long term strategy SIL2LinuxMP}
+
+This mostly goes beyond SIL2.3 - essentially SIL2.3 is a busy-wait until
+the hardware shows up and time to develop and coordinate the strategy
+with other actors of interest.
+
+\begin{itemize}
+ \item Feedback to kernel developers (Linux plumbers, FOSDEM)
+ \item Interaction/coordination with super-LTS
+ \item Interaction with relevant LF working groups (AGL/CIP/..)
+ \item Establishing long-term maintenance infrastructure
+\end{itemize}
+
+\end{frame}

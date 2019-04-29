@@ -1,0 +1,125 @@
+14.08:
+
+	2h HAZOP Session:
+		-> mq_open()
+
+	6h AnnexQR workflow -- think about how to best
+	   do those images generically draw and redraw, until
+	   hofrat liked it.
+
+15.05: AUSTRIAN HOLIDAY
+
+	2h HAZOP Session:
+		-> mq_setattr()
+
+	1h Started to look into the klee ramp-up material sent by Cornel.
+	   Most things are well document (installation of docker etc.) on the
+	   klee and docker wikis (just followed the given links), however the
+	   workflow inside of the docker container (paths) was a little different
+	   than in the direct install used by Cornel in the posted logs, so here
+	   is the one for the queens example:
+
+andi@sunnyside:~/examples/docker$ docker run --rm -ti --ulimit='stack=-1:-1' klee/klee
+klee@12bd54715a60:~/$ cd klee_src/examples
+klee@12bd54715a60:~/klee_src/examples$ wget -v https://pastebin.com/raw/x9tRDq45 -O queens.c
+--2017-08-15 18:47:15--  https://pastebin.com/raw/x9tRDq45
+Resolving pastebin.com (pastebin.com)... 104.20.208.21, 104.20.209.21
+Connecting to pastebin.com (pastebin.com)|104.20.208.21|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: unspecified [text/plain]
+Saving to: 'queens.c'
+
+    [ <=>                                                                                                     ] 574         --.-K/s   in 0s      
+
+2017-08-15 18:47:15 (7.30 MB/s) - 'queens.c' saved [574]
+
+klee@12bd54715a60:~/klee_src/examples$ clang -emit-llvm -c queens.c -I ../include -I ../klee/include
+queens.c:32:3: warning: implicit declaration of function '__assert_fail' is invalid in C99 [-Wimplicit-function-declaration]
+  klee_assert(attack());
+  ^
+../include/klee/klee.h:96:6: note: expanded from macro 'klee_assert'
+   : __assert_fail (#expr, __FILE__, __LINE__, __PRETTY_FUNCTION__))    \
+     ^
+1 warning generated.
+klee@12bd54715a60:~/klee_src/examples$ clang -emit-llvm -c queens.c -I ../include -I ../klee/include
+queens.c:32:3: warning: implicit declaration of function '__assert_fail' is invalid in C99 [-Wimplicit-function-declaration]
+  klee_assert(attack());
+  ^
+../include/klee/klee.h:96:6: note: expanded from macro 'klee_assert'
+   : __assert_fail (#expr, __FILE__, __LINE__, __PRETTY_FUNCTION__))    \
+     ^
+1 warning generated.
+klee@12bd54715a60:~/klee_src/examples$ clang -emit-llvm -c queens.c -I ../include -I ../klee/include
+queens.c:32:3: warning: implicit declaration of function '__assert_fail' is invalid in C99 [-Wimplicit-function-declaration]
+  klee_assert(attack());
+  ^
+../include/klee/klee.h:96:6: note: expanded from macro 'klee_assert'
+   : __assert_fail (#expr, __FILE__, __LINE__, __PRETTY_FUNCTION__))    \
+     ^
+1 warning generated.
+klee@12bd54715a60:~/klee_src/examples$ time klee --libc=uclibc --posix-runtime queens.bc
+KLEE: NOTE: Using klee-uclibc : /home/klee/klee_build/klee/Release+Debug+Asserts/lib/klee-uclibc.bca
+KLEE: NOTE: Using model: /home/klee/klee_build/klee/Release+Debug+Asserts/lib/libkleeRuntimePOSIX.bca
+KLEE: output directory is "/home/klee/klee_src/examples/klee-out-0"
+KLEE: Using STP solver backend
+KLEE: WARNING ONCE: calling external: syscall(16, 0, 21505, 58251168) at /home/klee/klee_src/runtime/POSIX/fd.c:1044
+KLEE: WARNING ONCE: calling __user_main with extra arguments.
+KLEE: WARNING ONCE: Alignment of memory from call "malloc" is not modelled. Using alignment of 8.
+KLEE: ERROR: (location information missing) ASSERTION FAIL: attack()
+KLEE: NOTE: now ignoring this error at this location
+
+KLEE: done: total instructions = 7067
+KLEE: done: completed paths = 57
+KLEE: done: generated tests = 57
+
+real	0m2.326s
+user	0m1.960s
+sys	0m0.108s
+klee@12bd54715a60:~/klee_src/examples$ ktest-tool klee-last/test000057.ktest 
+ktest file : 'klee-last/test000057.ktest'
+args       : ['queens.bc']
+num objects: 2
+object    0: name: b'model_version'
+object    0: size: 4
+object    0: data: b'\x01\x00\x00\x00'
+object    1: name: b'queens'
+object    1: size: 8
+object    1: data: b'\x04\x06\x03\x00\x02\x07\x05\x01'
+klee@12bd54715a60:~/klee_src/examples$ 
+
+
+16.08:
+
+	2h HAZOP session:
+		clock_nanosleep()
+
+	1h Order Threadripper 16core/32threads + everything we need for
+	   it so Nicholas statistics calculations can be done faster.
+
+	2h API summary: think about which columns may be beneficial, and send
+		out a RFC so others can scream at me if I missed something
+		important.
+
+	1h toyed around with klee + examples
+
+17.08:
+	2h HAZOP session + preparation
+		-> asynchronous notification()
+
+	2h review hofrats HD3 notes from Lanzhou summer school in:
+		SIL2LinuxMP/pm/pm_docs/HD3/notes_summer_school_LZU_2017
+
+18.08:
+	2h HAZOP session + preparation
+		-> pthread_cond_timedwait()
+
+	3h HAZOPtables
+		-> add short descriptions for SACs (HSD)
+		-> clean up patches
+		-> review patches
+
+19.08:
+	2h HAZOP session + preparation
+		-> pthread_cond_signal()
+		
+	1h HAZOPtables: add short descriptions for SACs (HS)

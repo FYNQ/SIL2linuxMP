@@ -1,0 +1,117 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 SEP \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/\pageref{LastPage}}{}}
+
+\usepackage{tcolorbox}
+\newcommand{\otquote}[2]{
+	\vspace{.5cm}
+	\begin{tcolorbox}[breakable,notitle,boxrule=0pt,colback=blue!20,colframe=blue!20]
+	\setlength{\rightmargin}{\leftmargin}
+	\emph{
+	#2
+	}
+	{%
+       		\item[]\mbox{}\hfill#1}
+	\end{tcolorbox}
+	\vspace{.5cm}
+}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}Hazard driven decomposition, design \& development- \textbf{SIL2 HD3}\\\end{center}\Large \textbf{CI: HD3-SIL2-OSADL}}
+
+\title{SIL2 Hazard driven decomopsition, design and development\\\Large SIL2 HD3}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Open Source Automation Development Lab \\ 
+Working Group:    & Safety Critical Linux Working Group \\ 
+Author:           & Nicholas Mc Guire \\[.5cm]
+Release:          & 0 \\
+Revision:         & 4 \\
+Revision Number:  & 0.4 \\
+Date:             & July 8, 2017 \\
+Expires:          & --- \\
+Ref:              & IEC 61508 Ed 2\\
+Status:           & \textbf{unreviewed, unauthorized, Draft} \\
+Format:           & \LaTeX \\
+Tracking          & GIT \\
+QA:               & initial review and authorisation \\
+License:          & Creative Commons\\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\begin{center}{\textbf SIL2 HD3}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{Scope}
+\include{Norm_ref}
+\include{Terms_and_def}
+\include{Overview}
+\include{HD3_meth}
+\include{Requirements}
+\include{Formal_cov}
+\include{Related_cons}
+\include{ApplyHD3}
+\appendix
+\include{Proc_Summ}
+\include{Examples}
+
+\addcontentsline{toc}{section}{Acronyms}
+\printglossary[type=\acronymtype]
+
+\label{LastPage}~
+\end{document}

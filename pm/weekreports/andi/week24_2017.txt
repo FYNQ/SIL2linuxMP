@@ -1,0 +1,144 @@
+19.06:
+
+	6h	DB4SIL2
+
+		Finally took the time to look into what needs to be changed to
+		use context bits in ftrace output to find out if we are in an
+		asynchronous event. It should work now, more testing will be
+		required to find out, also the old, not so good approach to
+		detect async events is still in there but is not doing nothing
+		anymore -- still it should be stripped out at some point.
+
+	3h hidden complexities
+
+		start writing a paper on hidden complexities for RTLWS, at this
+		point, just an outline + ideas for how to fill + introduction.
+
+20.06:
+
+	8h setup a machine to
+
+		-> automatically run minimize on all kernel versions since v3.0
+		-> run pmccabe on those versions
+		-> run sloccount on those versions
+
+		all that is done for the following configurations:
+
+		-> x86_64_defconfig
+		-> allnoconfig
+		-> allyesconfg
+
+		it will take a few days until all of this is done.
+
+		In the mean time I started to play around with the data, doing
+		some plots of mean CC (from pmccabe) over time, etc.
+
+21.06:
+
+	4h see how / if the gcc plugin to calculate the CC in the linux kernel
+		source can be used on older kernels + run a script that does
+		exactly that, so we can then look at hidden complexities.
+
+		Also interessting, this GCC plugin was just added as an
+		example for the kernels gcc plugin infrasturcture:
+
+
+
+	2h e-mail with Jianxun Zhang who sent a question about "kernel
+		stability analysis" Not exactly what he meant with that
+		or how he thinks stability could be analyzed, so it took
+		me a while to write up a suitable answer. 
+
+22.06:
+	2h review of patches by Flavio Ceolin(Intel) one had some problems.
+	   It only fixed some typos, but also introduced a bunch of new problems,
+	   and the patch was huge. here are some of the found problems:
+
+---<SNIP>---
+-\item actions are to be planed and plans recorded
+-%andi: typo: planed -> planned
++\item actions are to be planned and plans recorded
++%andi: typo: planned -> planned
+
+Now, that comment was never fixed so doing that is valid, but in the comment
+itself, either the first planned should not be fixed, or the (even better) the
+whole comment be removed after fixing the actual text.
+
+Then there are typos not detected:
+
+-%andi: my guess: thepartners? and/or their customers? whoever deploys teh system?
++%andi: my guess: thepartners? and/or their customers? whoever deploys the system?
+
+why fix the "the" but not "thepartners"-> "the partners"
+
+- QA: {anual review,initial review}
++ QA: {annual review,initial review}
+
+why not add a space after the comma?
+
+- As minimum set e-mail (a publically valid e-mail address of the company not
++ As minimum set e-mail (a publicly valid e-mail address of the company not
+
+hmmm. my dictionary says that publically is a valid english word, and just
+another way to write publicly :
+
+http://www.dict.cc/?s=publically
+
+My English is not that good, but it seems useless to change one valid version
+of a word by another one.
+
+And here is my favorite (so far):
+
+- Not all packages are supported on all architectures (some simply make no snese - others were not ported) - generally though packages are available for all of the officially supported architectures.
++ Not all packages are supported on all architectures (some simply make no sneeze - others were not ported) - generally though packages are available for all of the officially supported architectures.
+
+snese -> sense and NOT snese -> sneeze ;-)
+
+and one more:
+
+- The bug reporting is highly active (bood !) and the bug reports are slowing
++ The bug reporting is highly active (boot !) and the bug reports are slowing
+ down even though the number of packages is increasing.
+
+bood -> good would have been the correct fix ...
+
+-   \item Complet,consisten -$>$ prcesses, procedures and methods
++   \item Complete,consisten -$>$ prcesses, procedures and methods
+
+found 1, missed 2 ;-)
+
+and a REALLY bad one:
+
+-  \item \textbf{Document for the purpose of CAs IV\&V} efforts, what, when
++  \item \textbf{Document for the purpose of case IV\&V} efforts, what, when
+
+the CA is the certification authority -- that is a valid abbreviation (we can
+discuss the s, should probably CA's unless there are multiple CAs ... but case
+is definitely really, really wrong here.
+
+So please, do not send patches of that size (unless it is a done by script that
+does exactly the same thing in every patch, and you checked somehow that it
+is ok.)
+
+I don't care if some of those patches are a bit larger because they fix the typos
+in old slidesets, but please for everything in pm/pm_docs do at least one
+commit per document (or even one per file).
+
+And check the fixes if done by a tool.
+
+btw. you can also use aspell -t for tex code and it will ask you on every finding
+what you want to do with it ...
+---<SNIP>---
+
+
+23.06:
+
+	3h CM work -- finally activated personal branches on SIL2LinuxMP repo,
+		incl. some testing to assure everything works.
+		more e-mail conversation with Flavio.
+
+24.06:
+	4h Annex Q / Annex R -- Review of Introduction and Requirements. 
+
+25.06:
+	2h Annex Q / Annex R -- Review of Example 

@@ -1,0 +1,279 @@
+
+# Subsetting - estimation on a subset of the kernel sources:
+############################################################
+
+Ensureing the estimate is conservative
+
+Subsystem estimates for a particular configuration
+
+Variation of assurance within subsystem estimates
+
+Confidence intervals again
+
+
+  If we want to look at eh dual factor model we need to change
+ the negative.binomial bootstrap function a bit. It would be more elegant
+ to deduce the old data frame independent of the model - but I did not find
+ a usable generic solution that iterates over the names somehow - the problem
+ is that in the single parameter model "x" is stored as a vector and in the
+ multiparameter model it is a matrix - so the function is a bit messy and
+ for now we take the quick-and-dirty approach of writing a second function
+ for this case. - essentially only the first line is different.
+
+bootstrap_nb2 <- function(model, pd, n, p) {
+    # y is a vector, x is a matrix (intercept/hour)
+    od <- data.frame(bugs = model$y, lv = model$x[,"lv"], hour = model$x[,"hour"])
+    seeds <- round(runif(n, 1, 1000), 0)
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      bd <- od[sample(seq(nrow(od)), size = nrow(od), replace = TRUE),]
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      fd <- fitdistr(od$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+
+#kernel
+plot(d$hour, xlim = c(0, max(new$hour)), ylim=c(0,30), main="development in /kernel (all files)", panel.first = grid(20,20), xlab="hour", ylab="bugs")
+points(d$hour, d$bugs, pch = 20)
+lines(d$hour, fitted(nb), lty = 1, lwd = 2)
+lines(new$hour, b95nbk2$pred, lty = 2, lwd = 1)
+lines(new$hour, b90nbk2$upper, lty = 3, lwd = 1)
+lines(new$hour, b90nbk2$lower, lty = 3, lwd = 1)
+lines(new$hour, b95nbk2$upper, lty = 4, lwd = 1)
+Lines(new$hour, b95nbk2$lower, lty = 4, lwd = 1)
+ur, m, x=TRUE)
+> summary(nbm)
+
+leg.txt <- c("v4.4 fix-commits", "negbin fitted", "prediction", "90% confidence",  "95% confidence")
+legend("topright", legend = leg.txt, pch = c(20,NA,NA,NA,NA), lty = c(NA,1,2,3,4), lwd = c(NA,4,2,1,2), merge = TRUE)
+
+png("stable_buf_fix_kernel_smooth.png")
+plot(d$hour, xlim = c(0, max(new$hour)), ylim=c(0,20), main="development in /kernel (all files)", panel.first = grid(20,20), xlab="hour", ylab="bugs")
+points(d$hour, d$bugs, pch = 20)
+lines(d$hour, fitted(nb), lty = 1, lwd = 4)
+lines(new$hour, b95nbk2$pred, lty = 2, lwd = 2)
+lines(smooth.spline(new$hour, b90nbk2$upper), lty = 3, lwd = 1)
+lines(smooth.spline(new$hour, b90nbk2$lower), lty = 3, lwd = 1)
+lines(smooth.spline(new$hour, b95nbk2$upper), lty = 4, lwd = 2)
+lines(smooth.spline(new$hour, b95nbk2$lower), lty = 4, lwd = 2)
+leg.txt <- c("v4.4 fix-commits", "negbin fitted", "prediction", "90% confidence",  "95% confidence")
+legend("topright", legend = leg.txt, pch = c(20,NA,NA,NA,NA), lty = c(NA,1,2,3,4), lwd = c(NA,4,2,1,2), merge = TRUE)
+dev.off()
+
+If we compare the cumulative prediction of the specific config size of the eniter
+kernel:
+> sum(b95nb$lower[43:84])*(420/16000)
+[1] 0.91875
+> sum(b95nb$pred[43:84])*(420/16000)
+[1] 24.74207
+> sum(b95nb$upper[43:84])*(420/16000)
+[1] 89.40881
+
+with the /kernel subdirectory only - de-rated 
+-------------------------------------------------------------------------------
+Language                     files          blank        comment           code
+-------------------------------------------------------------------------------
+SUM: minimize i7 min config    134          14720          26359          60774
+SUM: full /kernel directory    348          39907          58222         178032
+
+de-rating factor is thus 60774/178032 ~ 0.34
+
+> sum(b95nbk2$lower[43:84])*0.34
+[1] 0
+> sum(b95nbk2$pred[43:84])*0.34
+[1] 16.67347
+> sum(b95nbk2$upper[43:84])*0.34
+[1] 92.48
+
+we come to the seemngly paradox conclusion that the directory /kernel for it self has
+a worse prognossis than the kernel as a whole !
+
+TODO: sample size should only mess up the confidence intervall perdiction but not
+      the fitted poisson distribution.
+This effect is in part due to the much smaller sample size in /kernel 128 total vs 3442 total
+which means that aproximately 4% of the bugs are in /kernel only.
+
+What this subsystem analysis is though good for is to locate the subsystems with the
+bigest risk. So while kernel looks good overall, other subsystems look less good
+next up is fs.
+
+#fs the bad guy in 4.X (atleast up to now)
+> points(f$hour, f$bugs, pch = 22)
+> lines(f$hour, fitted(nbf), lty = 1, lwd = 3)
+> lines(new$hour, nb95fs$pred, lty = 5, lwd = 1)
+> lines(new$hour, nb95fs$lower, lty = 6, lwd = 1)
+> lines(new$hour, nb95fs$upper, lty = 6, lwd = 1)
+
+
+#mm 
+> m <- read.table("v4.4_mm.log", header=TRUE)
+> m$bugs
+ [1] 2 7 4 3 1 6 4 1 1 1 6 5 3 2 1 1 1 1 1 3 1 3 1 1 2
+> sum(m$bugs)
+[1] 62
+> max(m$bugs)
+[1] 7
+> nbm <- glm.nb(bugs~hour, m, x=TRUE)
+> summary(nbm)
+ ....
+> pf <- data.frame(hour = resamptime(m$hour, 84))
+
+ the 100k bootstraping loops are most likely overdoing it
+ but we are quite sure that this is sufficient to achieve a very high assurance of the
+ confidence intervals both with respect to sampling issues as well as too RNG seed issues.
+ 
+> b90nbm <- bootstrap_nb(nbm, pf, 100000, 0.90)
+> b95nbm <- bootstrap_nb(nbm, pf, 100000, 0.95)
+ 
+ Note the very small ylim here due to max(m$bugs) = 7
+
+png("stable_mm_negbin_smooth.png")
+plot(d$hour, xlim = c(0, max(new$hour)), ylim=c(0,10), main="development in /mm (all files) negbin", panel.first = grid(20,20), xlab="hour", ylab="bugs")
+points(m$hour, m$bugs, pch=20)
+lines(m$hour,fitted(nbm), lty = 1, lwd = 4)
+lines(pf$hour, b90nbm$pred, lty = 2, lwd = 2)
+lines(smooth.spline(pf$hour, b90nbm$lower), lty = 3, lwd = 1)
+lines(smooth.spline(pf$hour, b90nbm$upper), lty = 3, lwd = 1)
+lines(smooth.spline(pf$hour, b95nbm$lower), lty = 4, lwd = 2)
+lines(smooth.spline(pf$hour, b95nbm$upper), lty = 4, lwd = 2)
+dev.off()
+
+> sum(b95nbm$lower[43:84])     
+[1] 0
+> sum(b95nbm$pred[43:84])
+[1] 11.6332
+> sum(b95nbm$upper[43:84])
+[1] 100
+
+Language                     files          blank        comment           code
+-------------------------------------------------------------------------------
+SUM: minimize i7 min config     55           7271          15172          33594
+SUM: full /mm     directory    108          16083          27950          76798
+
+de-rating factor 33594/76798
+
+> sum(b95nbm$lower[43:84])*0.44
+[1] 0
+> sum(b95nbm$pred[43:84])*0.44
+[1] 5.118606
+> sum(b95nbm$upper[43:84])*0.44
+[1] 44
+ In summary the mm/ expected cumulative bug value would be roughly 5 within
+ the next 42 release (roughly 1 year).
+    mm/  0:5.12:44.00
+ Note that we sum the expected values as it is not resonable to assume that
+ the upper limit would be hit every time. We do sum the upper limit as well
+ to see the stability of the prediction. If the cumulative prediction 
+ value is very small but the cumulative upper limit is very high then
+ it means that the bootraping resulted in a unerliable prediction and that
+ means that we can´t trust the values -> increased risk from this subsystem.
+
+ Conclusion: well simply bugs in subsystems are not actually
+   independent (or atleast bug-fixes in subsystems are not)
+   So the next thing to do is to quantify this non-independence in
+   some form. This simples way to quantify non-independence is to
+   look at the sums. If probabilities are independent then
+          P(A \union B) = P(A)+P(B)-CCF
+   if the CCF term, which technicall is (A \intersect B) is 0
+   then we have independence, if not we have a CCF term between
+   the subsystems.
+
+Quantification of dependency:
+#############################
+
+Process:
+  * get subsytem data
+    - model each subsystem
+    - estimate the exopsure -> minimize -> cloc ration
+    - determin derating factor
+      o assurance -> age of commmits (we might not have that data yet)
+  * get full kernel data
+    - sum lower/expected/upper values for the next 42 release
+    - estmate cumulative exposure -> miniize -> cloc ration
+    - determin derating factor
+    - compare with per subsystem derated sum
+  * for each two subsystems determin the CCF value
+    - produce interference expectation matrix
+
+ As the focus of the session is on the modeling in R we provide the basic
+ results for the de-rating factors noted above with an overview of
+ the process.
+
+$ cd linux-stable
+$ git checkout -b 4.4.42 v4.4.42
+$ cp SIL2LinuxMP/src/investigation/kernel/configs/i7_min_config_v4.4.42 .config
+$ make oldconfig
+$ export PATH=/home/hofrat/git/SIL2LinuxMP/src/tools/minimization/:$PATH
+$ make C=1 CHECK=minimize.py CF="-mindir ../minimized-i7-min-4.4.42"
+$ cd ../minimized-i7-min-4.4.42
+$ for dir in `ls ` ; do echo $dir ; cloc --quiet $dir ; done >> ../minimized-i7-min-4.4.42.subsys.LoC 
+
+ ...and clean it up a bit. Note that we skip a few directories that are
+ not directly code related (e.g. scripts). The columb full relates
+ to the output of cloc on the respective directory in the full kernel
+ source tree.
+
+i7_min_config_4.4.42 (linux-stable)
+Subsys  files blank comment   code     full   %used      pred
+arch      480 16725   20728  76208  2040204 0.03735313
+block      52  3973    5619  16614    24753 0.6711914
+crypto     32  1950    1618   8626    76265 0.1131056
+drivers   357 32181   53023 128168  8587655 0.01492468
+fs        138 14157   23640  80227   827737 0.0969233
+include  1196 35986   64271 163952   449811 0.3644909
+init        8   354     391   1846     2712 0.6806785
+kernel    140 15662   28181  64968   161178 0.4030823
+lib        97  2932    6816  16522    81891 0.201756
+mm         55  7521   15428  34409    70830 0.485797
+net       151 21472   17714 103505   650973 0.1590005
+security    3   230     612   1127    50929 0.02212885
+------------------------------------------------------
+SUM                         687546 13024938 0.05278689
+
+ As the assumption is that bugs are random events we use the proportion of
+ code as the "de-rating" factor. This is conservative as the minimal config
+ actually is using very little "new" code - that is the avarage age of
+ LoC in the minimal config is greater than in the full kernel. 
+
+ 
+
+1) Thining and Superposition
+############################
+  
+ The next up is to try to put together a proper multinomial model based on
+   the assumption that each of the bug-"arivals" is still a poinsson process
+
+ The basic idea here is to look at the optained distribution as a convoluted 
+ model in the sense that we actually have a stratified population and are looking
+ at a join-probability. With the individual sub-processes, at the formal level
+ indepenent counting processes, joint in a "uncontrolled", that is unknown, way.
+
+ For a two type model of discrete events we would get a probability of type A of
+ p and a probability of type B of 1-p for the samples in the counting process.
+ So the conditional distribution is then a binomial, that is the expected number
+ of type A events depends on the type B event. 
+<snip>
+conditional distribution of \(M_t\) given \(N_t = n\) is binomial with parameters \(n\) and \(p\).
+<snip>
+http://www.math.uah.edu/stat/poisson/Splitting.html
+
+http://math.bme.hu/~nandori/Virtual_lab/stat/poisson/Splitting.
+pdf
+
+TODO: zero-inflated negbinomial for those subsystems with
+      "too many 0" ?
+> dzinbinom = function(x, mu, size, zprob) {
++     ifelse(x == 0, zprob + (1 - zprob) * dnbinom(0, mu = mu,
++         size = size), (1 - zprob) * dnbinom(x, mu = mu, size = size))
++ }
+(see: https://ms.mcmaster.ca/~bolker/emdbook/lab4.html)
+
+> rzinbinom = function(n, mu, size, zprob) {
++     ifelse(runif(n) < zprob, 0, rnbinom(n, mu = mu, size = size))
++ }
+

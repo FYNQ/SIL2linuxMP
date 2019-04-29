@@ -1,0 +1,502 @@
+% The followings are Part3 Table A and B interpretations by Hitachi
+\section{Handling of Annex B: Detailed tables}
+
+\subsection{Table B.1 Design and coding standards}
+\subsubsection{1 Use of coding standard to reduce likelihood of errors}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.6.2]
+  \item[Recom. HR]
+\end{description}
+For the Linux Kernel, "CodingStyle" exists under Documentation directory. This statements are intended to reduce likelihood of errors, also to increase readability and understandability.
+For example, in Chapter 6: Functions;
+
+\emph{Another measure of the function is the number of local variables.  They shouldn't exceed 5-10, or you're doing something wrong.  Re-think the function, and split it into smaller pieces.  A human brain can generally easily keep track of about 7 different things, anything more and it gets confused.  You know you're brilliant, but maybe you'd like to understand what you did 2 weeks from now.}
+
+This is based on a widely known knowledge called Miller's Law, "the number of objects an average human can hold in working memory is $ 7 \pm 2$".
+For each statement in the "CodingStyle", we could assess if it helps us reduce likelihood of errors, or if it satisfies any of other requirements in the IEC61508 tables.
+
+\subsubsection{2 No dynamic objects}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.6.3]
+  \item[Recom. HR]
+\end{description}
+Dynamic allocations are already widely used in the kernel internals. This requirement seems not feasible for any OS/RTOS, the intent should be towards applications.
+Even though dynamic objects are used in the kernel, the SIL2LinuxMP platform could restrict the usage (API) for the application not to trigger such dynamic behavior, which would be declared in the safety manual in the final CDP.
+
+% geet:{Does this interpretation lead to modification of code/execution? Also is it allowed?}
+% khashimoto: No, it doesn't require any of code modification in the kernel space, the intention is only usage restriction. those usage restriction shall be documented in the safety manual.
+
+\textbf{TODO: Need to confirm TUV if this requirement can be de-scoped from SIL2LinuxMP base platform, saying this is towards applications.}
+
+\subsubsection{3a No dynamic variables}
+\subsubsection{3b Online checking of the installation of dynamic variables}
+\subsubsection{4 Limited use of interrupts}
+\subsubsection{5 Limited use of pointers}
+\subsubsection{6 Limited use of recursion}
+\subsubsection{7 No unstructured control flow in programs in higher level languages}
+\subsubsection{8 No automatic type conversion}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.6.2]
+  \item[Recom. HR]
+\end{description}
+Automatic(implicit) type conversion can be identified by either compiler options (-Wconversion) or Coccinelle.
+Cocclinelle is far better at finding such type mismatch.
+
+For pointer types, as mentioned in the "CodingStyle" below, void ppointer conversion is guaranteed by the compiler, or it produce warning if there is wrong explicit pointer type conversion.
+
+\emph{Casting the return value which is a void pointer is redundant. The conversion
+from void pointer to any other pointer type is guaranteed by the C programming
+language.}
+
+\subsection{Table B.2 Dynamic analysis and testing}
+\subsubsection{1 Test case execution from boundary value analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.4]
+  \item[Recom. HR]
+\end{description}
+Modeling is not feasible in the huge complex linux kernel. Instead, a reasonable approach is to limit the target scope and usage.
+Depending on usecase, it is rational to minimize the API and those intended parameter set. the other one (unintended usage) should be defined to exclude from test items. This could be a substitute method to boundary value analysis.
+Of cource if the target is small enough (ex. minimum BusyBox), suitable modeling tool (KLEE: symbolic execution tool) should be used to generate test cases based on the analysis.
+However basically test cases for boundary value analysis is going to be manually generated based on minimized (limited) API usages.
+\label{boundary}
+\subsubsection{2 Test case execution from error guessing}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.6]
+  \item[Recom. R] 
+\end{description}
+This could be directly assessed by dlcdm(Development LifeCycle Data Miner). Based on developer's score or MCC metrics, we could guess if the remaining bugs are possibly remaining specifically where.
+
+%geet's comment%
+% geet:{This can be considered as High Confidence Score}
+
+\subsubsection{3 Test case execution from error seeding}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.6]
+  \item[Recom. R]
+\end{description}
+It won't be directly applied to SIL2LinuxMP, a possible substitute is the "statistical method" that assess how much bugs are possibly remaining, so we can evaluate if the test conducted is reasonably satisfying.
+
+\subsubsection{4 Test case execution from model-based test case generation}
+\subsubsection{5 Performance modelling}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.20]
+  \item[Recom. R]
+\end{description}
+This depends on usecases where/what to measure, and depends on safety requirement how much performance degredation to accept.
+Basically what is needed in SIL2LinxuMP is to evaluate performance drop due to isolation/partitioning implementation.
+Before we experimentally measure the performanfce score around FFI/partitioning mechanism, we need to predict how much performance reduction will happen and specifically where. So it becomes easy to assess performance.
+We are not sure how to calculate expected degradation since partitioning strategy is yet clear.
+\textbf{TODO: How to model(formulate) the performance is still under consideration (how to model copy duration, step count, for loop order, device access speed etc. with or without safety mechanism).}
+
+% geet's comment 
+% geet:{Leads to low confidence score according to interpretation}
+%
+
+\subsubsection{6 Equivalence classes and input partition testing}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.7]
+  \item[Recom. R]
+\end{description}
+same as \ref{boundary}
+
+\subsubsection{7a Structural test coverage (entry points) 100 \%}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.8]
+  \item[Recom. HR]
+\end{description}
+Based on SIL2LinuxMP investigation, combination of CallGraph and Ftrace is the specific techniques to measure this kind of coverage in the Linux Kernel or even BusyBox.
+
+% geet's comment
+% geet:{The combination of CallGraph and Ftrace does not show stats. How shall the assessing be done? Also is there any chance of using GCOV/LCOV?}
+%
+
+\subsubsection{7b Structural test coverage (statements) 100 \%}
+\subsubsection{7c Structural test coverage (branches) 100 \%}
+\subsubsection{7d Structural test coverage (conditions, MC/DC) 100 \%}
+
+
+\subsection{Table B.3 Functional and black-box testing}
+\subsubsection{1 Test case execution from cause consequence diagrams}
+\begin{description}
+  \footnotesize
+  \item[Ref. B.6.6.2]
+  \item[Recom. ---]
+\end{description}
+
+\subsubsection{2 Test case execution from model-based test case generation}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.27]
+  \item[Recom. R]
+\end{description}
+Not applicable, because the kernel is not developped by model-based approach.
+\label{model}
+\subsubsection{3 Prototyping/animation}
+
+\subsubsection{4 Equivalance classes and input partitioning testing. including boundary value analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.7, C.5.4]
+  \item[Recom. HR]
+\end{description}
+If there is a suitable "Fuzzer" tool available for the specific test target (for example, CSmith for gcc, syskaller for kernel system call).
+Those test case generation techniques are equally usable as model-based test case generation tools.
+
+% geet's comment %
+% geet:{The clause \textbf{"model-based test case generation tools"}, is this contradicting with 13.3.2 2 Test case execution from model-based test case generation? As intepretation says not applicable because the kernel is not developed by model based approach.}
+%
+
+\subsubsection{5 Process simulation}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.18]
+  \item[Recom. R]
+\end{description}
+Not applicable, same as \ref{model}
+
+\subsection{Table B.4 Failure analysis}
+\subsubsection{1a Cause consequence diagrams}
+\begin{description}
+  \footnotesize
+  \item[Ref. B.6.6.2]
+  \item[Recom. R]
+\end{description}
+
+\subsubsection{1b Event tree analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. B.6.6.3]
+  \item[Recom. R]
+\end{description}
+
+\subsubsection{2 Fault tree analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. B.6.6.5]
+  \item[Recom. R]
+\end{description}
+
+\subsubsection{3 Software functional failure analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. B.6.6.4]
+  \item[Recom. R]
+\end{description}
+
+For the kernel, failure analysis for pre-existing software could be performed by historical bug study.
+We are able to access accumulated information regarding what kind of bug can appear, what kind of bug was there in the past, when the bug will likely appear.
+
+These experienced knowledges are widely available in bugzilla or git log in public.
+With minimizing API based on usecase, we can limit the kernel API, then we can effectively study what bugs are there in the minimized target API.
+So that we can conclude what kind of measure we should take in order to avoid known bugs that were found in the past.
+Coccinelle is also relevant in this failure analysis.
+
+\subsection{Table B.5 Modeling}
+\subsubsection{1 Data flow diagrams}
+
+% geet's comment
+% geet:{How data flow diagrams shall be achieved?}
+%
+
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.2]
+  \item[Recom. R]
+\end{description}
+
+\subsubsection{2a Finite state machines}
+\subsubsection{2b Formal methods}
+\subsubsection{2c Time petri nets}
+\subsubsection{3 Performance modelling}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.20]
+  \item[Recom. HR]
+\end{description}
+\paragraph{Interpretation 1}
+Performance requirement depends on safety requriement. There should be an explicit definition about requirements and conditions given, on what kind of constraint this requirement sould be satisfied.
+After clarifying requriment and condition, we will statistically analyze and model if it's performance can be fillfulled with the safety system.
+It's not appropriate to just have experiment on the target system, but we need rational estimation or model(formula) that represents performance factor.
+Having that rational model, we can compare exmeriment results with the expectation.
+
+\paragraph{Interpretation 2}
+Similar to the statistical method, we can also model the target system performance with lots amount of historical data (in OSADL QA farm).
+So we get probablistic data while keeping the target internals black box, we can have a data regarding worst case responce time, average response time, etc. with enough amount of data.
+We can make estimations with the accumlated data without concerning models (similar logic to statistical method).
+
+Other clauses (1, 2a, 2b, 2c, 4, and 5 all R except 3) can be interpreted as N.A. as the kernel is too much complex and cannot be modeled.
+
+\subsubsection{4 Prototyping/animation}
+\subsubsection{5 Structure diagrams}
+
+
+
+\subsection{Table B.6 Performance testing}
+\subsubsection{1 Avalanche/stress testing}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.21]
+  \item[Recom. R]
+\end{description}
+
+This kind of test depends on requirement (maximum acceptable response time for safe function).
+For each kind of response requirement, we should select test technique and design test cases that can examine given response requirement, timer interupt, frequent disk access, etc.
+In 
+
+\subsubsection{2 Response timings and memory constraints}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.22]
+  \item[Recom. HR]
+\end{description}
+
+\subsubsection{3 Performance requirements}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.19]
+  \item[Recom. HR]
+\end{description}
+
+If there is a suitalbe tool that performs stress analysis all of the requirements (1, 2, 3) can be also examined by the same tool.
+For example, "stress" command is an application available in the Linux platform that is capable of controlling CPU usage \% in the system. It can also simulate various types of loads like cpu, disk, memory.
+
+\subsection{Table B.7 Semi-formal methods}
+
+As written in Tables A.4 interpretation, most of them are Not Applicable since Linux Kernel is too complex and not developed as model based.
+
+Alternative methods, which is to reverse engineer design documents, should be applied where neccessary.
+
+Such as:
+\begin{itemize}
+  \item control flow discovery by running Coccinelle
+  \item function sequence diagram generation by callgraph.
+\end{itemize}
+
+\subsubsection{1 Logic/function block diagrams}
+
+\subsubsection{2 Sequence diagrams}
+
+\subsubsection{3 Data flow diagrams}
+
+\subsubsection{4a Finite state machines/state transition diagrams}
+
+\subsubsection{4b Time Petri nets}
+
+\subsubsection{5 Entity-relationship-attribute data models}
+
+\subsubsection{6 Message sequence charts}
+
+\subsubsection{7 Decision/truth tables}
+
+\subsubsection{UML}
+
+
+\subsection{Table B.8 Static analysis}
+
+\subsubsection{1 Boundary value analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.4]
+  \item[Recom. R]
+\end{description}
+
+\subsubsection{2 Checklists}
+\begin{description}
+  \footnotesize
+  \item[Ref. B.2.5]
+  \item[Recom. R]
+\end{description}
+
+For Linux Kernel, checkpatch.pl can be mapped to this requirement, as well as "CodingStyle" in Documentation directory in the kernel tree.
+
+
+\subsubsection{3 Control flow analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.9]
+  \item[Recom. HR]
+\end{description}
+
+"CPAChecker" is capable of analyzing Control/Data flow but, when it comes to kernel, the code is too huge and complicated to run the CPAChecker.
+This should be Not Applicable, howver alternative method like callgraph can do similar task.
+
+
+\subsubsection{4 Data flow analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.10]
+  \item[Recom. HR]
+\end{description}
+
+
+\subsubsection{5 Error guessing}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.21]
+  \item[Recom. R]
+\end{description}
+
+"Coccinelle" and "Prequel" are the right tool to realize error guessings.
+
+\subsubsection{6a Formal inspections, including specific criteria}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.14]
+  \item[Recom. R]
+\end{description}
+
+They are defined in a very structured way in Documentation/HOWTO and Documentation/CodingStyle in the kernel tree.
+Reviewed-By and Signed-Off-By information is available in git log.
+Those are supporting evidences for this requirements.
+
+\subsubsection{6b Walk-through (software)}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.15]
+  \item[Recom. R]
+\end{description}
+
+
+\subsubsection{7 Symbolic execution}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.11]
+  \item[Recom. ---]
+\end{description}
+
+"KLEE" can perform symbolc execution for simple application (like BusyBox), but not applicable to the kernel due to excessive complexity).
+Possibly usable for application are instructed here.
+http://klee.github.io/tutorials/
+
+\subsubsection{8 Design review}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.16]
+  \item[Recom. HR]
+\end{description}
+
+In Route3S for pre-existing software, the design document is equal to the safety manual, where the criteria to select appropriate COTS component are assessed.
+Refer 19 (4.1.2) of the Compliance Route.
+
+\subsubsection{9 Static analysis of run time error behaviour}
+
+% geet:{Static analysis of run time error behavior: This clause is little confusing. Static analysis of run time error behavior is contradicting.}
+
+\begin{description}
+  \footnotesize
+  \item[Ref. B.2.2, C.2.4]
+  \item[Recom. R]
+\end{description}
+
+Not sure if it is possible to generally determine behaviour when some run time error occur in the Linun Kernel.
+\textbf{TODO: Investigate if error handling behaviours in the kernel such as segmentation fault, kernel panics are deterministic.}
+
+\subsubsection{10 Worst-case execution time analysis}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.20]
+  \item[Recom. R]
+\end{description}
+
+It requires modeling (formula) of the software structure to estimate processing time.
+It's not feasible to model the entire Linux Kernel.
+
+For "R" requirements, it's not really neccessary to add rational explanation to drop interpretation/mappings. If R requirement is not applicable, we can simply say "Not Applicable".
+
+
+\subsection{Table B.9 Modular approach}
+
+\subsubsection{1 Software module size limit}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.9]
+  \item[Recom. HR]
+\end{description}
+
+For functions, there should be a rule like "length of one function should be within XXX LoC'', or "one .c file should be split if it exceed XXX LoC" for example.
+There is a document "CodingStyle" in Documentation directory in the kernel tree, however there is no garantee that the rules are strictly adopted in all the subsystems by all the developers/maintainers. Or else there could also be implicit rules that are not written in CodingStyle.
+
+For the kernel, we could analyze the statistics of length of each function or filesize in the kernel, then reversely find out and quantify such implicit rule how much LoC is accepted in one module in the kernel.
+In addition to that, it may be useful to find out tool or technique that perform "module size" analysis in the kernel.
+
+
+\subsubsection{2 Software complexity control}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.5.13]
+  \item[Recom. R]
+\end{description}
+
+Control branch numbers, maximum if-for nesting level, goto usage limitations etc, should be restricted or controlled by some defined rule.
+For the linux kernel, there is a common coding rule "CodingStyle" and check script "checkpatch.pl", however many others remains implicit that depend on maintainer or community customs,
+like "patches must be splited into small size so that people are able to review them carefully enough".
+Our task is going to make such implicit rules into explicitly written document.
+
+Or we may need some metrics analysis tools that measure branch complexity or nesting depth, so that we are able to quantify "how much complexity" have been accepted implicitly in the kernel development, if such rules turned to be documented, it can be used to certify the kernel.
+
+\textbf{TODO: Investigate checkpatch.pl, then generate its specification; What it checks? What kind of rules are to be checked?? }
+\textbf{TODO: Document implicit rules in the kernel development process as much as possible, then quantify "how much complexity" is actually integrated.}
+
+
+\subsubsection{3 Information hiding/encapsulation}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.8]
+  \item[Recom. HR]
+\end{description}
+
+There are some data encapsulation implemented like list operations in the kernel, however we don't know if it's used everywhere without any exception (like direct raw data handling).
+
+\textbf{TODO: List all the data encapsulation implementation in the kernel, and quantify how widely those implementation is used, if exceptional usage exist ??}
+
+
+\subsubsection{4 Parameter number limit/fixed number of subprogram parameterts}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.9]
+  \item[Recom. R]
+\end{description}
+
+There may be no common rule to limit maximum parameter number, it should be also one of the implicit rule depending on maintainer or subsystems.
+
+For fixed number of subprogram parameters, there are some exceptions;
+  printf ( const char * format, ... );
+  int printk(const char *fmt, ...);
+
+Although it's non-sense to ban those functions, instead it should be enough to just identify in which functions those exceptions exist. So we can prove that such unfixed parameter is controlled well enough.
+
+
+\subsubsection{5 One entry/one exit point in subroutines and functions}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.9]
+  \item[Recom. HR]
+\end{description}
+
+For goto statement, there are many goto in the kernel code, however its usage must be limited in specific cases, like error return, or escape from nested loop etc, some of the recommended style is also explained in the CodingStyle in Documentation directory.
+If we can prove that goto is only used in those specific cases, it's also one of the evidence of the kernel development process soundness.
+
+If we find function that has multiple exits, we can re-consider if it can be re-implemented by the common goto style, of fix the control sequence.
+
+
+\subsubsection{6 Fully defined interface}
+\begin{description}
+  \footnotesize
+  \item[Ref. C.2.9]
+  \item[Recom. HR]
+\end{description}
+
+For drivers, there are common interface like open, close, ioctl, read, write, etc, and kernel internal APIs as well.
+However it's hard to say they are explicitly documented somewhere, nor it's also difficult to say "all the change information is centralized here.".
+
+The most reliable and detailed information is patch-set in Git repository that has been integrated.
+We may need some strategy that reverses all the specification and development history of the Linux Kernel, or we may need to establish safe CCB for all the interfaces.

@@ -1,0 +1,283 @@
+Analysis Report for Commit fe5c164ef3
+=====================================
+
+
+Commit Overview Information
+---------------------------
+
+Commit: 	fe5c164ef32ffbf441b33ff24088e09fca266dad
+	(mm, vmstat: fix wrong WQ sleep when memory reclaim doesn't make any progress)
+	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/tree/mm/backing-dev.c?h=linux-4.4.y&id=fe5c164ef32ffbf441b33ff24088e09fca266dad
+
+
+Author Date: 	2016-02-05 15:36:30 -0800
+Committer Date: 2016-02-17 12:31:06 -0800
+
+Related  Upstream Commit:
+ 	564e81a57f9788b1475127012e0fd44e9049e342
+	https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=564e81a57f9788b1475127012e0fd44e9049e342
+
+Author Date: 	2016-02-05 15:36:30 -0800
+Committer Date: 2016-02-05 18:10:40 -0800
+From:		4.5-rc3
+
+
+Author:		Tetsuo Handa <penguin-kernel@i-love.sakura.ne.jp>
+Committer:	Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Stat: 
+	1 files changed, 1 insertions, 1 deletions
+
+
+Sources
+-------
+  Here is a description of all sources we found related to this patch:
+	Git repository of the Linux stable kernel 4.4.y: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/tree/mm/backing-dev.c?h=linux-4.4.y&id=fe5c164ef32ffbf441b33ff24088e09fca266dad
+	Also it referred mainline kernel repository: git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+
+	Patchwork
+	  Discussions related to a newer patch for OOM conditions:
+		https://patchwork.kernel.org/patch/9608965/
+		https://patchwork.kernel.org/patch/8749791/
+
+	Ubuntu Forums: https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1647400
+
+	Debian Man Pages: https://manpages.debian.org
+	And further information are searched with Google.
+
+Analysis of Commit
+------------------
+
+ Backport:
+	This patch is originally accepted at the 4.5-rc3 of the mainline.
+
+	None of the stable branch prior than 4.2.y include this patch.
+
+	On linux-4.3.y branch of the linux-stable.git, it's included this 
+	patch as follows.
+	  commit 3123ba71b297b439ce7112f1075a71d2f35385bf
+	  Author: Tetsuo Handa <penguin-kernel@i-love.sakura.ne.jp>
+	  Date:   Fri Feb 5 15:36:30 2016 -0800
+
+ Related Commits:
+  The target function of this patch (wait_iff_congested) was overwritten with
+  following patches in the mainline kernel (4.14rc1).
+  But not backported to stable kernel 4.6.y and prior ones.
+
+  And it's applied in later kernel version with many patches related to OOM conditions.
+
+    mm: throttle on IO only when there are too many dirty and writeback pages
+	commit ede37713737834d98ec72ed299a305d53e909f73
+	Author: Michal Hocko <mhocko@suse.com>
+	Date:   Fri May 20 16:57:03 2016 -0700
+    (applied on mainline 4.7 and later)
+
+    mm, vmscan: move LRU lists to node
+	commit 599d0c954f91d0689c9bb421b5bc04ea02437a41
+	Author: Mel Gorman <mgorman@techsingularity.net>
+	Date:   Thu Jul 28 15:45:31 2016 -0700
+    (applied on mainline 4.8 and later)
+
+  The community of Ubuntu selected following two patches from mainline kernel 4.7
+  to stabilize OOM condition for their 4.4 kernel.
+
+    mm: throttle on IO only when there are too many dirty and writeback pages
+	commit ede37713737834d98ec72ed299a305d53e909f73
+	Author: Michal Hocko <mhocko@suse.com>
+	Date:   Fri May 20 16:57:03 2016 -0700
+    (mentioned in above)
+
+    mm, oom: rework oom detection
+	commit 0a0337e0d1d134465778a16f5cbea95086e8e9e0
+	Author: Michal Hocko <mhocko@suse.com>
+	Date:   Fri May 20 16:57:00 2016 -0700
+    (applied on mainline 4.7 and later)
+
+  However, it's still continues discussion related to OOM condition and committed
+  patch continously. For example, following patch commited at Sep. '17.
+
+    mm, vmscan: do not loop on too_many_isolated for ever
+	commit db73ee0d463799223244e96e7b7eea73b4a6ec31
+	Author: Michal Hocko <mhocko@suse.com>
+	Date:   Wed Sep 6 16:21:11 2017 -0700
+
+	But since the oom detection rework in commit 0a0337e0d1d1 ("mm, oom:
+	rework oom detection") the allocation/reclaim retry loop considers all
+	the reclaimable pages and throttles the allocation at that layer so we
+	can loosen the direct reclaim throttling.
+	.....
+
+
+ Description of the change:
+  commit 564e81a57f9788b1475127012e0fd44e9049e342 upstream.
+
+  Jan Stancek has reported that system occasionally hanging after "oom01"
+  testcase from LTP triggers OOM.  Guessing from a result that there is a
+  kworker thread doing memory allocation and the values between "Node 0
+  Normal free:" and "Node 0 Normal:" differs when hanging, vmstat is not
+  up-to-date for some reason.
+
+  According to commit 373ccbe59270 ("mm, vmstat: allow WQ concurrency to
+  discover memory reclaim doesn't make any progress"), it meant to force
+  the kworker thread to take a short sleep, but it by error used
+  schedule_timeout(1).  We missed that schedule_timeout() in state
+  TASK_RUNNING doesn't do anything.
+
+  Fix it by using schedule_timeout_uninterruptible(1) which forces the
+  kworker thread to take a short sleep in order to make sure that vmstat
+  is up-to-date.
+
+ Collected background information:
+  Patch analysis of the previous one which try to solve this case.
+	
+	author	Michal Hocko <mhocko@suse.com>	2015-12-11 13:40:32 -0800
+	commit	373ccbe5927034b55bdc80b0f8b54d6e13fe8d12
+
+	It mentioned in the commit log of this patch as "Tetsuo Handa has 
+        reported that the system might basically livelock in
+        OOM condition without triggering the OOM killer."
+
+	And it made change to let wq concurrency code know that we are in
+	trouble so we have to do a short sleep.
+	Also to create a dedicated workqueue for vmstat and
+    	mark it WQ_MEM_RECLAIM to note it participates in the reclaim and to
+    	have a spare worker thread for it.
+
+  Patch analysis of the overwriting patches.
+
+    mm: throttle on IO only when there are too many dirty and writeback pages
+	commit ede37713737834d98ec72ed299a305d53e909f73
+	Author: Michal Hocko <mhocko@suse.com>
+	Date:   Fri May 20 16:57:03 2016 -0700
+    (applied on mainline 4.7 and later)
+
+	It changed strategy of memory reclamation under OOM condition
+	by using a small file LRU list.
+	And wait_iff_congested() is called just for more specific conditions.
+
+	Commit log message of this patch says:
+	It seems that even wait_iff_congested doesn't work as expected.  We
+    	might have a small file LRU list with all pages dirty/writeback and yet
+    	the bdi is not congested so this is just a cond_resched in the end and
+    	can end up triggering pre mature OOM.
+
+    	This patch replaces the unconditional wait_iff_congested by
+    	congestion_wait which is executed only if we _know_ that the last round
+    	of direct reclaim didn't make any progress and dirty+writeback pages are
+    	more than a half of the reclaimable pages on the zone which might be
+    	usable for our target allocation.  This shouldn't reintroduce stalls
+    	fixed by 0e093d99763e because congestion_wait is called only when we are
+    	getting hopeless when sleeping is a better choice than OOM with many
+    	pages under IO.
+
+    mm, oom: rework oom detection
+	commit 0a0337e0d1d134465778a16f5cbea95086e8e9e0
+	Author: Michal Hocko <mhocko@suse.com>
+	Date:   Fri May 20 16:57:00 2016 -0700
+    (applied on mainline 4.7 and later)
+
+	Commit log message of this patch says:
+	__alloc_pages_slowpath has traditionally relied on the direct reclaim
+	and did_some_progress as an indicator that it makes sense to retry
+	allocation rather than declaring OOM.  shrink_zones had to rely on
+	zone_reclaimable if shrink_zone didn't make any progress to prevent from
+	a premature OOM killer invocation - the LRU might be full of dirty or
+	writeback pages and direct reclaim cannot clean those up.
+
+
+
+    mm, vmscan: move LRU lists to node
+	commit 599d0c954f91d0689c9bb421b5bc04ea02437a41
+	Author: Mel Gorman <mgorman@techsingularity.net>
+	Date:   Thu Jul 28 15:45:31 2016 -0700
+    (applied on mainline 4.8 and later)
+
+
+	Commit log message of this patch says:
+    	This moves the LRU lists from the zone to the node and related data such
+    	as counters, tracing, congestion tracking and writeback tracking.
+
+
+
+
+Impact on Userspace & System
+----------------------------
+
+ Behavior before the patch was applied:
+  The function wait_iff_congested() is executed as a kworker thread which
+  invoked by alloc_pages_slowpath().
+  It's executed under OOM condition and expecting execution of OOM killer to 
+  reclaim free page.
+  (As discussed in LKML such as in the https://patchwork.kernel.org/patch/804212/)
+
+  The schedule_timeout() of the kworker thread in state TASK_RUNNING doesn't 
+  do anything.
+  So kworker thread consumes CPU time without any sleep until getting semaphore
+  or time out, when "current->flags & PF_WQ_WORKER" is true.
+
+  As a result, the memory reclamation with the alloc_pages_slowpath() in
+  page_alloc.c under the OOM condition the system might livelock without
+  triggering the OOM killer.
+
+ Behavior with this patch applied:
+  The kworker thread doing memory allocation will take a short sleep using
+  schedule_timeout_uninterruptible().
+
+  *However*
+  According to the description of commit log on the newer patch (ede377),
+  and as in the some communities discussions (https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1647400),
+  it's not sufficient modification for this case.
+
+  IT HAVE TO BE APPLIED NEWER PATCHS (at least ede377 and 0a0337) TO STABLE
+  KERNEL 4.4 RELATED TO THIS ISSUE.
+
+  Or it have to rebase from 4.4 lts kernel to 4.9 lts kernel.
+
+ Severity:
+	Severe.
+	According to the commit log messages of this patch and later one, it 
+	causing system hangup. Even this patch (fe5c1) was applied, it remained
+	expectation of system stalls.
+
+ Safety-related: 
+	It would be led to undesirable stalls.
+
+        An OOM case happend in non-sefaty-related portion, the kernel would be 
+        stalled under some specific conditions.
+
+
+Measures for Detection/Avoidance 
+--------------------------------
+
+ Root Cause:
+    According to discussions on the LKML,
+    Race between alloc_pages_slowpath() and OOM killer.
+
+ Test case: 
+    The "oom01" testcase from LTP as according to the descriptions in commit
+    log of this patch.
+
+ Introduction of Static Analysis;
+    Looks hard to apply static analysis correspond to OOM condition because
+    it's depend on page allocation status but not only for the Code, I think.
+
+
+Open Actions
+------------
+
+    I think that:
+
+    It looks that newer patch (ede377 and 0a0337) are considered as a additional
+    feature but not bug fixes.
+    And discussions of OOM conditions are still contine on the LKML and contributed
+    patches as on going.
+ 
+    However the conditions occured in 4.4.y stable kernel as which described in
+    commit message of ede377 as "It seems that even wait_iff_congested doesn't work
+    as expected", it would be led to undesirable stalls and sleeping for the full
+    timeout.
+
+    To let LTS kernel maintainers to accept backporting correspond patches
+    (at least ede377 and 0a0337).
+
+    Or move to kernel revison from 4.4 lts to 4.9 lts or later lts.
+

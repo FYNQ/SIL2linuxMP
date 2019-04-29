@@ -1,0 +1,412 @@
+   FILE: ISO_DIS_26262-6(E)-Character_PDF_document.pdf
+   Title: Road vehicles Functional safety Part 6: Product development:
+   software level
+   Date: 2010
+   Keyworkds:
+   Summary:
+   Sections 1-4 as in all other parts
+
+   5 Initiation of product development at the software level
+   5.1 Objectives
+   plan/initiate safety process for SW DLC subphase
+
+   5.2 General
+     * process part 8 and 9
+     * determin suitable methods (acc. size/complexity)
+     * determin/selectt guidlines/tools
+       TODO: ref Linux kernel DLC assess
+       NOTE: this basically allows selection of guidlines/ttools
+
+   5.3 Inputs to this clause
+   Inputs refs to part 4,2
+     * PP refined -> part 4 5.5.1 -> 5.4.1 (which says almost notthing )
+     * refined Safety plan part 4 5.5.2 -> part 2 6.5.1
+     * Item integration/testplan part 4 7.5.4 -> 7.4.11
+     * Tech. safety concept part 4 7.5.1 -> 7.4.1-7.4.4/7.4.6
+     * System design specification part 4 7.5.2 -> 7.4.1-7.4.4/7.4.6
+
+   BUG: it seems that references were given just by searching the ToC...
+
+   5.3.2 Further supporting information
+   Note especially that design/coding guidlines, method guidlines and
+   tools guildines are external
+   TODO: selecttion guidlines, and justtify Linux DLC methods,buidlines,
+   tools
+
+   5.4 Requirements and recommendations
+     * 5.4.1 make a plan (including methods selected)
+     * 5.4.2 tayloring -> part 2 6.4.3.4
+       BUG(?) if tayloring is normattively inttroduced in part 2 why
+       normattively mandate titts consideration here ? this should be a
+       note at best
+     * 5.4.3 Annex C for confirgurable SW
+       TODO: check/map
+     * 5.4.4 consistence accross the SW DLC mandatory (doh...)
+     * 5.4.5
+          + methods
+          + SW tools
+          + guidlines
+       shall be selected
+       Note: and justify I guess
+     * 5.4.6 design and coding guidlines mustt actually fit the language
+       selected :)
+       Note that 1f in table 1 precludes the use of UML
+       Note that 1c permits use of C IF further measures are taken ->
+       kernel tools
+     * 5.4.7 tools shall be qualified -> part 8 Clause 11
+     *
+     * 5.4.8 (Not a requirement statement)
+       BUG: this aint a requirement "criteria to be considered" - this
+       should be a note
+          + a) unambiguous definition - so C++ is out!
+          + b) embedded RT and runtime error handling (so while(1) is
+            almost out...as this mandates considerations at the language
+            level !)
+          + c) modularity/abstraction
+          + if not a-c -> cover by guidlines/tools
+       5.5 Work products
+          + 5.5.1 refind safety plan
+          + 5.5.2 SW verification plan
+          + 5.5.3 design/coding/modeling guidlines
+          + 5.5.4 tools application guidlines
+       BUG: the information in 5.4.X at best can be input to a SW
+       verification plan - strange that there is no guidance on VV here...
+       TODO: give section 5 as "requirements" for VV in class and see if
+       this works - I bet it doesn't
+       Specification of software safety requirements
+       6.1 Objectives
+          + requirements: tech safety concept + sys design -> safety req.
+          + interface: details of HW/SW interface req
+          + verification: safety requ consistent witth tech safety concept
+            + sys design
+       NOTE: 5.4.4 already mandated consisttency
+       6.3.1 Prerequisites
+          + Same as the inputs to 5 except for 5.5.2 (VV Plan) which
+            allready had problems in 5.4.1-5.4.4/5.4.6 in my opinion)
+            Note: the order is change though (for what ever reason)
+          + Hardware-software interface specification (see part 4:, 7.5.6)
+            which should actually point to 7.4.6.1-7.4.6.4
+            BUG: wrong ref - output rather that requiremetns referenced
+       6.3.2 Further supporting information
+       BUG: this is not realy a requirementt (again) do I have to have
+       these "further supporting" docs ? this really should be restarted
+       as requirement (mandatory) or as note (optional). Presumably the
+       problem is tthat making tthis mandatory would make the "waterfal"
+       inconsisttent - a top level ref to 61508-1 7.1.1.4 would help here.
+       6.4 Requirements and recommendations
+       6.4.1 "The software safety requirements shall address each
+       software-based function whose failure could lead to a violation of
+       a technical safety requirement allocated to software." Functions to
+          + transit to safe state
+          + detect/mitigate HW faults
+          + to do self-monittoring
+          + provide OLT (and off-line tests)
+          + modify runtime (dynamic loader !(
+          + interface safe and non-safe funcs
+          + interface to hw (drivers,etc)
+       TODO: so the safety req. are to cover the entire OS in ALL its
+       functional and non-functional aspectts - with other words all OS
+       req are safety req
+       6.4.2 "The specification of the software safety requirements shall
+       be derived from the technical safety requirements and the system
+       design (see ISO 26262-4:, 7.4.1 and ISO 26262-4:, 7.4.5) and shall
+       consider:"
+          + management of safety requirements
+            Note: this seems a bit off-topic here...
+          + system and HW configuration
+            NOTE: for a SEooC this is acttually be definititon in-feasible
+            unless a superset (Use-Case) is permissible
+            TODO: clarify (part 10 Clause 10)
+          + HW/SW interface - OS/RTOS==HAL
+          + timing constraintts
+            TODO: to be covered by SAC
+          + HW safety and arch req.
+          + external intefaces
+          + modes of operation
+       thats more or less the entire functiotnal spectrum of the OS/RTOS
+       then.
+       TODO: clarify how far interface FMEAs could do the job
+       6.4.3 HW/SW interface specification must be sufficiently correctt
+       *bad formulattion for a req.)
+       6.4.4 "6.4.4 If other functions in addition to those functions for
+       which safety requirements are specified in 6.4.1 are carried out by
+       the embedded software, these functions shall be specified, or else
+       a reference made to their specification."
+       TODO: sound nice ! so susV3/POSIX PSE 51 would do ?
+       6.4.5 sw safety req. shall include sufficientt ifnormation to
+          + a) for design and implementation
+          + b) for SW verification
+            BUG: the VV plan was "done" in 5.4.1-5.4.6 already...
+            and safety validation
+            NOTE: safety validation in SW contextt ?
+          + c) assessment of functitonal safety
+            how does this differ from the outputt of the VV plan
+            5.5.2/safety plan 5.5.1 - should this nott feed back into
+            5.5.1/2 ?
+       6.4.6 plan "verification of software safety req"
+       TODO: clarify why this is not covered in 5.5.2 ? confused
+       "refined HW/SW interface"
+       TODO: what refinment is intended here ?
+       6.4.7 "The persons responsible for the hardware and software
+       development shall jointly verify the refined hardware software
+       interface specification."
+       BUG: whats with independence ? strange
+       6.4.8 verify safety req compliance with tech safety concept and
+       system design as well as HW-req.
+       Table 2 - interesting how low formal metthods are ranked !
+       TODO: review of methods for req review (without a state explosion)
+       needed for OS/RTOS - but seems duable at the informal level
+       6.5 Work products
+       refined products - actually multiple iterattions would be natural
+       anyway and a continuous refinment - 61508-1 resolved tthis in a far
+       more elegant way (notably 7.1.1.4)
+       7 Software architectural design
+       7.1 Objectives
+          + develop SW arch
+          + verify SW arch
+       TODO: not directly applicable - replace by select -> verify
+       7.2 General
+       joint consideration for safe/non-safe fuc/req. mandated. "Static
+       aspects, such as interfaces and data paths of all software
+       components, as well as dynamic aspects, such as process sequences
+       and timing behaviour, need to be described."
+       Note: this is technically infeasible for GNU/Linux to describe the
+       process sequence
+       TODO: justification and equivalent system analysis methods
+       (schedulability of RT-tasks should be dualbe -> SAC all safety
+       applicaitons must be RT)o
+       7.3 Inputs to this clause
+       7.3.1 Prerequisites
+
+     * Software safety req. spec.
+     * Safety plan
+     * Software verification plan
+     * Software verification report
+
+   BUG: again this list is an unrealistic waterfall model - the SW
+   verification report is input to the software arch design ?
+
+   7.3.2 Further supporting information
+     * Technical safety concept
+     * System design sepc.
+     * design/coding/modeling guidlines
+     * method guildlines
+     * tools guidlines
+     * qualified components
+
+   Note: the first 2 seem mandatory for 7.2
+   qulified copmonents may be a key issue for re-qualification to ASIL C
+   that might need to be considered early on.
+
+   7.4 Requirements and recommendations
+   7.4.1 "shall be described with appropriate level of abstraction" -see
+   table 3
+   Where does the skeptizism towards formal methods come from - or is this
+   a "we don't know it - so we don't like it" appraoch ?
+   TODO: susV3/POSIX cover 1a, parts may be suitable for 1b (e.g BNF of
+   C).
+
+   7.4.2 mandatory considerations
+     * a) verification by bidirectional tracability - (DO 178C does a
+       better job on this...)
+     * b) "the suitability for configurable software;"
+       TODO: impactt analysis of configrability or what ? PIU arg might be
+       acceptable here in the case of GNU/Linux - not clear what this
+       really mandates
+     * c) "the feasibility for the design and implementation of the
+       software units;" - "of the design" ? if the architecture is
+       bidirectionally traceable can it still be infeasible ?
+     * d) "the testability of the software architecture during software
+       integration testing;"
+       BUG: that is not feasible - one can nott test sw architeture (other
+       than by replacing a component by a different one or the like) or I
+       do not understand what they mean with testability of the SW arch...
+       - what is the rational for this requirmentt ?
+     * e) "the maintainability" - huh - how can the maintainability of the
+       software architecture be verfified ?
+
+   Some of this looks a bitt unrealistic to me - in any case this would
+   mandate more informatiton or some notes
+   BUG: more information to 7.4.2 is needed to make any sense outt of it.
+
+   7.4.3 "The software architectural design shall exhibit the following
+   properties,.." - modularity, encapsulation, minimum complexitty -
+   according to ttable 4.
+   TODO: argue based on Linux DLC, the methods noted in table 4 are widely
+   applied tto GNU/Linux core (kernel/libc) components
+
+   7.4.4 The software architectural design shall be developed down to the
+   level where the software units, which are to be treated as indivisible,
+   are identified.
+   BUG: that is quite a stange notion of architecture in my opinion - this
+   is merging architecture and design down to the detailed design ??
+   TODO: THIS could be a show stoper in a formal sense - but I guess it
+   can be argued (atleast at ASILB)
+
+   7.4.5 The software architectural design shall describe:
+     * static design aspects
+       Note: duable - but non-trivial for GNU/Linux
+     * dynamic design aspects
+       Note: should be doable without much trouble for core components
+
+   7.4.6 Every safety-related software component shall be categorised as
+   one of the following:... A COTS productt
+   BUG: while COTS abreviation is given in part 1 - it is not defined what
+   COTS acttually is (EN 50128 Ed2 3.18 would be nice, 61508-4 3.8.2 (in
+   conjunction with 61508-3 7.4.2.12 would be ok as well)
+   TODO: formally efine it based on EN 50128 Ed2/61508-4 3.8.2
+
+   7.4.7 newly developed NA
+
+   7.4.8 reuse withot modification NA
+
+   7.4.9 reuse with modification NA (maybe applicable for
+   re-qualification)
+
+   7.4.10 demonstrate independence or rais to highest ASIL
+   NOTE: revert process - define ASIL B boundary and any system assemsent
+   would nee to verify that "no goal exceed ASIL B" -> SAC
+
+   7.4.11 partittioning NA (though one could go for the wild side and try
+   arguing cgroups etc. as "equivalent to partitioning with respect to
+   fault containment" - after all that is what it was developed for (map
+   EAL4+ IEC 15408 !)
+
+   7.4.12 ASIL decomposition NA (maybe for ASIL C requalification)
+
+   7.4.13 "Safety analysis (see ISO 26262-9:, Clause 8) shall be carried
+   out to
+     * a) identify or confirm the safety-related characteristics of
+       software components; and
+     * b) support specification of the safety mechanisms.
+
+   TODO: clarify scope and rigor for ASIL B - THIS is a potential show
+   stopper
+   Note: part 9 8.2 "identification of additional requirements for
+   detection of those faults or failures;" could save the day here !
+
+   7.4.14 "An analysis of dependent failures (see ISO 26262-9:, Clause 7)
+   shall be carried out whenever the implementation of software safety
+   requirements relies on freedom from interference between software
+   components."
+   TODO: clarificatio of rigor for ASIL B needed. A full CCF on the
+   kernel/libc is infeasible. Potential show sttopper Note: part 9 7.4.2.1
+   in combination with field data and extended testing of interfaces
+   (libc/syscall) may be approapriate as primary strattegy
+
+   7.4.15 runtime checking req - 1 a,b,c duable in principle, d with clear
+   limitatitons, e as safety bag (but not for ASIL B I guess) TODO: Table
+   6 - except for graceful degradation this is not duable at the
+   kernel/libc level, at app level it seems feasible (all of them) - could
+   be resolved by SACs
+
+   7.4.16 - iterate on hazard analysis - nobrainer - wrong place - this
+   should be generally the case via e.g. part 8 rather than restating itt
+   at "random" locations.... BUG(?)
+
+   7.4.17 an upper estimage (!) of resources including WCET,storage,COM
+   shall be made
+   BUG: an estimate without a verification clause makes no sense
+
+   7.4.18 verification of compliance with SW safety req and target HW (ok)
+   c) adherence to design guidlines
+   No issues with Table 7 - though the role of formal methods is so
+   fundamentally different than in 61508 - really strange!
+   BUG: thats a QA job - whats the point of restating it here unless there
+   is any item that does NOT need to comply with design guidlines...
+
+   7.5 Work results - no suprises - the CCF report could be tough.
+
+   8 Software unit design and implementation
+   TODO: clarify if that is actually applicable at all for 8 Clause 12/14
+   as primary strategy - a clause by claus consideration and rational will
+   be needed thoguh.
+
+   Clause 8 formally should be de-scoped for kernel/libc - but an
+   evaluation againstt the GNU libc DLC and kernel DLC performed as
+   rational for de-scoping. (61508-3 7.4.2.13 could be used here as
+   framework for the argument)
+
+   Try argiomg Table 9 for the Linux kernel :)
+
+   Software unit testing
+   Covered by Linux DLC (libc I need to check - but should be ok aswell)
+   -> Documentation/SubmitChecklistt,SubmittingPatches,SubmittingDrivers.
+
+   Trace-data of the kernel development (git log linux-next/linux-stable
+   ettc)
+
+   9.4.1 map to kernel DLC
+
+   9.4.2 methods (table 12) needs some work TODO: potential show stoper at
+   a formal level - but see no reason why this can't be justified
+
+   9.4.3 test-case development Table 13 1a is sweet :)
+
+   9.4.4 "..completnes of test-cases" on what planet was this written ?
+   Table 14 1a doable, 1b partially, 1c invesible. BUG; there is no OS
+   that can satisfy this requirement and even most low-complexity
+   applications on a while(1) machine can't do this. Testing by definition
+   can'tt do this... not even DO 178C Claus 6 can do this...
+
+   9.4.5 not an issue per-se but could be challenging notably for
+   field-data test-data arguments tthat are nott generatted int he
+   auttomotive industry (strategy - abstract use-case modesl for generic
+   components) TODO: clarify the usability of non-automottive env data
+
+   10 Software integration and testing Not in scope of SIL2LinuxMP
+   needs to be considered though to ensure thatt the necessary data and
+   docs are available.
+
+   10.3.1/10.3.2 docs should be available
+
+   10.4.3 test metthods seem feasible - notably table 15 1a/1b
+
+   10.4.4 test methods seem feasible though nott very suitable for
+   inttegration testing for even mildly complex systems (how did 1d make
+   it into this list in an industry that has a highly disttributed
+   development ??)
+
+   10.4.5 "..completeness of test cases and to demonstrate that there is
+   no unintended functionality..." ?
+   Table 17 1a/1b duable with available test-suits, in addition a
+   dead-code argument will be needed (might be a bit painful)
+   BUG: infeasible for even simple systems - how can this make it into a
+   functional safety standard ? the statement in 10.4.5 is braindead.
+
+   10.4.6 dead-code removal/deacttivation
+   TODO: this is a potential show stoper - an argument would need tto be
+   developed based on field data and analysis, etc.
+   NOTE: guess this can be argued for ASIL B - C might be an issue.
+
+   11 Verification of software safety requirements
+   Strategy Intended prime argument here - PIU POSIX/susV3 history (for
+   the generic components)
+   This should be formally de-scoped
+
+   11.4.2 "To verify that the embedded software fulfils the software
+   safety requirements, tests shall be conducted in the test environments
+   listed in Table 18."
+   Seems they are serious about verification by testing - scary business !
+   Tabel 18 1b/1c may be problematic - atleast for SIL2LinuxMP - that
+   would need to be provided in-house at the automotive partners.
+
+   11.4.3 "The verification of the software safety requirements shall be
+   executed on the target hardware."
+   TODO: only feasible in-house at partners nott doable for SIL2LInuxMP
+   team at OSADL TODO: clarify what target hardware means in the context
+   of SEooC development (it can't by definition be the final target system
+   !)
+
+   11.4.4 - evaluation of verification - compliance with expected results
+   (shounds more like a QA activitiy ?) SW safety req coverage and
+   pass/fail criteria (why so late - these should have been established in
+   clause 5 ??) TODO: clarify - confused
+
+   11.5 work results - differenciattion between 11.5.1 and 11.5.2
+   (verification plan and verification specification) not really clear and
+   especially why they should be seperated ?
+
+   Comment: quite a few inconsistencies - some potential show-stopers that
+   need tto be addressed - none seem fatal though
+   Reviewer: hofrat

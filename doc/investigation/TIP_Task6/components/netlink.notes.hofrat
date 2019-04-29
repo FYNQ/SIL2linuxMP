@@ -1,0 +1,22 @@
+Document Review Notes                                                           
+
+Title: [PATCH] Virtual ethernet device (tunnel)
+Author: Pavel Emelianov
+Date: 02 May 2007
+Keywords: veth, simple tunnel
+URL: https://lwn.net/Articles/232688
+Summary:
+ * Veth stands for Virtual ETHernet
+ * a simple tunnel driver operating at the link layer
+ * appears to be two interconnected ethernet device drivers
+ * provides communication between network namespaces 
+ * netlink interface is used to create/destroy the network driver pair
+   see veth_create_pair() called in veth_add()
+ * this is basically the patch fro the initial veth driver - quite simple
+   and well readable code.
+
+Comments: Not much documentation  but very readable code (located in
+	  drivers/net/veth.c) and the comments are enough to understand
+	  what is going on.
+
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>                                  

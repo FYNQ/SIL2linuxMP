@@ -1,0 +1,37 @@
+
+TODO: filter out lockdep details
+
+#define raw_spin_lock(lock) _raw_spin_lock(lock)
+
+SMP:
+#ifdef CONFIG_INLINE_SPIN_LOCK
+#define _raw_spin_lock(lock) __raw_spin_lock(lock)                              
+#endif
+
+static inline void __raw_spin_lock(raw_spinlock_t *lock)                        
+{
+        preempt_disable();
+        spin_acquire(&lock->dep_map, 0, 0, _RET_IP_);
+        LOCK_CONTENDED(lock, do_raw_spin_trylock, do_raw_spin_lock);
+}
+
+LOCK_CONTENDED (lockdep)
+ 	do_raw_spin_trylock
+	do_raw_spin_lock
+!LOCKDEP => do_raw_spin_lock
+static inline void do_raw_spin_lock(raw_spinlock_t *lock) __acquires(lock)      
+{
+        __acquire(lock);
+        arch_spin_lock(&lock->raw_lock);
+}
+X86 => ticket spinlock
+
+UP:
+#define _raw_spin_lock(lock)                    __LOCK(lock)
+
+<snip>
+Comment:        'raw' because hardware enabling/disabling must be atomic /wrt
+                migration.
+<snip ./Documentation/virtual/kvm/locking.txt>
+ ?? check that ??
+

@@ -1,0 +1,217 @@
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+5 Documentation
+
+Objectives
+
+5.1.1 information to be documented pertaining to the system and 
+      SW lifecycle
+
+   NOTE: in SIL2Linux the system lifecycle is based on a use-case as
+         defined by participating partners. The SW lifecycle is limited
+		 for this project to the generic OS level components.
+
+5.1.2 information to be documented for the safety management
+
+   NOTE: for SIL2Linux the safety management provided by SIL2Linux
+         safety manager is focussed on the generic OS components though
+		 the necessary up-streaming to the system process respectively
+		 downstreaming to the software lifecycle is to be detailed in
+		 the Use-cases (reference designs).
+
+   REQ: SM_61508-1.5.1
+        The information at the interface between system and generic
+        software life-cycle is to be developed in the safety plan
+		TODO: this needs more though regarding location.
+   
+   Note 1: ref for justification for using GIT
+
+   Note 2: ref for justification for using git
+
+   REQ: SM_61508-1.5.2
+        A data backup strategy shall be part of the CMP
+
+   Note 3: TODO
+
+   Note 4: a english ref would be adviseable - consider this an IEC bug.
+
+Summary 5.1.1-5.1.2 general level of information
+  Specification of level for system and software safety 5.1.1
+  Specification of level for management of functional safety 5.1.2
+
+5.2 Requirements
+
+5.2.1 "The documentation shall contain sufficient information, for each 
+       phase of the overall, E/E/PE system and software safety 
+	   lifecycles completed, necessary for effective performance of 
+	   subsequent phases and verification activities."
+
+ Interpretation:
+   * Documentation to support the system lifecycle shall be developed
+     based on an interface model and guarantees that this model shall
+	 support. 
+   * constraints of the model and the verification activies shall be
+     documented so that the system process can detect any missalignments
+   * functionality shall be documented so that validation efforts at he
+     system level can be supported.
+   * Any constraints (SAC) that the system process must be aware of are
+     to be documented (up-streaming)
+
+  REQ: SM_61508-1.5.3
+       The SIL2Linux sub-system requirements specification shall 
+	   take into considereation the needs of the system process
+	   TODO: sharpen this !
+
+  REQ: SM_61508-1.5.4
+       SIL2Linux documentation shall reference existing standards where
+	   possible to specify functionality provided. Where this is not
+	   possible (e.g. /proc files) a comparable rigor of documenation
+	   shall be provided (ref SusV3).
+
+  Note: not really very helpfull :)
+
+  Strategy: define a sub-system functional specification primarily by
+            mapping to standards (POSIX) and get this subset approved
+			by CA.
+
+5.2.2 the 5.1.2 equivalent of 5.2.1 for management
+
+  TODO: define this - not yet that clear
+
+
+5.2.3 "The documentation shall contain sufficient information required 
+       for the implementation of a functional safety assessment, together 
+	   with the ifnromation and results derived from any functional safety 
+	   assessemtn
+
+5.2.4 "shall be as stated in the various clauses of this standard ...OR
+       as specified in the ...application sector standards..."
+
+  NOTE: ref in justifying tayloring as well as usage of 61508 in 
+        conjunction with application sector standards
+
+Summary level of documentaition5.2.1-5.2.4
+
+Sufficient information for:
+  system and SW safety lifecycle 5.2.1
+  management of functional safety 5.2.2
+  hazard assessment and its use 5.2.3
+  and as required in applicable clauses and sector specific standards 5.2.5
+
+5.2.5 "..availability of documentation shall be sufficient..."
+
+  REQ: U_61508-1.5.1
+       the participating partners shall ensure that they reatain and 
+       internally maintain a copy of the relevant SIL2Linux documenation
+
+  REQ: SM_61508-1.5.5
+       SIL2Linux shall be periodically saved to a backup and accessibility
+       ensured for a relevant duration (10 years ?). A strategy to cover
+	   possible changes of OSADL shall be considered to ensure availability
+	   even if OSADL were no longer active.
+
+  Note: all information shall be made available, not only the minimum
+        required to do the job. 
+
+5.2.6 Requirements on the documents them selves
+
+ "The documentation shall:
+  * accurate and concise
+  * be easy to understand by those persons tha have to make use of it
+  * suit the purpose for which it is intended
+  * be accessible and maintainable"
+
+ Interpretation: maintainable -> long-term stable format like .tex or
+                 plain ascii (no .doc/.docx)
+
+ REQ: SM_61508-1.5.6
+      develop document evaluation criteria
+ 
+ REQ: SM_61508-1.5.7
+      Where found necessary training material shall be developed to 
+	  accompany the documentation. 
+
+Summary 5.2.5-5.2.6 Requirements on documents them selves
+  * long availability -> storage, CIs and formats 5.2.5
+  * evaluate the documentation against its intended use 5.2.6
+
+5.2.7 "The documentation or set of informatoin shall have titles or names 
+       indicating the scope of the content and some form of findex 
+	   arrangement so as to allow ready access to the information 
+	   required in this standard"
+
+   REQ: SM_61508-1.5.8
+        define working instructions for repository
+
+   REQ:	SM_61508-1.5.9
+        define and provide document templates for documentation of 
+		recurring activites (reviews, audits, plans, etc.)
+
+5.2.8 N/A (we don't have a pre-defined structure or templates)
+
+  Note: this may apply to some of the participating partners though !
+
+  REQ: SM_61508-1.5.10
+       the documentation shall be unified over the participating parterns
+
+  Rational: it would seriously impeed the usage if we end up with 6 
+            different formats.
+
+
+5.2.9 "The documents or set of information shall have a revision index 
+       (version numbers) to make it possible to identify different 
+	   versions of the document"
+
+  REQ: SM_61508-1.5.11
+       All CIs shall have version numbers and unique IDs, all documents
+	   in the repository shall be linked/indexed into the html overlay
+	   All documents shall be in a location matching there general topic
+	   and/or scope.
+
+  REQ: the rules for documentation shall be documented in working 
+       instructions and brought to the attention of all participating
+	   engineers.
+
+  Interpretation: this clause shall be applied to all formal documents
+                  (deliverables) for intermediate/temporary or working
+				  documents GIT tracing is sufficient
+
+  Strategy: get the documentation traceability requirements and working
+            rules approved by CA.
+
+5.2.10 "The documentation of set of information shall be so structured 
+        as to make it possible to search for relevant information. It 
+		shall be possible to identify the latest revision (version) of
+		a document or set of information"
+
+  Interpretation: The project git tree consitutes a "set of information" 
+
+  REQ: SM_61508-1.5.12
+       all CIs (where applicable) shall provide keywords to ease searching
+	   all documents shall be placed in the repository location appropriate
+	   for there content/scope. All documents shall be linked/indexed
+	   in the repository (see working instructions)
+
+5.2.11 "All relevent documents shall be revised, ammeded, reviewed and 
+        aproved under an appropriate documentation control"
+
+  Interpretation: "relevant documents" are all that are assigned a CI
+
+  REQ: SM_61508-1.5.13
+       All CIs shall be revised, ammeded and reviewed
+
+  REQ: SM_61508-1.5.14 
+       All CIs shall only be assigned a version by the configuration 
+       managemer or safety manager of SIL2Linux
+	
+  REQ: GIT tags shall be assigned by the CM only 
+
+  REQ: document history, revision and review tables are to be part of the
+       document templates for all documents assigned a CI.
+
+Summary 5.2.7-5.2.11 high-level CM Requirements.
+  * make them accessible/locateable 5.2.7
+  * reuse existing structures if suitable 5.2.8 
+  * control what enters the documentation structure 2.5.9-2.5.11

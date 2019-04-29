@@ -1,0 +1,434 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=1.5cm]{logo}{../images/logo}
+\logo{\pgfuseimage{logo}}
+
+\usecolortheme{ot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Replica RT},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={jitter mitigation, task replication}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Replica RT - jitter "compensation"}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{../images/logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Models
+\item Results
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\frame{
+\frametitle{Jitter}
+
+\begin{itemize}
+ \item Jitter is the deviation from ideal periodicity in a periodic task
+ \item RAM, CPU, clock-sources,... exhibit physical non-determinism -$>$ jitter
+ \item Software jitter ? -$>$ path variance depending on "unknown" conditions
+ \item Effective task level jitter is cumulative (hardware, software)
+\end{itemize}
+
+  Jitter is effectively a manifestation of physical non-determinism of
+some sort - and its continuously increasing.
+}
+
+\frame{
+\frametitle{Cost of Determinism}
+
+determinism is becoming too expensive
+
+\begin{itemize}
+ \item The weakest point in the deterministic chain determines results
+ \item Complexity prohibits exhaustive path search
+ \item Hardware artifacts analytically problematic
+ \item Brute force serialization not scalable
+\end{itemize}
+
+ We claim that the core problem is the model in use.
+}
+
+\section{Models}
+
+\begin{frame}[fragile]
+\frametitle{Ideal Serial Model}
+
+\begin{center}
+\includegraphics[width=5cm]{figures/seriell_model.png}
+\end{center}
+\begin{center}
+\includegraphics[width=5cm]{figures/seriell.png}
+\end{center}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Ideal Parallel Model}
+
+\begin{center}
+\includegraphics[width=5cm]{figures/paralell2_model.png}
+\end{center}
+\begin{center}
+\includegraphics[width=5cm]{figures/paralell.png}
+\end{center}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Real Systems}
+
+\begin{center}
+\includegraphics[width=5cm]{figures/system.png}
+\end{center}
+\begin{center}
+\includegraphics[width=5cm]{figures/AM35XX_system_jitter.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{Sources of non-determinism}
+
+\begin{itemize}
+ \item Clocks (limitation of synchronization)
+ \item CPUs (out-of-order execution)
+ \item Instructions (state dependency)
+ \item Caches (BTB,TLB,L1/L2/L3)
+ \item RAM (dynamic wait-states, ECC corrections)
+\end{itemize}
+
+ physical non-determinism is at all levels - complex software
+"magnifies" it.
+
+}
+
+\begin{frame}[fragile]
+\frametitle{Simple Systems Model}
+
+\begin{itemize}
+ \item Hardware:
+  \begin{itemize}
+   \item Some of the jitter cause is per-core (local)
+   \item Some of the jitter cause is per-socket (global)
+  \end{itemize}
+ \item Software:
+  \begin{itemize}
+   \item Instruction level jitter (code,cpu-state,etc)
+   \item Shared resources induced jitter (locks and friends)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Naive mitigation}
+
+\begin{itemize}
+ \item Goal:
+  \begin{itemize}
+   \item Eliminate the per-core jitter causes by replication
+  \end{itemize}
+ \item Method:
+  \begin{itemize}
+   \item Run all threads with same global time base
+   \item Pin replicated thread to "private" core
+   \item Use the output of the "best" thread
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\frame{
+\frametitle{Foundations and models}
+
+\begin{itemize}
+ \item Foundations:
+  \begin{itemize}
+   \item Inherent non-determinism (ESRNGs)
+  \end{itemize}
+ \item Models:
+  \begin{itemize}
+   \item Unrestricted concurrency of idempotent operations 
+   \item Winner model for concurrency with side-effects
+   \item Fail-safe models for the fault case.
+  \end{itemize}
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Limitations}
+
+\begin{itemize}
+ \item Jitter causes are not independent
+ \item The model is only effective if the initial probabilities are already tolerably small 
+ \item Can't mitigate CCFs (like FSB stalls) completely only shift probabilities
+ \item Can't "compensate" interrupt delays yet (no replicated handlers)
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{good/bad jitter distribution}
+
+\begin{center}
+\includegraphics[width=4.4cm]{figures/i3_dist.png}
+\includegraphics[width=4.4cm]{figures/phenom_dist.png}
+\end{center}
+
+}
+
+\section{Results}
+
+\frame{
+\frametitle{Test systems}
+
+\begin{itemize}
+ \item ARM (imx6 quad) results not conclusive (GPIO issues)
+ \item x86 i3 vs i7, Phenom 4x shows the specific potential and limitations
+ \item ...and why this can't be applied to non-preempt-RT 
+\end{itemize}
+}
+
+\section{Idempotent Ops}
+
+\frame{
+\frametitle{idempotent operations}
+
+\begin{itemize}
+ \item 4 cores - each run the same thread, with same time base
+ \item Output to parallel port/GPIO
+ \item Output is a PWM signal with period $\ge$ worst case of all threads
+ \item GOAL: minimum jitter of PWM signal
+\end{itemize}
+
+}
+
+\begin{frame}
+\frametitle{simple PWM 1 Threads}
+
+\begin{center}
+\includegraphics[width=6.4cm]{figures/1_pwm_pinned.jpg}
+\end{center}
+ 
+ Tasks at priority 99 SCHED\_FIFO, system under high load
+
+\end{frame}
+
+\begin{frame}
+\frametitle{simple PWM 2,4 Threads}
+
+\begin{center}
+\includegraphics[width=4.6cm]{figures/2_pwm_pinned.jpg}
+\includegraphics[width=4.6cm]{figures/4_pwm_pinned.jpg}
+\end{center}
+
+\begin{table}
+\begin{tabular*}{6.0cm}{|p{2,0cm}|p{3,2cm}|}
+\hline Num Threads & Cumulative Worst Case \\
+\hline 1 & 54 us \\
+\hline 2 & 22 us \\
+\hline 4 & 8 us \\
+\hline
+\end{tabular*}
+\end{table}
+
+\end{frame}
+
+\section{Non-Idempotent Ops}
+
+\frame{
+\frametitle{Winning thread}
+
+\begin{itemize}
+ \item 4 cores - each run the same thread, with same time base
+ \item When the thread wakes up it checks if it wone the race
+ \item Continue if winner - else wait until next period
+ \item GOAL: minimum jitter of thread execution start
+\end{itemize}
+
+}
+
+\begin{frame}
+\frametitle{i7 4 Threads, load 0,8,16,32 winner model}
+
+\begin{center}
+\includegraphics[width=4.4cm]{figures/i7_idle_log.png}
+\includegraphics[width=4.4cm]{figures/i7_load8_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=4.4cm]{figures/i7_load16_log.png}
+\includegraphics[width=4.4cm]{figures/i7_load32_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{i3 4 Threads, load 0,8,16,32 winner model}
+
+\begin{center}
+\includegraphics[width=4.4cm]{figures/i3_idle_log.png}
+\includegraphics[width=4.4cm]{figures/i3_load8_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=4.4cm]{figures/i3_load16_log.png}
+\includegraphics[width=4.4cm]{figures/i3_load32_log.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{Winning thread for non-RT ?}
+
+\begin{itemize}
+ \item Same setup as above - 4 threads
+ \item Preemptive kernel under load (non-RT)
+ \item GOAL: minimum jitter of thread execution start
+\end{itemize}
+
+}
+
+\begin{frame}
+\frametitle{i7 4 Threads, idle non-rt winner model}
+
+\begin{center}
+\includegraphics[width=4.4cm]{figures/non-rt_1t.png}
+\includegraphics[width=4.4cm]{figures/non-rt_2t.png}
+\end{center}
+\begin{center}
+\includegraphics[width=4.4cm]{figures/non-rt_4t.png}
+\includegraphics[width=4.4cm]{figures/non-rt_8t.png}
+\end{center}
+ 
+The distribution is not "well-behaved" so replication does not work
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}
+\frametitle{Summary}
+
+\begin{itemize}
+ \item Replication approach:
+  \begin{itemize}
+   \item Not sure if this is generalizable 
+   \item It works well for some specific problems 
+   \item Implementation of winner model using test\_and\_set\_bit
+   \item Stabilizes the distribution and the worst case
+  \end{itemize}
+ \item Unexpected results:
+  \begin{itemize}
+   \item May be quite usable for diagnosing CCFs in jitter plots !
+   \item We can lower the priority of critical tasks 
+  \end{itemize}
+\end{itemize}
+
+ If a generalization technically makes sense for the specific class of
+periodic tasks is not yet that clear - for periodic tasks with
+fault-tolerance demands it well may make sense though.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+  \begin{itemize}
+   \item Our computing models are somewhat out of date
+   \item Systems are non-deterministic - so treat them as such
+   \item But if systems have "well-behaved" distributions we can use random fault mitigation methods.
+   \item The goal is to go one step further - capitalizing on complexity
+  \end{itemize}
+
+ Complexity and non-determinism should be viewed as a resource to be
+utilized not as a problem to fight - we just need to figure out how !           
+
+\end{frame}
+
+\begin{frame}
+\frametitle{}
+
+\begin{center}
+\huge{Thanks!}
+\end{center}
+
+\end{frame}
+
+
+\end{document}

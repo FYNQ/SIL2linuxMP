@@ -1,0 +1,39 @@
+14.6 & 15.6.: took those 2 days off
+
+16.6.:
+	HAZOPtool group management
+		It is now possible to assign users (by user_id) to groups.
+		The default groups at the moment are admins, editors and readers.
+		
+		
+		Today I also tried to figure out how to best build the installer
+		script so all tables are automatically built and the three groups
+		are created. Furthermore a default admin shall be installed
+		so it is possible to login from the very beginning (at the moment
+		it is necessary to add a new user, then manually activate that
+		first user in the database (using the sqlite3 CLI) and after that
+		the first user is able to login and activte other new users.
+
+		The first approach was to just start and stop the daemon in the
+		hope that this would lead to web2py setting up the users.db and
+		that it would then be possilbe to create the groups and the
+		default user. this did not work.
+
+		The next attempt was to manually create the database in the installer
+		script, but that lead to web2py crashing at first start, as it
+		tried to create the database itself, but it was already there ...
+
+
+	Reading NASA/SP-20113421; Chapter3
+
+17.7.:
+	
+	Reading NASA/SP-20113421; Chapter3
+
+	Working on the HAZOPtool installer script again. I went back to the first
+	approach of starting the daemon, then use wget to connect to the HAZOPtool,
+	this leads to the users.db to be created by web2py and then it is possible
+	to let the installer script create the groups as well as the default user.
+	The trick was to use wget with the optio --no-check-certificate.
+
+

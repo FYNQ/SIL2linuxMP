@@ -1,0 +1,56 @@
+\subsubsection{Status of Task 5}
+
+\begin{itemize}
+ \item Overall approach to safety case:\\
+       \begin{itemize}
+        \item Mapping-interpretation
+        \item Taylored DLC - integrate selection
+        \item Layering of the safety-case
+        \item Provision/development of the tools necessary
+        \item Develop ATCs suitable for the elemnts selected
+       \end{itemize}
+       At present the layering is conceptually clear but the actual
+       layering details are still largely open. This task will need
+       significant efforts to be continued into the next phase.
+ \item Layering approach:\\
+       The basic layering of the safety case is a three layer partitioning:
+       \begin{itemize}
+        \item Generic Product Safety Case:
+         \begin{itemize}
+          \item POSIX OS Layer -$>$ API subset
+          \item Generic HW assumptions (multicore,MMU,Mainline GNU/Linux
+                support)
+          \item Generic peripheral capabilities (RS232,Ethernet)
+         \end{itemize}
+        \item Generic Application Safety Case:
+         \begin{itemize}
+          \item Mostly POSIX compliant GNU/Linux -$>$ non-compliance known
+          \item Mainline glibc -$>$ defects, non-compliance known
+          \item Standard peripheral protocols support -$>$ non-compliance
+                known
+         \end{itemize}
+        \item Specific Application Safety Case:
+         \begin{itemize}
+          \item Use-Case specific CPU/peripherals (imx6-quad, Atheros 8031,
+                ttymxc0, 1GB RAM...)
+          \item Use-Case specific performance range assessment -$>$
+                constraints
+          \item Use-Case specific system architecture and software element
+                configuration -$>$ constraints.
+         \end{itemize}
+       \end{itemize}
+       This layering is to ensure a maximum of reuse and to minimize the 
+       impact of specific changes which must be expected during the
+       SIL2LinuxMP development (Use-Cases are volatile). The basic
+       architectures are known (we hope) see task 6, but the usage profiles,
+       performance and specific hardware is largely not yet available.
+ \item Tools issues:\\
+       After an evaluation of available GSN tools the decision was made to
+       implement a python based GSN processor for SIL2LinuxMP. This has been
+       completed in the form of ogsn. Coordination with RMTOO has been 
+       achieved by minor modifications to RMTOO so that an integrated
+       approach in handling safety-case layering and the underlying
+       requirements can be achieved.
+ \item First levels of safety case layer de-composition
+\end{itemize}
+

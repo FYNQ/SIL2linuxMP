@@ -1,0 +1,341 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - DLC 2},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Linux DLC}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux DLC 2 - SIL2LinuxMP}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context - DLC Stability
+\item Route $3_S$ Overview
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\begin{frame}
+\frametitle{kernel DLC stability}
+
+http://neuling.org
+
+\begin{itemize}
+ \item -next over time comparison
+ \item -stable over time comparison
+ \item conflicts (with a hickup)
+\end{itemize}
+
+ There is a strong pattern here both for -next and -stable
+aswell as evidence of consistent handling of conflicts.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{kernel DLC 2.X}
+\begin{center}
+\includegraphics[width=8cm]{share/images/2x_sublevel_release_time.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{kernel DLC 3.X}
+\begin{center}
+\includegraphics[width=8cm]{share/images/3x_sublevel_release_time.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{kernel DLC 4.X}
+\begin{center}
+\includegraphics[width=8cm]{share/images/4x_sublevel_release_time.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Tailoring of SW DLC}
+
+ pre-existing software strategy change
+\begin{center}
+\epsfxsize=8cm
+\epsffile{share/images/DLC_Tailoring.png}
+\end{center}
+\pause
+\begin{itemize}
+ \item Design/Implementation requirements -$>$ Selection criteria
+ \item Design/Implementation evidence -$>$ gap analysis
+\end{itemize}
+\pause
+The main impact here is that the entry-point and the necessary level of
+iteration significantly changes.
+\end{frame}
+
+\begin{frame}
+\frametitle{what is Route $3_S$}
+
+\begin{itemize}
+ \item Assumptions:
+  \begin{itemize}
+   \item There was a process in place
+   \item The process was followed
+   \item The discrepencies between the actual process and the objectives of
+IEC 61508 \textbf{can} be assessed
+   \item Mitigation of procedural defects is possible
+  \end{itemize}
+  \pause
+ \item Assurance:
+  \begin{itemize}
+   \item Qualification of involved people
+   \item Structural aspects of organisation
+   \item Methods and techniques employed
+   \item Judgement of results in a quantitative manner
+  \end{itemize}
+\end{itemize}
+
+ The modeling of residual bugs is one part of this.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Route $3_S$ concept}
+
+\begin{itemize}
+ \item Selection and evaluation of divergence
+ \item Asessment of processes used
+ \item Asessment of consistency of results
+ \item Quantification of residual risks
+\end{itemize}
+
+ Ths is a very much simplified description but for the modeling this is 
+good enough - for the full story look at the Route.pdf
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{System vs. Component}
+\begin{center}
+\epsfxsize=5cm
+\epsffile{share/images/DLC_split.png}
+\end{center}
+\pause
+\begin{itemize}
+ \item The system is Route $1_S$
+ \item kernel, glibc, busybox is Route $3_S$
+ \item Special purpose components like the launcher are $1_S$
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{pre-existing SW - Flow change}
+
+\begin{itemize}
+ \item Not a top down approach
+  \begin{itemize}
+   \item Entry point: Candidates available -$>$ HLA options
+   \item Bottom up: dependency map from lower component first
+  \end{itemize}
+ \item start with a gap analysis
+  \begin{itemize}
+   \item requirements/constraints
+   \item expected changes/known problems -$>$ Annex D
+  \end{itemize}
+\end{itemize}
+
+At a practical level the iteration needs to take place in the TIP phase so
+that we start the process with a sound basis. 
+\end{frame}
+
+\begin{frame}
+\frametitle{Selection}
+
+\begin{itemize}
+ \item Non-functional suitability (tools,language)
+ \item Functional compliance (unused vs missing)
+ \item Configuration space 
+ \item Accessibility to development records
+ \item Available evidence
+ \item Compatibility with other candidatees/tools
+\end{itemize}
+\begin{enumerate}
+\pause
+  \item Process --$>$ Acceptance and Test Criteria (ATCs)
+\pause
+  \item Evidence --$>$ Asessment Reports (ARs)
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{handling of Table 1 in part 3}
+
+\begin{itemize}
+ \item 7.4.4 Support tools and programming languages
+ \item 7.4.5 Detailed design and development (software system design): 
+ \item 7.4.5 Detailed design and development (individual software module design):
+ \item 7.4.6 Detailed code implementation:
+\end{itemize}
+ 
+ For these phases the inputs/outputs and processes are done - we can only
+assess how good the processes and results are and identify shortcomings to
+metigate - but essentially we \textbf{can not} re-open these phases !
+
+\end{frame}
+
+%table A.4
+\begin{frame}
+\frametitle{61508-3 A.4}
+\begin{center}
+\includegraphics[width=8cm]{share/images/61508_3_A4.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Treatment of tables for the kernel}
+\begin{itemize}
+ \item A.1 Reference to existing standards -$>$ RMTOO
+ \item A.2 Use-of-method Assessment against actual code base
+ \item A.4 The bigest problem (I think) - Design assessment
+\end{itemize}
+
+ The handling of design without design documentation other than "its a UNIX
+clone" and a book-shelve of detailed documentation. Conformance to SuSV3
+may be one path to go - but no good solution for A.4 yet.
+\end{frame}
+
+\begin{frame}
+\frametitle{Big pucture - PRA/LOPA focus -$>$ CSRM}
+\begin{center}
+\includegraphics[width=7cm]{share/images/big_picture.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Requirements on evidence}
+\begin{itemize}
+ \item Sources of evidence:
+  \begin{itemize}
+   \item gitdm - git metadata to source code mapping
+   \item db4sil2 - code execution properties
+   \item Manual assessment and SRS
+  \end{itemize}
+ \item Requirements on evidence sources
+  \begin{itemize}
+   \item Reproducible -$>$ automated
+   \pause 
+   \item If non-automated -$>$ process specification/working instructions
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\frame{
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item The process for the kernel is highly consistent but quantification is
+not simple in relation to target objectives of 61508 Ed 2
+ \item Overal data-availability is high - preprocessing and sanitizing
+needed in many cases
+ \item Design documentation and assessment is probably the biggest hole in
+the whole flow at this point
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{}
+
+\begin{center}
+ \huge{Thanks !}
+\end{center}
+\vspace{2.0 cm}
+\begin{center}
+\includegraphics[width=3.0cm]{share/images/OSADL-small} 
+\end{center}
+\begin{center}
+\tt{http://www.osadl.org/SIL2}
+\end{center}
+}
+
+\end{document}

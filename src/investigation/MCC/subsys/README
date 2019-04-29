@@ -1,0 +1,23 @@
+pmccabe data of the linux kernel is gathered for a certain linux configuration,
+One things we would like to find out, is whether there is a significant in the
+complexity and length of functions in different subsystems.
+
+So the scripts in this directory help to evalutate this:
+
+split_pmccabe_by_subsys.py -- takes a single pmccabe output file and splits it
+	into multiple files, one for each detected subsystem. the new files get
+        the file name of the original input file, postifixed with an underscore
+        and the name of the subsystem.
+
+	The "detection of the subsystems" is basically just a usage of the first
+	level of directories in the paths. So if it is used in subdirectories,
+	the analysis is done for that subdirectory.
+
+	The result currently are 2 boxplots (one with and one without outliers)
+	of the MCC of the functions the found subsystems.
+
+
+subsys_mcc.R -- an R script that takes the output files for
+        split_pmccabe_by_subsys.py and prints one boxplot with outliers and one
+	without outliers. This script is called automatically by
+	split_pmccabe_by_subsys.py.

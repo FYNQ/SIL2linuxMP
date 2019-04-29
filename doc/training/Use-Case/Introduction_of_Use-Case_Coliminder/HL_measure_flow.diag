@@ -1,0 +1,25 @@
+blockdiag trivial{
+	orientation = portrait;	
+	edge_layout = flowchart;
+	default_fontsize = 15;
+	node_width = 450;
+	span_height = 80;
+	node_height = 80;
+
+ 	start     	[label = "Measure contamination", shape = "ellipse"];
+	Take_sample     [label = "FILLING(SAMPLE)", shape = "flowchart.input"];
+	dosage        	[label = "dosage SUBSTRATE and BUFFER into SAMPLE", shape = flowchart.input];
+	stirr        	[label = "start stirring SAMPLE", shape = flowchart.input];
+	heat		[label = "heat SAMPLE", shape = flowchart.input];
+	reac_temp	[label = "SAMPLE temp constant at REACTION_TEMP", shape = flowchart.condition];
+	measure		[label = "measure FLOURESCENSE_RESPONSE at REACTION_TEMP", shape = flowchart.condition];
+	record		[label = "RECORD(FLOURESCENSE_RESPONSE) and CALCULATE MFU", shape = flowchart.input];
+	end     	[label = "Measure finished", shape = "ellipse"];
+
+	
+	start -> Take_sample -> dosage -> stirr -> heat -> reac_temp;
+	reac_temp -> measure [label="yes"];
+	reac_temp -> heat [label="no"];
+	measure -> record -> end;
+
+}

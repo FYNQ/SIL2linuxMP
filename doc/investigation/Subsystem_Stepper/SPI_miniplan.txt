@@ -1,0 +1,69 @@
+Miniplan on Safety Management on subsytem Stepper
+
+Author: Lucas Boehm
+Review: Nicholas Mc Guire
+Date: 05.05.2017
+Expires: 15.05.2017
+Keywords: plan subssystem stepper
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 Ed 2 7
+QA: review
+Tracking: GIT
+Format: ascii text
+
+Review notes: too much to list it here - for efficiency its in line
+              generally ok - some details missing - proposals 
+              see below.
+
+First Miniplan on Safety Management on subsystem Stepper
+
+
+*Task 1 61508-1 7.2 Concept: 8h
+	Initial functional requirements of the subsystem (e.g SPI)
+          - from high-level HAZOP and prototype (traceability !)
+	Hazard source derived from the HL HAZOP
+          - not sure it will be the high-level HAZOP but lets see.
+        #define the abstract - unspecific technology aware subsystem
+	#Collect all the information about the subsystem (driver, motor, spi..)
+	#define architecture design from initial requirements
+
+*Task 2 61508-1 7.3 Scope: 16h
+	define subsystem which should be taken into account for the safety analysis:
+	61508-1 7.3 Overall scope definition: "determine the boundary of the EUC and 
+	the EUC control system."
+
+	#Define the interface from the SIL2 SW to the external stepper module.
+          - User-space control layer
+          - SPI protocol layer and configuration
+          - Generic HW elements (up to the SPI-pins)
+	#Define the subsystem itself with its boundaries (for hazard and risk)
+          - SIL2 side fixed at SPI-pins
+          - "other"-side open-ended -> SACs for motors/piping/valves etc.
+	#Analyze the potential of the subsystem. GSN tree of the stepper module.
+          - of unspecific stepper motors 
+            -> specific stepper motors (justification for selection)
+
+
+*Task 3 61508-1 7.4 Hazard and Risk analysis: 40h
+	HAZOP of the Subsystem in context of the whole coliminder use-case.
+	#first level hazop on SPI - unspecific technology aware (SPI,
+          stepper motor)
+	# next level -> need discussion - specific technology aware (Pi-SPI
+          maxon-XYZ)
+
+*Task 4 61508-1 7.5: Safety requirements
+	#Define the safety requirements for the subsystem
+        #Define derived SACs for the users of this subsystem
+
+*Task 5 61508-1 7.6: Allocation
+	#Allocate the SACs (SIL2MP platform, HW subsystem(s) or human
+         operational (process) directives)
+        #Document rational for allocation
+        #Document dependencies of allocation (for impact analysis)
+        
+*Task 6 61508-1 7.X: Selection
+        #Define ATC SPI, ATC Stepper-controller, ATC Motor/pump/valve
+        #Review ARCs
+        #Prepare AR_SPI, AR_Stepper_Controller, AR_Pump, AR_Valve
+        #Review ARs

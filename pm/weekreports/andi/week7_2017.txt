@@ -1,0 +1,205 @@
+13.02.: 
+
+	session @Bullendorf
+
+		Talk Title: "visible and hidden complexity in C-Code"
+			showing the difference between pmccabe and gcc-plugin
+			output...
+
+14.02.:
+
+
+15.02.:
+
+	Another shot at installing herodotos, I got to a point where postgresql
+	seems to be a problem:
+
+make[2]: Leaving directory '/home/andi/working_git/herodotos/sql2jgr/config'
+make -C database
+make[2]: Entering directory '/home/andi/working_git/herodotos/sql2jgr/database'
+ocamlfind ocamlc -c database.cmo -g -thread -I /usr/lib/ocaml -I /usr/lib/ocaml/postgresql -I ../config database.ml
+File "database.ml", line 3, characters 0-16:
+Error: Unbound module Postgresql
+Makefile:42: recipe for target 'database.cmo' failed
+make[2]: *** [database.cmo] Error 2
+make[2]: Leaving directory '/home/andi/working_git/herodotos/sql2jgr/database'
+Makefile:61: recipe for target 'database' failed
+make[1]: *** [database] Error 2
+make[1]: Leaving directory '/home/andi/working_git/herodotos/sql2jgr'
+make[1]: Entering directory '/home/andi/working_git/herodotos'
+make[1]: Nothing to be done for 'all-l'.
+make[1]: Leaving directory '/home/andi/working_git/herodotos'
+
+	trying to find out what an "Unbound module" means in ocaml
+
+ocamlfind seems to find the posgresql package:
+
+andi@SHARK:~/working_git/postgresql-ocaml/examples$ ocamlfind list
+batteries           (version: 2.2)
+bigarray            (version: [distributed with Ocaml])
+<SNIP>
+pgocaml.syntax      (version: 2.1)
+postgresql          (version: 2.0.5)
+stdlib              (version: [distributed with Ocaml])
+str                 (version: [distributed with Ocaml])
+threads             (version: [distributed with Ocaml])
+threads.posix       (version: [internal])
+threads.vm          (version: [internal])
+unix                (version: [distributed with Ocaml])
+zarith              (version: 1.2.1)
+andi@SHARK:~/working_git/postgresql-ocaml/examples$ ocamlfind query postgresql
+/usr/lib/ocaml/postgresql
+
+install opam the ocaml package manager, installing it and using it to install postgresql
+fixest the above and a bunch of other "Unbound modules" messages:
+
+ 2079  opam init
+ 2080  eval `opam config env`
+ 2081  opam
+ 2082  opam install bolt
+ 2083  opam install postgresql
+ 2095  opam install menhir
+ 2098  opam install parmap
+
+which leaves me with the following error message:
+
+File "misc.ml", line 15, characters 12-16:
+Error: Unbound module Ast
+make[2]: *** [misc.cmo] Error 2
+make[1]: *** [commons] Error 2
+File "database.ml", line 34, characters 2-796:
+Warning 8: this pattern-matching is not exhaustive.
+Here is an example of a value that is not matched:
+(Copy_both|Single_tuple)
+File "database.ml", line 83, characters 2-707:
+Warning 8: this pattern-matching is not exhaustive.
+Here is an example of a value that is not matched:
+(Copy_both|Single_tuple)
+File "database.ml", line 100, characters 2-1053:
+Warning 8: this pattern-matching is not exhaustive.
+Here is an example of a value that is not matched:
+(Copy_both|Single_tuple)
+File "database.ml", line 171, characters 32-36:
+Error: This expression has type Postgresql.connection
+       but an expression was expected of type
+         < consume_input : unit; notifies : (string * int) option;
+           socket : 'a; .. >
+       Types for method notifies are incompatible
+make[2]: *** [database.cmo] Error 2
+make[1]: *** [database] Error 2
+
+
+	I sent that one to Nicolas Palix to see if he has pointers on what to do with that...
+
+16.02.:
+
+The reason I actually started looking into herodots installation again, was that I
+am attempting to do the lines we have for our bug-classes slides from real data and
+see if we actually meet the expectation.
+That's why I am running deref_null.cocci over kernel version. The first data looks not to
+bad:
+
+andi@SHARK:~/bugs_over_time$ wc -l reports_v2.6.*
+   35 reports_v2.6.20
+   25 reports_v2.6.21
+   24 reports_v2.6.22
+   22 reports_v2.6.23
+   18 reports_v2.6.24
+   26 reports_v2.6.25
+   25 reports_v2.6.26
+   21 reports_v2.6.27
+   23 reports_v2.6.28
+   28 reports_v2.6.29
+   28 reports_v2.6.30
+   32 reports_v2.6.31
+    0 reports_v2.6.32
+  307 total
+
+In addition I did 4.9.8 -- now it has roughly 3 times as many code lines as 2.6.2X kernels
+and we have 28 findings in there. So while the code base tripled in size the findings
+stayed about the same.
+
+I also did a quick review of those 28 findings, only taking about 2-3 minutes per finding
+(all in all it took me about 30-40minutes (did not do an exact timing...). Nevertheless,
+for 13 of those 28 I can definitely say that they are false positives, so that is almost
+half of them.
+
+Most cases were those were the check for NULL was in a while loop rather than an if
+condition (about 5 or 6 of the them).
+
+2 or 3 were in a way were exhasutive checks were for all other cases were done before, 
+which also is not covered by the cocci script, so e.g.:
+
+if(A && B)
+        ...
+else if (!A && B)
+        ...
+else if (A && !B)
+        ...
+else /* (!A && !B) */
+        Zugriff auf A
+
+For the rest, the uninitialized pointer was passed to another function were it was
+initialized and passed back through the call by reference, and not (as expected by
+the cocci script) as a return value.
+
+In the other 15 findings I *think* most of them are false-positives as well, but
+I'll need more time to fully understand it than 2-3 minutes. 
+This timing restriction was basically to get an idea on how long it would take to mark
+false positives -- one of the things that are necessary when actually using herodotos.
+
+17.02.:
+
+finally got herodotos installed, it turned out that I used a postgresql version
+that was too new, here are the versions I am using right now, and with which
+I was able to compile:
+
+andi@SHARK:~/working_git/herodotos/sql2jgr$ opam list
+# Installed packages for system:
+astring                0.8.3  Alternative String module for OCaml
+base-bigarray           base  Bigarray library distributed with the OCaml compiler
+base-bytes            legacy  Bytes compatibility library distributed with ocamlfind
+base-ocamlbuild         base  OCamlbuild binary and libraries distributed with the OCaml compiler
+base-threads            base  Threads library distributed with the OCaml compiler
+base-unix               base  Unix library distributed with the OCaml compiler
+bin_prot           111.03.00  A binary protocol generator
+bolt                     1.4  Bolt is an OCaml Logging Tool
+camlp4           4.01+system  Camlp4 is a system for writing extensible parsers for programming languages
+comparelib         109.60.00  Part of Jane Street’s Core library
+conf-autoconf            0.1  Virtual package relying on autoconf installation.
+conf-libpcre               1  Virtual package relying on a libpcre system installation.
+conf-m4                    1  Virtual package relying on m4
+conf-pkg-config          1.0  Virtual package relying on pkg-config installation.
+conf-which                 1  Virtual package relying on which
+conf-zlib                  1  Virtual package relying on zlib
+core               111.28.01  Industrial strength alternative to OCaml's standard library
+core_kernel        111.28.00  Industrial strength alternative to OCaml's standard library
+cryptokit               1.10  Cryptographic primitives library. 
+custom_printf      111.25.00  Extension for printf format strings
+enumerate          111.08.00  Quotation expanders for enumerating finite types.
+fieldslib          109.20.03  Syntax extension to define first class values representing record fields, to get and set 
+herelib            109.35.02  Part of Jane Street’s Core library
+menhir              20140422  LR(1) parser generator
+ocamlbuild                 0  Build system distributed with the OCaml compiler since OCaml 3.10.0
+ocamlfind              1.7.1  A library manager for OCaml
+ocamlnet               4.1.2  Internet protocols (HTTP, CGI, e-mail etc.) and helper data structures
+ounit                  2.0.0  Unit testing framework loosely based on HUnit. It is similar to JUnit, and other XUnit te
+pa_bench           111.28.00  Syntax extension for inline benchmarks
+pa_ounit           111.28.00  Syntax extension for oUnit
+pa_test            111.08.00  Quotation expander for assertions.
+parmap             1.0-rc7.1  Minimalistic library allowing to exploit multicore architecture
+pcre                   7.2.3  pcre-ocaml - bindings to the Perl Compatibility Regular Expressions library
+pipebang           110.01.00  Part of Jane Street’s Core library
+postgresql             2.0.2  Bindings for the PostgreSQL database 
+rdf                    0.8.0  Native OCaml implementation of RDF Graphs and Sparql 1.1 Query.
+result                   1.2  Compatibility Result module
+sexplib            111.25.00  Library for serializing OCaml values to and from S-expressions
+topkg                  0.8.1  The transitory OCaml software packager
+type_conv          111.13.00  Library for building type-driven syntax extensions
+typerep            111.17.00  typerep is a library for runtime types.
+ulex                     1.1  lexer generator for Unicode and OCaml
+uuidm                  0.9.6  Universally unique identifiers (UUIDs) for OCaml
+variantslib        109.15.03  Part of Jane Street’s Core library
+xml-light                2.4  Xml-Light is a minimal XML parser & printer for OCaml 
+xmlm                   1.2.0  Streaming XML codec for OCaml
+

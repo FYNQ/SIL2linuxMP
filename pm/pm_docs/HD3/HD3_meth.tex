@@ -1,0 +1,257 @@
+
+\section{Hazard driven decomposition, design and development ($HD^3$)}
+
+\subsection{Short specification (overview)}
+\label{subsec:Short_spec}
+
+ The specification fields are derived from IEC 61508-7 Ed 2 and amended to
+ satisfy the minimum needs of the proposed Annex-R (see R.2.5)
+
+\begin{itemize}
+ \item \textbf{Aim:} Provide a system-context methodology for generating a
+               complete and consistent safety-related system design.
+ \item \textbf{Description:}\\
+       $HD^3$ drives the system design from the initial system intent
+       through a decomposition process guided by exploratory hazard and 
+       operations analysis at all levels. The intent is to ensure that the 
+%andi: hmmm. "all levels" is a bit ambiguous, as the levels we are talking about
+% are the levels specified by HD³ . Thus I would suggest to stick at this point
+% with the more general form of "...expolratory hazard and operations analysis
+% at different levels of abstraction."
+
+       potentials for hazard elimination and hazard severity reduction
+       and/or hazard probability reduction is fully exploited before hazard
+       mitigation is sought. 
+%andi: sought --> even considered ??
+       $HD^3$ has two major element to it
+       \begin{enumerate}
+        \item Use of exploratory analysis iteratively applied to each design
+              layer with the starting point of the development process being
+              the "design free" initial system intent.
+        \item Continuous recording of context, dependencies (up/down)
+              and derivatives (SACs, selection criteria, derived 
+              requirements) ensuring that the hierarchy of the system stays
+              analyzable/verifiable under modification.
+       \end{enumerate}
+ \item \textbf{References:} 
+       \begin{enumerate}
+        \item IEC 61508-3 7.4
+        \item IEC 61508-3 Annex A.1
+        \item TODO...
+       \end{enumerate}
+ \item \textbf{Technical references:} 
+       \begin{enumerate}
+        \item TODO: IEC 61882, 
+        \item Felix Redmill: System Safety: Hazop and Software Hazop, April
+              1999\label{RedmilHAZOP}
+       \end{enumerate}
+ \item \textbf{Limitations:} 
+       \begin{enumerate}
+        \item Effectiveness unverified as of now
+        \item Applicability to higher-complexity not yet clarified, at this 
+              point it is assumed to be applicable based on method review of
+              current reference project only.
+        \item Level of automation still in flux
+       \end{enumerate}
+ \item \textbf{Assessment:} Not yet applicable given the state of the
+              method development. Submission to CA, once reasonably
+              consolidated is considered mandatory.
+\end{itemize}
+
+\subsection{Method intent}
+
+ $HD^3$ is designed for the use in safety related systems that include
+ high-complexity, type-B, components. For these components IEC 61508 Ed 2
+ and derivatives assumes that the fault conditions are \textbf{not}
+ generically enumerable and the behavior under fault condition is
+ \textbf{not} known for all fault conditions. The intent of a $HD^3$
+ process is to ensure that:
+
+ \begin{itemize}
+  \item Design dependencies in context of the design intent are detected and
+        developed in system context.
+  \item Possible deviations from design intent \textbf{relevant} for the system at
+        hand are uncovered.
+  \item The impact/effect of such deviations from design intent is systematically
+        explored.
+  \item Potential resolutions (not necessarily mitigations) are found
+        \textbf{in context}.
+  \item Derived items and or constraints are directly associated
+        with the `initiating` hazard-analysis `event` and thus
+        re-opening and or impact analysis can be conducted.
+ \end{itemize}
+
+ $HD^3$ is a system analysis process that strives to emit a complete and
+ consistent design and sub-element requirements allowing to build an overall
+ safe system. 
+
+\subsection{$HD^3$ context}
+
+ $HD^3$ is only meaningful in system context, it can not be applied to
+ an element that is not embedded in a suitable context specification
+ (see IEC 61508-1 Ed 2 7.2-7.5 which essentially contains the requirements
+ for the system analysis context). 
+
+ Complex systems are typically made manageable by human cognitive
+ limitations through divide \& conquer strategies. This is nothing new, there
+ are a number of analytical methods (FMEA, FMECA, ETA, etc.) that provide
+ analysis of specific events or modes in a very narrow context (e.g. the specific
+ failure mode) - $HD^3$ creates a system hazard context by allowing to link
+ the levels of analysis in a systematic manner. It is though important to
+ state that there is no automation that ensures consistency and completeness --
+ this is at the mercy of the executing engineers. In this sense $HD^3$ is
+ a managed analytical context suitable for initial designs as well as
+ design changes and incident related impact analysis (which is a special
+ form of design change actually).
+ %andi: the critical aspect of incident related fixes is the time pressure,
+ % thus it would be good to mention this here.
+
+ The context of the $HD^3$ process is formed by the distribution of roles
+ and competence of the participating staff - there is no inherent property
+ of the methodology that can ensure completeness and consistency of context
+ and thus also no inherent guarantee of completeness and consistency
+ of analysis. What $HD^3$ is anticipating is a systematic content
+ specification as well as recording and procedural specification to foster 
+ a technical environment that allows achieving completeness and
+ consistency of the system design.
+
+\subsection{$HD^3$ design limitations}
+
+ $HD^3$ is not able, and not anticipating, the emittance of
+ context-independent items or sub-elements. All analysis is strictly
+ \textbf{in-context} and any change of context is, at least initially,
+ to be treated as system-level change. 
+
+ $HD^3$ can only structure what is present in the team running the
+ $HD^3$ process - the determination of suitable competency and necessary
+ resources is in the hands of the umbrella safety-management process.
+ If resources or competence is inadequate then the results of $HD^3$ will
+ be inconsistent and/or incomplete -- probably both -- and the overall
+ results meaningless in the context of determining the achievement
+ of tolerable residual system risk.
+
+ While we believe that there may be automateable indicators of
+ incompleteness and inconsistency, we are quite sure that there is
+ not affirmative indication of consistency and completeness - thus
+ ultimately $HD^3$ builds on engineering judgement and competence.
+
+\subsection{$HD^3$ Processes Specification}
+\label{HD3_process_specification}
+
+\begin{enumerate}
+ \item Study pre-conditions:
+  \begin{itemize}
+   \item System intent definition (informal) available.
+   \item Team competence available (see Table \ref{RoleAndCompetence}).
+   \item Long-term commitment of responsible organisation -- $HD^3$ is a
+         life-cycle framework and might not be adequate if terminated
+         before decommissioning at least if it is to provide the claimed
+         properties - see Table \ref{table:TableC1_mod}.
+   \item Sufficient time available - from our initial experience
+         we currently assume that no more than two items per day can be
+         handled with adequate concentration of team members.
+   \item Consistency of team - while exchanging individual roles is doable
+         (that is the whole point of formal definition of roles) it is assumed
+         that such role-changes would be affecting individual roles and
+         not whole sets. Team level inconsistency will result in 
+         invalid or unusable analytical results and/or emitted documents.
+   \item Suitable CMS \footnote{git - what else ?} to manage changes in a 
+         traceable manner.
+   \item Suitable communication channels (e.g. mailing list) to post change
+         proposals for review.
+  \end{itemize}
+ \item Study Planing:
+  This is largely an overlap of those planing efforts outlined for
+  HAZOP studies - see Technical References \ref{RedmilHAZOP} - specific to $HD^3$ are the
+  use of:
+  \begin{itemize}
+   \item Text-based and thus diffable file formats so that individual
+         changes can be traced to engineer:data:intent(commit message).
+   \item Suitable asynchronous communication channel as pure fact-to-face
+         sessions are too limited both organisationally as well as
+         with respect to traceability.
+   \item Emitted artefacts: $HD^3$ emits sets of artefacts that must be
+         managed, notably text-based recording may induce issues of
+         duplication and/or inconsistency.
+  \end{itemize}
+ \item Study start: intent to build a safety related system or a safety
+       related version/variant of an existing non-safe system (prototype)
+  \begin{itemize}
+   \item Buildup of joint understanding: e.g. by domain expert introducing
+         the overall system intent, the known system context, the skill-set
+         expected by participating engineers (developers)
+   \item Trial element: Run to get acquainted with tool support and
+         overall work-flow
+   \item Session preparation: It is mandatory that participants prepare for
+         sessions by reviewing of relevant material, this material should be
+         coordinated by the study leader.
+  \end{itemize}
+ \item Study session: Analysis of a specific item (team effort)
+  \begin{itemize}
+   \item Session preparation by participants confirmed
+   \item Status of relevant deferred items (TODOs) is to be
+         checked.
+   \item Iteration over key-words for selected items
+   \item Continuous recording of results and emitted artefacts
+         including recording of any dissent
+   \item Postponed tasks are to be recorded with an owner
+	   (e.g. as TODO tags)
+%andi: preservation of TODO tags after they were fixed?
+  \end{itemize}
+ \item Item reviews: review of recorded item in repository (individuals
+       asynchronous)
+  \begin{itemize}
+   \item Change proposals submitted to communication channel (e.g. mailing
+	   list) in a reviewable form.
+   \item Change proposals are Ack´ed (take as is), Reviewed by (take with
+         noted minor changes), Nack´ed (rejected entirely), or discussed
+         interactively (traceable) until consent is achieved.
+   \item Change proposals accepted are applied by study CM to the
+         respective CMS.
+  \end{itemize}
+ \item Item reopening: amendment/change of previous study item based on
+       later study findings.
+  \begin{itemize}
+   \item Finding is recorded in the item at which the change was discovered
+%andi: hmmm. that is confusing -- to clarify, consider the following scenario:
+%  we analyze item 42 but find a mistake in item 13. Do we now record that finding
+%  and fix it in 13 OR do we record the finding 42 and fix 13?
+%  up to now we only did the first version (fix and document in the wrong/faulty
+% item, but it might be interesting to also have the link to the one that
+% triggered us to find the problem -- but that is covered in the following:
+   \item Origin of finding is recorded in the changed item (e.g. in the
+         commit message).
+   \item Impact of the amendment/change is to be checked by study team
+         \footnote{for trivial changes, e.g. fix of typo or moving content 
+                   that accidentally ended up in the wrong field no consent
+                   should be mandated.}
+  \end{itemize}
+ \item Item defect: change of previous study item based on
+       study external events (e.g. failure report, field incident).
+  \begin{itemize}
+   \item TODO
+  \end{itemize}
+ \item Item change: change of previous study item based on
+       intended change of system design-change (feature update
+       or extension)
+  \begin{itemize}
+   \item TODO
+  \end{itemize}
+ \item Releasing Study: Releasing the study is bound to:
+       \label{phase:StudyRelease}
+  \begin{itemize}
+    \item A defined (traceable) set of artefacts associated with the
+          specific study results (tables).
+    \item Authorisation of study results and labeled artefacts (revision
+          see IEC 61508-3 Ed 2 Clause 5)
+    \item Notification of involved parties: as a minimum system safety
+          manager and certification authority, and in case a system is
+          still under development, engineering staff.
+  \end{itemize}
+ \item Closing Study: A $HD^3$ is formally closed with decommissioning of the 
+       system under study. In case where closing the study happens while
+       a system is under development or active deployment in a
+       safety-related context, the impact of the discontinuation of the
+       study on the overall system safety properties are to be documented
+       and justified.
+\end{enumerate}

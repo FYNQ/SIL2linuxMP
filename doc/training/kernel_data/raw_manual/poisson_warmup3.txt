@@ -1,0 +1,92 @@
+3) Samping from the model - simulation:
+#######################################
+
+ The second approach to confidence intervals is based on simulation 
+ With this method we are asking: "how good does the model fit what 
+ we see if it actually is representing the true population"
+
+  * Take the model and calculate the response variable effetively
+    the number of events of interest we would expect the population
+    that follows this model to "emmit". The basis is to calculate the
+    parameter that describes the poison model - lambda - and then 
+    draw a random sample from the theoretical distribution. 
+
+  * These simulations are then done a few thousand times - generally
+    10k should do and extending that to 100k does not really change
+    much - beyond even with a 99% confidence interval there is basically
+    no change to be observed.
+
+  * Take those samples and reconstruct the model with the simulation in
+    place of the original data - which will result in minor variations of
+    the updated model.
+
+  * Refitted these data sets on the updated models and again record the
+    prediction into a vrctor per point of interest.
+
+  * report to upper/lower quantile according to our desired confidence
+    interval along with the predicted value.
+
+ For convenience we add the confidence intervall to the function as parameter
+ so that we can then compare different confidence intervals.
+
+sim_pm <- function(model, n, p) {
+  od <- model$data
+  pd <- data.frame(d = seq(nrow(model$data)))
+  colnames(pd) <- names(model$data)[1]
+  # the predicted values of the model
+  bhat <- predict(model, type = "response")
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    # draw a sample from the poison model with the same length
+    sim_b <- rpois(length(bhat), lambda = bhat)
+    # pop it into a data frame with the right name
+    sdata <- data.frame(y = sim_b, od[names(model$data)])
+    # using the same formula as in the original model but with the
+    # simulated data - refit the model.
+    refit <- glm(model$formula, data = sdata, family = model$family)
+    # and extract the prediction again
+    bpred <- predict(refit, type = "response", newdata = pd)
+    # that model now is sampled  to generate the simulation data variance
+    # which is what we are actually interesed in
+    rpois(length(bpred),lambda = bpred)
+  }
+  # get the interval as quantile from a t distibution of
+  # the simulated data and report it as the confidence interval.
+  sim_ci <- t(apply(bsim, 2, quantile, c((1-p)/2, (1+p)/2)))
+  return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))
+}
+
+ run the simulation 10000 times should yield quite smooth lines
+s99 <- sim_pm(p, 10000, 0.99)
+
+ if you have still have the plot open from before then just add the lines
+ with the simulation data to add them in - changing the line-type to dashed
+ so it can be located. If you call the plot command then you get a fresh plot
+> plot(x,y, xlim = c(0,40), ylim = c(100,250))
+> lines(x, s99$upper, lty = 2, lwd = 2)
+> lines(x, s99$lower, lty = 2, lwd = 2)
+
+ simulation shows resonable agreement with bootstraping and also with
+ actual data points - here with 39 data points all but one of them are in the
+ 99% confidence interval which is resonable - basically 1 point in or out
+ is fine in our simulation. Incrasing the length of the simulation by
+ a factor 10 to 100000 simulation runs, which takes about 2 and half minutes
+ on a octocore i7 920 would get closser to that one outliner but still not
+ "catch" it - sometimes increasing simulation length (atleast for final runs)
+ to quite long series can be resonable - in most cases one can see the 
+ actual trend with a look of a few 1000 iterations very reliably.
+
+ Running the simulation with p = 0.90 will show 4 point lying outside of
+ the 90% confidence itnerval - which is again resonably close to the expected
+ value. Note that you will only see these same results if you use the same
+ seed for the RNG - if you change the seed in the simulation function then
+ you will see different results - though generally not significantly different.
+
+ So now we have the basics of poission model together - we can use them to
+ predict our point-estimates and we can generate confidence intervals. The 
+ difference between simulation and boostrapping will become more clear when
+ we apply this to ghe actual linux-stable bug-fix reports - which is the 
+ next screeming hedonistic outbreak after we introduced prediction methods.
+

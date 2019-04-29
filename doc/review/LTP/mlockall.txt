@@ -1,0 +1,35 @@
+Function Name: mlockall()
+API Summary ID: API_1
+Status: Incomplete
+LTP tests:
+        ltp/testcases/kernel/syscalls/mlockall/mlockall01.c
+        ltp/testcases/kernel/syscalls/mlockall/mlockall02.c
+        ltp/testcases/kernel/syscalls/mlockall/mlockall03.c
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/3-6.c
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/3-7.c
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/8-1.c
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/13-1.c
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/13-2.c
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/15-1.c
+
+Expected Tests:
+	1> flags -- (MCL_CURRENT | MCL_FUTURE) must be tested
+	2> return values 
+		2.1.) -1: ENOMEM, EPERM, EINVAL
+		2.2.)  0
+	3> Some check if pages were locked is expected (e.g. check. Nr. of
+	   pages before/after mlockall() )
+
+Use-Case Relevant Tests:
+        ltp/testcases/kernel/syscalls/mlockall/mlockall01.c (checks 1>, 2.2)
+        ltp/testcases/kernel/syscalls/mlockall/mlockall02.c (checks 2.1.)
+        ltp/testcases/kernel/syscalls/mlockall/mlockall03.c (checks 2.1.)
+        ltp/testcases/open_posix_testsuite/conformance/interfaces/mlockall/3-7.c (checks 3>)
+
+Identified shortcomings:
+
+        Do we need a SAC about max. pages that can be locked?
+
+	Basic checks don't check if pages were actually locked, 3-7.c does
+	a basic check using msync() but not the comparison of number of locked
+	pages from the HD3 session -- such a test needs to be implemented.

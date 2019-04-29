@@ -1,0 +1,85 @@
+lockdep -- The Lock dependency validator in the Linux kernel is classified as a
+T2 offline-tool according to IEC 61508-4 ed2, 3.2.11, as it supports the
+verification of the code specifically the absence of violations of the locking
+rules are to be shown by test-campaigns (the specific setup and argument will
+be specified).
+
+A rough outline of the involved clauses:
+----> 7.4.4 Requirements for support tools, including programming languages
+   |
+   +--> 7.4.4.2 Selection of offline tools as a coherent part of SW development
+   |		activities.
+   |
+   +--> 7.4.4.3 Justify usage of all offline tools
+   |  
+   +--> 7.4.4.4 All tools shall have a spec/doc that cleary specifies the
+   |		behaviour
+   |
+   +--> 7.4.4.5 Assessment to determine the level of reliance
+   |
+   +--> 7.4.4.16 Use of qualified versions
+   |
+   +--> 7.4.4.17 compatibility of tools
+   |
+   +--> 7.4.4.18 qualitfication of version
+   |
+   +--> 7.4.4.19 Documentation of the division of responibility
+
+Clauses in 7.4.4 that are skipped:
+> 7.4.4.1 A software on-line support tool ... 
+
+  Rationale: not applicable, since according to the defitions in IEC61508-4 Ed2,
+		 3.2.11 lockdep is not an on-line tool
+
+> 7.4.4.6 Evidence the tool conforms to spec/doc
+
+  Rationale: While this is only mandatory for T3 tools, it might make sense
+	to at least provide the evidence on the successful use in the past?
+
+> 7.4.4.7 Chronological Record of Tool validation activities 
+
+  Rationale: Only makes sense if 7.4.4.6 is done.
+
+> 7.4.4.8 other measures of control shall be used if 7.4.4.6 is not available
+
+  Rationale: not applicable, since 7.4.4.6 is not mandatory for T2 offline
+	tools, and 7.4.4.6 is available.
+
+> 7.4.4.9 Compatibility of rules
+
+  Rationale: Not applicable, as no input from other tools is used, and output
+	is not piped into any other applications (Maybe a DB -- but that will
+	then be handled there.
+
+> 7.4.4.15 Generation of items in the configuration baseline
+
+  Rationale: lockdep does not do that.
+
+> The Rest of 7.4.4 concerns Programming Language and not tools
+
+
+=====================
+
+A more detailed look into the relevant clauses:
+
+
+-> 7.4.4 Requirements for support tools, including programming languages
+-> 7.4.4.2 Selection of offline tools as a coherent part of SW development
+	activities.
+   
+-> 7.4.4.3 Justify usage of all offline tools
+  
+-> 7.4.4.4 All tools shall have a spec/doc that cleary specifies the
+	behaviour
+
+-> 7.4.4.5 Assessment to determine the level of reliance
+
+-> 7.4.4.16 Use of qualified versions
+
+-> 7.4.4.17 compatibility of tools
+
+-> 7.4.4.18 qualitfication of version
+
+-> 7.4.4.19 Documentation of the division of responibility
+
+

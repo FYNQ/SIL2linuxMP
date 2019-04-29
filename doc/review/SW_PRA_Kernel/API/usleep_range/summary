@@ -1,0 +1,34 @@
+API
+
+usleep_range(min,max) in linux-stable 4.9.0
+
+1648 calls total
+1488 pass numeric values only (90.29%)
+  27 min below 10us (1.81%)
+  40 min above 10ms (2.68%)
+     min out of spec 4.50%
+  76 preprocessor constants (4.61%)
+   1 min below 10us (1.31%)
+   8 min above 10ms (10.52%)
+     min out of spec 11.84%
+  85 expressions (5.15%)
+   1 min below 10us (1.50%)*
+6(2) min above 10ms (7.50%)*
+     min out of spec 9.0%
+Errors:
+  23 where min==max  (1.39%)
+   0 where max < min (0.00%)
+
+Total:
+  Bugs: 6.48%-10.70%*
+  Crit: 3.09%-3.15%* (min < 10 and min==max and max < min)
+  Detectable by coccinelle:
+  Bugs: 74/103 (71.8%)
+  Crit: 50/52 (96.1%)
+
+* numbers estimated based on occurences in preprocessor
+  constant and number constatns as well as code review. 
+  Only 2 cases of min above 10ms are assured vor variables
+  (by offsets above 10000) - also some could be counted 
+  double (min < 10 && min==max) no max < min cass in 4.9.0
+

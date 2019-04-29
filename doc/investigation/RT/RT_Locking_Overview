@@ -1,0 +1,110 @@
+
+Introduction
+
+ mutexes are the basis locking primitive - it provide mutually
+ exclusive access to the critical data region protected by the 
+ mutex_lock/mutex_unlock. Many of the objects in the linux
+ kernel are fine with the single access regime - notably as the
+ contended case in many of the critical sections is actually quite
+ rare. There are though a number of locks where this is not the
+ case and thus the kernel has a whole set of locking primitives
+ available to cope with the different contention profiles.
+
+  This writeup covers the motivation for the use of priority
+ inheritance protocol in PREEMPT_RT, the locking restrictions,
+ implemented as wrappers to the different locks, that need
+ to be applied to PREEMPT_RT and the impact this has on the effective 
+ locking API as well as the consequence this has for the scalabilitiy
+ of CONFIG_RT_FULL enabled kernels.
+
+  Just for the context an imprecise overview of the locks used in a 
+ recend 3.X kernel based on brute force occurrance count in the code,
+which does not say much about how often it is used at runtime as many
+locks are wrapped up in kernel functions that may be called more or
+less frequently - what it does show is what locks are common and what
+are rare.
+
+   mutex_lock     13319
+   spin_lock      8956   
+   rcu_read_lock  2108
+   read_lock      505
+   read_lock      300
+   raw_spin_lock  229
+   srcu_read_lock 108
+   mutex_trylock  28
+ [code occurence of lock-types]
+
+  The overall number of locks is also significantly increasing -
+ notably more rapidly than the overall code-size. This is due to the
+ continuous efforts for "lock-pushdowns" (many introduced during the
+ BKL elimination efforts) and fine-grain locking. As a rough overview
+ of lock development (and new locking primitives have been added
+ along the way) here a few snapshots over time.
+
+               2.4.37  2.6.20    3.0     3.18
+  mutex_lock   14      3054      9531    13319
+  spin_lock    1900    3865      6975    8956
+ [code occurence of mutexes and spinlocks over kernel versions]
+
+  PREEMPT_RT to a significant part is about management of the locking
+ related side-effects and with every lock introduced this tasks is
+ becomming more challenging. With generic mitigations like
+ "downgrading" all locks to boostable mutexes the performance
+ implications are quite serious (most notably the reader/writer locks)
+ So there is plenty of work with respect to locking techniques for RT
+ to be done. Here we simply describe the state of affairs as of the 
+ current latest-stable 3.12.X kernel.
+
+PIP/PCP
+ 
+ In 'standard' literature one can frequently find statements that 
+ priority ceiling protocol (PCP) is the prefered protection protocol
+ because it is deadlock free and provides better performance due
+ to only one contex-switch and the absence of "boost-chains". This is
+ a nice theoretical result for a few conditions that the kernel cant
+ meet - in fact no OS can meet.
+
+ * PCP is deadlock free on uniprocessors 
+ * PCP is optimal for a defined (static) set of locks and associated
+   threads
+
+ the first condition is obsolete - when stated (in 1990 [1]) this was
+ a resonable assumption to make. The second condition is a real
+ problem in any OS as it will generally not be resonable to have all
+ locks initialized statically at startup. Further, the services
+ provided by the kernel are available to all processes in the system,
+ thus all locks used would have to be designed for the highest
+ conceivable priority, which would be priority 99 SCHED_FIFO. While
+ doable the effect would be that the total delay introduced by locking
+ would be considerable for all task and the whole point of locking
+ protocols (to allow different levels of priority to coexists on a
+ system while retaining locking correcness) would effectively be
+ twarted. Thus PCP for the kernel simply makes no sense - if it makes
+ sense for applications with physical concurrent execution is a
+ different story. 
+
+  In Linux mutexes provide priority inheritance protocol based
+ protection of critical sections and mitigation of the shortcommings
+ of PI by surrounding measures (runtime and tooling). PREEMPT_RT 
+ builds its locking on the PI capabilities of mutexes and if PI were
+ not implemented globally in the kernel PREEMPT_RT simply would not
+ work. PI is though limited to mutexes and this impact the core
+ locking design in PREEMPT_RT.
+
+mutex
+
+ Implementation of PI
+
+ Rules for RT:
+
+rwmutexes
+
+ Rules for RT:
+
+seq-locks
+
+ Rules for RT:
+
+spin_locks and raw_spin_locks
+
+lockdep

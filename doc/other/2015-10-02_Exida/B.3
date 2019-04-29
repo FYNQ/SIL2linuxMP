@@ -1,0 +1,170 @@
+
+1 Test case execution from cause consequence diagrams B.6.6.2  ---
+2 Test case execution from model-based test case      C.5.27     
+  generation                                                    NA
+3 Prototyping/animation                               C.5.17   ---
+4 Equivalence classes and input partition testing,     C.5.7   
+  including boundary value analysis                    C.5.4   HR
+5 Process simulation                                  C.5.18    R
+
+\subsubsection{Test case from cause consequence diagrams}
+
+\emph{Aim: To analyse and model, in a compact diagrammatic form, the
+           sequence of events that can develop in a system as a consequence of
+           combinations of basic events.}  
+
+Based on system analysis methods (HAZOP, interface level FMEA) a set of
+test-cases specific to the use-case is extracted. This is in addition to the
+generic test-cases (e.g. posixtestsuit). 
+\textbf{TODO: How far this can be formally diagrmatically described as
+cause-consequence diagrams at the level of generic (SEooC in ISO 26262-10
+speak) context is not yet clear.
+
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: input test-conditions as far as they relate to software element
+           inputs (e.g. peripherals)
+ \item SW:
+  \begin{itemize}
+   \item module level: interface failure mode test-cases (e.g. derived from 
+                       SW FMEA on element interfaces)
+   \item system level: isolation related test-cases "penetration testing"
+  \end{itemize}
+\end{itemize}
+
+\textbf{TODO: CVEs and published test-cases for the same may be a suitable
+              basis for isolation testing - to be evaluated}
+
+\subsubsection{Test case execution from model-based test case generation}
+
+\emph{Aim: To facilitate efficient automatic test case generation from
+           system models and to generate highly repeatable test suites.}
+           $[$ 61508-7 Ed 2 C.5.27 Model based testing (test case generation) $]$
+
+The intent - notably that of highly repeatable test suites is achieved for
+the standards conformance, behavior and interface testing (POSIX 1003.1
+subset as well as susV3). Test generation from a model is not intended
+evaluation of (e.g. kernel bultin) test-cases and their origin is considering
+the use of models.
+
+At a formal level this is descoped as it can not be applied to the selected
+elements.
+
+\subsubsection{Prototyping/animation}
+
+\emph{Aim: To check the feasibility of implementing the system against the
+           given constraints. To communicate the specifier's interpretation
+           of the system to the customer, in order to locate 
+           misunderstandings.} 
+           $[$ 61508-7 Ed 2 C.5.17 $]$ 
+
+Requirements elicitation and technology evaluation is based on a continuous
+prototyping of the platform based on QEMU (KVM). This is not only serving
+the clarification of requirements and system feasibility but also as a first
+level of evaluation support for the elements in question (constraints,
+assumptions and configuration space).
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: abstract reference platforms -$>$ QEMU 4-core "system"
+ \item SW:
+  \begin{itemize}
+   \item module level: evaluation/test configuration
+   \item system level: static resource allocation and early element subset
+                       integration.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Equivalence classes and input partition testing, including
+               boundary value analysis}
+
+\emph{Aim:}
+\begin{itemize}
+ \item \emph{To test the software adequately using a minimum of test data.
+             The test data is obtained by selecting the partitions of the
+             input domain required to exercise the software.} 
+             $[$ 61508-7 Ed 2 C.5.7 "Equivalence classes and input 
+             partition testing" $]$  
+ \item \emph{To detect software errors occurring at parameter limits or 
+             boundaries}.
+             $[$ 61508-7 Ed 2 C.5.4 "Boundary value analysis" $]$  
+\end{itemize}
+
+Note that C.5.4 states \emph{Normally the boundaries for input have a direct
+correspondence to the boundaries for the output range}, which is generally
+not the case for a large number of OS level interfaces (e.g. there is no
+relation between file name and file-descriptor or between read parameters 
+and data stream content (or return values of read for that matter)).
+The way boundary value analysis is described in C.5.4 it seems to be
+focussed on safety applications not on generic support elements.
+
+With respect to equivalencclass testing IEC 61508-7 Ed 2 C.5.7 states
+\begin{itemize}
+ \item \emph{equivalence classes derived from the specification the
+             interpretation of the specification may be either input
+             orientated, for example the values selected are treated in the 
+             same way, or output orientated, for example the set of values 
+             lead to the same functional result;}
+ \item \emph{equivalence classes derived from the internal structure of the
+             program the equivalence class results are determined from static
+             analysis of the program, for example the set of values leading 
+             to the same path being executed.}
+\end{itemize}
+
+ These methods effectively can be implemented by unit testing through
+artificial applications ("micro-models") using tools like KLEE
+\footnote{git repository at https://github.com/klee/klee, respectively
+http://klee.github.io/}. The direct target of a KLEE are the subset of the
+core-utils (busybox) provided in the base system and in the safe container
+environment, as well as use-case ("micro-models" provided by the full
+partners use-case.
+For the core-utils the tests can be run with default set of parameters/arguments
+and evaluated by the coverage iformation. For those where coverage is found
+to be inadequate the parameters need to be manually tuned based on review of
+the relevant man-pages \footnote{see also
+http://klee.github.io/docs/coreutils-experiments/} currently known cases are
+\begin{itemize}
+ \item dd (which may still be descoped)
+ \item mknod (not provided within safe containers)
+ \item printf (shell printf that is)
+ \item echo
+ \item expr
+\end{itemize}
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: NA
+ \item SW:
+  \begin{itemize}
+   \item module level: klee on core-utils subset
+   \item system level: NA
+  \end{itemize}
+\end{itemize}
+
+Note that equivalence class testing on the kernel it self is probably not
+resonable and we propose replacing it by extensive probabilistic testing.
+The key reason for this is that the path variance in the kernel is doinately
+due to the internal state of the kernel and not primarily driven by the
+system call inputs.
+
+Exercising the applications through tools like klee though is expected to
+generate both suitable boundary as well as suitable equivalenc-class 
+"sets". 
+\textbf{TODO: detailes of KLEE notably with respect to the core-utils
+testing is needed as the documentation of the core-utils testing refers to a
+relatively old KLEE version}
+
+\subsubsection{Process simulation}
+
+\emph{Aim: To test the function of a software system, together with its
+           interface to the outside world, without allowing it to modify the 
+           real world in any way.}
+           $[$ 61508-7 Ed 2 C.5.18 $]$  
+
+Based on the prototyping (QEMU) and the full partner Use-Case (abstract
+model) process simulation may be feasible - if it is a relevant strategy for
+the SIL2LinuxMP system is not yet clear.
+\textbf{TODO: clarify if the Use-Cases allow resonable translation to
+microbenchmark sets and input-output models}
+

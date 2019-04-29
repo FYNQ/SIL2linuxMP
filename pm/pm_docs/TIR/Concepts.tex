@@ -1,0 +1,60 @@
+\section{SIL2LinuxMP Core Concepts}
+
+ Based on the key findings of the investigation phase we discuss the key
+elements currently proposed for building up the SIL2LinuxMP platform.
+
+\subsection{Proposed Concepts}
+
+\subsubsection{High-level mitigations}
+
+\begin{itemize}
+ \item Real-time capabilities: PREEMT\_RT
+ \item Cache partitioning: PALLOC
+ \item RAM-bank isolation: PALLOC
+ \item CPU isolation: cgroups
+ \item Memory isolation: MMU,cgroups,ASR
+ \item Devices: control exclusive in core-system (virtualized devices in
+                container) or dedicated to single container
+ \item c-library: replication per container
+\end{itemize}
+
+\subsubsection{Fault detection}
+
+\begin{itemize}
+ \item EDAC \textbf{TODO: clarify}?
+ \item MCE (atleast on x86)
+ \item latency-tracers
+\end{itemize}
+
+\subsubsection{Resource Management/Partitioning}
+
+\begin{itemize}
+ \item cgroups
+ \item compile time static configuration
+\end{itemize}
+
+\subsubsection{Core Elements}
+
+\begin{itemize}
+ \item PREEMPT\_RT patch set analysis and testing (rt-tests)
+ \item PALLOC patch set analysis and testing
+ \item kernel configuration selection (ASR,cgroups,tracers,EDAC(?))
+\end{itemize}
+
+\subsection{Tools}
+
+ The general tools handling concept is encoded in ATC\_Tools and for each
+tool an appropriate asessment report (AR) is generated.
+
+ FIG (gsn tools)
+
+\subsubsection{System analysis tools}
+
+ 
+
+\subsection{Proposed Generic Framework}
+
+SIL4LinuxDB overview
+
+\subsection{known issues}
+

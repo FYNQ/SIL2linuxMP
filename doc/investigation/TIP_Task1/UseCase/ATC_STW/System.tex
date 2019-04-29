@@ -1,0 +1,201 @@
+\section{System configuration}
+
+ This is the STW Use-Case specific extension requirements set.
+ Basically all SIL2LinuxMP reference systems need to provide
+ an equivalent extension set expanding the generic cases
+ to the actual platform configuration.
+
+ As an initial test-system the STW YPC1 PLC prototype is used. It is based on 
+ an Freescale i.MX6 SoC (quad-core ARM Cortex-A9).
+ 
+\subsection{Specific configuration needs}
+
+ Some of these may be in the generic setup, never the less they are listed
+ here to ensure that changes in the generic setup would not drop any Use-Case
+ specific need.
+ 
+ The reference IDs ([S2L\_xx]) refer to the STW requirements document:
+ STW:doors/lisa2/SIL2LinuxMP\_Requirements.
+
+\begin{itemize}
+ \item Specific peripherals
+  \begin{itemize}
+   \item SPI support [S2L\_32/42]
+   \item I2C support [S2L\_33/43]
+   \item SDIO support (SD-Card, eMMC) [S2L\_34/44]
+   \item PCIe support (FPGA access) [S2L\_35/45]
+   \item LM73 temperature sensor support (via I2C) [S2L\_54]
+   \item 24Cxx series EEPROM support (via I2C) [S2L\_55]
+   \item External Watchdog support (STW specific, via SPI) [S2L\_65]
+   \item GPIO support [S2L\_66]
+   \item UIO support (FPGA access) [S2L\_51]
+  \end{itemize}
+ \item Mass storage device support    
+  \begin{itemize}
+   \item (e)MMC/SD flash [S2L\_167]
+   \item CFI-compliant NOR flash [S2L\_174]
+   \item USB flash during development [S2L\_168/170] \textbf{(TBD)}
+   \item Final setup: \textbf{(TBD)}
+  \end{itemize}
+ \item Mass storage filesystem support
+  \begin{itemize}
+   \item cramfs (root filesystem/ramdisk) [S2L\_166]
+   \item ext4 (for eMMC) [S2L\_63]
+   \item ubifs (optionally, for NOR flash) [S2L\_64]
+   \item vfat (optionally, for USB flash) [S2L\_169] \textbf{(TBD)}
+  \end{itemize}
+ \item Ethernet [S2L\_29/39]
+  \begin{itemize}
+   \item 10/100/1000 Mbit support (1000 MBit optionally) [S2L\_164]
+   \item ModbusTCP support (SIL0) \textbf{(TBD)}
+%andi: you start to explicitly state that this is only necessary within the
+%      SIL0 container -- does this mean that all for which you don't
+%      explicitly state are also needed in the SIL2 container!???
+   \item veth support between core and containers [S2L\_74/171]
+  \end{itemize}
+ \item CAN-Bus [S2L\_30/40]
+  \begin{itemize}
+   \item 125kBit...1Mbit support [S2L\_118]
+   \item CANopen support (SIL0) \textbf{(TBD)}
+   \item vcan support between core and containers [S2L\_172/173]
+  \end{itemize}
+ \item Serial [S2L\_31/41]
+  \begin{itemize}
+   \item RS232 compatible serial port
+   \item suitable as system console (debugging)
+  \end{itemize}
+\end{itemize}
+
+\subsection{SIL2LinuxMP configuration}
+
+ In this section we outline the SIL2LinuxMP base platform setup that is
+ to be used for the YPC1 Use-Case evaluation.
+
+\begin{center}
+\includegraphics[width=12cm]{images/arch6.png} 
+\end{center}
+
+
+\begin{itemize}
+ \item SIL2 Containers
+  \begin{itemize}
+   \item minimal busybox based shell environment
+   \item Access to PLC's Inputs/Outputs (FPGA via PCIe) from rt-threads
+   \item I2C communication from none-rt-thread (EEPROM access)
+%andi: non-rt ?
+   \item SPI communication from rt-thread (Watchdog access)
+   \item CAN communication (via vcan and physical interface) from rt- and 
+         none-rt-threads
+   \item Network communication (via veth) from rt- and none-rt-threads
+   \item Minimum environment testing:
+    \begin{itemize}
+     \item lmbench - full set operational
+     \item posix test-suit PSE 51 subset - complete
+     \item rt-tests operational
+     \item crashme available
+    \end{itemize}
+  \end{itemize}
+ \item SIL0 Container 
+  \begin{itemize}
+   \item Debian 7.8 support (8.1 \textbf{(TBD)})
+   \item Access to PLC's Inputs/Outputs (via SIL2 task, not direct) from 
+         rt-threads
+   \item CAN communication (via vcan and physical interface) from rt- and 
+         none-rt-threads
+    \begin{itemize}
+         \item Each CAN interface may be assigned either to a SIL0  or a SIL2 
+               container
+    \end{itemize}
+   \item Network communication (via veth and physical interface) from rt- and 
+         none-rt-threads
+   \item Minimum environment testing:
+    \begin{itemize}
+     \item lmbench - full set operational
+     \item posix test-suit 
+     \item crashme available
+     \item stress available
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsection{General performance criteria}
+\label{REF_General_performance_criteria}
+
+\begin{itemize}
+
+ \item Tasks:
+  \begin{itemize}
+   \item SIL2: 
+    \begin{itemize}
+     \item 2..10 user rt-threads (SCHED\_FIFO) active [S2L\_88]
+     \item 1..5 system rt-threads (SCHED\_FIFO) active [S2L\_93]
+     \item 2..10 none-rt-threads (SCHED\_OTHER) active [S2L\_175]
+    \end{itemize}
+   \item SIL0: 
+    \begin{itemize}
+     \item 2..10 user rt-threads (SCHED\_FIFO) active [S2L\_89]
+     \item 1..5 system rt-threads (SCHED\_FIFO) active [S2L\_94]
+     \item 2..10 none-rt-threads (SCHED\_OTHER) active [S2L\_90]
+     \item CPU overload permitted [S2L\_176]
+    \end{itemize}
+  \end{itemize}
+ \item Real-Time performance
+  \begin{itemize}
+   \item Minimum thread cycle time is 0.5ms [S2L\_85]
+   \item Typical cycle time for rt-threads (SIL2 and SIL0): 10ms..100ms, 
+         1..3 threads running at 1ms...5ms [S2L\_88/89/93/94]
+   \item Sched-jitter $\le$ 100us for highest priority thread while overall 10
+         rt threads are active [S2L\_86]
+  \end{itemize}
+
+ \item API
+  \begin{itemize}
+   \item SIL2: PSE 51 subset [S2L\_180] \textbf{(TBD)}
+   \item SIL0: set of untrusted/not-permitted subset [S2L\_181] \textbf{(TBD)}
+  \end{itemize}
+
+ \item Periphery/Communications
+  \begin{itemize}
+   \item PCIe
+    \begin{itemize}
+     \item Random register access (read or write): 5000*32Bit: 20kByte/sec
+           [S2L\_114]   
+     \item Total (cyclic) data traffic from FPGA to system memory: 3MByte/sec 
+           [S2L\_115]
+    \end{itemize}
+   \item SPI
+    \begin{itemize}
+     \item f\textsubscript{clk}=1MHz \textbf{(TBD)}
+     \item 100..200 I/O operations/sec [S2L\_188]
+     \item $\le$ 32 bytes/operation [S2L\_188]
+     \item I/O jitter: $\le$ 500us
+    \end{itemize}
+   \item I2C
+    \begin{itemize}
+     \item f\textsubscript{clk}=400kHz
+     \item 50..100 I/O operations/sec [S2L\_185]
+     \item $\le$ 32 bytes/operation [S2L\_185]
+     \item I/O jitter: $\le$ 2ms [S2L\_187]
+    \end{itemize}
+   \item CAN-Bus
+    \begin{itemize}
+     \item Bitrate: 250kBit/sec
+%andi: Inconsistnecy! in Section 7.1 you mentaion that 125kBit/s ... 1MBit/s
+%      shall be possible?
+     \item Bus utilization: 10..30\% average, high load bursts with 60..80\%
+%andi: does it make sense to give a range for the worst case or could this be
+%      reduced to "high load bursts with up to 80%" ?
+    \end{itemize}
+   \item Ethernet
+    \begin{itemize}
+     \item 50k/sec bidirectional \textbf{(TBD)}
+     \item 10 active connections \textbf{(TBD)}
+    \end{itemize}
+   \item Serial
+    \begin{itemize}
+     \item Speed: 115.2kBaud
+    \end{itemize}
+
+  \end{itemize}
+\end{itemize}
+

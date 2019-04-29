@@ -1,0 +1,22 @@
+{
+    "name": "xpad",
+    "target": "linux/amd64",
+    "http": ":20000",
+	"email_addrs": ["Lukas.Bulwahn@bmw.de", "philipp97kl@gmail.com"],
+    "workdir": "/home/philipp/Documents/syzkaller/xpad_workdir",
+    "syzkaller": "/home/philipp/Documents/syzkaller/gopath/src/github.com/google/syzkaller",
+    "image": "/home/philipp/Documents/syzkaller/image_setup/wheezy.ext4.img",
+    "kernel_obj": "/home/philipp/Documents/aas-bsw-base/build/tmp/work/corei7-64-intel-common-bmw-linux/linux-intel-rt/4.9.56+gitAUTOINC+d2d9321341_44f76edc20-r0/linux-corei7-64-intel-common-preempt-rt-build/",
+    "sshkey": "/home/philipp/Documents/syzkaller/image_setup/wheezy.id_rsa",
+    "sandbox": "none",
+    "procs": 8,
+    "type": "qemu",
+    "vm": {
+        "count": 3,
+        "cpu": 4,
+        "mem": 2048,
+        "kernel": "/home/philipp/Documents/aas-bsw-base/build/tmp/deploy/images/hpad-a1-64-abl/bzImage",
+	"cmdline": "root=/dev/hda rw console=ttyS0 kaslr crashkernel=512M",
+        "qemu_args": "-nodefaults -enable-kvm -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+pni,+pclmulqdq,+monitor,+cx16,+movbe,+popcnt,+aes,+xsave,check -nographic"
+    }
+}

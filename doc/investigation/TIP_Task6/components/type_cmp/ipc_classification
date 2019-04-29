@@ -1,0 +1,36 @@
+
+kernel ipc (./ipc)
+                          ./ipc
+wrong                      0
+sign missmatch             4
+down sized                 0
+up sized                   8
+declaration missmatch      0
+false positive (void *)    4
+                          16 
+                           
+
+
+Details:
+
+wrong 
+
+sign missmatch
+ 3 long != size_t
+ 1 unsigned int != int
+
+down sized
+ 0
+
+up sized
+ 8 long != int
+
+declaration missmatch 
+ 0
+
+false positive
+ 4 void * != some *  (or vice-versa)
+
+type analysis (x86_64)
+ typedef __kernel_ulong_t __kernel_size_t;
+  -> typedef __kernel_size_t size_t;

@@ -1,0 +1,25 @@
+[retriever]
+type = SimpleIMAPRetriever
+server = 192.168.2.202
+port = 143
+username = patchwork
+password = nopasswd
+mailboxes = ALL
+
+
+[filter-1]
+type = Filter_external
+path = /usr/bin/formail
+arguments = ("-i","List-ID: SIL2review <sil2review@lists.osadl.org>")
+
+[destination]
+# we configure Patchwork as a "mail delivery agent", in that it will
+# handle our mails
+type = MDA_external
+path = /home/patchwork/patchwork/patchwork/bin/parsemail.sh
+
+[options]
+read_all = false
+delivered_to = false
+received = false
+

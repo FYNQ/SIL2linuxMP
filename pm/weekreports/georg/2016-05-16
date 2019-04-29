@@ -1,0 +1,391 @@
+2016-05-16 8h
+
+Mon May 16 11:33:29 CEST 2016
+JHS: little bit more cleanup of the most recent notes
+reading mailing-list, some other github fork code,
+
+Mon May 16 12:16:24 CEST 2016
+georg@tunix:~$ locate -r '~$'
+georg@tunix:~$ locate -r 'sw[op]$'
+~/.vimrc directory undodir backupdir
+
+Mon May 16 13:14:23 CEST 2016
+more notes and weekreport cleanup
+georg@tunix:~/JHS/doc/investigation$ vi TIP_Overview.txt
+georg@tunix:~/JHS/pm/pm_docs$ TIP PP
+georg@tunix:~/JHS/pm/pm_docs/PP$ evince PP.pdf
+
+Mon May 16 15:00:18 CEST 2016
+phone call nico
+PP: CM M (management issues) only?
+This time-lines are preliminary as of September, 2014
+when does CM start? ie takeover master?
+-> pp pretty old, not started yet, okt -> jan -> in 2 weeks
+
+didnt read anything about arch, just:
+Qualified Jailhouse hypervisor on a multi-core embedded platform at SIL2
+hm, "Understanding of Intel i7 Processor, particularly EPT and the IOMMU"
+Assumption: We assume that by the end of M2 Siemens would be able to either provide or name two publically available hardware system for the initial qualification target
+
+Xilinx 64bit Cortex A5X based quad-core ?
+-> maybe artech xilinx, mit x86 for now
+-> nico suggests buying jan's hardware, but I shall wait for payments.
+-> ask huddy about hardware, maybe cheap second system
+
+usecase/scenario: none
+
+workshops?
+-> they are intended for handover only, but nico said
+informal technology meetings are a good idea, maybe munich, or ie LinuxCon
+
+do we have a use-case? what's supposed to run in linux/inmates?
+-> nothing concrete yet, probably similar to vwm coliminder, sil2 busybox + unpriv linux
+-> maybe second usecase with TMR and GPIOs
+
+concerning my stuff, static initrd: TESTING, Demonstrator
+-> nico must check details with jan first (end-of-project?)
+-> dont discuss/upstream yet, JHS instead
+
+some more firefox notes
+http://wiki.osdev.org/APIC#Interrupt_Command_Register
+http://xen.1045712.n5.nabble.com/Intel-VT-d-Support-td2587186.html
+https://wiki.debian.org/ModuleAssistant
+https://kernel-handbook.alioth.debian.org/ch-common-tasks.html
+http://serverfault.com/questions/194745/how-do-i-build-debian-packages-of-kernel-modules
+https://packages.debian.org/sid/dkms
+https://packages.qa.debian.org/v/virtualbox.html
+http://git.pengutronix.de/?p=ukl/rt-tests.git;a=tree;f=debian;hb=HEAD
+https://github.com/siemens/jailhouse#setup-on-banana-pi-arm-board
+https://busybox.net/downloads/binaries/latest/
+https://wiki.debian.org/CrossToolchains
+https://wiki.debian.org/CrossCompiling
+http://elinux.org/Raspberry_Pi_Kernel_Compilation
+debootstrap jessie-backports
+https://packages.debian.org/search?keywords=armmp-lpae
+https://wiki.debian.org/DebianKernel/ARMMP
+
+
+
+Mon May 16 15:45:35 CEST 2016
+cubietruck gnome problem, wlan
+nico -> keep vwm in sil
+
+hostapd rtl8712u
+https://www.raspberrypi.org/forums/viewtopic.php?t=25921
+http://linux-sunxi.org/Cubietruck/AP6210
+http://linux-sunxi.org/Mainline_Debian_HowTo
+http://linux-sunxi.org/Mainline_Kernel_Howto
+http://linux-sunxi.org/Linux_mainlining_effort
+http://linux-sunxi.org/Display
+nvram_ap6210.txt
+https://wiki.debian.org/WiFi/HowToUse
+https://wiki.debianforum.de/WLAN-Access-Point_mit_hostapd_und_USB-Stick
+gdm3 Failed to give slave programs access to the display. Trying to proceed.
+https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=762165
+FBIOBLANK: Invalid argument cubietruck
+https://bbs.archlinux.org/viewtopic.php?id=77881
+https://www.mail-archive.com/debian-bugs-dist@lists.debian.org/msg1305204.html
+
+Mon May 16 16:17:14 CEST 2016 ## break 2h
+qemu testing gnome
+cubietruck booting sdcard2 with armbian: argh, no gnome/xorg on there..
+cubietruck sdcard1
+TODO argh, wpa stuff started during boot, although iface wlan0 inet manual, without auto
+"(EE) FBDEV(0): FBIOBLANK: Invalid argument"
+
+root@cubietruck:/etc/X11# Xorg :0 -configure
+
+X.Org X Server 1.16.4
+Release Date: 2014-12-20
+X Protocol Version 11, Revision 0
+Build Operating System: Linux 3.16.0-0.bpo.4-armmp-lpae armv7l Debian
+Current Operating System: Linux cubietruck 4.3.0-1-armmp-lpae #1 SMP Debian 4.3.3-7 (2016-01-19) armv7l
+Kernel command line: console=ttyS0,115200 console=tty hdmi.audio=EDID:0 disp.screen0_output_mode=1280x720p60 root=/dev/mmcblk0p1 rootwait
+List of video drivers: ati nouveau radeon r128 mach64 vesa fbdev modesetting
+No devices to configure.  Configuration failed.
+(EE) Server terminated with error (2). Closing log file.
+root@cubietruck:/etc/X11# ls -latr
+
+[  1538.503] (EE) Failed to load module "fbturbo" (module does not exist, 0)
+
+
+root@cubietruck:/etc/X11# echo 1 >/sys/class/graphics/fb0/blank
+-bash: echo: write error: Invalid argument
+root@cubietruck:/etc/X11# echo 0 >/sys/class/graphics/fb0/blank
+-bash: echo: write error: Invalid argument
+root@cubietruck:/etc/X11# cat /sys/class/graphics/fb0/blank
+root@cubietruck:/etc/X11#
+
+root@cubietruck:~# grep SUNXI /boot/config-$(uname -r)
+CONFIG_ARCH_SUNXI=y
+CONFIG_MTD_NAND_SUNXI=m
+CONFIG_AHCI_SUNXI=m
+CONFIG_DWMAC_SUNXI=m
+CONFIG_PINCTRL_SUNXI_COMMON=y
+CONFIG_SUNXI_WATCHDOG=m
+CONFIG_IR_SUNXI=m
+CONFIG_USB_MUSB_SUNXI=m
+CONFIG_MMC_SUNXI=m
+CONFIG_RTC_DRV_SUNXI=y
+CONFIG_SUNXI_SRAM=y
+root@cubietruck:~#
+
+/etc/apt/apt.conf.d/000apt-cacher-ng-proxy ## Acquire::http::Proxy "http://10.0.2.2:3142/";
+
+TODO Xorg -retro
+TODO try consoleblank=0
+
+
+root@cubietruck:~# apt-get install lightdm ## setting it to default, instead of gdm3
+root@cubietruck:~# service gdm3 stop
+root@cubietruck:~# service lightdm stop
+root@cubietruck:~# service lightdm start
+## NICE :-) finally... a login screen, cleaning up xorg.conf mess, ...
+root@cubietruck:/etc/X11# cat default-display-manager
+/usr/sbin/lightdm
+root@cubietruck:~# mv -i /home/vwm/.xsession /home/vwm/.xsession.nodm.backup
+
+root@cubietruck:~# /etc/init.d/lightdm stop
+root@cubietruck:~# vi /etc/default/nodm ## NODM_ENABLED=true
+
+root@cubietruck:~# service nodm stop
+root@cubietruck:~# service nodm start
+root@cubietruck:~# ## argh, gnome: Oh no! Something has gone wrong.
+
+root@cubietruck:~# service nodm stop
+root@cubietruck:~# vi /etc/default/nodm ## NODM_ENABLED=false
+root@cubietruck:~# service lightdm start
+
+## greeter OK, but after login same problem :-(
+
+May 16 17:24:36 cubietruck org.a11y.atspi.Registry[2484]: XIO:  fatal IO error 11 (Resource temporarily unavailable) on X server ":0"
+May 16 17:24:36 cubietruck org.a11y.atspi.Registry[2484]: after 33 requests (33 known processed) with 0 events remaining.
+May 16 17:24:36 cubietruck gnome-session[2500]: (gnome-session-failed:2544): Gdk-WARNING **: gnome-session-failed: Fatal IO error 11 (Resource temporarily unavailable) on X server :0.
+May 16 17:24:36 cubietruck org.a11y.Bus[2478]: g_dbus_connection_real_closed: Remote peer vanished with error: Underlying GIOStream returned 0 bytes on an async read (g-io-error-quark, 0). Exiting.
+May 16 17:24:36 cubietruck org.gtk.vfs.Daemon[2528]: A connection to the bus can't be made
+May 16 17:24:36 cubietruck org.gtk.vfs.Daemon[2528]: g_dbus_connection_real_closed: Remote peer vanished with error: Underlying GIOStream returned 0 bytes on an async read (g-io-error-quark, 0). Exiting.
+May 16 17:24:36 cubietruck org.a11y.Bus[2528]: g_dbus_connection_real_closed: Remote peer vanished with error: Underlying GIOStream returned 0 bytes on an async read (g-io-error-quark, 0). Exiting.
+May 16 17:24:36 cubietruck org.a11y.atspi.Registry[2535]: g_dbus_connection_real_closed: Remote peer vanished with error: Underlying GIOStream returned 0 bytes on an async read (g-io-error-quark, 0). Exiting.
+
+/home/vwm/.xsession-errors
+Xsession: X session started for vwm at Mon May 16 17:23:57 UTC 2016
+localuser:vwm being added to access control list
+openConnection: connect: No such file or directory
+cannot connect to brltty at :0
+gnome-session-is-accelerated: No hardware 3D support.
+gnome-session-check-accelerated: Helper exited with code 256
+gnome-session-is-accelerated: No hardware 3D support.
+gnome-session-check-accelerated: Helper exited with code 256
+** (process:2500): WARNING **: software acceleration check failed: Child process exited with code 1
+
+selecting en_US.utf8 and "GNOME Classic" instead of "Default Xsession" in the top right corner of lightdm
+login => Oh no!
+May 16 17:33:56 cubietruck gnome-session[2714]: ** (gnome-session-quit:2745): WARNING **: Failed to call logout: The name org.gnome.SessionManager was not provided by any .service files
+
+root@cubietruck:~# vi /etc/X11/Xsession.d/99x11-common_start
+/usr/bin/ssh-agent   /usr/bin/dbus-launch --exit-with-session gnome-session-classic
+
+
+"software acceleration check failed: Child process exited with code 1"
+https://bugs.launchpad.net/ubuntu/+source/gnome-session/+bug/1274013
+https://bugs.launchpad.net/ubuntu/+source/gnome-session/+bug/1251281
+http://forums.debian.net/viewtopic.php?f=5&t=125095
+
+## Adding it to video group should fix the problem.
+## sudo adduser Debian-gdm video
+
+
+root@cubietruck:~# apt-get install gnome-session-flashback
+testing login with en_US.utf8 and GNOME Flashback... => Oh no!
+
+georg@tunix:~$ groups ## georg cdrom floppy sudo audio dip video plugdev netdev lpadmin scanner bluetooth
+root@cubietruck:~# usermod --append --groups cdrom,floppy,sudo,audio,dip,video,plugdev,netdev,scanner,bluetooth vwm
+root@cubietruck:~# reboot
+
+## enUS with Flashback -> Oh no!
+
+I didnt think about it, but this may have been one of the major issues.
+Also, gdm and gnome dont like fb0, they seem to require hardware accel support.
+
+root@cubietruck:~# apt-get install openbox
+login openbox -> working, but very very minimal..
+
+root@cubietruck:~# apt-get install xfce4
+login -> use default config -> looking good
+xfce4-session
+why 1024x768? bootcmdline is 1280x720p60
+connecting to terminator wpa2 success
+
+root@cubietruck:~# cat /etc/udev/rules.d/70-persistent-net.rules
+
+using passive usb hub: mouse, keyb, wifi dongle
+
+[ 1680.387174] usb 1-1.1: new high-speed USB device number 6 using ehci-platform
+[ 1680.486184] usb 1-1.1: New USB device found, idVendor=0bda, idProduct=8172
+[ 1680.493148] usb 1-1.1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[ 1680.500508] usb 1-1.1: Product: RTL8191S WLAN Adapter
+[ 1680.505743] usb 1-1.1: Manufacturer: Manufacturer Realtek
+[ 1680.511301] usb 1-1.1: SerialNumber: 00e04c000001
+[ 1681.642315] r8712u: module is from the staging directory, the quality is unknown, you have been warned.
+[ 1681.655939] r8712u: register rtl8712_netdev_ops to netdev_ops
+[ 1681.661829] usb 1-1.1: r8712u: USB_SPEED_HIGH with 4 endpoints
+[ 1681.669493] usb 1-1.1: r8712u: Boot from EFUSE: Autoload OK
+[ 1682.559317] usb 1-1.1: r8712u: CustomerID = 0x0000
+[ 1682.564175] usb 1-1.1: r8712u: MAC Address from efuse = 00:02:72:b5:c2:d3
+[ 1682.571004] usb 1-1.1: r8712u: Loading firmware from "rtlwifi/rtl8712u.bin"
+[ 1682.578370] usb 1-1.1: firmware: failed to load rtlwifi/rtl8712u.bin (-2)
+[ 1682.585273] usb 1-1.1: Direct firmware load for rtlwifi/rtl8712u.bin failed with error -2
+[ 1682.590510] usbcore: registered new interface driver r8712u
+[ 1682.599226] usb 1-1.1: r8712u: Firmware request failed
+[ 1683.823234] usb 1-1.2: reset low-speed USB device number 5 using ehci-platform
+
+argh, resolv.conf problem again:
+playing with wlan0 it was overwritten by network manager
+should try resolvconf
+
+root@cubietruck:~# apt-get install firmware-realtek
+root@cubietruck:~# apt-get install resolvconf
+
+root@cubietruck:~# rmmod r8712u
+root@cubietruck:~# modprobe r8712u
+root@cubietruck:~# dmesg | tail
+[ 2052.313527] usbcore: deregistering interface driver r8712u
+[ 2052.391144] usb 1-1.1: reset high-speed USB device number 6 using ehci-platform
+[ 2055.590925] r8712u: module is from the staging directory, the quality is unknown, you have been warned.
+[ 2055.605167] r8712u: register rtl8712_netdev_ops to netdev_ops
+[ 2055.611128] usb 1-1.1: r8712u: USB_SPEED_HIGH with 4 endpoints
+[ 2055.618068] usb 1-1.1: r8712u: Boot from EFUSE: Autoload OK
+[ 2056.499936] usb 1-1.1: r8712u: CustomerID = 0x0000
+[ 2056.504799] usb 1-1.1: r8712u: MAC Address from efuse = 00:02:72:b5:c2:d3
+[ 2056.511641] usb 1-1.1: r8712u: Loading firmware from "rtlwifi/rtl8712u.bin"
+[ 2056.519496] usb 1-1.1: firmware: direct-loading firmware rtlwifi/rtl8712u.bin
+[ 2056.526945] usbcore: registered new interface driver r8712u
+[ 2057.367689] r8712u 1-1.1:1.0 wlan1: 1 RCR=0x153f00e
+[ 2057.373410] r8712u 1-1.1:1.0 wlan1: 2 RCR=0x553f00e
+root@cubietruck:~# 
+root@cubietruck:~# ifconfig 
+eth0      Link encap:Ethernet  HWaddr 02:42:05:41:11:65  
+wlan0     Link encap:Ethernet  HWaddr 6c:fa:a7:6f:b3:7c  
+wlan1     Link encap:Ethernet  HWaddr 00:02:72:b5:c2:d3  
+root@cubietruck:~# 
+root@cubietruck:~# cat /etc/udev/rules.d/70-persistent-net.rules 
+# This file was automatically generated by the /lib/udev/write_net_rules
+# program, run by the persistent-net-generator.rules rules file.
+#
+# You can modify it, as long as you keep each rule on a single
+# line, and change only the value of the NAME= key.
+
+# Unknown net device (/devices/platform/soc@01c00000/1c12000.mmc/mmc_host/mmc1/mmc1:0001/mmc1:0001:1/net/wlan0) (brcmfmac_sdio)
+SUBSYSTEM=="net", ACTION=="add", DRIVERS=="?*", ATTR{address}=="6c:fa:a7:6f:b3:7c", ATTR{dev_id}=="0x0", ATTR{type}=="1", KERNEL=="wlan*", NAME="wlan0"
+
+# USB device 0x:0x (r8712u)
+SUBSYSTEM=="net", ACTION=="add", DRIVERS=="?*", ATTR{address}=="00:02:72:b5:c2:d3", ATTR{dev_id}=="0x0", ATTR{type}=="1", KERNEL=="wlan*", NAME="wlan1"
+root@cubietruck:~# 
+
+tested wlan1 with terminator, looks good, even resolv.conf now :-)
+TODO maybe nodm with xfce en_US.utf8 keyb=de autologin?
+
+Mon May 16 21:29:14 CEST 2016 ## 2h break
+
+root@cubietruck:~# apt-get install dnsmasq
+root@cubietruck:~# apt-get install iptables-persistent ## yes, save both
+
+root@cubietruck:~# vi /etc/sysctl.conf ## net.ipv4.ip_forward=1
+root@cubietruck:/etc/iptables# vi rules.v4 
+root@cubietruck:/etc/iptables# vi rules.v6 
+root@cubietruck:~# vi /etc/dnsmasq.conf 
+## resolv-file=/etc/resolv.conf.dnsmasq
+## no-dhcp-interface=eth1
+interface=wlan0
+expand-hosts
+domain=v-w-m.at
+dhcp-range=wlan0,192.168.3.200,192.168.3.250,255.255.255.0,12h
+log-dhcp
+root@cubietruck:~# vi /etc/network/interfaces.d/wlan0 
+root@cubietruck:~# cat /etc/network/interfaces.d/wlan0 
+## WPA2 wlan access point
+auto wlan0
+allow-hotplug wlan0
+#iface wlan0 inet manual
+#iface wlan0 inet dhcp
+#	## wpa_passphrase terminator nopasswd
+#	# wpa-ssid terminator
+#	# wpa-psk 1e999a2fe067fefceab58430f53512ab8e96e6286b5a2518a156805ce10af9a5
+#	## wpa_passphrase asdf nopasswd
+#	wpa-ssid asdf
+#	wpa-psk 3887cc666198deec68f450bab9a000c2494994d8b5ad534a99a89ba2cfa553e6
+iface wlan0 inet static
+	address 192.168.3.1
+	netmask 255.255.255.0
+	hostapd /etc/hostapd.conf
+root@cubietruck:~#
+root@cubietruck:~# vi /etc/hostapd.conf
+## TODO GEORG driver=nl80211
+ssid=cubietruck
+## TODO GEORG country_code=AT
+## TODO GEORG ignore_broadcast_ssid=0
+wpa=2
+wpa_passphrase=nopasswd
+## TODO GEORG #wpa_key_mgmt=WPA-PSK WPA-EAP
+## TODO GEORG #rsn_pairwise=CCMP
+root@cubietruck:~# reboot
+
+[  385.630486] brcmfmac: brcmf_sdiod_regrw_helper: failed to read data F1@0x0a020, err: -110
+[  385.644349] brcmfmac: brcmf_sdio_dpc: failed backplane access over SDIO, halting operation
+[  385.994256] sunxi-mmc 1c12000.mmc: smc 1 err, cmd 53, RD DTO !!
+[  386.005956] sunxi-mmc 1c12000.mmc: data error, sending stop command
+[  386.355622] sunxi-mmc 1c12000.mmc: smc 1 err, cmd 53, RD DTO !!
+[  386.367296] sunxi-mmc 1c12000.mmc: data error, sending stop command
+[  386.717269] sunxi-mmc 1c12000.mmc: smc 1 err, cmd 53, RD DTO !!
+[  386.728883] sunxi-mmc 1c12000.mmc: data error, sending stop command
+
+root@cubietruck:~# reboot
+# disconnected very hot usb wlan dongle..., strange
+
+argh, why is wlan0 up with dhclient?
+root@cubietruck:~# ifdown wlan0
+root@cubietruck:~# ifup wlan0
+
+argh, strange dmesg again, rmmod *bfmac* wifistuf -> KERNEL PANIC -> SYSRQ SUB
+
+root@cubietruck:/etc/network/interfaces.d# head -n 100 * >> /etc/network/interfaces
+root@cubietruck:/etc/network# cat interfaces
+# interfaces(5) file used by ifup(8) and ifdown(8)
+# Include files from /etc/network/interfaces.d:
+source-directory /etc/network/interfaces.d
+
+auto eth0
+allow-hotplug eth0
+iface eth0 inet dhcp
+
+## WPA2 wlan access point
+auto wlan0
+allow-hotplug wlan0
+iface wlan0 inet static
+	address 192.168.3.1
+	netmask 255.255.255.0
+	hostapd /etc/hostapd.conf
+
+#auto wlan1
+#allow-hotplug wlan1
+#iface wlan1 inet manual
+#iface wlan1 inet dhcp
+#	## wpa_passphrase terminator nopasswd
+#	# wpa-ssid terminator
+#	# wpa-psk 1e999a2fe067fefceab58430f53512ab8e96e6286b5a2518a156805ce10af9a5
+#	## wpa_passphrase asdf nopasswd
+#	wpa-ssid asdf
+#	wpa-psk 3887cc666198deec68f450bab9a000c2494994d8b5ad534a99a89ba2cfa553e6
+root@cubietruck:/etc/network# 
+
+root@cubietruck:~# reboot
+
+pfff, finally, looking better...
+connect with nexus5 -> dmesg mess again...
+disabling wpa2 in hostapd.conf again..
+nexus5 ok, incl dmesg
+
+root@cubietruck:~# poweroff 
+
+
+Tue May 17 00:43:37 CEST 2016 # done

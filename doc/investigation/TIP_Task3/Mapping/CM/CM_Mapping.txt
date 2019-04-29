@@ -1,0 +1,288 @@
+
+\section{Tool capability requirements}
+
+ The tools minimal capabilities requirements are deriveed from the needs
+noted in IEC 61508 Ed 2. In this section we give a mapping interpretation of
+relevant clauses and deduce the requirements to be placed on requirements
+handling. The achievment of the respectiv requirements may be allocated to 
+different tools (git, rmtoo, ogsn) and rolse (CM/QM/SM/PM).
+
+\subsection{Requirement handling 61508-1 Clause 5}
+
+\subsubsection{5.1.1 information documentation objectives}
+
+\emph{The first objective of the requirements of this clause is to specify
+      the necessary information to be documented in order that all phases of the
+      overall, E/E/PE system and software safety lifecycles can be effectively
+      performed.} [ IEC 61508-1 Ed 2 5.1.1 ]
+
+\emph{The documentation shall contain sufficient information, for each phase
+      of the overall, E/E/PE system and software safety lifecycles completed,
+      necessary for effective performance of subsequent phases and verification
+      activities.} [ IEC 61508-1 Ed 2 5.2.1 ]
+
+REQ: Requirements management tools shall contain sufficient information for
+     the software safety lifecycle activities
+     -> define requirements specification
+     -> define storage location
+     -> define tools strategy
+     -> ensure that all tools used are validated T1 (rmtoo, git, editor as
+        part of Debian 8.1)
+
+Requirements specification: 
+
+\begin{tabularx}{14cm}{|p{2cm}|p{2cm}|p{2cm}|X|}
+\hline Req         & \textbf{\#}    & Origin      & \# or TOP\\
+\hline Synopsis    & \multicolumn{3}{p{11cm} |}{\bf
+                     <=80 char summary of requirement
+                     }\\
+       Description & \multicolumn{3}{p{11cm}|}{
+                     long description - keep this resonable.
+                     }\\
+       Comment     & \multicolumn{3}{p{11cm}|}{
+                     references to clauses, documents, technologies,
+                     constraints, assumptions,etc.
+                     }\\
+       Note        & \multicolumn{3}{p{11cm}|}{
+                     todo tags, status information, anything that is
+                     put here just so it is not forgotten - probably
+                     most notes will be removed from the final set.
+                     }\\
+\hline Type        &  TYPE          & Checking    &   CHECK PROCESS  \\
+\hline
+\end{tabularx}
+
+The requirements specification, keywords, tags, checkings are defined in
+SRS-SIL2-OSADL 
+
+\emph{The documentation shall contain sufficient information required for
+      the implementation of a functional safety assessment, together with the
+      information and results derived from any functional safety assessment.}
+      [ IEC 61508-1 Ed 2 5.2.3 ]
+
+\emph{The information to be documented shall be as stated in the
+      various clauses of this standard unless justified or shall be as specified
+      in the product or application sector international standard relevant to 
+      the application} [ IEC 61508-1 Ed 2 5.2.4 ]
+
+see also \emph{Subject to the choice of software development lifecycle (see
+7.1), the following verification activities shall be performed:  a)
+verification of software safety requirements;} [ IEC 61508-3 Ed 2 7.9.2.7 a) ]
+
+
+REQ: The requirements verification shal verify the format/tags and
+     consistent use of TYPE and CHECKING in the requirements document.
+
+\subsection{Management}
+
+\subsubsection{5.1.2 management documentation objectives}
+
+\emph{The second objective of the requirements of this clause is to specify
+      the necessary information to be documented in order that the management of
+      functional safety (see Clause 6), verification (see 7.18) and the
+      functional safety assessment (see Clause 8) activities can be effectively
+      performed.} [ IEC 61508-1 Ed 2 5.1.2 ]
+
+\emph{The documentation shall contain sufficient information required for
+      the management of functional safety (Clause 6).}  
+
+\subsection{Verification of Software safety requirements}
+
+\emph{Verification of software safety requirements: after the software
+      safety requirements specification has been completed, and before the next
+      phase of software design and development begins, verification shall:}
+
+\begin{itemize}
+ \item \emph{ a) consider whether the software safety requirements 
+                 specification adequately fulfils the E/E/PE system safety 
+                 requirements specification (see 7.10 of IEC 61508-1 and 
+                 7.2 of IEC 61508-2) for functionality, safety integrity, 
+                 performance, and any other requirements of safety planning;}
+ \item \emph{ b) consider whether the validation plan for software aspects
+                 of system safety adequately fulfils the software safety 
+                 requirements specification;}
+ \item \emph{ c) check for incompatibilities between:
+  \begin{itemize}
+   \item \emph{ 1) the software safety requirements specification, and the
+                   E/E/PE system safety requirements specification (see 7.10 
+                   of IEC 61508-1 and 7.2 of IEC 61508-2);}
+   \item \emph{ 2) the software safety requirements specification, and the 
+                   validation plan for software aspects of system safety.
+  \end{itemize}
+\end{itemize}
+ [ IEC 61508-3 Ed 2 7.9.2.8 ]
+
+\textbf{Interpretation:}\\
+
+ The impact of the requirements verification needs on the requirements
+management tools based on 7.9.2.8 are:
+
+\begin{itemize}
+ \item a) The requirements management tool shall provide relationship
+          tracing (or adequat references to the same) so that different 
+          requirements levels can be traced/evaluated}
+          \footnote{This also affets the requirements for OGSN}
+ \item b) Ease of access with respect to categories (software safety, system
+          safety, etc.)
+ \item c) Permit recording review status with respect to consistency (data
+          of check) so that changes can trigger rerun of reviews if needed.
+\end{itemize}
+
+\textbf{TODO: this needs an ACK by CA}
+
+\subsubsection{5.2.5 availability of documents}
+
+\emph{The availability of documentation shall be sufficient for the duties
+      to be performed in respect of the clauses of this standard.}  
+      [ IEC 61508-1 Ed 2 5.2.5 ]
+
+With respect to requirements handling this is mostly handled by 7.9.2.8 as
+outlined above. For the tools requirement see the respective tools asessment
+reports (rmtooAR-SIL2-OSADL,gitAR-SIL2-OSADL(TODO),ogsnAR-SIL2-OSADL(TODO)).
+
+REQ: A data backup strategy shall be part of the CMP                         
+     -> subreq: the requirements shall be under CM (git)
+
+Note that RMTOO provides the requirements them selves in clear-text form see
+e.g.  doc/investigation/TIP_Task5/Tools/ogsn_requirements/requirements/FR-1.req
+thus no special precautions regarding readability are needed.
+
+
+\subsubsection{5.2.6 documentation attributes}
+
+\emph{The documentation shall:}
+
+\begin{itemize}
+ \item \emph{ be accurate and concise;}
+ \item \emph{ be easy to understand by those persons having to make use of it;}
+ \item \emph{ suit the purpose for which it is intended;}
+ \item \emph{ be accessible and maintainable.}
+\end{itemize}
+
+\textbf{Interpretation:}
+
+\begin{itemize}
+ \item accuracy can only be supported by appropriate attribute fields and
+       checking for completness of these fields (meta-level correctnes)
+ \item ease of understanding -$>$ defined attributes
+ \item suitability -$>$ format and traceability (the later provided by git)
+ \item accessibility -$>$ ascii data, maintainability -$>$ sufficient
+       in-house knowlege
+\end{itemize}
+
+REQ: Tages and attributes shall be defined - no undefined tags and
+     attributes are to be used.
+
+REQ: atuomatic checking of the tags/attributes presence is to be provided 
+     (e.g. trival python scripts ?)
+
+REQ: In house know-how buildup for maintenance is to be ensured
+Mitigation: assigned to Andreas Platschek and contact to the maintainer established.
+
+\subsubsection{5.2.7 accessibility to content}
+
+\emph{The documentation or set of information shall have titles or names
+      indicating the scope of the contents, and some form of index arrangement 
+      so as to allow ready access to the information required in this 
+      standard.} [ IEC 61508-1 Ed 2 5.2.7 ]
+
+\textbf{Interpretation:}
+
+REQ: The document headers for formal CIs are to be used in documentation
+     emitted by RMTOO.
+Mitigation: see the files in the latex of the rmtoo sources e.g. in
+            doc/investigation/TIP_Task5/Tools/ogsn\_requirements/latex
+
+Location of documents and indexing is not provided by rmtoo but by the
+overall repository setup (see: pm/working_instructions/cm\_rules.tex and 
+adding\_content.tex)
+
+\subsubsection{5.2.8 documentation structure}
+
+\emph{The documentation structure may take account of company procedures
+      and the working practices of specific product or application sectors.}
+
+\textbf{BUG: this is not a requirement but a note - formally descope} 
+
+\subsubsection{5.2.9 versioning of emitted requirements documents}
+
+\emph{The documents or set of information shall have a revision index
+      (version numbers) to make it possible to identify different versions 
+      of the document.}
+
+Not handled in RMTOO directly - indirecly handled by the cover page format
+and the integration of the same in the latex subdirectory of the rmtoo 
+requirements tree, see mitigation of 5.2.7 above.
+
+\subsubsection{5.2.10 Searchability of information}
+
+\emph{The documents or set of information shall be so structured as to make
+      it possible to search for relevant information. It shall be possible to
+      identify the latest revision (version) of a document or set of 
+      information.}  
+
+REQ: The requirements document shall provide an indexing that allows to 
+     understand the main topic of a requirement from the indexing entry.
+Mitigation: RMTOO provides the \emph{Name: STRING} field as indexing entry
+            thus searching/identifying the requirement is provided.
+
+Note also that the plain text format allows to use trivial serach tools on
+the requirements source tree.
+
+\subsubsection{5.2.11 review or requirements}
+
+\emph{All relevant documents shall be revised, amended, reviewed and
+      approved under an appropriate document control scheme.}  
+      [ IEC 61508-1 Ed 2 5.2.11 ]
+
+REQ: The final requirements document generated by rmtoo is to be subjected
+     to a manual review - appropriate notice of review and authorization is 
+     to be recorded in the document control section
+
+\subsection{SW related extensions from 61508-3 Clause 5}
+
+\emph{The objectives and requirements for documentation are given in Clause
+      5 of IEC 61508-1.}
+
+Covered by the treatment of 61508-1 Ed 2.
+
+\subsection{Requirement handling 61508-1 Clause 6}                              
+
+For treatement of CM related requirements related to IEC 61508-1 Ed 2 Clause and
+61508-3 Ed 2 Clause 6 see CI: CMP-SIL2-OSADL section "Addressing IEC 61508
+Ed 2". For the tools asessment specific clauses see the overall tools
+mapping in pm/pm\_docs/ATC_Tools/ \textbf{TODO: complete generic tools
+mapping to Clause 6}.
+
+Here we list the specific derived requirements against the objectives of
+61508-1 Clause 6.
+
+\subsubsection{Responsibilities}
+
+\emph{The first objective of the requirements of this clause is to specify
+      the responsibilities in the management of functional safety of those who
+      have responsibility for an E/E/PE safety- related system, or for one or
+      more phases of the overall E/E/PE system and software safety lifecycles.}
+      [ IEC 61508-1 Ed 2 6.1.1 ]
+
+REQ: The responsibility for the requirements shall be recorded in the
+     generated reuquirements document.
+Mitigation: Each generated requiremetns document contains a document control
+            section containing author information and authorization
+            indicating reqponsibilities.
+REQ: The responsibility for the maintenance of rmtoo shall be defined.
+Mitigation: Assigned to Andreas Platschek
+
+\subsubsection{6.1.2 Activities}
+
+\emph{The second objective of the requirements of this clause is to specify
+      the activities to be carried out by those with responsibilities in the
+      management of functional safety.}  
+
+REQ: rmtoo is to be assessed in accordance with 61508-3 Ed 2 7.4.4 as
+     off-line T1 tool (see 61508-4 Ed 2 3.2.11}
+Mitigation: rmtoo assessment report (CI rmtooAR-SIL2-OSADL)
+
+
+
+  

@@ -1,0 +1,370 @@
+\section{Annex Q: Measure/technique tailoring}
+
+\subsection*{Q.1 Objectives}
+
+\subsubsection*{Q.1.1} 
+ The first objective of the requirements of this sub-clause is to
+ specify the requirements for tailoring of safety-related measures
+ and techniques in terms of the requirements for software safety
+ and the requirements for assurance capability.
+
+\subsubsection*{Q.1.2}
+  The second objective of the requirements of this sub-clause is to
+ specify the requirements for tailored safety-related measures and 
+ techniques to achieve the objectives of the respective phase in terms
+ of systematic capabilities and evidence assurance.
+
+\subsubsection*{Q.1.3}
+ The third objective of the requirements of this sub-clause is to
+ specify the requirements for determining the rigor levels of tailored
+ methods and techniques in terms of achieving the overall objectives
+ of suitable sets of measures and techniques.
+
+\subsection*{Q.2 Requirements}
+ 
+\subsubsection*{Q.2.1}
+  If the property coverage for safety-related software have not 
+ been specified for the phase of the E/E/PE safety-related system,
+ the properties as specified in Annex C for the respective phases set
+ of measures and techniques shall apply.
+
+ Note: where a software element can not address the set of properties
+       as outlined in Annex C of IEC 61508 Ed 2 part 3, this method
+       tailoring process shall not be applied.
+
+\subsubsection*{Q.2.2}
+  If the properties coverage for safety-related software have already
+ been specified for the phase by means of a reference matrix of the E/E/PE
+ safety-related system (see Annex C in conjunction with Annex A and B) the
+ requirements of this sub-clause shall be applied to justify the selected
+ measure and/or technique.
+
+\subsubsection*{Q.2.3}
+  The initial specification of the measure or technique (see the
+ respective clause in IEC 61508-7 Ed 2) shall be the basis for assessing
+ the context and intent of the measure or technique. Depending on the
+ level of recommendation:
+\begin{itemize}
+ \item measures and techniques marked as -- do not need a specific tailoring
+   the adjustment can be limited to recording the perceived differences
+   without formality (see 61508-3 Ed 2 Clause 5 and 6 for Documentation
+   and general traceability respectively)
+ \item measures and techniques marked as R shall be based on determining the
+   initial rational for recommendation based on documented statement of
+   intent and the changes to this perceived intent for the adjusted usage.
+   If such changes are significant the changes shall be made visible by
+   renaming the method. 
+ \item measures and techniques marked as HR shall be based on determining the
+   initial rational for recommendation based on analysis of referenced
+   standards and/or literature, and where this is not available by 
+   reference and documentation of available literature demonstrating that
+   the tailoring does not conflict with the current state-of-the-art. 
+   Any such changes shall be made visible by renaming the method. The
+   entire tailored measure or technique is to be subjected to review in 
+   conjunction with the phases overall set of measures and techniques.
+\end{itemize}
+
+   Note: When applying measures/techniques in the context of pre-existing
+         software (see IEC 61508-3 Ed 2 7.4.2.13 a-i) the initially 
+         listed properties/rigours of IEC 61508-3 Ed 2 Annex-C may need to
+         be re-evaluted. In the case of pre-existing software some
+         properties may not be achieveable or not provide full coverage
+         with respect to a particular element.
+ 
+
+\subsubsection*{Q.2.4}
+%andi: 	OOOPS you have 2 different Q.2.3's! Why do have the sections hardcoded?
+%	I am sure this can be done in latex, that it is doing Q.X and Q.X.Y
+%	section counting.
+  The tailored specification of the measure or technique shall be
+ documented by specifying the:
+\begin{itemize}
+ \item Aim: a short concise description of the intent
+ \item Description: the detailed description of the measure or technique, its
+       intended scope, context, intent with respect to the systematic faults
+       it is addressing and any limitations and finally a rational for why this
+       fault detecting capability is attributed to this measure or technique
+       (rational).
+ \item Limitations and Assumptions: Context that is assumed (e.g. related 
+       tools) and known limitations.
+ \item References: to the respective phase (clause) or tables shall be given
+ \item Technical References: the scientific and engineering basis for
+       tailoring the measure or technique.
+\end{itemize}
+
+ Note: this minimum description shall make prominent notice of any
+       limitations assumed with respect to the phases in which the tailored 
+       method is seen to be applicable. 
+
+\subsubsection*{Q.2.5}
+  Changes are to be reviewed and the review documented including the
+ documentation (by inclusion of reference) of the competence of the
+ reviewing person.
+
+ Note: this may also suggest submitting any such change to the respective
+       certification authority or internal audit process.
+
+\subsubsection*{Q.2.6}
+  Measure/technique change shall be run through an impact analysis 
+ against all SIL/SC levels - defining
+\begin{itemize}
+ \item method level (-/R/HR/NR/NA)
+ \item rigor limit changes (SIL/SC limit)
+ \item other dependent methods
+ \item impact on competence needs
+\end{itemize}
+
+ Note: Where tailoring changes the level of automation compared to the
+       initial method/technique possible impact on initial verification 
+       efforts, maintainability and modification should be considered.
+
+\subsubsection*{Q.2.7}
+  Update of measures and techniques as sets in context of Annex 
+ A/B/C shall be performed.
+\begin{itemize}
+ \item if a tailored measure or technique impact analysis is limited to 
+       a particular SIL/SC then the method shall be marked as NR for any 
+       higher SIL/SC.
+ \item if a tailored measure or technique impact analysis is limited to
+       a particular phase then the method shall be marked as NR for all
+       other phases that may reference this method.
+\end{itemize}
+ 
+ Note: A method may be marked NR (not recommended) for higher SIL/SC
+       if analysis shows its limits, for cases where higher SIL/SC were
+       simply excluded from analysis NA (not applicable) should be used to
+       indicate the lack of analysis rather than the principle 
+       unsuitability of method.
+
+%andi: This may cause confusion, if a method is only analyzed for a certain
+% SIL/SC and marked as NA and after some time it is fully analyzed and thus
+% set to R or HR ... Because what NA says here is, that the "analysis is
+% NA for this SIL/SC level" but that does not automatically mean, that the
+% method itself is not applicable. Thus it may be worth to use another
+% abbreviation here, may "NC -- Not Considered in Tailoring" ?
+
+\subsubsection*{Q.2.8}
+ The impact of the tailored measure and technique on the overall set
+ property matrix shall be reviewed. A comparison to the initial property
+ matrix applying only unmodified methods shall serve as reference.
+
+\subsubsection*{Q.2.9}
+  Where a method or technique can only provide partial coverage in the
+ specific system context, appropriate companion method shall be selected
+ with respect to the property matrix of Annex C in part 3. For any such
+ companion methods the following shall be documented:
+\begin{enumerate}[a)]
+ \item the intended related methods and phases
+ \item property coverage impact
+ \item relation of dependent methods (e.g. overlap)
+\end{enumerate}
+
+ Note: the property coverage impact refers to the possible dependent 
+       invalidation of the supplemented method if the companion method
+       were to fail.
+
+\subsubsection*{Q.2.10}
+  Any tailoring of methods or techniques shall be brought to the 
+ attention of those with responsibility to the respective activity/phase.
+
+\subsubsection*{Q.2.11}
+  The results of the measure or technique tailoring shall be documented.
+
+\section{Annex R: Introduction of new measure/technique}
+ 
+\subsection*{R.1 Objectives}
+
+\subsubsection*{R.1.1}
+ The first objective of the requirements of this sub-clause is to
+ specify the requirements for introducing new safety-related measures
+ and techniques in terms of the requirements for software safety
+ and the requirements for assurance capability.
+
+\subsubsection*{R.1.2}
+ The second objective of the requirements of this sub-clause is to
+ specify the requirements for selection of new safety-related measures and 
+ techniques to achieve the objectives of the respective phase in terms
+ of systematic capabilities and evidence assurance with respect to the
+ allocated properties.\\
+
+ Note: For property allocation see Annex-C in combination with the
+       respective phase overview in Annex-A/B
+
+\subsubsection*{R.1.3}
+ The third objective of the requirements of this sub-clause is to
+ specify the requirements for determining the permissible rigor levels 
+ of new methods and techniques in terms of achieving the overall 
+ objectives of suitable sets of measures and techniques under consideration
+ of managing complexity.\\
+
+ Note: It is not the intent to encourage significant increase of the 
+       method and technique set-size, as this would be detrimental to the
+       management and maintainability of functional safety.
+
+\subsubsection*{R.1.4}
+ The fourth objective of the requirements of this sub-clause is to
+ specify the adjustment of requirements on tools (see 61508-3 Ed 2 7.4.4)
+ intended to provide the new methods and techniques. \\
+
+ Note 1: While many tools have a significant usage history and this should
+         be part of any evaluation, tools history does not allow a reasonable
+         mapping to potential rigor. This is on the one hand due to the
+         limitation of any usage-data (no rigor in non-safety-related
+         developments) and on the other hand to the significant contextual 
+         change of IEC 61508 Ed 2 effectively considering tool sets, see
+         IEC 61508-3 7.4.4.2)
+
+ Note 2: Methods and techniques for which tools currently do not exist
+         and are to be developed in the context of a E/E/PE system 
+         development may need to address additional aspects related to
+         the specific context in which they are being developed as these
+         tools lack generalization and thus have a significantly different 
+         fault detection scope.
+
+\subsection*{R.2 Requirements}
+ 
+\subsubsection*{R.2.1}
+ As a prerequisite to selection of new measures and techniques
+ the property coverage for safety-related software shall have been 
+%andi: not sure, but "shall have been" sounds funky ... is this permissble
+% English!? I really don't think so. I think this must be:
+%"As a prerequisite to selection of new measures and techniques
+% the property coverage for safety-related software shall be specified for ..."
+ specified for the phase of the E/E/PE safety-related system in 
+ accordance with 61508-3 Ed 2 Annex C. (see also Q.2.1 and Q.2.2)\\
+
+ Note: where a software element can not address the set of properties
+       as outlined in Annex C of IEC 61508 Ed 2 part 3, a method or
+       technique shall only be applied if strongly related data is
+       available (e.g. development or test data).
+
+\subsubsection*{R.2.2}
+ An initial specification of the new measure or technique with, 
+ as a minimum, the level of detail found  IEC 61508-7 Ed 2, shall be 
+ the basis for assessing the context and intent of the measure or 
+ technique. Depending on the level of recommendation (-,R,HR):
+\begin{itemize}
+ \item measures and techniques marked as -- do not need a specification
+       the adjustment can be limited to recording the assumptions made on
+       the measure and technique.
+ \item measures and techniques marked as R shall be based on determination
+       of the initial rational for recommendation by means of evaluation of
+       the individual capabilities. This evaluation may be based on previous
+       project experience and/or evaluation in other domains (e.g. security).
+ \item measures and techniques marked as HR shall be based on determining the
+       initial rational for recommendation based on analysis of referenced
+       standards and/or literature, and where this is not available by 
+       reference and documentation of available literature demonstrating that
+       the intended new method or technique does not conflict with the current 
+       state-of-the-art. Further the effectiveness of the new measure or
+       technique with respect to the claimed contribution to properties shall
+       be based on a documented analysis.
+\end{itemize}
+ 
+\subsubsection*{R.2.3}
+ The allocated recommendation (--,R,HR) of new measure or technique
+ shall be justified.\\
+
+ Note 1: If a measure or technique is marked as R due to limitation of
+         analysis scope, e.g. due to the project specific needs, and not due
+         to principle limitations, then this should be noted in the
+         justification explicitly.\\
+ Note 2: Factors assumed limiting the level of recommendation during initial
+         analysis/selection should be noted explicitly.
+ 
+\subsubsection*{R.2.4}
+ The naming of the new measure or technique shall not conflict with names
+ in use or widely known. Project specific measures or techniques should be
+ identifiable as such by carrying names indicating project relation.
+
+\subsubsection*{R.2.5}
+ The specification of a new measure or technique shall be documented 
+ by specifying, as a minimum, the:
+\begin{itemize}
+ \item Aim: a short concise description of the intent
+ \item Description: the detailed description of the measure or technique, its
+       intended scope, context, intent with respect to the systematic faults
+       it is addressing and any limitations and finally a rational for why this
+       fault detecting capability is attributed to this measure or technique
+       (rational).
+ \item References: to the respective phase (clause) or tables shall be given
+ \item Technical References: the scientific and engineering basis for the
+       claims made with respect to the new measure or technique.
+ \item Limitations: listing of any known limitations or assumptions made during
+       assessment of the new method or technique.
+ \item Assessment method overview and, where applicable, reference to an 
+       assessment report.
+\end{itemize}
+
+\subsubsection*{R.2.6}
+ Assessments are to be reviewed and the review documented including the
+ documentation (by inclusion of reference) of the competence of the
+ reviewing person.\\
+
+ Note: this may also suggest submitting any such change to the respective
+       certification authority or internal audit process.
+
+\subsubsection*{R.2.7}
+ New measure/technique suitability for all SIL/SC levels shall be 
+ specified in tabular form as found in 61508-3 Ed 2 Annex A/B. 
+\begin{itemize}
+ \item method level (-/R/HR/NA)
+ \item other dependent methods
+ \item impact on competence needs
+\end{itemize}
+
+ Note: IEC 61508 Ed 2 also provides a NR (not recommended) but we 
+       assume that it would not make sense to introduce a method that
+       is then set to not recommended, thus we do not provide this
+       level.
+
+\subsubsection*{R.2.8}
+ New measures and techniques shall be consistently integrated in
+ the respective sets in Annex A/B/C
+
+\begin{itemize}
+ \item If a new measure or technique impact analysis is limited to 
+       a particular SIL/SC then the method shall be marked as NA for
+       any higher/non-analyzed SIL/SC.
+ \item If a new measure or technique impact analysis is limited to
+       a particular phase then the method shall be marked as NA for 
+       all other phases that may reference related methods.
+\end{itemize}
+
+ Note: Especially if new measures/techniques are proposed/integrated in
+       the context of IEC 61508-3 Ed 2 Annex B it must be ensured that
+       the analysis scope with respect to the phases has covered the
+       entire reference scope of Annex B tables or prominent notice
+       of phase restrictions is provided.
+%andi: same as in Annex-Q -- setting form NA to R or HR at a later point
+%	seems unnatural to me -- maybe a new abbreviation is needed here?
+\subsubsection*{R.2.9}
+ The impact of the new measure and technique on the overall set
+ property matrix shall be reviewed. A comparison to the initial property
+ matrix derived from methods currently included in IEC 61508 Annex A/B
+ shall serve as reference matrix for evaluation.
+
+\subsubsection*{R.2.10}
+ Where a new method or technique can only provide partial coverage 
+ of properties in a specific system context, appropriate companion method 
+ shall be considered during the analysis of the new method with respect to 
+ the property matrix of Annex C in part 3. For any such new methods or
+ technique the following shall be documented for each assumed companion 
+ method:
+\begin{enumerate}[a)]
+ \item the intended related methods/technique and phases
+ \item property coverage impact
+ \item relation of dependent methods (e.g. overlap)
+\end{enumerate}
+
+ Note: the property coverage impact refers to the possible dependent 
+       invalidation of the supplemented method if the companion method
+       were to fail or not available for the referenced phase(s).
+
+\subsubsection*{R.2.11}
+ Non-standard measures and techniques shall be brought to the 
+ attention of those with responsibility for the respective activity/phase.
+
+\subsubsection*{R.2.12}
+ The results of the new measure or technique assessment and their
+ integration shall be documented.

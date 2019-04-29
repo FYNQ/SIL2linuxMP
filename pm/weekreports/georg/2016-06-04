@@ -1,0 +1,20 @@
+2016-06-04 3h
+
+georg@tunix:~$ dpkg -L apt-show-versions
+georg@tunix:/var/lib/dpkg$ grep '^Status:' status | sort | uniq -c
+georg@tunix:/var/lib/dpkg$ sed -e 's/:.*//' -e '/^ /d' status | sort | uniq -c
+georg@tunix:/var/lib/dpkg$ grep ^Arch status | sort | uniq -c
+georg@tunix:/var/lib/dpkg$ grep ^Multi status | sort | uniq -c
+
+/var/cache/apt/archives/qemu-user-static_1%3a2.5+dfsg-4~bpo8+1_amd64.deb
+Package: qemu-user-static
+Version: 1:2.5+dfsg-4~bpo8+1
+Architecture: amd64
+
+georg@tunix:/var/cache/apt/archives$ cat /var/lib/dpkg/status | sed -n -e 's/^Package: //p' -e 's/^Status: //p' -e 's/^Architecture: //p' -e 's/^Version: //p' -e 's/^$/\x00/p' | tr '\n\0' ' \n' | sed -e 's/^ //' -e 's/:/%3a/g' | grep ' install ok installed ' | awk '{ print $1 "_" $6 "_" $5 ".deb" }' | LC_ALL=C sort | xargs find
+
+georg@tunix:/var/lib/apt/lists$ cat /var/lib/apt/lists/httpredir.debian.org_debian_dists_jessie_main_binary-amd64_Packages | sed -n -e 's/^Package: //p' -e 's/^Version: //p' -e 's/^Architecture: //p' -e 's/^Filename: //p' -e 's/^$/\x00/p' | tr '\n\0' ' \n' | sed -e 's/^ //' | awk '{ print $4, $1 "_" $2 "_" $3 ".deb" }' | sed -e 's%.*/%%' -e 's/_[1-9]:/_/' | awk '($1!=$2)'
+
+print substr($1,1,1) ## Source or Package
+
+georg@tunix:/var/lib/apt/lists$ sed -e 's/:.*//' httpredir.debian.org_debian_dists_jessie-backports_main_binary-amd64_Packages | sort | uniq -c | sort -n

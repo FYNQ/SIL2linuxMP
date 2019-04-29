@@ -1,0 +1,78 @@
+
+Document Review Notes 
+
+File: Dual-Core_50.pdf
+Title: Motivating Commodity Multi-Core Processor Design for System-level Error Protection 
+Author: Nidhi Aggarwal, Parthasarathy Ranganathan, Norman P. Jouppi, James E. Smith, Kewal K. Saluja, and George Krejci 
+Date: 2007
+Keywords:
+Summary: 
+
+Abstract: 
+ multiple CCFs: interconnects,caches,memory controler.
+ minimal modification would be needed in COTS MP processors
+
+I. Introduction
+   soft/hard errors -> DMR/TRM -> assumed independence might not hold though
+   "For example, even if the cores in Intel Xeon MP
+    [8] are used for redundant computation, a transient fault in the
+    shared interface to the front side bus or the L2 cache bank
+    controller logic can cause an undetected error."
+   a TMR that is using shared data ? ....details would help here.
+   configurability:
+   * performance if soft-errors are tollerable
+   * availability (DMR/TRM)
+   
+II. RELIABILITY FEATURES IN COMMODITY CMPS
+   "whether they satisfied key requirements for fault tolerance as
+    specified by White et al. [14]: redundancy, fault isolation, fault
+    detection and online repair."
+   Proposes hardware errror isolation support - assumption of "could
+   affect all cores" is though not really explained and might be mitgateable
+   by other means than hardware (if hardware can do it - why can software
+   NOT do it ? - these constraints are not elaborated).
+
+III. PROPOSED CMP DESIGN
+   Very general design enhancement description but not much 
+   that explains why this is any better than before or what
+   the specific mitigations would be...hot air.
+
+IV. EVALUATION AND RESULTS
+   " The fault model is based on state of the art technology and
+    is derived from detailed (confidential) models from processor
+    vendors."
+   nice so one can claim anything....
+   "Second, we perform Monte Carlo simulation using a detailed 
+    component-level fault model."
+   
+   " All simulations were done using a full system x86/x86-64
+    simulator (based on AMD SimNowTM) which can boot an
+    unmodified Windows or Linux OS and execute complex
+    application programs."
+   might be doable with qemu as well ?
+   Some interesting claims but not neough information on details
+   to really say much.
+
+VI. RELATED WORK
+   Not much because this is the "first" to consider it
+
+   " Other system level recovery solutions for SMPs like
+    NonStop [16] and zSeries [28] handle errors in the
+    interconnection network and the cache coherence protocol but
+    do not deal with the lack of fault isolation in CMPs."
+
+VII. CONCLUSIONS
+   "Future processors are going to be increasingly susceptible
+    to hardware errors."
+   This seems to be a wiedely held view but it is not
+   backed up by much evidence - in fact DRAM of lsmaller physical
+   size has schon to increase robustness against SEE, while SRAM
+   significantly degraded.
+
+    The CMP design description is so high level that it is hard to really
+   say much about the approach. Most notably there is no information about
+   the process level assumptions (e.g. ASR/SSP or not ?)
+
+
+Comments: limited usability - references might be usable.
+Reviewer: Nicholas Mc Gurie <der.herr@hofr.at>

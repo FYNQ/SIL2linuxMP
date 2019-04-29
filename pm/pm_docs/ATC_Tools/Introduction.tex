@@ -1,0 +1,118 @@
+
+\section{Introduction}
+
+ The functional requirements of tools are highly diverse and are based on the 
+ specific needs for the development of a GNU/Linux system. 
+ This \gls{atc} is an interpretation of tools related issues in 
+\begin{itemize}
+ \item ISO 9001 Ed 4 2008
+ \item IEC 61508 Ed 2 2010 and its derived standards
+ \begin{itemize}
+  \item ISO 26262 (Automotive)
+  \item EN 50128 Ed 2 (Rail Signaling)
+ \end{itemize}
+\end{itemize}
+ 
+ This \gls{atc} covers the generic requirements and the procedure/mitigation for
+ all tools classes s to be used for the SIL2LinuxMP project.
+
+ The tools, all of which are expected to be run on the selected distribution
+ as set forth in the ATC\_Distribution (SIL2-ATCD-\acrshort{osadl}) and the respective
+ distribution assessment report (currently CI: SIL2-DebianAR-\acrshort{osadl} covering
+ Debian wheezy) are off-line tools - on-line tools simply speaking need to 
+ comply with the \gls{dlc} for software of the \acrshort{sil}/\acrshort{asil}/\acrshort{sc} level of the system.
+ The (still incomplete) list of tools this is to cover includes:
+
+\begin{itemize}
+ \item Generic open-source Tool-chain e.g. crosstools-ng or crosstool
+       binaries from kernel.org
+ \item Build essentials (make, lex, yacc, git...)
+ \item Generic general work tools (editor, mail-clients, etc.)
+ \item Generic utility "tools" procedures wrapped up in shell scripts/git
+       hooks and helper tools of low-complexity.
+\end{itemize}
+
+ To achieve these goals a systematic and traceable though light-weight software
+ evaluation shall be used applying technical and administrative (CM/QA) 
+ directives and surveillance. This document focusses on the generic
+ requirements for tools and may need extensions for specific tools. These
+ specific extensions are to be covered in the respective assessment reports
+ to ease consistency and reviews.
+
+\section{Scope}
+
+ This \gls{atc} applies to all tools except the server system hosted at \acrshort{osadl} and the
+ development systems operating environment (base installation excluding
+ development tools) operated by the participating partners in the SIL2LinuxMP
+ project. This \gls{atc} does not apply to the target systems distribution, kernel
+ or core \gls{os} services (a separate \gls{atc} for the target systems may be issues)
+ but may apply to dedicated tools that are also in use on-line on the target.
+
+\vspace{0.5cm}
+\textbf{Referenced Documents}
+
+\begin{itemize}
+ \item SIL2-\acrshort{cmp}-\acrshort{osadl}
+ \item SIL2-\acrshort{samp}-\acrshort{osadl} (not yet available)
+ \item QP-\acrshort{osadl},QO-\acrshort{osadl},QM-\acrshort{osadl}
+\end{itemize}
+
+\section{References}
+
+ The following, publicly available (except for ISO 9001 Ed 4), reference 
+ documents are listed and will be referenced in project specific documents. 
+ It is not necessary (although not harmful either) to review the entirety of 
+ listed documents, they are listed as they may serve in answering principle 
+ questions related to project flow and life-cycle decisions.
+
+\begin{itemize}
+ \item ISO 9001 Quality management systems - Requirements, Ed 4, 2008
+ \item ESA BSSC 96-2 Issue 1 (tailoring of QA process based on ECSS-PSS-05-0)
+ \item ESA PSS-05-0 Issue 2
+ \item \acrshort{nasa} \acrshort{npr} 8713.19B
+\end{itemize}
+
+Note: Documents expiring will be replaced (if appropriate) by new revisions and \gls{ca} will be notified of such changes and any impact this may have.
+
+\section{Definitions and Acronyms}
+
+ See the appendix of this document for terms not covered by IEC 61508-4 Ed 2
+ and ISO 26262-1 \footnote{Where terms in IEC 61508-4 Ed 2 and ISO 26262-1 do not agree IEC 61508-4 Ed 2 shall have precedence}.
+
+\section{Audience}
+
+ This document is to be brought to the attention of all engineers participating
+ in the overall SIL2LinuxMP qualification process and any related
+ development. 
+ This document may be submitted to any external audits.
+
+\section{Responsibilities}
+
+ The software development life-cycle model is according to BCCS 962 issue 1 for
+ small SW projects. The phase requirements are not formally covered, rather
+ a selected subset of requirements is in use as this is an iterative process
+ with a dedicated early integration (functional prototyping/use-case) .
+
+ Even though SIL2LinuxMP might not be perceived as a small SW project this
+ work-flow seems adequate as the prime efforts are in selection and assurance
+ not in typical development steps.
+ 
+ \textbf{Responsibilities are as follows:}
+
+\begin{itemize}
+ \item Definition of the relevant subset of user requirements (SM)
+ \item Definition of partial core software requirements (SM)
+ \item Detailed selection/integration of software elements on reference
+       system (SM)
+ \item Installation/integration of software elements on development 
+       system (full-participants or U) and deployment of the development
+       systems in a maintained manner.
+\end{itemize}
+
+ With the transfer to operations a selected set of tool tests 
+ are used or, if available, referenced, for establishing the acceptance
+ criteria. Notably tools that are available within the selected distribution
+ may be re-used with limited or no integration testing (this is not
+ applicable to on-line tools and any T2,T3 tools).
+
+ The vast majority of tools is expected to reside in the T1 category.

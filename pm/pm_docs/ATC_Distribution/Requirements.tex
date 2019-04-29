@@ -1,0 +1,304 @@
+\section{General Acceptance Requirements}
+
+ As both the server system (located at \acrshort{osadl}) and the development
+ PCs/Laptops are going to be a Linux based system the requirements
+ for the Distribution to be used need to be specified.
+ The verification of these requirements is then covered
+ in the respective assessment report.
+
+\subsection{Compliance with ISO 9001 Section 4 and 7}
+
+\begin{itemize}
+\item actions are to be planed and plans recorded
+\item plans comply to standards or are reviewed for accpetance
+\item activities are traced (involved people, efforts and actions)
+\item records are maintained (integrity and completness)
+\end{itemize}
+
+\subsection{Compliance with \acrshort{iec} 61508-3 7.4.4}
+
+ We will treat the development platform as a whole as a T1 tool.
+
+\subsubsection{Rational for T1}
+
+\begin{verbatim}
+software off-line support tool software tool that supports a 
+phase of  the software development lifecycle and that cannot 
+directly influence the safety-related system  during its run 
+time. Software  off-line  tools  may  be  divided  into  the 
+following classes:
+
+  T1 generates no outputs which can directly or indirectly 
+     contribute to the executable code (including data) of 
+     the safety related system;
+
+ NOTE 2 
+        d) infrastructure tools such as development support 
+           systems;
+\end{verbatim} [\acrshort{iec} 61508-4 Ed 2 3.2.11]
+
+ Note that we are explicitly not applying T1 to the installed development 
+system with all its tools but rather to the base \gls{os} here only. All tools 
+will utilize \gls{os} functions (libraries, \gls{vfs}, etc.) but the \gls{os} does not 
+directly contribute to safety related executables on the target systems.
+
+
+\subsubsection{Mapping}
+
+\begin{itemize}
+ \item 7.4.4.1 covers on-line tools $\rightarrow$ does not apply to
+               development system $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.2 \emph{Software off-line support tools shall be selected as a 
+                     coherent part of the software development activities.}
+  \begin{itemize}
+   \item Process and requirements addressed in the \acrshort{atc}\_Distribution 
+         (\acrshort{ci}: ATCD-SIL2-\acrshort{osadl})
+   \item Results of assessment covered in Debian\acrshort{ar} (\acrshort{ci}: DebianAR-SIL2-\acrshort{osadl})
+  \end{itemize}
+
+ \item 7.4.4.3 \emph{The selection of the off-line support tools shall be 
+                     justified.}
+  \begin{itemize}
+   \item Results of assessment covered in Debian\acrshort{ar} (\acrshort{ci}: DebianAR-SIL2-\acrshort{osadl})
+  \end{itemize}
+
+ \item 7.4.4.4 T2/T3 only $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.5 T2/T3 only $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.6 T3 only \textbf{de-scope}
+
+ \item 7.4.4.7 \emph{The results of tool validation shall be documented 
+                     covering the following results:
+   \begin{itemize}
+    \item a) a chronological record of the validation activities;
+    \item b) the version of the tool product manual being used;
+    \item c) the tool functions being validated;
+    \item d) tools and equipment used;
+    \item e) the results of the validation activity; the documented results of
+             validation shall state either
+             that the software has passed the validation or the reasons for its
+             failure;
+    \item f) test cases and their results for subsequent analysis;
+    \item g) discrepancies between expected and actual results.
+   \end{itemize}}
+
+ Addressed in the selection process and assessment report:
+
+  \begin{itemize}
+   \item Process and requirements addressed in the \acrshort{atc}\_Distribution 
+         (CI: ATCD-SIL2-\acrshort{osadl})
+   \item Results of assessment covered in DebianAR (\gls{ci}: DebianAR-SIL2-\acrshort{osadl})
+  \end{itemize}
+
+ \item 7.4.4.8 $\rightarrow$ 7.4.4.6 T3 only $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.9 \emph{The compatibility of the tools of an integrated toolset
+                     shall be verified.}
+
+ Addressed in the selection process and assessment report:
+
+  \begin{itemize}
+   \item Process and requirements addressed in the \acrshort{atc}\_Distribution
+         (CI: ATCD-SIL2-\acrshort{osadl})
+   \item Results of assessment covered in DebianAR (\acrshort{ci}: DebianAR-SIL2-\acrshort{osadl})
+  \end{itemize}
+
+ \item 7.4.4.10 not applicable to the development system $\rightarrow$
+                \textbf{de-scope}
+
+ \item 7.4.4.11 mitigation of 7.4.4.10 non-compliance $\rightarrow$ not 
+                applicable $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.12 pertains to programming language of the safety-related 
+                system $\rightarrow$ not applicable to development system 
+                $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.13 coding style for selected programming language $\rightarrow$
+                not applicable to development system $\rightarrow$ 
+                \textbf{de-scope}
+
+ \item 7.4.4.14 code generators $\rightarrow$ not applicable to development
+                system $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.15 T2/T3 only $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.16 T2/T3 only $\rightarrow$ \textbf{de-scope}
+
+ \item 7.4.4.17 \emph{Configuration management shall ensure that only tools
+                      compatible with each other and with the safety-related 
+                      system are used.}
+
+ Addressed in the selection process and assessment report:
+
+  \begin{itemize}
+   \item Process and requirements addressed in the \acrshort{atc}\_Distribution
+         (CI: ATCD-SIL2-\acrshort{osadl})
+   \item Results of assessment covered in DebianAR (CI: DebianAR-SIL2-\acrshort{osadl})
+  \end{itemize}
+
+
+ \item 7.4.4.18 tool upgrade policy 
+
+ \begin{itemize}
+  \item \emph{ a) the functional differences (if any) will not affect tool 
+               compatibility with the rest of the toolset; and}
+
+  \item \emph{ b) the new version is unlikely to contain significant new, 
+               unknown faults.}
+ \end{itemize}
+
+ a) is addressed in the selection process and assessment report:
+
+  \begin{itemize}
+   \item Process and requirements addressed in the \acrshort{atc}\_Distribution
+         (CI: ATCD-SIL2-\acrshort{osadl})
+   \item Results of assessment covered in DebianAR (\acrshort{ci}: DebianAR-SIL2-\acrshort{osadl})
+  \end{itemize}
+
+ while b) is one of my faforites in \acrshort{iec}~61508~Ed~2 it can not be addressed
+ with any known method other than hope.
+
+ \item 7.4.4.19 Responsibility: The responsibility for development system 
+                selection is with the SIL2LinuxMP safety manager (SM)
+
+\end{itemize}
+
+\subsection{Acceptance Requiremetns}
+
+\begin{itemize}
+
+\item The selection of components (notably software components) shall be 
+      traced/documented.
+
+\item The integration process shall be controlled by the configuration 
+      management procedures as defined by vendor in-house (CM procedures if 
+      standardized can reference the standard otherwise we request a reiew of 
+      the respective CM guids may be necessary).
+
+\item Integration testing shall check that all the data exchanged across an 
+      interface agrees with the stated acceptance criteria.
+
+\item Integration testing shall confirm that the control flows defined in 
+      the architecture definition have been implemented.
+
+\item System testing shall verify compliance with system objectives, as
+      stated in the acceptance criteria.
+
+\item Selected components shall comply with the requirements specified in 
+      the \gls{srs} (currently still volatile) notably \acrshort{cots}/\acrshort{floss} requirements,
+      kernel requirements and \gls{os} requiremetns shall be satisfied.
+
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ To verify that the work products comply with the needs of SIL2LinuxMP
+ server and development system , a use-case scenario is defined and the 
+ performance criteria layed out that are to be verified by testing.
+
+\subsubsection{Use-case definition}
+
+ The use-case is based on the core software comopnents being installed on 
+ the server and development hardware, which are NN PCs/Laptops using an 
+ x86 64 architecture (AMD or Intel) in an operational manner. The
+ system specific peripherals are are not specified other than being standard
+ components that are to be supported by the distribution kernel/\gls{os} (without
+ external packages/drivers). Acceptance is against the reference system
+ \emph{not} against the individual development systems.
+
+ This relaxation seems tollerable for the development systems as any final
+ results will be validated on the defined reference system.
+
+\textbf{Setup}
+
+ Basic setup of the test environment
+
+\begin{itemize}
+ \item Default instalation with some additional packages
+  \begin{itemize}
+   \item git-core
+   \item build-essentials, libncurses5-dev
+   \item kernel cross-tools as provided by kernel.org
+   \item All additional tools as defined
+   \item TODO: full list of latex packages
+  \end{itemize}
+ \item Netowork access (internet)
+ \item pre-exchanged DSA keys with server (project.osadl.org) - note that
+       this is currently de-scoped due to security issues - sharing a single key
+       over a wide range of instalations would not seem adviseable.
+ \item relevant repositories (sources and tools)
+\end{itemize}
+
+ Basically this is a PC connected to the internet via Ethernet running the
+ standrad IPv4/IPv6 protocols and the client services for ssh and git as
+ well as all basic tools installed.
+
+\subsubsection{Operational Criteria}
+
+ Operational accpetance criteria are based on standard operaitonal 
+ capabilities of GNU/Linux with the specific packages installed.
+
+  \begin{itemize}
+   \item \acrshort{gnu}/Linux operates stable with all intended interfaces operational 
+   \item Stability and performance is assessed by sucessful execution of \gls{ltp}
+   \item Compliance of interfaces is verified by execution of:
+    \begin{itemize}
+     \item git clone of SIL2LinuxMP repository
+     \item git clone of linux-stable tree from kernel.org
+     \item download of tool sources (sparse,coccinelle and kernel.org cross-tools)
+     \item ssh access to project.osadl.org with pre-exchanged keys
+           (postponed - see note above)
+     \item correct display of text files found in git repostiroy (language
+           support issues) by atleast one text editor available in the
+           default distribution.
+     \item correct compilation of the latex files to pdf
+     \item correct native and cross-build on linux-stable with
+           x86\_64\_defconfig and multi\_v7\_defconfig (arm)
+    \end{itemize}
+   \item All peripherals intended for use on the development system are 
+         operational with the default kernel (binary kernel provided in the
+         debian distribution)
+   \item Managability criteria are verified by:
+   \begin{itemize}
+    \item adding and removing of software packages 
+    \item a license compliance statement and the necessary packages/sources
+   \end{itemize}
+   \item Download, build and startup of the PREEMPT\_RT \gls{rtos} from source is reproduced in-house (from source)
+   \item Verify success of patch with cyclictest (no formal benchmark - it
+just needs to be in a sane range e.g. $\le$ 200 us)
+  \end{itemize}
+
+\subsubsection{Performance Criteria}
+
+ The performance criteria are based on current and resonably anticipated 
+ performance needs of the SIL2LinuxMP project. We explicitly state that 
+ if a particular acceptance criteria is considered unrealistic or simply 
+ excessive, this should be flagged and discussed - read the below performance 
+ requirements as wish-list at this point. An agreement on the final criteria 
+ based on technical discussion and justification of divergence will be 
+ re-issued by SIL2LinuxMP CM once agreed.
+
+  \begin{itemize}
+   \item Data chain up:
+    \begin{itemize}
+     \item PC to server
+    \end{itemize}
+   \item Data chain down:
+    \begin{itemize}
+     \item server to PC
+    \end{itemize}
+   \item Correctness of data chain:
+    \begin{itemize}
+     \item data verification
+    \end{itemize}
+  \end{itemize}
+
+ The evaluation success criteria are that all three scenarios functionally 
+ work that there is no data loss/corruptin on the up-tests/down-test during
+ the interfaces compliance testing (all tools and sources respectively
+ packages).
+
+ For the details of the test-process and execution steps see Appendix
+ "Acceptance Testing"

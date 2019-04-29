@@ -1,0 +1,122 @@
+
+Table B.2 - Dynamic analysis and testing
+
+1  Test case execution from boundary value analysis     C.5.4  R   HR
+2  Test case execution from error guessing              C.5.5   R   R
+3  Test case execution from error seeding               C.5.6  ---  R
+4  Test case execution from model-based test case       C.5.27  R   R
+   generation
+5  Performance modelling                                C.5.20  R   R
+6  Equivalence classes and input partition testing      C.5.7   R   R
+7a Structural test coverage (entry points) 100 % **     C.5.8  HR  HR
+7b Structural test coverage (statements) 100 %**        C.5.8   R  HR
+7c Structural test coverage (branches) 100 %**          C.5.8   R   R
+7d Structural test coverage (conditions, MC/DC) 100 %** C.5.8   R   R
+
+
+\subsubsection{Error guessing}
+
+\emph{Aim: To remove common programming mistakes.}
+           $[$ 61508-7 Ed 2 C.5.5 $]$
+
+\begin{itemize}
+ \item regression testing
+ \item interface FMEA based test-cases
+\end{itemize}
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: HAZOP/HW level FMEA TBD
+ \item SW:
+  \begin{itemize}
+   \item module level: regression testing, interface FMEA inputs
+   \item system level: TBD: system config-space (probably makes little sense
+                       as a missconfigured system does not have intrinsice
+                       fault-tollerance properties)
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Error seeding}
+
+\emph{Aim: To ascertain whether a set of test cases is adequate.}
+           $[$ 61508-7 Ed 2 C.5.6 $]$
+
+It is highly unclear if this aim is achievable due to the complexity of the
+elements (gut feeling this is achievable for busybox). Nevertheless FI would
+make a lot of sense if it can be resonably automated - for glibc some
+experiments with gdb cripts seem to show this is feasible, for the kernel
+literature indicates that it is of limited value (other than to produce a
+cosy feeling). 
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: TBD
+ \item SW:
+  \begin{itemize}
+   \item module level: FI via kprobs (kernel), gdb scripted for libc/busybox
+   \item system level: TBD: config space of launcher
+  \end{itemize}
+\end{itemize}
+
+Note that the assumption stated in C.5.6 most likely can not be a pplied to
+software elements of this complexity.
+
+\begin{verbatim}
+     Found seeded errors             Found real errors
+----------------------------- = ---------------------------
+Total number of seeded errors   Total number of real errors
+\end{verbatim}
+
+
+\subsubsection{Performance modelling}
+
+\emph{Aim: To ensure that the working capacity of the system is sufficient
+           to meet the specified requirements.}
+           $[$ 61508-7 Ed 2 C.5.20 $]$
+
+This is essentially the role of the Use-Case/DRM (The use-case for the
+static resources and DRM for transient behavior). The approach is to
+abstract the (business sensitive) deployment cases to abstract Use-cases in
+the form of defined microbenchmark sets from lmbench.  \footnote{lmbench 
+might seem a bit out-of-date but we believe it is still a highly suitable 
+set microbenchmarks for the Use-cases at hand}
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: only with respect to peripherals
+ \item SW:
+  \begin{itemize}
+   \item module level: NA
+   \item system level: Use-Case/DRM as defined "load-sets" of
+                       microbenchmarks.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Equivalence classes and input partition testing}
+
+\emph{Aim: To test the software adequately using a minimum of test data. The
+           test data is obtained by selecting the partitions of the input domain
+           required to exercise the software.}
+           $[$ 61508-7 Ed 2 C.5.7 $]$
+
+As noted in C.5.7 \emph{equivalence classes derived from the internal
+structure of the program -the equivalence class results are determined from
+static analysis of the program, for example the set of values leading to the
+same path being executed.} which is precisely what KLEE is doing by 
+translating internal variables into symbolic objects and then determining
+the input set needed to exercise all possible paths.
+
+For the POSIX API subset (permissible for safety-related containers) a set
+of test-cases (derived from the posixtestsuit) is proposed. This has
+\textbf{not} yet been effectively started, only some preliminary testign of
+this being feasible (technically and effort wise) have been conducted.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: TBD
+ \item SW:
+  \begin{itemize}
+   \item module level: KLEE based testing
+   \item system level: TBD if suitable for FCU penetration testing or not.
+  \end{itemize}
+\end{itemize}

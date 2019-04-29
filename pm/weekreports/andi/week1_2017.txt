@@ -1,0 +1,192 @@
+02.01.: init new year
+
+	setup dlcdm on a machine @Bullendorf
+
+	filedm ...
+
+	trying to get just hashes from git log -L but can't supress the output
+	of the diff... posted a question on stackoverflow
+
+	http://stackoverflow.com/questions/41427590/git-log-l-without-diff
+
+	so according to that answer this is marked as a /*TODO*/ in git source
+	code, because it is just a temporary hack. As I workaround I'll just grep
+	out the commit hashes instead of doing any modifcations to git or
+	something like that.
+
+	My first version for filedm data gather now just extracts filename + lines
+	from the gimple output and does the git log -L query for each line and
+	prints that to stdout:
+
+andi@sunnyside:~/working_git/linux-4.9_wt$ python3 get_line_hist.py 
+./include/linux/vmstat.h 127
+2244b95a7bcf8d24196f8a3a44187ba5dfff754c
+f6ac2354d791195ca40822b84d73d48a4e8b7f2b
+./include/linux/vmstat.h 128
+2244b95a7bcf8d24196f8a3a44187ba5dfff754c
+f6ac2354d791195ca40822b84d73d48a4e8b7f2b
+./include/linux/compiler.h 24
+ad315455d396a1cbcb2f9fdd687b7e1b26b789e7
+ca5ecddfa8fcbd948c95530e7e817cee9fb43a3d
+./include/linux/compiler.h 25
+ad315455d396a1cbcb2f9fdd687b7e1b26b789e7
+ca5ecddfa8fcbd948c95530e7e817cee9fb43a3d
+./include/linux/vmstat.h 242
+52b6f46bc163eef17ecba4cd552beeafe2b24453
+....
+
+	This is *really* slowly -- I timed two examples which took about 5minutes
+	PER LINE!!!! ... this will take FOREVER!
+
+	to get an estimate, I restarted the run, always printing the duration of
+	the last git query along with the data:
+
+andi@sunnyside:~/working_git/linux-4.9_wt$ tail -f lhist.out 
+./include/linux/vmstat.h 127
+2244b95a7bcf8d24196f8a3a44187ba5dfff754c
+f6ac2354d791195ca40822b84d73d48a4e8b7f2b
+duration:  0:05:03.052011
+./include/linux/vmstat.h 128
+2244b95a7bcf8d24196f8a3a44187ba5dfff754c
+f6ac2354d791195ca40822b84d73d48a4e8b7f2b
+duration:  0:04:52.142968
+./include/linux/compiler.h 24
+ad315455d396a1cbcb2f9fdd687b7e1b26b789e7
+ca5ecddfa8fcbd948c95530e7e817cee9fb43a3d
+duration:  0:04:45.115425
+./include/linux/compiler.h 25
+ad315455d396a1cbcb2f9fdd687b7e1b26b789e7
+ca5ecddfa8fcbd948c95530e7e817cee9fb43a3d
+duration:  0:04:43.969842
+./include/linux/vmstat.h 242
+52b6f46bc163eef17ecba4cd552beeafe2b24453
+duration:  0:04:47.440051
+....
+
+03.1.:
+
+	Expanding the gcc-plugin for cyclomatic complexity in Linux Kernel
+	specifically I want to add the information for the start/end line of
+	the function (to calculate the nr. of lines in the function).
+
+	Adding the start line is trivial, just add xloc.line to the fprintf.
+
+	adding the end line is a problem.
+
+	I thought that because DECL_ of a C-funciton is "forwareded" to the
+	definition that I can just use the source_range and m_start und
+	m_finish and that's it... But that's not working as that returns
+	the start/end of the declaration (so the same line, but and the
+	start/end column of the declaration):
+
+...
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:317,1-317,1:PageSwapCache
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:327,1-327,1:PageMlocked
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:346,1-346,1:PageHWPoison
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:384,28-384,35:PageAnon
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:410,1-410,1:PageKsm
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:434,29-434,45:__SetPageUptodate
+Cyclomatic Complexity 1 ./include/linux/page-flags.h:609,1-609,1:PageTransCompound
+Cyclomatic Complexity 1 ./include/linux/page_ref.h:104,20-104,31:page_ref_inc
+Cyclomatic Complexity 1 ./include/linux/page_ref.h:136,19-136,39:page_ref_dec_and_test
+Cyclomatic Complexity 1 ./arch/x86/include/asm/pgtable.h:97,19-97,27:pte_dirty
+Cyclomatic Complexity 2 ./arch/x86/include/asm/pgtable.h:103,19-103,27:read_pkru
+Cyclomatic Complexity 1 ./arch/x86/include/asm/pgtable.h:116,19-116,27:pte_young
+...
+
+04.01.:
+
+	commidm -- integrate all toolis into a single commitdm.py top-level tool
+		that uses modules from commitdm_lib
+
+	filedm -- get cyclomatic complexity data from kernel into the database.
+
+05.01.:
+
+	filedm ... rewrite -- pull projects management into it's own django application
+	and add another level of configuration fo projects, where you can for each project
+	have multiple configurations (e.g. configuration files) that analyzed on a 
+	file level. With that it is possible to do the file-level analyses for
+	multiple version of the same repository (e.g. allnoconfig, allyesconfig,
+	i7_minimal_config)  OR have do it e.g. daily on linux-next (not sure if that
+	makes sense, but it certainly is a possibility)
+
+	Also adapted the cyclomatic complexity data work I did yesterday to that
+	new model.
+
+06.01.:
+
+	meeting @Bullendorf; notes:
+
+	
+	Tag1: Vorträge 
+			Intel - ??
+
+			Hitatchi -- small world problems
+
+			Kernel DLC
+
+			DLCDM Overview
+
+			R Basics
+
+	Tag2:  
+		simple poisson model (generate random data)
+
+		4.1 daten (+ 4.4 daten) -- in lineares Modell fitten
+					-- in Poisson Modell fitten
+
+		Konfidenzintervalle (erst lineare Modelle -- die sind
+			zwar nicht Sinnvoll, aber als erste Abschätzung)
+
+		Konfidenzintervalle Poissonmodell -- bootstrapping auf
+			den Daten (Erklärung)
+
+		Simulation
+
+		Overdispersion
+
+		Non-Independence ?
+
+		Modell over Levels or Dates? Korrelation ok, aber nicht ganz gut!
+
+		Mitigation of Overdispersion --> negative Binomial
+
+		generalize bootstrapping to negative binomial
+
+	        Explaination and Analysis of Overdispersion	
+	
+		Prediction --> Damit haben wir ein sauberes selection criteria
+				für den Kernel.
+
+	Tag3:
+		Bayesian Model -- Entwicklung Fault Rate + Fault Age
+
+		separation into two models, one for short(er) term models and one
+		for long-term bugs.
+
+
+	TODO: put historic into dlcdm on 106.	
+
+R Modules:
+
+	do-parallel
+
+
+	Impact analysis first on commits (give a list of commit for a given
+	.config) -- later refine to hunks.
+
+	TODO: add lines added/removed, files changed to commit_data.csv
+
+	do v4.4 : allnoconfig, i7_minimal_config, ... on 106
+
+07.01.:
+	after a mail by Darren I looked at src/investigation/kernel/namespaces
+	to find out that there are some dead links in the scripts. I did a quick
+	fix so it builds and seems to be working again, sent a request to test
+	to hofrat and Darren.
+
+	added the R-packages to the live-dvd as requested by hofrat and test
+	build.
+
+	

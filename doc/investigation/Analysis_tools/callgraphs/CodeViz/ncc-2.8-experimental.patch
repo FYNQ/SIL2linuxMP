@@ -1,0 +1,128 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..b25c15b
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++*~
+diff --git a/Makefile b/Makefile
+index 545b445..d704dcc 100644
+--- a/Makefile
++++ b/Makefile
+@@ -2,7 +2,8 @@
+ # these are set by config
+ CC = g++
+ DESTDIR ?= /usr
+-LCFLAGS = -g -O2
++LCFLAGS = -g -O2 -Wall -Wextra
++LCFLAGS += -Wno-write-strings -Wno-parentheses -Wno-empty-body -Wno-unused-variable -Wno-unused-parameter
+ BINDIR = ${DESTDIR}/bin
+ MANDIR = ${DESTDIR}/share/man
+ INCLUDEDIR = ${DESTDIR}/include
+diff --git a/cdb.C b/cdb.C
+index 68f1470..fd89b33 100644
+--- a/cdb.C
++++ b/cdb.C
+@@ -1154,7 +1154,7 @@ void show_lookups ()
+ ***************************************************************************/
+ 
+ class aeqn {
+-	Symbol txt [1024];
++	Symbol txt [1024*256];
+ 	int txti;
+ 	void prstruct (RegionPtr);
+ 	void prarr (int,int*);
+diff --git a/main.C b/main.C
+index 289294d..051f896 100644
+--- a/main.C
++++ b/main.C
+@@ -111,9 +111,11 @@ int main (int argc, char **argv)
+ 	// lexical analysis
+ 	yylex_open (preprocfile);
+ 
++#if 0
+ 	// unlink NCC.i if not -ncspp
+ 	if (preprocfile == PREPROCESSOR_OUTPUT)
+ 		unlink (preprocfile);
++#endif
+ 
+ 	// sum up into the big normalized array of tokens
+ 	make_norm ();
+diff --git a/nccnav/.gitignore b/nccnav/.gitignore
+new file mode 100644
+index 0000000..45866a8
+--- /dev/null
++++ b/nccnav/.gitignore
+@@ -0,0 +1 @@
++/nccnav
+diff --git a/nccnav/Makefile b/nccnav/Makefile
+index 37a4055..d0544c2 100644
+--- a/nccnav/Makefile
++++ b/nccnav/Makefile
+@@ -1,12 +1,13 @@
+ 
+ CC = g++
+-LCFLAGS = -Wall -g
++LCFLAGS = -g -O2 -Wall -Wextra
++LCFLAGS += -Wno-write-strings -Wno-narrowing -Wno-parentheses -Wno-sign-compare -Wno-unused-parameter
+ CFLAGS = $(LCFLAGS) -c -g
+ 
+ OBJDIR = ../objdir
+ 
+ $(OBJDIR)/nccnav: nccnav.C $(OBJDIR)/dbstree.o $(OBJDIR)/inttree.o
+-	$(CC) -g nccnav.C -I.. -lncurses -o nccnav $(OBJDIR)/dbstree.o $(OBJDIR)/inttree.o
++	$(CC) $(LCFLAGS) nccnav.C -I.. -lncurses -o nccnav $(OBJDIR)/dbstree.o $(OBJDIR)/inttree.o
+ 
+ $(OBJDIR)/dbstree.o: ../dbstree.[Ch]
+ 	$(CC) $(CFLAGS) ../dbstree.C -c
+diff --git a/objdir/.gitignore b/objdir/.gitignore
+index e69de29..c3985cc 100644
+--- a/objdir/.gitignore
++++ b/objdir/.gitignore
+@@ -0,0 +1,2 @@
++/*.o
++/ncc
+diff --git a/parser.C b/parser.C
+index b13f617..da723da 100644
+--- a/parser.C
++++ b/parser.C
+@@ -1375,6 +1375,12 @@ static NormPtr compound_statement (NormPtr p)
+ static NormPtr __asm___statement (NormPtr p)
+ {
+ 	NormPtr ast = p + 1;
++
++	if ((CODE [p] == RESERVED_goto) || (CODE [p] == RESERVED_volatile)) {
++		p++;
++		ast++;
++	}
++
+ 	if (CODE [p] != '(') syntax_error (p, "__asm__ '('");
+ 	p = skip_parens (p);
+ 	if (CODE [p++] != ';') syntax_error (p, "asm() ';'");
+diff --git a/preproc.C b/preproc.C
+index 9a1d9ee..7283fc3 100644
+--- a/preproc.C
++++ b/preproc.C
+@@ -165,6 +165,13 @@ static void nccar_x (int argc, char **argv)
+ 	if (OUTF) fclose (OUTF);
+ }
+ 
++static bool istmp (char *f)
++{
++	int i = strlen (f);
++	if (i < 4) return false;
++	return (strcmp(&f[i-4], ".tmp") == 0);
++}
++
+ static void nccar (int argc, char **argv)
+ {
+ 	/*
+@@ -187,7 +194,7 @@ static void nccar (int argc, char **argv)
+ 		fprintf (stderr, "nccar: Nothing to do\n");
+ 	} else {
+ 		for (i = 1; i < 5 && i < argc; i++)
+-			if (isobj (argv [i]))
++			if (isobj (argv [i]) || istmp(argv[i]))
+ 				break;
+ 
+ #define TMPARCH "tmp.nccarchive"

@@ -1,0 +1,55 @@
+27.10.: -> finish up on OGSN requirements
+
+30.10.:
+	-> rmtoo:
+		add requirements type "safety requirement"
+		start integration of ArguedByTag
+
+	-> review pm/pm_docs/RMTOOAR mostly testing.tex, quickly scanned
+		all other parts.
+
+		"The assessment is based on applying RMTOO to OGSN (SIL2LinuxMP tools development for GSN)
+		as well as review of code, documentation and community interface activities."
+		=> should we also add "previous experience by advising authority TÜV Süd" as another
+		assesment criteria?
+
+		"The tool is stand-alone in the sense that interaction with other tools is on a file basis and it does
+		 not depend on internal behaviors of other tools (e.g. git)."
+		==> not sure, if this is actually true, as we are planning to
+			have checkers that act on both -- RMTOO input files
+			and OGSN files. what happens if RMTOO changes in a future
+			version, and the input file format is quite different,
+			then the other tools need to change as well.
+
+		"RMTOO is integrated in the live-DVD (v24)"
+		==> first of all, I don't even have a v24 ... at least in git
+			the version was never bumped to v24 :-(
+		==> we decided to stick with v23!??
+
+		==> rewrite it to "RMTOO v23 is integrated in the ..."
+
+
+		"maintainer: Andreas Florath <sf@flonatel.org>"
+		==> should be: andre@florath.net
+
+
+		"last modification: Release 23 March 12, 2012 (home-page), Release 24 Mar 26, 2012 (github)
+bug fix release"
+		==> the github account of florath was made on april 8th 2015 ... and according to:
+https://github.com/florath/rmtoo/releases
+the latest release hast tag v23 .
+
+		"Branches: for each version (branch names == tag v23,v22...)"
+		==> I don't think so. According to my git repo, there are only
+		3 branches (master, outputasmodule and documentation/readme_fix),
+		I only see the master tree and the realeases are just tagged,
+		but NOT individtual branches..
+
+		What I am missing in the Pro list is, that the code is well documented, and
+		that there is a requirement for everything (again mainatined in rmtoo).
+		With the development rule being that the requirement must be
+		added before a new feature may be added.
+
+
+		What is missing in the testing section, are the unittests of rmtoo,
+		I am still having some problems with thos (16 of 230 tests fail...) but I guess that can be fixes.

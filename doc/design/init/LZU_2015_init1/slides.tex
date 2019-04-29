@@ -1,0 +1,377 @@
+
+\section{Init intro}
+
+\begin{frame}                                                                   
+\frametitle{Init history}
+\begin{itemize}
+ \item Simple init (1969) - single script + getty processes
+  \begin{itemize}
+   \item initially  /etc/rc + /etc/ttys
+   \item very simple/very limited
+   \item adding new SW mandated editing core files !
+  \end{itemize}
+ \item BSD Init (1970s) - /etc/rc -$>$ further scripts including
+  \begin{itemize}
+   \item site scripts (e.g. rc.local)
+  \end{itemize}
+ \item NetBSD 1.5/ FreeBSD 5.0 fully modular
+  \begin{itemize}
+   \item scripts in /etc/rc.d - inittab is no longer edited
+   \item explicid dependencies (not file name ordering!)
+  \end{itemize}
+ \item AT\&T System V-Style Inits (1980) - adds the runlevels - the actual
+  \begin{itemize}
+   \item meaning of runlevels is though distribution specific
+  \end{itemize}
+\end{itemize}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Init variants}
+
+\begin{itemize}
+ \item brute force /bin/sh script
+ \item busybox - a simplified sysV init for ramdisks and embedded systems
+  \begin{itemize}
+   \item etc/inittab + etc/init.d/rcS
+   \item simple monitoring loop 
+   \item delivers status of processes and can report errors
+   \item simplified inittab format
+   \item http://busybox.net
+  \end{itemize}
+ \item minit - non-standard, parallel, embedded init
+  \begin{itemize}
+   \item no use of sockets (rather uses in/out fifos)
+   \item exlicit dependencies in /etc/minit/services.depends
+   \item explicit respawns in /etc/minit/services.respawn
+   \item limited paralell start
+   \item http://www.fefe.de/minit/
+  \end{itemize}
+ \item dmd (service-oriented similar to upstart)
+  \begin{itemize}
+   \item dependency-based system 
+   \item for any POSIX-like system 
+   \item alpha releases: http://alpha.gnu.org/gnu/dmd/ (
+   \item home: http://www.gnu.org/software/dmd/
+  \end{itemize}
+  systemd - evolutionary system level sefldestruct
+  \begin{itemize}
+   \item built on dbus
+   \item relies on cgroups
+  \end{itemize}
+\end{itemize}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Process hierarchie root - init}
+  
+\begin{itemize}
+ \item need a starting point
+ \item hierarchie inherrits properties
+ \item connects to the kernel
+ \item manage the hierarchy (child/sibling processes)
+ \item coordinate system level mode changes.
+\end{itemize}
+\end{frame} 
+
+\begin{frame}[fragile] 
+\frametitle{Process hierarchy - example}
+
+\tiny{
+\begin{verbatim}
+init-+-acpi_fakekeyd
+     |-acpid
+     |-atd
+     |-avahi-daemon---avahi-daemon
+     |-bluetoothd
+     |-6*[getty]
+     |-lighttpd
+     |-mcelog
+     ...
+     |-rsyslogd---3*[{rsyslogd}]
+     |-sshd-+-3*[sshd---sshd---bash]
+     |      |-sshd---sshd---bash---vi
+     |      `-sshd---sshd---bash-+-more
+     |                           `-pstree
+     |-tor
+     `-udevd---2*[udevd]
+\end{verbatim}}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{The init process}
+
+\begin{itemize}
+ \item LSB specification for init
+  \begin{itemize}
+   \item System V type init specifications: https://refspecs.linuxbase.org/LSB\_3.1.0/LSB-generic/LSB-generic/iniscrptact.html
+   \item runlevel concept 
+   \item defined action types
+   \item managed dependencies
+  \end{itemize}
+ \item Single Unix specifications
+  \begin{itemize}
+   \item does not cover init - but intit should be using compliant calls only !
+   \item http://www.opengroup.org/onlinepubs/009695399/nfindex.html
+  \end{itemize}
+ \item No standard environment !
+ \item No standardization of runlevels
+\end{itemize}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Why it is needed}
+
+\begin{itemize}
+ \item transition to user-space in a safe/secure manner
+ \item single starting point for process hierarchy
+ \item management of orphaned processes
+ \item management of service dependencies 
+ \item controlled transition of system modes
+\end{itemize}
+
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{How init works}
+
+\begin{itemize}
+ \item runtime communication with the kernel
+  \begin{itemize}
+   \item Why the kernel must panic if init dies
+  \end{itemize}
+ \item inittab 
+ \item runlevels and why they are obsoltet
+ \item SysV init scalability issues - serial execution
+\end{itemize}
+\end{frame} 
+
+\begin{frame}[fragile]
+\frametitle{Problems with init - man 8 init}
+
+\tiny{
+\begin{verbatim}
+       Init assumes that processes and descendants of processes remain in  the
+       same  process group which was originally created for them.  If the proâ
+       cesses change their group, init can't kill them and you may end up with
+       two processes reading from one terminal line.
+
+       On  a  Debian  system,  entering  runlevel 1 causes all processes to be
+       killed except for kernel threads and the script that does  the  killing
+       and other processes in its session.  As a consequence of this, it isn't
+       safe to return from runlevel 1 to a multi-user runlevel:  daemons  that
+       were  started  in runlevel S and are needed for normal operation are no
+       longer running.  The system should be rebooted.
+\end{verbatim}}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{What it provides (restart)}
+
+Transition from kernel to init
+\begin{itemize}
+ \item setup I/O prep, resources
+ \item How is init launched -$>$ code
+ \item handling errors
+ \item What init to actually run -$>$ kernel commandline
+ \item extending the environment of init init -e VARIABLE=VALUE (not on debian)
+\end{itemize}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{What happens to the kernel? }
+
+\begin{itemize}
+ \item bcommes a -$>$ dormant "process"
+ \item "woken"
+  \begin{itemize}
+   \item async -$>$ interrupts 
+   \item sync -$>$ system calls
+   \item returns via signals
+  \end{itemize}
+ \item if init returns at any point -$>$ back in the kernel -$>$ panic
+\end{itemize}
+
+Note that this model is ignoring kernel threads - so the kernel need not be
+purely event driven.
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Security issues with init}
+
+\begin{itemize}
+ \item init environment
+ \item bounded restart rate (respawning too fast)
+ \item init= on the kernel commandline
+ \item init transitions with "half-done" services
+\end{itemize}
+\end{frame} 
+
+\begin{frame}[fragile]
+\frametitle{Minimal init flow}
+
+\begin{verbatim}
+  kernel: init/main.c
+          -> exec
+           -> vfs read 
+            -> transition to /sbin/init
+             -> ld-linux.so
+              -> libc
+               -> read inittab
+                -> fork/wait loop
+\end{verbatim}
+
+how could you trace this ? think about it.
+
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Minimal init code}
+
+\begin{itemize}
+ \item setup signal handlers
+ \item check for inittab -$>$ read it
+ \item parse inittab -$>$ cache it
+ \item iterate over actions list
+ \item wait for child signal
+ \item check which child exited -$>$ conditional restart
+ \item on shutdown -$>$ terminate all and exit
+\end{itemize}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{src/init.c code}
+
+see unix\_prog/src/init.c
+
+\begin{itemize}
+ \item Limitations 
+  \begin{itemize}
+   \item well its ugly !
+   \item security (number of arguments, environment, etc...)
+   \item handling of signals - oops !
+  \end{itemize}
+  Things to fix
+  \begin{itemize}
+   \item the parser is horible !
+   \item support of other keywords (see inittab/docs)
+   \item tty initialization - not complete - should this be here ?
+   \item error handling of course.
+  \end{itemize}
+\end{itemize}
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Signals to init (debian sysvinit)}
+
+\begin{itemize}
+  \item user -$>$ deied
+  \item root -$>$ can signal (kill -0 1)
+  \item SIGHUP - reread /etc/inittab (telinit q)
+  \item SIGUSR1 - close/re-open controlfifo in /run/initctl
+  \item SIGINT - same as $<$CNTR$>$-$<$ALT$>$-$<$DEL$>$
+  \item SIGWINCH -$>$ kbrequest action
+    \sf{see: http://www.gnu.org/software/libc/manual/html\_node/Miscellaneous-Signals.html\#Miscellaneous-Signals} 
+\end{itemize}
+\end{frame} 
+
+\section{Homework}
+
+\begin{frame}                                                                   
+\frametitle{Some reading}
+
+\begin{itemize}
+ \item http://busybox.net/~vda/init\_vs\_runsv.html -$>$ http://smarden.org/runit/
+ \item man 8 init
+ \item https://refspecs.linuxbase.org/LSB\_3.1.0/LSB-generic/LSB-generic/iniscrptact.html
+\end{itemize}
+
+ There are of course a number of UNIX books that also contain infos on init 
+just make sure you know what flavour you are reading up on !
+
+\end{frame} 
+
+\begin{frame}                                                                   
+\frametitle{Homework}
+
+\begin{itemize}
+ \item team 1: current unix\_prog src/init - tty setup -$>$ extract a simple getty
+ \item team 2: define a simple inittab format (evaluate busybox init and simplify)
+ \item team 3: parser - design a real parser for a simple inittab -$>$ susV inittab subset/busybox init
+ \item all: integrate and test in qemu.
+\end{itemize}
+ 
+ This homework is about team-work within the teams and coordination between
+the teams - try it on your own and you will fail!
+ 
+ check it in with proper name/email in git configured ! and use a resonable
+commit messsage or I will ignore you.
+
+\end{frame}
+
+\section{systemd rant}
+
+\begin{frame}                                                                   
+\frametitle{History}
+
+\begin{itemize}
+ \item builds on concepts of launchd (MAC OSX
+ \item Solaris SMF (Service Management Facility)
+ \item Started April 2010
+ \item Merged in Fedora, openSUSE, Ubuntu, etc. and as of release 8 in Debian
+ \item sd-bus integrated since version 221 of systemd supporting both kdbus and
+       dbus1 (Note D-bus is an IPC-Framework for the needs of desktop-systems)
+\end{itemize}
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{What systemd provides}
+
+\begin{itemize}
+ \item systemd is Linux specific (relies on kernel functionality)
+ \item Can run as init (kind of)
+ \item Can run as daemon management isntance without being init - in
+       \textbf{THAT} mode systemd would be just fine.
+ \item start, monitor, halt daemonsa dn processes, demand launch services
+\end{itemize}
+\end{frame}
+
+\begin{frame}                                                                   
+\frametitle{dbus}
+
+ What does dbus have to do with it ?
+ dependency management 
+
+\begin{itemize}
+ \item run full parallel startup 
+ \item buffer messages for service before it is tarted
+ \item VFS request "queuing" via autofs
+ \item defered services - event driven (for rare services which previously was
+       handled by e,g. inetd)
+ \item even if systemd has its own dbus now - the requirements come from the
+       desktop "world".
+\end{itemize}
+
+...but if we make no mistakes in Linux how can we improve in the future ?
+
+\end{frame}
+
+\begin{frame}[fragile] 
+\frametitle{Why systemd is evil}
+
+\begin{itemize}
+  \item https://wiki.freedesktop.org/www/Software/systemd/
+  \item unix rule violation:
+\begin{verbatim}
+    do one thing - do it well
+    do 5 things to go to hell
+\end{verbatim}
+  \item too complex, too invasive
+  \item the kernel is not desktop specific it is thus not
+    a good idea to weave desktop needs into a system interface.
+\end{itemize}
+
+ That said - sysV init \textbf{does} have its problems.\\
+ ...and you may ignore me when Im in rant mode.
+\end{frame}
+

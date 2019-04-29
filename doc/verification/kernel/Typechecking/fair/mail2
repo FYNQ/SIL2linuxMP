@@ -1,0 +1,17 @@
+
+script: check_for_signature_return_match2.cocci
+./kernel/sched/fair.c:4811 WARNING: return of wrong type  
+	int != unsigned long, 
+
+config: x86_64_defconfig 
+
+file:
+ 0001-sched-remove-implicit-unsigned-long-int-unsigned-lon.patch
+
+mail: sched:
+ --to="Ingo Molnar <mingo@redhat.com>" --cc="Peter Zijlstra <peterz@infradead.org>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+
+finding:
+ possible overflow of group_usage

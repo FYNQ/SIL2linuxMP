@@ -1,0 +1,149 @@
+
+\section{Distribution/buildenv testing}
+
+The development environment for SIL2LInuxMP is provided in the form of a
+installable media (e.g. live-DVD) that is to be rebuildable. 
+
+The testcriteria and procedures for the development environment distribution
+are stated below and shall be appropriately confirmed in the respective 
+distribution report.
+
+\subsection{Testing of development environment}
+
+ The objectives of the distribution testing is to ensure that:
+
+\begin{itemize}
+ \item The build environment is well defined 
+ \item The infrastructure provided to participants is complete and 
+       reproducible and that all participants thus have access to the 
+       same information with respect to the SIL2LinuxMP project.
+ \item The build environment is self-contained with respect to rebuilding 
+       it self from scratch.
+ \item The overall project risk by utilizing the selected distribution is
+       tollerable.
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ For each of the test targets the goals are given and the specific
+ process is to specified in the respective assessment report.
+
+\begin{itemize}
+ \item Build of SIL2LinuxMP specific documents
+ \item Development tools install
+ \item Developmetn tools execution
+ \item Package rebuild
+ \item Distribution media rebuild
+\end{itemize}
+
+
+\subsubsection{Testing of buildenv documents}
+
+ Objective: Verification of document accessibility from source.
+            Tools work and dependencies are satisfied - outputs generated
+            are usable.
+
+\begin{itemize}
+ \item Testig of repository access
+  \begin{itemize}
+   \item Update SIL2LinuxMP with specific key
+   \item Rebuild a representative set of documents
+   \item Acceptance: 
+    \begin{itemize}
+     \item Rebuild of basic pm\_docs documents works correctly (manual 
+           inspection)
+     \item Rebuild of representative presentation material works correctly 
+           (manual inspection)
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Testing of buildenv tools install}
+
+ Objective: verify the availability and functionality of the basic toolchain
+            including build tools and basic V\&V tools.
+
+\begin{itemize}
+ \item Testig of repository
+  \begin{itemize}
+   \item Update linux-stable tree
+   \item Clone linux-stable tree locally
+  \end{itemize}
+ \item tools
+  \begin{itemize}
+   \item Install core-tools (gcc,gdb)
+   \item Build/install rmtoo
+   \item Build sparse
+   \item Install sparse as user
+   \item Build coccinelle
+   \item Install coccinelle as user
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Testing of buildenv - rt and kernel build}
+
+ Objective: verify the local repositories and the basic build as well as
+            V\&V tools
+
+\begin{itemize}
+ \item Clone of repositories
+  \begin{itemize}
+   \item local 
+   \item remote
+  \end{itemize}
+ \item Patch kernel for RT\_PREEMPT
+  \begin{itemize}
+   \item Rebuild kernel as debian package
+   \item Install and reboot into rt kernel
+   \item Clone rt-tests repository
+   \item Build rt-tests
+   \item Run rt-tests
+   \item Record rt-tests for idle and loaded system
+  \end{itemize}
+ \item Cross-build check for arm
+  \begin{itemize}
+   \item Confirgure for multi\_v7\_defconfig
+   \item Build binary for multi\_v7\_defconfig 
+  \end{itemize}
+\end{itemize}
+ 
+\subsubsection{Testing of buildenv - tools execution}
+
+ Objective: verify that core V\&V tools execute on the kernel tree for a 
+            known kernel version. 
+
+\begin{itemize}
+ \item Run rmtoo on specified test-cases
+  \begin{itemize}
+   \item rmtoo for rmtoo requirements
+  \end{itemize}
+ \item Run tools on specified kernel version
+  \begin{itemize}
+   \item compiler diangostics (warnings)
+   \item coccinelle on entire kernel
+   \item sparse on entire kernel
+   \item checkpatch.pl on a defined set of files
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{testing of packet-level rebuild}
+
+ Objective: ensure that the individual packages can be rebuilt on the 
+            installed reference system.
+
+\begin{itemize}
+ \item rebuild of bash,glibc,gcc
+ \item test-instalation using the rebuilt packages
+\end{itemize}
+
+\subsubsection{testing of distribution rebuild}
+
+ Objective: ensure that the buildenv based install can regenerate the
+            buildenv install media ensuring that all relevant sources 
+            to reproduce results are locally available.
+
+\begin{itemize}
+ \item Rebuild of install media
+ \item Boot into regenerated install media
+\end{itemize}
+

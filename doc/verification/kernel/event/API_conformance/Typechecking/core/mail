@@ -1,0 +1,29 @@
+
+kernel/events/core.c:7163 WARNING: return of wrong type 
+         ssize_t != size_t
+kernel/events/core.c:7181 WARNING: return of wrong type 
+         ssize_t != size_t
+
+ssize_t is long size_t is unsigned long !
+
+script: check_for_signature_return_match2.cocci
+
+config: any
+
+file:
+
+mail:
+
+sent:
+
+finding:
+both cases in perf_event_mux_interval_ms_store -> tools - not that critical
+
+notes:
+further this looks like dead code - never referenced in the kernel
+count (which is size_t) is actually never used - so this returns 0
+on success (kstrtoint returns 0 on success)
+but buf is expected to pass astleast 1 (or -EINVAL will be returned)
+count is not only not used but never checked so it could be negative
+after conversion....
+

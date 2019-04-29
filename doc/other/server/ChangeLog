@@ -1,0 +1,129 @@
+## projects.osadl.org /root/ChangeLog
+
+Mar 7 2015 (hofrat)
+
+Adding generic user git (GIT Master)
+setting up ssh keys.
+Adding hofrat
+setting up ssh keys - TODO: disable password access ?
+
+git init in /home/git/SIL2LinuxMP
+
+Mar 8 2015 (hofrat)
+
+initial setup source
+[Debian GNU/Linux 7.8.0 _Wheezy_ - Official amd64 DVD Binary-1 20150110-14:43]/ wheezy contrib main
+initial package list recorded and added to git
+(initial.package.list)
+
+March 15 2015 (hofrat)
+new user siro set up
+DSA key added and private work repo cloned
+
+March 17 2015 (hofrat
+new user georg set up
+DSA key added
+Root access via DSA added
+
+
+## Wed Mar 25 16:21:01 CET 2015 ## georg
+## we want to keep track of packages and config files
+apt-get install etckeeper
+ssh-keygen -N '' -f /root/.ssh/gitolite ## admin key
+## we manage git repositories with ssh keys
+apt-get install gitolite
+dpkg-reconfigure gitolite ## gitolite ## /home/gitolite ## /root/.ssh/gitolite.pub
+ln -s authorized_keys /home/gitolite/.ssh/authorized_keys2
+usermod --append --groups git georg
+
+## Sat Mar 28 00:01:26 CET 2015 ## georg
+root@projects:~# apt-get update
+root@projects:~# apt-get upgrade
+root@projects:~# dpkg --list > dpkg-list-2015-03-28
+
+## Tue Mar 31 17:22:33 CEST 2015 ## georg
+root@projects:~# passwd --lock siro ## shall use gitolite instead
+root@projects:~# mv /home/siro/.ssh /home/siro/NO.ssh ## disable ssh too
+root@projects:~# passwd --lock georg ## bad password, i only use ssh pub key
+root@projects:~# passwd --lock git ## bad password
+root@projects:~# passwd --lock hofrat ## bad password
+
+## Wed Apr  1 19:18:16 CEST 2015 ## georg
+root@projects:~# passwd --lock status
+root@projects:~# ## removed everybody from group git
+root@projects:~# usermod --append --groups sudo cbe
+root@projects:~# usermod --append --groups sudo hofrat
+root@projects:~# usermod --append --groups sudo georg
+root@projects:~# passwd --unlock georg ## needed for sudo, good password now
+root@projects:~# mv /home/{git,siro,status,hofrat/SIL2LinuxMP} TRASH
+
+## Wed Apr  1 23:47:03 CEST 2015 ## georg
+root@projects:~# ## etckeeper backup for georg
+root@projects:~# (cd /home/georg && git clone --mirror /etc)
+root@projects:~# chown georg:root /home/georg/etc.git
+root@projects:~# chmod 0750 /home/georg/etc.git
+root@projects:~# (cd /home/georg/etc.git && git remote update)
+
+## Thu Apr  2 00:06:28 CEST 2015 ## georg
+root@projects:~# for i in sendmail ntp samba winbind cups openbsd-inetd minissdpd mysql postgresql avahi-daemon gdm3 exim4 nfs-kernel-server nfs-common rpcbind; do service $i stop; update-rc.d $i disable; done
+root@projects:~# etckeeper commit
+root@projects:~# ## cleared /var/log/mail* ## over 400MB
+
+## Thu Apr  2 01:22:58 CEST 2015 ## georg
+## authorized_keys2: is obsolete since 2001, use authorized_keys instead:
+## http://marc.info/?l=openssh-unix-dev&m=100508718416162
+root@projects:~# ln -s /root/.ssh/authorized_keys2 /root/.ssh/authorized_keys
+root@projects:~# for i in cbe georg gitolite hofrat; do ln -s /home/$i/.ssh/authorized_keys2 /home/$i/.ssh/authorized_keys; chown --no-dereference $i:$i /home/$i/.ssh/authorized_keys*; done
+root@projects:~# ## fixed /etc/ssh/sshd_config, git commit
+root@projects:~# service ssh reload
+root@projects:~# ## tested it, mv all key2 key, chmod 0600 user:user
+
+## Thu Apr  2 02:07:29 CEST 2015 ## georg
+root@projects:~# service ssh reload ## no more root, user with pub key only
+root@projects:~# passwd --unlock hofrat ## for sudo, TODO better password
+
+## Thu Apr  2 02:26:19 CEST 2015 ## georg
+root@projects:~# apt-get update
+root@projects:~# apt-get upgrade
+root@projects:~# apt-get install vim
+root@projects:~# apt-get install ntpdate
+root@projects:~# apt-get install iptables-persistent
+root@projects:~# service iptables-persistent reload
+
+## Thu Apr  2 14:12:43 CEST 2015 ## georg
+root@projects:~# service munin-node restart ## disabled ntp and sendmail
+
+## Thu May 14 14:58:01 CEST 2015 ## georg
+root@projects:~# apt-get install ircd-hybrid
+root@projects:~# ## TODO hybserv? /etc/ircd-hybrid/ /var/log/ircd/
+
+## Tue May 19 22:40:45 CEST 2015 ## georg
+## NOTE concerning /etc/ssh/sshd_config port 443
+## at present sshd is running both on port 2200 and port 443, because KUKA cant use 2200.
+## furthermore, we may also need port 80, because of corporate firewall issues.
+## therefore, we cant run apache on this machine. it isnt really used right now, so we disable it.
+root@projects:~# service apache2 status ## Apache2 is NOT running.
+root@projects:~# update-rc.d apache2 disable
+
+## Tue May 19 22:40:45 CEST 2015 ## georg
+## NOTE: originally i wanted to use /usr/sbin/nologin or /bin/false, but this didnt work
+## so, i need to specify a valid shell, just like gitolite also has a valid shell.
+## NOTE: didnt want to set a password, but ssh doesnt work with locked accounts
+## NOTE: nopasswd shouldnt be a problem, because we have ssh pub key auth only
+## NOTE: also removed port 6667 from iptables
+## NOTE: also, ircd is running on localhost only now, instead of all interfaces
+## TODO: ircd operator security, see root@localhost stuff in the config file
+root@projects:~# useradd --create-home --shell /bin/bash tunnel ## argh, irc already exists
+root@projects:~# echo tunnel:nopasswd | chpasswd
+root@projects:~# mkdir /home/tunnel/.ssh
+root@projects:~# chmod 0700 /home/tunnel/.ssh/
+root@projects:~# sed -e 's%.* ssh-%permitopen="127.0.0.1:6667",command="/bin/false",no-pty,no-X11-forwarding,no-agent-forwarding,no-port-forwarding ssh-%' /home/gitolite/.ssh/authorized_keys >/home/tunnel/.ssh/authorized_keys
+root@projects:~# chown --recursive tunnel:tunnel /home/tunnel/.ssh/
+root@projects:~# service ssh reload ## not sure if we really need to
+
+## HOWTO use IRC now:
+## 1) ssh -N -T -L 6667:127.0.0.1:6667 -p 2200 tunnel@projects.osadl.org
+## 2) irc-client localhost:6667
+
+## Tue Feb  2 02:35:06 CET 2016 ## georg
+## ln -s /home/georg/SIL2LinuxMP/doc/other/server/backup.sh /etc/cron.weekly/georgs-backup

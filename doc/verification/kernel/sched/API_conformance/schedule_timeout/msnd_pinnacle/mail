@@ -1,0 +1,19 @@
+
+script: check_state_schedule_timeout.cocci
+./sound/oss/msnd_pinnacle.c:1292:2-18:
+        consolidation with schedule_timeout_*() recommended
+
+config: i386_defconfig + CONFIG_ISA=y,
+CONFIG_SOUND_PRIME=m, CONFIG_SOUND_MSNDPIN=m
+
+file:
+ 0001-sound-oss-use-schedule_timeout_interruptible.patch
+
+mail: sound/oss: 
+ --to="Andrew Veliath <andrewtv@usa.net>" --cc="Jaroslav Kysela <perex@perex.cz>" --cc="Takashi Iwai <tiwai@suse.de>" --cc="alsa-devel@alsa-project.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 29 2015
+
+finding:
+ none

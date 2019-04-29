@@ -1,0 +1,254 @@
+
+Coding Style - Mapping in 61508-3 Ed 2
+
+Table B.1  Design and coding standards 
+
+Table C.4  Properties for systematic safety integrity -- Software design and
+development - detailed design (includes software system design, software
+module design and coding)
+
+Table C.11  Detailed properties -- Design and coding standards...
+
+7.4.4 Support tools and coding standards
+7.4.5
+7.4.6
+
+
+7.4 Software design and development
+
+7.4.4.12 Programming languages for the development of all safety-related
+software shall be
+used according to a suitable programming language coding standard.
+
+NOTE See IEC 61508-7 for guidance on coding standard aspects that relate to
+software safety.
+
+
+7.4.4.13 A programming language coding standard shall specify good
+programming practice,
+proscribe unsafe language features (for example, undefined language
+features, unstructured
+designs, etc.), promote code understandability, facilitate verification and
+testing, and specify
+procedures for source code documentation. Where practicable, the following
+information shall
+be contained in the source code:
+a) legal entity (for example company, author(s), etc.);
+b) description;
+c) inputs and outputs;
+d) configuration management history.
+
+
+7.4.6      Requirements for code implementation
+NOTE To the extent required by the safety integrity level, the source code
+shall possess the following properties
+(see Annexes A and B for specific techniques, and see Annex C for guidance
+on interpretation of properties) of
+code should be considered:
+*   be readable, understandable and testable;
+*   satisfy the specified requirements for software module design (see
+7.4.5);
+*   satisfy the specified requirements of the coding standards (see 7.4.4);
+*   satisfy all relevant requirements specified during safety planning (see
+Clause 6).
+
+
+7.9 Software verification
+
+7.9.2.5     After each verification, the verification documentation shall
+include:
+a) identification of items to be verified;
+b) identification of the information against which the verification has been
+done;
+NOTE 1 Information against which the verification has been performed
+includes but is not limited to input from the
+previous lifecycle phase, design standards, coding standards and tools used.
+
+7.9.2.12 Verification of code: the source code shall be verified by static
+methods to ensure
+conformance to the software module design specification (see 7.4.5), the
+required coding
+standards (see 7.4.4), and the validation plan for software aspects of
+system safety.
+
+
+Table A.4 - Software design and development - detailed design
+
+5 Design and coding standards HR for SIL2 (C.2.6, Table B.1)
+
+
+Table B.1 - Design and coding standards
+
+1 Use of coding standard to reduce likelihood of errors C.2.6.2
+BUG A4 it is R for SIL1 and in B1 it is HR !
+
+Table C.4 - Properties for systematic safety integrity -- Software design and development - detailed design (includes software system design, software module design and coding)
+
+Design and coding standards
+
+Properties:
+a) Completeness with respect to software safety requirements specification --
+b) Correctness with respect to software safety requirements specification  -- 
+c) Freedom from intrinsic design faults                                    R1
+d) Simplicity and understandability                                        R1
+e) Predictability of behaviour                                             R1 
+f) Verifiable and testable design                                          R1
+g) Fault tolerance / Fault detection                                       -- 
+h) Freedom from common cause failure                                       --
+
+Use of coding standard to reduce likelihood of errors
+Properties:
+a) Completeness with respect to software safety requirements specification --
+b) Correctness with respect to software safety requirements specification  -- 
+c) Freedom from intrinsic design faults                                    R1
+d) Simplicity and understandability                                        R1
+e) Predictability of behaviour                                             R1 
+f) Verifiable and testable design                                          R1
+g) Fault tolerance / Fault detection                                       -- 
+h) Freedom from common cause failure                                       --
+
+
+61508-7 Ed 2
+
+C.2.6 Design and coding standards
+
+C.2.6.1     General
+Aim: To facilitate verifiability, to encourage a team-centred, objective approach and to enforce a standard design method.
+
+Description: The rules to be adhered to are agreed at the outset of the project between the participants. These rules comprise the design and development methods to be followed (for example JSP, Petri nets, etc.) and the related coding standards (see C.2.6.2).
+
+These rules are made to allow for ease of development, verification, assessment and maintenance. Therefore they should take into account available tools, in particular analysers and reverse engineering tools.
+
+References:
+IEC 60880:2006, Nuclear power plants -- Instrumentation and control systems
+important to safety - Software aspects for computer-based systems performing category A functions
+
+
+C.2.6.2 Coding standards
+
+Aim: To reduce the likelihood of errors in the safety-related code and to facilitate its verification.
+
+Description: The following principles indicate how safety-related coding rules (for any programming language) can assist in complying with the IEC 61508-3 normative requirements and in achieving the informative "desirable properties" (see Annex F).  Account should be taken of available support tools.  
+
+
+  Modular approach (Table A.2-7, Table A.4-4)
+    a) Specification of "local" size and complexity metrics and limits (for
+       modules)
+    b) Specification of "global" complexity metrics and limits (for overall 
+       modules organisation)
+    c) Parameter number limit / fixed number of subprogram parameters (Table
+       B.9-4)
+TODO: cocci script on 4.0 "parameter distribution" - provide plots for data
+      all, kernel, mm, net.
+    Fully defined interface (Table B.9--6). Examples:
+    * Explicit specification of function signatures
+TODO: what do they mean with "explicit" the protoype IS explicit ?
+  Code understandability (7.4.4.13/7.4.6)
+    * Naming conventions promoting meaningful, unambiguous names
+      addressed by CodingStyle:Chapter 4 naming
+    * Symbolic names for numeric values
+      addressed by CodingStyle:Chapter 12: Macros, Enums and RTL
+    * Procedures and guidelines for source code documentation
+      addressed by: kernel-doc-nano-HOWTO.txt
+    Where practicable, the following information shall be contained in the 
+      source code (7.4.4.13):
+    1) Legal entity (for example: company, author(s), etc.)
+    2) Description
+    3) Inputs and outputs
+    4) Configuration management history
+    2+3 addressed by: kernel-doc
+    1+4 addressed by: top level COPYING and GIT signoff handling
+  Verifiability and testability
+    - Facilitate verification and testing (7.4.4.13)
+    - Facilitate the detection of design or programming mistakes (7.4.4.10)
+    * Wrappers for "critical" library functions, to check pre- and 
+      post-conditions
+      NOT addressed.
+    * Incentives for using language features that can express restrictions on 
+      the use of particular data elements or functions (e.g., const)
+      addressed by: CodingStyle and SubmittingPatches (-> sparse/coccinelle)
+    * For tool supported verification: rules for complying with the 
+      limitations of the selected tools (provided this does not impair more
+      essential goals)
+      Does not apply (I think)
+    * Limited use of recursion (Table B.1 - 6) and other forms of circular
+      dependencies
+???: recursion is not a circular dependency
+      addressed by lockdep and stack-depth monitoring
+      config: CONFIG_DEBUG_STACK_USAGE
+              CONFIG_DEBUG_STACKOVERFLOW
+  Static verification of conformance to the specified design (7.9.2.12)
+    Coding guidelines for the implementation of specific design concepts or 
+    constraints. For example:
+    Not really applicable - atleast none of the noted examples
+    Probably generally not applicable to pre-existing SW ?
+TODO: needs to be clarified.
+  Language subset (Table A.3 - 3)
+   * Proscribe unsafe language features (7.4.4.13)
+TODO: needs to be clarified.
+   * Use only defined language features (7.4.4.10)
+     addressed by: CodingStyle (also ref WG14)
+   * Structured programming (Table A.4 - 6)
+     addressed by the non-selfdestruction of the Linux kernel
+   * Strongly typed programming language (Table A.3 - 2)
+     addressed by: SubmittingPatches -> sparse/coccinelle
+   * No automatic type conversion (Table B.1 - 8)
+     NOT ADDRESSED: -> coccinelle scripts for core API
+   Exclusion of language features leading to unstructured designs. E.g.,
+   * Limited use of pointers (Table B.1-5)
+   NOT applicable to OS really - Linux is OO !
+   * Limited use of recursion (Table B.1--6)
+   * Limited use of C-like unions
+TODO: C-like ?? Unions are used very limited
+   * Limited use of Ada or C++-like exceptions
+   Not applicable
+   * No unstructured control flow in programs in higher level languages
+     (Table B.1-7)
+TODO: clarify what is ment with this
+   addressed by: CodingStyle:Chapter 12 Macros, Enums and RTL
+   * One entry/one exit point in subroutines and functions (Table B.9-5)
+   Generally yes - but not in militant form
+   addressed by: CodingStyle:Chapter 7 Centralized exiting of functions
+   * No automatic type conversion
+   NOT ADDRESSED
+   * Limited use of side effects not apparent from functions signatures (e.g.,
+     of static variables).
+TODO: clarify what is meant here.
+
+   * No side effects in evaluation of conditions and all forms of assertions.
+   Generally true - not always.
+   * Limited or documented-only use of compiler-specific features.
+   Documented: include/linux/compiler.h
+               Documentation/kbuild/*
+   * Limited use of potentially misleading language constructs. 
+TODO: that needs to be clarified - not clear what "misleading language
+      constructs" C has to offer.
+   * Rules to be applied when these language features are used nonetheless.
+     61508 allows controlled shoting your-self in the knee !
+ Good programming practice (7.4.4.13)
+   * ... floating point ...
+   Not applicable
+   * Guidelines regarding conditional compilation and "pre-processing"
+   addressed by: Code-review/Patch-review
+                 CodingStyle:Chapter 12 Macros, Enums and RTL
+   * Systematic checking of return conditions (success / failure)
+   addressed by: CodingStyle:Chapter 16: Function return values and names  
+
+   Documentation, and, when possible, automation of the production of 
+     executable code (makefiles).
+??: in what year is IEC stuck ??
+   Avoidance of side effects not apparent from functions signatures. When 
+     such side effects exist, guidelines to document them.
+   NOT ADDRESSED
+   Bracketing when operators precedence is not absolutely obvious.
+BUG: if it is not obvious then what the hell is she doing in the code in the
+     first place ?
+   Catching of supposedly impossible situations (e.g., a "default" case in C
+     "switches").
+   NOT ADDRESSED (but that is the practice)
+TODO: cocci script could verify this 
+
+
+
+
+

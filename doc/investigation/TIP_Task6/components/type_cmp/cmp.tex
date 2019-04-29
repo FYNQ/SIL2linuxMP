@@ -1,0 +1,127 @@
+
+comparison of return types in functions to the functions signature for 
+kernel 4.1-rc2, glibc-2.9 and busybox 1.2.2.1 - no particular reason for
+that glibc/busybox versions they just happend to be on my harddrive.
+
+This is using the version that was fixed by Julia Lawal
+<snip>
+@match exists@                                                                 
+type T1,T2;
+idexpression T1 ok;
+idexpression T2 ret;
+identifier f;
+constant C;
+position p;
+@@
+
+T1 f(...) {
+<+...
+(
+return ok;
+|
+return C;
+|
+return@p ret;
+)
+...+>
+}
+<snip>
+
+component  Nr funcs != type    %
+kernel   :  374600   10727   2.85 
+glibc    :    9184     268   2.92
+busybox  :    3645      43   1.18
+
+                         kernel  glibc busybox
+wrong ?                :     8     4    0
+sign missmatch         :  2279    30    9
+down sized             :   435    49    4 
+up sized               :   910    20    3
+declaration missmatch  :  7095   165   27
+
+kernel core SIL2LinuxMP (partual)
+                        ./kernel  ./mm  ./ipc  ./init  ./net  ./lib  total    %
+wrong                       1        1     0      0       1      1     4     0.5
+sign missmatch             97       65     4      1     218     21   406    47.4 
+down sized                  4        5     0      0      21      5    35     4.0
+up sized                   66       34     8      0     123      3   234    27.3
+declaration missmatch       8        0     0      0      15      2    25     2.9
+false positive (void *)    31       17     4      0      89     12   153    17.9
+                          207      122    16      1     467     44   857
+
+wrong: seems plain wrong like float assigned to int (did not check details yet)
+sign missmatch: assigning signed types to unsiggned or vice versa
+down sized:  some form of possible truncation like u64 being assigned u32
+up sized: non-critical as it was correct type and it fit
+declaration missmatch: means that they were named differently s32/int
+
+Some limitations:
+The glibc runs produced some error cases (spatch level) that were ignored
+for now e.g.:
+<snip>
+EXN:Failure("match: node 194: return ...[1,2,90] in rec_dirsearch reachable
+by inconsistent control-flow paths")
+<snip>
+The kernel numbers are a bit inaccurate because not all types can be 
+checked reliably - e.g. when they are config dependent also due to the
+enourmous type-"system" in the kernel not all assignments are sure
+but that does not change the overall result.
+I did not yet manage to automate the categorization - just too many types
+where its hard to say due to config dependencies - probably need to put
+thos into a "don't know" category. Also all assignments of pointers of
+any type on one side to void * on the other side was counted as legitimate.
+Some results were mangled probably because of inacurate filtering resulting 
+in things like "_EXTERN_INLINE != mp_limb_t" just dropped those for now.
+
+Example:
+https://sourceware.org/ml/libc-hacker/2000-01/msg00189.html
+Hi,
+
+This is a problem with the type of st_size in struct stat. According
+to The Single UNIX (R) Specification, Version 2, st_size should be
+type of off_t which is signed on most systems. However, Linux kernel
+defines it as unsigned long. I have a damanged filesystem. Some
+files in lost+found are device files and have st_size == 0xffffffff.
+On i386, glibc converts the kernel st_size to the 64bit off_t. As
+the result, unsigned 0xffffffff is converted into 64bit signed
+0xffffffff, instead of -1. My question is is st_size treated as
+unsigned long in kernel?
+
+Thanks.
+
+--
+H.J. Lu (hjl@gnu.org)
+(note that this is no longer true off_t is now __kernel_long_t == long)
+
+Example:
+http://stackoverflow.com/questions/14327953/unix-read-behavior
+
+Running it on a single file (as line numbers from the can do change)
+hofrat@debian:~/git/linux-next$ spatch --sp-file
+/home/hofrat/git/SIL2LinuxMP/src/tools/cocci/API_compliance/typechecking/check_for_signature_return_match2.cocci
+kernel/trace/ring_buffer.c
+init_defs_builtins: /usr/local/share/coccinelle/standard.h
+HANDLING: kernel/trace/ring_buffer.c
+kernel/trace/ring_buffer.c:1684 WARNING: return of wrong type 
+         int != unsigned long
+kernel/trace/ring_buffer.c:1689 WARNING: return of wrong type 
+         int != unsigned long
+kernel/trace/ring_buffer.c:1830 WARNING: return of wrong type 
+         int != unsigned long
+kernel/trace/ring_buffer.c:4429 WARNING: return of wrong type 
+         void * != struct buffer_data_page *
+
+
+Conclusion:
+* checking against the standard might be a good idea - susV3/susV4 ?
+* atleast the sign missmatch cases (2279) and potentially truncating 
+  assignments (435) are problematic. 
+* the scripts needs a lot more cleanup in the classification of the reported
+  types to be useful
+* probably not realistic to cleanup all currently present tupe mismatches
+  but scanning continuously and reporting before it goes into mainline or
+  integrating such a check in the routine submission process seems
+  worthwhile
+
+ Once the classifier is working properly I'll post the next version.
+

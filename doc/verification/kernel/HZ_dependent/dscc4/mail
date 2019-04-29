@@ -1,0 +1,36 @@
+
+script: check_HZ_dependency.cocci
+./drivers/net/wan/dscc4.c:1036:1-33:
+	WARNING: timeout (10) seems HZ dependent
+./drivers/net/wan/dscc4.c:554:2-34: 
+	WARNING: timeout (10) seems HZ dependent
+./drivers/net/wan/dscc4.c:599:2-34: 
+	WARNING: timeout (10) seems HZ dependent
+
+config: x86_64_defconfig
+CONFIG_WAN=y
+CONFIG_HDLC=m
+CONFIG_DSCC4=m
+
+file: 
+ 0001-wan-dscc4-use-msecs_to_jiffies-for-conversions.patch
+ finding: 0001-wan-dscc4-fix-build-warning-Wunused-but-set-variable.patch
+ V2: assume HZ=100 as suggested by Davild Miller
+     V2_0001-wan-dscc4-use-msecs_to_jiffies-for-conversions.patch
+
+mail: wan: dscc4:
+ --to="Francois Romieu <romieu@fr.zoreil.com>" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 5 2015
+ V2 June 7 2015
+
+findigns: seems to be in there since 1da177e4c3f (Linux-2.6.12-rc2)
+drivers/net/wan/dscc4.c: In function 'dscc4_open':
+drivers/net/wan/dscc4.c:1049:25: warning: variable 'ppriv' set but not used
+[-Wunused-but-set-variable]
+
+Could be ifdefed CC4_RDO_EXPERIMENTAL_RECOVERY
+drivers/net/wan/dscc4.c:1803:18: warning: variable 'scc_addr' set but not
+used [-Wunused-but-set-variable]
+

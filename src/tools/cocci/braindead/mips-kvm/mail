@@ -1,0 +1,32 @@
+
+config: msp71xx_defconfig + CONFIG_KVM=m
+
+file:
+ 0001-MIPS-KVM-do-not-unsigned-MMIO-load.patch
+ 0001-MIPS-KVM-role-back-pc-in-case-of-EMULATE_FAIL.patch
+ ... roleback not needed here - drop curr_pc
+ -> 0001-MIPS-KVM-fix-unused-variable-build-warning.patch
+
+mail: MIPS KVM
+ --to="Gleb Natapov <gleb@kernel.org>" --cc="Paolo Bonzini <pbonzini@redhat.com>" --cc="Ralf Baechle <ralf@linux-mips.org>" --cc="James Hogan <james.hogan@imgtec.com>" --cc="kvm@vger.kernel.org" --cc="linux-mips@linux-mips.org" --cc="linux-kernel@vger.kernel.org" 
+sent:
+ May 7 2015
+ -> May 8 2015
+
+kvm_mips_complete_mmio_load is caled in arch/mips/kvm/mips.c without
+checking the return value to signal EMULATE_FAIL:
+ 383         if (vcpu->mmio_needed) {
+ 384                 if (!vcpu->mmio_is_write)
+ 385                         kvm_mips_complete_mmio_load(vcpu, run);            
+ 386                 vcpu->mmio_needed = 0;
+ 387         }
+
+so maybe kvm_mips_complete_mmio_load should role back in case of failure ?
+
+arch/mips/kvm/emuilate.c:kvm_mips_complete_mmio_load()
+2406         if (er == EMULATE_FAIL) {
+2408                 return er;
+
+??
+
+something like the below patch:

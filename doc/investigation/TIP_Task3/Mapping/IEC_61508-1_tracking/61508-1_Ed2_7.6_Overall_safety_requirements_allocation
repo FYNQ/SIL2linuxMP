@@ -1,0 +1,213 @@
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+7.6 Overall Safety requirements alocation
+
+7.6.1 Objectives
+
+7.6.1.1 allocation of safety functions (from overall safety requirements) to the system (functional and integrity)
+
+Strategy: Use-Case -> 7.6.1.1
+
+SM_61508-1.7.6.1
+	The safety requirements shall be traceable to system level needs in the 
+	related Use-Case
+
+7.6.1.2 allocation of target failure measures and SIL to each function
+
+Strategy: All BH safety-related functions SIL2
+
+Def: 3.5.17
+target failure measure
+target probability of dangerous mode failures to be achieved in respect of the safety integrity requirements, specified in terms of either 
+ * the average probability of a dangerous failure of the safety function on 
+   demand, (for a low demand mode of operation); 
+ * the average frequency of a dangerous failure [h -1] (for a high demand mode 
+   of operation or a continuous mode of operation)
+
+SM_61508-1.7.6.2
+	All functions designated for the use in safety related applications 
+	shall be qualified to SIL2.
+
+7.6.2 Requirements
+
+7.6.2.1 Specify system (HW,env)
+	E/E/PE safety-related systems; 
+	and/or other risk reduction measures.
+
+Note: other risk reduction measures may include procedural measures, the use
+	of other technical risk reductions is not part of SIL2Linux, however
+	individual Use-Cases may constraint the risk reduction needs for the
+	specific setup by defining other risk reduction measures that are then
+	treated as SACs (and as part of the operational environment)
+
+SM_61508-1.7.6.3
+	The hardware platform is to be specified
+
+SM_61508-1.7.6.4
+	The runtime environment shall be specified (Use-Case)
+
+
+7.6.2.2 for complex SW skills and resources need to be considered
+
+Note: not really a requirement ... and missplaced ! -> Clause 6 ?
+
+Note to 7.6.2.2 states that simple technologies should be considered - this is
+     though not applicable to SIL2LinuxMP by definition. NEver the 
+     less this is to be considered for any deployment
+
+TODO: add ref to safety manual
+
+"NOTE 2 The availability of skills and resources for operation and maintenance,
+ and the operating environment, may be critical to achieving the required 
+ functional safety in actual operation."  
+
+TODO: to be considered in the safety manaul
+
+U_61508-1.7.6.1
+	The Use-Case shall specify the skills of operator/maintenance staff 
+	with respect to SIL2LinuxMP.
+
+7.6.2.3 Allocate safety function to EUC
+
+U_61508-1.7.6.2
+        The Use-Case shall specify any "other risk reduction measures" intended
+        to be present.
+
+7.6.2.4 ensure all safety functions are allocated and target failure measures
+	are defined for each safety funciton
+
+U_61508-1.7.6.3
+	target failure measures are to derived from Use-Case or defined by
+	partner submitting the Use-Case (failure rates)
+	the safety functions SIL is to be bounded by SIL2
+
+7.6.2.5 a (slightly more detailed) restatement of 7.6.2.4 ?? whats the point
+	of this ? The differenciation between low-demand/continuous should be
+	added to 7.6.2.4 as note (me think)
+
+Note: covered by U_61508-1.7.6.3
+
+7.6.2.6 suitable methods of allocating SILs shall be chosen
+	and dependencies shall be addressed 
+
+REQ: SM_61508-1.7.6.X 
+     A CCF analysis needs to be carried out based on the common used
+     OS level facilities to exclude hidden CCFs (2 safety functions being
+     associated with the same hazard and sharing a common path in the
+     generic component!)
+
+TODO: detailed analysis needed and possible SACs. 
+TODO: 61508-5 A.5.4 Common cause and dependency failures
+
+7.6.2.7 CCFs (note that this is independent of the SIL1)
+        CCFs are to be considered during allocation - if independence
+        is claimed:
+
+        * "be independent such that the likelihood of simultaneous failures 
+           between two or more of these different systems or measures is 
+           sufficiently low in relation to the required safety integrity;"
+
+Note: This mainly needs to be applied to any monitoring and/or wrappers that
+      may use common OS interfaces (init and runtime)
+      additional resource assurance and diverse OS usage may
+      be suitable methods
+   
+        * "be functionally diverse (i.e. use totally different approaches to 
+          achieve the same results);"
+
+Note: not directly applicable to 1oo1D - diverse usage and loose coupling
+      as well as inherent diversity based on diverse algrotihms may
+      be possible
+ 
+        * "be based on diverse technologies (i.e. use different types of 
+           equipment to achieve the same results);
+
+Note: partially duable e.g iWDT (if available TODO: clarify if required !)
+
+        * "not share common parts, services or support systems (for example 
+           power supplies) whose failure could result in a dangerous mode of 
+           failure of all systems;"
+
+Note: with respect to HW - limit to faile-safe systems (no fail-operational
+      use case is accepted)
+
+U_61508-1.7.6.4
+	Use-Cases shall conform to faile-safe system models.
+
+        * "not share common operational, maintenance or test procedures."
+
+Note: ? Does not make sense in this generality - there always are shared 
+        maintenance and operations - testing could be seperated though (e.g.
+        for wrappers/midle-ware layer)
+
+  Very HW focussed - but needs to be considered in the SW context as well 
+  this clause is somewhat problematic
+
+SM_61508-1.7.6.5
+	A CCF-analysis shall be undertaken covering any diagnostic capabilities
+        claimed (target 1oo1D)
+
+Note: that this may need significant change for a SIL3 "requialification" !
+
+7.6.2.8 If not independent CCF analysis needed (but that was needed for 7.6.2.7
+        already to analyze possible independence - restatement of 7.6.2.7...)
+
+Note: what sufficiently independent is would need some clarification with CA !
+
+7.6.2.9 SIL allocation
+
+TODO: process for SIL decomposition might be needed if multiple
+      safety functions are to be co-located on the system (which is to be
+      obviously expected).
+
+TODO: "See IEC 61508-5 for guidance on modes of operation relating the target
+       failure measures to the hazard and risk analysis."
+
+TODO: IEC 61508-2, 7.4.2.2 c), 7.4.3, 7.4.6, 7.4.7 and IEC 61508-3).
+
+Note4 descoped (not covering HW)
+
+"NOTE 7 For an E/E/PE safety-related system operating in high demand or continuous mode of operation which is required to operate for a defined mission time during which no repair can take place, the required safety integrity level for a safety function can be derived as follows. Determine the required probability of failure of the safety function during the mission time and divide this by the mission time, to give a required frequency of failure per hour, then use Table 3 to derive the required safety integrity level."
+
+U_61508-1.7.6.5
+	for each Use-Case and mode of operation, the "time-of-no-repair" shall
+        specified.
+
+SM_61508-1.7.6.5
+	Monitoring of this limit shall be provided and transition to a safe
+ 	state on exceeding this limit ensured.
+
+7.6.2.10 unless independence can be shown the highest SIL is to be assumed....
+        covered exhaustively by IEC 61508-2, 7.4.2.4 and IEC 61508-3, 7.4.2.8.
+        for HW/SW - process wise we must assume the highest level of SIL2
+SM_61508-1.7.6.6
+	All general procedures and their rigour shall conform to SIL2 demands
+
+7.6.2.11 "if SIL4" does not apply
+
+ Strategy: formally de-scope 7.6.2.11 for SIL2LInuxMP
+           SIL2LinuxMP only claims a SC level of 2, 
+
+U_61508-1.7.6.6
+           SAC no function is permitted to exceed this level.
+
+ Note: the notes kind of seem to be the basis for SIL decomposition 26262-9.
+
+7.6.2.12 no safety function below SIL4 boundary
+
+ Strategy: formally de-scope - not applicable for SIL2LinuxMP generic func set
+
+7.6.2.13 "The information and results of the overall safety requirements allocation acquired in 7.6.2.1 to 7.6.2.12, together with any assumptions and justifications made (including assumptions concerning the other risk reduction measures that need to be managed throughout the life of the EUC), shall be documented."
+
+   
+SM_61508-1.7.6.5
+         Allocation of safety functions shall be documented in the system 
+         design specification of SIL@LinuxMP - mandatory allocation to
+         funcionts not part of SIL2LinuxMP (if any) e.g. data format 
+         constraints in communication partners are to be documented as
+         assumptions (61508-3 Annex D) or SACs.
+
+
+

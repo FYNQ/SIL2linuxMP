@@ -1,0 +1,185 @@
+
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+7 Overall SLC requirements
+
+ Short Rant:
+   7.2,7.3 are kind of prerequisites to 7.4 but
+   formulate outputs of 7.4 as requirements - safety is
+   not a waterfall and 7.1.1.4 states "iterate if necessary"
+   but this is - carfully stated - a mess....
+   7.2-7.4 maybe also 7.1 need some rewriting , cleanup, restructuring
+   and consistency checking !
+
+7.4 Hazard and Risk analysis
+
+7.4.1.1 determin all hazards in all modes of operation
+7.4.1.2 determin the cause/initiative event of hazards
+7.4.1.3 determin/estimate the risks of these initiating events
+
+Summary: Do a HAZOP
+
+7.4.2.1 A hazard and risk analysis shall be done taking the scope developed
+        in 7.3 into account - changes shall be assessed against the inital
+		scope !
+
+ Note: while it first states Hazards, 7.4.2.1 at the end states functional
+       hazard analysis - a bit inconsistent...
+
+ REQ: SM_61508-1.7.4.1
+      do a HAZOP on the Use-Case System
+
+ REQ: U_61508-1.7.4.1
+      Partiticipating partners shall join the HAZOP as domain experts.
+
+7.2.2.2 "Consideration shall be given to the elimination or reduction of 
+         the hazards"
+
+ Note: order of precedence
+       eliminate, reduce, mitigate, detect, tollerate, response
+	   DO 178C does a nicer job at this :)
+
+ REQ: SM_61508-1.7.4.1
+      As far as hazards attributed to SIL2LInux are detected they shall
+      be eliminated by design corrections and introduction of acceptable
+	  constraints before considereing additive methods to reduce effects
+	  or mitigate.
+
+	  Note actually this is more or a general strategy issue
+
+7.4.2.3 "The hazards, hazardous events and hazardouse situations of the 
+         EUC and the EUC control system shall be determined under all 
+		 resonably forseable  circumstances (including fault conditions, 
+		 resonably foreseable missuse and malevolent or unauthrosised 
+		 actions) This shall include all relevant human factor issues, 
+		 and shall give particular attention to abnormal  or infrequent 
+		 modes of operatoin of the EUC. If the hazard analysis  identifies 
+		 that malevolent or unauthorized actions, constitutomg a security 
+		 threat, as being resonably foreseeable, then a securityt threat 
+		 analysis should be carried out."
+
+ REQ: SM_61508-1.7.4.2
+      The Scope of the HAZOP is to consider security threats
+
+ REQ: U_61508-1.7.4.2
+      EN 50159 Ed 2 shall be the basis for IT interconection of the EUC
+      limited to ither Class 1 or Class 3 - Class 2 is explicitly not
+	  permitted for any use-case.
+
+ Note: there is no such thing as an abnormal mode of operation...
+
+ Note: scope and depth of HAZOP
+
+ Note: fallback modes (notoriously dangorous as just again demonstrated
+       by the austrian federal railways in vienna (S45 collision heads on!)
+
+7.4.2.4 "The event sequence leading to the hazardous event determined in 
+         7.4.2.3 shall be determined"
+
+ Note: covered by HAZOP I guess - TODO: clarify
+
+7.4.2.5 "The likelyhood of the hazardous events for the conditions 
+         specified in 7.4.2.3 shall be evaluated"
+
+ Note: terminological inconsistence 7.4.2.3 is not specifying conditions
+       but rather hazards and hazard circumstances.
+
+	   circumstances Verha"ltnisse/Sachlage 
+	   conditions Bedingungen/Umsta"nde
+
+	   The difference is the scopeing of the two terms, cicrumstances has
+	   a greater scope than conditions.
+
+ REQ: SM_61508-1.7.4.3
+      Each hazard and hazardoues sitiation, hazardous event shall be
+	  assigned a propability based on domain expertise provided by
+	  participating partners.
+
+7.4.2.6 "The consequences associated with the hazardous eevents determined
+         in 7.4.2.3 shall be determined"
+
+ Note: due to the specific generic nature of SIL2Linux the applicatoin
+       context specific consequences can not be directly determined, rather
+	   the functional effects of generic components/functionality and
+	   fault handling should be documented to an extent allowing to
+	   perform the consequence analysis in the deployed system. As an 
+	   example we may determin that a DOS attack (malevolent action being
+	   considered) may lead to an increased average worst case timing of
+	   the scheduling function. The consequence of schedule overruns though
+	   can not be generically determined, they may be bening or catastrophic !
+
+ REQ: SM_61508-1.7.4.4
+      document generic function/function-failures considered 
+      provide a description of functional consequence (e.g. deadline 
+	  missed) with sufficient details so as to allow a cause-consequence 
+	  analysis can be performed in a specific system.
+
+  NOTE: wording for SM_61508-1.7.4.4 needs fixing - too inprecise
+
+7.4.2.8 "The requirements of 7.4.2.1 to 7.4.2.7 can be met by the 
+         application of either qualitative or quantitative hazard 
+		 and risk analysis techniques"
+
+  Note: thats not a requirement thats a statement...
+
+  Strategy: request de-scoping of 7.4.2.8 as requirement
+       
+7.4.2.9 "The appropriateness of the techniques, and the extent to which the techniques will need to be applied, will depend on a number of factors, including:
+ - the specific hazards and the consequences
+ - the complexity of the EUC and the EUC control system
+ - the application sector and its accepted good practice (ouch ...)
+ - the legal and safety regulatory requirements
+ - the EUC risk
+ - the availability of accurate data on which the hazard and risk analysis is to be based"
+
+  Note: nice and sensible statement its just not a requirement, I can not 
+        do anything to satisfy this requirement, this is purely informative
+
+  Strategy: formally de-scope it
+
+  REQ: SM_61508-1.7.4.5
+       The rational for the selected methods and the extent of their
+	   application shall be documented taking the criteria listed in
+	   7.4.2.9 into account
+
+  REQ: U_61508-1.7.4.3
+       participating partners shall provide specific hazard information
+	   pertaining to their use-case, information of any legal and safety 
+	   regulatory requirements, and as far as available data for a 
+	   hazard and risk analysis.
+
+7.4.2.10 "The hazard and risk analysis shall consider the following
+  - each hazardous event and the component that contribute to it
+  - the consequence and likelyhood of the evnet sequence with which 
+    each hazardouse event is associated
+  - the tollerable risk for each hazardouse event
+  - the measures take to remove or reduce hazards and risk
+  - the assumptions made during the analysis of the risks, including the 
+    estimated demand rates and equiepment failure rates. 
+  - any credit taken for operations constraints or human intervention 
+    shall be detailed"
+
+  Note: some of this is partially the output of a hazard analysis
+        though it is formulated as an input.
+	
+  Note: missing CCFs here !
+
+  Strategy: covered by HAZOP method (to be defined in a "HAZOP Standard"
+
+7.4.2.11 "The information and results that constitute the hazard and 
+          risk analysis shall be documented"
+
+  REQ: SM_61508-1.7.4.6
+       the development of the HAZOP shall be under CM, including 
+	   intermediate results, meeting minutes, and any findings and
+	   recommendations
+
+7.4.2.12 "The information and results that constitute the hazard and risk
+          analysis shall be maintained for the EUC and EUC control system 
+		  throughout the overall safety lifecycle from the hazard and risk 
+		  analysis phase to the decommisioning or disposal
+
+  REQ: SM_61508-1.7.4.6
+       The HAZOP shall be placed under CM.

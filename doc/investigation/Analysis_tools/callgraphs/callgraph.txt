@@ -1,0 +1,198 @@
+
+Title of document
+
+Author: Nicholas Mc Guire
+Review: 
+Date: 24 December, 2014
+Expires: ---
+Keywords: generating and analyzing callgraphs from C source
+Status: initial draft
+Phase: investigation
+Ref: 
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+ This describes the generation and interpretation of callgraphs generated
+ from C sources. The example focusses on the init.c from busybox but is
+ generally applicable.
+
+Technologies:
+
+ clfow:
+  callgraph is a wrapper to the cflow tool that allows analysis of
+  control flow from C source files. For details on cflow see man 1 cflow.
+ graphviz:
+  tree2dotx provides a convenient transformation from call graph to a 
+  graphical image control flow graph. The underlying tool is the 
+  general purpose graphviz library see man 7 graphviz
+
+Soruces:
+
+  git clone http://github.com/tinyclub/linux-0.11-lab
+
+Instalation:
+
+ The callgraph tool consistes of two files available from the
+ "The ART of Linux Kernel Design" project. Instalation is 
+ simply a download as the wrappers are shell scripts and thus
+ no specific execution dependencies exist.
+
+ Author: not listed
+ License: not listed !
+ wget https://gitlab.com/tinylab/linux-0.11/raw/master/tools/callgraph
+ Author: not listed !
+ License: not listed !
+ wget https://gitlab.com/tinylab/linux-0.11/raw/master/tools/tree2dotx
+
+Resolving dependencies:
+
+ The specific dependencies of the callgraph wrapper are the cflow and the
+ graphviz package in Debian GNU/Linux, the generic development
+ environment is assumed to have been installed (e.g. build-essential and
+ friends). 
+
+ apt-get install cflow
+ apt-get install graphviz graphviz-doc 
+
+Prepare:
+
+ For local instalation the wrappers can be placed in any location
+ provided they are made executable and the location is
+ added to the path.
+
+ chmod 755 tree2dotx
+ chmod 755 callgraph
+ mv tree2dotx ~/bin/
+ mv callgraph ~/bin/
+ export PATH=$PATH:~/bin
+
+Run:
+
+ General usage:
+ cd linux-next
+  generat call graph:
+   cflow -b -m nvme_trans_ext_inq_page drivers/nvme/host/scsi.c |
+   /home/hofrat/bin/tree2dotx | dot -Tsvg -o nvme_trans_ext_inq_page.svg
+  generate inverse call graph:
+   cflow -r -b -m nvme_trans_ext_inq_page drivers/nvme/host/scsi.c |
+   /home/hofrat/CG/tree2dotx | dot -Tsvg -o nvme_trans_ext_inq_page_r.svg
+
+ The target for this case is to generate a callgraph of
+ the init process. The init source is available in the
+ sysvinit-core package or in the busybox package (for 
+ testing), finally it will be used on the minimal init
+ provided in unix_proc/src/init.c
+
+ cp /home/hofrat/busybox-1.8.2/init/init.c ./
+
+<snip>
+hofrat@debian:~/unix_prog$ ./callgraph -f main -b init.c
+Func: main
+Match: 2
+File:
+     1  ./init.c:int init_main(int argc, char **argv)
+MAIN_EXTERNALLY_VISIBLE;
+     2  ./init.c:int init_main(int argc, char **argv)
+Select: 1 ~ 2 ? 1
+File: ./init.c
+Command: cflow -b  -m init_main ./init.c | /home/hofrat/CG//tree2dotx
+2>/dev/null | dot -Tsvg -o .//init_main.__init_c.svg
+cflow:./init.c:141: message/3 redefined
+cflow:./init.c:139: this is the place of previous definition
+Target: ./init.c: init_main -> .//init_main.__init_c.svg
+<snip>
+
+ After selecting 1 (default) which is the externally visible init 
+ function a callgraph is generated as svg that then can be displayed
+ by a borwser or display tool, e.g:
+
+ display init_main.__init_c.svg
+
+Analysis and Interpretation:
+
+ Analyzing callgraphs of even mild complexity directly is more a
+ source of confusion than of clarification ! If call graphse are 
+ too copmlex then iterating over call depth can help.
+
+hofrat@debian01:~/CG$ for D in `seq 1 10` ; do cflow -d ${D} -b -m main
+init.c | ./tree2dotx | dot -Tsvg -o main_${D}.svg ; done
+cflow:init.c:141: message/3 redefined
+cflow:init.c:139: this is the place of previous definition
+...
+
+hofrat@debian01:~/CG$ ls -ltr
+total 824
+...
+-rw-r--r-- 1 hofrat hofrat 88390 Dec 24 11:40 init_main.__init_c.svg
+-rw-r--r-- 1 hofrat hofrat   564 Dec 24 12:08 main_1.svg
+-rw-r--r-- 1 hofrat hofrat 23192 Dec 24 12:08 main_2.svg
+-rw-r--r-- 1 hofrat hofrat 52449 Dec 24 12:08 main_3.svg
+-rw-r--r-- 1 hofrat hofrat 57320 Dec 24 12:08 main_4.svg
+-rw-r--r-- 1 hofrat hofrat 70591 Dec 24 12:08 main_5.svg
+-rw-r--r-- 1 hofrat hofrat 72020 Dec 24 12:08 main_6.svg
+-rw-r--r-- 1 hofrat hofrat 77599 Dec 24 12:08 main_7.svg
+-rw-r--r-- 1 hofrat hofrat 77082 Dec 24 12:08 main_8.svg
+-rw-r--r-- 1 hofrat hofrat 85939 Dec 24 12:08 main_9.svg
+-rw-r--r-- 1 hofrat hofrat 88390 Dec 24 12:08 main_10.svg
+hofrat@debian01:~/CG$ diff  main_10.svg init_main.__init_c.svg
+hofrat@debian01:~/CG$
+
+ as we can see the depth of 10 results in the identical callgraph
+ being produced so that is the maximum depth that is reached within
+ main.c
+
+ main_1.svg is empty (which it should be) 
+ main_2.svg gives us the direct call tree - that is all calls that
+            are made from init_main directly. This tree is also
+            not very interesting but can give us a first level
+            of complexity estimate - number of dependent functions
+ main_3.svg will show the first internal dependencies that is
+            functions that call a common function. It also gives
+            us a first differenciation of called functions that
+            are remote calls (that is not in this source file) 
+            or primitive terminating functions (e.g. usage) 
+            and those that have internal structure.
+ ...
+
+ so for understanding of init_main() in busybox the call tree of
+ depth 3 is actually the most interesting one to start with.
+
+-----------
+
+There are some expressions in the kernel code that can not be directly
+processed by cflow. The example that I start off with was the type loff_t
+which was somehow detected to be a function and thus included into my
+graph. to get rid of this false behaviour, call cflow with
+
+   --symbol loff_t:type
+
+and loff_t will be corretly detected as a type and not a function.
+Documentation on this may be found here:
+https://www.gnu.org/software/cflow/manual/cflow.html
+
+similarly macro functions (which can not be traced by ftrace) can be
+removed by declaring them as wrappers, e.g.:
+
+   --symbol unlikely:wrapper
+
+Also very _IMPORTANT_: per default, cflow does not include functions
+that start with a (or multiple) "_" . if those functions shallbe included
+(as is the case in the SIL2LinuxMP project), you need to add:
+
+   -i _
+
+on the other hand, if you want to remove static functions from the callgraph, use:
+
+   -i -s
+
+One problem that I was not able to fix as the code was not very easily readable
+(to me) was the problem, that the above mentioned tree2dotx tool has a bug:
+when there are two labels that the same, but one has two (never tested it with
+one) underscore (so e.g. vfs_read() and __vfs_read() ) then the tool is not able
+to distinguish between those two. in the example of vfs_read they were merged
+into one node in the callgraph. There I wrote a simple python script that does
+this conversion from cflow output to dot format, use it e.g. like this (cflow
+specifics as descirbed above):
+
+cflow --omit-arguments --omit-symbol-names -i _ -i -s -b -m syscall_sil2_read fs/read_write.c --symbol loff_t:type --symbol unlikely:wrapper | ./printtree.py | dot -Tsvg -o sys_read.svg

@@ -1,0 +1,49 @@
+
+Document Review Notes - Linux Programming Interface - Init
+
+File: Book hardcopy
+Title: The Linux Programming Interface
+Author: Michael Kerrisk
+Date: 2010
+Keywords: init process
+Summary: 
+
+ Note that this file is only related to the init process not a review note
+ set of the overall book
+
+2.7 Processes:
+  * basics of process life-cycle
+  * Process memory "segments" text,data,heap,stack
+  * Process creation and execution (general case of
+    fork and ppid-pid relation - not applicable to init)
+  * PID/PPID relation - NA ppid of init is 0 (kernel)
+  * UID/GID - hardcoded 0:0
+  * EUID/EGID - hardcoded 0:0
+  * Priviledged processes - init always runs as root
+  * Capabilities (since the 2.2 kernel series)
+  The init process:
+  * parrent of all processes (excluding kthreads)
+  * created by kernel
+  * ID 1 - runs with unlimited privileges
+TODO: check current capability settings oof init
+  * init can not be killed
+  * job: monitor tasks spawned
+  * Daemon process
+    - log-lived/background but init is generally not seen as a 
+      daemon process (http/syslogd are)
+  * Environment list of init - statically initialized 
+    init/main.c: = { "HOME=/", "TERM=linux", NULL, };
+  * resource limits - none for init.
+
+20.6 Checking for the existance of a process
+  * use of null signal to check for process
+  * ESRCH -> process does not exist
+  * check of return EPERM -> not permitted to signal
+  * success -> signals can be sent
+TODO: derive test-case 
+  for user -> EPERM is expected
+  for root 0 (success) is expected
+  ESRCH obviously may not occure.
+    
+Comments: 
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>

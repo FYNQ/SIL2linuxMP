@@ -1,0 +1,1122 @@
+
+Wed Sep 23 09:25:21 CEST 2015
+
+Meeting Notes Heidelberg
+
+Nico, Andi, Georg, Lucas Boehm
+OSADL: Carsten, ARuf, 
+Julia + 1
++5
+
+/me: G, OT, git repo, live-dvd, and qemu busybox container examples
+
+
+Wed Sep 23 09:27:14 CEST 2015
+intro by carsten
+internet access numbers
+
+a little late: 2 peaple in .jp, via conference link (teamviewer, ..)
+
+1st quick round: new people
+bernhard noelte from tuev sued
+
+2nd round: expected from today
+
+bernhard noelte
+..
+kal alzahid
++bmw: functional safety 16years: technical requirements
+lucas bulwahn bmw
+klaus wohlhaas pilz
+matthias holzaepfel pilz
+julia inria
+john mcgregor autosar
+tglx
+
+
+
+
+Wed Sep 23 09:39:39 CEST 2015
+
+noelte starting his talk
+interested in the plans
+has been looking into the docs, but he's getting into it
+he's not the assessor
+its a try-run, but will point us at problem
+4th part: route 3s requirements
+mapping to the requirements
+process+product fulfill requirements
+end: conclusions+further actions
+
+1) goals and expectations
+
+what its all about?
+
+1) whats the product
+2) 2nd safety function
+3) ??
+
+
+
+SIL2LinuxMP Product
+some pre-existing software and some newly developed software
+not 3S, instead 1S (for newly developed software)
+
+do we do more kernel patches? do we go away from mainline?
+
+arguments: widespread use
+the more we change, the less we can use the argument
+
+RT is selected, less users than mainline
+
+already a mixture of different sources
+glibc? yes
+
+kernel+glibc+minimum busybox
+
+=> mixture of software
+
+
+next stuff: SAFETY MANUAL
+its planned, part2+part3
+overlapping with requirements of route 3S
+
+bmw: just using?
+we most work together on that
+
+acessor: safety manual is main entry point, this is a show stopper!
+they will be very harsh on this point!
+safety manual: what will be the users, whats its all about?
+
+route 3S is about non-compliant processes
+outcome will be as safe as non-standard processess
+
+nico: sm will contain ...
+
+how can a sil2linuxmp user produce safety evidence for sil2linuxmp in his/her product
+
+nico: main content: docs of full set of assumtions and constraints
+user: if product is a strict subset, then he can reuse our compliance route
+if not: reopen compliance route, and ...
+
+bmw: what a user needs to know if he wants to use SIL2LinuxMP in his context
+
+
+nico: procedural side: test criteria, how applied? reapplied?
+not only technical.
+for example: just 4.1-rt ?
+not only product + constraints, also procedure for the product, such that product is compliant with 3S
+
+we need to do the procedure at least once.
+(of a full partner system)
+
+procedure: guide user of the product
+
+
+next slide: sil2linuxmp product (cont.)
+* generic safety evidence
+* means and methods to create application specific safety evidence
+tools, test suites, guidelines
+
+nico: POSIX
+nico: monitoring tasks (for example: critical bug in glibc)
+
+will we provide them?
+can we maintain them?
+
+also: elements we develop, push into mainline, reuse in the future.
+500 LOC.
+we do not have to wait for mainline.
+
+
+e.g. how to assess RT properties of the kernel
+
+
+noelte: means and methods should be part of the safety manual.
+
+nico:
+1 key element is giving a complete interpretation about route 3S
+
+
+next slide:
+certificate that states:
+if all SRACs and guides applied corecctly, the resulting SIL2LinuxMP OS in a project complies to IEC 61508-3
+
+
+next slide.
+* example project specific implementation
+- opensource, on a commonly accessable hardware
+- ...
+
+nico: VWM prototype
+used to validate SIL2LInuxMP Safety Manual, Guidelines
+
+noelte: we crate safety manual,.. ...
+user: no way to do it this way..? 
+we need to show this is really working, thats the example project
+
+we can really create such a product using thos procedures
+thats part of our project, because we need to show it
+we need that for validation, its a test of the safety manual
+
+one, or all projects of the full partners, its up to use
+
+nico: thats the 3rd phase of our project
+we need/and can do it at least for one platform
+
+
+NOW, LETS GO: build procedures, and docs, ...
+
+BMW: technical design? 
+
+next slide: sil2linuxMP safety function
+
+the sil2linuxmp os shall execute it's services/functions as specified.
+
+nico: 2 aspects: generic functions, that dont provide safety functions, but help....
+for example reboot function
+
+and functions, which can function even if other stuff goes wrong.
+
+noelte: just the effort to show it makes the difference
+
+nico: open() in RT application, timing constraint (infinity)
+noelte: NO, we can use it, we just need to know and cope with infinite time of open()
+
+noelte: rt, and non-rt is okay, but we sho..
+
+noelte: application developer should decide how and if he should use open()
+but if he can cope with it, it should be fine.
+
+bmw: wrapper?
+
+maybe: give hints to the user
+
+BUT: we need to guarantee to that the functions behaves as specified
+
+noelte: dont exclude sth, let the app developer decide
+we really should not do that...
+we dont know what somebody else wants do to it
+
+nico: subset
+if you really need sth out of the subset, you need to this and that,
+but we will not be able to cover all combinartions.
+
+we will qualify a 4.1 kernel. but we dont expect anybody to actually use this one specific kernel.
+instead, we provide procedures, methods, and evidance.
+
+noelte: for this subset, we can guarantee that it will execute as specified.
+
+WE NEED TO SPECIFY THAT, or USE SPECS
+
+for example, specify that we cannot use BLOCKING open
+
+nico: non-safe functions in isolated container
+
+
+hm: nico wants to say it in a diffent way
+
+noelte: intelligent trained user
+
+bmw: be as defensive as possible
+noelte: we need to provide correct information, let the user decide
+
+guarantue: correct functions VS guarantee: NO IMPACT
+
+SUBSET:
+	FUNCTION guarantee
+	No-impact guarantee
+	and some functions MUST NOT be called
+
+called capabilities in the standard
+
+NICO: PROBLEM: unused code
+
+noelte: mitigation: static analysis, hook into the kernel, ...
+
+mandar,bmw: what if we are jumping by some problem into one of those bad function
+
+random faults,...
+
+
+do we guaranteee integrity? we cant do that
+
+noelte: .... this is system design
+we can add the super watchdog anytime...
+
+mandar: external watchdog?
+nico: just make sure that watchdogs are possible. what units...
+
+Wed Sep 23 11:16:20 CEST 2015
+
+coffee break 20min
+
+carsten: FREEZE of live-dvd, then we dont need updates
+bugzilla sollte kein problem sein, daber vielleicht die bandbreite von der live-dvd, da muessen wir uns was ueberlegen
+TEX PROBLEMS
+SECURITY shouldnt be a big isssue
+
+
+
+
+Wed Sep 23 11:48:13 CEST 2015
+cont.
+3 new people: sensortechnik wiedermann
+
+
+now: safety function
+what is really part of the safety functions?
+
+3rd category: functions, for which no safety evidence will be generated
+
+safety: highly process oriented
+no input, no output
+and safety req are the input
+
+
+next slide:
+
+process to create and maintain the SIL2LinuxMP product
+process for the user to make a specific appications of a sil generic product
+
+those are the 2 main and very important points
+
+nico: monitoring task, key issue for maintainance
+noelte: we need to plan that
+
+TWO different processes needed:
+SIL2LinuxMP Product Process
+SIL2LinuxMP USer process
+
+full partners use both processes
+both must comply with 61508-3 3S
+user process is created by the product process
+
+
+planning is part of the assessment
+
+once, vs at each update
+
+
+e.g. gcc
+safety manual: where is the buglist of gcc,
+but we wont know which version of gcc they will be using
+
+
+one option: we, as OSADL, provide and maintain SIL2LinuxMP.
+OR: we will finish the PRODUCT.
+
+its all about DOCs and REVIEWs
+
+1 question: PROCESS to port Linux to your board?
+
+noelte: apply SIL2LinuxMP to a product
+
+nico: upsteaming, feedback changes to the community
+e.g. bug in gcc => feedback to the community
+
+=> so do we already plan to maintain SIL2LinuxMP?
+
+
+
+next slide: PRODUCT PROCESS
+* input artefacts: src, docs, verification evidence, ???
+output artifacts
+sub processes, activities
+
+nico: evidence: a) evidence that exists (e.g. gcc bugtracking) b) gaps: amend evidence by additional procedures (specify, test, run)
+
+output: the sil2linuxmp product
+subproc: req analysis/def, design, 
+LOOK LIKE A V-MODEL
+
+major points:
+* req analysis, ...
+* verification, validation
+* configuration management, ???
+
+nico: split requirements: single unix spec, ...
+we derive requirements from pre-existing requirements
+
+nico: overal software architecture
+things like containers, ... are NOT PRE-EXISTING
+linux 3S, but on the toplevel 1S
+
+noelte: 1S: we need additional stuff, model verification,. ..
+
+noelte: assessor: recycle
+3S vs 1S, how this comes together
+
+important to make clear:
+* overall product, extra elements, ..
+INTEGRATION
+we need to clearly state that, and make pictures
+
+
+vxworks cert: 3S
+not a problem if we mix/combine, but we MUST make it very clear and transparent!
+and he will do plausibility checks
+
+next slide:
+product process
+activities:
+input, output artifacts, actions, meand and emethod to use/apply, responsibilites (roles to execute the actions),
+associated verification activities, validation, CM, QM, PM, ...
+
+we need PLANS for that
+really describes what we do
+this is related to clause this and that, LINK
+
+no sentences from the standard.
+the assessor needs to be able to check it
+
+planning is like writing requirements
+
+CM, CMP, working instructions
+templates
+
+
+we may make references,
+we must make it more detailed and clear
+
+whether the requirement of the standard was implemented in the plan
+
+its very formal, its safety
+do we have a checklist? do we have a template?
+who does test it?
+
+the whole testing thing must be available to the asessor
+
+
+verification activities are very boring, but it is a SHOWSTOPPER
+
+process must prevent such thinks like a missing paragraph in a certain plan..
+
+NO DEAD LINKS here!
+
+nico: well use the GSN tool, to help us with that
+
+must be detailed enough to allow MAINTAINANCE (which is the main work)
+
+
+next slide:
+means and methods
+
+requirements tracing: decide on tools at the very begin of the project!
+else, very difficult, a lot of work
+MUST BE PLanned at the VERY BEGINNING
+nico: its task1 in TIP
+
+noelte: some do it with excel sheets
+
+noelte: change impact analysis: change a requirement, go down by tracing, ...
+
+nico: GSN, subtree analysis
+
+noelte: this will change our requirements
+nico: rmtoo
+noelte: did POC, extended it for markup
+noelte: thinks it can be used, but it needs to be used, and described, wokring nstrctuions, ...
+
+
+configuration control
+git, and working instructions
+
+still at intro and clarification.. ;-)
+
+
+Wed Sep 23 12:46:57 CEST 2015
+carsten: meal, lunch, 1h break
+
+
+
+Wed Sep 23 13:45:42 CEST 2015
+NICO USB STIcK
+
+next: STATUS, where are we.
+
+handover to nico
+
+response: development lifecycle, tailoring
+
+more detailed, compliance route
+
+main points:
+integrated sw elements satisfy well-defined specification
+
+experimental for now
+
+first presentation: tailoring of the development lifecycle
+
+requirements on the development lifecycle, and how we will satisfy those, will be the topic of the talk.
+
+TODO: ask noelte if we can put the slides into the repository
+
+nico's slides are in the repository
+
+managing complexity, abstraction
+
+
+
+Wed Sep 23 15:04:22 CEST 2015
+nico: questions?
+## TODO this is strange here, maybe I messed sth up?
+
+
+Wed Sep 23 09:25:21 CEST 2015
+
+Meeting Notes Heidelberg
+
+Nico, Andi, Georg, Lucas Boehm
+OSADL: Carsten, ARuf, 
+Julia, mcgregor
+2 pilz
+3 bmw
+
+/me: G, OT, git repo, live-dvd, and qemu busybox container examples
+
+
+Wed Sep 23 09:27:14 CEST 2015
+intro by carsten
+internet access numbers
+
+a little late: 2 peaple in .jp, via conference link (teamviewer, ..)
+
+1st quick round: new people
+bernhard noelte from tuev sued
+
+2nd round: expected from today
+
+bernhard noelte
+..
+kal alzahid
++bmw: functional safety 16years: technical requirements
+lucas bulwahn bmw
+klaus wohlhaas pilz
+matthias holzaepfel pilz
+julia inria
+john mcgregor autosar
+tglx
+
+
+
+
+Wed Sep 23 09:39:39 CEST 2015
+
+noelte starting his talk
+interested in the plans
+has been looking into the docs, but he's getting into it
+he's not the assessor
+its a try-run, but will point us at problem
+4th part: route 3s requirements
+mapping to the requirements
+process+product fulfill requirements
+end: conclusions+further actions
+
+1) goals and expectations
+
+what its all about?
+
+1) whats the product
+2) 2nd safety function
+3) ??
+
+
+
+SIL2LinuxMP Product
+some pre-existing software and some newly developed software
+not 3S, instead 1S (for newly developed software)
+
+do we do more kernel patches? do we go away from mainline?
+
+arguments: widespread use
+the more we change, the less we can use the argument
+
+RT is selected, less users than mainline
+
+already a mixture of different sources
+glibc? yes
+
+kernel+glibc+minimum busybox
+
+=> mixture of software
+
+
+next stuff: SAFETY MANUAL
+its planned, part2+part3
+overlapping with requirements of route 3S
+
+bmw: just using?
+we most work together on that
+
+acessor: safety manual is main entry point, this is a show stopper!
+they will be very harsh on this point!
+safety manual: what will be the users, whats its all about?
+
+route 3S is about non-compliant processes
+outcome will be as safe as non-standard processess
+
+nico: sm will contain ...
+
+how can a sil2linuxmp user produce safety evidence for sil2linuxmp in his/her product
+
+nico: main content: docs of full set of assumtions and constraints
+user: if product is a strict subset, then he can reuse our compliance route
+if not: reopen compliance route, and ...
+
+bmw: what a user needs to know if he wants to use SIL2LinuxMP in his context
+
+
+nico: procedural side: test criteria, how applied? reapplied?
+not only technical.
+for example: just 4.1-rt ?
+not only product + constraints, also procedure for the product, such that product is compliant with 3S
+
+we need to do the procedure at least once.
+(of a full partner system)
+
+procedure: guide user of the product
+
+
+next slide: sil2linuxmp product (cont.)
+* generic safety evidence
+* means and methods to create application specific safety evidence
+tools, test suites, guidelines
+
+nico: POSIX
+nico: monitoring tasks (for example: critical bug in glibc)
+
+will we provide them?
+can we maintain them?
+
+also: elements we develop, push into mainline, reuse in the future.
+500 LOC.
+we do not have to wait for mainline.
+
+
+e.g. how to assess RT properties of the kernel
+
+
+noelte: means and methods should be part of the safety manual.
+
+nico:
+1 key element is giving a complete interpretation about route 3S
+
+
+next slide:
+certificate that states:
+if all SRACs and guides applied corecctly, the resulting SIL2LinuxMP OS in a project complies to IEC 61508-3
+
+
+next slide.
+* example project specific implementation
+- opensource, on a commonly accessable hardware
+- ...
+
+nico: VWM prototype
+used to validate SIL2LInuxMP Safety Manual, Guidelines
+
+noelte: we crate safety manual,.. ...
+user: no way to do it this way..? 
+we need to show this is really working, thats the example project
+
+we can really create such a product using thos procedures
+thats part of our project, because we need to show it
+we need that for validation, its a test of the safety manual
+
+one, or all projects of the full partners, its up to use
+
+nico: thats the 3rd phase of our project
+we need/and can do it at least for one platform
+
+
+NOW, LETS GO: build procedures, and docs, ...
+
+BMW: technical design? 
+
+next slide: sil2linuxMP safety function
+
+the sil2linuxmp os shall execute it's services/functions as specified.
+
+nico: 2 aspects: generic functions, that dont provide safety functions, but help....
+for example reboot function
+
+and functions, which can function even if other stuff goes wrong.
+
+noelte: just the effort to show it makes the difference
+
+nico: open() in RT application, timing constraint (infinity)
+noelte: NO, we can use it, we just need to know and cope with infinite time of open()
+
+noelte: rt, and non-rt is okay, but we sho..
+
+noelte: application developer should decide how and if he should use open()
+but if he can cope with it, it should be fine.
+
+bmw: wrapper?
+
+maybe: give hints to the user
+
+BUT: we need to guarantee to that the functions behaves as specified
+
+noelte: dont exclude sth, let the app developer decide
+we really should not do that...
+we dont know what somebody else wants do to it
+
+nico: subset
+if you really need sth out of the subset, you need to this and that,
+but we will not be able to cover all combinartions.
+
+we will qualify a 4.1 kernel. but we dont expect anybody to actually use this one specific kernel.
+instead, we provide procedures, methods, and evidance.
+
+noelte: for this subset, we can guarantee that it will execute as specified.
+
+WE NEED TO SPECIFY THAT, or USE SPECS
+
+for example, specify that we cannot use BLOCKING open
+
+nico: non-safe functions in isolated container
+
+
+hm: nico wants to say it in a diffent way
+
+noelte: intelligent trained user
+
+bmw: be as defensive as possible
+noelte: we need to provide correct information, let the user decide
+
+guarantue: correct functions VS guarantee: NO IMPACT
+
+SUBSET:
+	FUNCTION guarantee
+	No-impact guarantee
+	and some functions MUST NOT be called
+
+called capabilities in the standard
+
+NICO: PROBLEM: unused code
+
+noelte: mitigation: static analysis, hook into the kernel, ...
+
+mandar,bmw: what if we are jumping by some problem into one of those bad function
+
+random faults,...
+
+
+do we guaranteee integrity? we cant do that
+
+noelte: .... this is system design
+we can add the super watchdog anytime...
+
+mandar: external watchdog?
+nico: just make sure that watchdogs are possible. what units...
+
+Wed Sep 23 11:16:20 CEST 2015
+
+coffee break 20min
+
+carsten: FREEZE of live-dvd, then we dont need updates
+bugzilla sollte kein problem sein, daber vielleicht die bandbreite von der live-dvd, da muessen wir uns was ueberlegen
+TEX PROBLEMS
+SECURITY shouldnt be a big isssue
+
+
+
+
+Wed Sep 23 11:48:13 CEST 2015
+cont.
+3 new people: sensortechnik wiedermann
+
+
+now: safety function
+what is really part of the safety functions?
+
+3rd category: functions, for which no safety evidence will be generated
+
+safety: highly process oriented
+no input, no output
+and safety req are the input
+
+
+next slide:
+
+process to create and maintain the SIL2LinuxMP product
+process for the user to make a specific appications of a sil generic product
+
+those are the 2 main and very important points
+
+nico: monitoring task, key issue for maintainance
+noelte: we need to plan that
+
+TWO different processes needed:
+SIL2LinuxMP Product Process
+SIL2LinuxMP USer process
+
+full partners use both processes
+both must comply with 61508-3 3S
+user process is created by the product process
+
+
+planning is part of the assessment
+
+once, vs at each update
+
+
+e.g. gcc
+safety manual: where is the buglist of gcc,
+but we wont know which version of gcc they will be using
+
+
+one option: we, as OSADL, provide and maintain SIL2LinuxMP.
+OR: we will finish the PRODUCT.
+
+its all about DOCs and REVIEWs
+
+1 question: PROCESS to port Linux to your board?
+
+noelte: apply SIL2LinuxMP to a product
+
+nico: upsteaming, feedback changes to the community
+e.g. bug in gcc => feedback to the community
+
+=> so do we already plan to maintain SIL2LinuxMP?
+
+
+
+next slide: PRODUCT PROCESS
+* input artefacts: src, docs, verification evidence, ???
+output artifacts
+sub processes, activities
+
+nico: evidence: a) evidence that exists (e.g. gcc bugtracking) b) gaps: amend evidence by additional procedures (specify, test, run)
+
+output: the sil2linuxmp product
+subproc: req analysis/def, design, 
+LOOK LIKE A V-MODEL
+
+major points:
+* req analysis, ...
+* verification, validation
+* configuration management, ???
+
+nico: split requirements: single unix spec, ...
+we derive requirements from pre-existing requirements
+
+nico: overal software architecture
+things like containers, ... are NOT PRE-EXISTING
+linux 3S, but on the toplevel 1S
+
+noelte: 1S: we need additional stuff, model verification,. ..
+
+noelte: assessor: recycle
+3S vs 1S, how this comes together
+
+important to make clear:
+* overall product, extra elements, ..
+INTEGRATION
+we need to clearly state that, and make pictures
+
+
+vxworks cert: 3S
+not a problem if we mix/combine, but we MUST make it very clear and transparent!
+and he will do plausibility checks
+
+next slide:
+product process
+activities:
+input, output artifacts, actions, meand and emethod to use/apply, responsibilites (roles to execute the actions),
+associated verification activities, validation, CM, QM, PM, ...
+
+we need PLANS for that
+really describes what we do
+this is related to clause this and that, LINK
+
+no sentences from the standard.
+the assessor needs to be able to check it
+
+planning is like writing requirements
+
+CM, CMP, working instructions
+templates
+
+
+we may make references,
+we must make it more detailed and clear
+
+whether the requirement of the standard was implemented in the plan
+
+its very formal, its safety
+do we have a checklist? do we have a template?
+who does test it?
+
+the whole testing thing must be available to the asessor
+
+
+verification activities are very boring, but it is a SHOWSTOPPER
+
+process must prevent such thinks like a missing paragraph in a certain plan..
+
+NO DEAD LINKS here!
+
+nico: well use the GSN tool, to help us with that
+
+must be detailed enough to allow MAINTAINANCE (which is the main work)
+
+
+next slide:
+means and methods
+
+requirements tracing: decide on tools at the very begin of the project!
+else, very difficult, a lot of work
+MUST BE PLanned at the VERY BEGINNING
+nico: its task1 in TIP
+
+noelte: some do it with excel sheets
+
+noelte: change impact analysis: change a requirement, go down by tracing, ...
+
+nico: GSN, subtree analysis
+
+noelte: this will change our requirements
+nico: rmtoo
+noelte: did POC, extended it for markup
+noelte: thinks it can be used, but it needs to be used, and described, wokring nstrctuions, ...
+
+
+configuration control
+git, and working instructions
+
+still at intro and clarification.. ;-)
+
+
+Wed Sep 23 12:46:57 CEST 2015
+carsten: meal, lunch, 1h break
+
+
+
+Wed Sep 23 13:45:42 CEST 2015
+NICO USB STIcK
+
+next: STATUS, where are we.
+
+handover to nico
+
+response: development lifecycle, tailoring
+
+more detailed, compliance route
+
+main points:
+integrated sw elements satisfy well-defined specification
+
+experimental for now
+
+first presentation: tailoring of the development lifecycle
+
+requirements on the development lifecycle, and how we will satisfy those, will be the topic of the talk.
+
+TODO: ask noelte if we can put the slides into the repository
+
+nico's slides are in the repository
+
+managing complexity, abstraction
+
+
+
+Wed Sep 23 15:04:22 CEST 2015
+nico: questions?
+
+noelte: comments about sw requirements phase
+
+2) replaced design and implementation by selection
+
+
+61508 phase model
+
+noelte: "nobody follows a waterfall model"
+remedy the sitiuation, finlly it fits together
+
+we should not enforce it into strict steps,
+usually phases overlap
+
+requirements, gap analysis, ..
+
+ATC: quality check, first screening of elements
+
+how can we add another element?
+
+castern: this shall become of the certification package
+
+
+Wed Sep 23 15:28:51 CEST 2015
+coffee break
+
+
+Wed Sep 23 16:07:34 CEST 2015
+
+quatschen mit tglx: gcov
+er wird in dublin mit den gcc leuten reden
+
+jetzt: intro osadl GSN by andi
+next: julia
+
+goal structuring notation
+
+selection process of available tools
+
+PROBLEM: eclipse plugins, didnt run
+
+own tool: prototype
+
+current state of the GSN editor
+
+functional requirements
+mgmt req
+
+example
+
+long description: just added recently
+=> data dictionary
+
+modularity: not in POC prototype, but later
+
+slide: next steps:
+IEC61508 compliant development
+
+
+Wed Sep 23 16:17:52 CEST 2015
+qa?
+
+overall structure, big picture
+
+noelte: will this be used for a report?
+
+guideline for the assessor, guide to the relevant documents
+
+nico: main purpose for structuring information
+
+will we use that as a traceability tool?
+not decided yet, but yes, thats the plan.
+
+
+
+first approximation of the impact analysis
+
+noelte: 100 functional of a library
+we cant create a goal for every requirement
+
+nico: Posix test suite example
+
+noelte: links from requirements to the tests
+noelte: if we need a more complex things, we need to explain it
+
+bmw: risk: structuining it, and in the end, it flattens out.
+agreement on the structure
+
+ok, try this on examples.
+if it doesnt work, we can flatten it.
+
+noelte: very good for safety evidence
+noelte: may not be feasable for requirements traceability
+
+need to check whether this really works out or not
+
+120 LOC .py (incl comments)
+
+
+
+Wed Sep 23 16:38:15 CEST 2015
+
+julia lawall: stats about cocci and linux
+
+PTR_ERR(x) with x==NULL
+12 in linux-next
+
+
+use if cocci in linux: grep in 4.3
+use by year
+
+drivers/staging internship
+
+use by year: scripts
+use by subsystem (mainly drivers, then arch..)
+arch:  mainly arm
+conclucsion
+
+
+tglx: security
+carsten: reuse existing patches, check for every commit before pulling it
+
+can we put this info into the pull request?
+
+sub-maintainers have a quality standard
+
+
+next talk: julia lawall
+prequel: a patch-like query lang for commit history search
+new work, not published yet
+
+code: perfekt way of doing it
+history: how we got there
+
+git log -G/-S  -L
+git blame
+git show
+
+comedi_event: from 63 times to 11 times
+
+issues: + vs -, no context info, amount of other changes
+
+
+prequel: patch query language
+
+bug finding
+
+
+
+
+Wed Sep 23 17:16:47 CEST 2015
+
+noelte: rmtoo
+
+evaluation last year, some extensions of the tool
+
+rmtoo: txt input: req, constrains, topics
+
+added markdown: a little more features
+
+output of the prototype
+
+html links
+the tool does the links for you
+
+all based on ascii
+
+bmw: also played with rmtoo
+very easy to modify, just simple python code
+they decided to use it
+
+noelte: took him 2 weekends to do that
+
+no .deb packacke, just small .py stuff
+
+
+
+Wed Sep 23 17:35:02 CEST 2015
+
+people are fading away
+
+edition3 coming in the next years?
+
+noelte: usually at least one year left, transition peariod
+
+big gap? noelte doesnt think so
+nico: get involved
+
+
+plan: 3 small meetings in colone
+march 8+9 workshop with tuev rheinland (go/nogo meeting)
+
+
+
+Wed Sep 23 17:41:51 CEST 2015

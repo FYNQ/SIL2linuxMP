@@ -1,0 +1,46 @@
+Interface from the SIL2 SW to the external stepper module
+
+Author: Lucas Boehm
+Review: 
+Date: 26.05.2017
+Expires:
+Keywords: spi ,interface, subssystem stepper
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 Ed 2 7.3
+QA: review
+Tracking: GIT
+Format: ascii text
+
+
+Addresses REQ 2 -SPI
+
+Introduction:
+  The context of this subsystem is defined in SPI_architecture_stepper_module.txt.
+  
+Assumptions:
+  The subsystem is assumed to be encapsulated in some form so as
+  to allow analysis without taking other system components into account
+  
+
+Definitions:
+
+SPI_CONTROLLER_INIT
+	inital configuration of SPI_STEPPER_CONTROLLER_X (Oscillator, FULL step, MICRO steps..)
+
+*SPI_ACTIVATE_PUMP
+	receive SPI_COMMAND from SPI_BUS to activate STEPPER_PUMP (direction,steps...)
+
+*SPI_STEPPER_CONTROLLER_STATUS
+	receive SPI_STEPPER_CONTROLLER_STATUS from SPI_BUS send CONTROLLER STATUS 
+	back via SPI_BUS
+
+*SPI_STEPPER__CONTROLLER_ERROR
+	receive SPI_STEPPER__CONTROLLER_ERROR from SPI_BUS send CONTROLLER_ERROR 
+	back via SPI_BUS
+	
+
+System Descriptions:
+	see SPI_stepper_wording.txt
+
+	

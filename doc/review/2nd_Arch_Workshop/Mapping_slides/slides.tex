@@ -1,0 +1,358 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={SIL2LinuxMP Use-Case Mapping},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={Use-Case, 61508 Context}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Linux Qualification - Use-Case Mapping\\
+\sf{Using 61508 to define a Use-Case}}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Mapping/Interpretation
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{Mapping}
+
+\frame{
+\frametitle{High-level safety process outline}
+
+\begin{itemize}
+ \item Develop use-case - from WDT -$>$ Control -$>$ HAD
+ \item Perform hazard analysis - focus on BH-Safety "generic functions OS"
+ \item Derive risks and risk reduction needs bounded by ASIL B/SIL 2
+ \item Apply suitable/accepted methods - mitigate residual risks
+ \item Specify tool set/work-flow and tools assurance procedures
+ \item Justify process,methods and evidence - safety case template
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{Basic intent of Use-Case}
+
+The use-case serves as:
+
+\begin{itemize}
+ \item Virtual system - 61508 is a system approach
+ \item Early validation of constraints
+ \item Work basis independent from in-house time-line/work-flow
+ \item resolution of issues with specific IP/product specifics
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Use-Case developmetn}
+
+\begin{itemize}
+ \item Amend missing definitions
+ \item Mapping interpretation of relevant clauses
+ \item Cross-map 5012X $<$-$>$ 61508 $<$-$>$ 26262 
+ \item Derive specific content of Use-Case
+ \item Completenes: integrate the Use-Case in the overall safety work flow
+\end{itemize}
+
+}
+
+\section{Mapping}
+
+\begin{frame}[fragile]
+\frametitle{System 61508-2 7.4.2.2}
+
+{\tiny
+\emph{
+The design of the E/E/PE safety-related system (including the overall 
+hardware and software architecture, sensors, actuators, programmable 
+electronics, ASICs, \textbf{embedded software}, application software, data 
+etc.), shall meet all of the requirements a) to e) as follows:}
+\begin{itemize}
+ \item \emph{a) the requirements for hardware safety integrity comprising;}
+  \begin{itemize}
+   {\tiny
+   \item \emph{ the architectural constraints on hardware safety integrity
+         (see 7.4.4), and}
+   \item \emph{NA the requirements for quantifying the effect of random
+         failures (see 7.4.5);}
+   \item \textbf{Use-Case: pre-determined HW failure rates}
+   }
+  \end{itemize}
+ \item \emph{b) Architectural protection - de-scope for now}
+ \item \emph{c) SC requiremnts by}
+  \begin{itemize}
+   {\tiny
+   \item \emph{1\_S comply with:}
+    \begin{itemize}
+     {\tiny
+     \item \emph{ -3 7.4.6 avoidance of systematic faulst (code)}
+     \item \emph{ -3 7.4.7 control of systematic fault (sw module testing)}
+     }
+    \end{itemize}
+   \item \emph{2\_S proven-in-use:}
+   \item \emph{3\_S pre-existing SW -3, 7.4.2.12;}
+   }
+  \end{itemize}
+\item \emph{d) system behaviour on detection -2 7.4.8}
+\item \emph{e) data communication -2 7.4.11 (de-scope)}
+\end{itemize}}
+
+\end{frame}
+    
+\begin{frame}[fragile]
+\frametitle{Type B HW - 61508-2 7.4.4.1.2}
+
+\emph{
+ An element can be regarded as type A if, for the components
+ required to achieve the safety function}
+\begin{itemize}
+ \item \emph{a) the failure modes of all constituent components are well
+                defined; and}
+ \item \emph{b) the behaviour of the element under fault conditions can be
+                completely}
+   determined; and
+ \item \emph{c) there is sufficient dependable failure data to show that the
+                claimed rates of failure for detected and undetected dangerous 
+                failures are met (see 7.4.9.3 to 7.4.9.5).}
+\end{itemize}
+
+Impact: The Use-case can not make an assumption of complete 
+        knowledge of failure modes - thus a non-hardware 
+        specific method is to be applied -$>$ HAZOP (or 
+        function level FMEA)
+\end{frame}
+    
+\begin{frame}[fragile]
+\frametitle{HW fault behavior 61508-2 7.4.8}
+
+\emph{ Requirements for system behaviour on detection of a fault\\
+
+NOTE The requirements of this subclause apply to specified safety functions
+implemented by a single E/E/PE safety-related system where the overall 
+safety function has not been allocated to other risk reduction measures.  
+}
+
+\begin{itemize}
+ \item SIL2LinuxMP assumption: HW 1oo1D -$>$ WDT or equivalently 2nd 
+       independent channel for some basic OLT (alive/logical correctness)
+ \item Pure HFT 0 would be problematic very soon
+ \item Gut feeling it makes more sense to address -7 A.9.1-9.5 from the
+       very beginning and add that as system level constraint.
+\end{itemize}
+
+\textbf{TODO: clarify if we want 1oo1 or 1oo1D}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Low Demand Mode 61508-2 7.4.8.2}
+
+\emph{
+ The detection of a dangerous fault (by diagnostic tests, 
+proof tests or by any other means) in any subsystem having a hardware
+fault tolerance of 0 shall, in the case that the subsystem is used
+only by safety function(s) operating in the low demand mode, result
+in either:}
+\begin{itemize}
+ \item \emph{ a) a specified action to achieve or maintain a safe state; or}
+ \item \emph{ b) MTR requirements -} \textbf{not applicable at this level}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{High Demand Mode - 61508-2 7.4.8.3}
+
+\emph{
+ The detection of a dangerous fault (by diagnostic tests, 
+proof tests or by any other means) in any subsystem having a 
+hardware fault tolerance of 0 shall, in the case of a subsystem
+that is implementing any safety function(s) operating in the 
+high demand or the continuous mode, result in a specified action
+to achieve or maintain a safe state (see Note).  }
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{61508 Ed 2 limitation}
+
+\begin{itemize}
+ \item No notioin of Use-Case
+ \item but: similar environment used (PIU)
+ \item Def: conditions of use == operational profile
+ \item Derive Use-Case re-use along 7.4.10 PIU as guide-line
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Missusing Proven-In-Use}
+
+7.4.10 Requirements for proven in use elements
+
+\emph{-2 7.4.10.1\\
+clearly restricted and specific functionality
+adequate documentary evidence to demonstrate that dangerous 
+systematic faults is low enough evidence is to be based on:}
+\begin{itemize}
+ \item analysis of operational experience of a specific configuration of the element and
+ \item together with suitability analysis and testing.
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conditions of Use}
+
+\textbf{Def:} conditions of use == operational profile
+\emph{7.4.10.2\\
+The documentary evidence shall cover}
+\begin{itemize}
+ \item \emph{the previous conditions of use - are the same as, or - sufficiently close to,}
+\end{itemize}
+\begin{itemize}
+ \item example environment,
+ \item modes of use,
+ \item functions performed,
+ \item configuration, 
+ \item interfaces to other systems, 
+ \item operating system, 
+ \item translator,
+ \item human factors. 
+\end{itemize}
+TODO: Rigorous conditions for similarity of operational profile may be found in IEC 61784-3.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Handling differences}
+
+In case of differences [7.4.10.3]
+\begin{itemize}
+ \item impact analysis of differences
+   including dead-code handling see 7.4.10.6
+ \item testing
+ \item Justifying
+  \begin{itemize}
+   \item suitability analysis and testing for the intended use
+   \item equivalence of use and, where needed, impact analysis
+   \item (NA statistic evidence)
+  \end{itemize}
+\end{itemize}
+
+So we need to prepare the CDP so that it can be re-used with expected
+differences with a resonable effort.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conformance criteria (Acceptance)}
+
+\emph{4.1 To conform to this standard it shall be demonstrated that all the
+relevant requirements have been satisfied to the required criteria specified
+(for example safety integrity level) and therefore, for each clause or
+subclause, all the objectives have been met.}
+
+\begin{itemize}
+ \item complexity of element and novelty of design
+ \item SC/SIL level (pre-determined)
+ \item Defined scenarios suitable for analyusis (virtual system)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What does -3 say?}
+
+\begin{itemize}
+ \item Validation
+ \item Verification
+ \item Software design and development - formally not referenced in 3\_S
+ \item But: 7.4.2.13 effectively pulls in \textbf{all} of -3.
+\end{itemize}
+
+\end{frame}
+
+\end{document}

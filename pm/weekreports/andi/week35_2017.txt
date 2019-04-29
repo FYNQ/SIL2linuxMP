@@ -1,0 +1,112 @@
+28.08:
+
+	1h -> go through open patches and write up summary on where review is
+		needed.
+
+	1h -> added two new Users (from Mentor) to gitolite
+	
+
+29.08:
+	9h session@Bullendorf
+
+30.08:
+	3h merge a number of patches after Markus did a lot of reviews
+		-- I can see the bottom of my patch-inbox!
+
+	2h telco with hofrat, markus, lucas
+		sync issus and how to proceed -- added new guidwords, tested
+		those in new ASYNC tables 
+
+31.08:
+	3h looking into ajax, small examples to get rid of some annoyances of
+	   the HAZOPtool. notably the reload of tables should stick at the
+	   correct position. refresh should be done automatically.
+	   examples work, will integrate this into HAZOPtool asap (tomorrow?)
+
+01.09:
+	3h CM related work:
+
+		-> initial review and answer to Tims monster patch
+			(64 files ~6500 added lines)
+
+ 		-> review + test of origin/personal/hofrat/figure-cleanup
+			.) send request for clarification to @hofrat
+
+		-> generate and send out CM report -- found some minor
+			script issues on that occasion.
+
+	1h working on the API table
+
+	1h integrate + test the javascript that allows us to keep the
+	   position in HAZOPtool tables on refresh. this removes one of
+	   major annoiances for readers (this does not help the recorder
+	   yet, I *think* fixing this is so much more complicated that it
+	   will probably have to wait until the re-implementation.
+
+	30min add HD3 notes on Documentation of attendance and send out as
+		a patch.
+	
+02.09.:
+
+	2h test ttorling monster commit (src/investigation/statistics/top-down)
+		found some issues:
+
+The following statement in the README seems to be not fully true:
+
+----
+ 5. Let R knw your default CRAN repository (system-wide), by adding
+    /root/.Rprofile or modifying /etc/R/Rprofile-site (use your own
+    country code in place of "us"):
+----
+
+I tried /etc/R/Rprofile-site and that did end up in an error saying that
+a complex assignment (the one assigning the URL of the mirror) can not be
+done in base namespace (whatever that exactly means).
+
+HOWEVER it works if it is put in /root/.Rprofile , so you probably want o
+stick to that.
+
+dependencies.R only ends up with 2 warnings, not sure if those are needed:
+
+The downloaded source packages are in
+        ‘/tmp/RtmpUju3Rt/downloaded_packages’
+Warning messages:
+1: In install.packages(package) :
+  installation of package ‘xml2’ had non-zero exit status
+2: In install.packages(package) :
+  installation of package ‘roxygen2’ had non-zero exit status
+
+of course "make all" did not work ... so I did a manual
+
+install.packages("roxygen2")
+
+from the R commandline and that install worked without problems. not sure
+what happened there.
+
+so final step: "make all" fails with:
+
+---<snip>---
+Status: 1 WARNING, 1 NOTE
+See
+  ‘/usr/local/src/SIL2LinuxMP/src/investigation/statistics/top-down/rSIL2LinuxMP.Rcheck/00check.log’
+for details.
+
+
+fatal: repository '/var/lib/git/mirror/pub/scm/linux/kernel/git/stable/linux-stable.git' does not exist
+Makefile:54: recipe for target 'clone' failed
+make: *** [clone] Error 128
+---<snip>---
+
+looking at the Makefile, linux-stable is expected to be in :
+
+GIT_REPO := /var/lib/git/mirror/pub/scm/linux/kernel/git/stable/linux-stable.git
+
+how it gets there should probably be part of the README, or be replaced
+by a public repo:
+
+GIT_REPO := git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
+
+after that make all ran through without any problems, the images look ok, except in
+v4_compare_quasipoisson.png the legend is cut off, but that is a minor detail...
+
+	

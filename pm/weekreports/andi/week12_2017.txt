@@ -1,0 +1,113 @@
+
+21.03:	
+	full day session@Bullendorf
+
+22.03: 
+
+	had some problems to get the seccomp examples in
+	SIL2LinuxMP/src/investigation/seccomp working (could not find audit
+	output at first.) So I added a README that explains how to use them.
+
+	minimal mount() example:
+
+root@livedvd:/home/andi/examples/mount# ./min_mount /dev/sdb1 /mnt
+Mount created at /mnt...
+root@livedvd:/home/andi/examples/mount# umount /mnt
+root@livedvd:/home/andi/examples/mount# echo $$ > /sys/fs/cgroup/devices/mount_ex/tasks 
+root@livedvd:/home/andi/examples/mount# ./min_mount
+Error : Failed to mount (null)
+Reason: No such file or directory [2]
+root@livedvd:/home/andi/examples/mount# ./min_mount /dev/sdb1 /mnt
+Error : Failed to mount /dev/sdb1
+Reason: Operation not permitted [1]
+root@livedvd:/home/andi/examples/mount# ./min_mount_sc_fail /dev/sdb1 /mnt
+Killed
+root@livedvd:/home/andi/examples/mount# 
+
+and the line in audit.log showing, that seccomp caught the mount() syscall:
+
+type=SECCOMP msg=audit(1490262635.884:1003): auid=1000 uid=0 gid=0 ses=72 pid=8110 comm="min_mount_sc_fa" exe="/home/andi/examples/mount/min_mount_sc_fail" sig=9 arch=c000003e syscall=165 compat=0 ip=0x7f9eaac9e15a code=0x0
+
+
+23.03:
+
+Tried to do the above in Python, as the code may be better readable -- not sure though,
+anyhow, here is everything:
+
+root@livedvd:/home/andi/working_git/libseccomp/tests# python3
+Python 3.5.2+ (default, Nov 22 2016, 01:00:20)
+[GCC 6.2.1 20161119] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> import subprocess as sp
+>>> sp.check_call( 'mount -t iso9660 /dev/sdb1 /mnt', shell=True)
+mount: /dev/sdb1 is write-protected, mounting read-only
+0
+>>> sp.check_call( 'umount /mnt', shell=True)
+0
+>>> from seccomplite import *
+>>> f = Filter(ALLOW)
+>>> f.add_rule_exactly(KILL, "mount")
+>>> f.load()
+>>> sp.check_call( 'mount -t iso9660 /dev/sdb1 /mnt', shell=True)
+Bad system call
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/usr/lib/python3.5/subprocess.py", line 271, in check_call
+    raise CalledProcessError(retcode, cmd)
+subprocess.CalledProcessError: Command 'mount -t iso9660 /dev/sdb1 /mnt' returned non-zero exit status 159
+>>>
+
+and the line from audit.log showing it was actually caught by seccomp:
+
+type=SECCOMP msg=audit(1490257034.488:871): auid=1000 uid=0 gid=0 ses=72 pid=6304 comm="mount" exe="/bin/mount" sig=31 arch=c000003e syscall=165 compat=0 ip=0x7f9b5f29915a code=0x0
+
+--------------------------
+NOW CGROUPS WITH PYTHON:
+
+This works really well with python, because I can just move the interpreter
+into the cgroup:
+
+so first I add the cgroup and add the deny all rule (needs to be more fine-grain,
+but for first testing...)
+
+root@livedvd:/sys/fs/cgroup/devices# mkdir mount_ex
+root@livedvd:/sys/fs/cgroup/devices# cd mount_ex/
+root@livedvd:/sys/fs/cgroup/devices/mount_ex# echo a > devices.deny
+
+In a second console I start python and do a mount/umount just to show it works:
+
+Python 3.5.2+ (default, Nov 22 2016, 01:00:20)
+[GCC 6.2.1 20161119] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> import subprocess as sp
+>>> sp.check_call( 'mount -t iso9660 /dev/sdb1 /mnt', shell=True)
+mount: /dev/sdb1 is write-protected, mounting read-only
+0
+>>> sp.check_call( 'umount /mnt', shell=True)
+0
+>>>
+
+back int he first console I search for the pid of the pyhton interpreter and add
+it to the cgroup:
+
+root@livedvd:/sys/fs/cgroup/devices/mount_ex# ps aux | grep python3
+root      3866  0.2  0.2  35276 10656 pts/2    S+   07:19   0:00 python3
+root      3879  0.0  0.0  12784  1008 pts/0    S+   07:20   0:00 grep python3
+root@livedvd:/sys/fs/cgroup/devices/mount_ex# echo 3866 > tasks
+
+back in the python interpreter, another mount fails:
+
+>>> sp.check_call( 'mount -t iso9660 /dev/sdb1 /mnt', shell=True)
+mount: permission denied
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/usr/lib/python3.5/subprocess.py", line 271, in check_call
+    raise CalledProcessError(retcode, cmd)
+subprocess.CalledProcessError: Command 'mount -t iso9660 /dev/sdb1 /mnt' returned non-zero exit status 32
+
+I think it's nice that we can show this step-by step and in a mostly readable
+manner, without having to explain the flags for the mount system call or something
+of that sort (I tried to start an example with a loop-device in C ... that is not that
+easy because you first need to configure the loop device, and explaining that really
+should not be something we use the time for...)
+

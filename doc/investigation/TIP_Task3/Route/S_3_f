@@ -1,0 +1,76 @@
+
+\section{7.4.2.13 r) non-interference of unused functions}
+
+\emph{Where the software element provides functions which are are not
+      required in the safety related system, then evidence shall be provided
+      that the unwanted functions will not prevent the E/E/PE system from 
+      meeting its safety requirements.}  
+
+ Proposal => mapping (part 7 C.5 methods)
+
+\textbf{Interpretation:}\\
+
+ This refers to intended functions in the software element that are not used
+ in the specific system. This does not apply to dead code (e.g. defensive 
+ programing sections not reachable by testing or exception handling). All of
+ the unused code elemens were part of the initial
+ requirements/design/implementation for the element in quesiton
+
+\textbf{Strategy:}\\
+
+
+ Clause 7.4.2.13 f lists (as suggestion) the methods listed below - these
+methods though are not described in any detail in 61507-7 or listed in any
+of the tables (Annex A/B nor C) - thus an interpretation of there
+contributions to properties (as done in Annex C) is needed and possibly
+alternative methods.
+
+\begin{itemize}
+ \item removing the functions from the build;
+  \begin{itemize}
+   \item 1) removal by code modification - not suggested as this would then
+            invalidate available design and verification data.
+   \item 2) removal by change of available configuration parameter (e.g.
+            build time cofniguration switch) - suggested provided the build
+            /configuration switch is included in the usual testing
+            procedures of the element.
+  \end{itemize}
+ \item disabling the functions;
+  \begin{itemize}
+   \item 1) asame as 2) above
+   \item 2) disabling by interposing of aditional code at pre-defined
+            interfaces (e.g. LD_PRELOAD or LD_AUDIT see info ld.so
+  \end{itemize}
+ \item appropriate system architecture (e.g. 
+  \begin{itemize}
+   \item 1) partitioning: only effective if the entirety of a element is unused
+                       and is placed in a partition so that it can not 
+                       adversely affect other elements - e.g. the SIL0 
+                       container in SIL2LinuxMP.
+                       Not applicable to unused functions within a single
+                       library or software module.
+   \item 2) wrappers: effective if interfaces for interposing wrappers are
+                   designed into the element and the interface is 
+                   available/documented e.g.  LD_PRELOAD in glibc.
+                   see 61508-3 C.2 Fault detection
+   \item 3) diversity: Not clear how this is to cover unintended functions - a
+                    possible interpretation would be to have two elements
+                    that provide a common set of functions and some unused
+                    functions beyond those - if this 2oo2 software arch were
+                    now used for the common functions and the eements are
+                    diverse then it could be assumed that the unintended
+                    effects are not the same and the could provide protection
+                    against the same.
+   \item 4) checking the credibility of outputs: This would be some implicit
+                  form of diversity (?) combined with some interface
+                  wrappers. see 61508-3 C.2 Fault detection, C.3 3b
+  \end{itemize}
+ \item extensive testing: Unless statistically significant test-times or
+       number of demands could be achieved. This probably is only resonable
+       if pre-existing test-data is also avaialble or a large user base can
+       be shown with appropriate recording (probability of discovery)
+       e.g. Debian BTS with an conservative estimate of the user-base.
+\end{itemize}
+
+ For the treatement of unintended function activation see S_3_b treatement
+of 7.4.7.2.

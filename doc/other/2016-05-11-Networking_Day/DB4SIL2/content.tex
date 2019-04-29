@@ -1,0 +1,347 @@
+\begin{frame}
+
+\begin{center}
+\includegraphics[width=10cm]{images/db4sil2_big_picture.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL4LinuxDB}
+
+\begin{itemize}
+ \item Student project at DSLab, Lanzhou University
+ \item Uses ftrace and gcov for kernel tracing
+ \item Automated by means of python scripts
+ \item Input restricted to openposix-testsuite-1.52 (latest)
+ \item Running on Linux 4.1 
+  \begin{itemize}
+   \item voluntary, preemptive, PREEMPT\_RT
+   \item 100HZ, 1000HZ
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{DB4SIL2}
+
+\begin{itemize}
+ \item Re-Implementation of backend
+ \item Uses ftrace for kernel tracing (at the moment no gcov)
+ \item Tests better configurable (posix test-suite, LTP, etc.)
+ \item Designed for use on embedded targets, with post-processing on a server.
+ \item Meta-Data is kept
+   \begin{itemize}
+   \item test that performed this syscall trace
+   \item position of asynchronous events (interrupts, page faults, etc.)
+   \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{ftrace}
+\begin{itemize}
+\item Internal tracer of the Linux Kernel.
+\item ftrace can trace
+\begin{itemize}
+\item Kernel functions
+\item Latencies (IRQs on/off, preemption, scheduling, etc.)
+\item Events (hundreds of static event points in the kernel)
+\item ...
+\item SYSCALLS
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{DB4SIL2 Principle}
+
+\begin{itemize}
+\item configure ftrace to trace system calls
+\item \texttt{fork()} a new process
+\item Configure ftrace to trace the new processes PID
+\item Start ftrace
+\item \texttt{exec()} the test
+\item Stop ftrace
+\item Store the trace
+\item Signal post-processing part to do its job on the trace
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Per-Test Metadata}
+\scriptsize
+\begin{verbatim}
+/home/andi/project/posixtestsuite/conformance/interfaces/sigdelset/1-4.test
+
+CALLSTART:1-4.tes-18753:156:SyS_mmap()
+CALLEND:1-4.tes-18753:342:1f65d059d567679f76dfdb4ae297b4f9
+CALLSTART:1-4.tes-18753:1085:SyS_access()
+CALLEND:1-4.tes-18753:1154:0e8295ee790df45d12d93c9a82e038c3
+CALLSTART:1-4.tes-18753:1155:SyS_open()
+ASYNCSTART:1407, smp_reschedule_interrupt()
+ASYNCEND:1409
+CALLEND:1-4.tes-18753:1560:3bce71a2da4d26eac1d41a2448a83750
+CALLSTART:1-4.tes-18753:1561:SyS_read()
+CALLEND:1-4.tes-18753:1600:474a8b4ed6cff638a4a47d7c93581991
+CALLSTART:1-4.tes-18753:1652:SyS_mmap()
+CALLEND:1-4.tes-18753:1726:e4e8a3af87cd057615669ed8247de76d
+CALLSTART:1-4.tes-18753:1840:SyS_mmap()
+CALLEND:1-4.tes-18753:2044:e5140607342f88b02bd32e4fb4945992
+CALLSTART:1-4.tes-18753:2212:SyS_mmap()
+CALLEND:1-4.tes-18753:2365:2c9b2d82941ad9df6ada92fe56572215
+CALLSTART:1-4.tes-18753:3330:SyS_mmap()
+CALLEND:1-4.tes-18753:3387:26087860ce47d7beb5d05cdbfaece99a
+CALLSTART:1-4.tes-18753:3511:SyS_mmap()
+CALLEND:1-4.tes-18753:3568:26087860ce47d7beb5d05cdbfaece99a
+CALLSTART:1-4.tes-18753:3691:SyS_mmap()
+CALLEND:1-4.tes-18753:3748:26087860ce47d7beb5d05cdbfaece99a
+CALLSTART:1-4.tes-18753:3871:sys_arch_prctl()
+CALLEND:1-4.tes-18753:3876:4c30571d6a132730b0abb58d2d21ff52
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Tracing Data}
+\scriptsize
+\begin{verbatim}
+SyS_lseek()
+  __fdget_pos()
+    __fget_light()
+  btrfs_file_llseek [btrfs]()
+    _mutex_lock()
+      rt_mutex_lock()
+    generic_file_llseek()
+      generic_file_llseek_size()
+        migrate_disable()
+          preempt_count_add()
+          pin_current_cpu()
+          preempt_count_sub()
+        rt_spin_lock()
+        rt_spin_unlock()
+        migrate_enable()
+          preempt_count_add()
+          unpin_current_cpu()
+          preempt_count_sub()
+    _mutex_unlock()
+      rt_mutex_unlock()
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Metadata}
+\scriptsize
+\begin{verbatim}
+/home/andi/project/posixtestsuite/conformance/interfaces/shm_open/26-2.test
+
+ASYNCSTART:587, __do_page_fault()
+ASYNCEND:664
+\end{verbatim}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Path Comparison}
+
+\begin{center}
+\includegraphics[width=8cm]{images/db4sil2_approach.eps}
+\end{center}
+\end{frame}
+
+
+\begin{frame}[plain]
+	\includegraphics[keepaspectratio=true,width=1.2\paperwidth]{images/cfg_snippet.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparison CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparison CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t1.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparison CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t2.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparison CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t3.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparison CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t4.png}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Hardened NooM Container}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/arch4_full.eps}
+\end{center}
+
+At present this is the strongest multi-layer approach we are looking at.
+
+\end{frame}
+
+%\begin{frame}[fragile]
+%\frametitle{Hardened NooM Container}
+
+%\begin{center}
+%\includegraphics[width=11cm]{share/images/arch4_full_decomposed_forslides.eps}
+%\end{center}
+
+%At present this is the strongest multi-layer approach we are looking at.
+
+%\end{frame}
+
+
+\begin{frame}
+\frametitle{Independence of Layers}
+
+How to perform LOPA and show \textbf{INDEPENDENCE} of those different protection layers?
+\bigskip
+
+\pause
+\begin{itemize}
+\item Static code analysis
+\item Development data
+\end{itemize} 
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Static Code Analysis}
+
+\begin{itemize}
+\item Analyze functions called by subsystems (callgraphs)
+\item Find and analyze overlaps in callgraphs
+\end{itemize} 
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Intersection of\\Configurations}
+\begin{center}
+\includegraphics[width=7cm]{images/base_plus_seccomp.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Intersection outside\\of Baseconfig}
+\begin{center}
+\includegraphics[width=7cm]{images/overlap_seccomp_cgroups.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Intersection in Baseconfig}
+\begin{center}
+\includegraphics[width=7cm]{images/intersection_in_base.eps}
+\end{center}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Analysis of Subsystems}
+\begin{center}
+\includegraphics[width=6cm]{images/funcs_base_subsystems.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Preliminary Results}
+\begin{verbatim}
+baseconfig: 20829
+baseconfig+seccomp: 21401
+seccomp: 572
+baseconfig+cgroups: 21120
+cgoups: 679
+both_not_in_baseconfig: 0
+funcs_base: 13792
+funcs_base_seccomp: 7131
+funcs_base_cgroups: 7391
+funcs_base_both: 6665
+rcu_funcs: 6511
+atomic_funcs: 294
+new_funcs_base_both: 185
+\end{verbatim}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{seccomp developers}
+\begin{verbatim}
+    384 Kees Cook          
+    255 Will Drewry        
+    192 Andy Lutomirski    
+     54 Linus Torvalds     
+     52 Daniel Borkmann  
+     52 Alexei Starovoitov 
+     48 David Howells 
+     30 AKASHI Takahiro 
+     26 Andrea Arcangeli   
+      5 Guenter Roeck      
+      2 Thomas Gleixner 
+      2 Roland McGrath     
+      2 Ralf Baechle     
+      2 Fabian Frederick   
+      2 Eric Paris         
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{cgroup developers}
+\tiny
+\begin{verbatim}
+   1079 Paul Menage             11 Mike Galbraith                   2 Diego Calleja
+    505 Aristeu Rozanski        10 Hugh Dickins                     2 Aneesh Kumar K.V   
+    361 Li Zefan                10 Gao feng                         2 Andrew Morton          
+    258 Serge E. Hallyn          9 Greg Kroah-Hartman               2 Alexey Perevalov 
+    211 Ben Blum                 8 Gui Jianfeng                     2 Alexey Dobriyan      
+    203 Daniel Borkmann          7 Michael S. Tsirkin               1 stephen hemminger 
+    178 KAMEZAWA Hiroyuki        7 Jiri Slaby                       1 WANG Cong     
+    149 Neil Horman              7 Jens Axboe                       1 SeongJae Park        
+    119 Vivek Goyal              7 Eric W. Biederman                1 Sasha Levin      
+    116 Balbir Singh             7 Daniel Wagner                    1 Paul Gortmaker 
+    106 Matt Helsley             6 Lai Jiangshan                    1 Paul E. McKenney 
+     59 Zefan Li                 6 Jianyu Zhan                      1 Oleg Nesterov 
+     54 Daniel Lezcano           5 Srivatsa Vaddagiri               1 Lucas De Marchi   
+     38 Mandeep Singh Baines     5 Jun'ichi Nomura                  1 Jiri Pirko        
+     36 Johannes Weiner          5 Alban Crequy                     1 Jesper Juhl          
+     33 Herbert Xu               4 Thadeu Lima de Souza Cascardo    1 H Hartley Sweeten 
+     27 Al Viro                  4 Kirill A. Shutemov               1 Fabian Frederick 
+     21 Bob Liu                  4 Anjana V Kumar                   1 Eric Dumazet  
+     19 Peter Zijlstra           3 Thomas Graf                      1 Bart Van Assche  
+     19 Daisuke Nishimura        3 Frederic Weisbecker              1 Bandan Das 
+     17 Joe Perches              3 David Howells                    1 Arun Sharma  
+     17 Divyesh Shah             3 Dan Carpenter                    1 Adrian Bunk 
+     16 Pavel Emelyanov          2 eparis@redhat      
+     14 Namhyung Kim             2 Wanpeng Li
+     13 John Fastabend           2 Stephen Rothwell
+     13 Cliff Wickman            2 Sridhar Samudrala     
+     12 Stephane Eranian         2 Linus Torvalds    
+     12 Jerry Snitselaar         2 Jaswinder Singh Rajput 
+     11 Vladimir Davydov         2 Dongsheng Yang       
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Overlap}
+
+\begin{verbatim}
+SECCOMP                |   CGROUPS
+-----------------------+---------------------------
+54 Linus Torvalds      |   2 Linus Torvalds       
+52 Daniel Borkmann     | 203 Daniel Borkmann 
+48 David Howells       |   3 David Howells        
+ 2 Fabian Frederick    |   1 Fabian Frederick     
+\end{verbatim}
+\end{frame}
+

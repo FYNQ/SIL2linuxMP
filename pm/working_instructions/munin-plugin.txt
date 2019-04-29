@@ -1,0 +1,255 @@
+Munin Plugins
+
+Author: Andreas Platschek
+Review:
+Date: May 27, 2016
+Expires: ----
+Keywords: certfarm, monitoring, munin
+Status: initial draft
+Phase: TIP
+Ref: 
+QA: draft
+Tracking: GIT
+Format: ascii text
+
+1. References
+
+http://munin-monitoring.org/
+
+2. Pre-Requisites
+
+The following assumes that you already know how to install munin and munin-node
+and who to install new plugins. If you don't, please refer to the munin
+documenation.
+
+3. Rational
+
+Munin is a resource monitoring tool which is widely used to monitor servers and
+analyze their ressource usage over time. The actual data collection part of
+Munin is implemented in plugins, a huge collection of which is already included
+in Munin. Amongst others there are plugins that monitor things like CPU usage,
+Memory usage, disk usage, disk latency, network traffic, network errors, etc.
+
+While the SIL2LinuxMP CertFarm will use munin to monitor many of those things
+(as does the OSADL QA Farm), there will also be some special things that shall
+be monitored in the certfarm. The following explains how munin plugins can
+be written as well as test a plugin. As an example a simple plugin which
+displays the number of errors logged in an DB4SIL2 server log file will be
+created.
+
+4. Writing the Plugin
+
+The plugin is based on the threads plugin that comes with munin -- a plugin
+that monitors the number of threads over time. In debian it can be found
+at /usr/share/munin/plugins/threads after installing the munin-node package.
+
+The first part of the plugin is rather self explanatory, it basically contains
+things like the name of the plugin, documentation of the configuration, author
+name and license:
+
+---<snip>---
+#!/bin/sh
+# -*- sh -*-
+# vim: ft=sh
+
+: << =cut
+
+=head1 NAME
+
+DB4SIL2 server errors - number of errors logged by DB4SIL2 test_server
+
+=head1 CONFIGURATION
+
+The configuration is done via an variable in the plugin, the only configuration
+needed is to set the LOGFILE variable to the db4sil2_server.log file that shall
+be monitored.
+
+=head1 AUTHOR
+
+Andreas Platschek
+
+=head1 LICENSE
+
+GNU GPL
+
+=head1 MAGIC MARKERS
+
+ #%# family=auto
+---<snip>---
+
+The interessting part comes next -- the actual code that is executed when the
+plugin is used. This is split into two parts -- one that fetches the
+configuration and one that fetches the data. If the plugin is called without
+any parameters it has to return the data, if it is called with a parameter
+"config" it shall return the configuration data. The first step however
+is to set the path the logfile, this has to be done at installation time:
+
+---<snip>---
+LOGFILE='/nfsshare/rpi3_1/DB4SIL2/src/db4sil2_server.log'
+---<snip>---
+
+The next block is the configuration part. While most things are rather self
+explanatory, the most notable lines are those that echo "syssys.label" and
+"sysasync.label" -- for each data item that shall be displayed by the plugin/
+munin, a lable shall be specified and (later on) a .value will be added for
+that time-series. In this case only two time-series are specified:
+
+	-) syssys.label is the error event in the logfile where a syscall is
+		detected while another syscall is handled.
+	-) sysasync.label is the error event where a systemcall is detected
+		while the an asynchronous event (interrupt, page_fault, etc.)
+		is handled.
+
+---<snip>---
+if [ "$1" = "config" ]; then
+    echo 'graph_title Number of DB4SIL2 server errors'
+    #echo 'graph_args --base 1000 -l 0 '
+    echo 'graph_vlabel number of DB4SIL2 server errors'
+    echo 'graph_category DB4SIL2'
+    echo 'graph_info This graph shows the number of errors at the DB4SIL2 server.'
+    echo "syssys.label syscall while in syscall"
+    echo "sysasync.label syscall while in async"
+    exit 0
+fi
+---<snip>---
+
+The second part of the code fetches the data, and returns it. In this case,
+the fetching is a simple grep over the logfile followed by counting the instances
+using wc. The output itself is just an echo of syssys.value and sysasync.value,
+where the prefixes of .value have to match the prefixes of the .label entries
+in the configuration:
+
+---<snip>---
+NUMSYSSYS=$(cat $LOGFILE | grep ERROR  | grep "syscall while in syscall" | wc -l)
+NUMSYSASYNC=$(cat $LOGFILE | grep ERROR  | grep "syscall while in asyncronous event" | wc -l)
+echo "syssys.value $NUMSYSSYS"
+echo "sysasync.value $NUMSYSASYNC"
+---<snip>---
+
+That is already it -- our very first simple plugin. Here is a full version of
+the whole file, putting together all the snippets from above:
+
+---- file: dbsil2_server_errors ----
+#!/bin/sh
+# -*- sh -*-
+# vim: ft=sh
+
+: << =cut
+
+=head1 NAME
+
+DB4SIL2 server errors - number of errors logged by DB4SIL2 test_server
+
+=head1 CONFIGURATION
+
+The configuration is done via an variable in the plugin, the only configuration
+needed is to set the LOGFILE variable to the db4sil2_server.log file that shall
+be monitored.
+
+=head1 AUTHOR
+
+Andreas Platschek
+
+=head1 LICENSE
+
+GNU GPL
+
+=head1 MAGIC MARKERS
+
+ #%# family=auto
+
+=cut
+
+LOGFILE='/nfsshare/rpi3_1/DB4SIL2/src/db4sil2_server.log'
+
+if [ "$1" = "config" ]; then
+    echo 'graph_title Number of DB4SIL2 server errors'
+    #echo 'graph_args --base 1000 -l 0 '
+    echo 'graph_vlabel number of DB4SIL2 server errors'
+    echo 'graph_category DB4SIL2'
+    echo 'graph_info This graph shows the number of errors at the DB4SIL2 server.'
+    echo "syssys.label syscall while in syscall"
+    echo "sysasync.label syscall while in async"
+    exit 0
+fi
+
+NUMSYSSYS=$(cat $LOGFILE | grep ERROR  | grep "syscall while in syscall" | wc -l)
+NUMSYSASYNC=$(cat $LOGFILE | grep ERROR  | grep "syscall while in asyncronous event" | wc -l)
+echo "syssys.value $NUMSYSSYS"
+echo "sysasync.value $NUMSYSASYNC"
+
+---- EOF ----
+
+5. Plugin Testing
+
+The testing can be done in 3 steps, first the plugin can be executed locally:
+
+pi@raspberrypi3-1:/etc/munin/plugins $ bash db4sil2_server_errors 
+syssys.value 0
+sysasync.value 0
+pi@raspberrypi3-1:/etc/munin/plugins $ bash db4sil2_server_errors configgraph_title Number of DB4SIL2 server errors
+graph_vlabel Number of DB4SIL2 server errors
+graph_category DB4SIL2
+graph_info This graph shows the number of errors at the DB4SIL2 server.
+syssys.label syscall while in syscall
+sysasync.label syscall while in async
+
+Next, it is possible to connect remotely to check whether it is also possible
+retrieve the data via munin-node. The connection is plain-text so telnet can
+be used. munin node is running on port 4949 so all that is needed is a telnet
+connection to the ip of the node and the port:
+
+user@server:~$ telnet 192.168.1.16 4949
+Trying 192.168.1.16...
+Connected to 192.168.1.16.
+Escape character is '^]'.
+# munin node at raspberrypi3-1
+
+After the connection was established, it is possible to list all the plugins
+that are available.
+
+list
+cpu db4sil2_server_errors df df_inode entropy forks fw_packets if_err_eth0 if_err_wlan0 if_eth0 if_wlan0 interrupts load memory netstat nfs4_client nfs_client ntp_kernel_err ntp_kernel_pll_freq ntp_kernel_pll_off ntp_offset open_files open_inodes proc_pri processes swap threads uptime users vmstat
+
+you may now fetch any data of those plugins, e.g. to fetch the data of the cpu
+plugin, just type "fetch cpu":
+
+fetch cpu
+user.value 4406777
+nice.value 0
+system.value 31210982
+idle.value 316615321
+iowait.value 3081568
+irq.value 661
+softirq.value 7860516
+steal.value 0
+guest.value 0
+.
+
+of course this should also work for our own plugin:
+
+fetch db4sil2_server_errors
+syssys.value 0
+sysasync.value 0
+.
+
+of course it is also possible to get the configuration of the plugin:
+
+config db4sil2_server_errors
+graph_title Number of DB4SIL2 server errors
+graph_vlabel Number of DB4SIL2 server errors
+graph_category DB4SIL2
+graph_info This graph shows the number of errors at the DB4SIL2 server.
+syssys.label syscall while in syscall
+sysasync.label syscall while in async
+.
+
+After all of this works, the data should also be displayed in the munin
+webinterface. This may however take a few minutes until cron job to
+fetch the data from all the nodes is triggered.
+
+It is however possible to manually trigger munin, to do so just get
+user munin and run munin-cron:
+
+root@server:/root# su - munin --shell=/bin/bash
+munin@server:~$ munin-cron

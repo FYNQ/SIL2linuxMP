@@ -1,0 +1,1199 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux DLC adjustment},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={FLOSS, Safety, Tailoring}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux Qualification - Kernel Method Tailoring}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{June 20, 2017}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+ \item Context
+ \item Method / Technique Assessment
+ \item New Method / Technique
+ \item "HOWTO"
+ \item Conclusions
+\end{itemize}
+
+}
+
+
+\section{Context}
+
+%Announcing: the standards crisis - Part 1
+
+\begin{frame}[fragile]
+\frametitle{Problem Statement}                                                              
+
+\begin{itemize}
+ \item Status:
+  \begin{itemize}
+   \item Current safety related systems are undergoing significant changes
+   \item New technologies are being deployed (machine learning/AI)
+   \item Concurrent high-performance systems are being mandated by algorithmic needs
+   \item Dependence on pre-existing software elements (libraries and tools) is high
+   \item Applicability of "traditional" methods is limited
+  \end{itemize}
+ \item Consequence: risk metrics have gone out of scope
+\end{itemize}
+
+We do not have the answer - We have some ideas and these notes are intended
+to help you think about the problems - Let us start with the first level
+approach - \textbf{tailoring}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Systems - Prep Rant}                                                              
+
+\begin{itemize}
+ \item What is a system ?
+  \begin{itemize}
+   \item More than the sum of the components
+   \item Emerging properties are inherent to systems
+   \item What is best for a component may not be the best for that
+         component in the context of a specific system
+   \item Safety properties cannot be established without system context
+  \end{itemize}
+ \item Demand on analysis ?
+  \begin{itemize}
+   \item Analyze an element and you are missing the emergent properties
+   \item Analyze with a method developed in a different context and you are
+         just producing noise with \textbf{no assured} meaning.
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Key Issues}                                                              
+The key issues for complex certified software development:
+
+\begin{itemize}
+ \item Current standards do not fit 
+  \begin{itemize}
+   \item AI not recommended and not treated
+   \item Language issues - there is life beyond ADA \& C
+   \item Design methodology not suitable for complexity
+   \item Coding constraints not realistic for OS / applications
+   \item Too large focus on testing (of limited use in complex systems)
+   \item Deterministic system paradigm
+  \end{itemize}
+ \item Squeezing processes into a wrong standard does not achieve the
+  \begin{itemize}
+   \item Intent / objectives initially anticipated when specified
+  \end{itemize}
+ \item What changed for certification: the (indirect) hazard indication metrics in use !
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Safety Metrics}                                                              
+Traditional safety metrics - examples
+
+\begin{itemize}
+ \item Metrics
+  \begin{itemize}
+   \item Cyclomatic complexity
+   \item instruction/path/branch/MCDC
+  \end{itemize}
+ \item Recommendations as risk indicators
+  \begin{itemize}
+   \item limited use of pointers
+   \item limited use of interrupts
+   \item no unbounded recursion
+  \end{itemize}
+ \item Recommended methods
+  \begin{itemize}
+   \item Design methods
+   \item Languages and tools
+  \end{itemize}
+\end{itemize}
+
+\textbf{None} of these are directly/causally related to risk. - They are 
+\textbf{possible} indicators of risk or contributors to risk reduction 
+only. Would you suggest using real-time yourdon to specify
+concurrent, non-deterministic, AI systems just because
+real-time yourdon is an accepted method... Does anyone
+here even know what real-time yourdon is?}
+%hofrat
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What is the Alternative ?}                                                              
+
+\begin{itemize}
+ \item Risk is the actual parameter of interest
+ \item Solution space
+  \begin{itemize}
+   \item Adjust methods and procedures to fit the context of complex software
+   \item Use alternative / adequate risk metrics for the systems at hand
+   \item Model risk directly (process/technology/behavior?)
+  \end{itemize}
+\end{itemize}
+ 
+If we changed the context but retain the metrics then the claims we will 
+be making are - by definition - invalid.
+ 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{How Could This Be Done ?}                                                              
+
+\begin{itemize}
+ \item Develop mapping interpretation first
+ \item "Reverse-engineer" the intent of the standard
+ \item Extract contribution matrix usable in the target context
+ \item Address those properties NOT sufficiently covered
+ \item Modify methods that can contribute needed properties
+ \item Select methods that can contribute missing properties
+ \item Justify those new / modified methods:
+  \begin{itemize}
+   \item Establish the suitability with respect to the target code
+   \item By demonstrating their technical ability to address the relevant
+         attribute   
+   \item Providing evidence of competence in these alternative methods
+   \item Define, measure, evaluate and document the metric(s)
+  \end{itemize}
+ \item And.... get it all out to the safety community for scrutiny
+ \item As well as to your CA
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Process Examples}
+We will cover two example to illustrate this process outline
+
+\begin{itemize}
+ \item Example: Adjusting methods to context
+ \item Example: adding new method
+\end{itemize}
+
+\end{frame}
+
+
+\section{Method assessment}
+
+\begin{frame}[fragile]
+\frametitle{Example: Adjusting Methods to Context}                                                              
+
+\begin{itemize}
+ \item We have a method mandated by the standard
+ \item But the method does not really fit the system in question
+ \item We \textbf{cannot} just drop it, of course, but:
+  \begin{itemize}
+   \item Assess its role and amend it by additional methods
+         %(split contribution approach)
+   \item Assess its role and intent and adjust it
+         %(extend rigor/adjust specification approach)
+   \item Assess suitability of method and de-scope it while replacing it with
+an alternative method that covers the same objectives / attributes.
+         %(de-scope and replace -> Example 2)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Examples Overview}                                                              
+ We will look at some specific examples
+
+\begin{itemize}
+ \item Part 1
+  \begin{itemize}
+   \item Assessing "limited use of pointers"
+   \item Context: design assessment of complex pre-existing software component
+  \end{itemize}
+ \item Part 2
+  \begin{itemize}
+   \item Adding pseudocode as design method
+   \item Context: design specification of safety element
+  \end{itemize}
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Limited Use of Pointers}                                                              
+\scriptsize{
+Method cross Mapping: 
+\begin{verbatim}
+  Technique: limited use of pointers 
+    -> ISO 26262-6 7.4 -> Table 4 (equivalent to 61508-3 B.1 5)
+      -> properties: 61508-3 Table C.11
+        -> method: 61508-7 C.2.6.6  "Limited use of pointers"
+                   dep: "C.2.6.2 Coding standards"
+                   dep: "C.4.2 Language subsets" 
+          -> aim: "To avoid the problems caused  by accessing 
+             data  without  first checking range  and type of 
+             the pointer.  To  support  modular   testing and 
+             verification of software. To limit  the   conse-
+             quence of failures."
+          -> descr:  In  the  application  software,  pointer 
+             arithmetic may be used at source code level only 
+             if pointer data type and value range (to  ensure 
+             that the pointer reference is within the correct
+             address space) are checked before access. Inter-
+             task communication of  the  application software 
+             should not be  done  by direct reference between 
+             the tasks.  Data exchange should be done via the
+             operating system.
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Assessment of Suitability}                                                              
+
+61508-7 Ed 2 C.2.6.6
+
+\begin{itemize}
+ \item Aim:
+  \begin{itemize}
+   \item Pointer arithmetic: covered by compilers/tools today
+   \item Range checking - static code checkers (security: buffer-overflows !) in
+         place
+   \item Support modular testing and verification: ? this statement seems plain
+         wrong
+  \end{itemize}
+ \item Description:
+  \begin{itemize}
+   \item correct pointer type: covered by compiler/tools warnings
+   \item correct address space: MMU and static code checkers (sparse)
+   \item checking before access: defensive structures (partially covers this)
+   \item IPC by pointers: not in a OS based system relying on MMU (NA)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Assessment of Suitability - Conclusions}                                                              
+
+\begin{itemize}
+ \item Mitigation:
+  \begin{itemize}
+   \item pointer type: review of compiler capabilities
+   \item correct address space: $\rightarrow$ SAC mandate MMU
+   \item checking:
+    \begin{itemize}
+     \item static code checker 
+     \item defensive structures
+    \end{itemize}
+   \item IPC: $\rightarrow$ SAC disallow direct pointer-based IPC or
+              review defensive structures (e.g. copy\_from\_user)
+  \end{itemize}
+ \item Assessment conclusion:
+  \begin{itemize}
+   \item The limited use-of-pointer intent is not applicable to current SW, 
+   \item Reinterpretation needed: TODO: review contribution against -3 Annex A.2/B.1/C.2 (context)
+  \end{itemize}
+\end{itemize}
+
+Trying to force it on the software does not achieve the intent
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Indicator Metric Intent}                                                              
+
+\begin{itemize}
+ \item Motivation
+  \begin{itemize}
+   \item Prevention before mitigation 
+   \item Limiting the use of pointers indicates safer design
+   \item Limit impact: pointer side-effects vs array side-effects
+   \item High-level: understandability
+  \end{itemize}
+ \item Indicator
+  \begin{itemize}
+   \item Count of pointers used
+   \item Count / complexity of pointer arithmetic used
+   \item Findings related to bad-pointers
+  \end{itemize}
+\end{itemize}
+
+Minimization of the "hazard surface" as the goal of recommending limited use
+of pointers.
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Intended Properties}                                                              
+ The perceived risks encoded in the indicator metric "limited use of
+pointers" are not suitable for the tasks at hand in complex SW.
+So adherence is simply out of the context of the initial intent
+and thus is not just useless but can even be counterproductive.
+
+What properties should be supported ?
+\begin{enumerate}
+ \item R1/R2 Freedom from intrinsic design faults
+ \item R1 Simplicity and understandability - increases clarity of
+       logic - simply not true for complex code and
+       conflicts with modularity at the technical level.
+ \item R1/R2 Predictability of behavior (language dependent)
+ \item R1/R2 Verifiable and testable design - Depending on language
+       used
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Time-line: Language Subsetting}
+\begin{center}
+\includegraphics[width=10cm]{share/images/timeline_C_subsetting.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Les Hatton -- 2017}
+
+From \textbf{Balancing safety with rampant software feature-itis},
+in \textit{Proceedings of the Twenty-fifth Safety-critical
+Systems Symposium, Bristol, UK 7th-9th Februry 2017}
+\bigskip
+
+\textit{"... AND we also started measuring properties of software such as how
+many branches or how many goto statements it had, in order to make ambitious and
+entirely unsupported statements about the relationship of defects with these
+so-called metrics, (for which I must bear my own share of guilt)."}
+\end{frame}
+
+\begin{frame}
+\frametitle{Les Hatton -- 2017}
+
+\textit{"However, it becomes apparent that there are areas of coding and coding
+practice which are crying out for more substantial measurement support.
+For example the use of global variables is an important issue in these reports as
+a dangerous practice. It is likely that many embedded engineers would agree, but
+\textbf{how dangerous are they and in what context} are they dangerous? Everybody will have
+an example which may have affected them but this does not constitute a quantitative
+predictive system."}
+\ldots
+
+\textit{"There are other examples quoted in the reports associated with coding rules but
+again, even though we can compare their transgression rates with other systems, it
+tells us very little about any reliability implications."}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Addressing Intended Properties}
+
+\begin{enumerate}
+ \item Freedom from intrinsic design faults: pointers are an essential 
+       technique to \textbf{implement} abstractions - not clear why pointers
+       should increase intrinsic design level faults.
+ \item Simplicity and understandability - Increased clarity of logic - 
+       This must be addressed by the coding style and the tools in use.
+       Not using pointers would reduce clarity.
+ \item Predictability of behavior (language dependent): pointers, on 
+       modern CPUs, have no measurable detrimental impact on determinism.
+ \item Verifiable and testable design - Depending on language used: while
+       indirection may impact manual testing, tools allow testing even with extensive use of pointers.
+\end{enumerate}
+
+Use of pointers in the context of complex code does not negatively impact
+any of the intended properties that "limited use of pointers" was intended
+to provide. 
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Method Mapping} 
+
+\begin{verbatim}
+ ISO 26262-6 Table 9 1f) 
+      `-> 61508-3 B.1 5) 
+               `-+-> 61508-7 C.2.6.6
+                 +-> 61508-7 C.2.6.2 Coding Style
+                 `-> 61508-7 C.2.4 Language subsets
+\end{verbatim}
+
+Context:
+\begin{itemize}
+ \item Phase: Design
+ \item Related Clauses: DLC 7.4.5/7.4.6/7.9.2.10
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Treatment of "limited use of pointers"}                                                              
+
+\begin{enumerate}
+ \item Claim:  
+  \begin{itemize}
+   \item The intent is fully satisfied if pointers are properly managed in the
+         context of complex code
+   \item "limited use of pointers" is out-of-date and even counterproductive to
+         the software in question if applied in the sense of -7 C.2.6.6.
+  \end{itemize}
+ \item Argument:
+  \begin{itemize}
+   \item Pointers are a fully established concept and now the norm
+   \item Use of pointers does not negatively impact clarity
+   \item Pointer usage is a key technology for well structured complex code
+  \end{itemize}
+ \item Evidence:
+  \begin{itemize}
+   \item Tools assessment - coverage of concerns, correctness concerns
+     (sparse, gcc, coccinelle)
+   \item Data on pointer related faults
+   \item Expert opinion
+   \item References: coding-style / defensive code treatment
+  \end{itemize}
+\end{enumerate}
+
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]
+\frametitle{Translating "limited use of pointers"}
+
+\begin{itemize}
+ \item 17.1:  Pointer arithmetic shall only be applied to pointers that address an array or array element.
+
+ \item 17.2:  Pointer subtraction shall only be applied to pointers that address elements of the same array.
+
+ \item 17.3 (required): $>$, $>=$, $<$, $<=$ shall not be applied to pointer types except where they point to the same array.
+
+ \item 17.4: Array indexing shall be the only allowed form of pointer arithmetic.
+ \item 17.5: The declaration of objects should contain no more than 2 levels of pointer indirection.
+\end{itemize}
+
+ MISRA C is not mandated but referenced. Building arguments on accepted
+"standards" helps justifying (notably completeness)
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{
+}
+Example: 17.4 details
+
+"Array indexing shall be the only allowed form of pointer arithmetic."
+
+\begin{enumerate}
+ \item Array indexing is the only acceptable form of pointer arithmetic, because it is clearer and hence less error-prone than pointer manipulation. 
+ \item This rule bans the explicit calculation of pointer values.
+ \item Array indexing shall only be applied to objects defined as an array type. 
+ \item Any explicitly calculated pointer value has the potential to access unintended or invalid memory addresses.
+ \item Pointers may go out of bounds of arrays or structures, or may even point to effectively arbitrary locations. 
+ \item See also Rule 21.1.
+\end{enumerate}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Analyzing 17.4 in the Kernel}
+
+"Not permitted" findings in v4.9.15
+\begin{enumerate}
+ \item $x++$    $\rightarrow$ 20187 findings
+ \item $x + C$  $\rightarrow$ 40465 findings
+ \item $x[C]$   $\rightarrow$ 48370 findings
+ \item \&$x[C]$ $\rightarrow$ 18013 findings
+\end{enumerate}
+
+\begin{itemize}
+ \item Translate to coccinelle script and "count"
+ \item Detect patterns in findings $\rightarrow$ argue pattern
+ \item Detect non-patterns $\rightarrow$ analyze $\rightarrow$ record $\rightarrow$ fix
+ \item PRA: how many were bugs ? $\rightarrow$ severity
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Trivial coccinelle Script: Case 1}
+
+\begin{verbatim}
+virtual report
+
+@rule1741@
+expression *x;
+position p;
+@@
+
+* x@p++
+
+@script:python@
+p << rule1741.p;
+@@
+
+msg = "%s:%s violates MISRA C Rule 17.4 1: pointer increment" 
+coccilib.report.print_report(p[0], msg)
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Process: "limited use of pointers"}                                                              
+\begin{itemize}
+ \item Conclusion: de-scope 61508-3 B.1 5) referred in 61508-3 Table A.4 5 "Design and
+                   coding standards"
+ \item Derived requirement: The coding-style shall address usage of pointers in
+                    sufficient detail to allow safe usage
+ \item Derived requirement: Tools for the verification of pointer correctness shall
+                    be integrated in the tool-set.
+ \item Formal replacement: "limited use of pointers" - "well defined use of pointers"    
+ \item Formal process: 
+  \begin{itemize}
+   \item Extend IEC 61508-7 by C.2.6.X1
+   \item Integrate adjusted metrics into 61508-3 Annex B.1 and C.2
+  \end{itemize}
+ \item Formal acceptance: Submit to CA for formal acceptance
+\end{itemize}
+
+ Not clear if this would be accepted as described here - but \textbf{in no
+case is formal compliance sufficient} - \textbf{IEC standards are not checklists}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Well Defined Use of Pointers} 
+
+\pause
+\textbf{Discussion:}
+\begin{itemize}
+ \item Based on concerns noted in 61508-7 C.2.6.6 propose
+  \begin{itemize}
+   \item Rules for pointer use ?
+   \item Coding-style extensions for the Linux kernel ?
+  \end{itemize}
+ \item How could those rules be verified 
+ \item What risks of the modified method could exist ?
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Method Tailoring: Process Big Picture}
+
+\begin{center}
+\includegraphics[width=9.4cm]{share/images/path1.png}              
+\end{center}
+
+\end{frame}
+
+
+\section{New method}
+
+\begin{frame}[fragile]
+\frametitle{Example: Adding a New Method}                                                              
+
+As adjusting methods was significant fun - let's go for more of that and add
+a new method.
+
+\begin{itemize}
+ \item Problem: pseudocode shall be used but not listed in part 7
+ \item Categorize: pseudocode fits C.2.1 Structured diagrammatic methods
+ \item Assess: initial starting point for evaluating pseudocode
+\end{itemize}
+
+\end{frame}
+
+
+\section{HOWTO}
+
+\begin{frame}[fragile]
+\frametitle{Define Your New Methods}                                                              
+ 
+\begin{itemize}
+ \item At least at the granularity of part 7 methods
+ \item You need this for communication to
+  \begin{itemize}
+   \item Your team
+   \item The users of your elements
+   \item Any audit or certification team that needs to understand your results 
+   \item ...and make sure you actually have a clue yourself... 
+  \end{itemize}
+ \item Reference suitable standards or provide definition of method
+ \item Provide a rationale for this method
+ \item Document the procedure for using the method 
+ \item Map it into the overall DLC / SLC
+ \item Assess it all in the context of this mapping
+\end{itemize}
+
+For pseudocode we are assigning it to C.2.1 Structured diagrammatic methods
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Extend 61508-7 C.2.1.1 General} 
+
+\textbf{Aim:} \emph{The main aim of structured methods is to promote the quality of
+software development by focusing attention on the early parts of the
+life-cycle. The methods aim to achieve this through both precise and
+intuitive procedures and notations (assisted by computers), to determine and
+document requirements and implementation features in a logical order and a
+structured manner.}  
+
+ From this we can justify assigning it to C.2.1 at an informal level, and
+that is best done by addressing key properties mentioned in the
+aim / description of the new method.
+ 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{61508-7 Ed 2 C.2.1}
+
+\scriptsize{
+\emph{C.2.1 Structured diagrammatic methods\\
+Structured methods are essentially "thought tools" for systematically 
+perceiving and partitioning a problem or system. Their main features 
+are the following:}
+
+\begin{itemize}
+\item a logical order of thought, breaking a large problem into manageable
+      stages;
+\item analysis and documentation of the total system, including the
+      environment as well as the required system;
+\item decomposition of data and function in the required system;
+\item checklists, i.e. lists of the sort of things that need analysis;
+\item low intellectual overhead - simple, intuitive, pragmatic;
+\item often with a strong emphasis on developing a diagrammatic model of the
+     intended system, and CASE tool support for the overall method.
+\end{itemize}
+
+This now allows us to develop an initial rationale why pseudocode would fall
+into this class - this argument / rationale is then presented to the CA for
+approval.}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Extend 61508-7 Ed 2 for pseudocode} 
+
+\textbf{Aim:} \emph{The specification and design of systems by hierarchical decomposition of functional and safety components as informal control-flow / data-flow description}
+
+\textbf{Description:} \emph{Pseudocode is a language not intended for machine execution but as a framework for capturing mental models of control and data flow. The focus is on representing the algorithmic aspects. Further the development of pseudocode of the main functional intent allows discerning implicit dependencies as well as common sub-functions.
+
+Pseudocode is a first level of decomposition naturally leading to modularity. It also allows developing an understanding of dependencies at a granularity permitting to retain the big-picture.}
+
+\textbf{References:} IEEE 1016 and 61508-3 7.4.2.2 general intention of design
+related properties
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Fitting to the DLC}                                                              
+Design method property generally expected:
+
+\scriptsize{
+\emph{7.4.2.2 In accordance with the required safety integrity level and the
+specific technical requirements of the safety function, the design method
+chosen shall possess features that facilitate:}
+\begin{itemize}
+ \item \emph{\textbf{a)} abstraction, modularity and other features which control complexity;}
+
+ \item \emph{\textbf{b)} the expression of:}
+  \begin{enumerate}
+   \emph{
+   \scriptsize{
+   \item functionality;
+   \item information flow between elements;
+   \item sequencing and time related information;
+   \item timing constraints;
+   \item concurrency and synchronized access to shared resources;
+   \item data structures and their properties;
+   \item design assumptions and their dependencies;
+   \item exception handling;
+   \item design assumptions (pre-conditions, post-conditions, invariants);
+   \item comments.
+   } }
+  \end{enumerate}
+ \item \emph{\textbf{c)} ability to represent several views of the design including
+structural and behavioral views;}
+ \item \emph{\textbf{d)} comprehension by developers and others who need to understand
+the design;}
+ \item \emph{\textbf{e)} verification and validation.}
+\end{itemize}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Next Step - Risk Reduction Attributes}                                                              
+
+\begin{itemize}
+ \item Annex A / B where is it used 
+  \begin{itemize}
+   \item Does our use fit these assumptions of -7 C.2.1 ?
+   \item If it does, in what phase could it be used ?
+  \end{itemize}
+ \item For those phases where the assumptions are valid, 
+       assess the respective tables in Annex C 
+  \begin{itemize}
+   \item property matrix 
+   \item develop interpretation for rigor
+   \item map this rigor to competency demands
+  \end{itemize}
+\end{itemize}
+
+Define your procedure for the use of pseudocode and initially keep it reasonably close to
+the specific context - generalizing too early is a bad idea.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Specific Expectations - Structured Diagrammatic Methods}
+
+see 61508-3 Ed 2 C.2
+
+{\scriptsize
+\begin{enumerate}
+ \item -- Completeness with respect to software safety requirements specification
+ \item R1 Correctness with respect to software safety requirements specification
+ \item -- Freedom from intrinsic design faults
+ \item R1 Simplicity and understandability
+ \item -- Predictability of behavior
+ \item R1 Verifiable and testable design
+ \item -- Fault tolerance
+ \item -- Defense against CCF from external events
+\end{enumerate}}
+
+ Now the use of pseudocode can support understandability as well as
+verifiable and testable design. If it should support correctness of software
+safety requirements specification then this will only be possible if we bind
+it to specific review methods e.g. HAZOP / FMEA at the design level.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Addressing Specific Design Goals} 
+
+The phase is Design $\rightarrow$ review phase requirements
+
+\begin{itemize}
+ \item \emph{7.4.2.4 The design method chosen shall possess features that
+facilitate software modification. Such features include modularity,
+information hiding and encapsulation.}
+ \item \emph{7.4.2.5 The design representations shall be based on a notation
+which is unambiguously defined or restricted to unambiguously defined
+features.}  
+ \item \emph{7.4.2.6 As far as practicable the design shall keep the safety-related part
+of the software simple.} $\rightarrow$ Support classifying safe / non-safe
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Detailed Design Method Requirements} 
+
+\begin{itemize}
+ \item Interpretation (context design methods)
+ \item Requirements on the design method:
+  \begin{itemize}
+   \item support identification of safe / non-safe elements/functions
+   \item support identification and documentation of interdependence
+         notably implicit communication channels (e.g. global variables)
+   \item ensure that analysis is possible at different levels of 
+         abstractions
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Addressing Verification Impact}                                                              
+
+\begin{itemize}
+ \item The new method is somewhere in your DLC $\rightarrow$ impact on verification
+ \item Example: Design phase
+  \begin{itemize}
+   \item 7.9.2.1-6 generic properties might be impacted
+   \item 7.9.2.10 will need a review
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Cross-Checking with Annex C} 
+\begin{itemize}
+ \item The new method is there to reduce risk (or why would you be using it ?)
+ \item If it works - it is contributing to some relevant attributes 
+  \begin{itemize}
+   \item identify those per phase / sub-phase
+   \item identify the contributions you can claim / argue $\rightarrow$ provide evidence
+  \end{itemize}
+ \item Example: develop contributions for phase "Design"
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{"Fixing" Annex A / B} 
+
+Property matrix for 61508-3 Ed 2 Annex A.2
+{\tiny
+\begin{table}[H]
+\begin{tabular*}{10.4cm}{|p{0.3cm}|p{1,1cm}|p{1,1cm}|p{0,9cm}|p{0,6cm}|p{0,6cm}|p{0,6cm}|p{0,6cm}|p{0,8cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defense against common cause failure from external events} \\ 
+\hline 1   & -    & -    & -    & -    & S(3) & S(3) & S(3) & S(3) \\
+\hline 2   & -    & -    & -    & -    & -    & -    & S(3) & -    \\
+\hline 3a  & -    & A(1) & -    & A(1) & A(1) & A(1) & A(1) & A(1) \\
+\hline 3b  & -    & -    & A(1) & A(1) & A(1) & A(1) & A(1) & A(1) \\
+\hline 4a  & -    & -    & -    & -    & A(1) & -    & A(1) & A(1) \\
+\hline 7   & -    & S(3) & S(3) & S(3) & S(3) & S(3) & S(3) & S(3) \\
+\hline 9   & S(3) & -    & -    & -    & -    & -    & -    & -    \\
+\hline 10  & -    & S(3) & -    & -    & -    & -    & -    & -    \\
+\hline \textbf{11a} & -    & S(3) & -    & S(3) & -    & S(3) & -    & -    \\
+\hline 11b & A(1) & A(1) & A(1) & -    & A(1) & A(1) & -    & -    \\
+\hline 12  & S(3) & S(3) & S(3) & S(3) & --   & S(3) & -    & -    \\
+\hline 13a & -    & A(1) & A(1) & -    & A(1) & A(1) & -    & -    \\
+\hline 13c & -    & -    & -    & S(3) & S(3) & S(3) & -    & -    \\
+\hline 14  & A(1) & A(1) & A(1) & A(1) & A(1) & A(1) & -    & -    \\
+\hline 15  & -    & S(3) & S(3) & S(3) & S(3) & -    & -    & -    \\
+\hline Rank& 8    & 19   & 13   & 18   & 18   & 20   & 12   & 8    \\
+\hline
+\end{tabular*}
+\end{table}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Risk Assessment: Pseudocode} 
+
+\begin{itemize}
+ \item Questions:
+  \begin{itemize}
+   \item Is the new method providing unique attributes in the set ?
+   \item Is the new method providing the major contribution to one attribute ?
+   \item Is the new method selected (general) or additional (specific)
+  \end{itemize}
+ \item Matrix
+{\scriptsize
+\begin{verbatim}
+        Selected                      Additional
+high  X                           --       X
+mid           X                             
+low                   X                             X
+    unique   major   contrib     unique   major    contrib
+\end{verbatim}}
+\end{itemize}
+
+ If a new method is ranked "low", defending it will be reasonably easy. If it
+is ranked "major", more effort will be needed to justify the coverage of
+the properties, and for unique.
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Pseudocode Contrib to Detailed Design (A.4)}                                                              
+
+\begin{itemize}
+ \item Normative References:
+  \begin{itemize}
+   \item Clause 7.4.5 "Requirements for detailed design and development - software
+         system design"
+   \item Clause 7.4.6 Requirements for code implementation
+  \end{itemize}
+ \item Verification: Clause 7.9.2.
+ \item Method selection: Table A.4 of 61508-3 and references
+ \item Attributes: Table C.4 - Properties for systematic safety integrity - Software design and development - detailed design (includes software system design, software module design and coding)
+\end{itemize}
+
+ Note that this assessment is now limited to "detailed design" and this is
+not a generic replacement of the referenced methods. Many methods show up
+in multiple contexts !
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Assessment of Normative References - 7.4.5}                                                              
+
+good practice (7.4.5 intro notes extracted)
+
+\begin{itemize}
+ \item design the software in a structured way,
+ \item including organizing the software into a modular structure that;
+ \item separates out (as far as possible) safety-related parts;
+ \item including range checking and 
+ \item other features that provide protection against data input mistakes; 
+ \item and providing a design that facilitates future software modifications.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4.5 intro Note 3}                                                              
+
+\scriptsize{
+NOTE 3 \emph{For the selection of appropriate techniques and measures (see Annexes
+A and B) to implement the requirements of this clause, the following
+properties (see Annex C for guidance on interpretation of properties, and
+Annex F of IEC 61508-7 for informal definitions) of the design and
+development should be considered;}
+\begin{itemize}
+ \item \emph{completeness with respect to software safety requirements
+             specification;}
+ \item \emph{correctness with respect to software safety requirements
+             specification;}
+ \item \emph{freedom from intrinsic design faults;}
+ \item \emph{simplicity and understandability;}
+ \item \emph{predictability of behavior;}
+ \item \emph{verifiable and testable design;}
+ \item \emph{fault tolerance / fault detection;}
+ \item \emph{freedom from common cause failure.}
+\end{itemize}}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Mapping 7.4.5.X}                                                              
+
+\begin{itemize}
+ \item 7.4.5.1 - responsibility - NA
+ \item 7.4.5.2 - HOWTO translate: 
+          process(requirements $\rightarrow$ pseudocode)
+          process(architecture $\rightarrow$ pseudocode)
+ \item 7.4.5.3 - SW production - not directly applicable but pseudocode may impact
+          intent of 7.4.5.3 $\rightarrow$ cover by documentation references
+ \item 7.4.5.4 - modular decomposition: fully addressed by pseudocode
+ \item 7.4.5.5 - software system integration testing - NA
+\end{itemize}
+
+Derived TODOs: process specification needs that must include how decomposition
+shall be done and documentation shall be supported by code-level referencing.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Assessment of Normative References - 7.4.6}                                                              
+
+\emph{NOTE To the extent required by the safety integrity level,}
+\begin{itemize}
+ \item \emph{be readable, understandable and testable;}
+ \item \emph{satisfy the specified requirements for software module design
+             (see 7.4.5);}
+ \item \emph{satisfy the specified requirements of the coding standards (see
+             7.4.4);}
+ \item \emph{satisfy all relevant requirements specified during safety
+             planning (see Clause 6).}
+\end{itemize}
+ 
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Interpretation}                                                              
+Pseudocode will need to focus on:
+\begin{itemize}
+ \item Being readable, understandable and testable;
+  \item Readability and understandability
+  \item Process for embedding requirements in pseudocode
+  \item Integration of notation into the coding standard 
+  \item Addressing general safety requirements (e.g. competency)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Mapping 7.4.6.X}                                                              
+
+\begin{itemize}
+ \item 7.4.6.1 - Each module of software code shall be reviewed
+\end{itemize}
+
+The role of pseudocode here is thus to focus on review: to 
+\begin{itemize}
+ \item Facilitate ease of review by
+  \begin{itemize}
+   \item Allowing a review team to develop contextual understanding at the
+         suitable level
+   \item Ensure the code-level review can be traced up through pseudocode to the
+         initial requirements
+  \end{itemize}
+ \item Support structuring of source code (safe / non-safe)
+ \item Allow identification of function classes (e.g. helper / wrapper)
+ \item Support abstract hazard identification at abstract level (!)
+\end{itemize}
+
+ And this gives us the context for interpretation of Table A.4
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Assessment of Normative References - A.4} 
+
+\begin{itemize}
+ \item What design description languages are listed $\rightarrow$ attributes
+ \item What overall contribution does a current selection offer $\rightarrow$ matrix
+ \item Which of these properties are partially or fully addressed by
+       "pseudocode" for
+  \begin{itemize}
+   \item --: this technique is not relevant to this property
+   \item R1: without objective acceptance criteria, or with limited objective
+             acceptance criteria. 
+   \item R2: with objective acceptance criteria that can give a high level of
+             confidence that the required property has been achieved (exceptions to
+             be identified \& justified); e.g., test or analysis techniques 
+             with coverage metrics, coverage of checklists.
+   \item R3: proof of property - NA 
+  \end{itemize}
+\end{itemize}
+
+ For Pseudocode we assume that R1 and R2 is feasible but R3 is not feasible.
+ \textbf{SAC: Pseudocode shall be limited to R1 and R2} 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Property Matrix - Detailed Design} 
+
+\pause
+\textbf{Discussion:}
+\begin{itemize}
+ \item Assess the properties for detailed design 
+ \item What rationale / justification could there be for the use of pseudocode
+       in the context of detailed design?
+ \item What would a property matrix for detailed design that includes
+       pseudocode look like - what rigor / SC could be claimed ?
+ \item What risks may be associated with the new method in the context of
+       the detailed design.
+\end{itemize}
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}[fragile]
+\frametitle{Submitting It to Your CA} 
+
+\begin{itemize}
+ \item Problem: If you do not have independent review, confirmatory bias will have you for lunch.
+ \item Mitigation
+  \begin{itemize}
+   \item Not much to say - submit to CA and get their comments
+   \item Submit it to the broader safety community to get their feedback / criticism / review
+  \end{itemize}
+ \item If appropriate, feed it back to the respective standards committee - or why do you think IEC 61508-7 Ed 2 is so totally out of date ?  
+\end{itemize}
+
+ Functional safety hinges on open communication that permits flagging
+screw-ups before they happen.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions} 
+
+\begin{itemize}
+ \item Using alternative tools is \textbf{mandatory} if the context has changed.
+   Traditional methods will deliver results but will not achieve the objectives
+ \item  IEC 61508 Ed 2 is designed to be flexible enough for new technologies... but it is your job to sit down and use the engineering freedom it gives you !
+ \item The goal is
+  \begin{itemize}
+    \item Use the tools / methods / procedures that achieve the intent / objectives
+    \item If you divert: claim $\rightarrow$ argue $\rightarrow$ evidence / assurance
+    \item Use standard methods to manage your confirmatory bias
+    \item Tailor your DLC/SLC to fit the system under development
+  \end{itemize}
+ \item The goal is a safe system, not formal adherence to clauses
+\end{itemize}
+
+IEC 61508 is a framework, not a big-fat checklist - It is flexible enough while
+preventing you from going out in the wild (at least too far).
+\end{frame}
+
+\end{document}

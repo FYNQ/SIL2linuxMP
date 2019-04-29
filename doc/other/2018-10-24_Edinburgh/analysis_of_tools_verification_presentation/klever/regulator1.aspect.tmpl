@@ -1,0 +1,26 @@
+/*regulator1.aspect.tmpl*/
+before: file ("$this")
+{
+struct regulator;
+
+// for arg_sign in regulator1_arg_signs
+extern int ldv_regulator_enable{{ arg_sign.id }}(void);
+extern int ldv_regulator_disable{{ arg_sign.id }}(void);
+extern int ldv_regulator_force_disable{{ arg_sign.id }}(void);
+// endfor
+}
+
+around: call(int regulator_enable(struct regulator *regulator))
+{
+    return ldv_regulator_enable_$arg_sign1();
+}
+
+around: call(int regulator_disable(struct regulator *regulator))
+{
+    return ldv_regulator_disable_$arg_sign1();
+}
+
+around: call(int regulator_force_disable(struct regulator *regulator))
+{
+    return ldv_regulator_force_disable_$arg_sign1();
+}

@@ -1,0 +1,133 @@
+
+\section{Introduction}
+
+ For SIL2LinuxMP a server and development platform for all participating
+ companies and accademic partners is needed. SIL2LinuxMP is targeting a
+ safety-realted development, thus any element that can impact the functional
+ properties of the overall system needs to be considered. In this respect
+ the SIL2LinuxMP development system as a whole - without the spceific tools
+ - is being considered in this assessment report. At a formal level the 
+ development system will be treated as a T1 tool.
+
+\noindent
+% Debian
+%\textbf{Information Locating Effort 14h}\\
+%\textbf{Information Evaluation Effort 26h}\\
+%\textbf{Preliminary testing not done - TODO}\\
+
+\subsection{Summary}
+
+\subsection{Major parts of assessment}
+
+\emph{Software off-line support tools shall be selected as a coherent part
+of the software development activities.} $[$ 61508-3 7.4.4.2 $]$
+
+  Which is to cover tools for transformation and translation, verification and
+ validation, diagnostics and monitoring, development infrastructure as well
+ as configuration management and control. Thus the selection of the host
+ system is quite clearly bound to the final list of tools to be applied and
+ in this sense the selection results are preliminary until the final set of
+ tools has been selected.
+
+ A simplified de-composition is used as the basis for the assessment. The key
+ question to answer is: \emph{\textbf{Is a Debian suitable as development
+ environment for SIL2LinuxMP as well as for hosting relevant tools/software 
+ components as a long-term development and maintenance}}
+
+\begin{itemize}
+ \item Debian: Mainline GNU/Linux distribution
+ \item kernel.org croos-tools: cross-build toolchain based on gcc
+ \item Analysis Tools: coccinelle, sparse, etc.
+ \item Infrastructure tools: mail, web, local search tools
+ \item \gls{cms}/QA related tools: git, rmtoo, ogsn \footnote{\acrshort{osadl} \gls{gsn} editor is
+       a project in the context of SIL2LinuxMP}, etc.
+ \item Diagnostics and monitoring: bugzilla, herodotus, etc.
+\end{itemize}
+
+ In addition to these main components a scan for project tools as well as
+ available/supported architectures was done.
+ Alternatives also are available (e.g. RedHat Enterprise, CENTOS, SuSE) but 
+ those have not been further investigated based on their limited architectur
+ support (and the authors long-term experience with Debian GNU/Linux).
+
+ The initial selection and assessment was done on Debian 7.8 (Codename
+ wheezy) which was then updated to Jessie (Debian 8 released April 25 2015 -
+ first point release 8.1 June 6 2015) and re-verified showing that the
+ migration to a new Debian release is simple, and in fact in atleast one
+ case solved relevant problems (rmtoo)
+
+ Also the decision of Debian on April 24 to join the \gls{lts}
+ initialitve motivated the move towards jessie given that 4.1.X is also the
+ current target kernel for SIL2LinuxMP.
+
+\subsection{Overall Impression}
+
+ Reasonable completeness and coherence of information given.
+
+ Debian Home-Page: www.debian.org
+
+  
+ 
+
+\subsection{System Architecture}
+
+ One of the significant differences of Debian GNU/Linux over other Linux
+distributions is that Debian is \textbf{not} bound to the Linux kernel.
+Currently Debian can run on the Linux kernel or the FreeBSD kernel
+\footnote{... and for the adveturous GNU/Hurd is happy to confuse you}.
+
+
+\begin{center}
+\begin{verbatim}
+     Debian GNU/Linux
+<OS independant interface>
+  <OS interface wrapper>
+      UNIX OS Kernel
+\end{verbatim}
+\end{center}
+
+ The key point being that the development/testing/usage of software packages
+on multiple operating system kernels gives an additional degree of assurance
+on the reliability and portability of the packages.
+
+ The OS interface wrappers are primarily at the tools level and the central
+libraries of the glibc package. Most of the application software packages
+are essentially kernel independent (code level).
+
+\section{Scope}
+
+ The scope of this assessment report is the SIL2LinuxMP development
+ reference system (see Annex-A)
+
+\section{References}
+
+ addressing ISO 9001 Ed 4 2008 notably Clause 7.5.1
+
+\section{Definitions and Acronyms}
+
+ see appendix
+
+\section{Audience}
+
+ This assessment report should be brought to the attention of all those 
+ with strategic decision authority. Selection of core technologies, and 
+ with that, associated know-how demands, efforts and risks is a key 
+ factor contributing to project success and timeliness. We request that
+ acceptance or rejecting the strategy proposed shall be based on a 
+ complete review of the document and not just the Conclusions (its a 
+ few pages only...)
+
+ feedback or questions to $<$der.herr@hofr.at$>$.
+
+\section{Responsibilities}
+
+\begin{itemize}
+ \item Report:\\
+ This report was compiled by Nicholas Mc Guire, he thus responsible for the
+ content and conclusions presented.
+ \item Acceptance:\\
+ The acceptance is in the responsibility of Carsten Emde (PM, \acrshort{osadl}) and Georg
+ Schiesser (CM, OpenTech), and shall be documented by formally 
+ accepting/rejecting this report in the documents Authorization section.
+\end{itemize}
+

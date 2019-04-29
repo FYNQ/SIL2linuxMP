@@ -1,0 +1,60 @@
+14.11.:
+	Design notes for OGSN;
+		-- use input/config file/directory strucutre similar to RMTOO
+		   in the sense, that not every file that shall be processes
+		   HAS to be given, but rather that all files in a given
+		   directory (and its subdirectories) are considered. IF only
+		   a subgraph shall be drawn, this could be configured in several
+		   different ways:
+
+			1) give a start point + a number of hierarchy levels in
+			   in the (full) tree that shall considered for this run.
+
+			2) give a (list of) file(s) that shall be considered.
+
+		   The big advantage of this approach is also, that it will become
+		   a lot easier to consider the AWAY goals for partial graphs, as
+		   all nodes are known anyway (all nodes in all the config files
+		   in the given directory.
+		   For the subgraph plotting -- probably the first variant may be
+		   favoralbe, especially in those cases were multiple subtrees
+		   are defined in the same file it could get unclear otherwise
+		   what should be done (developer) and will be done (user).
+
+		-- It would also be good (in contrast to the prototype) to use
+		   a cleand OO approach. Here is first (INCOMPLETE!) approach at
+		   the used classes/subclasses (C) the data elements (D) and the
+		   functions provided (F):
+
+			C Node
+                           | |
+                           | +-> D Name
+			   | +-> D Description
+			   | +-> D LongDescription
+			   | +-> D Type
+			   | `-> D SafetyRequirements
+			   |
+                           +--> C GOAL
+                           |        |
+                           |        +-> D SupportedBy
+                           |        `-> D IsUndeveloped
+                           +--> C STRATEGY
+                           |        |
+                           |        +-> D SupportedBy
+                           |        `-> D IsUndeveloped
+                           +--> C SOLUTION
+                           |        |
+                           |        `-> D SupportedBy
+                           +--> C Context
+                           |        |
+                           |        `-> D InContextOf 
+                           +--> C Assumption
+                           |        |
+                           |        `-> D InContextOf 
+                           +--> C Justification
+                           |        |
+                           |        `-> D InContextOf 
+                           `--> C Away
+                                    |
+                                    +-> D SupportedBy
+                                    `-> D ModuleName

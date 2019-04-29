@@ -1,0 +1,54 @@
+
+kernel lib (./lib)
+                        ./lib
+wrong                      1
+sign missmatch            21
+down sized                 5
+up sized                   3
+declaration missmatch      2
+false positive (void *)   12
+                          44 
+
+Details:
+
+wrong 
+  1 bool != struct assoc_array_edit *
+
+sign missmatch
+  6 enum != int
+  4 ssize_t != size_t
+  4 int != unsigned int
+  1 unsigned int != int
+  1 unsigned != int
+  1 uInt != int
+  1 s64 != u64
+  1 int != unsigned
+  1 int != u16
+  1 int != size_t
+
+down sized
+  2 int != ssize_t
+  1 unsigned short != unsigned int
+  1 uint32_t != uint64_t
+  1 uint32_t != size_t
+
+up sized
+   1 ssize_t != int
+   1 size_t != unsigned int
+   1 s64 != int
+
+declaration missmatch 
+   1 unsigned != uint32_t
+   1 u32 != unsigned int
+
+false positive
+  11 void * != some *  (or vice-versa)
+   1 G10_MPI_INLINE_DECL mpi_limb_t != mpi_limb_t
+
+type analysis (x86_64)
+ typedef __kernel_long_t __kernel_ssize_t;
+ typedef __kernel_ulong_t __kernel_size_t;
+  -> typedef __kernel_size_t size_t;
+ typedef enum block_state 
+ typedef enum verifier_state_t 
+ typedef unsigned long int mpi_limb_t;

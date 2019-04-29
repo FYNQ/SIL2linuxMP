@@ -1,0 +1,512 @@
+\section{IEC 61508 --  Structure}
+
+ IEC 61508 is addressing \emph{Functional safety of
+electrical/electronic/programmable electronic safety-related systems}. To
+achieve this goal there are different life-cycle aspects that must be
+considered. Roughly we can identify three main areas:
+
+\begin{itemize}
+%andi: maybe you could add a hint on what kind of faults these are targeting primarily
+ \item Safety Management %(Systematic Faults)
+ \item Technical Requirements %(Random Faults)
+ \item Competence of those involved  %(Systematic Faults)
+\end{itemize}
+
+ While it is not uncommon to focus on the technical issues and view
+management issues as costly irritations \ldots competence of those involved
+getting the least attention \ldots we list these aspects here as they will need
+to be considered in each and every step. Sometimes explicit notice will be
+given, sometimes the description may focus only on one of the aspects -
+nevertheless these three aspects always will impact the practical steps to
+be taken and the effectiveness as well as efficients of the same.
+
+ In this section we look at the structure of IEC 61508 starting with the
+very formal structure of the document and continuing on to the structural
+elements of the safety life-cycle and it's flow. The intent is to provide
+different perspectives of IEC 61508 and invite you to shape your mental
+picture beyond the written statements of the clauses.
+
+\subsection{The parts of 61508}
+
+\textbf{Part 0}
+ (informative) gives a first very general introduction to functional safety
+answers some basic questions in the text as well as in Annex A, which is a
+FAQ categorization of \texttt{http://www.iec.ch/functionalsafety}. It also
+gives a brief overview of using the standard and we would recommend reading
+it if you are new to IEC 61508. Part 0 was not updated for Edition 2, in our
+opinion it retains validity, one does need to be careful with references as
+those point to Edition 1 not Edition 2.
+\bigskip
+
+\textbf{Part 1}
+ covers the safety life cycle requirements as well as the overall relation
+between parts. While unspecific this section is maybe the most generic and
+also important because it contains
+requirements of the generic supportive processes e.g documentation,
+management of functional safety, functional safety assessment, etc. It also
+covers the basic requirements that are then extended for the specific phases
+in later parts (e.g. safety management general in Part 1 Clause 6 and the
+software specific extensions in Clause 6 of part 3). Edition 2 removed the
+dedicated informative Annex B covering "competence of persons" \footnote{61508-1
+Ed 2 Annex B.2 is still a worthwhile "checklist" for competence}, which is 
+now mainly covered by Clause 6.2.14 as well as have being woven into the entire document at different points.
+\bigskip
+
+\textbf{Part 2} covers system requirements for safety-related systems
+focussing on the hardware as the physical objects representing the system.
+Part 2 is focussed on the developing of safety related products and
+delegates software related issues to part 3 though there are really
+bi-directional dependencies for any system using software. The safety related
+system is assumed to be a one-of-a-kind in the sense that each installation 
+is assumed to be verified independently - with other words no consideration
+for batch or serial production is made.
+Part 2 introduces a detailed safety life cycle for hardware development as
+well as specific aspects of assessing functional safety for the hardware and
+hardware/software integration.
+The annexes are not limited to hardware, notably annex A covering safety
+related failure handling during operation. An extension in Edition 2, annex
+B, covers diagnostic coverage (DC) and safety failure fraction (SFF) which is
+interestingly enough not much used by the derived standards it seems. Annex
+D, which also has it's software counterpart in Annex D of Part 3, covers the
+safety manual. Annex E and F cover specifics of ICs and ASICs.
+\bigskip
+
+\textbf{Part 3}
+addresses the software requirements, which are considered to be primarily
+concerned with systematic faults - thus the architectural decisions made in
+the context of part 2 become inputs/constraints on part 3. While it
+technically applies to any software used in a safety-related system as well
+as software used to develop a safety-related system its focus is clearly on
+complex software. Part 3 covers the details of the software related
+life-cycle sub-phases as well as methods for assessing/selecting the rigor
+(annex C) with which software related methods are to be applied. Issues of
+rigour are less relevant when looking at systematic faults of
+hardware/systems and thus Annex C is quite useful also when working with
+part 2 or derivative standards that do not actually cover issues of rigour
+(other than stating that it depends on SIL/complexity/size/etc.). As noted
+above part 3 also provides an annex D for the safety manual related to
+safety related software. Note that part 3 is to some extent dependent on
+part 2 so even if you are looking into a "pure software" product it will be
+necessary to consider part 2 along the way. There also are dependencies on
+Part 1 - e.g. Clause 6 in part 3 makes little sense without Clause 6 of part
+1 and to some extent part 2.
+\bigskip
+
+\textbf{Part 4}
+ definitions and abbreviations - one does wonder why the safety community
+simply can't agree on one set of definitions... a systematic fault in the
+community that has persisted for half a century now. So you will need to
+take time and read it. That is not just look up terms when unsure, we do
+recommend that you sit down and read it at least once, in most cases you will
+probably find no big surprise but for the few cases where you do encounter a
+surprising definition it is essential to pin-point this \textbf{before} you
+dig into the other parts. Note also, that the definitions here need not match
+the definitions used in derived standards !
+\bigskip
+
+\textbf{Part 5} The safety integrity level (SIL) is one of the central
+concepts in IEC 61508 therefor it is not too surprising that an entire part
+focusses on how to determine the SIL level. First the term risk (handled
+exhaustively in session 5) is covered - risk or risk based approach  also
+being a central principle of IEC 61508. Annex B covers the selection of
+methods - qualitative and quantitative methods are available - followed by
+further annexes focussing on individual principles and the related methods.
+Part 5 is not a parallel description of methods to part 7, the difference is
+that this is focussed on establishing the principles behind the methods and
+then some of the available methods are introduced. Given the central
+importance of risk and the SIL concept this focus on conceptual aspects is
+the prime motivation for this part. While part 5 covers essential
+methodologies it does not cover specific hazards of any domain, we would
+recommend reading part 5 in connection with an adequate domain standard
+covering hazards e.g. ISO 12100 even though this is focussed on machine
+tools it is helpful to see results of the principles outlined in part 5
+applied. Unfortunately we are not aware of standards like ISO 12100 for
+other domains like rail or aerospace.
+\bigskip
+ 
+\textbf{Part 6} The normative procedural requirements covered in parts 1, 2
+and 3 are only explained in notes along with the clauses and sub-clauses (no
+rational though - bad - another systematic fault...Something like RTCA DO 248
+for IEC 61508 is unfortunately lacking to our knowledge). While the notes
+are quite extensive (and in fact have been criticised for them sometimes
+being too much) they do not really give any conceptual explanations. This
+shortcoming is partially compensated in part 6 where guidance for part 2 and
+3 is offered. This part 6 was strongly rewritten in edition 2 of IEC 61508,
+unfortunately, in our opinion, not giving as much guidance as necessary.
+Notably the tabular SIL2/3 examples in Annex E have little explanatory value
+and provide little guidance for a novice - we hope that we can help with the
+remainder of this session to add to this guidance. Aside from part 6 we
+would like to point you to the domain standards - it is quite instructive to
+review derived standards and see how the requirements of part 2 and 3 are
+transformed for e.g. machine tools (IEC 62061) or the automotive sector (ISO
+26262). Reading of domain standards that might not fit your target domain is
+not an easy way to work with IEC 61508 but we found it to be quite helpful
+in coming up with a rational for requirements in part 2 and 3 - essentially
+to build a justification for your selection it is crucial to not only
+satisfy some clauses at a formal level but to understand the intent and the
+rational behind requirements. Conformance is satisfying of the objectives
+not just nominal requirements - satisfying objectives is hard if the rational
+of the requirement is not clear.
+\bigskip
+
+\textbf{Part 7} This is quite straight forward overview of methods that can
+be applied. One of the most important issues here is the extensive
+references given. While the categorizations of the methods give a first
+indication of suitability for a problem, the aims and descriptions give a
+first technical overview though not sufficient to come up with a judgement
+(and definitely not intended for that purpose) - this is not a training
+manual it could be described as an extended overview of well established
+safety related methods and technologies. One thing that will be noticed soon
+though is that the methods seem to be out-of-date - many of the methods
+described are from the mid 80s. This is in part due to edition 1 being
+developed in the early 90s and in part due to the slant towards well
+understood methods rather than introducing new ones. If we know short
+comings of methods we can deal with it. Understanding short comings of
+methods though is not something that can be established in a short time by
+analysis or review - it takes some practical experience - success and
+failures - to determine the effective abilities and the specific demands of
+a method. Applying newer methods is not something this standard is trying to
+prohibit:
+
+\begin{verbatim}
+   - has been conceived with a rapidly developing technology 
+     in mind; the framework is sufficiently robust and com-
+     prehensive to cater for future developments;
+\end{verbatim} \vspace{-0.2cm} [IEC 61508 Ed 2 Introduction]
+\bigskip
+
+ If new methods should be incorporated in the safety life-cycle it is up to
+you to develop adequate arguments and establish the necessary confidence.
+For a specific problem this is absolutely doable, for the generality of the
+methods listed in part 7 this is not something one can easily do. Given that
+IEC 61508 is a generic (basic) safety standard you will only find methods
+here that have demonstrated their ability to be deployed in multiple
+domains.
+   
+%TODO: figure 1 from 61508-1 with "Part 1 Clause 7.18 Verification" added to the overall structure of parts before "Part 1 functional safety assessment". Change "Other Requirements" -$>$ "Supporting processes requirements"
+
+\begin{figure}[h]
+ \includegraphics[scale=0.3]{./images/parts.jpg}
+ \caption{IEC 61508 parts relationship}
+ \label{pict:phases-picture}
+\end{figure}
+
+The relationship is depicted in a slightly different way than found in IEC
+61508-1 Ed2 - first we decided to emphasize that there are two set of
+requirements: Technical requirements and supportive process requirements.
+They are \textbf{not} strictly split as depicted, but the listed clauses can
+generally be assigned a focus on the one or other aspect. Further note, that
+IEC 61508, while being a standalone safety standard, does integrate into
+the larger standards environment practically in use in a company working on
+safety related systems.
+
+\subsection{Safety Life Cycle}
+
+ A safety life cycle is not a parallel structure \footnote{For pre-existing
+software this does not hold though and a separate treatment is necessary}
+to the development
+life-cycle it is woven into all phases and steps of the development. This
+weaving in also means that the people involved need to have at least a basic
+understanding of safety - you can't split it into "developers" and
+"safeties". To achieve this intertwined structure one of the early tasks
+is to develop a safety plan in a formal document (and coordinate this with
+your CA) - this safety plan then also needs to be an input to the
+development planing. The rest of the safety life-cycle is then "simply" 
+to execute that
+plan. To achieve reasonable assurance and to allow independent verification
+of the effectiveness of the planed measures, the safety life-cycle activities
+must document the execution of procedures and methods (the evidence of
+actually executing your plan). This allows independent verification that the
+plan has been met and that it is actually effective as well. The safety plan
+covers the life-time of the system, that is it continues through
+decommissioning and disposal with appropriate monitoring (incidents,
+failures, changes...) documented throughout the life of the system so that
+sustaining the safety targets and actually meeting the assumed values can be
+practically observed \footnote{NASA employs an entire system for lessons
+learned from previous missions n this sense the life-cycle of even an
+retired system continuous \texttt{http://llis.nasa.gov/llis/search/home.jsp}}.
+
+\begin{figure}[h]
+\begin{center}
+ \includegraphics[scale=0.4]{./images/struct.jpg}
+ \caption{safety life-cycle phases structure}
+ \label{pict:phases-picture}
+\end{center}
+\end{figure}
+
+\begin{itemize}
+ \item Phases 7.1-7.5 address analysis and are often conducted by consultants though it will need significant input from the end-user(s)
+ \item Phases 7.6-7.13 address realisation which is often a joint effort by the end-user and vendors of safety related equipment
+ \item Phases 7.14-7.16 address operation generally in the responsibility of the end-user or contractors
+\end{itemize}
+
+ Retrofitting is a bit of an odd-ball here as it "jumps back" into the realisation phase. So
+ we leave it here at 14-16 covering operations but point out that modification and retrofitting
+ may more or less go all the way up to the analytical life-cycle phases of a system. 
+ Retrofitting will follow a very similar pattern of planning, execution, validation, and 
+ documentation much as the original system development.
+
+ Further note that external risk reduction and other safety technologies (that is those not
+ using E/E/PES (electrical/electronic/programmable electronic safety related system) are not 
+ covered in IEC 61508 but never the less will need to be considered if used alongside E/E/PES 
+ safety functions.
+
+ Note that requirements set forth in IEC 61508 will need to be flown down to contractors,
+ consultants and equipment vendors to satisfy the overall safety goals of IEC 61508.
+
+\subsection{System Safety}
+
+\begin{figure}[h]
+ \includegraphics[scale=0.3]{./images/61508_big.jpg}
+ \caption{Overall relationship of IEC 61508 Ed2 parts (development)}
+ \label{pict:big-picture}
+\end{figure}
+
+IEC 61508 is a system safety lifecycle, but what is the definition of system ? In the context of building an oil refinery the whole refinery could be seen as one system. From the perspective of a contractor developing the rail installation in the refinery that "subsystem rail" may be seen as a system and within that subsystem rail the interlocking on a shunting yard may again be viewed as a system in its own right. So what is a system ?
+
+ There are many definitions (see session 1 "Introduction to Safety") - we will use the one from IEC 61508-4 \textbf{Ed 1} here (Ed 2 does not define system, only subsystem):
+
+\begin{verbatim}
+  system
+    set of elements which interact according to a 
+    design, where an element of a system can be 
+    another system, called a subsystem, which may 
+    be a controlling system or a controlled system 
+    and may include hardware, software and human 
+    interaction
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-4 Ed 1 3.3.1]
+
+\newpage %andi: not the best way to do it, but otherwise the cite and the reference are no on the same page...
+\begin{verbatim}
+   subsystem
+     entity of the top-level architectural design of a 
+     safety-related system where a dangerous failure 
+     according to 3.6.7 (a) of the subsystem results 
+     in dangerous failure of a safety function ac-
+     cording to 3.6.7 (a)
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-4 Ed 2 3.4.4]
+\bigskip
+
+ Note, that the subsystem definition here is focussed on its role in safety related faults and not a structural property like one might expect. In this sense the recursive application of IEC 61508 to elements in the decomposition is in the sense of system of systems. For each element from the decomposition of a system the flow of IEC 61508 can be applied recursively. There is a limit of course as indicated in the definition of system/subsystem from IEC 61508-4 Edition 1 3.3.1 a subsystem still exhibits a relatively high level of complexity justifying that it is again treated as system in its own right.
+
+\subsection{Flow in 61508}
+
+ There are surely many ways to describe the flow in IEC 61508, the one presented here is only one perspective. The intent of this description is twofold:
+
+\begin{itemize}
+ \item get to the abstract principle below the complex life-cycle of 61508
+ \item reduce it to the essential that can be applied at all levels
+\end{itemize}
+
+ The reduced lifecycle effectively can be diagrammatically shown as
+
+\begin{verbatim}
+ * for every element from the system decomposition
+    -> identify
+     -> assess
+      -> design
+       -> verify
+ * document the whole process
+\end{verbatim}
+
+ This can now be recursively applied to the first level elements of the system, then to the elements of these subsystems, and so forth. The goal of the safety life-cycle now is ultimately to arrive at a design and its implementation where the risk reduction needs of the initial system are satisfied. Note, that this is not merely a flow related to functional safety, a key aspect of this flow is that during the design based on identification and assessment of credible hazards we often can eliminate these rather than mitigating them. This is very briefly noted only:
+
+\begin{verbatim}
+   Consideration shall be given to the elimination or 
+   reduction of the hazards.
+
+   NOTE Although not within the scope of this standard, 
+        it is of primary importance that identified hazards 
+        of the EUC are eliminated at source, for example by 
+        the application of inherent safety principles and 
+        the application of good engineering practice.
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-1 Ed 2 7.4.2.2]
+\bigskip
+
+ This idea of inherent safety, while not very prominent in IEC 61508, is a key element of the safety life-cycle approach. If one recursively applies the flow-model to the de-composition of the overall system in a systematic way one has a good chance of not only achieving a safe system but also an optimal system. Economic considerations are not the focus of IEC 61508 nevertheless anyone involved in functional safety well knows that there are limits to the efforts that can be (and will be) granted to the topic of safety - so to achieve the best overall safety related capabilities of the system elimination of hazards is of great importance so that the remaining hazards that need active mitigation can draw from sufficient resources.
+
+ ISO 12100 more clearly emphasises the need for risk elimination. Clause 4 is titled "Strategy for risk assessment and risk reduction" rather than just calling it hazard and risk analysis as in IEC 61508-1 7.4. The outline of ISO 12100 Clause 4 
+
+\begin{verbatim}
+    a) determine the limits of the machinery, which 
+       include the intended use and any reasonably 
+       foreseeable misuse thereof;
+    b) identify the hazards and associated hazardous 
+       situations;
+    c) estimate the risk for each identified hazard 
+       and hazardous situation;
+    d) evaluate the risk and take decisions about the 
+       need for risk reduction;
+    e) eliminate the hazard or reduce the risk associated 
+       with the hazard by means of protective measures.  
+\end{verbatim} \vspace{-0.2cm} [ISO 12100 4]
+\bigskip
+
+ For IEC 61508 we thus allow to someone over-blow Clause 7.4.2.2 when outlining the flow in 61508
+
+\begin{figure}[h]
+\begin{center}
+ \includegraphics[scale=0.4]{./images/flow.jpg}
+ \caption{overall safety life-cycle flow in IEC 61508}
+ \label{pict:phases-picture}
+\end{center}
+\end{figure}
+
+ With slight variations this flow applies to all subsystem/elements all the way down to processes and methods. In some ways this flow resembles a waterfall model but with the essential difference that the final steps Justify and Operate may place you right back at the start of discrepancies are detected. In this sense it is a continuous refinement and monitoring loop from the concept phase of a system to the end of its use during controlled disposal.
+
+ The larger, or big-picture, of the information/decision flow and phase relations is outlined in the next section (V-model)
+
+\subsection{V-Model}
+
+
+ IEC 61508 uses a V-model to describe the phasing of development. At the same time it does not mandate this model, in fact it would be detrimental to system safety if a well established company practice got replaced just to "satisfy" IEC 61508. 
+\begin{figure}[h]
+ \includegraphics[scale=0.3]{./images/61508_3_figure6.png}
+ \caption{IEC 61508 V-model}
+ \label{pict:v-model}
+\end{figure}
+
+ The V-model is a conceptual V-model or a "phase relationship diagram".
+While it is described for the overall system safety life-cycle it also is
+intended for use in the de-composed system. A module/component may be split
+out and developed following the model of IEC 61508 with the original
+"upper-level" system inducing requirements on the process and the module
+process "emitting" requirements on the system in the form of constraints or
+Safety Application Conditions (SACs).
+
+\begin{figure}[h]
+\begin{center}
+ \includegraphics[scale=0.5]{./images/sac.jpg}
+ \caption{sytem to module Req./SAC relationship}
+ \label{pict:big-picture}
+\end{center}
+\end{figure}
+
+ So the effective V-model has input- and output-gates for each of the
+subphases. These gates are checked in the verification process that curns
+continuously during the safety life-cycle of IEC 61508 (see 61508-3 7.9
+for the software related continuous verification). Diagrammatically this
+yields something like the variant shown in Figure \ref{pict:v-model-details}.
+
+\begin{figure}[h]
+\begin{center}
+ \includegraphics[scale=0.3]{./images/61508_DLC_partial.png}
+ \caption{V-mode details (partial)}
+ \label{pict:v-model-details}
+\end{center}
+\end{figure}
+
+The overall flow is maybe best visible in IEC 61508-1 Ed2 Table 1 where the
+inputs to a phase and the outputs of a phase are described as a linear
+process. Naturally, no real system can follow this strictly linear
+"waterfall" development - and as 7.1.1.4 states \emph{Iteration, however, is
+an essential and vital part of development} - our interpretation of this is
+that once you are done, your overall documented set of
+claims/arguments/evidence should provide a complete set in the sense of the
+V-model. So the main goal of the safety life-cycle can be stated as:
+achieving adequate completeness and consistency. IEC 61508 does not say much
+about correctness - in fact it can't say much about correctness - it says
+more about processes that will - if complete and consistent - result in the
+highest probability of implementation correctness currently seen to be
+achievable. If the initial system model or concept is faulty then a IEC
+61508 compliant development process will not offer much protection.
+
+\begin{center}
+\begin{table}[h]
+\begin{tabular*}{13.5cm}{|p{8,2cm}|p{2,0cm}|p{2,0cm}|}
+\hline  
+Primary cause by phase                                 & Frequency & Phase \% \\
+\hline 
+\sffamily{Inadequate functional requirements specification}       & 4        & 12 \\
+\sffamily{Inadequate safety integrity requirements specification} & 11       & 32 \\
+\textbf{Total inadequate specification}                      & 15       & \textbf{44} \\
+\hline 
+\textbf{Total inadequate design and implementation}          & 5        & \textbf{15} \\
+\hline 
+\textbf{Total inadequate installation and commissioning}     & 2        & \textbf{6} \\
+\hline 
+\sffamily{Inadequate operation}                                   & 1        & 3 \\
+\sffamily{Inadequate maintenance}                                 & 4        & 12 \\
+\textbf{Total inadequate operation and maintenance}          & 5        & \textbf{15} \\
+\hline 
+\sffamily{Inadequate modification}                                & 7        & 20 \\
+\sffamily{Inadequate de-commissioning}                            & 0        & 0 \\
+\textbf{Total inadequate change control after commissioning} & 7        & \textbf{20} \\
+\hline 
+\end{tabular*}
+\caption{Estimation of Primary Cause of Fault by Phase.}
+\label{tab:prime_cause}
+\end{table}
+\end{center}
+
+ The numbers given in Table \ref{tab:prime_cause} are from the HSE book titled
+"Out of control - Why control systems go wrong and how to prevent failure"
+\cite{HSE238}, which is one of the reading assignments for session 6. The authors
+%andi: reference HSE238 missing in the bibliography
+of the book note that one may not over-interpret the data given the relatively
+small sample size. Nevertheless one can clearly understand why functional safety
+standards like IEC 61508 put so much of an emphasis on the requirements and design
+process. One also should note that fixing requirements faults is also far more
+expensive than an implementation "bug", the same is true for the costs of fixing
+%andi: I missing the timeline here. Do you mean: "One also should note that after
+%	deployment, fixing requirements faults is also far more ..." ???
+maintenance and modification related faults - generally they also come with a
+significantly higher price tag than the initial development. So for simple
+economic reasons it makes a lot of sense to pay more attention to the soundness
+of the requirements and design as well as the operations and maintenance planing.
+
+\subsection{IEC 61508 routes}
+
+ The conformance routes described in IEC 61508 are a good example of "you can't apply every clause and subclause". The routes describe application of 61508 if one has a particular focus with respect to the sources of evidence. 
+
+\begin{itemize}
+ \item S1 using 61508 directly for the development of a safety related system
+ \item S2 use operational evidence to claim achievement of the objectives
+ \item S3 use some different development life-cycle and assess this non-compliant development with respect to its ability to achieve the objectives set forth in 61508
+\end{itemize}
+
+Routes are not disjoint safety life-cycle approaches, they not only overlap
+with respect to the objectives, processes and procedures/methods but they
+also have their particular strength and weaknesses. In most practical
+development one will ultimately have a mixture of the compliance routes in
+place, though at the level of individual modules/components it is not
+advisable to mix too much or one ends up in a mixup. For any well
+isolated module/component it is advisable to have a clear compliance route
+defined.
+
+ Practically this means that it well may be that one is developing a bespoke
+component from scratch - directly applying the safety life-cycle of 61508 -
+but chooses to build a primarily proven-in-use argument for the compiler in
+use. This is reasonable because the compiler has a well defined role in the
+component development and can be analyzed independently of the component.
+Finally one can then bring the two together by assessing if the compiler is
+suitable for the component development (language support, level of assurance
+with respect to evidence of correctness, fits the target hardware, etc.) and 
+thus there is only a minimum set of induced requirements from the one to the
+other. An example of such an induced requirement in this case might be to
+use only a subset of a programming language in the module if a particular
+compiler is to be used. In the other direction it may mean to conduct an
+additional analysis of the compiler if a particular coding style was agreed
+on, to ensure that the compiler is compliant with these assumptions. Some
+might say - well we have language standards, should that not do the trick ?
+Simply speaking - yes - if you assessed the suitability of the language
+standard for the application domain and assessed the compliance of the
+compiler to that particular language standard - and your application is a
+strict subset of the language standard used for the analysis (e.g. you did
+not include some inline asm blocks that could violate assumptions).
+
+ Before looking at IEC 61508 clause by clause, it is advisable to decide which
+route is going to be the primary strategy. That said, it is in practice
+also an iterative process. One might start out with reading the standard
+clause by clause to pinpoint easy to satisfy objectives and harder to
+satisfy objectives for the particular system in question. Once one did this
+first run, one should select a primary route and then go into a
+clause-by-clause mapping and interpretation to finally arrive at a
+customized or tailored safety life-cycle which is then documented in the
+projects safety plan. Get the draft-plan (concept/strategy) approved by your
+CA before you get to work - and keep your CA up-to-date (IEC 61508 unfortunately
+does not define something like a liaison process - for this we recommend
+giving DO 178C Clause 10 a run to get some idea what this process might look
+like).
+
+% separate script ? Pre-existing SW

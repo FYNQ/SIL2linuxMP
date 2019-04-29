@@ -1,0 +1,13 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=32b2304cb61e6b99495614457621fd56246d1bec
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/917920/
+
+Assessment: Double addition of NLA_HDRLEN offset by calling nla_data twice
+Defect-Type: Bad Access (Read)
+Confidence: medium
+Locality: interprocedural
+Rationale: In a refactoring from strncpy to nla_strlcpy, the previously needed call to nla_data was not removed. Since nla_strlcpy already calls nla_data, the offset is already added to the value and gets added again, leading to access of wrong, maybe uninitialized memory.
+
+
+Notes: Since introduction of type 'Interface', this could also be an interface bug, since the argument to nla_strlcpy is wrong, thus violating the 'interface' specifications.
+
+CWE-126: Buffer Over-read

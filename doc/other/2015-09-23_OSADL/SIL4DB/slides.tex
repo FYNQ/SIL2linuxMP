@@ -1,0 +1,236 @@
+\begin{frame}
+\frametitle{SIL4DB Overview}
+
+\begin{itemize}
+ \item Student project of DSLab Lanzhou University
+ \item uses ftrace and gcov for kernel tracing
+ \item automated by means of python scripts
+ \item input current openposix-testsuit-1.52 (latest)
+ \item running on 4.1 
+  \begin{itemize}
+   \item kernels voluntary,preemptive,PREEMPT\_RT
+   \item HZ 100,1000
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Basic Procedure}
+
+\begin{itemize}
+ \item warmup: run posix testsuit and extract system calls used
+ \item run each test k times
+  \begin{verbatim}
+   fork 
+     -> use child pid to setup ftrace filter
+     -> exec test case
+  \end{verbatim}
+ \item record
+  \begin{itemize}
+   \item each path taken
+   \item time of each invoced kernel function
+   \item test pass/fail
+   \item code coverage data
+  \end{itemize}
+ \item post process data
+  \begin{itemize}
+   \item filter out interrupts
+   \item determine effectiv set of paths and their distribution
+   \item dump it all into a database
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Complexity and verification}
+
+\begin{itemize}
+ \item Classify system calls
+ \item Automate testing
+  \begin{itemize}
+   \item execution paths
+   \item code coverage
+   \item execution time variance
+  \end{itemize}
+ \item Assessments needed for
+  \begin{itemize}
+   \item stability of results
+   \item context sensitivity 
+   \item path independence
+   \item kernel config dependencies
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Current setup}
+
+\begin{itemize}
+ \item 8 octocore i7 for testruns (running first test-series)
+  \begin{itemize}
+   \item had to be manually deployed (still some problems)
+   \item some of the test-cases are deadlock-by-design...
+  \end{itemize}
+ \item 1 DB server (not yet completed)
+  \begin{itemize}
+   \item web-frontend not yet integrated (from student project at LZU)
+  \end{itemize}
+\end{itemize}
+
+ Total setup should be 30 runtime systems, one DB and one backup system
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Sample deadlock}
+
+\begin{verbatim}
+void child_process(){
+   alarm(2);
+   while(1) { (*shmptr)++; sched_yield();
+}
+
+int main(...) {
+  ncpu = sysconf(_SC_NPROCESSORS_ONLN);
+  param.sched_priority = sched_get_priority_max(
+                            SCHED_FIFO);
+  for(i=0; i<ncpu; i++) {
+     child_pid[i] = fork();
+        ...
+     } else if (child_pid[i] == 0){child_process();}
+     sleep(1);
+     param.sched_priority--;
+     ...
+\end{verbatim}
+
+\end{frame}
+
+\section{Early results}
+
+\begin{frame}[fragile]
+\frametitle{Simple system calls}
+
+10000 runs - single call-tree
+\begin{verbatim}
+sys_arch_prctl             SyS_brk
+sys_geteuid                sys_getppid
+SyS_getrlimit              sys_getuid
+SyS_lseek                  SyS_read
+SyS_rt_sigaction           SyS_rt_sigprocmask
+SyS_sched_get_priority_max SyS_sched_get_priority_min
+SyS_set_robust_list
+\end{verbatim}
+
+Calls are simple: 
+\begin{itemize}
+ \item =$>$ Code Review doable
+ \item =$>$ Testing doable with small test-samples
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Low complexity system calls}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{low_compl_calls_4_1.png}                                                                                                                          
+\end{center}
+
+
+\begin{itemize}
+ \item =$>$ Code review probably still doable
+ \item =$>$ Testing would need more than 10k samples 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{High complexity system calls}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{mid_compl_calls_4_1.png}
+\end{center}
+
+\begin{itemize}
+ \item =$>$ Code review effort excessive
+ \item =$>$ Need significantly more than 10k samples
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{problematic with system calls}
+
+\begin{verbatim}
+              Nr traces   Nr trees
+SyS_clone      10000       9173
+SyS_execve     10000       9870
+SyS_exit_group 10000       9944
+\end{verbatim}
+
+The test setup is broken - it is not finding the end of
+call properly so this is a data postprocessing bug probably.
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}
+\frametitle{Known issues}
+
+\begin{itemize}
+ \item Some system calls are not correctly post-processed (end not found)
+ \item Some test-cases need adjustments for PREEMPT\_RT
+ \item Data volume currently 30GB per run
+ \item Initial filtering runs quite inefficient (2.5h)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Fixes planed}
+
+\begin{itemize}
+ \item Postprocessing of problematic system calls:
+  \begin{itemize}
+   \item - assume termination as soon as next syscall  is invoked
+  \end{itemize}
+ \item Test-case problems
+  \begin{itemize}
+   \item - feedback to openposix testsuit as patches for review
+  \end{itemize}
+ \item Data volume
+  \begin{itemize}
+   \item - split raw data in path and timing data then remove identical
+      call-trees retaining sequence number/order
+   \item - estimated reduction of data -$>$ 3-4GB per run
+  \end{itemize}
+ \item Initial filtering - still an open issue
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item SIL4DB with 4.1 is kind of working
+ \item First results look usable and stable
+ \item Next steps:
+  \begin{itemize}
+   \item Code cleanup (python) maybe partial reqrite needed
+   \item Documentation cleanup needed
+   \item Completion of test-harnes setup and start of automated long-term runs 
+   \item Additional test-cases e.g. name-space,cgroups,pi-tests etc.  needed
+  \end{itemize}
+\end{itemize}
+
+SIL4DB seems like a usable basis for system level "gray-box" testing of the
+kernel and libc. Still some work to do...
+
+\end{frame}

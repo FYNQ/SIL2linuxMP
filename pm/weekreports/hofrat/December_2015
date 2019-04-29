@@ -1,0 +1,761 @@
+
+December 1 M
+
+mail: gcc-help
+      Robert Heinen "AW: Termin fü SIL2LinuxMP - Review: Dienstag, 8.
+        Dezember 2015" - request for agenda and inclusion of repository
+        overview - added to sil2
+      Jonathan Wakely "Re: dwarf2 problem in gcc-4.9.2"
+        backwards compatibility of formats - added to gcc-help,tools
+      Andrew Haley "Left shift of negative value"
+<snip>
+Do we support left shift of a negative value?  Technically it's
+undefined and ubsan warns about it.  However, a ton of software would
+surely break if we didn't do the obvious right thing.  I can't find
+anything in the GCC manual.
+<snip>
+        added to tools,gcc-help
+
+  Reviewed 
+    http://138.4.11.199:8080/multipartes/public/autosar/141104-MPT-DRM-PRX-PPrj-RoadToCertification_v01_02.pdf
+    some interesting notes on multicore - notably the 
+    100.000 fit transient ! as well as the 10-100 FIT
+    for the HW - after all this claims SIL3!
+    added to doc/investigation/MP_HW/
+
+  safety class LZU 9:00-11:00:
+    doc/training/safety1/slides_safety1/sil2is1.pdf
+    standards - basics of standards.
+
+  SIL4DB on 255 - seems like the preempt run terminated unclean
+    irc discussion with andi about status of SIL4DB and how
+      reusable it is or if a rewrite it needed...
+    restarting preeemptive run with -r 100
+    will not get more done before the 8th.
+
+December 2 M
+
+mail: gcc-help,kernelnewbies
+      David Brown "Re: Left shift of negative value"
+<snip>
+I would not "expect it to work", because I don't understand what you would
+expect the result to be.  Bit shifts make sense for unsigned values.  If you
+mean "-12345 * 16", then write that.
+
+If a compiler does not know that the value you are shifting happens to be
+negative, then the result you get is probably equivalent to the multiply,
+for
+most common cpus.  But if the compiler knows for sure that the value is
+negative, then it knows that the operation is undefined - and therefore that
+the programmer does not care about the result, or what happens when program
+flow reaches that point.  The compiler can do anything it likes at this
+point,
+including omitting any instruction for the shift or launching nasal daemons.
+
+Now, it happens that gcc currently defines the behaviour of such shifts -
+this
+is an extension to gcc.  For any given gcc version, if this behaviour is
+documented, then you can rely on it.  But it is conceivable that gcc's
+behaviour here could change in the future, and it can certainly vary between
+different compilers.  So use shifts on negative values with caution.
+<snip>
+         gcc extensions and undefined behavior - so it basically means that
+         undefined behavior may be compiler specifically defined - but not
+         reliable over gcc-versions. added to tools,gcc-help
+       Victor Rodriguez "Best tests to measure Kernel Performance"
+         comparison of 4.0 4.1 "performance" by random benchmarks
+<snip>
+http://www.phoronix.com/scan.php?page=article&item=linux-41-byt&num=1
+<snip>
+       ..Greg KH ... "it depends" - added to kernelnewbies
+       Bogicevic Sasa "objdiff usage" - using objdiff to verify code
+         cleanups ! added to tools,kernelnewbies
+
+  Background: PQM system cont.
+      Chapters 7.3-7.4 - process monitoring and review
+                   a few notes in book - nothing exiting.
+
+  SIL4DB 192.168.1.225
+    latest fixes from Wang Ye (sil4 git tree)
+    reinstalling on 225.
+    clean 4.1.0 preempt with 1000Hz
+      run started 
+      /home/hofrat/SIL4DB/project/
+      except for -p not working (hardcoded for now in sil4_config.py)
+      it seems to be working now - no more build fails (atleast not at irst
+      glance)
+
+  Coordination phonecall with Carsten
+    Agenda for TueV meeting
+    Friday final sync on agenda allocation
+
+  Review of KLEE git started
+    ~/git/klee - seems to be back to active !
+    
+  seccomp: 192.168.1.217
+    apt-get install seccomp libseccomp-dev
+    man 2 seccomp_init -> basic code example 
+      trivial example root/seccomp/1.c (init/release exit)
+                      root/seccomp/2.c (kill printf)
+                      root/seccomp/3.c (write -> kill)
+                      root/seccomp/4.c (fix write with filter)
+                      root/seccomp/5.c (fix printf with filter)
+
+ 
+December 3 M
+
+mail:cocci
+     Peter Hurley "[Cocci] how to find missing initializer"
+       nice example in the answers - extracted as basic
+       example and added to src/tools/cocci/basics/search_method.cocci
+
+  Background: LOPA
+    IEC 61511-3 Annex F
+      notably table F.4 is interesting in the context of
+        humans as "last line of defence"
+
+  SIL4DB 192.168.1.225
+    -r 10 run completed
+    SyS_epoll_wait has no traces !
+    for T in `ls -d [sS]y[sS]_*` ; do 
+      echo -n "${T} : " ; 
+      ls ${T}/sys_tree/*_log | wc -l ; 
+    done | sort -r -n -t : -k 2 > /tmp/log
+    does it for a first check.
+
+  Meeting with Andi - August 8 prep
+    notes in his weekreport
+
+  RH/Intel/BMW phone meeting 2h
+
+  PALLOC - quick check for Aug 8 prep - status:
+    hofrat@debian:~$ git clone  https://github.com/heechul/palloc.git
+    hofrat@debian:~/palloc$ ls
+    hofrat@debian:~/palloc$ ls -ltr
+    -rw-r--r-- 1 hofrat hofrat  2564 Dec  3 14:18 README.md
+    -rw-r--r-- 1 hofrat hofrat 20019 Dec  3 14:18 palloc-3.15.patch
+    -rw-r--r-- 1 hofrat hofrat 24769 Dec  3 14:18 palloc-3.13.patch
+    -rw-r--r-- 1 hofrat hofrat 25125 Dec  3 14:18 palloc-3.10.patch
+    -rw-r--r-- 1 hofrat hofrat 25079 Dec  3 14:18 palloc-3.8.patch
+    -rw-r--r-- 1 hofrat hofrat 24944 Dec  3 14:18 palloc-3.6.patch
+    
+    patch seems to be actively maintained even if the 3.15 seems old this
+    patch set was last updated Sep 25, 2015 
+    applies against linux-stable 3.15
+    hofrat@debian:~/git/linux-stable$ patch -p1 --dry-run <
+    /tmp/palloc-3.15.patch 
+    patching file include/linux/cgroup_subsys.h
+    patching file include/linux/mmzone.h
+    patching file init/Kconfig
+    patching file mm/Makefile
+    patching file mm/page_alloc.c
+    Hunk #3 succeeded at 1090 (offset -13 lines).
+    Hunk #4 succeeded at 1421 (offset -13 lines).
+    Hunk #5 succeeded at 2013 (offset -13 lines).
+    Hunk #6 succeeded at 4585 (offset -13 lines).
+    Hunk #7 succeeded at 6918 (offset -19 lines).
+    patching file mm/vmstat.c
+    
+    the offset does not seem problematic after a first review
+    build-test looks ok - not yet booted.
+    anyway palloc looks like its alieve
+
+December 4 M
+
+mail: gcc-help, linux-kernel,cocci
+      vikram1729 "Build error in glibc-2.5 using GCC-4.9.2" - no details
+        yet - added to gcc-help
+      Albert Chin "Problems building 4.7.4, 4.8.5, 4.9.3, 5.2.0 on HP-UX
+        11.31/PA" - report no solution yet - added to gcc-help, tools
+      Heiko Schocher "mtd, nand, omap2: parse cmdline partition fail"
+        name collision bug in linux-stable - cause is though in staging 
+        "mn10300-for-linus-v4.4-rc4" - confirmed - thread added to
+        kernel,workflow
+      Robert Heinen "AW: Termin fü SIL2LinuxMP - Review: Dienstag, 8.
+        Dezember 2015" - clarification of agenda - some adjustments
+        needed - added to sil2
+      Luis R. Rodriguez "Re: [Cocci] how to find missing initializer"
+        simplified version (and faster ?) from yesterday - added thread
+        to cocci.
+TODO: extract example
+      Richard Biener "GCC 5.3 Released" 
+<snip>
+The GNU Compiler Collection version 5.3 has been released.
+
+GCC 5.3 is a bug-fix release from the GCC 5 branch
+containing important fixes for regressions and serious bugs in
+GCC 5.2 with more than 143 bugs fixed since the previous release.
+<snip>
+        thread added to tools,gcc-help
+      Peter Maydell "Re: [Cocci] Using Coccinelle to add #include lines" 
+<snip>
+OK. I think I'll use coccinelle to add the new #includes and then
+perl to remove the duplicates. The removal is a perl one-liner:
+perl -n -i -e 'print if !/#include "qemu\/osdep.h"/ || !$n++;' foo.c
+<snip>
+        ...not the most elenant solution ... but ... added to tools,cocci
+
+  VWM meeting - Use-case and requirements review
+    8:00-13:00 - notes Bernhard -> vwmpm
+
+  RH - joining in - Keys sent 
+
+  Prep August 8 Koeln meeting 
+    reviewing slides - cleaning up/writing my own...
+
+  192.168.1.225 - DB setup/web setup
+    
+  OSADL ISO 9001 V1 docs review
+    
+
+December 5 M
+
+mail: gcc-help, linux-next
+      Albert Chin "Problem building 4.7.4 on AIX 5.2" 4.4.6,4.5.6,4.6.6
+        built - 4.7.6 fails. added to gcc-help
+      Geert Uytterhoeven "Re: [PATCH] of: fix build failure", linux-next
+        build failure in next-20151202 -> proposed fix 12.03 -> fix review
+        12.05. added to workflow,next
+
+
+  Design/analysis:
+    Init process - kernel boot initialization - path
+      start_kernel -> setup_new_exec() (ELF)
+      notes merged into slides for init1 session (LZU unix prog class)
+
+  Prep class/LZU class - init 2 - mapping to kernel 13:00-15:30
+    team1 requiremetns/design review
+    slides init 2 doc/slides/init2/init_boot.pdf (unix_proc repo)
+ 
+  Prep August 8 (clearnup Robert Heinens mail request)
+     - "Beurteilung der vorgesehenen Massahmen zur Fehlervermeidung (QM)
+        waerend +des Produktlebenszyklus, speziell waerend des 
+        Entwicklungsprozesses" - started an overview slideset - not that
+        much known yet.
+   
+  Prep Augsut 10/11 Bosch
+    SIL concept details - need this in more detail than currently in 
+      the basics - doc/other/2015-12-10_Bosch_intro/notes
+
+December 6 M
+
+mail: gcc-help
+      Nov 5 Segher Boessenkool "Re: Problem building 4.7.4 on AIX 5.2"
+<snip>
+You could do as suggested, and file a bug report ;-)
+
+However, 4.7 is no longer supported; please try with something more
+recent instead.
+<snip>
+        this implies that the gcc folks might not actually bother about bug
+        reports against the "standard kernel compile version 4.6.3 
+TODO: clarify policy here.
+        added to gcc-help, tools 
+      Geyslan G. Bem "Re: [Cocci] [RFC BUG] coccinelle: use_after_iter parse
+        error" - bug in cocci script due to changes in 1.0.4 version
+        (spacing) - report -> ack -> fix proposal within a few hourse
+        - thread added to cocci
+
+  Safety Case - cleaning up notes 
+    merging into outline
+
+  SIL4DB - postgresql setup
+    - server part running
+    - notes need some cleanup
+    - imported 
+    - web part - kind of working the index page is not found
+      the database mostly looks ok but some values are 0
+      which makes no sense...
+    - setup firewall http_to_225 (in /root/ added) manually launched
+      http://92.243.35.153:8080/sil4_web/sil4-4.1.0-1000-preemptive-r100
+      is now reachable - but index is not working.
+      10000 run added into DB - though it has some problems - still usabel
+        for demo
+    - adding runs
+      create: createdb sil4-4.1.0-1000-preemptive-r10000
+      initialize: psql -U hofrat sil4-4.1.0-1000-preemptive-r10000 < sil4.sql
+      store: python store_result.py -u postgres -p nopasswd -o
+/home/long/project/result1/trace-4.1.0-1000-preempt-python.10000times -n
+sil4-4.1.0-1000-preemptive-r10000
+      add to selection: vi sil4_web.py ->
+        db_name_1 = 'sil4-4.1.0-1000-preemptive-r100'
+        db_name_2 = 'sil4-4.1.0-1000-preemptive-r10000'
+        template('db_list', db_1=db_name_1, db_2=db_name_2)
+TODO; automate this
+      restart: python sil4_web.py -u postgres -p nopasswd
+        (python-bottle (apt-get install python-bottle)_
+TODO: allow dynamic adding of new traces necessary
+
+         
+  OLT of memory
+    TODO: check kmemdup/kmemdup_user
+
+December 7 
+
+mail:
+
+  Prep Dec 8 all day
+  
+  Travel to .de
+
+December 8
+
+  TueV meeting all day
+
+December 9
+ 
+  Prep Bosch
+
+December 10/11 
+
+  Bosch all day
+
+December 12
+
+  Travel to .at
+
+December 13 M
+
+  dead -> NOP
+
+December 14 M
+
+mail: gcc-help, sparse
+      Dec 14 vijay nag "Inconsistent warning/error message by GCC"
+        inconsistent behavior on linking 32 and 64 bit code in libraries in 
+        gcc 4.2.1 - 
+<snip>
+> Those aren't compiler messages, they're linker messages, and the
+> linker is not part of GCC.
+
+Thanks for the quick reply. Shall forward it to binutils dev mailing group.
+<snip>
+        response time minutes... added to gcc-help, workflow
+      Dec 12 Boqun Feng "[RFC 0/3] sparse: Introduce __private to privatize
+        members of structs" - patch set to allow marking struct elements as
+        private to detect any missuse of that element - added to
+        tools,sparse
+      Dec 11 Mauro Carvalho Chehab "[PATCH] media: use unsigned for pad
+        index" - type fix in staging driver - added to workflow
+      Dec 10 Mike Marciniszyn "[PATCH] staging/rdma/hfi1: Fix a possible
+        null pointer dereference"
+<snip>
+        rsmmap = kmalloc_array(NUM_MAP_REGS, sizeof(u64), GFP_KERNEL);
++       if (!rsmmap)
++               goto bail;
+        memset(rsmmap, rxcontext, NUM_MAP_REGS * sizeof(u64));
+<snip>
+        added to bugs,next
+TODO: cleanup translation into cocci script:
+      src/tools/cocci/API_compliance/alloc/unchecked_kmalloc_array.cocci
+      Thomas Gleixner "Re: [RFC 3/3] irq: Privatize
+        irq_common_data::state_use_accessors"
+<snip>
+That exposes the set/clr functions to the global header file, while
+today those are restricted to the core internals header. There is a
+reason why I did not make them public ....
+<snip>
+        added to rt, workflow
+
+December 15 M
+
+mail: next
+      Jacek Anaszewski "Re: [PATCH 03/10] media framework: rename pads init
+        function to media_entity_pads_init()"
+<snip>
+> So, there's no reason why calling media_entity_init() would be
+> mandatory. Also, despite its name, what this function actually
+> does is to initialize the PADs data. So, rename it to
+> media_entity_pads_init() in order to reflect that.
+<snip>
+        thread added to next, workflow
+
+  SIL4DB discussion with andi (email)
+    ftrace with non-pinned tasks does not seem to be consistennt
+      with respect to ballanced {} ?J
+      with pinned CPUs its ballanced !
+TODO: figure out what is going wrong here
+    added to mailfolder andi 
+  
+  safety class LZU 9:00-11:00:
+    SIL concept.
+    Homework
+    * Define a small set of (realistic) requirements for historic data
+      that you can trust results derived from them
+    * for each requierement
+      - define it 
+      - how you will check it 
+      - and how you can evaluate the trust you put on it (high or low)
+   * next time qualitative and quantiative methods
+     and risk matrix
+
+
+December 16/17 Munich
+
+December 18 M
+
+mail: linux-next, kernelnewbie, cocci
+      Dec 17 Guenter Roeck "Problems with x86/x86_64 qemu tests in
+        linux-next due to 'Enhance __assign_irq_vector() to rollback ..."
+<snip>
+http://server.roeck-us.net:8010/builders
+<snip>
+        a further cross-arch build with different versions on qemu.
+        added to sil2, next
+     Stephen Rothwell "linux-next: rebase of the drm-panel tree"
+       rebased induced build failured detection and fixup
+       thread added to next, workflow
+     Dec 15 pavi1729 "Does the Community use Coverity ?"
+<snip>
+https://lwn.net/Articles/608992/
+<sni>
+https://scan.coverity.com/
+
+Sign up for an account and join the Linux project.
+<snip>
+       thread added to sil2, tools
+     Julia Lawall "Re: [Cocci] [PATCH] staging/rdma/hfi1: Fix a possible
+       null pointer dereference"
+       fix for "when" mess - testing it on linux-next
+<snip>
+*mem = kmalloc_array@p(...);
+... when != mem == NULL
+    when != mem != NULL
+<snip>
+       gives me the same results - but I actually do not see why :)
+
+  Repairing PDF docs (unsercheable) from Andi
+   gs -o repaired.pdf -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress corrupted.pdf
+
+
+  GSN discussion with Andi - notes/mail added to sil2
+  
+  SIL4DB design cleanup discussion with Andi
+    added to folder andi
+
+  Coccinelle: kzalloc-simple.cocci with the generalization proposed for
+              the kmalloc_array scanner testing.
+              one real false positiv.
+              all patches ready in 
+                .35:~/git/linux-next/alloc/000*.patch
+
+December 20 M
+
+mail: gcc-help
+      Akim Demaille "Documentation about C++ Concepts"
+<snip>
+https://gcc.gnu.org/onlinedocs/gcc/C-Dialect-Options.html
+<snip>
+        thread on documentation completness - proposed doc updates
+        thread added to tools,gcc-help
+
+  setup of 192.168.1.225 kernel check env
+    cocci, sparse, linux-next, cross-tools (kernel.org)
+
+  kernel cleanup: allocation API compiance
+    findings in alloc/
+    run cocciscripts on patched files manually:
+      for f in `find scripts/coccinelle/ -name '*.cocci' -type f | sort`; do
+      spatch --sp-file $f -D patch $dst ; done
+
+  Rerun of build-env setup for Debian 8.1
+    working instructions updated
+    switching to gcc 4.9 - seems that this is now complet
+    192.168.1.225 as ref system.
+
+  Bckground: Requirements engineering started.                                  
+             Chapter 4 
+             Very useful concept of boilerplates
+             Useful input for requirement review p87
+               notes in book.
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+
+December 21 M
+
+mail: kernelnewbies, rt-users, linux-next, gcc-help
+      Ruben Safir "Re: Does the Community use Coverity ?"
+<snip>
+In 2006, the Coverity Scan service was initiated with the U.S. Department of
++Homeland Security
+leaves a warm and fuzzy feeling
+<snip>
+        added to tools,kernelnewbies
+      Christoph Mathys "Re: Hung task for proc_cgroup_show" - cgroup
+        rt interference reported -> splat ->  locking issue
+        added to safety, rt
+TODO: this should go into a DB of some sort
+      Dec 08 Stephen Rothwel "linux-next: Tree for Dec 8" - EDAC explosioin
+        thread added to sil2,next
+      Jonathan Wakely "Re: SIGSEGV in '_Unwind_Backtrace'"
+        - segfault in glibc-2.12/lib64/libgcc_s.so.1 - RHEL (seems to be RH
+          specific - thread added to gcc-help
+      Mark Brown "Re: next-20151221 build: 2 failures 13 warnings
+        (next-20151221)" - thread on the cause for some of the warnings
+        e.g. new system calls like copy_file_range in this case
+        and how to treat it - thread added to next, workflow
+
+  oGSN of BWM use-case/generic use case
+    structuring issues and tree "design"
+      playing with generic away goals
+      andi: fix for subtrees by build-system -> Makefile
+            using explicit file list raother than direcotory.
+
+  7.X cont.
+    doc/requriements/process/7.X_Selection
+      consistency/ccf,justification and doc added.
+      -3 plugs into 7.4.2.13 directly.
+        TODO: add a -3 7.9.2.X
+   
+  Comformance Route:
+    Merging DLC mapping/interpretation 
+    
+December 22
+
+mail:
+      Philippe De Swert "Your FOSDEM embedded, mobile and automotive room
+        talk proposal was accepted" - added to sil2
+
+
+  (TIP Task 3:)
+    consolidate compliance route for DLC
+      cleanup of 7.X and part 1 mapping
+
+  safety class LZU 13:00-15:30:
+    started 61508 overview - up to "Monolitic Nature of 61508"
+
+  playing with blockdiagram editor
+    blockdiag3 (192.168.1.225:~/diag/)
+      simple and good enogh uses pyton conffile format
+
+December 23 M
+
+mail: kernelnewbies
+      Daniel. "Developing environments used for kernel development"
+<snip>
+Recently I am more and more using (g)vim and discovered a nice vim plugin:
+NERDTree https://github.com/scrooloose/nerdtree (A tree explorer plugin)
+
+Oh and there is also cgdb: https://github.com/cgdb/cgdb
+<snip>
+
+  
+
+December 24 M
+
+mail:
+
+  Element selection process: tools
+    simple analysis/metrics tools collection started.
+    doc/investigation/Analysis_tools/callgraph
+      control flow graph "process" - playing with kernel soruces (sched.i)
+    cflow does not handle static inline properly !
+      brute force:s
+      ed -e "s/static inline//g" kernel/sched/core.c > /tmp/core.c
+        cflow -b --main=enqueue_task /tmp/core.c |\
+            /home/hofrat/CG/tree2dotx |\
+            dot -Tsvg -o enqueue_task.svg
+      works perfect 
+      also suitable for wallpaper production
+        cflow --main=__schedule /tmp/core.c | \
+            /home/hofrat/CG/tree2dotx | \
+            dot -Tsvg -o __schedule.svg
+
+December 25 M
+
+mail: gcc-help
+      Dec 15 Jonathan Wakely " Re: arm gcc: info about branches on svn and
+        git" some notes on repository management for gcc, svn usage and
+        svn-git aswell as the patch migration path - thread added to
+        tools,gcc-help
+
+  Mapping/interpretation of -3 7.4.2
+    cleanup and completion - mapping to arch concepts.
+      some notes for ATC_element 
+      TODO: consollidate sw arch notes in seperate location - getting too
+            messy
+
+  Bckground: Requirements engineering started.                                  
+             Chapter 5-5.4 "Requirements engineering in the problem domain"
+               some useful inputs for Use-Case/DRM handling - notes on
+               p93-4/98-102 in book.
+               Notation not that usefull - basically a tree decomposition
+                 for DRMs - should be doable with dot.
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+December 26 M
+
+mail: gcc-help
+      Nov 30 Andi Kleen "Re: LTO build errors (Re: linux-next: clean up the
+        kbuild tree?)"
+<snip>
+I uploaded lto-4.1/4.2/4.3 trees to my git tree. It only needed some minor
++changes.
+
+However I think the problems with the assembler labels you had are due to toolchain
+misconfiguration. I had the same issue when the compiler was using the non
+Linux binutils
+as plugin ld. Unfortunately there is no way to ask the compiler to use a different
+plugin ld, other than:
+- rebuilding and specifying it at build time (see "Documentation/lto-build")
+- or replacing the linker binary (/usr/bin/ld in a standard hosted compiler)
+<snip>
+       added to gcc-help, tools.
+  
+  Mapping/interpretation of -3 7.4.2
+    7.4.2.5 - qualities of design representation - not a show stopper but
+    definitely a point that needs soem considereable work to resolve. 
+       Linux kernel -> literature
+         TODO: write up a up-to-date list
+       glibc -> http://www.gnu.org/software/libc/manual/html_node/index.html
+         specifically: 
+           Introduction -> Standards and Portability
+           The Basic Program/System Interface
+           The GNU C Library: Concept Index
+    7.4.2.6 - keep SW role simple at design level
+    7.4.2.7 - selfmonitoring
+    7.4.2.8 - safe/non-safe colocation
+
+  QA: CI -> jenkins
+    Key handling:
+      wget -q -O - http://pkg.jenkins-ci.org/debian/jenkins-ci.org.key | 
+        sudo apt-key add -
+    Install:
+      root@debian01:~#  wget -q -O -
+        http://pkg.jenkins-ci.org/debian/jenkins-ci.org.key | apt-key add -
+        OK
+      update /etc/apt/soruces.list
+        +# jenkins
+        +deb http://pkg.jenkins-ci.org/debian binary/
+      apt-get update
+      apt-get install jenkins -> installs daemon and jenkins
+        fails with systemd complaining that it cant lauch it
+        not yet resolved.
+    Alternative:
+      git clone git://anonscm.debian.org/qa/jenkins.debian.net.git
+      see jenkins.debian.net/INSTALL
+      cd jenkins.debian.net
+      ./update_jdn.sh
+<snip>
+Processing triggers for systemd (215-17+deb8u1) ...
+Processing triggers for libc-bin (2.19-18) ...
+Reading package lists... Done
+E: The value 'jessie-backports' is invalid for APT::Default-Release as such
+a release is not available in the sources
+<snip>
+      see http://backports.debian.org/Instructions/
+        added backports for jessie
+        resolves the above problem
+      added empty host config:
+        mkdir -p hosts/debian01/etc/
+        add hosts/debian01/etc/rc.local
+          #!/bin/bash
+          echo beep
+        chmod 755
+        add hosts/debian01/usr/local/bin
+        create /etc/sudoers.d/jenkins - for now 
+          jenkins  ALL=(ALL:ALL) ALL
+        create /etc/sudoers.d/jenkins-adm
+          jenkins-adm  ALL=(ALL:ALL) ALL
+        chown -R jenkins:jenkins /var/lib/jenkins
+        which now completes the build...
+TODO: THIS DOES NOT LOOK LIKE A GOOD IDEA :)
+      cd /srv/jenkins/job-cfg for testing - not yet working
+        with proposed tests from INSTALL
+      for example workflow scripts see
+        https://reproducible.debian.net/ -> git repo
+        log output: https://lists.alioth.debian.org/mailman/listinfo/qa-jenkins-scm
+
+  Bckground: Requirements engineering started.                                  
+             Chapter 5 "Requirements engineering in the problem domain"
+               5.5, chapter 5 completed
+               5.5 not that usable - a few notes in book
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+  
+  Prep class/LZU class - vm2 - 13:00-15:10
+    rant on reviews/docs/repo stat
+      clarified homework (hope this time really...)
+    vm continued - finished up basics - up to concepts
+
+  Configured safety class reop
+    ssh://git@92.243.35.153:8022/LZU_Safety_2015
+      DSA keys added and mail sent
+    ping to georg: regarind DSLab students for SIL2LInuxMP   
+  
+December 28 M
+
+mail:
+      
+
+  DA Stocklasser - review of disp.
+    notes added in doc/other/ESE16_Master/Disposition/Notes.hofrat
+    this is a desaster - mail sent.
+
+  Bckground: Requirements engineering started.                                  
+             Chapter 6 
+               6.1-6.2 System models - very general - 6.2.4 Car example
+               usable as guidline for Use-Case system level maybe.
+               Def System: "Architectural design is expressed as set of
+                            components that interact to generate the emergent
+                            properties identified by the system requirements"
+               System transaction based analysis/testing p122 (not much
+                 though) using a different appraoch than CORE
+               some notes in book.
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+  The Art of Software Testing, Second Edition. cont.
+    Chapters 7 - Usability testing - except for p147 
+      The Nr. of tester work from Jakob Nielsen sounds quite
+      interesting - no ref though!
+TODO: find some usable ref.
+    notes in book
+    (ref IEC 61508-7 - full list of locations see November 26)
+
+  Compliance Route 1st cleanup started
+    restrict scope to part 3
+    fixup of structural description after changes
+    overview of mapping interpretation added
+    intro statement to DLC mapping. 
+    another run over acronyms and glossary TODOs
+
+December 29
+
+mail: sparse, cocci
+      Dec 29 Boqun Feng "[RFC v2 0/3] sparse: Introduce __private to
+        privatize members of structs" - patch set for introduction of
+        private elements in data structs that flags undesired direct access
+        interesting example of "compile time address space seperation" !
+        added to sparse,tools
+
+  https://lwn.net/Articles/668695/
+    lots of noise for nothing
+    plain stupid that this happens and there is not even a 
+    BTS entry for it !
+
+  Safety class postponed - new date not yet set
+
+  Mapping interpreation of part 1
+    pm/pm_docs/SMP/7.2_Concept first shot
+      some of this needs to be mapped into the safety manaual
+     
+  Hard-lockup with ath9k_htc on a 4.1.9 (linux-stable) non-Rt
+    no clue - no nothing - if firmware is loaded the box is dead
+    the modules are ok....
+    lost on this one. 
+
+December 30 M
+
+mail:
+
+ NOP
+
+December 31 M
+
+mail: linux-next
+      Sergey Senozhatsky "Re: [PATCH 6/8] cgroup: mount cgroupns-root when
+        inside non-init cgroupns" - get_* if(err) +put_* . - some warnings
+        for linux-next build 20151231 - but this is a possible pattern
+TODO: translate to a coccinelle patch
+        added to next, cocci
+
+ NOP

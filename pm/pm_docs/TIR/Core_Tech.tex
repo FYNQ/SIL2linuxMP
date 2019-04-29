@@ -1,0 +1,79 @@
+\section{Core Technology Report}
+
+This section introduces a Basic technology overview specifically
+introducing the technical basis for the SIL2LinuxMP prototype.
+
+\subsection{Core pre-existing elements}
+
+ The main safety related pre-existing software elements intended for
+deployment on the runtime system are currently:
+
+\begin{itemize}
+ \item Linux kernel 4.1.X
+  \begin{itemize}
+   \item PREEMPT\_RT patch set
+   \item PALLOC patch set
+  \end{itemize}
+ \item GNU Libc - gblic 2.13 without extensions
+ \item Busybox - 1.21 (exact version not yet set)
+\end{itemize}
+
+ Aswel as a full featured Debian GNU/Linux as SIL0 container.
+
+\subsection{Development needs}
+
+ Extensions to the components that will be needed during development,
+analysis and testing, but would not be deployed on the target runtime
+systems are:
+
+\begin{itemize}
+ \item rt-tests (cyclictest,etc.)
+ \item perf
+ \item sil4db ?
+\end{itemize}
+
+\subsection{Tools selection}
+
+ Tool selection is handled by a process specification (ATC) outlined in
+ATC\_Tools for T1 and T2 tools (not yet completed at time of writing) and
+first employments of the same for the Distribution and the requirements
+managment tool RMTOO (Assesment reports mostly available).
+
+For the T1,T2,T3 clasification see IEC 61508-4 Ed 2 3.2.11
+
+ The current list of off-line tools intended for use in SIL2LinuxMP is
+\begin{itemize}
+\item T1: debian, git, rmtoo, xmllint, latex, postgresql, ogsn, herodotus,
+          checkpatch.pl
+\item T2: sparse, coccinelle, ftrace, gcov/lcov, sil4db, LTP, lockdep
+\item T3: gcc, yacc, lex 
+\end{itemize}
+
+Note that ftrace is part of the kernel and technically not a seperate
+entity, the assessment though would need to treat the trace
+generation/handling and the impact the tool has on the execution (validity
+of test results)
+
+\subsection{Tools development}
+
+\begin{itemize}
+ \item Off-line
+  \begin{itemize}
+   \item sil4db: is a database backend and query frontend to ftrace and gcov
+                 it is a pre-existing tool developed at DSLab but needs to
+                 be updated/adjusted. The DLC is not
+                 yet clarified \textbf{TODO: clarification with CA needed}
+   \item ogsn: The gsn editor is written in python an is a T1 off-line tool
+               in accordance with IEC 61508-4 Ed 2 3.2.11. The DLC is not
+               yet clarified \textbf{TODO: clarification with CA needed}
+  \end{itemize}
+ \item On-line
+  \begin{itemize}
+   \item launcher: setup the runtime environment for the containers and
+         launch the containers. The lanucher is a on-line tool at SIL2
+         the development follows the 1\_S Route of IEC 61508-3 Ed 2.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Summary of publications}
+

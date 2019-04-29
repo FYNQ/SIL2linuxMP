@@ -1,0 +1,395 @@
+
+Architectural Design:
+
+ As the elements are pre-existing software elements which idividually are
+assessed against route 3\_S the system software architecture needs to build
+on the properties of the elements to achieve the intended overall software
+architetural and system architectural properties. Practically this is
+addressed by mapping/interpretation at the level of the compliance route
+(focus on the assessment fo procedural issues) and at the level of the
+technical measures recommendation of Annex A (normative) and B (informative)
+of part 3 \footnote{Note that this is a bit inconsistent as e.g. A.2 7
+"modular design" (normative) is elaborated only in B.9 (informative) leaving
+the effective deffinition of moular design quite unspecified at the
+normative level}.
+
+ The mapping interpretation given here is amended with HW/SW allocation
+notes which in some cases also reflect direct dependencies (e.g.
+MMU/page-tables) and are roughly allocated to the system-level and to the
+module-level. Note that all properties are of course provided by the
+actually selected modules and the system level effectively is a
+runtime configuration paired with assumptions and constraints. 
+
+ The evaluation of the individual software elements is then given for the
+core elements utilizing the 3\_S compliance route - essentially the Linux
+kernel and glibc. \textbf{The treatement of busybox has not yet been
+considered in this first writeup}.
+
+ As stated in 61508-7 C.2.10 \emph{"It is generally impractical to build a
+complex system from the most rudimentary parts. It is generally necessary to
+make use of major subassemblie."} which is precisely the intent of the
+SIL2LinuxMP project - C.2.10 then goes on to state \emph{"Well-designed and 
+structured PESs are made up of a number of software elements which are
+clearly distinct and which interact with each other in clearly specified
+ways"}. Showing this clarity of structure and the well defined interaction
+of the elements (implying dependencies) is the goal of this section that
+focuses on the goals (derived from Annex A.2) and the argument in form of a
+short statement and allocation for each of the methods. The evidence is not
+included here and is part of phase 3 (PIP).
+
+\subsection{Table A.2: Software design and development - software
+            architecture design}
+
+    Method                                                    ref   SIL2
+1   Fault detection                                           C.3.1 R
+2   Error detecting codes                                     C.3.2 NA
+3a  Failure assertion programming                             C.3.3 R
+4b  Graceful degradation                                      C.3.8 R 
+5   AI                                                              NR
+6   Dynamic reconfiguration                                         NR
+7   Modular approach                                      Table B.9 HR 
+8   Use of trusted/verified software elements (if available) C.2.10 HR
+9   Forward traceability between the software safety     
+    requirements specification and software architecture     C.2.11 R
+10  Backward traceability between the software safety    
+    requirements specification and software architecture     C.2.11 R
+11a Structured diagrammatic methods                        C.2.1   HR
+11b Semi-formal methods **                               Table B.7 R  
+12  Computer-aided specification and design tools            B.2.4 NA
+13c Event-driven, with guaranteed maximum response time  C.3.11  R HR
+14  Static resource allocation                           C.2.6.3 - NA
+15  Static synchronisation of access to shared resources C.2.6.3 - NA
+
+
+\subsubsection{Defensive programming}
+
+Addressing defensive programming in the linux kernel and libc + SAC.
+
+\emph{Aim: To detect faults in a system, which might lead to a failure, thus
+           providing the basis for counter-measures in order to minimise the
+           consequences of failures.} $[$ 61508-7 Ed 2 C.3.1 $]$
+
+Notably with modularity and subsystem interfaces in the kernel/libc checking 
+of input parameters to functions where the designer implementer of the
+function doesnot have full knowledge of all users, defensive measures are
+essential.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: ECC, Voltage and temperature monitoring (additional SACs may pop up)
+ \item SW: m
+  \begin{itemize}
+   \item module level: BUG()/BUG_ON()/ERR_PTR(), static code analysis,
+   \item system level: SSP, ECC/EDAC/MCE response (open)
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Error detecting and correcting codes}
+
+\emph{Aim: To detect and correct errors in sensitive information.} 
+           $[$ 61508-7 Ed 2 C.3.2 $]$
+
+Not used except in the VFS and network (including IPC between containers if
+based on the socket API)
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: Not-in-scope - some HW (e.g. Zynq) provides some level of support
+ \item SW:
+  \begin{itemize}
+   \item module level: network communication and compressed/encrypted 
+                       filesystems e.g. rootfs as cramfs.
+   \item system level: security method/policy support, Security monitoring 
+                       runtime integrity checking (possible - but not planed)
+  \end{itemize}
+\end{itemize}
+
+
+\subsubsection{Failure assertion programming}
+
+\emph{Aim: To detect residual software design faults during execution of a
+           program, in order to prevent safety critical failures of the
+           system and to continue operation for high reliability.} 
+           $[$ 61508-7 Ed 2 C.3.3 $]$
+
+Detection happens at multiple levels with response in form of exeptions/traps
+continuation of operations is achieved by multi-level isolatin of units of
+execution (process + container level) enforced by HW priviledge level
+support. 
+
+Specifically pre-condition checking is commonly used, respectively in the
+form of return value checking before continuing processing, post-condition
+checking is implicitly done by return value checking of the calling
+function. Generally these tests are though error-case exclusions and 
+sanity checking not plausibility checking.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: MMU, HW-support for privilege levels.
+ \item SW: 
+  \begin{itemize}
+   \item module level: assertion programming, data protection (network/IPC)
+   \item system level: page-tables, cgroups, namespaces, capabilities 
+                       (CAP_*), LSM
+  \end{itemize}
+\end{itemize}
+
+4) Graceful degradation
+
+Aim: To maintain the more critical system functions available, despite
+     failures, by dropping the less critical functions."  
+
+The overall architectural design of the software elements and the hardwwaere
+resources allocated to the same is based on a \textbf{static} partitioning
+of services along different priorities. Atleast two distinct levels of
+safety-related "priority" ASIL B/SIL 2 respectively QM/SIL 0 are provided by
+containers as well as group scheduling capabilities and per-process/group
+resource constraints
+
+Allocation:
+HW: MMU, irq-affinity
+SW: module level: process resource limits, process group limits, group
+                  scheduling
+    system level FCUs: page-tables, cgroups, namespaces, irq-affinity
+                       settings
+
+5) Artificial intelligence fault correction
+
+Aim: To be able to react to possible hazards in a very flexible way by
+     introducing a combination of methods and process models and some kind of
+     on-line safety and reliability analysis."
+
+Not used in the context of core components though it can be expected that it
+will be in use for the application level respectively for system level
+trending (any alternatives ?). Given the reference to C.3.2 it seems that
+the source of the noted skeptizism is the perceived non-determinism - but
+essentially that is an inherent property of complex systems and can be
+mitigated (as noted in C.3.9 !) by diversity.
+
+Allocation:
+HW: NA
+SW: module level: diverse execution, diverse language.
+    system level: support for multiple ABIs, inherent diversity
+
+6) Dynamic reconfiguration
+
+Aim: To maintain system functionality despite an internal fault.
+
+As a number of multicore systems demonstrated (see doc/investigation/MP\_HW)
+this is a fault tollerance option combined with graceful degradation and
+well may be suitable for use-cases that do not allow imediate shutdown (e.g.
+Automotive systems in some cases). Dynamic reconfiguration in some cases is
+explicityly disabled in SIL2LinuxMP (e.g. DVFS) but may be suitable with
+respect to other resources. If dynamic reconfiguration is to be used we
+would propose to use "mode-switching" in the form of transitions between
+pre-defined (static) configurations - much in the sense of ARINC 653.
+
+Allocation:
+HW: NA
+SW: module level: NA
+    system level: container, namespace, rambank configuration (launcher)
+
+7) Modular approach
+
+"software module:
+construct that consists of procedures and/or data declarations and that can
+also interact with other such constructs"
+[61508-4 Ed 2 3.3.5]
+
+Effectively strictly modular design in a multi-level hierarchical
+decomposition of both the linux kernel as well as glibc are mandatory for
+projects of this size not decintegrating almost imediately given the highly
+distributed development methodology. The details of mudular design as 
+outlined in 61508-3 B.9 refere to the properties of the individual modules
+and are covered in the treatement of B.9. at the overal architectural level
+the core software modules are:
+
+Allocation
+HW: per\_cpu resources with defined interfaces/protocols (e.g. MESI on x86)
+SW: module level: see B.9 treatement
+    system level: Independent core modules
+                  * Linux kernel LTS (currently 4.1) - system-call interface
+                  * GNU libc (glibc) - POSIX API (subset)
+
+Independence is not ment here as a technical property in the sense of not
+being related or not impacting each other but bein independently designed
+and implemented (team, organisation, methodology level). Note that both the
+linux kernel is able to operate with non-glibc C-libraries as well as glibc
+is commonly deployed in nonLinux based systems (e.g. BSD, GNU/Hurd,
+Commercial UNIX OS \footnote{e.g. HP/UX is able to operate with glibc) which
+is one of the reason why strict modularity is mandatory for both projects.
+
+\subsubsection{Use of trusted/verified software elements}
+
+\emph{Aim: To avoid the need for software designs and elements to be
+           extensively revalidated or redesigned for each new application.
+           To take advantage of designs which have not been formally or
+           rigorously verified but for which considerable operational history 
+           is available. To take advantage of a pre-existing software element 
+           which has been verified for a different application and for which
+           a body of verification evidence exists.} $[$ 61508-7 Ed 2 C.2.10 $]$
+ 
+Essentially this is a short version of 7.4.2.12 a) route 2\_S/3\_S and the
+whole point of SIL2LInuxMP,
+
+Formally we thus descope A.2 8.
+
+\subsubsection{Forward traceability}
+
+Forward traceability between the software safety requirements specification
+and software architecture.
+
+\emph{Aim: To maintain consistency between lifecycle stages.} $[$ 61508-7 Ed
+2 C 2.11 $]$
+
+At the architectural level the software safety requirements can be shown to
+map to the elements requirements that provide the key architectur elements.
+Technically we can use it to assess if the element process provide 
+traceability between specifications and implementation.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: Not in scope
+ \item SW: 
+  \begin{itemize}
+   \item module level: compliance with specification/subset (e.g. POSIX)
+   \item system level: compatibility of core elements with respect to their
+                       stated specifications
+  \end{itemize}
+\end{itemize}
+
+Note that this applies to system-call interface $<$--$>$ POSIX API (subset)
+on the one hand and interface/protocol specification $<$--$>$ kernel
+driver/protocol (subset) on the other hand. \footnote{In the case of busybox
+there would be a mapping between Single Unix Specification e.g. XSH (subset)
+and the respective libc-call set to be demonstrated}.
+
+Practially forward traceabilty translates to:
+
+\begin{itemize}
+ \item System safety requirements to the software safety requirements;
+ \item Software Safety Requirements Specification, to the software architecture;
+ \item Software Safety Requirements Specification, to the software design
+       evaluation criteria.
+\end{itemize}
+
+ This change of interpretation (compare 61508-7 Ed 2 C.2.11) reflects the
+changed DLC where the initial system architecture/system software
+architecture is effectively route 1\_S and the elements utilized to satisfy
+the demands specifiied are assessed along the 3\_S compliance route.
+
+\subsubsection{Forward traceability}
+
+Backward traceability between the software safety requirements specification
+and software architecture.
+
+\emph{Aim: To maintain consistency between lifecycle stages.} $[$ 61508-7 Ed
+2 C 2.11 $]$
+
+Demonstration that all of the architectural decisions respectivly at the
+element level, selection criteria, are justified by a stated requirement.
+While the intent of C.2.11 is a 1-to-1 mapping, this is \textbf{not} the
+case for pre-existing software elements thus backwards traceability would
+need to be interpreted in the context of pre-existing software as:
+
+\textbf{"Demonstration that all of the architectural decisions respectivly
+at the element level, selection criteria, are justified by a stated
+requirement or have no adverse effect on the stated requirements"}
+
+Note that "tracing-up" is essentially the job of the integrator that would
+select SIL2LInuxMP as a basis for an actual product, by applying the
+information in the safety-manual to the specific deployment case, notably:
+
+\begin{itemize}
+ \item from the safety requirements, to the perceived safety needs;
+ \item from the software architecture, to the Software Safety Requirements Specification;
+\end{itemize}
+
+\subsubsection{Structured diagrammatic methods}
+
+\emph{Aim: The main aim of structured methods is to promote the quality of
+           software development by focusing attention on the early parts of the
+           lifecycle. The methods aim to achieve this through both precise and
+           intuitive procedures and notations (assisted by computers), to 
+           determine and document requirements and implementation features
+           in a logical order and a structured manner.}
+           $[$ 61508-7 Ed 2 C.2.1 $]$
+
+For the overall system and system software architecture diagrmatic methods
+are in use and/or intended for use in the final design documentation. For 
+the pre-existing software elements this is not intended beyond usage as
+seletion criteria in line with IEEE 830 \footnote{IEEE 830: statemen on
+retro-specification "This recommended practice is aimed at specifying
+requirements of software to be developed but also can be applied to assist
+in the selection of in-house and commercial software products. However,
+application to already-developed software could be counterproductive."}
+
+As far as this is being applied to pre-existing software elements there is
+technically no way to impact the early life-cycle phases after the facts.
+The intent though is to promote the quality thus we can use the methods
+noted and the impact/contributions (Annex C) to evaluate the available 
+documentation/literature. Notably a series of books that cover the details
+of kernel subsystems, internal data structures and behavioral aspects is
+available (LDD, Understanding the Linux kernel, Essential Linux Device
+Drivers, Linux Kernelarchitekture, The Art of Linux kernel design, The
+design of the Unix operating system), which all make use of diagramatic
+methods - though not of those that are described in 61508-7.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: not-in-scope
+ \item SW:
+  \begin{itemize}
+   \item module level: subsystem documentation, data structures and
+                       behaviors evaluation of documentation (selection)
+   \item system level: sybsystem element relation documentation
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Semi-formal methods}
+
+\emph{Aim: To express parts of a specification unambiguously and
+           consistently, so that some mistakes, omissions and wrong
+           behaviour can be detected.}  
+
+\subsubsection{Computer-aided specification and design tools}
+
+\emph{Aim: To use formal specification techniques to facilitate automatic
+           detection of ambiguity and completeness.}  
+
+None of the elements in discussion have been using formal specifications
+and related tooling thus this is de-scoped for the elements of SIL2LinuxMP
+
+\subsubsection{Event-driven, with guaranteed maximum response time}
+\subsubsection{Static resource allocation}
+
+\emph{Aim: To exclude}
+\begin{itemize}
+ \item \emph{unwanted or undetected overlay of memory;} 
+ \item \emph{bottlenecks of resources during (safety-related) run-time.}
+\end{itemize}
+
+Note that static allocation it selfe does not resolve memory overlay unless
+it would also use runtime testing of allocated memroy (canary).
+
+In SIL2LinuxMP the system gives assurance regarding the base resources
+allocated statically to a container, the dynamic use of these resoures is
+though not ecluded/prohibited in any way - assurance for dynamic resources
+at the application level (safety-related applications and non-safe
+applictaions running in the same container that safety-related applications
+are utilizing) is though out-of-scope.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: NA
+ \item SW:
+  \begin{itemize}
+   \item module level: SACs regarding malloc/open \footnote{formally as
+         recommendations}
+   \item system level: static resource partitioning (cpu,RAM-banks,devices)
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Static synchronisation of access to shared resources}
+
+

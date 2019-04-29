@@ -1,0 +1,148 @@
+## command used to build pdf from tex, keep it quiet
+## MAYBE -synctex=1 -interaction=nonstopmode ## PRJ.synctex.gz
+PDFLATEX := pdflatex -interaction=batchmode
+
+PRJNAME := $(shell pwd | rev | cut -d "/" -f 1 | rev)
+
+## for every fig we generate a png, before we build pdfs
+ALL_PNG += $(shell find . -type f | egrep .tex | xargs egrep -h "includegraphics" | egrep -v "%" | egrep -o "[A-Za-z0-9\_\/\.]*images/[A-Za-z0-9\_\/\-]*\.png")
+BUILDME += $(ALL_PNG)
+## for every svg we generate a eps, before we build pdfs
+ALL_EPS += $(shell find . -type f | egrep .tex | xargs egrep -h "includegraphics" | egrep -v "%" | egrep -o "[A-Za-z0-9\_\/\.]*images/[A-Za-z0-9\_\/\-]*\.eps")
+TMP_EPS_NOEXT := $(shell find . -type f | egrep .tex | xargs egrep "\\epsin" | egrep -v "%" | egrep -oh "[A-Za-z0-9\_\/\.]*images/[A-Za-z0-9\_\/\-]*")
+ALL_EPS += $(foreach F,$(TMP_EPS_NOEXT),$F.eps)
+
+BUILDME += $(ALL_EPS)
+
+## list of possible intermediate files, for each tex we remove the aux file
+ALL_TEX := $(wildcard *.tex)
+CLEANUP += $(ALL_TEX:%.tex=%.aux)
+## ~ aux bak dvi fff idx ilg ind lof log lot nav out pdf ps snm swp toc ttt vrb
+CLEANUP += $(foreach TMP,log nav out toc snm vrb,$(PRJ_PDF:%.pdf=%.$(TMP)))
+CLEANUP += $(foreach TMP,bbl bcf blg run.xml,$(PRJ_PDF:%.pdf=%.$(TMP)))
+CLEANUP += $(foreach TMP,acn acr alg glg glo gls ist,$(PRJ_PDF:%.pdf=%.$(TMP)))
+
+
+## The RMTOO variables are only correct if the .deb packages are used!
+## if you want to use a different version of rmtoo, you need to set these
+## using the setenv.sh script
+RMTOO_CALL="rmtoo"
+RMTOO_CONTRIB_DIR=/usr/share/doc/rmtoo
+export PYTHONPATH=/usr/share/pyshared/
+
+## The OGSN_CALL variable is only correct if the .deb packages are used!
+## For other distributions, set it manually to the ogsn python script,
+## e.g., python ../../../src/investigation/ogsn/ogsn3.py
+OGSN_CALL=ogsn
+
+.PHONY: all
+.PHONY: gsn
+.PHONY: all_html
+.PHONY: check checkogsn checkrmtoo
+
+all: check_tools $(BUILDME) gsn artifacts/requirements.pdf artifacts/req-graph1.png \
+	artifacts/req-graph2.png all_html
+	cp requirements.pdf $(PRJNAME).pdf
+	$(RM) $(CLEANUP)
+	@for P in $(patsubst %.png,%.fig,$(ALL_PNG)); do \
+	   if test -f $$P; then \
+	     $(RM) $$(echo $$P | cut -d"." -f1;).png ; \
+	   fi; \
+	done
+	@for P in $(patsubst %.eps,%.svg,$(ALL_EPS)); do \
+	   if test -f $$P; then \
+	     $(RM) $$(echo $$P | cut -d"." -f1;).eps ; \
+	   fi; \
+	done
+	! grep -q HAZOP_Repos/ $*.tex || rm share/../doc/review/Use-Case/HAZOP_Repos/*.tex
+
+check_tools: check_ogsn check_rmtoo
+check_ogsn: ; @which $(OGSN_CALL) > /dev/null
+check_rmtoo: ; @which $(RMTOO_CALL) > /dev/null
+
+%.png: %.fig
+	@if test -f $*.fig; then \
+	  fig2dev -m 4 -L png $*.fig $*.png; \
+	fi
+
+%.eps: %.svg
+	@if test -f $*.svg; then \
+	  inkscape -E $*.eps $*.svg; \
+	fi
+
+gsn:
+	${OGSN_CALL} -i GSN/ -o artifacts/SRS_GSN
+
+# Adding new files (especially requirements) can not automatically
+# handled.  The 'force' target tries to handle this.
+.PHONY: force
+force: 
+	rm .rmtoo_dependencies
+	${MAKE} all
+
+#
+# This is the way the rmtoo must be called.
+# (The RMTOO_CALL variable is set in the setenv.sh script)
+# You can override the default Config.py file by setting
+# the RMTOO_CONFIG variable from the command line.
+# ie:
+#      make RMTOO_CONFIG=YourConfig.json
+#
+RMTOO_CONFIG=Config.json
+CALL_RMTOO=${RMTOO_CALL} -j file://${RMTOO_CONFIG}
+
+%.png: %.fig
+	fig2dev -L png $*.fig $*.png
+
+#
+# Dependency handling
+#  The file .rmtoo_dependencies is created by rmtoo itself.
+#
+include .rmtoo_dependencies
+
+all_html: ${OUTPUT_HTML}
+
+# And how to make the dependencies
+.rmtoo_dependencies:
+	${CALL_RMTOO} \
+		--create-makefile-dependencies=.rmtoo_dependencies
+
+artifacts/req-graph1.png: artifacts/req-graph1.dot
+	unflatten -l 23 artifacts/req-graph1.dot | \
+		dot -Tpng -o artifacts/req-graph1.png
+
+artifacts/req-graph2.png: artifacts/req-graph2.dot
+	dot -Tpng -o artifacts/req-graph2.png artifacts/req-graph2.dot
+
+# Two calls are needed: one for the requirments converting and one for
+# backlog creation.
+artifacts/requirements.pdf: ${REQS_LATEX2} latex/requirements.tex
+	$(PDFLATEX) latex/requirements.tex; echo $$? > RETVAL1
+	## check if the project file calls makeglossaries
+	! grep -q makeglossaries $*.tex || makeglossaries $*
+	test ! -e $*.bcf || biber $*
+	$(PDFLATEX) latex/requirements.tex; echo $$? > RETVAL2
+	$(PDFLATEX) latex/requirements.tex; echo $$? > RETVAL3
+	@if test -f requirements.pdf ; then \
+	  if [ "$(cat RETVAL1)" != "0" -a "$(cat RETVAL2)" != "0" -a "$(cat RETVAL3)" != "0" ] ; then \
+           tput setaf 0; \
+           echo "SUCCESS building: $(shell pwd)/latex/requirements.pdf"; \
+          else \
+           tput setaf 1; \
+	   echo "ERROR building: $(shell pwd)/latex/requirements.pdf"; \
+          fi \
+        else \
+           tput setaf 1; \
+	   echo "ERROR building: $(shell pwd)/latex/requirements.pdf"; \
+	fi
+	rm -rf RETVAL*
+	tput setaf 0;
+
+
+.PHONY: clean
+clean:
+	rm -fr artifacts/html /tmp/rmtoo.log
+	rm -f artifacts/* \
+		add_data.py*
+	rm -fr debian/rmtoo build
+	$(RM) $(CLEANUP)

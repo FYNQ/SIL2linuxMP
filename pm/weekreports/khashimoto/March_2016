@@ -1,0 +1,34 @@
+
+Mon. 14th Mar. 2016
+
+from "SIL2LinuxMP/pm/weekreports/andi/week10_2016.txt"
+> In Hashimotos slides the decrease of nodes/edges in the function callgraph
+> in the minimized tree was highlighted. In theory this reduced count should
+> be the same as the count of ncc (not sure though) -- this should be
+> investigated!
+
+As far as I investigated,
+1: The number of nodes/edges of NCC output is larger than the cflow output of the minimized tree.
+2: However, the reduced nodes/edges in the minimized function callgraph DON'T APPEAR in the NCC output.
+
+Because, 
+1: my cflow example below displays nodes/edges only from init/init.c.
+   $ cflow -d 5 -b init/init.c | tree2dotx | dot -Tsvg -o init.svg
+
+   While ncc workflow looks for called nodes from entire tree.
+   $ make -j16 -i CC='ncc -ncgcc -ncspp -ncoo -ncfabs -ncld' init
+   $ find . -name '*.nccout' | xargs cat > code.map.nccout
+   $ genfull -g cncc -f code.map.nccout
+   $ gengraph -f init_main -g full.graph --output-type png --output-layout LR -o init_main.png
+
+   So more nodes/edges appear in NCC output which come from outside init/init.c.
+
+2: One example nodes/edges that disappeared from the minimized BusyBox tree in my cflow example is "handle_sigsegv" as below.
+   "init_main" -> "handle_sigsegv";
+   "handle_sigsegv " -> "fdprintf";
+   "handle_sigsegv " -> "backtrace";
+   "handle_sigsegv " -> "backtrace_symbols_fd";
+   "handle_sigsegv " -> "sleep";
+
+  I searched if these nodes/edges exist in the NCC output above but they didn't appear.
+  It means, NCC output doesn't include unused call path, NCC output is already minimized itself.

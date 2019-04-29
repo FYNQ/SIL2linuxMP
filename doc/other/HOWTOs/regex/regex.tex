@@ -1,0 +1,112 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{url,verbatim,amsmath}
+%\usepackage{sans}
+\usepackage[english]{babel}
+%colored verbatim listings 
+\usepackage{listings,color}
+\definecolor{verbgray}{gray}{0.9}
+\lstnewenvironment{code}{%
+\lstset{backgroundcolor=\color{verbgray},
+        frame=single,
+        framerule=0pt,
+        basicstyle=\ttfamily,
+        columns=fullflexible}}{}
+
+\definecolor{shadecolor}{rgb}{.9,.9,.9}
+
+\usepackage{multicol}
+% paper format
+\setlength{\paperheight}{297mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\voffset}{-12mm}
+\setlength{\topmargin}{0mm}
+\setlength{\headsep}{8mm}
+\setlength{\headheight}{10mm}
+\setlength{\textheight}{235mm}
+\setlength{\hoffset}{-4mm}
+\setlength{\textwidth}{166mm}
+\setlength{\oddsidemargin}{0mm}
+\setlength{\evensidemargin}{0mm}
+\setlength{\marginparwidth}{0mm}
+\setlength{\marginparpush}{0mm}
+
+\setlength{\columnsep}{6mm}
+\setlength{\parskip}{3mm}
+% no paragraph indention
+\setlength{\parindent}{0in}
+%
+% headers and footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+% 
+% shadowbox and fancy verbatim
+\usepackage{fancybox,fancyvrb}
+%
+%links
+\usepackage[pdfborder={0 0 0},%
+            colorlinks=true,%
+            linkcolor=black,%
+            citecolor=red,%
+            urlcolor=blue]{hyperref}
+
+% ensure that the section headings are lower case
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhf{} % delete current setting for header and footer
+\fancyhead[LE,RO]{\bfseries\thepage}
+\fancyhead[LO]{\bfseries\rightmark}
+\fancyhead[RE]{\bfseries\leftmark}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\addtolength{\headheight}{0.5pt} % make space for the rule
+\fancypagestyle{plain}{ %
+        \fancyhead{} % get rid of headers on plain pages
+        \renewcommand{\headrulewidth}{0pt} % and the line
+}
+
+%% insert eps pictures
+%% use as \epsin{epsfile}{width_in_mm}{label}{caption}
+\usepackage{epsfig}
+\newcounter{figcounter}
+\def\epsin #1#2#3#4{
+\refstepcounter{figcounter} \label{#3}
+\[
+\mbox{
+  \epsfxsize=#2mm
+  \epsffile{#1.eps}
+}
+\]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf FIGURE \arabic{figcounter}:}\quad {\it #4 } } \\
+\end{center}
+}
+%% insert table
+%% use as \tabin{size_in_mm}{label}{caption}{table_data}
+\newcounter{tabcounter}
+\def\tabin #1#2#3#4{
+\refstepcounter{tabcounter} \label{#2}
+\[ \makebox[#1mm][c]{#4} \]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf TABLE \arabic{tabcounter}:}\quad {\it #3 } } \\
+\end{center}
+}
+\title{
+\begin{flushleft}
+{\bf TITLE:} REGular EXpressions (REGEX)\\
+{\bf Author:} Siro Mugabi\\
+{\bf Date:} 10 April 2015\\
+{\bf Keywords:} regular expressions, text processing, unix scripting\\
+{\bf Summary:} Regex Tutorial 
+\end{flushleft}
+\begin{center}
+\end{center}}
+\vspace{8mm}
+%\author{Siro Mugabi (siromugabi@gmail.com)} 
+\date{}
+\begin{document}
+\maketitle
+\include{toc}
+\include{content}
+\include{ref}
+\end{document}

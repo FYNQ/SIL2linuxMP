@@ -1,0 +1,1686 @@
+
+5 moving to real data - Introduction:
+#####################################
+
+  When we are talking about statistic modeling as we have done it during our
+ warmup we are making a number of assumptions. Notably when we are in the
+ constraints of parametric statistics (also classical statistics) that uses
+ the frequency model. Some of these assumptions are sounds some are violated
+ in most (all) cases to a greater or lesser degree. The hard part is not the
+ procedures - the hard part is making the right relaxations of assumptions
+ by managing the violations and adjusting the conclusions as well as the
+ uncertainty one attributes to the conclusions. So this little intro rant
+ is about the assumptions made.
+
+ The first assumption is simple and seemingly universal.
+
+ 1) samples/events are independent of each other
+
+  Our events of interest are bugs fixed in the kernel. Assuming that they are
+ independent is in no way a-priory justified. And as we are doing this in
+ the context os safety related systems it also is not sufficient if the
+ model "works" - if we do not have a good reason *why* we expect it to work
+ then predictions made based on any model are not worth more than 
+ campaign pledge during an election. If independence is violated then the
+ conclusions from models can have increased errors (in the best case)
+ decreased explanatory power (like reduced R^2) or be completely meaningless
+ in the worst case.
+
+ 2) samples are from a well behaved population with respect to parameters
+
+  Parametric statistic is making the quite wild assumption that populations
+ of interest are in some way homogenous and thus the parameters describing
+ the population are constants that do not change significantly over time.
+ Notably they do not change in the time-frame of the time-series associated
+ with the data points.
+
+  Given that softare development is a permanent transient, notably with a
+ community that actually figured out how to atleast try to learn from
+ mistakes and adjust their procedures this assumption is almost for sure
+ wrong. We can use it with care though if we address this change over time 
+ in some way (e.g. by trending) and keep our predictions on the conservative
+ side. 
+
+  Further the kernel and glibc (to a lesser extent even busybox) is by design
+ inhomogenous. Some functions are much more complex than others, some have
+ been established in the last milenium and basically are unchanged since then,
+ others emerged from active research only a decade ago. So homogenity of the
+ population is only virtual. If we put together a large enough group of each
+ kind of population and then treat them as a homogenous population by drawing
+ large enough samples (which is what normal election forecast try to do - and
+ get it wrong from time to time...). For a safety-related system we want to
+ be able to locate risks so analyzing this assumption will be an important
+ part as we know that kernel subsystems are by no means homogenous with respect
+ to code-metrics.
+
+ 3) The data must be atleast on an interval scale  
+
+  The assumptoin of an interval or ration scale (like continuous time)
+ is common, but we know that there are many effects that make the time 
+ effectively discontinuous - e.g. the number of bugs found during the
+ thankgsgiving holidays was reported to be an outlier at some IBM test
+ site (reported in Metrics and Models in Software Quality Engineering)
+ and one can imaging that during the end of year holidays both bug-insertion
+ and bug-removal will have different properties. So the scale might be
+ (as required) an interval or ratio scale but it is kind of "ruber-time"
+ How bad that is we will need to assess - and to do that we will need to
+ do some sensitivity analysis.
+
+ 4) when comparing populations in parametric statistic we need common or
+    atleast known ration of variance.
+
+  This becomes important when using strategies like borowing strength or 
+ trending. Generally we have too few data points to make reliable predictions
+ but a given development is often not independent of previous developments -
+ like the linux kernel is a highly iterative evolutionary software life-cycle
+ and we *can* make sound conclusions based on 3.14 if we want to say 
+ something about 3.18 - but of course there is some uncertainty and some
+ limit to any form of cross-inference - where that limit is can be assessed
+ to some extent by looking at some key coefficients of models and data.
+
+ 5) uncertainty in the data it self.
+
+  In "Statistics Concept and Controversies" there is a discussion if a census
+ is actually more reliable than a samples based estimation. The background is
+ that a cesnus is done by humans that make mistake, and answers are given by
+ humans (that make deliberate and accidental mistakes), further a census takes
+ time (a lot of time) and we are not in a static society but in a permanent
+ transient - so by the time its all done - the samples taken at the beginnning
+ are not from the same population as those taken at the end. It turns out that
+ a sample based statistic may well be more precise than a census. And in many
+ ways this applies to software projects as well. Even more so as some data is
+ it self not directly available (or not with resonable effort) so it is 
+ substituted by data that is *assumed* to be a faithful representative of the
+ assumed population - this adds uncertainty and that needs to be managed.
+
+  All in all we end up with statements that are precise only if we also accept
+ the uncertainty as an inherent property of any claim. Now functional safety
+ understood this a long time ago - and this is why we actually believe this
+ approach is resonable at all. We are not going to make any 100% claims - the
+ caims made need to have the following properties to be suitable for a
+ safety argument:
+
+ * Population properties are understood and can be quantified in some way.
+ * The models and uncertainties need to be known and understood.
+ * They - both models and ucnertainty estimated - need to be fully reproducible
+ * Results must be monitored and our confidence interatively strengthened or
+   the model revoked.
+ * The behavior of models must be explainable in the sense that we have
+   a plausible theory to start with and the data can re-asure our theory or
+   hypothesis. If one just collects enough data - patterns will emerge - but
+   putting meaning into such data-patterns and drawing any inference would 
+   be foolish (and rather dangorous)
+
+  This means that we get a conditional prediction as our best estimation of
+ risk and the conditions of the prediction can be monitored in an objective
+ way with a much lower uncertainty than the model it self. In practice this
+ means that we predict a behavior and then monitor the behavior and 
+ continuously have to update our believe in the satisfaction of the safety
+ targets we have - including deciding that we are no longer in a trustworthy
+ state and must shutdown/recall systems.
+
+  In some way we will as well violate some of the most basic principles of
+ data anylsis - notably data snooping - the initial hypothesis might not hold
+ up to the data, inspecting the data leads to new theory/hypothesis - so
+ thats already "data-snooping". The mitigation of these inherent violations
+ is rigorous review and discussion of methods, processes data and ultimately
+ findings - this first session is part of this mitigation.
+
+(refs
+ https://www.scss.tcd.ie/disciplines/statistics/tech-reports/0506.pdf
+ http://www.hpl.hp.com/techreports/tandem/TR-96.1.pdf
+)
+
+SIL2LinuxMP bug-rate prediction model:
+--------------------------------------
+
+ The process taken is fairly simple:
+
+ 1) determin the model (family) that the event of interest has (hypothesis)
+ 2) determin the location/extraction method for the data of inteest
+ 3) Model the data -> initial prediction
+ 4) Verifiy the model -> sensitivity analysis
+ 5) Update/de-rate the model if necessary and enter into trending
+ 6) Monitor the parameter of interest -> compare with prediction
+
+ 1) Determin the model family
+  Reviewing literature our first modeling decision was to assume that defects
+  arrival follows a member of the exponential distribution family. As a first
+  hypothesis we plug in a poisson model. Why ? because it has shown to be 
+  a faithful model in some studies. But we of course know this is a
+  approximation and the defect process is a nonhomogeneous Poisson process.
+  There are "better" models (e.g. Goel-Okumoto) - to start we do not want
+  to make too many assumptions on the DLC of the Linux kernel being similar
+  in nature to industrial DLCs or not. So we simply start with a pragmatic
+  poisson model and see where we end up. And the goodness-of-fit is not really
+  that much of a holy-grail - the key point is explainability (hope that is
+  a valid english word).
+
+ 2) Next the bug occurence data. Ideally we would have field data reports that
+  we could dirctly extract time (defect arrival time) from and dump it into
+  a model. Well thats not reality - but what we do have is knowlege of the
+  bug-fixes in linux-stable, and we have the git meta-data to point us to 
+  where this came from, when, by whome, etc. all of which will be relevant to
+  create the necessary assurance and explanatory models for divergence from
+  expectation. So our initial data set is simply to take the bug-fix commit
+  counts and brute-foce claim that each commit is one such independent event
+  of interest - a found/fixed bug in the kernel. This is making the assumption
+  that there is a strong relation between finding and fixing of bugs. Which
+  may or may not be true. Bugs could be
+   * under reported -> thus unfixed
+   * the time lag between report and fix need not be constant or well behaved
+     in any way.
+
+ 3) modeling the data and initial prediction - well that is what we did in the
+  warmup just with artificially "clean" data - so now we will re-run it all 
+  with real data. Where we know what to look for (atleast par t of what we
+  need to look for) and we know also what uncertainties are associated with
+  some of the methods used and decisions made.
+
+ 4) verification of the model - lets leave that and the rest of the noted 
+  process to discussion after our first disapointment.
+
+6 1st real data set - v4.4 stable bug-fixes:
+############################################
+
+  The data can be extracted from git quite simply by counting the commits
+ that occured in each sublevel update. Sublevel updates hapen in relatively
+ constant intervals (what relatively constant means we will see a bit later)
+ and only fix bugs (functional and security bugs basically) but do not
+ add features. So this is not the bug-arival process it self but actually
+ the bug-arival process deduced from the bug-fix process in the stable
+ releases of the kernel. Futher we will initially focus on the long-term-stable
+ or LTS releases of 4.X patchlevels. Basically those are (as the name says)
+ long-term kernels so the data set is more convenient and it is more
+ reasonable to deploy a kernel that is (hopefully) in wide use - as many of 
+ the LTs kernels are.a
+
+ The data is a simple table of
+    sublevel \in 1,2,3....
+    bugs \in N
+
+ The bugs \in N might sound a bit strange - we of course know that the bugs
+ in the linux kernel are finite, but if we can not put any bounds on it then
+ the only weak constraint we can put on it at this point is \in N.
+
+ For the v4.4 to v4.4.39 kernel the data of interest can be extracted
+ with 
+$ git log --oneline v4.4...v4.4.1 | wc -l
+69
+  Which means that during the sublevel release 4.4.1 there were 69 commits
+ atleast one of these commits is only the patch for the sublevel so it
+ is actually 69 - 1 = 68. Doing this manually is of limited fun so we 
+ automate it in a python script and run that script:
+$ ./get_subl_commits.py v4.4 40 > v4.4.log
+
+  This data ultimately will come from the DLCDM database which we will start
+ using for some later examples. DLCDM database is still work in progress in 
+ the sense that we really do not yet exactly know what we will need for this
+ modeling. For the top-down model, the one we are working on here, we basically
+ knw what we need though.
+
+ So lets get data and create simple poisson model
+ 
+ 1 Hypothesis: bug correction over sublevel follows a poisson distribution
+ 2 Hypothesis: bug counts decreas with sublevels
+ 3 Hypothesis: sublevels are a usable approximation of process or exposure
+               time.
+
+  Reading in the data (note that it is a bit different than the data we used
+ for the warmup - which contained no "hour" field). The Data includes
+ the SUBLEVEL number, the offset from v4.4 in hours and the bug-fix commit
+ counts.
+
+> d <- read.table("v4.4.log", header = TRUE)
+> d
+   lv  hour bugs
+1   1  5366   68
+2   2  5775  119
+...
+38 38 12901   28
+39 39 13019   16
+
+  The first model says that bugs manifestation is prportional to the
+ SUBSELVEL and consistent with the assumption that the underlying detection
+ process is a poisson process. The actual detection may be by field-reports,
+ test-harneses or code analysis and review - the later though is highly unlikely
+ to follow a poisson dsitribution (more on that later).
+
+> p <- glm(bugs ~ lv, d, family = poisson)
+> summary(p)
+Call:
+glm(formula = bugs ~ lv, family = poisson, data = d)
+Deviance Residuals: 
+   Min      1Q  Median      3Q     Max  
+-9.990  -4.066  -1.464   3.540  13.925  
+Coefficients:
+             Estimate Std. Error z value Pr(>|z|)    
+(Intercept)  5.138348   0.030191  170.20   <2e-16 ***
+lv          -0.041027   0.001614  -25.43   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+(Dispersion parameter for poisson family taken to be 1)
+    Null deviance: 1869.3  on 39  degrees of freedom
+Residual deviance: 1179.7  on 38  degrees of freedom
+AIC: 1418.4
+Number of Fisher Scoring iterations: 5
+
+  So now you know where the beta0 and beta1 values in our warmup model came
+ from. [Actually the values came from the first data set where the -1 was not
+ yet in place - so that is why the 5.279 is now 5.138] From a single model 
+ we generally can not say much, but if we take this model data and compare 
+ it with our "clean" model we can imediately see significant differences. 
+
+ * Much higher Deviance of Residuals, Residual deviance: 1179.7 is quite
+ high, AIC is much higher, and Fisher Scoring iterations is also higher
+ standard error/z-values look ok and significance as well. But as noted
+ significance only is meaningful if the model it self is meaningful - if
+ your hypothesis is nonsentical then any confirmation of the hypothesis
+ by p-values and friends only confirms... nothing.
+
+ So lets assess the model first - looking at the distribution of the
+ residuals.
+> plot(fitted(p), resid(p), xlab="fitted", ylab="Residuals", main="Residuals vs Fitted v4.4...v4.4.39")
+
+  Humans are not very good at assessing randomness but they are good at 
+ detecting patterns - so the absence of patterns or "trends" in the 
+ scatter-plot is no confirmation but a first "it could be usable" statement.
+
+  The next step is to look at confidence intervals - simply applying our
+ bootstrap process from the warmup session. We crate a new data frame
+ of the same length as the current data set (we don´t care about prediction
+ yet !) and run the bootstrap_pm on it.
+
+> new <- data.frame(lv = seq(1,39))
+> b95 <- bootstrap_pm(p, new, 10000, 0.95)
+
+  Create the plot of the inital data and add the prediction
+ note that the prdiction is really the same as fitted(p) would
+ give us here.
+
+> plot(d$lv, d$bugs, xlim = c(0,40), ylim = c(0,300))
+> lines(seq(1,39), b95$pred, lty = 3, lwd = 2)
+
+  Result looks resonable at first glance... so lets add the bootstrap
+ confidence itnervalls - which are claims of 95% confidence.
+
+> lines(seq(1,39), b95$upper, lty = 3, lwd = 2)
+> lines(seq(1,39), b95$lower, lty = 3, lwd = 2)
+
+  Well the prediction might look resonable but the confidence itnervals
+ cover 17 data points of 39 which is - not exactly 95%.... so the confidence
+ intervall is not usable. The question now is WHY ?
+
+  The confidence intervals of the parameters it self can not explain
+ the difference. While the intercept could maybe be in line with data
+ the lv parameter is very narrow so the probabilities of those data
+ points actually being there if the model is correct is more or lss
+ zero.
+
+> exp(confint.default(p))
+                  2.5 %      97.5 %
+(Intercept) 160.6416413 180.8233880
+lv            0.9567725   0.9628437
+
+  The variance is much higher than would be expected if a poisson nodel was
+ a good description of the physical process that generated the data points.
+ The poisson model was assuming mean == variance, with other words, it assumed
+ that the dispersion factor is 1. From the plot we have a very significant
+ overdispersion and that is what we need to resolve.
+
+Analysis of model deviation:
+----------------------------
+
+  If a model does not fit then the things to check first would be the 
+ conditions we implicidly assumed above. If 
+
+  1) the wrong family was in use - with other words we did not understand the 
+     "physical" phenomena at hand or,
+  2) the model is too simple and a key parameter is missing or used in
+     an inadequat manner, or
+  3) independence of samples/events is not given,
+  4) there are error terms unrelated to the core process that influence the
+     samples in a statistically significant way.
+  5) Count data with an excess of zeroes compared to the expection under an
+     assumed poisson model - but that would lead to under-dispersion which
+     is not the problem at hand for this full-kernel model
+
+ then the population is not going to behave as a model, that makes these
+ assumptions, describes.
+
+ 1 The motivation for the poisson model - and exponential decay model - comes
+ from literature basically. The assumption is that defects would initially
+ arrive quickly during testing/usage and when these are fixed the rate of
+ finding would decrease given that testing/usage "rates" stay the same. If 
+ that is not the case then ither the testing or bug-reporting problem is not
+ working or the usage is dropping off in some unexpected way. All of these
+ factors are assumed *not* to be at play in LTS kernels. The reporting of
+ bugs is something that works quite continuously and the usage of LTS kernels
+ can be assumed to be quite constant (or in fact even increasing once selected
+ by major distributions). The question is if the poisson family is the right
+ choice - its a exponential decay model but it is assuming that the variance
+ and the mean are equal - which may simply be too contraint for reality. 
+
+ In fact in many sociologica/medical studies the assumption of dispersion being
+ 1 is found to be unrealistic - as developers are humans there variance is
+ determined by a number of additional factors like holidays, workload and
+ what not - so relaxing the dispersion constraint would be our first aproach.
+
+ 2 Is the model too simple ?  Possibly there are other parameters. What the
+ sublevels are describing is a notion of time - with the assumption that 
+ discovery of defects depends on time given some continuous process that is
+ in place to uncover bugs. Now we know that the sublevel is actually a 
+ convoluted parameter so we could try to split it up, e.g. review/analysis 
+ and testing - the question is if we can get the data for that - at present
+ we did not find a solution to obtaining this data in an automatic manner,
+ so we propose using this parameter but accomodate the different ifluecing
+ factors by allowing for adjustment in the dispersion.
+  From a SRS on stabe-fixes in 4.5 kernel we do know that roughly 30% of the
+ bug fixes are based on review and not on a stochastic process. Thus we could
+ increas that data set further (which is planed) and then statify the model
+ based on those findings.
+
+  A split poisson models could be one solution. As the linux kernel is not a 
+ single track development but a highly-concurrent development with the v4.4
+ being continued while v4.5, v4.6... are being worked on and there are 
+ backports of findings. The key issue is that these backports are not just
+ findings from testing/exposure (which could be expected to be poisson 
+ distributed) but also from analysis and review - activities that lead to 
+ very different discovery patters notably clustering of findings (like
+ discovering a design mistake by analyzing a lock-splat in the kernel).
+
+  This concurrent effort could now be modeled as an independent poisson
+ process. We will look at this correlation in a moment.
+
+ 3 Are the samples really independent ? Possibly they may well be 
+ non-independent - this could be due to developers not being active
+ continuously with respect to a particular subsystem a set of bugs 
+ "stacks-up" and then is submitted at once - or non-independence
+ could be induced by clustering of changes -> clustering of defects.
+  Further some defects are not fixed up in a singe platch but in a set
+ of patches. Notably stable-fix commits have quite different overall
+ properties compared to stable-rc commits.
+  We strongly assume that findings and fixes are not truely independent
+ how to model that based on the given data will be discussed later - we
+ have some concepts but are not yet claiming that this is correct.
+
+ 4 Some error terms that could be impacting things are known at this 
+ point:
+  * sublevels are very course grain and by no means constant time
+  * the speed at which findings go into the kernel depends on the
+    maintainers and also on the solution presented by a developer and
+    how much discussion is needed until it goes in.
+  * As noted - there are holiday seasons and other societal factors
+    that may show up in bug discovery/fix-rates. With other words the
+    assumption of some constant detection process is for sure only
+    an approximation (this can be nicely seen in v4.4.40-43 - which
+    we should find time to give a look later).
+
+  All of these factors may contribute to increased dispersion. Generally 
+ poisson model rates are to be expressed in units of exposure and in 
+ our case time is just an approximation - it must be assumed that the
+ variability of the defect discovery and also the removal process is
+ modeled by time but caries a quite large error term (which is not known).
+ 
+ 5 In our case we can exclude the problem of excessive occuring 0s simply
+ because we do not have frequent (actually none in most data sets simply
+ because sublevel releases do not happen if there is no change needed).
+ On the other hand we may have a lack of 0s - we currently consider that
+ a theoretical problem though - in any case in a true poisson process we
+ would expect to see some 0s, in human guided fix releases this will not
+ happen.
+
+  The first path to a refined model thus is to simply try to accomodate
+ for overdispersion in the model and then see if this "fixes" the crappy
+ prediction or not - and if it does then this is not the solution but
+ only the confirmation that locating explanatory variables for the
+ overdispersion may be worth the effort. 
+
+ The models adjustmets for poisson distributions that would allow for
+ dispersion > 1 are:
+  * quasipoisson
+  * negative binomial
+
+ In the next section we look at these two options.
+ 
+Revised model - addressing overdispersion:
+------------------------------------------
+
+  Addressing overdispersion at the model level simply means to 
+ select a different member of the exponential family that does not
+ have the mean==variance constraint - which is equivalent to saying
+ that the dispersion parameter is 1. There are two options here
+ * quasipoison -> variance is proportional to mean 
+   -> variance is mean*dispersion parameter
+ * negative binomial > variance is propotional to the square of the mean
+   -> variance is mean*dispersion^2
+ Now the problem with this is that creating a model that fits better is 
+ nice but we may not confuse "better fitting" with "better explaination" in fact
+ if we come up with a better fitting and no explaination of the overdispersion
+ (causal model) then the "better fitting" is invalid (or theoretically 
+ meaningless)
+
+  At this point (see the discussion above) we have some idea what may be 
+ causing overdispersion, and some of these dieas are qualitatively confirmed
+ but not yet quantified.
+
+Quasipoisson model:
+-------------------
+ 
+  The first step thus is to check if the alternative models are at all
+ better and then look at why this could be so and if this is resonable 
+ to assume. General Linear Models (GLM) includes the quasipoisson
+ family as well as the negativ binomial.
+
+> qpm <- glm(bugs ~ lv, d, family = quasipoisson)
+> summary(qpm)
+Call:
+glm(formula = bugs ~ lv, family = quasipoisson, data = d)
+Deviance Residuals: 
+   Min      1Q  Median      3Q     Max  
+-9.990  -4.066  -1.464   3.540  13.925  
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  5.138348   0.170199   30.19  < 2e-16 ***
+lv          -0.041027   0.009097   -4.51 6.06e-05 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+(Dispersion parameter for quasipoisson family taken to be 31.78143)
+    Null deviance: 1869.3  on 39  degrees of freedom
+Residual deviance: 1179.7  on 38  degrees of freedom
+AIC: NA
+Number of Fisher Scoring iterations: 5
+
+  The first thing to notice is that the parameter estimates are the same
+ but the confidence levels and error terms changed. Further we see thtat
+ the overdispersion is in fact far away from 1.
+
+  This confirms the very significant overdispersion and makes it clear that
+ we need to model it in a first step - modeling with overdispersion does 
+ not answer much yet - it - if the model fits - just says that we have a
+ quantitative handle of the issue. Interpretation and causal analysis is
+ then the next step.
+ 
+  Plotting it - the fitted line is the same as before - so this really does
+ not contain any new information you can skip this plot.
+> plot(d$lv, fitted(qpm), type = "l",  xlim=c(0,40), ylim=c(0,300))
+> points(d$lv, d$bugs, pch = 20)
+
+ What we need to do is bootstrap it - and to bootstrap it we need a way to
+ produce quasipoison samples. 
+ 
+ * In a auasi-poisson distribution the variance has a linear relation
+   to the mean and we can pass in a suitable additinal prameter (the
+   dispersion parameter).
+ * We can (mis)use the negative binomial as the generating function for
+   quasi-possion distribution as R provides no rquasipois() or the like
+   directly. Basically we simply have to pass in the dispersion parameter
+   as a inverse factor so we get a linear dependency between 
+   variance and mean. Naming may be a bit confusing - the dispersion
+   factor is called "size" in the negative.binomial in R.
+   
+rquasipois <- function(n, mu, theta) {
+    rnbinom(n = n, mu = mu, size = mu/(theta-1))
+}
+
+(taken from: 
+ https://www.r-bloggers.com/generate-quasi-poisson-distribution-variable/)
+
+  With that little helper we can rewrite our bootstrap function and replace
+ the rpois() calls by our rquasipois() calls - the rest should stay the 
+ same. The input parameters in our case are the mean of the sample, the
+ dispersion parameter that can be taken directly from the quasipoisson
+ model and the number of samples to draw.
+
+> mean(d$bugs)
+[1] 82.025
+> rqd <- rquasipois(39, 82.025, 31.78143)
+
+  Plotting this on top of our data samples shows an atleast superficially
+ similar distribution - not much proof but it looks like the right
+ direction. Note that in the plot we use the pch (point-character)
+ to distinguish the data points so the filled circles are our
+ "random sample" 
+
+> plot(d$lv, fitted(qpm), type = "l",  xlim=c(0,40), ylim=c(0,300))
+> points(d$lv, d$bugs, pch = 21)
+> points(d$lv, rqd, pch = 20)
+
+  If we add a few more random samples (just rerun the sampling command and
+ replot the points in "rqd" ) then we see that this does not seem to fit that
+ well - its "too wide" towards the higher values of "lv" - but rather than
+ looking at this in scater plots we need a quantified assessment.
+
+  We will generate the confidence intervals based on bootstraping our initial
+ data - looking at the confidence interval for the coefficients as a first
+ indication we see that this is significantly wider.
+
+> exp(confint.default(qpm), level = 0.95)
+                  2.5 %    97.5 %
+(Intercept) 122.0906775 237.91961
+lv            0.9428417   0.97707
+  
+  The confidence intervals of the parameters have a much wider interval
+ than with the poisson model - which is what we would have expected - looking
+ at the 99% interval the intercept becomes very "uncertain" at 
+ level = 0.99 we would get 109.9410389 264.2122189
+
+> exp(confint.default(qpm, level = 0.99))
+                  0.5 %      99.5 %
+(Intercept) 112.4456832 271.0965033
+lv            0.9355963   0.9819062
+
+  What we also see is that the 99% confidence interval for "lv" is still quite
+ narrow. Practically speaking it is nice to start with a small bug-count but 
+ it is more important to have a reliably decrease over time (a stable 
+ bug-removal process).
+
+  The next step is to adjust our bootstrap function for the quasipoison
+ model and rerun it. For that we need a few additional parameters - one
+ of them of course being the dispersion. Looking at the available parameters
+ from the quasipoisson model the dispersion should be:
+> qpm$deviance/(qpm$df.residual-1)
+
+  I have no clue at this point why it is not exactly the same as reported in
+ summary(qpm) - its on my TODO list. We will take the presumed estimation 
+ for now (maybe someone has an idea what I´m doing wrong here...?)
+
+  With this assumed correct... we have a revised bootstrap function for
+ the quasipoisson model
+
+bootstrap_qpm <- function(model, newd, n, p) {
+   orgd <- model$data
+   set.seed(1234)
+   seeds <- round(runif(n, 1, 1000), 0)
+   boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+     set.seed(seeds[i])
+     bd <- orgd[sample(seq(nrow(orgd)), size = nrow(orgd), replace = TRUE),]
+     bp <- predict(update(model, data = bd), type = "response", newdata = newd)
+     # estimation of dispersion: residual-deviance / DOF-1 
+     disp <- model$deviance/(model$df.residual-1)
+     # use the wrapper function to negative.binomial as our generator
+     rquasipois(length(bp), mu = bp, theta = disp)
+   }
+   boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+   return(data.frame(pred = predict(model, newdata = newd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+  Running this 10k times for 95% confidence iterval and plotting the estimates
+ does look a lot more resonable with respect to capturing 95% of the points.
+ for 39 points we would expect 37.05 points to be "inside" and thus 2 outside
+ which is what we get in this simulation. Note again that we are using a 
+ statically initialized seed here and atleast a sanity check of that seeds
+ impact is needed - for any results they should be reported with the seed 
+ though.
+
+> qb95 <- bootstrap_qpm(qpm, new, 10000, 0.95)
+> lines(seq(39), qb95$lower, lty = 3, lwd = 2)
+> lines(seq(39), qb95$upper, lty = 3, lwd = 2)
+
+  Note that in publications you will often find smooth confidence intervals
+ which can of course be done in R as well, but we do not advice to do so
+ as the uncertainty is encoded in the iregularity - we will see this in
+ later plots when we look at multiparameter models.
+
+  The adaptation of the simulation function is left as an exercise to the 
+ reader - essentially its an analogue replacement to the bootstrap function
+ the only thing to be careful of is how to treat the dispersion parameter.
+  If you plot the simulated vs the bootstraped data you should find good
+ agreement of the two methods - if not then your simulation still has some
+ problem.
+
+Negative binomial model:
+------------------------
+
+  Next we look at the negative binomial bootstrap function. This is quite
+ similar to the original poisson bootstrap function but needs some
+ adaptations due to the implementation details. Specifically the
+ namespace of the glm.nb() does not include the data element that was available
+ in the poisson/quasipoisson family so we need to pass in the original data
+ as additional argument (atleast as the first fix).
+
+  The negative binomial distribution is an example of a compounded distributions
+ specifically a compounded Poisson-Gamma distribution, which means that if you 
+ would take N values from a gamma distribution and plug those in as the rate
+ parameter into a poisson distribution you approach a negative binomial
+ distribution.
+
+<snip>
+ This failure-process parameterization is only occasionally useful in eco-
+logical modeling. Ecologists use the negative binomial because it is discrete,
+like the Poisson, but its variance can be larger than its mean (i.e. it can be
+overdispersed). Thus, it´s a good phenomenological description of a patchy
+or clustered distribution with no intrinsic upper limit that has more variance
+than the Poisson.
+<snip) 
+(from: Ecological Models and Data in R 
+       https://ms.mcmaster.ca/~bolker/emdbook/)
+
+  The data points are patchy and they display overdispersion and they also have
+ the property of lacking an intrinsic upper limit in the sense that it well may
+ hapen (and has happened) that during a single sublevel release hundreds of bugs
+ are fixed (not necessarily found recently though). Notably the clustering mas
+ happened in the past if a bug was located at the design level and thus
+ mandated a whole series of patches that would affect a large number of
+ unrelated code-locations.  
+
+  A further reference - somewhat closer to what we are doing is
+<snip>
+ For example, census counts that follow a negative binomial distribution 
+tell us there is some form of environmental variation or aggregative response
+among individuals that we haven't taken into account \citep{ShawDobson1995}.
+<snip "Ecological Models and Data in R">
+
+  With other words one way of looking at larger "error-terms" or variance is to
+ accept that variability is more than just a mathmatical irritation - it is
+ actually providing relevant information about the underlying processes.
+
+ starting at the v4.4 data again:
+ the parameters of the model for the given 4.4 data as poisson model is
+> fitdistr(d44$bugs, "poisson")
+    lambda  
+  83.564103 
+ ( 1.463786)
+ and a sample of 39 values shows the problem quite clearly
+ this has far smaller dispersion than the actual data.
+> rpois(seq(39), lambda = 83.56)
+ [1]  84  81  82  91  88  85  87  91  74  81  70  94  73  96  82  78  94  89  77
+[20]  75  75  84  57  82  74  75  88  70 102  66  94  71  93  84  69  75  87  86
+[39]  87
+
+  Plotting this on top of the actual bugs data shows similar tendency but does
+ not represent the bugs population well.
+
+ get the parameters to describe the overdispersoiin
+> fitdistr(d44$bugs, "negative binomial")
+      size          mu    
+   1.5805729   83.5641026 
+ ( 0.3405302) (10.7435858)
+ grab some samples that fit the data.
+> rnbinom(39,size=1.58, mu=83.58)
+ [1]  96  93 111 128 129 101  15 129  33  77   7 191 175  19 116 155  82 155  37
+[20]  71  35  16  53  22  24 151 185  35 216 222  14  35   9   1  75  74  46 122
+[39] 197
+
+  Compare to v4.4 by scatter-plots. Scatter-plots are no sound method for 
+ judging properties in any way but they are important to develop a gut feeling
+ for distributional properties and when they might fit.
+
+  poisson first:
+> plot(seq(39),rpois(seq(39), lambda=83.58), xlim = c(0,40), ylim = c(0,300))
+> points(seq(39),d44$bugs, pch = 20)
+
+  plot a few samples - this looks *much* more like what we have
+> plot(seq(39),rnbinom(39,size=1.58, mu=83.58), xlim = c(0,40), ylim = c(0,300))
+> points(seq(39),d$bugs, pch = 20)
+
+  which nicely fits - now all that is needed is a resonable explainatin for 
+ negative binomial. One model we are looking into is to explain this by the
+ underlaying gamma function in the negative binomial function - one of the
+ open TODOs.
+
+
+Formally Addressing Overdispersion
+##################################
+
+  The first step is to look at the different causes of overdispersion at
+ the level of models - that is 
+  1) missing parameter -> adding a parameter
+  2) wrong distribution to cover error terms -> switching distribution to 
+     acomodate for larger variance (linear or quadratic) 
+  3) lack of ndependence -> look at independence/non-independence intdicators.
+
+  The basic selection of the poisson model is based on the fairly commoon 
+ accepted idea that a variable would follows a Poisson distribution if the 
+ event being counted are
+  * relatively rare in the population
+  * the underlying population is large
+  * and the events occur independently of each other
+  * inter-arrival times follow an exponential function
+
+  Bugs are relatively rare compared to the overall changes in the kernel atleast
+ the underlying population of all change-sets/commits in the kernel is quite 
+ clearly large, but they are for sure not truely independnt as it is common to
+ find that a uncovered bug is not a single instance in the kernel but a "class"
+ of bugs, further the process of incorporation of kernel code-changes and
+ bug-fixes comes with review and testing which commonly uncover unrelated 
+ issues. Finally we know that the bug introduction mechanism is not independent
+ (that is it is unresonable to assume that each change could at most introduce
+ one independent bug !) and thus the non-independence very likely one imoprtant
+ (unfortunately hard to grasp) source of overdispersion.  Never the less we
+ stick to "related" distributions (quasipoisson/negative-binomial) as we assume
+ that it is essentially multiple (partically independent) poisson processes
+ that are responsible for bugs.
+
+  Finally we have a procedural issue that is linux kernel specific and that is 
+ that bug-fix commits are smaller than feature commits and thus they are not 
+ directly comarpaable. Bug-fix commits also need not be younger than the
+ sublevel tag, in fact there are a number of bug-fix commits that are *very*
+ old simply because of the concurrent development and the way findings in
+  earlier kernel versions are managed (or rather not-always-so-well-managed)
+
+  All of these factors that result in the model diverting
+ from the idealized model of bug-fixes
+
+Refining the time model - adding the time parameters:
+-----------------------------------------------------
+
+  Both lv and hour represent time in an abstract way. The models of reliability
+ groth for software are idealizing the bug-detection process by assuming that 
+ the activities for bug-detection are continuous. In reality they are not, it
+ can be weakday fluctuation (which is suprisingly low in the linux kernel due
+ to the distributed nature of development) and there can be holiday induced
+ fluctuation (e.g. December 24 to Jan 3/4 seems to be such a "gap"). Further
+ lv represents the notion of constant updates while hour represents the
+ notion of variable (or event driven) update. So both variables contain
+ some information on the process. A refined model thus could look at a
+ combination.
+
+Poisson model:
+--------------
+
+ How well does "lv" represent time ?
+> pm <- glm(bugs ~ lv, d, family = poisson)
+> plot(fitted(pm))
+
+ If we use time we get the "same" curve but we get a
+ very different spacing of the data points - showing
+ the large variation of the points in time of release
+ so hour and lv share some information but not all.
+> pm <- glm(bugs ~ hour, d, family = poisson)
+> plot(d$hour, fitted(pm))
+
+ Taking a joint model we get
+> pm <- glm(bugs ~ lv + hour, d, family = poisson)
+> plot(fitted(pm))
+
+ Gives us s somewhat strange plot with the tail being "stable" and
+ the beginning of sublevel releases showing very large variance.
+
+ we need to convert the lv to the same base as hour
+ as lv is representing "equally spaced" we simply generate the
+ euqally spaced data set for "lv in hour"
+
+> seq(min(d$hour),max(d$hour), by = (max(d$hour)-min(d$hour))/(length(d$hour)-1))
+ [1]  5366.000  5575.615  5785.231  5994.846  6204.462  6414.077  6623.692
+ [8]  6833.308  7042.923  7252.538  7462.154  7671.769  7881.385  8091.000
+[15]  8300.615  8510.231  8719.846  8929.462  9139.077  9348.692  9558.308
+[22]  9767.923  9977.538 10187.154 10396.769 10606.385 10816.000 11025.615
+[29] 11235.231 11444.846 11654.462 11864.077 12073.692 12283.308 12492.923
+[36] 12702.538 12912.154 13121.769 13331.385 13541.000
+> d$lv <- seq(min(d$hour),max(d$hour), by = (max(d$hour)-min(d$hour))/(length(d$hour)-1))
+> d
+          lv  hour bugs
+1   5366.000  5366   68
+2   5575.615  5775  119
+3   5785.231  5966  135
+...
+38 13121.769 12901   28
+39 13331.385 13019   16
+40 13541.000 13541   61
+
+ And we need to provide a new data frame accordingly
+> new <- data.frame(lv = seq(min(d$hour),max(d$hour), by = (max(d$hour)-min(d$hour))/(length(d$hour)-1)), hour = d$hour)
+ 
+ (no complaints... (lv = d$lv, hour = d$hour) would do ;)
+
+> b95p <- bootstrap_pm(p, new, 100, 0.95)
+> b95p <- bootstrap_pm(p, new, 10000, 0.95)
+
+ Plot it - not as "pretty" as before but the problem is the same
+
+> plot(d$lv, d$bugs, xlim=c(0,15000), ylim=c(0,300))
+> lines(d$lv,fitted(p), lwd = 2, lty = 2)
+> lines(d$lv,fitted(p), lwd = 2, lty = 1)
+> lines(d$lv,b95p$upper, lwd =2, lty = 2)
+> lines(d$lv,b95p$lower, lwd =2, lty = 2)
+
+quasipoisson model:
+-------------------
+
+  As noted the first mitigation of the overdispersion is to move to the
+ quasipoisson model. As the discussion of the quasipoisson model above shows
+ that it does not seem to represent the population that well we will defere
+ this. The process for assessing the quasipoisson model really is the
+ same as for the negative binomial we look at next. This section has not
+ yet been written up - simply because it became clear that we will go for the
+ negative binomial model.
+
+  The bootstrap function for the quasipoisson was developed in the previous
+ section so it should be fairly streight forward to run the experiments we 
+ present here for the negative binomial.
+ 
+ TODO: write it up and add it in here.
+
+The negative binomial model:
+----------------------------
+ 
+ First the single parameter models
+> nb1 <- glm.nb(bugs ~ hour, d, x = TRUE)
+> nb2 <- glm.nb(bugs ~ lv, d, x = TRUE)
+
+  Since we have different parameter names now we also need to update
+ our bootstrap function to rename columbs appropriatey. There is
+ no change to the core function of bootstraping thoug. Changed
+ lines again commented.
+
+bootstrap_nb <- function(model, pd, n, p) {
+    # y is a vector, x is a matrix (intercept/hour|lv)
+    # so simply grab the 2nd vector from the x-matrix
+    od <- data.frame(model$y, model$x[,2])
+    # now we must rename them depending on what we are looking at
+    # so grab the name which we have in the coefficient table
+    xname = names(model$coefficients)[2]
+    # and rename
+    colnames(od) <- c("bugs",xname)
+    seeds <- round(runif(n, 1, 1000), 0)
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      bd <- od[sample(seq(nrow(od)), size = nrow(od), replace = TRUE),]
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      fd <- fitdistr(od$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+ 
+> pfs <- data.frame(hour = d$hour)
+> b95nb1 <- bootstrap_nb(nb1, pfs, 10000, 0.95)
+> lines(d$lv,b95nb1$lower, lwd =2, lty = 2)
+> lines(d$lv,b95nb1$upper, lwd =2, lty = 2)
+
+> pfc <- data.frame(lv = d$lv * (max(d$hour)-min(d$hour))/length(d$hour) + min(d$hour))
+> b95p3 <- bootstrap_nb(nb2, pfc, 10000, 0.95)
+> lines(d$lv,b95p3$upper, lwd =2, lty = 3)
+> lines(d$lv,b95p3$lower, lwd =2, lty = 3)
+
+  If using the combined model to represent time by lv + hour to "model" both
+ aspects of continuous time and "release-cycle time" is not clear but as 
+ all of them are in resonable good agreement... we simply could take the worst
+ case prediction to be on the safe side.
+
+  This is not cherrypicking through - in any case report all three models and 
+ provid the discussion of selection along with it - allowing for both change
+ in futuer re-assessments as well as arguing the results. 
+
+  As we do not want to reproduce the entire assessment here wich is effectively
+ the same process as for the prediction case we simply introduce the 
+ prediction case directly. Before looking at prediction proper we need to
+ resolve the uncertainty of the time series.
+
+Moving on to prediction - handling time-series
+----------------------------------------------
+
+ Prediction is an extension of the current models into the future. It is
+ assuming that the effects that are changing kernel code are to some 
+ extent constant and/or continuous (astleast if viewed over larger
+ time-intervals). We will later look at this when looking into trending
+ that is in part used to generate resonable confidence in these claims.
+ Under the condition that the underlying poisson-process is not disrupted
+ in some way predictions can serve the following purposes
+
+ * Estimate the residual bugs -> expected value -> expected update needs
+ * Cumulative expected bugs over time * severity (estimate) -> residual 
+   risk
+ * Estimate the confidence intervals of future bugs findings -> process
+   stability monitoring
+ * Sensitivity analysis -> worst-case risks (safety and business)
+ * Selection criteria for updates -> triggers.
+
+ Note that predictive strength of models is an important verification
+ parameter. In the Linux kernel we are in the luxurious position to have
+ good data for years of releases that allow to study models and their
+ predictive strength. Further we can re-confirm (hopefully) that the models
+ are valid over time - and if we *can not* then this would simply invlidate
+ our claims - which *is* a relevant risk (notably economically) that needs
+ to be managed.
+
+  The way we will be managing this is by not simply creating models but by
+ analyzing the models with respect to their inherent uncertainty (data/model
+ uncertainty) at least at the qualitative level (simply because I do not yet
+ have a good quantitative statistic for these uncertainties).
+
+  To do this we need methods for extending the time-series and methods for
+ generating resonable samples of the unknown population based on the
+ information we have. The two methods available are again bootstraping and
+ simulation. 
+
+  bootstrap it by resampling available data for a series of predictions
+ predicting to 80 sublevels - roughly one year from now so the first
+ thing we need is a data.frame to accomodate the predictive range. Not that
+ we start with the simple case of "lv", as this is a linear function it
+ is simple to generate the time-sequence. The treatment of non-linear or
+ atleast not deterministic time data will be covered later.
+
+new <- data.frame(lv = seq(1,80))
+ 
+  bootstrap it now for the 90,95,99% confidence intervals. Note that we are
+ using only 1000 interations here. For a 90% confidence interval that is most 
+ likely no problem as sufficient points in and outside of the intervall will be
+ generated and allow a prediction, at 95% confidence itnerval this may start
+ to be a problem and at 99% most likely the intervals are shaky - for
+ a final run one would want atleast 10k runs at 99% confidence.
+
+d90 <- bootstrap_pi(pm, new, 1000, 0.90)
+d95 <- bootstrap_pi(pm, new, 1000, 0.95)
+d99 <- bootstrap_pi(pm, new, 1000, 0.99)
+
+  Next - simply plot it all - bugs scatter plot first - extended to the propper 
+ x/y range and adding a grid for readability.
+
+plot(d$lv, d$bugs, xlim=c(0,100), ylim=c(0,300),  panel.first = grid(20,20), xlab="sublevels", ylab="bugs")
+
+  Add in the confidence intervals using different line-types for visibility -
+ note that this may be very cluttered at the lower-end where the confidence
+ intervals may be close to 0 and overlap - but the lower confidence intervals
+ are not what we are really interested in.
+ 
+> lines(seq(1,100), d90$upper, lty = 2, lwd = 2)
+> lines(seq(1,100), d90$lower, lty = 2, lwd = 2)
+> lines(seq(1,100), d95$lower, lty = 3, lwd = 2)
+> lines(seq(1,100), d95$upper, lty = 3, lwd = 2)
+> lines(seq(1,100), d99$upper, lty = 4, lwd = 2)
+> lines(seq(1,100), d99$lower, lty = 4, lwd = 2)
+
+  Now add in the fitted model and the extension provided by the prediction 
+ lines
+> lines(fitted(pm), lty = 1, lwd = 3)
+> lines(seq(1,100), d90$pred, lty = 1, lwd = 1)
+
+  All in all we see very nicely that our 95/99% intervals do not fit the data -
+ in the 95% confidence interval we would expect 5% of the data points to be
+ outside of the interval - but here it is more like 50% - similar with the
+ 99% confidence interval. We will get to that a bit later.
+
+  The poisson model does not fit well - so the prediction is also not
+ that useful. The causes for this missfit can be overdispersion (as
+ addressed above) but we also have one additional issue and that is our
+ time parameter. "lv" is not actually a representation of "wall-clock time"
+ it is some form of time but it has may have a loarge deviation due to the
+ misrepresentation of time.
+
+  So before we look at the negative binomial and quasipoisson predictions lets
+ address the uncertainty of "lv" and "hour" first.
+
+  The prediction based on lv was simple as its just a sequence number
+ and the first prediction based on time was done by repeating the
+ differences in the inital time series - but that is actualy not a 
+ very relaistic model - though (maybe) good enough for bug prediction.
+ So lets try to construct a realistic time-series for the prediction first.
+
+  Starting at the initial data for hour we can get a first grasp of the
+ variability by treating it as a random variable. With other words our 
+ "lv in hour" from above is the estimation. So first convert the
+ lv to hour and replace the lv data in "d".
+
+ But first we need one simple helper to extend the sequence of the "lv as hour"
+ for the range we need for prediction.
+
+consttimes <- function(d,len) {
+    res <- vector()
+    # from min(d) extended my len euqally spaced time-stamps 
+    extent <- (max(d)-min(d))
+    res <- seq(min(d), length = len, by = extent/(length(d)-1)) 
+    return(res)
+}
+
+  The len argument to consttime is there so we can create time-series that
+ are longer which will be needed for prediction.
+ The returned vector() now is simply assigned to "lv" in our data frame.
+
+> d$lv <- consttimes(d$hour, length(d$hour))
+
+  Inspecting "d" shows that not only the conversion but also the quie clear
+ discrepency.
+> d
+> d 
+          lv hour bugs
+1   500.0000  500   69
+2   701.3947  909  120
+...
+38 7951.6053 8035   29
+39 8153.0000 8153   17
+
+> mean(d$hour-d$lv)
+[1] 742.9359
+> sd(d$hour-d$lv)
+[1] 481.2004
+
+  We can now drop this into a linear model as a first approximation - not
+ because the data suggest so but because the physical phenomena would suggest
+ this - we could resonably assume that releases are regular in some way and 
+ variance is due to some random error term.
+
+> ld <- lm(d$hour ~ d$lv, d)
+Call:
+lm(formula = d$hour ~ d$lv, data = d)
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-800.81 -459.82  -43.15  497.93  710.00 
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 775.91899  308.61277   2.514   0.0163 *  
+d$lv          0.97843    0.03163  30.938   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 484 on 38 degrees of freedom
+Multiple R-squared:  0.9618,    Adjusted R-squared:  0.9608 
+F-statistic: 957.1 on 1 and 38 DF,  p-value: < 2.2e-16
+
+  So at first glance Adjusted R-squared would suggest that this is a good model
+ in the sense that lv explains hour (or vice versa) almost completly. If you 
+ look at the data side-by-side I assume most would *not* have expected this.
+
+  But inspecting the data (which one always needs to do) we can imediatley
+ sss that this is not really the case. Now if we just plot the "lv in hour"
+ vs acutal release hour it "looks" kind of linear - if we take an alternative
+ view - which is the actually interesting one, and look at the development
+ of time-differrences then we get a very different view. One way to do this
+ is to look at the offset of the actual release time from the linear 
+ sequcencial time that a constant release cylce would have and plot those
+ against each other.
+
+> plot((d$lv-d$hour),d$lv)
+
+  If the deviation were random we would expect a nice scatter-plot but
+ looking at this plot it is clearly not a random scatter-plot there is
+ some function in here. So adjusted R-square above just said "lv" represents
+ "hour" well but did not imply that the error is random in any way.
+ 
+  A more formal inspection of the data gives us
+
+> plot(ld)
+
+  Residuals vs Fitted is clearly pointing to a heterosedastic distribution
+ with other words the assumption that the variance is constant is plain 
+ wrong. we could start pluging it into other models but we have no basis
+ to do so as we have no model of any phenomena that might be resopnsible
+ for this non-linearity. Modeling things without a hypothesis is nonsentical
+ - if you just build enough models you would eventually find some that are
+ significant (e.g. an \alpha = 0.05 you can expect than 1 in 20 of random
+ models would show statistical significance !)
+
+  The alternative is to simply accept that we have some high level of variance
+ here and we do not know what it is - but to get some idea of what the future
+ may look like we need to figure out how sensitive our model is to ghis issue
+ so we can take the extrem positions.
+  * hour is distributed as is -> generate intermediate values and stretch it
+  * hour is a repeated sequence -> add an offset and extend the time vector
+  * hour is distributed around the linear time-series according to the 
+    historgram that the actual time series provides -> sample from there
+
+
+1) intermediate time points - retaining distribution (kind of)
+
+ R of course has basic control flow capabilities and with those basic
+ capabilities we can write a little data extender that will stretch the
+ time-sequence first and then simply intersperse a time point between two 
+ consecutive time-points - not very fancy but it does the job.
+
+> 
+stretchtime <- function(d) {
+    # stretch by a factor of 2
+    stretch <- 2
+    # stretch starting at the first time point
+    newd <- d - min(d)
+    newd <- newd * stretch
+    res <- vector()
+    for(i in seq(length(newd)-1)) {
+       res <- append(res, newd[i] + min(d))
+       res <- append(res, ((newd[i]+newd[i+1])/2) + min(d))
+    }
+    res <- append(res, (newd[length(newd)] + min(d)))
+    return(res)
+}
+
+  So with this somewhat brute-force function we can now extend our time-series
+ to roughly the double length 
+> new1 <- stretchtime(d$hour)
+
+  Its a vector (thus unnamed) at this point - so push it into a data frame and
+ give it the name expected by the model.
+> new1 <- data.frame(hour = new1)
+
+ Or with one command
+> new1 <- data.frame(hour = stretchtime(d$hour))
+
+  So we need a data.frame for the join model with both collumbs - this can be
+ benerated in one command as well with - note the odd "79" here because the
+ stretchtime will generate 2*len-1 samples !
+> new1 <- data.frame(hour = stretchtime(d$hour), lv = consttimes(d$hour, 79))
+
+  With the extended data.frame we now can bootstrap again which will give us 
+ the "prediction" roughly 1 year into the future
+
+> qb95stetched <- bootstrap_qpm(qpm, new1, 10000, 0.95)
+
+2) repeted sequence
+
+  Second option is to take the time-series and simply copy it with the
+ same variations putting the mean-offset in between the two series. This also
+ gives us roughly 1 year into the future as of v4.4.40.
+
+repeattime <- function(d) {
+    # space between the repetition = average distance
+    distance <- (max(d)-min(d))/(length(d)-1)
+    res <- d
+    # add the same sequence at max+distance at the end of dataset
+    res <- append(res, res - min(d) + max(d) + distance, after = length(d))
+    return(res)
+}
+
+ Without much detail - its the same process as before
+> new2 <- data.frame(hour = repeattime(d$hour),lv = consttimes(d$hour, 80))
+
+> qb95rep <- bootstrap_qpm(qpm, new2, 10000, 0.95)
+
+3) random sampled time-sequence from the original data sequence
+
+  Provided the assumption of a poisson process is valid theen this is the 
+ resampling that fits the model the best.  The renewal properties of the 
+ poisson process and the Bernoulli trials process imply that the inter-arrival
+ times are independent and share a common distributed. The theoretica
+ inter-arrival time is the sum of a random number of independent terms of
+ an exponential distribution and for the bootstrap based prediction we
+ *replace* this by the actual recorded timestamps being the best
+ representation of the actual time-distribution we have - so resample
+ from there. The function simply extracts a requested number of samples with
+ replacement from the array of inter-arrival times in the given sample.
+
+resamptime <- function(d, n) {
+    # for reproducibility - set the seed
+    # for verification run with a few variations !
+    set.seed(2017)
+  
+    # get the diffs in the original data set as a data.frame
+    newd <- d - min(d)
+    diff <- vector()
+    for(i in seq(length(newd)-1)) {
+       diff <- append(diff, (newd[i+1]-newd[i]))
+    }
+    diff <- data.frame(diff)
+
+    # now take them in random sampling order until we have n new
+    # timestamps starting at min(d)
+    rands <- vector()
+    # set the first timestamp and adjust sequence offset
+    rands <- append(rands, min(d))
+    for(i in seq(n-1)) {
+       ndiff <- sum(diff[sample(seq(nrow(diff)), size = i, replace = TRUE),])
+       rands <- append(rands, (ndiff + min(d)))
+    }
+    return(sort(rands))
+}
+
+  One probably wants to grab a number of different random time-series to make
+ sure we actually see the impact of the time-series beyond the method 
+ vraiations. Our goal is to have a good understanding how the sensitivity to
+ time data. Note that for this to make much sense the fixed seed of course 
+ needs to be removed !
+> new3 <- data.frame(hour = resamptime(d$hour, 80),lv = consttimes(d$hour, 80))
+
+ With that new sample bootstrap it again.
+
+> qb95rands <- bootstrap_qpm(qpm, new3, 10000, 0.95)
+
+  Finally we plot the 3 variants of bootraping (or if you do not set the seed to
+ a static value then you might want to run more sets - but if you do that then 
+ record the seed by some other means - e.g. add a print statement or the like).
+
+> lines(new1$hour, qb95rands$upper, lty = 2, lwd = 2)
+> lines(new1$hour, qb95rands$lower, lty = 2, lwd = 2)
+> lines(new2$hour, qb95rep$lower, lty = 3, lwd = 2)
+> lines(new2$hour, qb95rep$upper, lty = 3, lwd = 2)
+> lines(new3$hour, qb95$upper, lty = 4, lwd = 2)
+> lines(new3$hour, qb95$lower, lty = 4, lwd = 2)
+
+  Note that if you mix up the new data.frames then you get some "interesting"
+ plots - so be careful to keep the associeation clean - you might want to ake
+ more sensible names than I did here. Finally we plot the predictions
+
+  What we can see is that the stretched time-sequence leads to a very different 
+ confidence interval - the cause for this is to be attributed to the 
+ heterosedastic nature of the data - so by stretching it we are really
+ creating a very different distribution of the relation "bugs ~ time" - with
+ other words there is significance in the time-sequence development (which is
+ why the two parameter model does better even though from an abstract
+ perspective "lv" and "hour" are approximation of the same "physical"
+ process time.
+
+  Note also that there is quite a difference between bootstraping and
+ simulation, with the later following the theoretical inter-arrival times.
+ This is why simulation gives more information about the goodness of model
+ while bootstraping says more about the "goodness of sample".
+
+> lines(new1$hour, qb95rep$pred, lty = 2, lwd = 3)
+> lines(new2$hour, qb95rands$pred, lty = 2, lwd = 3)
+> lines(new3$hour, qb95$pred, lty = 2, lwd = 2)
+
+  Wich really should converge - if they do not then we have been comparing 
+ uncomparable things really - which is visible for the stretched time (and is
+ expected giving the confidence intervals - see above). The differences in the
+ prediction can be taken as a uncertainty of the model related to the timestamps
+ used. While we are not (yet) quantifying this uncertainty it does allow to 
+ consider it during decision making.
+
+  The same exercise is now done with the netative binomial bootstrap 
+ (bootstrap_nbi) for the model against the 3 (or more) time-series as we
+ just did with the quasipoison. 
+
+  Not too suprising the time-sequence that produces the most resonable model
+ is the resampling model. Our current interpretation is simply that there
+ is a large error term in the time that is best modeled by treating it as just
+ that - an additional random error term.
+
+Comparing parameter selection for negbin models:
+################################################
+
+  To keep this to a tollerable length we will cover the negative binomial model
+ directly - the procedure is the same as for the previous quasipoisson model.
+ The update for the bootstrap function would be quite analogous.
+
+ resampling of hour
+> pfs <- data.frame(hour = resamptime(d$hour,86))
+> b95nb1 <- bootstrap_nb(nb1,pfs,10000,0.95)
+ constant time for lv
+> pfc <- data.frame(lv = consttime(d$hour,86))
+> b95nb2 <- bootstrap_nb(nb2,pfc,10000,0.95)
+  plot initial data points 
+> plot(d$hour,d$bugs, xlim=c(0,max(pfc)), ylim=c(0,300))
+  add in the respetive fitted and predicted values
+> lines(d$hour, fitted(nb1), lty = 1, lwd = 4)
+> lines(d$lv, fitted(nb2), lty = 2, lwd = 4)
+> lines(pfc$lv, b95nb2$pred, lty = 2, lwd = 2)
+> lines(pfs$hour, b95nb1$pred, lty = 1, lwd = 2)
+  add in confidence levels as splines with raw overlay
+> lines(pfc$lv, b95nb2$upper, lty = 2, lwd = 1)
+> lines(pfc$lv, b95nb2$lower, lty = 2, lwd = 1)
+> lines(smooth.spline(pfc$lv, b95nb2$lower), lty = 2, lwd = 2)
+> lines(smooth.spline(pfc$lv, b95nb2$upper), lty = 2, lwd = 2)
+> lines(pfs$hour, b95nb1$lower, lty = 1, lwd = 1)
+> lines(pfs$hour, b95nb1$upper, lty = 1, lwd = 1)
+> lines(smooth.spline(pfs$hour, b95nb1$upper), lty = 1, lwd = 2)
+> lines(smooth.spline(pfs$hour, b95nb1$lower), lty = 1, lwd = 2)
+
+  Note that the smoth splines are a very good approximation and thus
+ we can use those for description of the residual risk rather than the
+ raw data. If the difference were very large we would recommend retaining both
+ plots to allow the viewer to decide.
+
+  One more cleanup of the negative binomal showing how to handle different
+ models in one bootstrap function - most likely there are more elegant
+ ways of doing this - or gerneralized loop versions for arbitrary number
+ of parameters, but it does the job for our case. The changed
+ lines again are commented.
+
+bootstrap_nb <- function(model, pd, n, p) {
+    # y is a vector, x is a matrix (intercept/hour|lv)
+    # so simply grab the 2nd vector from the x-matrix
+    if(ncol(model$x) == 2) {
+        # glm.nb does not have the data directly available so we passed it
+        # in via x = TRUE and now selectively extract from the x-matrix
+        od <- data.frame(model$y, model$x[,2])
+        # get the names from the models coefficients
+        xname = names(model$coefficients)[2]
+        # rename the data frame accordingly
+        colnames(od) <- c("bugs",xname)
+    }
+    if(ncol(model$x) == 3) {
+        od <- data.frame(model$y, model$x[,2], model$x[,3])
+        x1name = names(model$coefficients)[2]
+        x2name = names(model$coefficients)[3]
+        colnames(od) <- c("bugs",x1name,x2name)
+    }
+    seeds <- round(runif(n, 1, 1000), 0)
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      bd <- od[sample(seq(nrow(od)), size = nrow(od), replace = TRUE),]
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      fd <- fitdistr(od$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+  The multivariate model - assume that both lv and hour have some
+ information to contribute to the overall prediction - and cmpare the
+ to the single parameter models from before. Note that the order of
+ parameters does not matter for modeling but for some of the comparisons it
+ may make a difference in the reported statistics.
+
+> nb3 <- glm.nb(bugs ~ lv + hour, d, x = TRUE)
+> pfj <- data.frame(hour = resamptime(d$hour,86), lv = consttimes(d$hour, 86))
+> b95nb3 <- bootstrap_nb(nb3, pfj, 10000, 0.95)
+
+  Here we assume that you have the previous plot still open and
+ can thus directly compare to the previous single parameter models.
+ The difference is not that significant as we will formaly show.
+> lines(smooth.spline(pfj$hour, b95nb3$upper), lty = 3, lwd = 2)
+> lines(pfj$hour, b95nb3$upper, lty = 3, lwd = 1)
+> lines(pfj$hour, b95nb3$pred, lty = 3, lwd = 3)
+
+  It can be seen that while the joint model may have a marginally lower 
+ predition it also has a significantly higher uncertainty as is visible in
+ the larger variance of the 95% confidence interval - at a more formal
+ level and it does *not* have a higher predictive power, atleast not for
+ the v4.4 SUBLEVELs. Looking at the AIC values:
+> nb1$aic
+[1] 451.904
+> nb2$aic
+[1] 450.1846
+> nb3$aic
+[1] 451.8087
+
+  It is clear that the models are close together and that the lv model 
+ (assuming regular time intervals of findings) is the best fit here.
+ looking at the significance (via summary(model) now shown here) one can see
+ that the 1st and 2nd model are highly significant while the joint model
+ is not (other metrics/statistic point in the same direction) so we
+ will focus on the 2nd model for the negative binomial. Finally comparing
+ the three models directly by analysis of variance (ANOVA)
+
+> anova(nb2,nb1,nb3)
+Likelihood ratio tests of Negative Binomial Models
+
+Response: bugs
+      Model    theta Resid. df    2 x log-lik.   Test    df  LR stat.   Pr(Chi)
+1        lv 2.340213        41       -444.1846                                 
+2      hour 2.250821        41       -445.9040 1 vs 2     0 -1.719385 1.0000000
+3 lv + hour 2.360922        40       -443.8087 2 vs 3     1  2.095351 0.1477477
+
+  It seems clear that "lv" is a more suitable parameter and that lv+hour
+ has no advantage (its effectively about the same).
+
+ Conclusion: The negative binomial model of bug-development accomodates the
+ overdispersion well (95% confidence intervale of the model fits the data 
+ very resonably) and seems robust against time-uncertainty (time-stamp
+ variability and resampling) so the simples model, which is the constant time
+ ("lv" as time) model is chosen for the further cases of negative binomial
+ distributions) because it has the highest significance and lowest AIC.
+
+Verifying prediction with simulation:
+-------------------------------------
+
+  As noted simulation does not actually say much about the data robustness it
+ says more about the model - so how good would the model describe the actual
+ sample at hand. In the case of the poisson model we saw clearly that ther
+ was a significant discrepency.
+
+ TODO: update simulation model for 2 parameters.
+
+# Trending - following development and updateing assurance:
+###########################################################
+
+  This is a bit of a dirty trick - but lets do it anyway.
+ We take v4.4 data from the first 25 sublevels, create the model and
+ "predict" v4.4.26-v4.4.40 -> how good would our prediction have been ?
+ So what we get is a trending or delopment of the model - if it stat
+ flip-floping then it is not stable - if it develops nicely into
+ a stable "end-region" that is small then we can assume it is stable
+ and - this is important - we can use this for monitoring the model.
+
+ It is of limited help to have a more or less random point at which some
+ artifact of interest was looking good. What we need is an assurance that
+ the artifact is fairthfuly described/modeled and that the prodiction will not
+ "jump" due to events that are in the normal range of the population being
+ assessed. So here we take the v4.4 kernel again and we use the simpler
+ single parameter model (I´m inherently a lazy person) creating two models
+ one up to v.4.4.39 and one extending to v4.4.42. These ranges were selected by
+ manual inspection (so no formal criteria here really).
+
+> od <- read.table("o4.4.log", header=TRUE)
+> od
+  lv hour bugs
+  ...
+  32 7423 35
+  33 7498 38
+  34 7570 37
+  35 7689 31
+  36 7833 23
+  37 7975 13
+  38 8035 28
+  39 8153 16
+            <------ change of trend ?
+  40 8675 61
+  41 8744 58
+  42 8819 103
+
+  Inspection of the scatterplot up to v4.4.39 shows a group of 6 data-points
+ all in the lower range (lower range == below the predictied expectation of
+ nb(bugs~ hour)). Note that o4.4.log was generated by 
+$ ./get_subl_commits.py v4.4 39 > o4.4.log
+
+  We will though extract it from the current data a bit later - the intent for
+ this is that we then can write a trending function that iterates over the 
+ data to ultimately generate a trending plot as overlays of multiple 
+ predictions.
+
+> plot(od$hour,od$bugs, xlim = c(0, max(new$hour)), ylim=c(0,300))
+> onb <- glm.nb(bugs ~ hour, od)
+> lines(od$hour, fitted(onb), lwd = 2, lty =1)
+ 
+  Clearly the scaterplot shows a "underrepresentation of bugs found" in the last
+ 7 tags of the v4.4 kernel. While still in the 95% confidence interval of
+ prediction (and thus good) it will have some impact on the prediction given
+ that a tail of 7 under expectation data points out of only 39 is quite a large
+ scew. 
+
+  To inspect the above "change of trend" point - load the new data
+ that was generated with:
+$ ./get_subl_commits.py v4.4 42 > v4.4.log
+> d <- read.table("v4.4.log", header=TRUE)
+
+ i From that data set we now extract the points from v4.4.40...v4.4.42 into a
+ data frame and add it to the scater plot, so that the above change can be
+ visualized - the extraction is a bit ugly - Im sure this could be done in a
+ nicer way (suggestions welcome).
+> up <- data.frame(lv = d[[1]][40:42], hour = d[[2]][40:42], bugs = d[[3]][40:42])
+> points(up$hour,up$bugs, pch = 20)
+
+  From the plot it seems that this is a good point to check the model stability 
+ as the 7 points before are all below and then we have 3 points clearly above 
+ the expected number of bug-findings.
+
+  The process is the same as before - we bootstrap the model with the "old"
+ data points generate the condifence intervall estimations (I´ll just be
+ using a single seed again for reproducibility - just don´t forget that
+ this has some impact as well)
+
+ 1) define the model (negative binomial with one parameter here)
+> onb <- glm.nb(bugs ~ hour, od)
+
+ 2) generate the prediction data frame for the prediction range of interest
+    using time resampling (which I think is the best approach provided one
+    runs a few bootstraps with different seeds).
+> pf <- data.frame(hour = resamptime(d$hour,84))
+
+ 3) bootstrap it using the new data
+> bo95nb <- bootstrap_nbi(onb, pf, od, 10000, 0.95)
+
+ 4) add the fitted and predicted data aswell as the confidence interval
+> lines(od$hour, fitted(onb), lty = 1, lwd = 2)
+> lines(new$hour, bo95nb$pred, lty = 2, lwd = 2)
+> lines(new$hour, bo95nb$upper, lty = 3, lwd = 2)
+> lines(new$hour, bo95nb$lower, lty = 3, lwd = 2)
+
+ rebuild an older frame that was just after 5 "good" releases in series
+od <- data.frame(lv = d[[1]][1:38], hour = d[[2]][1:38], bugs = d[[3]][1:38])
+
+ Same thing now in one fell swoop with the new data (v4.4.log covering 4.4 
+ up to 4.4.42)
+> nb <- glm.nb(bugs ~ hour, d)
+> b95nb <- bootstrap_nbi(nb, new, d, 10000, 0.95)
+> lines(d$hour, fitted(nb), lty=1, lwd=2)
+> lines(new$hour, b95nb$pred, lty=2, lwd=2)
+> lines(new$hour, b95nb$upper, lty=2, lwd=1)
+> lines(new$hour, b95nb$lower, lty=2, lwd=1)
+
+ Preliminary Conclusion:
+ On the upside we can conclude that stable trending even at "jumps" (which are
+ I guess due to LinuxCon Perlin followed by holidays) the 95% confidence 
+ intervals are not significantly different and they do not change trend.
+ Further that the new data fits into the 95% confidence intervals of both
+ models. On the downside it means that we need trending of the model to get
+ a resonable assurance of prediction as we just did this now for two "random"
+ points but not systematically.
+
+> new <- data.frame(hour = resamptime(d$hour,84))
+> plot(d$hour,d$bugs, xlim = c(0, max(new$hour)), ylim=c(0,300))
+> for(i in seq(20,42)) {
+    # rebuild an older frame v4.4 to v4.4.i 
+    od <- data.frame(lv = d[[1]][1:i], hour = d[[2]][1:i], bugs = d[[3]][1:i])
+    # create the model
+    nb <- glm.nb(bugs ~ hour, od)
+    # bootstrap it
+    b95nb <- bootstrap_nbi(nb, new, od, 1000, 0.95)
+    # plot the prediction
+    lines(new$hour, b95nb$pred, lty=1, lwd=1)
+}
+
+ And the same for "bugs ~ lv" - the difference is not large
+> new <- data.frame(lv = consttimes(d$hour,84))
+> plot(d$hour,d$bugs, xlim = c(0, max(new$lv)), ylim=c(0,300))
+> for(i in seq(20,42)) {
+    # rebuild an older frame v4.4 to v4.4.i 
+    od <- data.frame(lv = d[[1]][1:i], hour = d[[2]][1:i], bugs = d[[3]][1:i])
+    # create the model
+    nb <- glm.nb(bugs ~ lv, od)
+    # bootstrap it
+    b95nb <- bootstrap_nbi(nb, new, od, 1000, 0.95)
+    # plot the prediction
+    lines(new$lv, b95nb$pred, lty=1, lwd=1)
+}
+
+  Note that we start with sublevel 20 - doing a prediction so far into the 
+ future with less than 20 data points is just going to produce noise - so we
+ do not do that. At time of writing v4.4 was at SUBLEVEL 44 if this
+ changed in the mean time then update it to the proper current value.
+
+> plot(d$lv, xlim = c(0, max(new$lv)), ylim=c(0,300))
+> for(i in seq(20,44)) {
+    od <- data.frame(lv = d[[1]][1:i], hour = d[[2]][1:i], bugs = d[[3]][1:i])
+    nb <- glm.nb(bugs ~ lv, od)
+    points(od$hour, od$bugs, pch = 20)
+    b95nb <- bootstrap_nbi(nb, new, od, 100, 0.95)
+    lines(new$lv, b95nb$pred, lty=1, lwd=1)
+}  
+
+  Predicting of confidence intervals with 100 interations is not very usful, so
+ we need to increase that to 10000k - this little "move" will take some time...
+
+> plot(d$lv, xlim = c(0, max(new$lv)), ylim=c(0,300))
+> for(i in seq(20,44)) {
+    od <- data.frame(lv = d[[1]][1:i], hour = d[[2]][1:i], bugs = d[[3]][1:i])
+    nb <- glm.nb(bugs ~ lv, od)
+    points(od$hour, od$bugs, pch = 20)
+    b95nb <- bootstrap_nbi(nb, new, od, 10000, 0.95)
+    lines(new$lv, b95nb$pred, lty=1, lwd=1)
+    lines(new$lv, b95nb$upper, lty=2, lwd=1)
+    lines(new$lv, b95nb$lower, lty=2, lwd=1)
+}
+
+Quantifying the sampling uncertainty:
+-------------------------------------
+ 
+  We know that the way we generate the predition frame timestamps is not
+ without impact, further we were using a fixed seed for resampling to ensure
+ reproducibility. But to get a quantified uncertainty related to these
+ effects we need to run a set without these fixed seeds. So a minor update
+ of the functions resamptime() is needed and while at it resolve the
+ difference in the interface to the bootstrap functions.
+
+resamptime <- function(d, n) {
+    newd <- d - min(d)
+    diff <- vector()
+    for(i in seq(length(newd)-1)) {
+       diff <- append(diff, (newd[i+1]-newd[i]))
+    }
+    diff <- data.frame(diff)
+    rands <- vector()
+    # set the first timestamp and adjust sequence offset
+    rands <- append(rands, min(d))
+    for(i in seq(n-1)) {
+       ndiff <- sum(diff[sample(seq(nrow(diff)), size = i, replace = TRUE),])
+       rands <- append(rands, (ndiff + min(d)))
+    }
+    return(sort(rands))
+}
+
+  This is a minor update - rather than passing in the old data explicidly we
+ pass x=TRUE to the model so that we have the old data in the environment of the
+ model. Not quite as nice as data in the poisson model but we can wrape it
+ anyway.
+
+bootstrap_nb <- function(model, pd, n, p) {
+    # y is a vector, x is a matrix (intercept/hour) 
+    od <- data.frame(bugs = model$y, hour = model$x[,"hour"])
+    seeds <- round(runif(n, 1, 1000), 0)
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      bd <- od[sample(seq(nrow(od)), size = nrow(od), replace = TRUE),]
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      fd <- fitdistr(od$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+  With this changed bootstrap function for negative binomial distribution we
+ have the same interface now as for binomial and quasibinomial (again updating
+ the corresponding simulation is left as an exercise for the reader).
+> nb <- glm.nb(bugs ~ hour, d, x=TRUE)
+
+  As we are really interested in the opper confidence interval of our current
+ predictive model we run a last set of bootstraping using resampling 
+ of the predictive data frame and variations of the seed This gain is a 
+ slow operation unfortunately - after you started it go get some coffee.
+
+plot(d$hour, xlim = c(0, max(new$hour)), ylim=c(0,300))
+points(d$hour, d$bugs, pch = 20)
+nb <- glm.nb(bugs ~ hour, d)
+for(i in seq(1,20)) {
+    pf <- data.frame(hour = resamptime(d$hour,84))
+    b95nb <- bootstrap_nbi(nb, pf, d, 10000, 0.95)
+    lines(pf$hour, b95nb$pred, lty=1, lwd=1)
+    lines(pf$hour, b95nb$upper, lty=2, lwd=1)
+    # careful with smoth spines - only use the once verified that
+    # they are not "hiding" significant uncertainty !
+    lines(smooth.spline(pf$hour, b95nb$upper), lty = 1)
+}
+
+  Once this completed we can see that the uncertainty in the 95% boundary
+ it self is quite small for the latest model (taking all 42 data points)
+ and thus its a resonable basis for estimation of the bugs we are to
+ expect in future releases. As we can see that for the 42 point prediction
+ the smoth splines are not distorting the actual confidence interval we
+ can generate plots with "clean" lines - note though that if one wanted
+ to pack up any such plotting with smoth.splines into a function a limit
+ check for the fit would be needed to assure the results can be trusted.
+
+  And a sligtly pretified version with labels, grid and ledgend. To print it
+ into a png file place a png("filename.png") infront of the command sequence
+ and a dev.off() after the command sequence.
+
+> plot(d$hour, xlim = c(0, max(new$hour)), ylim=c(0,300), main="resampling induced variance", panel.first = grid(20,20), xlab="hour", ylab="bugs")
+> points(d$hour, d$bugs, pch = 20)
+> nb <- glm.nb(bugs ~ hour, d)
+> for(i in seq(1,100)) {
+    pf <- data.frame(hour = resamptime(d$hour,84))
+    b95nb <- bootstrap_nbi(nb, pf, d, 10000, 0.95)
+    lines(pf$hour, b95nb$pred, lty=2, lwd=2)
+    lines(smooth.spline(pf$hour, b95nb$upper), lty = 1)
+    lines(smooth.spline(pf$hour, b95nb$lower), lty = 1)
+}
+> leg.txt <- c("v4.4 samples", "prediction", "95% confidence")
+> legend("topright", legend = leg.txt, pch = c(20,NA,NA), lty = c(NA,2,1), lwd = c(NA,2,1), merge = TRUE)
+
+
+ The next step then is to look at the subset of bugs that would be expected 
+ to impact our specific configuration.
+

@@ -1,0 +1,140 @@
+Week report
+
+Fixing Ubuntu 14.04LTS and Coccinelle build
+============================================
+
+* Working from QEMU-VM
+
+The Ubuntu 14.04 system is actually run as a QEMU guest. 
+Requires connectivity to Inet to perform APT-GET-INSTALL
+and other things. Currently, the hosts only access to Inet
+is via an Access Point. The following setup was done to
+connect the QEMU guest to Internet:
+
+- Setup IP Forwarding and Masquerade on wlan0
+ 
+ (NOTE: Ethernet bridging on wlan0 only works with 4-address mode
+ which requires both laptop and AP to run in compatible WDS modes.
+ Don't have priviledged access to AP to change its default AP infra
+ mode to WDS mode. WDS bridging therefore not an option).
+
+	o IP forwarding and Masq on wlan0:
+
+			$ sudo sh -c "echo 1 > /proc/sys/net/ipv4/ip_forward"
+
+			$ sudo iptables -t nat -A POSTROUTING -o wlan0 -j MASQUERADE
+
+			$ sudo iptables -L -t nat
+			...
+			Chain POSTROUTING (policy ACCEPT)
+			target     prot opt source               destination         
+			MASQUERADE  all  --  anywhere             anywhere
+
+
+	o Configure a Linux bridge:
+
+			$ sudo brctl addbr br0
+			$ sudo ifconfig br0 192.168.4.1 up
+
+
+- Setup appropriate routing information in guest.
+
+	o Launch QEMU with TAP interfaces:
+
+			$ qemu-system-x86_64 ... -net nic -net tap0,script=qUp.sh,downscript=qDown.sh
+
+	o Configure guest with IP info of host `br0` subnet
+	
+			$ sudo ifconfig eth0 192.168.4.2
+			$ sudo route add default gw 192.168.4.1 dev eth0
+	
+		then add dns info according to AccessPoint info.
+
+* Building Coccinelle v1.0.0 in Ubuntu 14.04 (QEMU VM)
+
+- First uninstall Ubuntu's spatch (v1.0.0-rc4):
+
+		$ sudo apt-get purge coccinelle 
+
+- Building and Installing Coccinelle v1.0.0 from source
+
+	o Installing dependencies according to 'pm/working_instructions/Build_setup_guide.txt'
+
+			$ apt-get install python2.6-dev libpycaml-ocaml-dev \
+          libmenhir-ocaml-dev menhir ocaml-native-compilers \
+          ocamlduce camlp4-extra ocaml-findlib pkg-config \
+          texlive-fonts-extra
+
+		However, issues with parmap in Ubuntu 14.04 i.e.
+
+			$ ../coccinelle/configure --with-python --with-menhir \
+			 [--disable-parmap]
+			...
+			configure: configuring package parmap
+			checking for a bundled substitute of parmap... not available
+			configure: error: OCaml package parmap is required. Please make sure it is available.
+
+	 Must be installed from source - package not apt-get'able.
+
+			$ git clone https://github.com/rdicosmo/parmap
+	
+			$ cd parmap/
+
+			$ ./configure --prefix=/usr/local
+			checking for ocamlc... ocamlc
+			OCaml version is 4.01.0
+			OCaml library path is /usr/lib/ocaml
+
+			$ make 
+	
+			$ sudo make install
+
+
+	o Building Coccinelle v1.0.0 (with OCaml v4.01.0 built from src and
+		under /usr/local/):
+
+		$ LDFLAGS=-L/usr/local/lib/ \
+			CPPFLAGS=-I/usr/local/includes \
+			../coccinelle/configure --with-python --with-menhir \
+		 --prefix=/usr/local
+		
+			------------------------------------------------------------------------------
+			Summary
+
+			configure flags:  --with-python --with-menhir
+			findlib:          /usr/bin/ocamlfind	(an actual version is strongly recommended)
+			menhir:           /usr/bin/menhir	(should be an optional tool)
+			menhirLib module: yes	(for local package use --disable-menhirLib)
+
+			ocaml scripting:  yes	(overridable with --enable-ocaml)
+			python scripting: no	(overridable with --enable-python)
+			pycaml module:    	(for local package use --disable-pycaml)
+
+			pcre regexes:     no	(overridable with --enable-pcre-syntax)
+			pcre module:      	(for local package use --disable-pcre)
+			pcre library:     no	(requires the dev version of libpcre)
+
+			release config:   no	(strongly recommended to be 'yes', overridable with --enable-release)
+			optimized spatch: no	(overridable with --disable-opt)
+
+			------------------------------------------------------------------------------
+
+		Coccinelle can now be compiled and installed.
+
+			$ make all
+			$ sudo make install
+
+			$ echo $PATH
+			/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
+
+			$ spatch --version
+			spatch version 1.0.0 with Python support and with Str regexp support
+			
+
+Testing of First Generation psycopg2 ports
+===========================================
+
+Currently ports in 'src/tools/cocci/psycopg2-ports'.
+See 'readme.txt' in that directory.
+
+

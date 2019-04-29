@@ -1,0 +1,22 @@
+
+script: check_state_schedule_timeout.cocci
+./drivers/staging/dgnc/dgnc_utils.c:16:1-17:
+        consolidation with schedule_timeout_*() recommended
+
+config: x86_64_defconfig + CONFIG_STAGING=y,
+CONFIG_DGNC=m
+
+file:
+ 0001-staging-dgnc-use-schedule_timeout_interruptible.patch
+ findings: 0002-staging-switch-timeout-to-signed-type.patch
+
+mail: staging: dgnc:
+ --to="Lidza Louina <lidza.louina@gmail.com>" --cc="Mark Hounschell <markh@compro.net>" --cc="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="driverdev-devel@linuxdriverproject.org" --cc="devel@driverdev.osuosl.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 29 2015
+
+finding:
+ timeout was passed in an unreliable manner by val * HZ /1000
+ timeout is passed as ulong but should be a signed long
+ -> fix up .h/.c

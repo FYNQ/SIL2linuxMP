@@ -1,0 +1,221 @@
+2016-05-19 5h
+
+VWM
+
+notes from the last session at vwm (TUE 2016-05-17 13:00)
+wlan0 problems, strange dmesg error messages and serious troubles,
+on cubietruck, not only when using onboard wlan with hostapd and wpa2,
+but also without wpa2, even without hostapd, that is, wpasupplicant.
+tried other wlan dongles (zd1211,rtl87??), but without success.
+got new dongles, no dmesg problems, just hostapd wpa2 problems.
+need to check etc configs (hostapd,dnsmasq,rules.v4,interfaces)
+%s/wlan0/wlan1/g
+-> hostapd r8712u? doesnt look good, unlikely
+zd1211 -> firmware -> 70persistent ## swap wlan[12]
+strange dmesg -> DONT rmmod rfmac module -> SYSRQ SUB
+maybe use hostapd hw_mode=b instead of default =g
+
+apt-get install rfkill
+nmcli radio wifi
+
+-> also strange dmesg with wlan0 (vwm network, not AP only!)
+-> BISECT 4.3.0-rc3 -> jessie-backports? try 4.5
+
+faytech backup (ubuntu, kernel, ..)
+rtl8192cu ## TODO MISSING WPA2, had troubles with it, need testing
+
+ubuntu backup: user123, bad SMART already!
+PAPA with new ssd: just 6 ECC err, 0 realloc
+ubuntu: 10k hw ECC err, during backup from 20 realloc -> 40 realloc
+
+TODO FR
+* RBK honorar
+* check usb stick, maybe add screenlogs from session (incl ubuntu backup)
+* USB FTDI -> find read assert problem, new cmdline app
+* hostapd with jessie bpo 4.5 (see bisect info)
+
+
+Thu May 19 15:27:16 CEST 2016
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ git diff --ignore-all-space origin/master
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ vi serial\ communication/doc/INSTALL.txt
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/usb-ftdi-gpio-bitbang$ ...
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/usb-ftdi-gpio-bitbang$ make test
+sudo ./ftdi-bitbang 0x0403 0x6014 0 0
+ftdi-bitbang: ftdi-bitbang.c:37: main: Assertion `1 == ftdi_read_data(&ftdic, &data, 1)' failed.
+ERROR: ftdi_read_data() returned 0
+
+ANALYSIS: Makes sense, first read after connecting the stick returns 0 instead
+of 1, suggesting that data is not available yet, also no ftdi error message.
+To work around the problem I tested a retry-loop, and found that the second read
+without any other delay always succeeds.
+
+just for the record, had some initial problems with usb on my destop:
+[438272.735761] usb 3-1.3: USB disconnect, device number 3
+[438781.584060] usb 3-1.3: new full-speed USB device number 4 using ehci-pci
+[438781.656056] usb 3-1.3: device descriptor read/64, error -32
+[438781.832048] usb 3-1.3: device descriptor read/64, error -32
+[438782.008060] usb 3-1.3: new full-speed USB device number 5 using ehci-pci
+[438782.080052] usb 3-1.3: device descriptor read/64, error -32
+[438782.256057] usb 3-1.3: device descriptor read/64, error -32
+[438782.432057] usb 3-1.3: new full-speed USB device number 6 using ehci-pci
+[438782.840062] usb 3-1.3: device not accepting address 6, error -32
+[438782.912021] usb 3-1.3: new full-speed USB device number 7 using ehci-pci
+[438783.320023] usb 3-1.3: device not accepting address 7, error -32
+[438783.320124] usb 3-1-port3: unable to enumerate USB device
+
+I had this before, with other USB devices, somethings not fine with my host USB.
+It helps using a different USB port, and waiting some seconds.
+I'm pretty certain that the USB FTDI is not involved in this problem.
+
+Thu May 19 17:46:30 CEST 2016
+
+vwm: ftdi just done and pushed, now looking into wpa2 problem..
+
+georg@tunix:~/projects.osadl.org/cubietruck/vwm-usb-stick-backup-2016-05-19$ ls -la
+total 1213832
+drwxr-xr-x  2 georg georg       4096 May 19 18:00 .
+drwxr-xr-x 11 georg georg       4096 May 19 17:58 ..
+-rw-r--r--  1 georg georg 1242228581 May 17 16:12 backup.tar.gz
+-rw-r--r--  1 georg georg         48 May 19 18:00 backup.tar.gz.md5
+-rw-r--r--  1 georg georg     144652 May 17 16:46 screenlog.0
+-rw-r--r--  1 georg georg     568117 May 17 16:27 screenlog.ubuntu
+georg@tunix:~/projects.osadl.org/cubietruck/vwm-usb-stick-backup-2016-05-19$ md5sum --check backup.tar.gz.md5
+backup.tar.gz: OK
+georg@tunix:~/projects.osadl.org/cubietruck/vwm-usb-stick-backup-2016-05-19$ ## ubuntu backup, smart screenlogs
+
+
+JHS: preparing USB stick for hardware testing
+
+Thu May 19 20:54:57 CEST 2016
+TODO 4.5, iptables?, testing!, autologin nodm?
+
+root@cubietruck:~# apt-get update
+root@cubietruck:~# apt-get upgrade
+root@cubietruck:~# apt-get dist-upgrade ## flash-kernel mtd-utils
+root@cubietruck:~# apt-get install -t jessie-backports linux-image-armmp-lpae
+flash-kernel: installing version 4.5.0-0.bpo.2-armmp-lpae
+root@cubietruck:~# apt-show-versions | grep -v uptodate
+librsvg2-2:armhf/jessie 2.40.5-1+deb8u1 upgradeable to 2.40.5-1+deb8u2
+librsvg2-common:armhf/jessie 2.40.5-1+deb8u1 upgradeable to 2.40.5-1+deb8u2
+linux-image-4.3.0-1-armmp-lpae:armhf 4.3.3-7 installed: No available version in archive
+u-boot-sunxi:armhf 2016.01+dfsg1-1 newer than version in archive
+root@cubietruck:~# reboot
+
+argh, eth problems...
+stmmac libphy dwmac_sunxi
+stmmac_open: cannot attach to phy error -19
+libphy phy stmmac-0:ffffffff not found
+## cubietruck: no network with kernel 4.5.0
+https://lkml.org/lkml/2016/3/15/63
+https://archlinuxarm.org/forum/viewtopic.php?t=10007
+http://git.kernel.org/cgit/linux/kernel/git/torvalds/linux.git/commit/?id=88f8b1bb41c6
+
+removed linux-image packages, flash-kernel again (with 4.3)
+eth0 working fine again, prev log messages:
+May 19 19:09:12 cubietruck kernel: [   10.885132] libphy: PHY stmmac-0:ffffffff not found
+May 19 19:09:12 cubietruck kernel: [   10.896910] eth0: Could not attach to PHY
+May 19 19:09:12 cubietruck kernel: [   10.907674] stmmac_open: Cannot attach to PHY (error: -19)
+
+dwmac_sunxi             2367  0
+stmmac_platform         3302  1 dwmac_sunxi
+stmmac                 74761  3 stmmac_platform,dwmac_sunxi
+
+Thu May 19 21:39:32 CEST 2016
+
+without wpa2: fine with nexus5
+hostapd wpa=2: Authentication problem
+
+reading, searching for similar problems:
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+
+testing looks good now.
+
+root@cubietruck:~# diff /etc/hostapd.conf.1 /etc/hostapd.conf
+> interface=wlan1
+> ## TODO GEORG driver=nl80211
+> ssid=cubietruck
+> ## TODO GEORG country_code=AT
+> ## TODO GEORG hw_mode=b
+> ## TODO GEORG ignore_broadcast_ssid=0
+> ## TODO GEORG wpa=2
+> wpa=2
+> wpa_passphrase=nopasswd
+> ## TODO GEORG #wpa_key_mgmt=WPA-PSK WPA-EAP
+> wpa_key_mgmt=WPA-PSK
+> ## TODO GEORG #rsn_pairwise=CCMP
+> rsn_pairwise=CCMP
+
+root@cubietruck:~# reboot
+
+## looks ok now, may need one automatic retry
+
+root@cubietruck:~# service gdm3 status ## Active: inactive (dead)
+root@cubietruck:~# service lightdm status ## Active: active (running)
+root@cubietruck:~# service nodm status ## active (exited)
+
+root@cubietruck:~# systemctl disable gdm3
+Synchronizing state for gdm3.service with sysvinit using update-rc.d...
+Executing /usr/sbin/update-rc.d gdm3 defaults
+Executing /usr/sbin/update-rc.d gdm3 disable
+insserv: warning: current start runlevel(s) (empty) of script `gdm3' overrides LSB defaults (2 3 4 5).
+insserv: warning: current stop runlevel(s) (0 1 2 3 4 5 6) of script `gdm3' overrides LSB defaults (0 1 6).
+root@cubietruck:~# systemctl disable lightdm
+Synchronizing state for lightdm.service with sysvinit using update-rc.d...
+Executing /usr/sbin/update-rc.d lightdm defaults
+Executing /usr/sbin/update-rc.d lightdm disable
+insserv: warning: current start runlevel(s) (empty) of script `lightdm' overrides LSB defaults (2 3 4 5).
+insserv: warning: current stop runlevel(s) (0 1 2 3 4 5 6) of script `lightdm' overrides LSB defaults (0 1 6).
+Removed symlink /etc/systemd/system/display-manager.service.
+root@cubietruck:~# vi /etc/default/nodm ## NODM_ENABLED=true
+root@cubietruck:~# reboot
+
+root@cubietruck:~# apt-show-versions | grep -v uptodate
+librsvg2-2:armhf/jessie 2.40.5-1+deb8u1 upgradeable to 2.40.5-1+deb8u2
+librsvg2-common:armhf/jessie 2.40.5-1+deb8u1 upgradeable to 2.40.5-1+deb8u2
+linux-image-4.3.0-1-armmp-lpae:armhf 4.3.3-7 installed: No available version in archive
+u-boot-sunxi:armhf 2016.01+dfsg1-1 newer than version in archive
+root@cubietruck:~#
+
+## argh: 1) lightdm still starting 2) nodm Oh no!
+
+root@cubietruck:~# ls -la /etc/alternatives/x*
+lrwxrwxrwx 1 root root 37 May 12 16:59 /etc/alternatives/x-cursor-theme -> /usr/share/icons/Adwaita/cursor.theme
+lrwxrwxrwx 1 root root 22 May 12 16:59 /etc/alternatives/x-session-manager -> /usr/bin/gnome-session
+lrwxrwxrwx 1 root root 38 May 12 16:59 /etc/alternatives/x-session-manager.1.gz -> /usr/share/man/man1/gnome-session.1.gz
+lrwxrwxrwx 1 root root 31 May 12 16:59 /etc/alternatives/x-terminal-emulator -> /usr/bin/gnome-terminal.wrapper
+lrwxrwxrwx 1 root root 39 May 12 16:59 /etc/alternatives/x-terminal-emulator.1.gz -> /usr/share/man/man1/gnome-terminal.1.gz
+lrwxrwxrwx 1 root root 16 May 16 18:37 /etc/alternatives/x-window-manager -> /usr/bin/openbox
+lrwxrwxrwx 1 root root 32 May 16 18:37 /etc/alternatives/x-window-manager.1.gz -> /usr/share/man/man1/openbox.1.gz
+lrwxrwxrwx 1 root root 18 May 12 16:58 /etc/alternatives/x-www-browser -> /usr/bin/iceweasel
+lrwxrwxrwx 1 root root 34 May 12 16:58 /etc/alternatives/x-www-browser.1.gz -> /usr/share/man/man1/iceweasel.1.gz
+root@cubietruck:~#
+
+root@cubietruck:~# vi /etc/default/nodm ## NODM_ENABLED=false
+root@cubietruck:~# reboot
+
+https://wiki.ubuntuusers.de/LightDM/
+
+root@cubietruck:~# vi /etc/lightdm/lightdm.conf 
+autologin-user=vwm
+autologin-user-timeout=0
+root@cubietruck:~# /etc/init.d/lightdm stop
+root@cubietruck:~# /etc/init.d/lightdm start
+root@cubietruck:~# reboot
+
+## looks perfect, auto vwm into xfce, LANG=en_US.utf8
+## even with german keyboard :-)
+
+https://wiki.ubuntuusers.de/WLAN_Router/
+
+Thu May 19 22:35:38 CEST 2016
+
+JHS: christine futjitsu laptop, canditate for JHS testing...
+
+we were able to check bios setting, VTx enabled, but VTd disabled.
+we were not able to enable it, dont have bios supervisor password.
+maybe another test tomorrow, maybe over the weekend.
+
+Thu May 19 23:01:24 CEST 2016 ## done for today

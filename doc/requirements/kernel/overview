@@ -1,0 +1,48 @@
+
+kernel detailed (API level) requirements
+
+Author: Nicholas Mc Guire
+Review: 
+Date: February 8, 2016
+Expires: 
+Keywords: kernel detailed requirements
+Status: initial draft
+Phase: requiremnts
+Ref: 61508-1 7.5/7.10, 61508-3 7.2 and 7.3/7.9
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+Goal: classify and collect kernel detailed requirements.
+
+\section{Kernel Requirements}
+
+For the kernel element the safety related functions to be provided are 
+\begin{enumerate}
+ \item the kernel functions API subset permitted for use in safety related
+       software elements, which is those system calls that are needed to
+       provide a compliant POSIX 1003.13 PSE 51 subset.
+ \item any possible extensions of specific calls (e.g. extended memory 
+       management capabilities like mallopt) that may be needed to provide
+       runtime monitoring capabilities or additional diagnostic
+       capabilities.
+ \item the non-interference measures provided by the kernel for non-safety
+       related as well as safety-related functions in different
+       containments, and
+ \item diagnostic coverage functions that are to ensure that the software
+       (containers) and hardware diagnostic coverage can effectively be
+       achieved.
+\end{enumerate}
+
+For the determination of the specific calls the library call is treated as a
+safety-related dependent function. So if the system call returns it shall
+return correctly with a failure rate below the tollerable failure rate or
+not return at all. Correct behavior in this sense includes returning a valid
+error in case of detected internal faults/errors as well as responding at
+the system level (e.g. killing the task, stopping the container or resetting
+the system).
+
+\subsection{Safe API subset}
+\subsection{Safety-related diagnostic API subset}
+\subsection{Permissible (non-safe) API subset extension}
+\subsection{Diangostic functions including self-monitoring}

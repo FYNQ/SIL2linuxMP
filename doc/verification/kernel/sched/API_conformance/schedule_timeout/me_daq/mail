@@ -1,0 +1,22 @@
+
+script: check_state_schedule_timeout.cocci
+./drivers/staging/comedi/drivers/me_daq.c:177:1-17:
+        consolidation with schedule_timeout_*() recommended
+
+config: x86_64_defconfig +
+CONFIG_STAGING=y,
+CONFIG_COMEDI=y,
+CONFIG_COMEDI_PCI_DRIVERS=y
+CONFIG_COMEDI_ME_DAQ=m
+
+file:
+ 0001-staging-me_daq-use-schedule_timeout_interruptible.patch
+
+mail: comedi: me_daq:
+ --to="Ian Abbott <abbotti@mev.co.uk>" --cc="H Hartley Sweeten <hsweeten@visionengravers.com>" --cc="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="Davidlohr Bueso <dave@stgolabs.net>" --cc="devel@driverdev.osuosl.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 29 2015
+
+finding:
+ none

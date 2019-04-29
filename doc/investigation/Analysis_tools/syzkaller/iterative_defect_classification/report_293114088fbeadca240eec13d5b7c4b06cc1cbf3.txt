@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=293114088fbeadca240eec13d5b7c4b06cc1cbf3
+Bug-fix commit:      https://patchwork.kernel.org/patch/10408593/
+
+Assessment: Unreasonable low value caused infinite recursion
+Defect-Type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: nsh_len < NSH_BASE_HDR_LEN makes no sense, thus it should (be detected and) cause a controlled error/exception
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions
+CWE-674: Uncontrolled Recursion

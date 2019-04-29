@@ -1,0 +1,206 @@
+\documentclass{beamer}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Status},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Status report}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{SIL2LinuxMP Linux Qualification - Status September 2017}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{What is SIL2LinuxMP}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/context.png}
+\vspace{0.5cm}
+\pause
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL2LinuxMP HL-Architecture}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/arch4_div_hard.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Process Big-picture - Status}
+
+\begin{center}
+\includegraphics[width=6cm]{share/images/big_picture_higlevel.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Current activities}
+
+\begin{itemize}
+ \item Patch-impact analysis automation - cleanups and optimization
+ \item Use-Case:
+  \begin{itemize}
+   \item HD$^3$ method refinements
+   \item New guidewords for concurrency (interrupted + terminate)
+   \item API Summary table
+   \item Given the changes/findings (method level) we might need to redo a HD$^3$ run on the Coliminder (lets see)
+  \end{itemize}
+ \item Statistic model refinement:
+  \begin{itemize}
+   \item top-down: switching to config data (from PIC) for i7 min config
+   \item bottom-up: causal network models started and data
+         from PIC in preparation.
+  \end{itemize}
+ \item Formalized method adjustment/introduction (Annex AR)
+ \item Continuous organizational and resource management 
+ \item Planing next steps - dissemination and publication for 2018 (SIL2.3 LoI in draft state)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{(still) Open-issues}
+
+\begin{itemize}
+ \item HW safety-case/safety-concept 
+ \item HW assumptions and constraints 
+ \item Actual HW to use
+  \begin{itemize}
+   \item Talking with KUKA about their HW (early November)
+  \end{itemize}
+ \item Ramping up dissemination - papers and presentations
+ \item Cleanups and full/maximum automation:
+  \begin{itemize}
+   \item lots of python cleanup
+   \item gcc-plugins need a rewrite in C
+  \end{itemize}
+ \item Statistical model
+  \begin{itemize}
+   \item Detailed justification still needs some work
+   \item Bottom-up model consolidation slow but making progress.
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+\begin{frame}
+\frametitle{HW Alternatives}
+
+\begin{itemize}
+ \item Intel DNV - Plan A:
+  \begin{enumerate}
+   \item ... as long as there is no alternative
+   \item Timeline is up-in-the-air at this point
+   \item Feedback/communication very limited
+  \end{enumerate}
+ \item Diversity - Plan B:
+  \begin{enumerate}
+   \item CI40 - quad-core 32bit MIPS (board boots - no RT)
+   \item Raspbary Pi3 - quad-core 64bit ARM (board with RT)
+  \end{enumerate}
+ \item SW-Coverage - Plan C:
+  \begin{enumerate}
+   \item HD$^3$ down to the level where we can determine the detailed HW failure impact (API-level)
+   \item Dedicated SW-LOPA mitigations for these potential impacts - some thought experiments (dubbed "small-blocks")
+  \end{enumerate}
+ \item SW-Coverage - Plan D:
+  \begin{enumerate}
+   \item Another round of talks with partners what alternatives there may be.
+  \end{enumerate}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Annex QR}
+
+\begin{itemize}
+ \item Review notes from TueV received - no show stoppers
+ \item Additional reference to IEC 61508-3-1 - reviewed as relevant
+       for Route $2_S$ but not directly applicable to Annex-QR
+ \item Structural issues from IEC 61508-3-1 need to be considered
+       (notably to make this a stand-alone document)
+ \item Short version for submission to IEC 61508 Ed 3 committee
+       completed and submitted via TueV (doc/other/AnnexQR/
+\end{itemize}
+
+This is \textbf{not} an invitation to cherry-pick tools at will but if done carefully we have regained the freedom we need to adjust without breaking the \textbf{intent} of IEC 61508 Ed 2.
+
+\end{frame}
+
+\begin{itemize}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item SIL2LinuxMP has not uncovered a real show-stopper yet - maybe HW - Plan B, C, ... in an early phase
+ \item Process wise we are more or less set at this point.
+ \item We have not yet given up hopes that SIL2LinuxMP participants will
+   actually collaborate on development
+ \item The Use-Case is approaching completion
+ \item Time-line: End of 2017 still seems reachable for the Process/SW-side (depends on if the Use-Case will hold or needs a re-run) for HW I currently have no clue. If we do need a re-run of Use-Case -$>$ March 2018 for SW/Process.
+\end{itemize}
+
+ \textbf{OSADL SIL2LinuxMP} - for all that would like to experience just how much fun IEC 61508 Ed 2 is !
+
+\end{frame}
+
+\end{document}

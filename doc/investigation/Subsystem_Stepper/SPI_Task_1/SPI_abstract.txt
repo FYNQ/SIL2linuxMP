@@ -1,0 +1,41 @@
+Abstract of subsystem Stepper
+
+Author: Lucas Boehm
+Review: 
+Date: 10.05.2017
+Expires: 
+Keywords: abstract
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 7.2 
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+references: 
+	Renesas Serial Peripheral Interface (SPI) Application note
+
+General SPI:
+Motorola created the SPI bus in the mid 1980’s to use in their microcontroller 
+product families. The SPI is mainly used to allow a microcontrollers to communicate 
+with peripheral devices such as EPROMs. SPI devices communicate using a master-slave 
+relationship. Due to its lack of built-in device addressing, SPI requires more effort
+and more hardware resources than I2C when more than one slave is involved. But 
+SPI tends to be simpler and more efficient than I2C in point-to-point 
+(single master, single slave) applications for the very same reason; the lack of 
+device addressing means less overhead.
+SPI is used to control external chips, and it is also a protocol supported by 
+every MMC or SD memory card. SPI slave chips range from digital/analog converters 
+used for analog/digital sensors, to memory, to peripherals like USB controllers
+or Ethernet adapters..
+
+Subsystem stepper:
+The subsystem stepper is an subsystem of the Coliminder system. This subsystem controls 
+the three peristaltic pumps. For the measurement the Coliminder needs to fill 
+and dosage fluids into the measurement cell to get an biochemical reaction by 
+three peristaltic pumps.
+
+
+
+
+

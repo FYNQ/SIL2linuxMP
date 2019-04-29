@@ -1,0 +1,19 @@
+{% extends parent_template|default:"base.html" %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block org_content %}
+<h2>Project List</h2>
+<ul>
+	{% for project in project_list %}
+	<li><a href ="{{ project.get_absolute_url }}"><b>{{ project.name }}</b></a></li>
+	  </tr>
+	{% empty %}
+	  <li> <em>There are currently no Projects available </em></li>
+	{% endfor %}
+</ul>
+</table>
+
+{% endblock %}

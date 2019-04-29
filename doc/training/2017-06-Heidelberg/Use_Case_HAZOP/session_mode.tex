@@ -1,0 +1,184 @@
+\begin{frame}
+\frametitle{HAZOP Sessions -- Mode}
+
+\begin{itemize}
+\setlength\itemsep{1em}
+\item Phone / In Person
+\item max. 2h at time
+\item One Recorder
+\item SACs in HAZOPtool as well
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{HAZOP Decomposition}
+
+\begin{itemize}
+\item Technology agnostic analysis
+	\begin{itemize}
+	\item Concept development/validation
+	\item Derived concepts/concept extensions
+	\end{itemize}
+\item Unspecific technology aware analysis
+	\begin{itemize}
+	\item Technology selection validation
+	\item Derived technology/technology adjustments
+	\end{itemize}
+\item Specific technology aware analysis
+	\begin{itemize}
+	\item Element selection criteria
+        \item Derived elements/element specifications
+	\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Properties of Analysis Layers}
+
+	\begin{center}
+	\includegraphics[width=11cm]{share/images/layered_analysis.eps}
+	\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Analysis Repositories}
+\scriptsize
+\begin{tabular}{l|p{8cm}}
+Name & Description \\
+\hline
+\hline
+HL\_HAZOP & \gls{hazop} of the technology agnostic high level process and of
+	the high-level derived requirements.\\
+
+HS\_SACs & \glspl{sac} identified during the \gls{hazop} of the technology								                agnostic high level process.\\
+
+HSD\_SACs & \glspl{sac} identified during the \gls{hazop} of the derived
+      requirements of the technology agnostic high level process.\\
+\hline 
+
+UT\_HAZOP & \gls{hazop} of the unspecific technology aware automated process.\\
+
+UT\_SACs & \glspl{sac}  identified during the \gls{hazop} of the unspecific technology aware automated process.\\
+\hline 
+
+UD\_HAZOP & \gls{hazop} of the unspecific technology aware derived requirements of the automated process.\\
+
+UD\_SACs & \glspl{sac} identified during the \gls{hazop} of the unspecific technology aware derived requirements of the automated process.\\
+\hline 
+
+SPI\_HAZOP & \gls{hazop} of the \gls{spi} bus. \\
+
+SPI\_SACs & \glspl{sac} identified during the \gls{hazop} on the \gls{spi} bus.\\
+
+\hline 
+
+Selection Criteria & \glspl{sac} identified during the \gls{hazop} on the \gls{spi} bus.\\
+
+\end{tabular}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technology Agnostic}
+
+High-Level Process as if done manually in the Lab:
+
+\begin{enumerate}
+	\item take "average" water sample
+	\item put 5.5ml sample in a clean bottle
+	\item stirr sample with controlled speed to get homogeneous mix up and
+		heat controlled to reaction temperature so as not to kill the 
+		bacteria $\rightarrow$ No thermal hotspots
+	\item dosage puffer (400ul) and substrate (20ul) 
+	\item measure fluorescences response over time (while stirring and 
+		maintaining reaction temperature) $\rightarrow$ slope
+	\item calculate mMFU
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Unspecific Technology Aware}
+
+\begin{itemize}
+\setlength\itemsep{1em}
+	\item Automation of the Process
+	\item Setup and Components Known
+	\begin{itemize}
+		\item Pumps
+		\item Valves
+		\item Tubing
+		\item Sensors
+		\item \ldots
+	\end{itemize}
+\pause
+	\item \textbf{Specifics of the Components UNKNOWN!}
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Specific Technology Aware}
+	
+\begin{center}
+	\textbf{Specifics of the Components KNOWN!}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Top-to-Bottom Example}
+\framesubtitle{Clean}
+
+	\begin{description}
+		\item[HL SACs:] 
+			\begin{itemize}
+			\item HS\_1: Container has to be cleaned before taking
+			the sample. (Origin: HL\_3 -- Take Sample/As well as)
+			\item HS\_4: Whole system has to be cleaned. (Origin:
+			HL\_11: -- Put 5.5ml in clean bottle/As well as)
+			\end{itemize}
+
+		\item[UT]
+			\begin{itemize}
+			\item HS\_6: Effectiveness of cleaning substance needs
+			to be verified. (Origin: UT\_1012 -- Clean
+			MEASUREMENT\_CELL/Less)
+			\item HS\_14: Compatibility between cleaning substances
+			and hydraulic elements has to be assured. (Origin:
+			UT\_1033 -- Re-Calibration/As well as)
+			\end{itemize}
+
+		\item[ST]
+			Both of the UT SACs are not developed further for the
+			Use-Case, but passed "Up" to be handled by trained
+			personell.
+	\end{description}
+	
+\end{frame}
+
+\begin{frame}
+\frametitle{Top-to-Bottom Example}
+\framesubtitle{Data Storage}
+
+	\begin{description}
+		\item[HL SACs:] HSD\_105: Critical data must be verified after
+			write. (Origin: HL\_120 -- Storage/No)
+%			\item HSD\_107: Data storage in critical path must be
+%			RAM based storage. (Origin: HL\_123 --
+
+		\item[UT] UT\_1020: Grey-channel the storage media.
+			(Origin: UT\_1070 -- Record FLUORESCENCE\_RESPONSE/No)
+
+		\item[ST] Not done yet. Expected Output: allocation of
+			concrete grey-channeling mechanisms e.g. data
+			replication, checksums, timestamps/sequence numbers,
+			check of known data, etc. (see IEC 61784-3 or EN 50159
+			for details).
+	\end{description}
+	
+\end{frame}
+

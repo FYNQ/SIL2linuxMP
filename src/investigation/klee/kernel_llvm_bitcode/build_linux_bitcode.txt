@@ -1,0 +1,33 @@
+Patch your v4.9 kernel tree:
+
+patch -p1 < linux_llvm_v4.9.patch
+
+Place a valid kernel configuration in the kernel tree (e.g. via make menuconfig, make tinyconfig, copy the project config).
+
+Do a normal:
+
+make
+
+Remove object files:
+
+find . -name '*.o' -exec rm -f {} \;
+
+Place clang.sh, clang.py, llvm-link.sh, llvm-link.py somewhere in PATH.
+
+make -i CC=clang.sh LD=llvm-link.sh
+
+You should now have a lot of bitcode files in your tree, and next steps involve trying to llvm-link all the relevant ones together.
+
+Remove all the objects inside scripts:
+
+find . -name '*.o' -exec rm -f {} \;
+
+Remove built-in.o:
+
+rm firmware/built-in.o
+
+Attempt to link the rest into a single bitcode blob:
+
+llvm-link `find . -name '*.o' | xargs` # llvm-link from the klee/klee Docker image or locally installed should work
+
+This is a work in progress...

@@ -1,0 +1,36 @@
+Since before christmas I was mainly working on the DB4SIL2 system which starts to
+work rather well (see DB4SIL2 repo@ opetnech). I already startet to look in the
+other side of the efforts around the DB4SIL2 sub-project, namely generating
+callgraphs that can be compared to the ftrace output before, but this week I
+really started to dig into that topic. First findings have already been added to
+the callgraph notes in doc/investigation/Analysis_tools/callgraphs .
+
+As some problems with the tools suggested by Nicholas (callgraph and tree2dotx)
+were discovered, I started to directly use cflow instead of callgraph, because we
+need to pass some parameters to cflow that are not available in callgraph
+(e.g. "-i _-s"). Also the tree2dotx tool has some strange behaviour if there are
+two functions which have a similar name, exspecially if the have the same, except
+one of them has one or two underscore as a prefix (e.g. vfs_read() vs.
+__vfs_read()), because those two are then merged into one function in the callgraph.
+Since there are quite a number of functions with underscores in the prefix in the
+linux kernel, some other tool was necessary to convert the cflow output to a dot
+graph, so I wrote a simple python program called printtree.py that can also be
+found in doc/investigation/Analysis_tools/callgraphs which does basically the same
+as tree2dotx but is a lot simpler and does not have the problem with similar
+function names. Here is an example usage of this tool, assuming you just copied
+it into your linux source tree:
+
+ cflow --omit-arguments --omit-symbol-names -i _ -b -m btrfs_file_llseek fs/btrfs/file.c \
+--symbol loff_t:type --symbol unlikely:wrapper | ./printtree.py | dot -Tsvg -o btrfs_llseek.svg
+
+Unfortunately I have to use this call to describe some bad behaviour that I am currently
+fighting -- I used the above line on other functions were it worked really well. Using it
+like this results in a call graph that does not start at btrfs_file_llseek, but at another
+function in this file: __btrfs_drop_extents() which does not seem to be related in any way
+with btrfs_file_llseek. The same thing happens, when I run the command on btrfs_file_mmap.
+
+This work is actually part of bigger problem that I am currently investigating -- if
+function pointers are used, then cflow is not able to resolve those and draw the subtree that
+is behind that function-pointer into the callgraph. Therefore a way needs to be found to
+resolve this, and one of the first steps I am taking here is to generate both graphs separaetly
+and then I want to see if the subtree is also reflected in the ftrace output.

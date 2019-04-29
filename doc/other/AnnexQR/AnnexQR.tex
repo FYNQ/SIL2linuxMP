@@ -1,0 +1,354 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% paper.tex = template for Real Time Linux Workshop papers
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[10pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage{balance}
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{multicol}
+
+% Use biblatex to manage references
+\usepackage[style=ieee,backend=biber]{biblatex}
+\addbibresource{refs.bib}
+
+\setlength{\paperheight}{297mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\voffset}{-12mm}
+\setlength{\topmargin}{0mm}
+\setlength{\headsep}{8mm}
+\setlength{\headheight}{10mm}
+\setlength{\textheight}{235mm}
+\setlength{\hoffset}{-4mm}
+\setlength{\textwidth}{166mm}
+\setlength{\oddsidemargin}{0mm}
+\setlength{\evensidemargin}{0mm}
+\setlength{\marginparwidth}{0mm}
+\setlength{\marginparpush}{0mm}
+\setlength{\columnsep}{6mm}
+\setlength{\parindent}{6mm}
+\setlength{\parskip}{2mm}
+
+\title{\LARGE
+Tools tailoring in IEC 61508-3 Ed 2 context
+}
+
+\author{\large
+Nicholas Mc Guire, Safety Critical Linux Working Group\\
+OSADL\\
+\vspace{8mm}
+safety@osadl.org \cite{embde:osadl}\\
+Andreas Platschek, OpenTech EDV Research GmbH\\
+Austria\\
+}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+
+ IEC 61508-3 Ed 2 introduced Annex-C which provides a property matrix for
+each phase of the safety related development. In this paper we outline a
+systematic approach to tailoring and introducing measures/techniques that
+fit the needs of a particular system development to achieve an overall safety
+related system with tolerable residual risk.
+
+ The methodology is applicable to IEC 61508 Ed 2 users directly or, as
+briefly shown in the context of ISO 26262 Ed 1, also to derivatives of 
+IEC 61508. While the method may at first seem to allow quantification of
+impact, we point out that any numeric values are strictly qualitative in
+nature and at most allow ordinal classifications.
+
+ This approach was developed in the context of OSADLs SIL2LinuxMP project
+striving to develop a GNU/Linux qualification route suitable for SIL2.
+\end{abstract}
+
+\begin{multicols}{2}
+\section{Introduction}
+
+ This proposed extension to IEC 61508-3 Ed 2 \cite{IEC615083} using 
+ ``Annex Q Methods tailoring`` as working title intends to mitigate 
+ the discrepancy between measures and techniques currently addressed 
+ in Annex A and B of IEC 61508-3 Ed 2 and actual safety related systems needs. 
+ The problem is though not simply about measures/techniques being
+ out-of-date but a more general approach to tailoring as this seems
+ mandatory for any reasonably complex system. 
+
+ IEC 61508-3 Ed 2 Clause 8 "Functional safety assessment" amongst others
+ notes that ``Selecting techniques from Annexes A and B does not guarantee
+ by itself that the required safety integrity will be achieved``. It then
+ goes on to note (see IEC 61508-3 Ed 2 8.3) the overall criteria that need
+ to be achieved for the complete set of measures and techniques:
+
+\begin{itemize}
+ \setlength{\itemsep}{1pt}
+ \setlength{\parskip}{0pt}
+ \setlength{\parsep}{0pt}
+ \item \emph{The consistency and the complementary nature of the chosen methods,
+       languages and tools for the whole development cycle;}
+ \item \emph{whether the developers use methods, languages and tools they fully
+       understand;}
+ \item \emph{whether the methods, languages and tools are well-adapted to the
+       specific problems encountered during development.}
+\end{itemize}
+
+ While it may seem from the title that this annex is focussed on the last
+ point, it is important to view the proposed procedural adjustments
+ under all three above criteria. Tailoring is a development life-cycle
+ level process and not to be done at a tool-by-tool level. 
+
+ The below requirements summary is further formalized in the Annex-QR
+ document. Any tailoring can only be done in context of the system---
+ specifically it needs to consider:
+
+\begin{itemize}
+ \setlength{\itemsep}{1pt}
+ \setlength{\parskip}{0pt}
+ \setlength{\parsep}{0pt}
+ \item Specification of scope in terms of phase properties 
+ \item Development of context, rational, understanding of initial measure
+ \item Impact analysis of tailoring in a systematic manner
+ \item Detection and mitigation of any deficits/gaps uncovered in a 
+       semi-formal manner
+ \item Information to all stakeholders affected by measure/technique change
+\end{itemize}
+
+ We note that the current intent is to address SIL1/2, if the proposed
+ measures are applicable unmodified for higher integrity classes is not
+ discussed due to the lack of practical experience in tailoring 
+ measures/techniques for SIL3 and 4.
+
+\textbf{Brief definitions}
+
+These definitions are specific to this proposal and are not
+considered generally established. The full definitions are to be
+ found in Annex-QR.
+
+ \begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \setlength{\parsep}{0pt}
+  \item Property matrix: view 61508-3 Ed 2 Annex-C properties as matrix per 
+        phase
+  \item Property coverage: method contributions to properties for a
+        particular phase
+  \item Reference matrix: 61508-3 Ed 2 Annex-A tables mapped in a weighted
+        manner to properties for "typical" measure/technique selection set. 
+ \end{itemize}
+
+\section{Objectives and application}
+
+The objectives strive to cover the tailoring of methods but
+ensure that the overall-impact "big picture" is not disrupted
+by measures/techniques that are \textbf{not} independent.
+The objectives 1-3 apply to measures/techniques tailoring,
+objective 4 applies to new measures/techniques in addition to 1-3.
+
+\begin{enumerate}
+ \setlength{\itemsep}{1pt}
+ \setlength{\parskip}{0pt}
+ \setlength{\parsep}{0pt}
+ \item Fit the software safety and assurance requirements
+ \item Achieve objectives of tailored methods
+ \item Provide a consistent set at a defined rigor
+ \item Consider qualification issues (tools and competence)
+\end{enumerate}
+
+ These objectives now need to be translated into general 
+tailoring process requirements as well as adequate assurance of the
+same.
+
+ The starting point is to specify/justify the property matrix or, if
+possible, use Annex-C ,,as-is`` in form of a reference matrix from 
+assumed ``typical`` method sets. For the tailored measure/technique
+the key issue is to allow an evaluation of the changes introduced, more
+so of course for new measures/techniques. The process proposed now
+essentially takes the properties outlined in Annex-C of IEC 61508-3 Ed2
+as a basis. For the specific phase the measure/technique adjustment is 
+to take place in, a ``calibration`` is done first. The evaluation of 
+tailoring is then done by comparing the initial weighted property set
+with the tailored version. 
+
+ In our example we are assuming that Table C.1 would be applied to 
+a pre-existing software element, and the retro-design specification can not
+utilize only described methods, respectively can not satisfy all of the
+anticipated properties. The weighting used is without formality as it 
+intends to uncover gaps not to be treated as a quantification proper.
+The weighting is a mapping against rigor with $R1 == 3$, $R2 == 6$ and $R3 ==
+10$. This reference is now established based on the contributions shown in
+Table \ref{table:TableC1_potentials}. If a property can only be partially 
+applied then the weighting would need to be reduced further, e.g. by 
+assigning scores of 1,2,4 for such measures/techniques.
+\end{multicols}
+
+\begin{table}[tbp] %top of page
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+\hline 1a  & R1   & R1/2  & R1/2/3 & R1/2   & -    & R1/2 \\
+\hline 1B  & R1   & R1/2/3& R1/2/3 & -      & -    & R3   \\
+\hline 2   & R1   & -     & -      & -      & -    & -    \\
+\hline 3   & -    & R1    & -      & R1     & R1   & R1   \\
+\hline 4   & R1/2 & R1/2  & R2     & R1     & R1   & R1/2 \\
+\hline
+\end{tabular*}
+\caption{IEC 61508-3 Ed 2 Table C.1 (simplified) - potential rigor for properties}
+\label{table:TableC1_potentials}
+\end{table}
+
+\begin{multicols}{2}
+ As the target system in the example is assumed to be SIL2 utilizing
+pre-existing software and the retro-design documentation thus can not 
+claim contribution for ``Freedom from intrinsic specification faults``,
+the contribution weighting is set to 0 for this particular property. The
+resulting Table \ref{table:TableC1_gap} thus shows this de-rating in the
+context of a tailored measure/technique set. The tailoring selected 
+``semi-formal methods`` which is highly-recommended for SIL2, rather 
+than ``formal-methods`` (see IEC 61508-3 Ed 2 table A.1 1b). 
+The Total row shows a clearly visible gap, which is then indicated in the respective Gap row.
+\end{multicols}
+
+\begin{table}[tbp]
+\begin{tabular*}{16.9cm}{|p{1.8cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+\hline 1a     & 1 & 1  & NA     & 1   & - & 1 \\
+\hline 2      & 3 & -  & -      & -   & - & - \\
+\hline 3      & - & 3  & -      & 3   & 3 & 3 \\
+\hline 4      & 3 & 3  & NA     & 3   & 3 & 3 \\
+\hline Rank   & 7 & 7  & 0      & 7   & 6 & 7 \\
+\hline
+\hline Ref .  & 9 & 9  & 6      & 9   & 6 & 9 \\
+\hline
+\hline Gap    & 2 & 2  & 6      & 2   & 0 & 2 \\
+\hline
+\end{tabular*}
+\caption{IEC 61508-3 Ed 2 Table C.1 - coverage gap for specific project}
+\label{table:TableC1_gap}
+\end{table}
+
+\begin{multicols}{2}
+Even though table A.1 was "applied", the system is clearly not sound due to the non-coverage of intrinsic design faults. This gap is now to be 
+mitigated by introducing an additional method that has the ability to 
+uncover such intrinsic design faults (e.g. a suitable exploratory system
+analysis method like HAZOP \cite{HAZOP}) or if such a measure is not available the design
+would need to be abandoned. The resulting Table
+\ref{table:TableC1_gap_mitigate1} shows the evaluation of the 
+design phase with the additional measure applied.
+\end{multicols}
+
+\begin{table}[tbp]
+\begin{tabular*}{16.9cm}{|p{1.8cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+\hline 1a     & 1  & 1  & NA  & 1   & - & 1  \\
+\hline 2      & 3  & -  & -   & -   & - & -  \\
+\hline 3      & -  & 3  & -   & 3   & 3 & 3  \\
+\hline 4      & 3  & 3  & NA  & 3   & 3 & 3  \\
+\hline 5      & 3  & 3  & 3   & 3   & 0 & 3  \\
+\hline Rank   & 10 & 10 & 3   & 10  & 6 & 10 \\
+\hline
+\hline Total  & 9  & 9  & 6   & 9   & 6 & 9  \\
+\hline
+\hline Gap    & 0  & 0  & 3   & 0   & 0 & 0  \\
+\hline
+\end{tabular*}
+\caption{IEC 61508-3 Ed 2 Table C.1 - 1st level coverage-gap mitigation}
+\label{table:TableC1_gap_mitigate1}
+\end{table}
+
+\begin{multicols}{2}
+ As the gap is not fully mitigated it may be necessary to include further
+measures and techniques or select measures that can provide a higher
+contribution (e.g. R2), as usual the alternative is to justify the
+divergence from IEC 61508 Ed 2 in the appropriate safety management plan.
+
+ The approach described is applicable to derived standards by ,,reverse
+engineering´´ via IEC 61508-7 Ed 2 and the respective tables in part 3 annex
+C. As an example Figure \ref{fig:workflow} shows the tailoring of ``limited use
+ of pointers`` from ISO 26262-6 table 9 to ``well specified use of pointers``
+ schematically as a conceptual overview. 
+
+\end{multicols}
+
+\begin{figure}[htb]
+        \begin{minipage}{0.25\textwidth}
+        \begin{enumerate}
+         \item Map back to 61508
+         \item Reverse engineer intent of method
+         \item Determine adequate property matrix
+         \item Adjust method/properties to context
+         \item Manage dependencies of change
+         \item Perform impact analysis (including competence)
+         \item Document and justify it all 
+        \end{enumerate}
+        \end{minipage}
+        \hfill
+        \begin{minipage}{0.70\textwidth}
+         \includegraphics[width=12cm]{share/images/AnnexQR/AnnexQR_workflow.eps}
+         \caption{Tailoring applied in the context of 61508-3 Ed 2 Annex A/B} 
+         \label{fig:workflow}
+        \end{minipage}
+\end{figure}
+
+\begin{multicols}{2}
+
+\section{Conclusion}
+
+ Adjustment of measures/techniques is a common problem in safety-life-cycle
+ management. With Annex-C of IEC 61508-3 Ed 2 a basis for a formal process
+ of tailoring and introduction of measures/techniques is available. The
+ overall process is proposed as an informative annex to IEC 61508-3.
+
+ The key points are to encapsulate such tailoring in a systematic, and
+ verifiable approach so that measures and techniques necessary to
+ achieve adequate safety of systems utilizing novel technology or
+ novel design methodologies.
+
+ The approach hinges on the ability to derive objectives/intent of IEC 61508
+ Ed 2 measures/techniques sets outlined in Annex A/B, through application of
+ property matrices derived from Annex-C.
+ With a well defined, verifiable process one can ensure, with tolerable
+ uncertainty, that a systematic approach to derive project specific
+ sets of measures/techniques, is in place, minimizing the risk of
+ adversely impacting system safety.
+
+ The detailed requirements and procedural specifications as well as suitable
+ (informative) examples are proposed as an additional annex to the upcoming
+ IEC 61508 Ed 3.
+
+\printbibliography
+
+\end{multicols}
+
+\end{document}

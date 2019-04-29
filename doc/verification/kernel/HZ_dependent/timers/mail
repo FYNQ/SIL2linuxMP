@@ -1,0 +1,27 @@
+
+script: none
+        fallout of the jiffies patch as some were
+        concerned about the performance impact of 
+        using msecs_to_jiffies rather than constants
+        directly. 
+
+config: all
+
+file:
+ 0001-time-move-timeconst.h-into-include-generated.patch
+ 0002-time-refactor-msecs_to_jiffies.patch
+ 0003-time-allow-gcc-to-fold-constants-when-possible.patch
+ usecs_to_jiffies rerun:
+ 0001-time-refactor-usecs_to_jiffies.patch
+ 0002-time-allow-gcc-to-fold-constants-when-possible.patch
+
+
+mail: time:
+ --to="Michal Marek <mmarek@suse.cz>" --cc="Masahiro Yamada <yamada.m@jp.panasonic.com>" --cc="Sam Ravnborg <sam@ravnborg.org>" --cc="Thomas Gleixner <tglx@linutronix.de>" --cc="H. Peter Alvin <hpa@zytor.com>" --cc="Joe Perches <joe@perches.com>" --cc="John Stultz <john.stultz@linaro.org>" --cc="Andrew Hunter <ahh@google.com>" --cc="Paul Turner <pjt@google.com>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ V3 May 18 2015
+ usecs cleanup: May 28 2015
+
+accepted in tip:
+ May 19 2015

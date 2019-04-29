@@ -1,0 +1,14 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=dff0493687d37474f308ca6a56402c51ae910965
+                     https://syzkaller.appspot.com/bug?id=316ecfd071c79a4654861c1cf6a93d4ac0693de0
+                     https://syzkaller.appspot.com/bug?id=75fe6df4627d7e49fca2e0a73dfc12f5fac4588f
+                     https://syzkaller.appspot.com/bug?id=6e5e224656a49e9167742ed797391bad751c812a
+                     https://syzkaller.appspot.com/bug?id=b483094b9c1fb271ba62b14bdf05b5dd7506530c
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/904111/
+
+Assessment: Underlying CLC-socket released before SMC-socket is released
+Defect-type: Bad Access (Read)
+Confidence: high
+Locality: interprocedural
+Rationale: smc_tcp_listen_work calls sock_release which sets sock->ops = NULL; where lsmc->clcsock is passed for sock. In smc shutdown, kernel_sock_shutdown(smc->clcsock, how); get's called. This calls sock->ops->shutdown(sock, how); internally, while sock->ops was already set to NULL. So the fix is to delay the release of the CLC-socket, because we have a bad read otherwise. So this defect is 'Bad Access (Read)'
+
+CWE-826: Premature Release of Resource During Expected Lifetime

@@ -1,0 +1,16 @@
+
+* put "abcdefg" into a file in /tmp/ named junk
+* write a c-file that
+  - opens this file (with all necessary error checking)
+  - closes it properly after it is no longer eneded
+  - allocates a buffer of 4kB dynamically using malloc 
+  - initializes this buffer to 0
+  - frees the buffer after it is no longer in use
+  - reads the contetn of /tmp/junk into the allocated buffer
+    o ensuring that signals are cought
+    o ensuring that the entire file is read even if the read is
+      interrupted
+  - prints the content of the file to standard out.
+* the following calls are to be used (possibly more)
+  - open/close, malloc/free, memset, and read
+  - the buffer shall be large enough to accomodate one page of memory

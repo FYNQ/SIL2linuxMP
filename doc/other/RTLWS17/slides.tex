@@ -1,0 +1,509 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={pBseq: probabilistic buffer-swapping sequence locks},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={RTLWS17 StoCo},%
+	pdfkeywords={probabilistic locking}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{pBseq: probabilistic buffer-swapping sequence locks}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context - seqlocks and RT
+\item Alternatives
+\item pBseq
+\item Entropy harvesting
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+\begin{frame}[fragile]
+\frametitle{sequence locks overview}
+\begin{verbatim}
+single writer:          multiple readers:
+
+                        unsigned seq_start, seq_end;
+                        do {
+                                seq_start = seq;
+  data1 = ...;                  local1 = data1;
+  data2 = ...;                  local2 = data2;
+  seq = seq + 2;                seq_end = seq;
+                        } while (seq_start != seq_end
+                                 || seq_start % 2);
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{sequence locks properties}
+
+\begin{itemize}
+ \item Writer never blocks on reader (no writer starvation)
+ \item Reader may spin on writer (but no reader starvation)
+ \item Multiple readers permitted
+ \item Single writer (multi-writer -$>$ by locks)
+ \item Writers preferred over readers
+\end{itemize}
+
+ Sequence locks have been in use since the late 2.5 kernel series, 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{The seqlock problems for RT}
+
+\begin{itemize}
+ \item Reader retries are not bounded - even though generally short
+ \item Anonymous locks do not permit boosting 
+ \item Readers/writers can't be boosted -$>$ unbounded delays on writer preemption
+ \item Long spinning readers -$>$ cache impact
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Current mitigation}
+
+\begin{itemize}
+ \item Basic options
+  \begin{itemize}
+   \item Try to add owner concept to sequence locks
+   \item Revert to boostable locks 
+  \end{itemize}
+ \item 1st option would be complex and unnecessary for non-RT
+ \item 2nd is simple but limits scalability of RT
+  \begin{itemize}
+    \item write\_seqlock: grabs the seqlock spin\_lock (multiple writer
+          serialization)
+    \item read\_seqbegin: spin\_lock(\&sl-$>$lock); spin\_unlock(\&sl-$>$lock);
+          so it is bostable now.
+  \end{itemize}
+\end{itemize}
+
+ No real mitigation in the current RT patch-set - the  its more a workaround.
+
+\end{frame}
+
+\section{Alternatives}
+\begin{frame}[fragile]
+\frametitle{Alternative mitigation: replication}
+
+\begin{itemize}
+ \item SeqLocks are unbounded due to possible writer preemption
+ \item Mitigation: replicated data
+ \item Implementations: 
+  \begin{itemize}
+   \item seqcount\_latch (fast ktime and in latch\_tree\_OP)
+   \item Suitable for non-atomic modifications
+   \item Prime motivation: unconditional lookups e.g. NMI context
+  \end{itemize}
+\end{itemize}
+
+ For the NMI case data duplication is sufficient. This also could solve some
+of the RT issues but its not a simple replacement (code-level) for seqlocks.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Concept of seqcount]\_latch}
+
+\begin{itemize}
+ \item Maintain replicated data - data[0]/data[1]
+ \item Redirect readers to stable copy
+ \item Use LSB of sequence to select data buffer
+ \item Non-probabilistic approach - redirection is deterministic
+ \item Retry probability is assumed to be negligible due to preemption
+ \item Worst-case: still unbounded - lockstep update/read possible
+\end{itemize}
+
+ Lockstep behavior on larger multi-core is actually possible since cross-core
+delays can be quite large.
+
+\end{frame}
+
+\section{pBseq}
+\frame{
+\frametitle{pBseq probabilistic buffer-swapping sequence locks - overview}
+
+\begin{center}
+\includegraphics[width=8cm]{bseq.png}
+\end{center}
+}
+
+\begin{frame}[fragile]
+\frametitle{Concept of pBseq}
+
+\begin{itemize}
+ \item Maintain replicated data - data[NUM\_REPLICA]
+ \item Probabilistic approach - redirect readers to random copy
+ \item Use inherent nondeterminism to select data copy
+ \item Retry probability is statistically bounded even in the tight-loop
+ \item Data copying on the read-side - its more of an IPC than a lock
+ \item Worst-case: bounded - no lockstep update/read 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{pBseq parameters}
+
+\begin{itemize}
+ \item Number of replicas 
+ \item Data array size 
+ \item Treatment of index 
+  \begin{itemize}
+   \item -$>$ collision avoidance (seqcount\_latch)
+   \item -$>$ lockstep avoidance
+  \end{itemize}
+ \item Memory model of architecture
+  \begin{itemize}
+   \item TSO: no rmb()/wmb() needed (no shared writable data)
+   \item non-TSO: barriers needed 
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Implementation on TSO systems}
+
+\begin{center}
+\footnotesize{
+\begin{verbatim}
+Writer:                          Reader:
+
+                                 static unsigned int idx = 1; 
+for (b = 0; b < NUM_REP; b++) {  idx -= randbit; 
+  p = &seq.bseq[b];              do { 
+  p->s++;                          lp = &seq.b[(--idx)%NUM_REP]; 
+  for (d = 0; d < D_SIZE; d++){    lseq = lp->s; 
+    randbit=(~randbit);            for (d = 0; d < D_SIZE; d++){ 
+    p->data[d] = ...;                ldata[d] = lp->data[d]; 
+    randbit=(~randbit);            }        
+  }                                randbit=(~randbit);
+  p->s++;                        } while (lseq%2 || lseq!=lp->s);
+}                                      
+\end{verbatim}}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Implementation on non-TSO (ARM/PPC)}
+ 
+\begin{itemize}
+ \item Failure rate is actually quite small (10E-7/call) 
+ \item Memory barriers mandatory and expensive
+ \item Works - but no systematic testing yet 
+ \item Performance issues and optimization open
+ \item Unclear if a barrier free version is actually possible
+\end{itemize}
+ 
+ Not done yet - the distributions look more or less the same, but there are
+rare failures if there is a barrier free mitigation is not yet clear - still working on basics here...
+
+\end{frame}
+
+\frame{
+\frametitle{The retry lockstep problem}
+
+\begin{itemize}
+ \item Temporary lockstep behavior possible
+ \item Even short lock-stepping could have significant cache side-effects
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=8cm]{Phenom-2X_lockstep.png}
+%\includegraphics[width=8cm]{AMD-phenom2x_4B_3R_idle_R_vs_NR.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Mitigations solution-space}
+ 
+\begin{itemize}
+ \item Defined writer start conditions and inverted read access direction
+ \item Defined writer start conditions and fixed offsets (seqcount\_latch)
+ \item Use of random index (symmetry-breaking)
+ \item Larger replica arrays
+ \item Execution interleaving 
+ \item System load
+\end{itemize}
+ 
+ ...and any combination of the above
+}
+
+\begin{frame}[fragile]
+\frametitle{Defined access direction comparison}
+
+\begin{center}
+\includegraphics[width=5cm]{i7-8core_4B_3R_idle_reader_direction++.png}
+\includegraphics[width=5cm]{i7-8core_4B_3R_idle_reader_direction_detailed++.png}
+\end{center}
+
+The distribution indicates that there are very long lockstep sequences
+possible in tight-loop runs.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Defined index offset comparison}
+\begin{center}
+\includegraphics[width=7cm]{i7-8core_4B_3R_idle_reader_index.png}
+\end{center}
+\begin{itemize}
+ \item unsigned int idx=1; -$>$ lp = \&seq.bseq[(--idx)%NUM\_REP];
+ \item unsigned int idx=0; -$>$ lp = \&seq.bseq[(--idx + 1)%NUM\_REP];
+\end{itemize}
+
+\end{frame}
+
+\section{Inherent randomness}
+\begin{frame}[fragile]
+\frametitle{Non-determinism}
+
+\begin{itemize}
+\item Explicit random numbers
+ \begin{itemize}
+  \item Possible but too expensive 
+ \end{itemize}
+\item Utilize the asynchronity of system
+ \begin{itemize}
+  \item Non-synchronized race on global var
+ \end{itemize}
+\item Utilize the history of the system
+ \begin{itemize}
+  \item Static declaration index variable
+ \end{itemize}
+\end{itemize}
+
+ A reliable entropy source suitable for low-level algorithms to ensure
+symetry breaking is not only usable for pBseq/pWCS but is a pre-requisite to
+bring probabilistic solutions to low-level algorithms in general.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Entropy harvesting - randbits}
+
+Core of the essed.c
+
+\begin{verbatim}
+unsigned int coin;
+
+Thread A              Thread B
+                        unsigned int draw[2];
+  while(active){        drwa[0]=coin;
+    coin=~coin;         draw[1]=coin;
+                        if(draw[0]<draw[1])
+                          inbuf|=(1<<pos);
+                        else
+                          inbuf&=~(1<<pos);
+                        pos++;
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Entropy harvesting - state history}
+\begin{verbatim}
+<       static unsigned int idx=1;
+---
+>       unsigned int idx=1;
+\end{verbatim}
+\pause
+\begin{center}
+\includegraphics[width=5cm]{Xeon-E7-8870_4B_idle_static_vs_1.png}
+\pause
+\includegraphics[width=5cm]{i3-2350M_4B_3R_idle_static_vs_1.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Entropy insertion points}
+
+\footnotesize{
+\begin{center}
+\begin{verbatim}
+ int idx <----- idx = randbit;
+         <----- static int idx = 0;
+         <----- idx -= randbit;
+ do {
+         lp = &seq.bseq[(--idx)%NUM_REPLICA]; <--- +randbit
+         lseq = lp->s; 
+         for (d = 0; d < DATA_SIZE; d++) {
+                 ldata[d] = lp->data[d];
+                   <--------------------randbit=(~randbit); 
+         }       
+           <----------------------------randbit=(~randbit); 
+ } while (lseq%2 || lseq != lp->s);
+\end{verbatim}
+\end{center}}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Key problem - where to insert entropy}
+
+\begin{center}
+\includegraphics[width=5cm]{Xeon-E7-8870_B128_d-i_w0_r3_load.png}
+\pause
+\includegraphics[width=5cm]{Xeon-E7-8870_B128_d-i_w0_r3_load_idx.png}
+\end{center}
+
+Looking at the retrydistribution in conjunction with the index distribution
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Worst-case: minimal delays + idle system}
+
+\begin{center}
+\includegraphics[width=5cm]{i3-2350M_worl_loop_impact_4B_32B.png}
+\pause
+\includegraphics[width=5cm]{i3-2350M_4B_3R_idle_vs_load8.png}
+   \end{center}
+
+Exactly one worst case scenario -$>$ exhaustive testing possible ?
+
+\end{frame}
+
+\section{Conclusions}
+\begin{frame}[fragile]
+\frametitle{Current "best" code}
+
+\footnotesize{
+\begin{center}
+\begin{verbatim}
+  static unsigned int idx=1;
+  for (n = 1; n <= N; ++n) {
+          idx += randbit;
+          do {
+                  lp = &seq.bseq[(--idx)%NUM_REPLICA];
+                  lseq = lp->s;
+                  for (d = 0; d < DATA_SIZE; d++) {
+                          ldata[d] = lp->data[d];
+                  }
+                  randbit=(~randbit); 
+          } while (lseq%2 || lseq != lp->s);
+\end{verbatim}
+\end{center}}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Properties of pBseq}
+
+\begin{itemize}
+ \item Freshness: as good as spinlocks/mutexes
+ \item Context separation: reader/writer lock-free/wait-free always
+ \item Performance: Statistically bounded retries
+ \item Worst Case: 
+  \begin{itemize}
+   \item Idle-system
+   \item Tight-loop
+   \item Sall data 
+   \item -$>$ exhaustive testable worst case
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item Related: pWCS and similarities with sequcount\_latch
+ \item pBseq is more of an IPC mechanism than a lock (copying semantics)
+ \item Exhaustive testing of worst-case possible 
+ \item Simple inherent entropy harvesting is usable in low-level algorithms
+ \item Symmetry breaking can be implemented in a highly reliable manner -$>$ robust guarantees on retries
+ \item Using inherent non-determinism in a systematic form (code wise) is still
+an open issue
+ \item The code sensitivity to very small changes is large - making the evaluation of the code very hard.
+\end{itemize}
+
+We think its worth digging deeper - synchronization based on robust
+statistical properties may be a scalable alternative to deterministic
+locking.                                                                        
+
+\end{frame}
+
+\end{document}

@@ -1,0 +1,145 @@
+\section{SIL2 Configuration Index}
+
+ The following is the initial Configuration Item List. The \gls{ci} List is 
+ maintained in a separate (living) document under \gls{cm} (see below).
+
+\subsection{Naming convention for \gls{ci}s}
+
+ Names of documents assigned a \gls{ci} are formed by dash separated fields as
+ outlined below - e.g. \gls{cmp}-SIL2-OSADL (this file):
+
+\begin{table}[ht]
+\begin{tabular*}{13.7cm}{|p{1.2cm}|p{3,2cm}|p{8,6cm}|}
+\hline Example & Field & Description  \\
+\hline \gls{cmp} & Acronym & Document Acronym \\
+\hline SIL2 & Name & Project name or acronym \\
+\hline \acrshort{osadl} & Name & Division/Organization short name or acronym \\
+\hline 
+\end{tabular*}
+\end{table}
+
+ For source code the aggregated archive (release) version of the \gls{ci} shall follow this naming convention but it is \emph{not} applied to the individual files.
+
+ Note on \gls{git}: Each document revision is to be tagged in \gls{cms} in a way 
+ allowing to determine what revision release/revision it represents - 
+ ideally the tags are identical to document names (though this is at 
+ the discretion of the \gls{cm} for practical purposes).
+
+\subsection{Initial \gls{ci}s}
+%bosao: Could be considered as input/output planning of Safety Plan.
+
+ This initial \gls{ci} list is roughly structured along the waterfall model of a 
+ open-source based development (requirement -$>$ selection -$>$
+ integration). If a \gls{ci} is to be added this is to go through the \gls{ccb}. If a 
+ \gls{ci} is split this may need to go through the \gls{ccb} as well. \\
+ \textbf{simplified procedure} If a \gls{ci} is extended by a \gls{ci} that is 
+ entirely a subset/subsystem during the software \gls{dlc} (e.g.  the 
+ introduction of modeling as a separate \gls{ci} associated with one of the
+ initial \gls{ci}s only) then this introduction can be authorized by the CM 
+ and QA (that is both have to agree) without invoking the \gls{ccb}.
+
+ This initial set of \gls{ci}s includes the mandatory set of \gls{ci}s given in
+ 61508-3 Ed 2 6.2.3 sub-clause c) though not all may be in a separate
+ \gls{ci}.
+
+\begin{itemize}
+\item Generic Plans
+ \begin{itemize}
+ \item Project Plan: PP-SIL2-OSADL 
+ \item Software Configuration Management Plan (this document):
+       \gls{cmp}-SIL2-OSADL 
+ \item Software Quality Management Plan: QMP-SIL2-OSADL 
+ \item Safety Management Plan: \gls{smp}-SIL2-OSADL
+ \item System Development Plan: SDP-SIL2-OSADL
+%QGylstorff: SDP is missing 
+ \item Project Life Cycle Environment Configuration Index: \gls{eci}-SIL2-OSADL
+ \end{itemize}
+\item Phase Plans
+ \begin{itemize}
+ \item Technology Investigation Plan: \gls{tip}-SIL2-OSADL 
+ \item Selection \& Evaluation Plan: \gls{sep}-SIL2-OSADL
+ \item Prototype Implementation Plan: \gls{pip}-SIL2-OSADL
+ \end{itemize}
+\item Specific Plans
+ \begin{itemize}
+ \item Software Selection Plan: \gls{ssp}-SIL2-OSADL
+ \item System Requirements Specifications: \gls{srs}-SIL2-OSADL
+ \item System Software Requirements Specifications: \gls{ssrs}-SIL2-OSADL
+ \item Software Design Specification: \gls{sds}-SIL2-OSADL
+ \item Software Source Code - as tagged versions in \gls{git}
+ \item Software Verification Plan: \gls{svp}-SIL2-OSADL
+ \item Software Assurance Data: \gls{sad}-SIL2-OSADL
+ \end{itemize}
+\item Phase outputs
+ \begin{itemize}
+ \item Technology Investigation Report: \gls{tir}-SIL2-OSADL
+ \item Process Specification Report: \gls{psr}-SIL2-OSADL
+ \item System Integration Report: \gls{sir}-SIL2-OSADL
+ \item Certification Data Package: \gls{cdp}-SIL2-OSADL
+ \end{itemize}
+\end{itemize}
+
+  Note that some \glspl{ci} may be merged for final delivery if found to be
+ more effective. Essentially \acrshort{iec}~61508~Ed~2 does not put formal
+ requirements on document structure other than they be:
+ \begin{itemize}
+  \item be accurate and concise;
+  \item be easy to understand by those persons having to make use of it;
+  \item suit the purpose for which it is intended;
+  \item be accessible and maintainable.
+ \end{itemize} [\acrshort{iec}~61508-1~Ed~2~5.2.6]
+
+ ISO 9001 related base documents
+\begin{itemize}
+ \item Quality Plan: \acrshort{qp}-OSADL
+ \item Quality Objectives: \acrshort{qo}-OSADL
+ \item Quality Manual: \acrshort{qm}-OSADL
+\end{itemize}
+
+  These documents do not constitute a claim of ISO 9001 Ed 4 2008
+ conformance.
+ 
+\textbf{Rational}
+
+ \glspl{ci} need not be large nor of equal size. \gls{ci} allocation is based on 
+ three tenets - cohesion, coupling and dynamics. 
+
+ \begin{itemize}
+  \item Cohesion: How strongly are elements of the \gls{ci} internally related 
+        to each other and how well can a change impact be confined to the 
+        \gls{ci}. A well chosen \gls{ci} is a "\gls{fcu}" (Fault Containment Unit) ideally.
+  \item Coupling: \glspl{ci} are never independent, there is always some coupling,
+        we strive to make this coupling as explicit as possible. Coupling 
+        of \glspl{ci} should be documented in the dependency section of a \gls{ci} (or 
+        \gls{ci} Design in the case of source code, respectively interface 
+        documentation/specification). Coupling (dependencies) are used
+        to support change impact analysis. 
+  \item Dynamics: If a \gls{ci} has a too high change rate it is hard to ensure 
+        consistency due to fatigue related effects or reviewing the same 
+        document over and over, thus if the dynamics of a \gls{ci} is expected
+        to be high it should be split so as to reduce the dynamics (change
+         rate and review frequency).
+ \end{itemize}
+
+ Explicitly we note that size is not a major concern in this project as the 
+ overall project is relatively small and thus partitioning of \glspl{ci} due to 
+ size and internal complexity is not seen to be necessary at this point. 
+ If however PR-correlations, analysis and reviews show that the internal 
+ complexity of a \gls{ci} is in fact too high it shall be split so as to reduce
+ the complexity to a manageable level. 
+
+\subsection{\gls{ci} reviews}
+\label{sec:cireviews} 
+ The initial list of \glspl{ci} is to be approved by \gls{pm},\gls{sm},\gls{cm},\gls{qa}.
+ \vspace{0.5cm}
+
+ The list of \glspl{ci} (initial and changes) is to be brought to the
+ attention of \gls{ca}.
+ \vspace{0.5cm}
+
+ The list of \gls{ci}s is to be periodically reviewed collaboratively by 
+ PM,SM,CM and \gls{qa}. 
+ \vspace{0.5cm}
+ 
+ \gls{ci} reviews are to be under CM.
+ \vspace{0.5cm}

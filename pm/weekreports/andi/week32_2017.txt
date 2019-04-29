@@ -1,0 +1,57 @@
+07.08
+
+	2h HAZOP Session:
+		->  IPC Setup
+
+	4h started to work on SIL2LinuxMP/src/HAZOP/TODO_18
+	   this first part covers the capabilities of seccomp.
+
+	3h CM: generate weekly list of open patches that need attention;
+		 merge and review patches
+
+08.08: 8h session @bullendorf
+
+	HAZOP Session:
+		-> IPC send
+
+	Infrastructure work
+
+09.08:
+	4h HAZOP Session:
+		-> IPC receive
+		-> IPC Setup -- cleanup session; after we were done with send
+			and receive, we noticed that it would have been better
+			to do Setup after send and receive and thus decided to
+			go over Setup again.a
+
+	2h Review of HAZOP tables
+		->  write patch on IPC send/No
+
+10.08: 8h session @bullendorf
+
+	-> HAZOP session:
+		.) IPC disable
+
+	-> discussion of HD3 experience @summserschool in lzu + 
+	   lessons learned.
+	-> next steps
+	-> Hardware selection for showcase
+
+11.08:
+
+	4h HAZOP session:
+	 	-> mq_timedsend()
+		-> mq_timedreceive()
+
+	4h check patches
+		-> rewrite git hooks from last week into a little tool
+		   that does the same checks on a range of commits so I can
+		   check a number of commits in a branch before merging.
+
+		-> add new checks to find out if fixes tags are used and
+		   if a proper subject line is there.
+
+	1h write patches that fix up the inidcations for IPC send -- most
+		indications only work indirectly, e.g. that the receiver
+		detects the deviation and only the fact that the receiver
+		did not send a response is detected at the sender side.

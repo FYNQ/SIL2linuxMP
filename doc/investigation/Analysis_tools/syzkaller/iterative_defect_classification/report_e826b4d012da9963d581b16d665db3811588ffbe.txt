@@ -1,0 +1,13 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=e826b4d012da9963d581b16d665db3811588ffbe
+Bug fix commit:      https://patchwork.ozlabs.org/patch/873096/
+
+Assessment: While rcu_lock() is active, you must not sleep.
+Defect-type: Ressource Usage
+Confidence: medium
+Locality: interprocedural
+Rationale: While an RCU lock is held the code is allowing allocations to sleep (by not setting GFP_ATOMIC). This is violates the RCU regulations. Since RCU is a kind of locking mechanism and the defect is in a critical section, it has type Ressource Usage.
+
+
+Notes: I found only the patch for linux next. In 4.17 the patch is in __rds_conn_create instead of __rds_conn_path_init, but the change is the same.
+
+No matching CWE found

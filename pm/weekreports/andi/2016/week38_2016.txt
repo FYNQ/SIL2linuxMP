@@ -1,0 +1,118 @@
+19.09. & 20.09.:
+
+Reading: "Think Bayes" (http://greenteapress.com/wp/think-bayes/)
+
+	 "Data Science and Big Data Analytics: Discovering, Analyzing,
+	  Visualizing and Presenting Data " 
+
+As the discussion on tags came up on the mailing list I looked into it a
+little.
+
+Looking at all patches the percentage of patches with a Reviewed-By or
+Acked-By is rather low (up to 4.8-rc1 I get 654932 non-merge commits,
+out of which 148931 have either an Acked-By or Reviewed-by, that's also
+about 22% too) BUT if you look at the trend over
+time, there is an increased usage over time, I plotted the percentages
+for each month, you can find the plots here (Sorry, that the labels overlap
+the x-axis):
+
+http://opentech.at/taginfo/
+
+the Acked-bys go up steadily from 2005 to 2010 and then stand somewhere
+around 15%, the reviewed-bys started in June 2007, and since then went up
+to ~30% nowadays.
+
+So of course the tags were not used before their introduction... I also
+dug out the percentage of patches that have a Acked-By OR a Reviewed-By
+for v4.4..v4.7 and that's ~32% so that is already better.
+
+The third plot are sign-offs, those are used in 99% of the patches (those
+include self-sign-offs, so I did not dig out the patches that got at least
+one Signed-Off-By by someone else but the author.
+
+So this gradually increasing of usage is one Problem of why just looking at
+the percentage is imho not enough.
+
+
+Signed-Off-By by someone else (not the author), from our database can easily
+be extracted for each patch:
+
+occasions       Number of Sign-Offs     in percent
+652247          1                       99.59% of the patches have at least Signed-Off-By
+527981          2                       80.6% of all patches have at least two Signed-Off-By
+158304          3                       24.17% have at least 3 Signed-Off-By
+26163           4                       3.99% have at least 4 Signed-Off-By
+4138            5                       ...
+720             6
+
+So that is not too bad -- 80.6% have been signed-off-by (and thus reviewed) at
+least one person other than the author.
+
+I probably should do the subsystem based analysis soon... ==> later this week?
+
+21.09.:
+
+session@Bullendorf
+
+22.09.:
+
+add subsystem tags to the commits database, and use a set of bash/R scripts
+to plot the data.
+
+Reading: "Think Bayes"
+
+23.09.:
+
+Today the run of build_commits_db.py with subsystems finally finished, so I
+could extract the usage of reviewed-by and acked-by, here is the results for
+some subsystems (this is for a "git log --all"):
+
+SUBSYS		NR. commits	nr. with (rb OR ab)	Percent
+			
+ARCH		120743		25432			21.0629187613361
+ARCH_x86	24901		5066			20.3445644753223
+ARCH_ARM	41000		11795			28.7682926829268
+ARCH_ARM64	3433		1693			49.3154675211186
+ARCH_ALPHA	787		192			24.3964421855146
+ARCH_MIPS	8507		1168			13.7298695192195
+KERNEL		58771		12595			21.4306375593405
+IPC		1869		703			37.613697164259
+INIT		1043		304			29.1466922339406
+MM		21183		7628			36.0100080253033
+DRIVERS		335734		79527			23.6875026062299
+NET		115164		21250			18.4519467889271
+BLOCK		8505		1972			23.1863609641387
+
+Now, most of the subsystems are not that impressive, BUT one of the reasons
+is, that the tag usage picked up over time. This can be seen when the numbers
+are plotted over time. In the above numbers this is shown by the fact that
+ARM64 has a much higher tag-usage -- ARM64 is a much younger (introduced
+in 2012). So the question was, how is the usage of other subsystems, if only
+newer versions are considered? For that I redid the full run with
+
+	git log --all v4.0..v4.8-rc6
+
+with the following result:
+
+Subsystem	Nr. Commits	Nr with (rb OR ab)	Percent
+			
+ARCH		16303		5157		31.6322149297675
+ARCH_x86	3420		1105		32.3099415204678
+ARCH_ARM	6137		1959		31.9211341046114
+ARCH_ARM64	1775		857		48.2816901408451
+ARCH_ALPHA	43		23		53.4883720930233
+ARCH_MIPS	1480		263		17.7702702702703
+KERNEL		6075		1949		32.082304526749
+IPC		265		186		70.188679245283
+INIT		101		35		34.6534653465347
+MM		2778		1357		48.8480921526278
+DRIVERS		57525		19995		34.7588005215124
+NET		15926		3523		22.121059902047
+BLOCK		834		327		39.2086330935252
+
+a substantial increase can be seen in all subsystems, the exception again being
+ARM64 with a very slight decrease (-1%). So the trend is that tags to
+document reviews are used more and more. A more detailed investigation of the
+trend will be necessary, but as first indicator this is already really nice.
+
+This does however not include signed-off-by's which are used much more often.

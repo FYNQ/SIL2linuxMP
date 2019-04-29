@@ -1,0 +1,151 @@
+Function Name: write()
+API Summary ID: API_9
+Status: Incomplete
+LTP tests:
+	./ltp/testcases/kernel/syscalls/write/write01.c
+	./ltp/testcases/kernel/syscalls/write/write03.c
+	./ltp/testcases/kernel/syscalls/write/write04.c
+	./ltp/testcases/kernel/syscalls/write/write05.c
+	
+Expected Tests:
+	1> good case
+		1.1) nbytes are written from the buffer to the file associated
+		     with the open file descriptor at the current file offset.
+		1.2) number of written bytes is returned.
+		1.3) current file offset is advanced by nbytes.
+		1.4) If the resulting file offset is greater than the length of
+		     the file, the length of the file shall be set to this
+		     file offset.
+	2>  If the O_APPEND flag of the file status flags is set, the file offset
+	    shall be set to the end of the file prior to each write and no
+	    intervening file modification operation shall occur between
+	    changing the file offset and the write operation.
+	3> if nbyte is zero and the file is a regular file, the write()
+	   function shall return zero and have no other results.
+	4> If a write() requests that more bytes be written than there is room
+	   for only as many bytes as there is room for shall be written. The
+	   number of written bytes is returned. errno shall not be modified.
+	5> If a write() requests can write no bytes, -1 shall be returned.
+	   errno shall be set to ENOSPC.
+	6> If the request would cause the file size to exceed the soft file
+	   size limit for the process and there is no room for any bytes to
+	   be written, the request shall fail and the implementation shall
+	   generate the SIGXFSZ signal for the thread. 
+	7> If write() is interrupted by a signal before it writes any data,
+	   it shall return -1 with errno set to EINTR.
+	8> If write() is interrupted by a signal after it successfully writes
+	   some data, it shall return the number of bytes written.
+	9> If the value of nbyte is greater than {SSIZE_MAX}, the result is
+	   implementation-defined.
+	10> write requests to pipes or FIFOs shall append to the end of the
+	    pipe.
+        11> Write requests of {PIPE_BUF} bytes or less shall not be interleaved
+	    with data from other processes doing writes on the same pipe.
+	12> If the O_NONBLOCK flag is clear, a write request causes the thread
+	    to block, if the write request would block.
+	    On normal completion it shall return nbyte.
+	13> If the O_NONBLOCK flag is set, a write request that would block
+	    shall not block the thread.
+	    13.1) If nbytes is smaller than PIPE_BUF, no data shall be written and
+	    	  errno shall be set to EAGAIN. -1 shall be returned.
+	    13.2) If nbytes is greater than PIPE_BUF, the amount of data written
+	          shall be returned if at least one byte can be written.
+	    13.3) If nbytes is greater than PIPE_BUF, and no bytes can be 
+	   	  written, write() shall return -1 and set errno to EAGAIN.
+	14> When attempting to write to a file descriptor (other than a pipe
+	    or FIFO) that has the O_NONBLOCK flag set and cannot accept the
+	    data immediately. Write() shall not block the thread and:
+            14.1) If some data can be written without blocking the thread,
+	          write() shall write what it can and return the number of
+		  bytes written.
+            14.2) it shall return -1 and set errno to [EAGAIN] if no bytes
+	          can be written.
+	15> Upon successful completion, where nbyte is greater than 0, write()
+	    shall mark for update the st_ctime and st_mtime fields of the
+	    file, and if the file is a regular file, the S_ISUID
+	    bit of the file mode is cleared.
+	16> For regular files, no data transfer shall occur past the offset maximum
+	    established in the open file description associated with fildes.
+	17> If the O_DSYNC bit has been set, write I/O operations on the file
+	    descriptor shall complete as defined by synchronized I/O data
+	    integrity completion.
+	18> If fildes refers to a STREAM, the operation of write() shall be
+	    determined by the values of the minimum and maximum nbyte range
+	    (packet size) accepted by the STREAM.
+	    18.1) If nbyte falls within the packet size range, nbyte bytes
+	          shall be written.
+	    18.2) If nbyte does not fall within the range
+		  and the minimum packet size value is 0, write() shall
+		  break the buffer into maximum packet size segments prior
+		  to sending the data downstream
+	    18.3) If nbyte does not fall within the range and the minimum
+	          value is non-zero, write() shall fail with errno set to
+		  [ERANGE].
+	    18.4) Writing a zero-length buffer (nbyte is 0) to a STREAMS
+	          device sends 0 bytes with 0 returned.
+	    18.5) Writing a zero-length buffer to a STREAMS-based pipe or
+	          FIFO sends no message and 0 is returned.
+	    18.6) If the process issues I_SWROPT ioctl() to enable zero-length
+	          messages, then zero-length messages are sent across the pipe
+		  or FIFO.
+	    18.7) Data messages are created with a priority band of 0.
+	    18.8) In addition, write() shall fail if the STREAM head has
+	          processed an asynchronous error before the call.
+		  In this case, the value of errno does not reflect the
+		  result of write(), but reflects the prior error.
+	19> If fd is not a valid file descriptor or is not open for writing
+	    write() shall return -1 and errno shall be set to EBADF.
+	20> If fd refers to a datagram socket for which a peer address has not
+	    been set using connect(2), write() shall return -1 and set errno
+	    to EDESTADDRREQ.
+	21> If the user's quota of disk blocks on the filesystem containing
+	    the file referred to by fd has been exhausted, write() shall
+	    return -1 and set errno to EDQUOT.
+	22> If buf is outside your accessible address space, write() shall
+	    return -1 and set errno to EFAULT.
+	23> If an attempt was made to write a file that exceeds the
+	    implementation-defined maximum file size or the process's
+	    file size limit, or to write at a position past the maximum
+	    allowed offset, write() shall return -1 and set errno to
+	    EFBIG.
+	24> write() shall return -1 and set errno to EINVAL, if:
+	    24.1) fd is attached to an object which is unsuitable for writing
+	    24.2) the file was opened with the O_DIRECT flag, and the
+	          address specified in buf is not suitably aligned
+	    24.3) the file was opened with the O_DIRECT flag and
+	          the value specified in count is not suitably aligned.
+	    24.4) the file was opened with the O_DIRECT flag and
+	          the file offset is not suitably aligned.
+	25> write() shall return -1 and set errno to EIO if a low-level
+	    I/O error occurred.
+	26> write() shall return -1 and set errno to EPERM if the operation
+	    was prevented by a file seal.
+	27> write() shall return -1 and set errno to EPIPE if fd is
+	    connected to a  pipe or socket whose reading end is closed.
+
+
+
+
+Use-Case Relevant Tests:
+	./ltp/testcases/kernel/syscalls/write/write01.c:
+		(1.2)
+	./ltp/testcases/kernel/syscalls/write/write03.c:
+		(1.1), (22) (return value only)
+	./ltp/testcases/kernel/syscalls/write/write04.c:
+		(13.3)
+	./ltp/testcases/kernel/syscalls/write/write05.c:
+		(19) (bad file descriptor only), (22), (27)
+	
+
+Not relevant Tests:
+	Pipes, FIFOs and streams are not relevant, therefore the following
+	test cases are not relevant as well:
+	(10), (11), (13), (18), (20), (27)
+
+Identified shortcomings:
+	SAC: No more than SSIZE_MAX bytes shall be written in one write-call
+	(to avoid implementation defined behavior).
+
+	Missing test cases for:
+	(1.3), (1.4), (2), (3), (4), (5), (6), (7), (8), (9), (12),
+	(14), (15), (16), (17), (21), (23), (24), (25), (26)

@@ -1,0 +1,122 @@
+\begin{frame}
+\frametitle{Def: T1/T2 Tools}
+\small
+{\it
+{\bf IEC 61508-4 Ed2., 3.2.11}
+software off-line support tool
+software tool that supports a phase of the software development life-cycle and that cannot
+directly influence the safety-related system during its run time. Software off-line tools may be
+divided into the following classes:
+
+\textbf{-- T1}
+generates no outputs which can directly or indirectly contribute to the executable code
+(including data) of the safety related system;
+
+NOTE 1 T1 examples include: a text editor or a requirements or design support tool with no automatic code
+generation capabilities; configuration control tools.
+
+\textbf{-- T2}
+supports the test or verification of the design or executable code, where errors in the tool
+can fail to reveal defects but cannot directly create errors in the executable software;
+
+NOTE 2 T2 examples include: a test harness generator; a test coverage measurement tool; a static analysis tool.
+}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{IEC 61508-7, Table F.3}
+\framesubtitle{Requirements on Development Tools}
+\includegraphics[width=11cm]{images/TableF3.png}
+
+\begin{itemize}
+\item Item 3.1 $\rightarrow$ Every tool covers a part of support development -- in the combination of tools shall cover all required SW properties.
+\item Items 3.2 and 3.3  $\rightarrow$ For every tool clarity of operation and correctness / repeatability of output shall be shown.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Tools for SIL2LinuxMP}
+\begin{itemize}
+ \item T1 Tools:
+  \begin{itemize}
+   \item editors and general file-handling tools
+   \item git-core, git-email
+   \item build-essentials (excluding gcc,binutils), libncurses5-dev
+   \item make, autotools
+   \item scripts for defined build-step automation
+   \item latex packages (to build documents)
+  \end{itemize}
+ \item T2 Tools:
+  \begin{itemize}
+   \item Code analysis: sparse, coccinelle, checkpatch.pl
+   \item Runtime analysis: ftrace,lockdep,gcov/lcov 
+  \end{itemize}
+ \item T3 Tools:
+  \begin{itemize}
+   \item cross-build tool-chain GCC, binutils
+   \item yacc,lex (probably removable)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Strategy}
+  
+\begin{itemize}
+ \item Preference to use tools already integrated in the Distribution.
+ \item Preference for tools that are compliant with support infrastructure
+       provided by the Distribution.
+ \item Anything additional that is needed to build it all from source.
+ \item no-go: conflicting library or support infrastructure that would require
+       some dirty workaround.
+ \item Compliant with tools used by the relevant FLOSS project.
+ \item Minimize the overall number of tools and related technologies -
+       notably when treating specific methods (-3 Annex A/B).
+ \item Continuous integration into a defined development environment (Debian
+       8.1 based).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{IEC 61508-3, 7.4.4 T1/T2}
+\framesubtitle{Relevant Sub-Clauses}
+\scriptsize
+\begin{verbatim}
+----> 7.4.4 Requirements for support tools, including programming languages
+   +--> 7.4.4.2 Selection of offline tools as a coherent part of SW
+   |		development activities.
+   +--> 7.4.4.3 Justify usage of all offline tools
+   +--> 7.4.4.4 Spec/Doc that cleary specifies the behaviour
+   +--> 7.4.4.5 Assessment to determine the level of reliance
+   +--> 7.4.4.7 Chronological record of tool validation activities 
+   +--> 7.4.4.15 Configuration/Baseline/usage under CM
+   +--> 7.4.4.16 Use of qualified versions
+   +--> 7.4.4.17 Compatibility of tools
+   +--> 7.4.4.18 Qualification of version
+   `--> 7.4.4.19 Documentation of the division of responsibility
+\end{verbatim}
+\end{frame}
+
+\begin{frame}
+\frametitle{GSN Graph - Tools treatment relation}
+\includegraphics[width=10cm]{images/T2tool_compliance.eps}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+\begin{itemize}
+ \item Tools versions mostly set.
+ \item Striving to consolidate tools-landscape to a manageable set
+ \item FLOSS tools can provide all the necessary functionality
+ \item Integration into a defined development environment is continuously 
+       happening and seems to be stabilizing.
+ \item Debian 8 and RMTOO ARs (T1 tools) show that this is workable.
+ \item Some tools may still need to be added during Element ATC development
+ \item \textbf{TODO:} T3 tools not yet addressed - no generic solution (gcc,
+       binutils)
+\end{itemize}
+\end{frame}
+

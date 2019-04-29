@@ -1,0 +1,38 @@
+From b50865c9e25a5d2daee9602b149f870432f44619 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Mon, 14 Dec 2015 13:49:44 +0100
+Subject: [PATCH] clk: unchecked return of kmalloc_array
+
+kmalloc_array return is unchecked - given how parent_names is being treated
+in case of allocation error it probably is ok to treat clock->parents the
+same way and simply return.
+
+problem was located with coccinelle
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+patch was compile tested for shmobile_defconfig
+(implies CONFIG_ARCH_SHMOBILE_MULTI=y)
+
+patch is against linux-next (localversion-next -next-20151214)
+
+ drivers/clk/shmobile/clk-div6.c |    2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/clk/shmobile/clk-div6.c b/drivers/clk/shmobile/clk-div6.c
+index b4c8d67..e6b7533 100644
+--- a/drivers/clk/shmobile/clk-div6.c
++++ b/drivers/clk/shmobile/clk-div6.c
+@@ -196,6 +196,8 @@ static void __init cpg_div6_clock_init(struct device_node *np)
+ 
+ 	clock->parents = kmalloc_array(num_parents, sizeof(*clock->parents),
+ 		GFP_KERNEL);
++	if (!clock->parents)
++		return;
+ 	parent_names = kmalloc_array(num_parents, sizeof(*parent_names),
+ 				GFP_KERNEL);
+ 	if (!parent_names)
+-- 
+1.7.10.4
+

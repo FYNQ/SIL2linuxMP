@@ -1,0 +1,76 @@
+17.07:
+	8h Session @Bullendorf
+		Participants: Lucas, Markus, hofrat, me
+
+18.08:
+	1h CM stuff -- fix hofrats branch (reset) and reveiw + merge branches
+
+	2h HAZOPtool: find and fix bug that trashed the config file
+		(basically discarded some config items) and braught all
+		HAZOPtool projects .prjconfig back to were it should be
+
+	4h Since we decided on yesterdays meeting that we need to fix the CFG
+		tooling problem, and I should look into it, I started
+		activities today. After trying to install gcc-python-plugins
+		and having huge problems again, I think it is best to revert
+		to doing the plugins in C, otherwise basicallly everyone who
+		wants to use those plugins will get into troubles. Thus I'll
+		start looking into gcc-plugins writing in C tomorrow.
+
+	2h Review patches from hofrat on hazop@lists.osadl.org; some were
+		ready for the respective repo, others are still waiting for
+		more review.
+
+19.08:
+
+	8h:
+	Very little examples avaiable on how to build a minimal gcc plugin in C,
+	thus I decided to first us the cyc_complexity_plugin.c from the kernel,
+	and get it to build out of tree. That works nicely, just copy
+	the .c file, gcc-common.c and gcc-generate-gimple-pass.h and do:
+
+andi@sunnyside:~/examples/gcc-plugins$ g++ -fPIC -shared -fno-rtti -I/usr/lib/gcc/x86_64-linux-gnu/6/plugin/include/ -I/usr/lib/gcc/x86_64-linux-gnu/6/plugin/include/c-family  -O2 cyc_complexity_plugin.c -o cyc.so
+andi@sunnyside:~/examples/gcc-plugins$ gcc -fplugin=./cyc.so /home/andi/examples/hello1.c 
+Cyclomatic Complexity 1 /home/andi/examples/hello1.c:main
+andi@sunnyside:~/examples/gcc-plugins$ 
+
+
+	Next, I started reading gcc plugin documentation:
+		https://gcc.gnu.org/onlinedocs/gccint/Plugins.html#Plugins
+
+	trying to use some of that info piece by piece.
+
+
+	basic usage of gcc_version:
+		printf("Built for GCC %s; %s\n", gcc_version.basever, gcc_version.datestamp);
+
+	added into plugin_init this prints version/datestring of the used gcc version:
+	
+andi@sunnyside:~/examples/gcc-plugins$ gcc -fplugin=./cyc.so /home/andi/examples/hello1.c 
+Built for GCC 6.3.0; 20170516
+Cyclomatic Complexity 1 /home/andi/examples/hello1.c:main
+andi@sunnyside:~/examples/gcc-plugins$ 
+
+	The above was simple, but adding new functionality is not as easy, I
+	spent the rest of the day trying to find more documentation (no success),
+	and then reverted to reading gcc (plugin) code and gcc-python plugin code
+	to reverse-engineer how this can be used. The main problem at the moment
+	really is that there is no documentation on what data is passed to the
+	callbacks and what helper functions can be used to access it. Every little
+	bit of info has to be found out of the code and the few available
+	examples.
+
+20.07: 
+
+	3h HAZOP session + preparation (mmap()) with Lucas, Markus, hofrat
+
+	1h found another nasty bug in HAZOPtool -- fixed
+
+	1h CM: review patches + merge patches (to HAZOPtool repos)
+
+21.07:
+	3h HAZOP session + preparation (munmap()) with Lucas, hofrat
+
+	2h review and fix HAZOP tables	
+
+	2h reading gcc plugin source

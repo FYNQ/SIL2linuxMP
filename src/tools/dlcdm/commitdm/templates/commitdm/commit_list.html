@@ -1,0 +1,57 @@
+{% extends parent_template|default:"commitdm/base_commitdm.html" %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h2>Commit List -- {{ prjname }}</h2>
+
+<a href="{% url 'commitdm_commit_csv_export' prjname %}">Download commit data as .csv</a> <br/>
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ commit_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+
+<table class="ftable">
+	<th>
+		Commit Hash
+	</th>
+	<th>
+		Commit Subject
+	</th>
+	<th>
+		Authored Date
+	</th>
+	<th>
+		Commited Date
+	</th>
+	<th>
+		Author Name
+	</th>
+	{% for commit in commit_list %}
+	  <tr>
+		  <td><a href ="{{ commit.get_absolute_url }}"><pre>{{ commit.chash }}</pre></a></td>
+		  <td><a href ="{{ commit.get_absolute_url }}">{{ commit.subject }}</a></td>
+		  <td> {{ commit.authored_date }}</td>
+		  <td> {{ commit.commited_date }}</td>
+		  <td><a href="{% url 'commitdm_developer_detail' prjname commit.author.slug %}">{{ commit.author.name }}</a></td>
+	  </tr>
+	{% empty %}
+	  <li> <em>There are currently no Commits available </em></li>
+	{% endfor %}
+</table>
+
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ commit_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+highlevel problems: 
+ * documentation did not cover the min==max case
+ * no automatic checking available
+ * API trandition was an optimization and transitions were made
+   with limited care
+
+problem:
+ usleep_range() with very small values (1 or 2) effectively are an
+ inprecise udelay() with added cache thrashing. If 1-2 us delay is
+ technically needed these use-cases do not provide this indicating
+ that the author did not review the API properly (or did not understand
+ it). small values (less than 10) are not reliable on almost all 
+ systems where scheduling/timer jitter must be assumed to be greater
+ 10us (even on RT - as these are non-atomic ops) so it most likely 
+ makes no sense technically and it adds interrupt load due to the
+ hrtimer subsystem. The min==max or very small range case (range
+ of 1 or 2 us only) limits the ability of the hrtimer subsystem to 
+ join timers and thus raises the interrupt rate needlessly.
+
+TODO: age of bugs and non-bugs
+      commit message review for API updates

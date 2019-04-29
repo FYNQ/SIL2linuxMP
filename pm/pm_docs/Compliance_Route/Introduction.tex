@@ -1,0 +1,268 @@
+\section{Introduction}
+
+IEC 61508 Compliance Routes for safety related elements/systems
+\begin{itemize}
+ \item "$1_S$ compliant development"
+ \item "$2_S$ proven in use"
+ \item "$3_S$ assessment of non-compliant development"
+\end{itemize}
+
+The prime strategy in SIL2LinuxMP is to select the route $3_S$ for the
+pre-existing \gls{sw} components as the primary compliance route.
+
+For software elements that are developed specifically for SIL2LinuxMP
+the compliance is to be shown through route $1_S$.
+
+
+FIG SW-Arch components
+
+The overall safety life-cycle can be described as:
+
+\begin{verbatim}
+ System Definition: Use-Case + DRM
+  Derive System requirements (functional, safety, process/evidence)
+   Preliminary Hazard Analysis -> HAZOP on functional and safety
+      functional requirements for selected elements
+    Assumption: SIL2 -> derive rigor on methods (see Annex C) in an 
+                applicable form -> defined procedures and tailored methods.
+     Derive process/tools/design requirements and formally
+        assess each of the SW-components 
+      Develop/publish DLC/SLC process/procedures and methods (peer review)
+       Run the process and justify it -> CDP -> TueV/SIL2LinuxMP partners
+\end{verbatim}
+
+The compliance routes for pre-existing software noted in 61508 Ed 2 are
+\begin{itemize}
+ \item "$1_S$ compliant development"
+ \item "$2_S$ proven in use"
+ \item "$3_S$ assessment of non-compliant development"
+\end{itemize}
+
+\textbf{Compliant Development}
+
+Technically $1_S$ is simply applying 61508 part 2 and via 7.4.2.2 c)
+addressing systematic capabilities enters part 3 compliance routes.
+We will not go into further details of compliant development here -- it
+shall though be noted that for any element developed specifically for
+SIL2LinuxMP route $1_S$ is to be applied.
+
+\textbf{Route $2_S$ -- Proven in use in a nutshell}
+
+Proven in use is not the target strategy given the below compliance route
+overview and specifically the requirements of 7.4.10.1-4 really point to
+low-complexity elements -- it might be a suitable strategy for something like a
+watchdog timer but not for an OS (even though 61508-6 Ed 1 did just that !)
+
+\begin{verbatim}
+61508-1 -> 61508-2
+  61508-2 7.4.2.2
+           + a)-+- arch constraints 61508-2 7.4.4
+           |    `- random failure effects 61508-2 7.4.5
+           + b)- CCF mitigation (HW level) 61508-2 Annex E
+           + c)- Route 2_S
+           |      `-- 7.4.10
+           |           + 7.4.10.1 restricted & specified functionality
+           |           + 7.4.10.2 documented use conditions & failure rates
+           |           + 7.4.10.3 system differences impact analysis
+           |           + 7.4.10.4 documeted justiviation
+           |           |  +- suitability for intended use
+           |           |  +- demonstration/argument of equivalent operations
+           |           |  `- statistical evidence
+           |           + 7.4.10.5 considering size,SC and novelty of design
+           |           + 7.4.10.6 no side-effect of unused functions
+           |           |`-- 61508-7 B 5.4 Field experience
+           |           |     `-- Annex D probabilistic approach to SW SC
+           |           `-- 61508-7.C 2.10 Use of trusted/verified SW elements
+           |                +-- C 2.10.1 Proven-in-use
+           |               (`-- C 2.10.2 Assess a body of verification evidence)
+           + d)- System behavior on detection of faults 61508-2 7.4.8
+           ` e)- Communication demands 61508-2 7.4.11
+\end{verbatim}
+
+Specific properties may resort to using field data and proven-in-use type
+partial arguments for which this compliance route may serve as template.
+
+Note that 61508-7 Ed 2 C 2.10.2 is effectively $3_S$ but listed under the
+heading of C.2.10 "Use of trusted/verified software elements" which
+partially would need to be applied to any proven-in-use argument as well
+(that is pure numeric data would not do it).
+
+In SIL2LinuxMP there is no intention to argue core elements as being
+proven-in-use -- the only exception being arguments for the worst-case
+latency/jitter of real-time tasks, which effectively are a pure statistic
+argument.
+
+\textbf{Safety Process Requirements -- "$3_S$ assessment of non-compliant
+development"}
+
+The strategy in use is not a pure strategy (actually $3_S$ references $2_S$ in
+7.4.2.13 e) but the focus is on
+\begin{itemize}
+  \item defining the overall life-cycle needs and provides a de-composition into:
+   \begin{itemize}
+    \item A those elements that can be integrated into the non-safety \gls{dlc} with
+        ease (applications running inside the \gls{gpos} container)
+    \item B those elements that need some support/evidence from the \gls{dlc}
+    \item C and those that can be placed in a dedicated \gls{slc}
+   \end{itemize}
+  \item mapping the existing evidence/args
+  \item highlighting deficiencies that will cause problems if not addresssed now.
+\end{itemize}
+
+The starting point is simply a first mapping of 61508-3 Ed 2 for a generic
+component. Note that this does not apply to the system as a whole -- the
+SIL2LinuxMP architecture is not a pre-existing element, the main SW
+elements themselves are, though.
+
+\textbf{Suitability of route $3_S$ for \gls{floss}}
+
+\emph{7.4.9.7 The supplier shall document a justification for all the
+      information that is provided in each safety manual for compliant items.}
+ \begin{itemize}
+ \item \emph{NOTE 2 There may be commercial or legal restrictions on the
+       availability of the evidence. These restrictions are outside the scope 
+       of this standard. If such restrictions deny the functional safety 
+       assessment and, thus, adequate access to the evidence, then the element is
+       not suitable for use in \gls{eepe} safety-related systems.}
+ \end{itemize}
+
+Essentially NOTE 2 will exclude most commercial software elements but
+very clearly is applicable to \gls{floss} in principle.
+
+\subsection{Compliance routes in 7.4.2.12 for pre-existing software}
+
+\emph{"Where a pre-existing software element is reused to implement all or
+       part of a safety function"}
+
+This clearly applies to the suggested main software components in
+SIL2LinuxMP, the note \emph{NOTE 3 Route $1_S$, $2_S$ and $3_S$ are the 
+element compliance routes.} makes it clear that these compliance routes are
+applicable to software elements and independent of the systems compliance
+route.
+
+As pointed out in \emph{NOTE 4 The safety manual may be derived from the
+element supplier's own documentation and records of the element supplier's
+development process, or may be created or supplemented by additional
+qualification activities undertaken by the developer of the safety-related
+system or by third parties},
+provision of the safety manual by the SIL2LinuxMP consortium based on 
+documentation and analysis of the SW elements \gls{dlc} is compliant with IEC
+61508-3 Ed 2.
+
+\subsection{Route $3_S$ in a nutshell}
+
+\begin{verbatim}
+ 7.4.2.12
+  +- a) Route S 3 
+  |      `-> Compliance to 7.4.2.13 
+  |           +- a) adequate software safety requirements specification
+  |                 `- 7.2 safety functional capability/integrity
+  |           +- b) safety properties satisfy
+  |           |     +- 7.2.2 -> 7.2.2.2 -> 7.4.2.12 (loop TODO -> CA)
+  |           |     +- 7.4.3 architecture design
+  |           |     +- 7.4.4 tools and languages
+  |           |     +- 7.4.5 software system design
+  |           |     +- 7.4.6 code implementation
+  |           |     +- 7.4.7 software module testing
+  |           |     +- 7.5 HW/SW integration
+  |           |     +- 7.7 system safety validation
+  |           |     +- 7.8 software modification
+  |           |     +- 7.9 software verifiation
+  |           |     `- 8 functional safety assessment
+  |           +- c) element documentation (functional and SC)
+  |           |     +- 7.4.3 architecture design
+  |           |     +- 7.4.5 software system design
+  |           |     `- 7.4.6 code implementation
+  |           +- d) evidence requirements for software integration
+  |           +- e) evidence of systematic V&V 
+  |           |     +- 7.4.7 software module testing 
+  |           |     +- 7.4.8 software integration testing
+  |           |     +- 7.5 HW/SW integration
+  |           |     +- 7.7 system safety validation
+  |           |     `- 7.9 software verification
+  |           +- f) evidence of non-interference by unused functions
+  |           +- g) credible failure mechanisms identified and mitigated
+  |           |     +- 7.2.2.4 Assessment of independence
+  |           |     +- -1 7.3 hazard scope -- contributions by environment
+  |           |     `- -1 7.4 hazard and risk analysis 
+  |           +- h) identification of build and runtime environment
+  |           |     +- 7.3.2.2 g) credible failure mechanisms identified
+  |           `- i) valid only for applications complying with safety manual
+  `- b) Safety Manual 
+         +-> 61508-2 Annex D (see 61508-3 D.2.1)
+         `-> 61508-3 Annex D
+              +- D.1 Purpose -- Documentation of
+              |   +- D.1.1 functions, constraints and evidence), 
+              |   +- D.1.2 is to be created during system design,
+              |   `- D.1.3 all user relevant attributes for deployment.
+              +- D.2 Content of safety manual includes
+              |   +- D.2.1 all relevant parts of 61508-2 Annex D
+              |   +- D.2.2 unique identification and deployment instructions
+              |   +- D.2.3 element configuration of SW<->HW and assumptions
+              |   `- D.2.4 integrator competence, element compliance,
+              |            compatibility and limitations, interface needs.
+              `- D.3 Justification of claims
+                  +- D.3.1 supporting evidence for all claims
+                  |   `- 61508-2 7.4.9.7 (bug loops back to Annex D)
+                  +- D.3.2 non-self-referencial safety manual :)
+                  `- D.3.3 restates 61508-2 7.4.9.7 NOTE 2
+\end{verbatim}
+
+
+\footnote{Note 7.4.2.13 b formally loops in IEC 61508-3 Ed 2}
+\footnote{Technically 7.4.2.13 i is not a requirement but a constraint}
+\footnote{Annex D 3.1/3 is effectively identical to 61508-2 7.4.9.7 the point
+of the back ref is unclear}
+
+Further 61508-7 C.2.10.2 short summary of a safety manual is a cut-down
+version of 7.4.2.13 a-i -- the exact differentiation between 7.4.2.13 a-i
+and Annex D respectively C.2.10.2 is not sharp and significant overlap
+exists. Effectively it seems reasonable to merge 7.4.2.13 a-i and the
+safety manual (Annex D) into a single "Safety Manual for assessed
+non-compliant item" or so -- TODO: discuss with \gls{ca} how to treat this at the
+document struct level (not a content issue).
+%heinenr: To be  discussed: IEC61508-7 is only informative. The normative information for a compliant item Safetymanual is Annnex D.
+%% thats clear - the issue is that C.2.10.2 is refed in A.4-8 so this is an 
+%% indirect loop in IEC. As noted the issue is more how to merge 7.4.2.13
+%% a-i and Annex-D (probably include the mapping as Annex in the safety
+%% manual)
+
+\subsection{Definitions}
+
+\textbf{Definition: host-system}
+        The host system -- an actually wrong term here -- refers to the SIL2 
+        core platform that hosts the containers. \footnote{The use of this 
+        term is conditioned on the current container based architecture.}
+
+\textbf{Definition: capacity} 
+        capacity (used in 7.2.2.5 but not defined in 61508-4: 
+        computing capacity -- the computational work load or performance that 
+        can be achieved by the system -- units can be:
+     \begin{itemize}
+      \item cycles/s 
+      \item number of concurrently executing active tasks
+     \end{itemize}
+
+\textbf{Definition: detailed design}
+       Detailed design is defined here to mean software system design: the 
+       partitioning of the major elements in the architecture into a system of
+       software modules; individual software module design; and coding. In small
+       applications, software system design and architectural design may be
+       combined. $[$61508-3 Ed 2 7.4.5 Note 1$]$
+
+\textbf{Definition: dead code}
+       dead code is unreachable code during testing -- typically defensive 
+       programming structures (error treatment blocks) and exception
+       handling.
+
+\textbf{Definition: unused code}
+       Unused code are functions that are accessible via the intended
+       interface but are not utilized in the specific context.
+       
+
+\subsection{Organization}
+
+A general note on 7.4.2 (General Requirements) -- Route $3_S$ (7.4.2.13) 
+does not explicitly note a reference to 7.4.2 (fear of circular ref ?) but
+"obviously" implies that the subclauses of 7.4.2 have been considered. 7.4.2
+(excluding 7.4.2.12/13) is handled as precursor to 7.4.2.13 a) though i).

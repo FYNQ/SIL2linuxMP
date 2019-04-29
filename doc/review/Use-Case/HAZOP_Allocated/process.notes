@@ -1,0 +1,175 @@
+
+HAZOP driven Design
+
+Author: Nicholas Mc Guire
+Review: 
+Date: 24,05,2017
+Expires: 
+Keywords: Design decomposition, hazard analysis
+Status: initial draft
+Phase: Design
+Ref: IEC 61508-1 Ed 2 7.2-7.6, IEC 61508-3 Ed 2 
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+
+Introduction:
+-------------
+
+ The HAZOP process outlined here is addressing the early phases of IEC
+61508-1 Ed 2 notably 7.2-7.5. The goal of this method is to derive the
+system design from hazard elimination and mitigation rather than
+functionality. To achieve this, a minimum set of (generally functional)
+requirements is taken as the starting point and this is encoded in a top
+level DCD/CCD of the system. Typically this will then also define what the
+primary intent of the system is - in our case reliable measurement of the
+E.Coli concentration in a water sample. 
+
+The hazard elimination and mitigation focused design is started by a
+high-level (technology agnostic) analysis - focus: concepts and strategies.
+The second level is a technology aware but unspecific analysis , which means
+that we know at this level that software or an operating system would be in
+use but we do not yet care about which OS - simply put anything at this
+level would not be dependent on the specific selection. The focus of this
+level is logical grouping and logical isolation. Logical grouping refers to
+identifying functionality that can or must be co-located and such
+functionality that should not or must not be co-located. Logical isolation
+refers to the limiting of potential impact of elements on each other though
+not yet at a specific level (e.g. relying on a MMU) but rather on a logical
+level - which is generally stronger - by ensuring that the unintended impact
+could be inherently detectable wrong, e.g. file-formats that ensure
+detectability of incorrect access or corruption and do not necessarily rely
+on data storage properties, filesystems or OS capabilities. At the lowest
+level we enter into a technology aware specific analysis. The path to get
+there is 61508-1 7.6 Allocation, and specifically in SIL2LinuxMP 61508-1 7.X
+Selection. At this point we have relatively detailed requirements from the
+elements and we have a list of specific SACs that are the foundation for
+defining the safety requirements of the selected technologies (e.g. addressed
+in 61508-3 7.2). The final HAZOP level is thus in the context of the
+allocation and would be driven by the respective techniques and measures and
+the attributes they can cover (e.g. 61508-3 Annex C as guidance). At this
+level highly-specific SACs like test-methods may be emitted.
+
+Note that each of these phases has an initial phase - the "naïve
+decomposition" and a derived phase, which contains elements that were
+induced by the initial analysis. So in total the flow would be
+
+         Phase                                   SAC
+  High-Level Technology Agnostic               HS_SAC
+    -> Derived High-Level                      HSD_SAC
+  Technology Aware Unspecific                  UT_SAC
+    -> Derived Unspecific Technology Aware     UD_SAC
+  Specific Technology Aware                    ST_SAC
+    -> Derived Specific Technology Aware       SD_SAC
+
+With these elements in place the next step is to develop the DRMs for the
+concrete system which is then the basis for developing the preliminary
+architecture.
+
+
+Workflow:
+---------
+
+The High-Level HAZOP is at a technology agnostic level, this
+means that it, in principle, would also apply to a manual 
+execution of the design intent. The goal is to identify high-level
+conceptual faults in the system that would be viewed in a 
+technological scope if applied to an actual design. The down-side
+of this is that some specific steps/procedures may be re-ordered or
+changed in the transition to the unspecific technology aware analysis
+phase - with other words there is no 1-to-1 correspondence implied
+between analytic items at the technology agnostic and the technology
+aware level, though the technology agnostic level still provides
+relevant input and - more importantly - allows identification of
+conceptual vs technical issues. 
+
+Identifying concept level faults is crucial as they generally are hard to
+discover during testing and also hard to diagnose from field reports. A
+further motivation for this step is, that hazard elimination also need to take
+effect at the highest possible level of abstraction - where they are the
+most effective rather than focussing on mitigation at the lower levels.
+
+Finally a high-level technology agnostic HAZOP driven design decomposition
+allows to develop a hazard elimination/mitigation focussed understanding of
+the overall system before getting lost in the technical details of specific
+solutions.
+
+The specification is in pseudocode to provide a structural guidance for the
+analysis. The analysis needs to start with the individual elements that
+build-up functions to then proceed to the actual function. 
+
+ Do_function {
+    Receive COMMAND
+    Process COMMAND
+    Send _response
+ }
+
+Analyzing Do_function, we would first run hazard identification
+and operational analysis on Receive, Process and Send before
+analyzing Do_function in a final step.
+
+To connect the two - a pseudocode specification of the initial manual
+steps and the pseudocode of a initial automated (HW/SW/procedural
+assumptions) is used and connections, where possible, are done by 
+referencing IDs of the initial HAZOP.
+
+While the high-level HAZOP is conceptually taking place before
+61508-1 7.6 took place (allocation HW,SW, other technology) the
+unspecific technology aware HAZOP is taking place after 61508-1
+7.6 and includes the context of -2 and -3 as appropriate.
+
+The analysis in the context of the technology aware can thus
+ * descope an item by pushing it "up" to the procedural or
+   operational level (which would then need to go into
+   the safety manual or operations manual (see 61508-1 7.9)
+ * modify items by splitting/joining/refinement - referencing
+   back multiple times
+ * introduce new items based on technical allocation as these
+   may need specific solutions to cover manual steps (e.g.
+   pipetting becomes piping+valves+pumps+level_sensor)
+   - these will pop up as derived requirements.
+ * emit additional SACs and in rare cases correct high-level
+   SACs - effectively we end up with a hierarchy of SACs.
+
+The term "unspecific technology aware" refers to a technology
+that provide a functional capability while not yet specifying
+which of the (potentially many) comparable candidates have been
+selected - e.g. implicit communication in the high-level
+HAZOP becomes field-bus in the unspecific technology aware 
+HAZOP and later becomes SPI in the specific technology aware 
+HAZOP.
+
+At a subsystem level this may be even further de-composed (if
+we need additional terms for intermediate analysis is not yet
+clear - hopefully not).
+
+The HAZOP flow for this second phase HAZOP thus changes a bit.
+The pseudocode for the first level refinement needs to be 
+developed into a joint context first, thus we have two parts
+
+ - joint review of pseudocode (mapping to High-Level HAZOP where
+   seen fit - notably SACs)
+ - HAZOP session on new items.
+
+To guide this in a logically connected manner each element is introduced
+through an Origin: tag that points to the requirement or the analytical
+event that introduced it. 
+
+   Functions:
+   ----------
+   Origin: Timeout_Supervision
+     Unspecific Technology aware HAZOP
+       ID UT_1507 Wait - Late
+          SAC: UTS_1501 A watchdog timer shall be used for
+			timeout supervision
+
+So the function that was introduced is "Timeout_Supervision" and the
+location at which it was introduced was an technology aware unspecific
+derived item in the analysis with the ID UT_1507 that also was addressed by or
+included the SAC UTS_1501.
+
+This origin is used during the refinement into the technology aware analysis
+to have focussed access to the context that introduced the mitigation or
+constraint as well as during any change-impact analysis that may occur in
+later phases.

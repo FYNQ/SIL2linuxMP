@@ -1,0 +1,401 @@
+%\documentclass[10pt, xcolor=dvipsnames]{beamer}
+
+\input{template/exida_template}
+%set {day}{month}{year}
+\newdate{globaldate}{24}{10}{2018}
+
+%\usepackage[style=footnote-dw,backend=bibtex]{biblatex}
+%\bibliography{bibliography}
+
+\newcommand{\lenitem}[2][.75\linewidth]{\parbox[t]{#1}{\strut #2\strut}}
+
+\makeatletter
+\newcommand\notsotiny{\@setfontsize\notsotiny\@vipt\@viipt}
+\makeatother
+
+\usepackage{listings, multicol}
+
+\usepackage[english]{babel}
+
+
+\lstdefinestyle{pythonstyle}
+{	
+	language=Python,
+	basicstyle=\ttfamily\tiny,
+	keywordstyle=\color{blue}\ttfamily,
+	stringstyle=\color{red}\ttfamily,
+	commentstyle=\color{green}\ttfamily,
+	morecomment=[l][\color{magenta}]{\#}
+}
+
+\lstset{style=pythonstyle}
+%-------------------------------
+
+\title{Assessment of Verification Methods and Tools used in the Linux kernel development}
+\subtitle{Linux in Safety-Critical Systems Summit, Edinburgh}
+\author[Szczepankiewicz, Radlak, Serwa, Bulwahn]{\underline{Michał Szczepankiewicz}\inst{1}\\Krystian Radlak\inst{1}\\Piotr Serwa\inst{1}\\Lukas Bulwahn\inst{2}}
+\mail{[msz|kradlak|pserwa]@exida.com}
+%\mail[exida, BMW CarIT]{[msz|kradlak|pserwa@exida.com}
+\institute[exida, BMW CarIT]{\textcolor{footnoteredcolor}{\textit{exida.com}} \usebeamerfont{institute}GmbH\inst{1} \\ BMW Car IT GmbH\inst{2}}
+
+\begin{document}
+
+% Creates table of contents slide incorporating
+% all \section and \subsection commands
+\begin{frame}
+	\frametitle{Synopsis}
+	\tableofcontents
+\end{frame}
+
+\section{Introduction}
+
+\subsection{About the presenter}
+\begin{frame} \frametitle{About the presenter} \centering
+\flushleft  Michał Szczepankiewicz
+\begin{itemize}
+	\item MSc in Computer Science (Warsaw University of Technology)
+	\item Software Engineer at WB Electronics (1.5 year)
+	\item Software Engineer (3 years) and Research Assistant (1.5 year) at Research Group on Radar Techniques (WUT) 
+	\item Functional Safety Engineer at \textit{exida} since September, 2017
+	\begin{itemize}
+		\item AUTOSAR C++ Coding Guidelines Concept Owner (2018-03, 2018-10)
+		\item AUTOSAR E2E specification and implementation
+		\item SIL2LinuxMP -- root cause analyses, analysis of verification tools report
+	\end{itemize}
+\end{itemize}
+\end{frame}
+
+\subsection{Motivation}
+\begin{frame} \frametitle{Motivation} \centering
+\begin{itemize}
+	\item collect the verification activities and tools applied in the Linux kernel development
+	\item provide description of tools capabilities, potential difficulties encountered in their deployment, configuration and execution
+	\item match the current state of verification activities and tools against IEC61508 objectives/ISO26262 requirements
+	
+%	(You can add here: and then identify the gaps)
+	\item identify possible improvements in the current tools use
+	\item identify possibilities of including new tools and evaluate the new tools contribution to verification process
+\end{itemize}
+\end{frame}
+
+\section{Analysis of verification tools}
+
+\subsection{Approach of the analysis}
+
+\begin{frame} \frametitle{How the analysis is organized} \centering
+\begin{itemize}
+	\item functionality
+	\item quality and properties
+	\item how to use the tool -- an abstract overview explaining the overall work with the tool
+	\item usage of the tool during Linux development -- how the tool (is/could be) currently used by the Linux community
+	\item safety properties of the tool -- currently as per ISO26262
+	\item evaluation of potential usefulness and importance of the tool
+\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Peek at the criteria of each category (I)} \centering
+\flushleft Functionality:
+\begin{itemize}
+	\item what does the tool do, what/how does it check
+	\item what kind of errors can be detected
+	\item what work products are analyzed and what requirements they need to fulfill
+	\item what are tool artifacts and how complete they are
+	\item does the possible usability apply for the entire kernel or only specific parts
+\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Peek at the criteria of each category (II)} \centering
+\flushleft Quality and properties:
+\begin{itemize}
+	\item tool availability, licensing, maturity, state of maintenance, commercial support
+	\item documentation (!)
+	\item reliability
+\end{itemize}
+\flushleft How to work with the tool:
+\begin{itemize}
+	\item is it difficult to setup
+	\item does it provide necessary checks or additional input scripts/rules need to be provided
+	\item how much effort is required to analyze a generated output (to classify if TP or FP)
+	\item how much the tool launching can be automated
+\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Peek at the criteria of each category (III)} \centering
+\flushleft (Potential) usage of the tool during Linux development:
+\begin{itemize}
+	\item which parts of the kernel can be covered
+	\item is it systematically used, is it forced to be used
+	\item are issues found by the tool fixed upstream and are they backported
+	\item check for trends in issues being (not) fixed
+\end{itemize}
+\flushleft Safety properties as per ISO26262:
+\begin{itemize}
+	\item classify the tool into the ISO26262 subphase, is such a tool required to be launched
+	\item can other tools provide overlapping checks
+	\item can possible malfunctions be detected by other tools or measures and to what extent
+	\item which requirements/principles/topics from the ISO26262 are covered by this tool
+\end{itemize}
+\end{frame}
+
+\subsection{Klever}
+
+\begin{frame} \frametitle{General description of Klever} \centering
+\begin{itemize}
+	\item static verification framework actively developed by ISPRAS (Institute for System Programming of the Russian Academy of Sciences)
+	\item provides automated checking of GNU C programs against variety of correctness rules
+	\item capable of proving formal correctness for Linux kernel modules, as it provides environment model for multiple kernel subsystems
+	\item can detect errors: race conditions, resource leaks, locking related bugs (i.e. double locks/unlocks, missing unlock for a corresponding lock), usage of sleeping functions in an atomic context, accessing uninitialized resources, null pointer dereference
+	\item requires defined input rules to seek for possible violations
+\end{itemize}
+\end{frame}
+
+
+\begin{frame} \frametitle{Input rule (I)} \centering
+\begin{itemize}
+	\item mock driver specification -- aspect oriented C extension
+\end{itemize}
+\lstinputlisting[style=cppstyle, tabsize=2, basicstyle=\ttfamily\notsotiny]{klever/regulator1.aspect.tmpl}
+\end{frame}
+
+\begin{frame} \frametitle{Input rule (II)} \centering
+\begin{itemize}
+\item provide support for multiple regulators in a single driver
+\end{itemize}
+\lstinputlisting[style=cppstyle, tabsize=2, basicstyle=\ttfamily\scriptsize]{klever/regulator1.request.aspect}
+\end{frame}
+
+\begin{frame} \frametitle{Input rule (III)} \centering
+\begin{itemize}
+\item at the end of the model execution, check if counter is equal to 0
+\end{itemize}
+\vspace{-2ex}
+\lstinputlisting[style=cppstyle, multicols=2, tabsize=2, breaklines, basicstyle=\ttfamily\notsotiny]{klever/regulator1.c.tmpl}
+\end{frame}
+
+\begin{frame} \frametitle{Unsafe case verification (I)} \centering
+	\includegraphics[width=\textwidth]{images/klever_gui1.png}
+
+\end{frame}
+
+\begin{frame} \frametitle{Unsafe case verification (II)} \centering
+	\includegraphics[width=\textwidth]{images/klever_gui2.png}
+\end{frame}
+
+
+\begin{frame} \frametitle{Unsafe case verification (III)} \centering
+	\includegraphics[width=\textwidth]{images/klever_gui3.png}
+\end{frame}
+
+\begin{frame} \frametitle{Klever summary} \centering
+\begin{itemize}
+	\item mature and complex tool with existing database of rules
+	\item ``unsafe'' cases require manual verification if they are TP of FP
+	\item intuitive interface that facilitates verification process
+	\item unfortunately, development of user documentation (how to configure the tool, input rule syntax) is still ongoing 
+	\item still, more than 290 patches were developed and uploaded upstream \footnote{\href{http://linuxtesting.org/results/ldv}{\color{blue}{\underline{http://linuxtesting.org/results/ldv}}}}
+\end{itemize}
+\end{frame}
+
+\subsection{Coccinelle}
+
+\begin{frame} \frametitle{General description of Coccinelle} \centering
+\begin{itemize}
+	\item a tool for pattern matching and text transformation that has many uses in the kernel development process, including an application of complex, tree-wide patches and detection of problematic programming patterns
+	\item initially targeted towards performing collateral evolutions in Linux, that enforce changes at all callee sites
+	\item authors of Coccinelle claim that 45\% of maintainers, who have at least one commit touching at least 100 files have at some point used Coccinelle
+	
+	\item consists of 60 rules, related to:
+	\begin{itemize}
+		\item ``runtime'' errors 
+		\item coding guidelines
+		\item naming conventions and coding style
+	\end{itemize}
+	\item growing set of cocci rules:
+	\begin{itemize}
+		\item 50 cocci rules in 3.18
+		\item 59 cocci rules in 4.18
+		\item 60 cocci rules in 4.19-rc1
+	\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{What can be done?} 
+\centering
+\includegraphics[width=0.7\textwidth]{images/coccinelle_example2.png}
+\end{frame}
+
+\begin{frame}[fragile] \frametitle{cond\_no\_effect.cocci -- condition without effect} \centering
+\begin{itemize}
+	\item cond\_no\_effect.cocci -- condition without effect
+	\item exemplary finding  \footnote{\href{https://elixir.bootlin.com/linux/latest/source/drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c\#L1370}{\color{blue}{\underline{rtl8192se, v4.19}}}}
+	\begin{lstlisting}[style=cppstyle, breaklines, tabsize=2,basicstyle=\ttfamily\small]
+/* Power save for MAC */
+if (ppsc->rfoff_reason == RF_CHANGE_BY_IPS &&
+	!rtlhal->driver_going2unload) {
+	/*enable LED function*/
+	rtl_write_byte(rtlpriv, 0x03, 0xF9);
+	/*SW/HW radio off or halt adapter!! For example S3/S4*/
+} else {
+	/*LED function disable. Power range is about 8mA now.*/
+	/*if write 0xF1 disconnet_pci power
+	* ifconfig wlan0 down power are both high 35:70*/
+	/*if write oxF9 disconnet_pci power
+	*ifconfig wlan0 down power are both low 12:45*/
+	rtl_write_byte(rtlpriv, 0x03, 0xF9);
+}
+	\end{lstlisting}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile] \frametitle{Further details of the finding} \centering
+\begin{itemize}
+	\item introduced in v3.0-rc1, still available in v4.19
+\end{itemize}
+\vspace{-1ex}
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\footnotesize, breaklines]
+git log -L1369,1382:drivers/net/wireless/realtek/rtlwifi/rtl8192se/hw.c 
+commit 24284531497def77d0c3c0de9046880b1c4e6b13
+Date:   Tue May 3 09:48:15 2011 -0500
+
+rtlwifi: rtl8192se: Merge hardware routines
+
+Merge routines hw.c and hw.h for RTL8192SE.
+
+diff --git a/drivers/net/wireless/rtlwifi/rtl8192se/hw.c b/drivers/net/wireless/rtlwifi/rtl8192se/hw.c
+--- /dev/null
++++ b/drivers/net/wireless/rtlwifi/rtl8192se/hw.c
+\end{lstlisting}
+
+\end{frame}
+
+%Author: Chaoming Li <chaoming_li@realsil.com.cn>
+%Signed-off-by: Chaoming_Li <chaoming_li@realsil.com.cn>
+%Signed-off-by: Larry Finger <Larry.Finger@lwfinger.net>
+%Signed-off-by: John W. Linville <linville@tuxdriver.com>
+
+
+
+%\begin{frame}[fragile] \frametitle{Our attempts} \centering
+%\begin{itemize}
+%	\item bases on ``the inline disease'' from  \href{https://www.kernel.org/doc/html/v4.18/process/coding-style.html\#the-inline-disease}{\color{blue}{\underline{Linux kernel coding style}}}
+%	\item no more than 3 lines of code in an inline function -- lower kernel size, more memory available for pagecaches
+%\end{itemize}
+%\vspace*{-2ex}
+%\begin{lstlisting}[breaklines, multicols=2, style=cppstyle, 	basicstyle=\ttfamily\small,]
+%virtual patch
+%virtual report
+%virtual context
+%virtual org 
+%@r1a@
+%function f; 
+%position p;
+%expression e1,e2,e3,e4;
+%identifier d1,d2,d3,d4;
+%type t1,t2,t3,t4;
+%@@
+%inline f@p(...){
+%<+...
+%( e1; | t1 d1=e1; )
+%( e2; | t2 d2=e2; )
+%( e3; | t3 d3=e3; )
+%( e4; | t4 d4=e4; | 
+% return e4; )
+%...+>
+%}
+%@script:python depends on report@
+%p << r1a.p;
+%@@
+%coccilib.report.print_report(p[0], "Inline function with more than 3 expressions")
+%\end{lstlisting}
+%\vspace*{-2ex}
+%\begin{itemize}
+%	\item multiple issues with expressions, statements, empty lines
+%\end{itemize}
+%\end{frame}
+
+\begin{frame}[fragile] \frametitle{Our attempts} \centering
+\begin{itemize}
+	\item bases on ``the inline disease'' from the \href{https://www.kernel.org/doc/html/v4.18/process/coding-style.html\#the-inline-disease}{\color{blue}{\underline{Linux kernel coding style}}}
+%	\item no more than 3 lines of code in an inline function -- lower kernel size, more memory available for pagecaches
+	\item 8761 warnings for v4.19-rc1
+\end{itemize}
+\vspace*{-2ex}
+\lstinputlisting[style=cppstyle, multicols=2, tabsize=2, breaklines, basicstyle=\ttfamily\small]{cocci/inline3.cocci}
+\end{frame}
+
+
+\begin{frame} \frametitle{Coccinelle findings trends} \centering
+	\includegraphics[width=\textwidth]{images/total_number_of_bugs.png}
+\end{frame}
+
+\begin{frame} \frametitle{Coccinelle summary} \centering
+\begin{itemize}
+	\item advanced tool for providing semantic patches
+	\item Semantic Patch Language formal specification available, but quite hard to digest
+	\item more detailed documentation with more C code examples could be very useful to achieve better understanding
+	\item currently, ongoing analysis of evolution in FP rate across Linux kernel versions
+	\item seeking for other trends in ``unsafe'' cases, e.g. checking for backporting rates
+	\item improving quality of additional external semantic patches (e.g. \href{https://github.com/coccinelle/coccinellery}{\color{blue}{\underline{coccinellery}}}) and find those useful to be included into Linux kernel checks
+\end{itemize}
+\end{frame}
+
+\subsection{Tools comparison framework (ctools)}
+
+\begin{frame} \frametitle{General description of tools comparison framework} \centering
+\begin{itemize}
+	\item framework for direct comparison of multiple verification tools
+	\item currently 15 tools supported: 
+	\begin{itemize} 
+		\item gcc, clang, splint, cppcheck, address/leak/undefined behaviour/memory sanitizer, valgrind, framac, klee, sparse, smatch, coccinelle, clang-tidy
+	\end{itemize}
+	\item currently 116 code samples that emulate different violations
+	\begin{itemize}
+		\item runtime errors (with and without interferece)
+		\item coding guidelines (MISRA, CERT, GNU, Linux kernel coding style) 
+		\item style and naming conventions
+		\item metrics (HIS)
+	\end{itemize}
+	\item automated classification with dedicated tags inside code samples, granularity of a code line, function definition, variable definition
+	\item potential usage -- facilitate a selection of a reasonable subset of tools that effectively covers most of violations
+	\item available at: \href{http://ctools.exida.pl:8888/}{\color{blue}{http://ctools.exida.pl}}, password: exidademo
+\end{itemize}
+\end{frame}
+
+\begin{frame} \frametitle{Tools comparison chart (I)} \centering
+	\includegraphics[width=\textwidth]{images/ctools_chart.png}
+\end{frame}
+
+\begin{frame} \frametitle{Tools comparison chart (II)} \centering
+\includegraphics[width=\textwidth]{images/ctools_chart2.png}
+\end{frame}
+
+\section{Summary and further work}
+
+\begin{frame} \frametitle{exida ctools \& analysis report} \centering
+	\begin{itemize}
+		\item ctools:
+		\begin{itemize}
+			\item support for 15 tools (including Coccinelle)
+			\item provides clear overview of each tools performance (selectively and in view of other tools)
+			\item possibility of parallel improvements by adding:
+			\begin{itemize}
+				\item new tools (right now only by administrators)
+				\item new code samples (existing interface, but not yet exhaustively tested, thus currently not available from the guest account)
+			\end{itemize}
+		\end{itemize}
+	
+		\item report:
+		\begin{itemize}
+			\item currently 2 tools evaluated in details (Coccinelle and Klever)
+			\item evaluation of more tools in the report 
+			\begin{itemize}
+				\item maybe even commercial ones, e.g. Polyspace, Astree, Coverity
+			\end{itemize}
+			\item do evaluation as per IEC61508
+		\end{itemize}
+	\end{itemize}	
+
+\end{frame}
+
+
+\end{document}

@@ -1,0 +1,14 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=3fcb1c351dc2e9b5743f37996d163c508fc11028
+                     https://syzkaller.appspot.com/bug?id=40eccf33adab0333176aac1200041f8e29dce3e9
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/904864/
+
+Assessment: ipv6 socket supports IPv6 or IPv4 addresses, but called __sctp_v6_cmp_addr in any case, which caused a Bad Access
+Defect-type: Interface
+Confidence: low
+Locality: interprocedural
+Rationale: Using __sctp_v6_cmp_addr to compare IPv6 addresses is wrong, since this method is not designed for that. So the defect is misusing an 'Interface'.
+
+
+Notes: With some bending, this could probably be mapped to 'Checking' aswell. But since checking was initially created to 'Check that inherent assumptions about values hold' and there is no assumption of always having IPv6 addresses (or there is one, but it is wrong, so it wouldn't hold anyways).
+
+CWE-686: Function Call With Incorrect Argument Type

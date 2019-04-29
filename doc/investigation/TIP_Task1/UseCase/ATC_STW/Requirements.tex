@@ -1,0 +1,283 @@
+\section{General Acceptance Requirements}
+
+ As this is a prototype based acceptance of a only partial system a set of 
+%andi: drop the "only" above
+ selected system tests are used for the acceptance process. These test-cases
+ are to abstract the specifics of the target platform to a point where 
+ unspecific benchmarks and/or test-cases can be used to verify functional and
+ performance criteria that are closely comparable to the actual system
+ deployment case. Ideally the test-cases are a superset of any actual
+ operational conditions. Where this is found not to be the case the ATC
+ results as a whole are invalidated.
+
+\subsection{Compliance with ISO 9001 Section 4 and 7}
+
+\begin{itemize}
+\item actions are to be planed and plans recorded
+%andi: typo: planed -> planned
+\item plans comply to standards or are reviewed for acceptance
+\item activities are traced (involved people, efforts and actions)
+\item records are maintained (integrity and completeness)
+\end{itemize}
+
+\subsection{Acceptance Requirements}
+
+\begin{itemize}
+\item The selection of components (notably software components) shall be traced
+\item The integration process shall be controlled by the software
+      configuration management procedures as defined by vendor in-house (CM
+      procedures if standardized can reference the standard otherwise we 
+      request a reiew of the respective CM guids may be necessary).
+\item Integration testing shall check that all the data exchanged across an
+      interface agrees with the stated acceptance criteria.
+\item Integration testing shall confirm that the control flows defined in
+      the architecture definition have been implemented.
+\item System testing shall verify compliance with system objectives, as
+      stated in the acceptance criteria.
+\item Selected components shall comply with the requirements specified in
+      the SRS (currently still not final) notably COTS requirements, kernel
+      requirements and OS requiremetns shall be satisfied.
+%andi: typo: requiremetns -> requirements
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ To verify that the work products comply with the needs of the final target 
+platform, a use-case scenario is defined and the performance criteria laid 
+out that are to be verified by testing.
+
+\subsubsection{Use-case definition}
+
+ The use-case is based on the core software components being installed on
+ the YPC1 target hardware in an operational setup. 
+ 
+ Acceptance tests are done on the YPC1 hardware. The YPC1 and the 
+ external components (e.g. CANopen slaves) are provided by STW.
+ 
+\textbf{Setup}
+
+ Basic setup of the test environment
+
+\begin{center}
+\includegraphics[width=15cm]{YPC1_UseCaseBlockDiagram.png}
+\end{center}
+
+ The setup contains a YPC1 hardware, a PC and two CANopen Slave I/O devices.
+ The PC is connected to the YPC1 via Ethernet and is running the ModbusTCP 
+ protocol. Each of the CANopen I/O devices is connected to a separate CAN bus
+ of the YPC1. Some of the outputs of the YPC1 are fed back to input pins of the
+ YPC1 to produce some dynamic data.
+ 
+ A test software based on the Modbus library is running on the YPC1 to do data
+ transactions with the PC to produce network traffic.
+ 
+ A test software based on the CANFestival library is running on
+ the YPC1 to configure and service the CANopen Slaves to produce CAN traffic.
+ One CAN bus shall be assigned to the SIL2, the other to the SIL0 container.
+ 
+ The interconnection between the SIL2 container and the SIL0 container 
+ (running Debian GNU/Linux) is constraint to a veth connection - other than 
+ that it should provide some sane, ideally POSIX compliant, interface that is
+ open-source (e.g UNIX domain sockets).
+ 
+\subsubsection{Operational Criteria}
+
+ Operational acceptance criteria are based on standard operational
+ capabilities of GNU/Linux with the specific extension of the MCC as well as
+ the operation of the PREEMT\_RT on the Cortex A9 processor SIL2 and SIL0 
+%andi: typo: PREEMT_RT -> PREEMPT_RT
+ containers.
+
+  \begin{itemize}
+   \item GNU/Linux operates stable with all intended interfaces operational 
+   \item Stability and performance is assessed by successful execution of LTP
+         in the SIL0 Container while assessing RT capabilities in the SIL2
+         container (cyclictest)
+   \item Compliance of interfaces is verified by execution of posixtest-suit
+   \item Compliance of HW interfaces is verified by operation of the target 
+         hardware (e.g. operate the YPC1 outputs, read back and verify the 
+         signal via inputs)
+   \item The COTS/Kernel requirements outlined in the section {System
+         Acceptance Test Requirements Specification}(see below) are satisfied.
+   \item Managability criteria are verified by:
+   \begin{itemize}
+    \item reinstalling the system from scratch in-house, resulting in the
+          identical system operational.
+    \item adding and removing of software packages available for ARMv7
+          architecture in the selected distribution (preferably Debian GNU/Linux
+          7.X) for the SIL0 container.
+    \item a license compliance statement and the necessary data/sources of
+          all the selected/installed/tested components is provided in some
+          form (e.g.  DVD)
+   \end{itemize}
+   \item Build, download and startup of the Linux-RTOS from source is
+         reproduced in-house.
+   \item Communication with a task-level/thread-level instance on the SIL2 
+         container from SIL0 (GNU/Linux) container is verified by exchanging 
+         data via veth.
+   \item Communication to the outside is verified by exchanging data via
+         modbusTCP to a PC GNU/Linux system and by exchanging data with the 
+         CANopen slaves.
+   \item Communication with YPC1's internal peripherals from the SIL2 container 
+         is verified by configuration of the device and exchanging of data via 
+         PCIe/SPI/I2C/GPIO.
+   \item The overall data-flow from peripherals to an external entity
+         accessible via Ethernet/ModbusTCP can be confirmed for a simple 
+         bi-directional communication (see use-case definition) verifying 
+         that the overall system is operational.
+   \item The non-interference of the SIL0 container on the SIL2 container
+         operations is verified to be bounded (compliance,interface,behavior
+         and real-time) via:
+         \begin{itemize}
+          \item kernel level tracing (SIL4DB)
+          \item rt-tests in the SIL2 container
+         \end{itemize}
+  \end{itemize}
+
+\subsubsection{Performance Criteria}
+
+ The performance criteria are based on current and reasonably anticipated
+ performance needs for the YPC1. STW's own experience as well as existing PLC 
+ applications of STW customers have been taken into account.
+ We explicitly state that if a particular acceptance criteria is considered 
+ unrealistic or simply excessive, this should be flagged by vendor and 
+ discussed - read the below performance requirements as first level 
+ approximation at this point. An  agreement on the final criteria based on 
+ technical discussion and justification of divergence will be re-issued by 
+ STW once agreed.
+
+\textbf{Scenarios:}
+
+  \begin{itemize}
+   \item Data chain up (FPGA $\rightarrow$ SIL2Container $\rightarrow$ veth
+         $\rightarrow$ SIL0Container $\rightarrow$ eth0 $\rightarrow$ PC):
+         \newline The goal of this test-scenario is to verify the achievable 
+         bandwidth and robustness of data communication from the PLC's 
+         peripherals to a remote device.
+         \newline For a real application it is not very realistic to get all 
+         sampled data and send it through the containers and the Ethernet 
+         network to a remote PC. However, it is a valuable test to get 
+         performance data under high load conditions.
+    \begin{itemize}
+     \item The FPGA samples approx 3MB of data each second (ADC, digital 
+           input signals...). The sample rate is 2kHz (1.5kB each 0.5ms).
+           For this test the FPGA shall not sample actual data. Instead it shall
+           produce test data that are easy to verify (e.g. counting values).
+     \item A SIL2 thread (0.5ms cycle time) shall read this data from the 
+           FPGA into system memory.
+     \item The data shall be transferred via veth to the SIL0 container.
+     \item A SIL0 thread shall send the data via ModbusTCP to a PC.
+     \item On the PC the data shall be logged for analysis by STW (completeness 
+           of  data, correctness of data, achieved bandwidth and system response 
+           time)
+     \item \textbf{TBD:} Include CAN in this test scenario?
+     \item \textbf{TBD:} Emulate some cyclic SPI traffic during the test and 
+                         verify its correctness and jitter?
+     \item \textbf{TBD:} Emulate some cyclic I2C traffic during the test and 
+                         verify its correctness and jitter?
+%andi: concerning those 3 TBDs -- are those meant to be system load?
+    \end{itemize}
+   \item Data chain down (PC $\rightarrow$ eth0 $\rightarrow$ SIL0Container
+         $\rightarrow$ veth $\rightarrow$ SIL2Container $\rightarrow$ FPGA):
+         \newline The goal of this test-case is to verify that the data chain 
+         from a remote device to the PCL's peripherals is functionally 
+%andi: typo: PCL -> PLC
+         correct and performs with tolerable jitter.
+         \newline Same as with the "data chain up" test, this scenario is not 
+         a realistic one but it is valuable for getting a wider range of 
+         performance data.
+    \begin{itemize}
+     \item The PC shall produce data (PWM values from 0\%...100\%) for a number 
+           of outputs \textbf{(TBD)} and send it to the PLC via ModbusTCP every 
+           100ms \textbf{(TBD)}.
+     \item A SIL0 thread shall receive the data from the ModbusTCP and pass it 
+           on to the SIL2 container.
+     \item A SIL2 thread shall write the data to the FPGA's PWM output register.
+     \item For this test the FPGA shall actually produce the PWM output signals 
+           to be able the verify the test result by analysing the PWM output 
+           signal via scope. Verification for functional correctness and timing 
+           behaviour is done by STW.
+     \item \textbf{TBD:} Include CAN in this test scenario?
+     \item \textbf{TBD:} Emulate some cyclic SPI traffic during the test and 
+                         verify its correctness and jitter?
+     \item \textbf{TBD:} Emulate some cyclic I2C traffic during the test and 
+                         verify its correctness and jitter?
+%andi: as above: concerning those 3 TBDs -- are those meant to be system load?
+    \end{itemize}
+   \item Bidirectional data chain:
+         \newline The goal of this test scenario is to have a realistic data 
+         flow as it would be in a real application. Data shall be read/written 
+         not only from/to the local peripherals but also from/to external 
+         devices via the CAN bus interfaces.
+         \newline Data flow: Read IN-values $\rightarrow$ distribute to SIL2 
+         and SIL0 containers $\rightarrow$ do calculations $\rightarrow$ collect 
+         data from SIL2 and SIL0 containers $\rightarrow$ write OUT-values 
+         $\rightarrow$ send status data to PC (via eth0)
+    \begin{itemize}
+     \item For this test the FPGA shall sample actual input data (FPGA ). A 
+%andi: drop the "(FPGA )" ??
+           number of PLC inputs shall be connected to PLC outputs to produce 
+           sane data.
+           \textbf{TBD:} Instead of setting and reading back real data the FPGA
+           could optionally emulate this.
+     \item A SIL2 thread (acquisition thread) shall read input data from the 
+           FPGA into system memory. Additionally it shall receive output data
+           from other threads (SIL2 and SIL0) and write it to the FPGA.
+     \item A SIL2 thread in a separate container shall get some of the input 
+           data from the acquisition thread. (\textbf{TBD:} IPC method)
+           It shall perform some calculations and write back output data to 
+           the acquisition thread.
+     \item A SIL0 thread shall get some of the input data from the acquisition 
+           thread. (\textbf{TBD:} IPC method). It shall perform some 
+           calculations and write back output data to the acquisition thread.
+     \item A other SIL0 thread shall get some of the input data from the 
+           acquisition thread. (\textbf{TBD:} IPC method). It shall send the 
+           data via ModbusTCP to a PC.
+     \item A SIL0 thread shall handle data communication with one of the CANopen
+           slave devices (using CANFestival library). It shall:
+      \begin{itemize}           
+       \item Configure the CANopen slave to get some cyclic data from the slave
+             and to send some cyclic data to the slave. 
+             \textbf{TBD:} Cycle time, data size 
+       \item Receive cyclic data from the CANopen slave
+       \item Send cyclic data to the CANopen slave
+      \end{itemize}
+     \item A SIL2 thread shall handle data communication with the second CANopen
+           slave device. It shall perform the same actions as the SIL0 CANopen 
+           thread.
+     \item A SIL2 thread shall do cyclic SPI communication with the external 
+           watchdog controller. Select the communication cycle time and data 
+           size to meet the requirements specified in 
+           \ref{REF_General_performance_criteria}.
+     \item A SIL0 thread shall do I2C communication with a EEPROM chip (read 
+           and write access). Select the communication cycle time and data 
+           size to meet the requirements specified in 
+           \ref{REF_General_performance_criteria}.
+           CAUTION: Watch EEPROM write cycle limit!
+     \item Acceptance criteria:
+      \begin{itemize}           
+       \item Correctness and timing of input and output data
+       \item Correctness and timing of CANopen communication (check timing via 
+             CANopen heartbeat mechanism) \textbf{TBD:} timing constraints
+       \item Correctness and jitter of SPI communication \textbf{TBD:} Jitter allowance 
+       \item Correctness of EEPROM read / write operations
+      \end{itemize}
+     \item This test scenario shall be used for logn-term runs.
+%andi: typo: logn-term -> long-term
+    \end{itemize}
+  \end{itemize}
+
+ \textbf{TBD:} May the different test modules in the "Bidirectional data chain" 
+ test be examined separately instead of running em all in parallel? \newline 
+%andi: typo: em -> them
+ The evaluation success criteria are that all scenarios functionally work 
+ within specified timings (as far as applicable) and that there is no
+ undetected data loss on the up-tests/down-test and roudtrip test during 
+%andi: typo: roudtrip -> roundtrip
+ a 1000h run (long-term tests shall then run continuously in the QA-Farm).
+
+%andi: a general note on the Performance criteria -- those three cases only covers
+%	"the bandwith from FPGA<->SIL2 container<->veth<->SIL0container<->eth0<->PC"
+%	but in the firs part of the document a lot more requirements on different
+%	peripherial were listed -- I would have assumed that there are performance
+%	criteria for all those as well...

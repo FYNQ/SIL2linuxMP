@@ -1,0 +1,40 @@
+require("MASS")
+require("doParallel")
+registerDoParallel(cores=8)
+bootstrap_nb <- function(model, pd, n, p) {
+    if(ncol(model$x) == 2) {
+        od <- data.frame(model$y, model$x[,2])
+        xname = names(model$coefficients)[2]
+        colnames(od) <- c("bugs",xname)
+    }
+    if(ncol(model$x) == 3) {
+        od <- data.frame(model$y, model$x[,2], model$x[,3])
+        x1name = names(model$coefficients)[2]
+        x2name = names(model$coefficients)[3]
+        colnames(od) <- c("bugs",x1name,x2name)
+    }
+    seeds <- round(runif(n, 1, 1000), 0)
+    boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+      set.seed(seeds[i])
+      bd <- od[sample(seq(nrow(od)), size = nrow(od), replace = TRUE),]
+      bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+      fd <- fitdistr(od$bugs, "negative binomial")
+      par <- fd$estimate
+      rnbinom(length(bp),size=par[1], mu=bp)
+    }
+    boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+    return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+arch <- read.table("arch", header=TRUE)
+block <- read.table("block", header=TRUE)
+crypto <- read.table("crypto", header=TRUE)
+drivers <- read.table("drivers", header=TRUE)
+fs <- read.table("fs", header=TRUE)
+include <- read.table("include", header=TRUE)
+init <- read.table("init", header=TRUE)
+kernel <- read.table("kernel", header=TRUE)
+lib <- read.table("lib", header=TRUE)
+mm <- read.table("mm", header=TRUE)
+net <- read.table("net", header=TRUE)
+security <- read.table("security", header=TRUE)
+nbarch <- glm.nb(bugs ~ lv, arch, x=TRUE)

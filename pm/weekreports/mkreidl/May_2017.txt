@@ -1,0 +1,235 @@
+May 2017
+--------
+
+2.  4h
+3.  4h We are able to do follow structure elements like a->b.c Started to write a
+       report.txt to verify tool. See what types cannot be resolved. The linux
+       kernel uses C in a very tricky way, which results in a deep (define) layering.
+
+4.  4h install infrastructure on 192.168.1.3. update debian, debian packages
+       dependencies. coccinelle. python gcc plugin
+
+5.  5h finish installing, adapting scripts, generate test case. cocci script takes
+       a lot of time. fixed bug in check instruction. Next step run tool on bigger
+       code base. started to document Readme.txt how tools have to be used.
+       Report.txt reports the limitations of the tool e.g. defines are not handled.
+
+
+8.  4h
+9.  4h Optimize script and verify results.
+
+Current results:
+
+Elements not found (with occurneces at beginning) without ctags. ctags  have the
+issue that they only resolve the beginning of the structure. Though ctags can
+be used to eliminate multiple found items if find_type returns multiple items.
+
+
+
+1   trace_event_raw_hrtimer_init
+10  bputs_entry
+3   compat_sock_fprog
+2   ctx_state
+1   trace_event_data_offsets_sched_wake_idle_without_ipi
+7   userstack_entry
+2   netlink_kernel_cfg
+13  event_file_link
+7   lost_event
+6   ptrace_peeksiginfo_args
+14  kretprobe_trace_entry_head
+5   throttle_event
+5   kretprobe_blackpoint
+12  irq_cpustat_t
+48  gfp_t
+13  bprint_entry
+7   stack_entry
+11  perf_aux_event
+2   raw
+5   cpuinfo_x86
+13  audit_netlink_list
+13  audit_net
+17  module_use
+12  elf64_note
+5   kernfs_node_type
+15  ftrace_entry
+7   audit_sig_info
+
+10. 4h
+    As the gcc python plugin dies due a memory leak. a plugin written in C can
+    help. At the moment there is no other idea to get local structure definition
+    defined in a function. A first script found on the internet can be compiled
+    and provides basic info. Adaption needs to be down to persive full information
+
+11. 4h
+    Basic C plugin to get structure information. Seems that plugin works  on simple
+    c program
+
+12. 4h
+    First tests on linux kernel. Seems to be more complex. Get message like:
+
+    struct 'page' has incomplete type
+
+    seems when I have to handle the case of struct in a struct ;/
+
+Commit: 8005c49d9aea74d382f474ce11afbbc7d7130bec
+
+1   trace_event_raw_hrtimer_init    **
+
+
+
+Maigc FTRACE_ENTRY(bputs, ...
+./kernel/trace/trace_entries.h
+--> Magic FTRACE_ENTRY_REG  --> Linux 4.4-rc1
+-----------------------------------------------------------
+10  bputs_entry
+15  ftrace_entry
+7   userstack_entry
+13  bprint_entry
+7   stack_entry
+
+
+1   trace_event_data_offsets_sched_wake_idle_without_ipi  **
+
+3   compat_sock_fprog               --> Resolved
+2   ctx_state                       --> enum
+2   netlink_kernel_cfg              --> Resolved
+13  event_file_link                 --> Resolved
+7   lost_event                      --> local defined struct
+6   ptrace_peeksiginfo_args         --> Resolved
+
+
+14  kretprobe_trace_entry_head
+                DEFINE_FIELD(unsigned long, func, FIELD_STRING_FUNC, 0);
+
+5   throttle_event
+5   kretprobe_blackpoint            --> Resolved
+12  irq_cpustat_t                   --> Note B
+48  gfp_t                           --> typedef unsigned __bitwise__ gfp_t;
+11  perf_aux_event                  --> Resolved
+2   raw                             --> local defined struct
+5   cpuinfo_x86                     --> Resolved
+13  audit_netlink_list              --> Resolved
+13  audit_net                       --> Resolved
+17  module_use                      --> Resolved
+12  elf64_note                      --> Resolved typedef
+5   kernfs_node_type                --> enum
+7   audit_sig_info                  --> Resolved
+
+
+STATS
+----------------------
+13 declarations with 95 Occurences not found!!
+
+
+
+
+
+Note A:
+
+We catch * marked
+
+    struct perf_aux_event {
+*        struct perf_event_header    header;
+*        u64             offset;
+*        u64             size;
+*        u64             flags;
+    } rec = {
+        .header = {
+            .type = PERF_RECORD_AUX,
+            .misc = 0,
+            .size = sizeof(rec),
+        },
+        .offset     = head,
+        .size       = size,
+        .flags      = flags,
+    };
+
+The other part needs to be checked in the executed info output!
+
+
+Note B:
+
+typedef struct {
+    unsigned int __softirq_pending;
+    unsigned int __nmi_count;   /* arch dependent */
+#ifdef CONFIG_X86_LOCAL_APIC
+    unsigned int apic_timer_irqs;   /* arch dependent */
+    unsigned int irq_spurious_count;
+    unsigned int icr_read_retry_count;
+#endif
+#ifdef CONFIG_HAVE_KVM
+    unsigned int kvm_posted_intr_ipis;
+    unsigned int kvm_posted_intr_wakeup_ipis;
+#endif
+    unsigned int x86_platform_ipis; /* arch dependent */
+    unsigned int apic_perf_irqs;
+    unsigned int apic_irq_work_irqs;
+#ifdef CONFIG_SMP
+    unsigned int irq_resched_count;
+    unsigned int irq_call_count;
+    /*
+     * irq_tlb_count is double-counted in irq_call_count, so it must be
+     * subtracted from irq_call_count when displaying irq_call_count
+     */
+    unsigned int irq_tlb_count;
+#endif
+#ifdef CONFIG_X86_THERMAL_VECTOR
+    unsigned int irq_thermal_count;
+#endif
+#ifdef CONFIG_X86_MCE_THRESHOLD
+    unsigned int irq_threshold_count;
+#endif
+#ifdef CONFIG_X86_MCE_AMD
+    unsigned int irq_deferred_error_count;
+#endif
+#if IS_ENABLED(CONFIG_HYPERV) || defined(CONFIG_XEN)
+    unsigned int irq_hv_callback_count;
+#endif
+} ____cacheline_aligned irq_cpustat_t;
+
+13. 4h
+
+    Resolving not found structures. Types are categorized. Plugin still open
+    to resolve structures like Note A and B. Need to find way to adapt dump
+    info of unnamed structures and dump at least instanz, file and line info.
+
+    Missing to generate json output to process output in python.
+
+
+15. 4h
+16. 7h
+
+    Results with structure info from GCC C plugin:
+
+occ     name
+1       trace_event_data_offsets_hrtimer_init                   trace define
+1       trace_event_data_offsets_sched_stat_runtime             trace define
+2       ring_buffer_flags                                       enum
+5       kernfs_node_type                                        enum
+12      irq_cpustat_t       ?
+1       mnt_namespace                                           multible defined
+2       kobject_action                                          enum
+2       ctx_state                                               enum
+1       trace_event_data_offsets_sched_wake_idle_without_ipi    trace define
+49      gfp_t                                                   typedef ?
+33      proc_dir_entry
+77      kmem_cache          ?
+2       swp_entry_t                                             typedef ?
+
+More statistik is comming. structure info from C plugin is now considered.
+enums are still a problem -> lack of loc information for multi line enum definitions.
+
+Would be nice to catch top three !!
+
+
+17. 4h
+    Adding arg parse, added test case patch. Working un unify all scripts.
+
+18. 4h
+    Edit git commits, according QA
+
+22. 3h
+23. 2h
+    Moved changed project files to SIL2LinuxMP Project. Testing in SIL2LinuxMP
+    Project. Git work!
+

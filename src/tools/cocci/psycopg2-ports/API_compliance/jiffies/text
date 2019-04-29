@@ -1,0 +1,10 @@
+
+use msecs_to_jiffies for conversions:wq
+
+API compliance scanning with coccinelle flagged:
+
+Converting milliseconds to jiffies by "val * HZ / 1000" is technically
+is not a clean solution as it does not handle all corner cases correctly.
+By changing the conversion to use msecs_to_jiffies(val) conversion is
+correct in all cases.
+

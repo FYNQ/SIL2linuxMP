@@ -1,0 +1,97 @@
+
+\section{7.4.2.13 e) evidence of verification activities}                 
+
+\emph{There shall be evidence that the element has been subject to
+      verification and validation using a systematic approach with documented
+      testing and review of all parts of the element's design and code. See 
+      7.4.7, 7.4.8, 7.5, 7.7 and 7.9 and Tables A.5 to A.7 and A.9 of Annex A 
+      as well as related tables in Annex B.\\
+   NOTE 1 Positive operational experience may be used to satisfy black-box
+        and probabilistic testing requirements [see Tables A.7 and B.3].}
+
+\textbf{Interpretation:}\\
+
+ While 61508-4 3.2.8 \emph{software element which already exists and is not
+developed specifically for the current project or safety-related system.}
+and ghen goes on to explicitly state that \emph{NOTE... Pre-existing 
+software may or may not have been developed in accordance with the 
+requirements of this standard.} the interpretation of the listed clauses
+with respect to available evidence is taken as an input to a gap-analysis.
+
+
+\subsection{Handling of 7.4.7 module testing}
+
+For the general handling of 7.4.7 see mapping of 7.4.2.13 b) the additional
+notes here refer to pre-existing evidence only. Note that while 61508-7 
+C.2.10.2 applies here fully it is nither referenced directly nor indirectly.
+
+In extension of the interpretation given for 7.4.2.13 b:
+\begin{itemize}
+ \item 7.4.7.1 - each module testing evidence shall be evaluated against the
+                 verification needs of the mdoule in question
+ \item 7.4.7.2 - evidence of performing its intended functions (unintended
+                 functions are addressed in S_3_b handling of 7.4.7.2)
+ \item 7.4.7.3 - The results of software module test data assessment shall
+                 be documented
+ \item 7.4.7.4 - Not applicable direclty - known defects shall be documented
+                 and mitigations devised (\textbf{TODO: need something more
+                 substantial here - treat this as placeholder}. Essentially
+                 any substantial non-compliance (not passing tests for 
+                 intended/selected functions) would pull the selection
+                 procedure into question.
+\end{itemize}
+
+
+\textbf{Interpretation:}\\
+
+61508-7 C.2.10.2 "Asess a body of verification evidence" states
+\emph{In order to assess the safety integrity of the new system
+      incorporating the pre-existing software, a body of verification 
+      evidence is needed to determine the behaviour of the pre- existing
+      element. This may be derived:}
+\begin{itemize}
+ \item \emph{(1) from the element supplier's own documentation and records
+              of the development process of the element, or}
+ \item \emph{(2) it may be created or supplemented by additional qualification
+              activities undertaken by the developer of the new safety related
+              system, or by third parties. This is the "Safety Manual for 
+              compliant items" that defines the capabilities and limitations
+              of the potentially reusable software element.}  
+\end{itemize}
+
+\textbf{Proposal}
+
+Evidence of software module testing for pre-existing software needs to
+\begin{itemize}
+ \item Identify the functionality of interest of the software element
+       \footnote{A complete match of functionality in the pre-existing software
+       element and the specification of intended functionality will hardly ever
+       be achieved}
+ \item Identification of possible candidates that can satisfy the intended 
+       functionality.
+ \item Evaluation of available V\&V evience related to the functionality of
+       interest (defined subset).
+ \item Evaluation of the assurance that can be placed on the evidence 
+ \item In response to inadequate level of evidence / level of quality
+       additional analysis and tesing of the functionality is to be conducted.
+\end{itemize}
+
+ So rather than being based on the specification of the element only it
+needs to look at the selection of the element.
+
+ The evaluation criteria for the V\&V efforts are basicaly a gap-analysis
+against the criteria set forth in NOTE 2 7.4.7.
+
+\begin{itemize}
+ \item completeness of testing with respect to the software design 
+       specification;
+ \item correctness of testing with respect to the software design 
+       specification (successful completion);
+ \item repeatability;
+ \item precisely defined testing configuration.
+\end{itemize}
+
+The software design specification would not only need to look at the
+selected subset but also provide arguments for the present but unused code
+(dead code handling) - this is though defered to 7.4.2.13 f).
+

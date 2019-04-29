@@ -1,0 +1,312 @@
+
+\begin{frame}
+\frametitle{Outline}
+\tableofcontents
+\end{frame}
+
+\section{Introduction in I2C Bus}
+
+
+\begin{frame}
+\huge Introduction in I2C Bus
+\end{frame}
+
+
+\begin{frame}
+\frametitle{I2C Basics}
+I2C is a multi-master protocol that uses 2 signal lines
+\begin{itemize}
+	\item Data line-SDA from the master to the slaves and vice versa
+	\item Clock signal-SCL
+	\item 7-bits slave addresses: each device connected to the bus has
+	a unique address
+	\item data divided into 8-bit bytes
+	\item A few control bits for controlling the communication start,
+	end, direction and for an acknowledgment mechanism.
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{I2C Communication}
+\begin{itemize}
+	\item MASTER put START\_CONDITION on the BUS. $\rightarrow$ Attention
+		signal to all of the connected devices. All devices on the bus
+		will listen to for incoming data.
+	\item Master sends the SLAVE\_DEVICE\_ADDRESS + R/W REQUEST
+	(RD/nWR bit)
+	\item SLAVE\_DEVICE sends ACKNOWLEDGE back and all other SLAVE\_DEVICEs
+		wait until the bus is released by the STOP\_CONDITION
+	\item MASTER receives the ACKNOWLEDGE and start transmitting or
+		receiving DATA (After each data byte, it is up to the master
+		to acknowledge the received data)
+	\item When the transmission is finished, the MASTER put the
+	STOP\_CONDITION on the bus.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{I2C Signals}
+\begin{center}
+	\includegraphics[scale=0.45]{images/i2c_signals.png}
+\end{center}
+\tiny http://www.byteparadigm.com/pictures/figure4.png
+\end{frame}
+
+
+\section{Introduction in SPI Bus}
+
+\begin{frame}
+\huge Introduction in SPI Bus
+\end{frame}
+
+\begin{frame}
+\frametitle{SPI Basics}
+SPI is quite straightforward Bus with 4 signal lines
+\begin{itemize}
+	\item Clock signal-SCLK, sent from the bus master to all slaves,
+	all the SPI signals are synchronous to this clock signal;
+	\item Chip select signal for each slave, CS, used to select the
+	slave the master communicates with;
+	\item Data line from the master to the slaves, named MOSI (Master
+	Out-Slave In)
+	\item Data line from the slaves to the master, named MISO (Master
+	In-Slave Out).
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{SPI Signals}
+\begin{center}
+	\includegraphics[scale=0.25]{images/spi_signals.jpg}
+\end{center}
+\tiny http://www.byteparadigm.com/pictures/figure2.jpg
+\end{frame}
+
+\begin{frame}
+\frametitle{SPI Topology}
+\begin{center}
+	\includegraphics[scale=0.20]{images/spi_topology.jpg}
+\end{center}
+\tiny http://www.byteparadigm.com/pictures/figure1.jpg
+\end{frame}
+
+\begin{frame}
+\frametitle{SPI Daisy chain}
+\begin{center}
+	\includegraphics[scale=0.4]{images/spi_daisy_chain.jpg}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{SPI Daisy chain communication}
+\begin{center}
+	\includegraphics[scale=0.4]{images/spi_daisy_chain_commands.jpg}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{SPI Modes}
+\begin{center}
+	\includegraphics[scale=0.25]{images/spi_modes.jpg}
+\end{center}
+\tiny http://www.byteparadigm.com/pictures/figure3.jpg
+\end{frame}
+
+\section{I2C vs. SPI}
+
+\begin{frame}
+\huge I2C vs. SPI
+\end{frame}
+
+\begin{frame}
+\frametitle{I2C vs. SPI}
+\begin{itemize}
+   \item I2C requires only two wires, while SPI requires four
+   \item SPI supports higher speed full-duplex communication while I2C is slower
+   \item I2C supports multiple devices on the same bus without additional select
+    signal lines through in-communication device addressing while SPI requires
+    additional signal lines to manage multiple devices on the same bus
+   \item I2C ensures that data sent is received by the slave device while SPI
+    does not verify that data is received correctly
+  \item  I2C can be locked up by one device that fails to release the communication
+    bus
+  \item  SPI only supports one master device on the bus while I2C supports multiple
+    master devices
+   \item NO formal standard for the SPI protocol, variations which have been 
+	largely avoided with the I2C protocol
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Technology selection of\\ bus technology}
+From the safety view, it makes no difference between I2C and SPI...\\
+\textbf{In SW: set pin vs. set address....}\\
+e.g Through our the experiences with SPI we choose a SPI as our interface
+\end{frame}
+
+
+\section{SPI potential}
+
+\begin{frame}
+\huge SPI potential
+\end{frame}
+
+
+\begin{frame}
+\frametitle{SPI potential}
+\begin{itemize}
+   \item SPI offers different modes, which can be used on one bus
+   \item SPI has no defined protocol for word length and communication
+   \item SPI addressing is solved via HW line and not in SW address
+   \item  SPI only supports one master device on the bus 
+ 
+\end{itemize}
+\end{frame}
+
+
+\section{SPI Subsystem}
+
+\begin{frame}
+\huge SPI Subsystem
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Subsystem abstract}
+The subsystem stepper is an part of the Coliminder system.\\ This subsystem shall
+control three peristaltic pumps. These pumps are used for dosage fluids 
+into the measurement cell to archive a biochemical reaction.
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Init requirements}
+\textbf{Req: 1}\\
+\emph{Synopsis:}\\ The subsystem shall control 3 stepper peristaltic pumps\\
+\emph{Description:}\\
+	For the correct procedure of the Coliminder measurement process 
+	its necessary to use 3 stepper motors (Filling, dosage substrate and puffer) \\
+
+
+\textbf{Req: 2}\\
+\emph{Synopsis:} \\SPI daisy chain shall be used as bus topology to control the stepper pumps\\
+\emph{Description:}\\
+	To minimize the amount of used GPIOs (for CS) and SPI bus 
+	(each devices on a different bus) its a common way to use 
+	SPI daisy chain topology.
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{SPI Subsystem \\Architecture}
+\begin{center}
+	\includegraphics[scale=0.4]{images/spi_daisy_chain.jpg}
+\end{center}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Subsystem HL definitions}
+\begin{itemize}
+   \item SPI\_STEPPER\_CONTROLLER\_x \\
+	spi stepper driver ic like ST L6470
+   \item SPI\_REQUEST\\
+	SPI\_COMMUNICATION from MASTER to the SLAVE (DATA on MOSI)
+   \item SPI\_RESPOND\\
+	SPI\_COMMUNICATION from SLAVE to the MASTER (DATA on MISO)
+   \item SPI\_COMMUNICATION\\
+	electrical H/L bits/bytes on spi hw lines clockend into the SLAVE or MASTER
+
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Subsystem interface \\definitions}
+\begin{itemize}
+	\item SPI\_CONTROLLER\_INIT\\
+	inital configuration of SPI\_STEPPER\_CONTROLLER\_X (Oscillator, FULL step, MICRO steps..)
+
+	\item SPI\_ACTIVATE\_PUMP\\
+	receive SPI\_COMMAND from SPI\_BUS to activate STEPPER\_PUMP (direction,steps...)
+
+	\item SPI\_STEPPER\_CONTROLLER\_STATUS\\
+	receive SPI\_STEPPER\_CONTROLLER\_STATUS from SPI\_BUS send CONTROLLER STATUS 
+	back via SPI\_BUS
+\end{itemize}
+\end{frame}
+
+\section{HAZOP on Subsystem}
+
+\begin{frame}
+\frametitle{HAZOP Decomposition}
+
+\begin{itemize}
+\item Technology agnostic analysis
+	\begin{itemize}
+	\item Concept development/validation
+	\item Derived concepts/concept extensions
+	\end{itemize}
+\item Unspecific technology aware analysis
+	\begin{itemize}
+	\item Technology selection validation
+	\item Derived technology/technology adjustments
+	\end{itemize}
+\item Specific technology aware analysis
+	\begin{itemize}
+	\item Element selection criteria
+        \item Derived elements/element specifications
+	\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\huge HAZOP on Subsystem
+\end{frame}
+
+
+\begin{frame}
+\huge Risk mitigation vs. Risk elimination
+\end{frame}
+
+\section{Risk mitigation vs. Risk elimination}
+
+\begin{frame}
+\frametitle{Risk mitigation vs. \\ Risk elimination}
+\textbf{Risk mitigation:} Replace the tubings of the system every 3 months. \\
+$\rightarrow$ But there are few problems which can \textbf{not} completely controlled.
+ \begin{itemize}
+	\item The maintainer could forget to do it,
+	\item use not recommended tubes or
+	\item incorrect assembly after maintenance.
+\end{itemize}
+\textbf{Risk elimination} through selecting would lead to an tube which do not need to be replaced
+every 3 months. 
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Risk elimination 1/2}
+\begin{center}
+	\includegraphics[scale=0.50]{images/SIL2.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Risk elimination 2/2}
+\begin{center}
+	\includegraphics[scale=0.50]{images/SIL2_grey.eps}
+\end{center}
+\end{frame}
+
+
+
+
+

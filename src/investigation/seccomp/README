@@ -1,0 +1,31 @@
+Building and running the examples is pretty self explainatory, but for the sake
+of completeness:
+
+root@livedvd:/home/andi/working_git/SIL2/andi/src/investigation/seccomp# gcc -Wall -o scmp_printf_fail scmp_printf_fail.c -lseccomp
+root@livedvd:/home/andi/working_git/SIL2/andi/src/investigation/seccomp# ./scmp_printf_fail 
+Killed
+root@livedvd:/home/andi/working_git/SIL2/andi/src/investigation/seccomp# gcc -Wall -o scmp_printf_success scmp_printf_success.c -lseccomp
+root@livedvd:/home/andi/working_git/SIL2/andi/src/investigation/seccomp# ./scmp_printf_success 
+Hello, World!
+
+While the output seemed correct (scmp_printf_fail was killed) I did not see
+the output in dmesg or any of the log files in /var/log, which is indicated
+in the header of the example. 
+a little while to find out that I did not have auditd installed. After installing
+auditd the events can be found in /var/log/audit/audit.log (just grepped for the
+scmp examples):
+
+root@livedvd:/var/log/audit# cat audit.log | grep scmp
+type=SECCOMP msg=audit(1490195600.645:7): auid=1000 uid=0 gid=0 ses=1 pid=10405 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7fd163bcaf94 code=0x0
+type=SECCOMP msg=audit(1490195604.885:8): auid=1000 uid=0 gid=0 ses=1 pid=10408 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7f266ab1bf94 code=0x0
+type=SECCOMP msg=audit(1490195939.066:25): auid=1000 uid=0 gid=0 ses=1 pid=10526 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7f0abb600f94 code=0x0
+type=SECCOMP msg=audit(1490196043.991:26): auid=1000 uid=0 gid=0 ses=1 pid=10561 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7fefda3aaf94 code=0x0
+type=SECCOMP msg=audit(1490196082.196:27): auid=1000 uid=0 gid=0 ses=1 pid=10571 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7f20e710ff94 code=0x0
+type=SECCOMP msg=audit(1490196432.856:41): auid=1000 uid=0 gid=0 ses=1 pid=10756 comm="scmp_write_fail" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_write_fail" sig=9 arch=c000003e syscall=231 compat=0 ip=0x7fc2b4d6e4d8 code=0x0
+type=SECCOMP msg=audit(1490196657.311:48): auid=1000 uid=0 gid=0 ses=1 pid=11177 comm="scmp_write_fail" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_write_fail" sig=9 arch=c000003e syscall=231 compat=0 ip=0x7f602bdea4d8 code=0x0
+type=SECCOMP msg=audit(1490196660.303:49): auid=1000 uid=0 gid=0 ses=1 pid=11179 comm="scmp_write_fail" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_write_fail" sig=9 arch=c000003e syscall=231 compat=0 ip=0x7efc412844d8 code=0x0
+type=SECCOMP msg=audit(1490197190.025:60): auid=1000 uid=0 gid=0 ses=1 pid=11383 comm="scmp_write_fail" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_write_fail" sig=9 arch=c000003e syscall=231 compat=0 ip=0x7f8263d314d8 code=0x0
+type=SECCOMP msg=audit(1490197655.099:73): auid=1000 uid=0 gid=0 ses=1 pid=11573 comm="scmp_write_fail" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_write_fail" sig=9 arch=c000003e syscall=231 compat=0 ip=0x7f3c343544d8 code=0x0
+type=SECCOMP msg=audit(1490197672.459:74): auid=1000 uid=0 gid=0 ses=1 pid=11581 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7f9858f46f94 code=0x0
+type=SECCOMP msg=audit(1490198158.453:93): auid=1000 uid=1000 gid=1000 ses=1 pid=27897 comm="scmp_printf_fai" exe="/home/andi/working_git/SIL2/andi/src/investigation/seccomp/scmp_printf_fail" sig=9 arch=c000003e syscall=5 compat=0 ip=0x7f2f7daf9f94 code=0x0
+

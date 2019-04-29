@@ -1,0 +1,95 @@
+29.3.: 
+
+	Continue to try and get palloc running/verify that everything works in
+	4.1.15. So first I'll try to build 3.15 version -- maybe 3.13
+	has a problem as well!??
+
+	I'll do this 3.15 test on jessie as well as wheezy, maybe the problem I
+	have with cgroup permissions, etc. comes from a change in debian
+	configuration? -- need to find a way to pinpoint this!
+
+	---
+	since the palloc-3.15.patch does not contain palloc.c and palloc h,
+	I assumed until now, that it would just work with those two files
+	from the 3.13 patch -- IT DOES NOT!
+	if compiling with those files, I get the same errors as with the 4.1.15
+	kernel so a proper 3.15 version would probably have fixed all the
+	problems I fixed last week...
+	---
+
+	So using 3.15 is not going to find the problem, instead I'll install 3.13 in wheezy and see whether it works.
+	--> that seems to work, at least the quick start described in the
+	README.md in the palloc github repo works.
+
+
+	---
+	Started to write a paper for WATERS 2016 conf. on DB4SIL2
+	---
+	
+30.3.:
+
+	got spacers suitable for holes in our arm64 boards -- more work on subrack
+	for cert farm.
+
+	First steps in compiling a kernel for HiKey board.
+
+31.3.:
+
+	DB4SIL2 -- finally tackle post processing again.
+
+		__compute_runnable_contrib: some sort of bookkeeping fucntion, that
+			periodically calculates/updates the runnable load average.
+
+			This is removed from the final trace -- this seems to
+			significantly reduce the number of unique traces.
+
+		update_curr(): another scheduler related function that updates the
+			current tasks runtime statistics -- shall be removed as well.
+
+	Started to investigate how to improve the postprocessing of the tracedata. 
+	The current approach is based on the design of SIL4LinuxDB and has the
+	problem that it gets more and more confusing, if more asynchronous
+	events are processed. Therefore I started to look into parsing the trace
+	data with lex using the PLY library.
+	First experiments look really promising, but since I never used lex before
+	it might take a little while unitl everything works as desired.
+
+	Here is an example of how the tokenized output of the first trials looks
+	like:
+
+		LexToken(BRACLOSE,'}',1,24)
+		LexToken(COMMENT,'/* __rcu_read_unlock */',1,26)
+		LexToken(BRACLOSE,'}',2,72)
+		LexToken(COMMENT,'/* mem_cgroup_end_page_stat */',2,74)
+		LexToken(BRACLOSE,'}',3,125)
+		LexToken(COMMENT,'/* page_remove_rmap */',3,127)
+		LexToken(TLINE,'__tlb_remove_page();',4,170)
+		LexToken(TLINE,'vm_normal_page();',5,211)
+		LexToken(TLINE,'mark_page_accessed();',6,249)
+		LexToken(TLINE,'page_remove_rmap()',7,291)
+		LexToken(BRAOPEN,'{',7,310)
+		LexToken(TLINE,'mem_cgroup_begin_page_stat()',8,334)
+		LexToken(BRAOPEN,'{',8,363)
+		LexToken(TLINE,'__rcu_read_lock();',9,389)
+		LexToken(BRACLOSE,'}',10,430)
+		LexToken(TLINE,'mem_cgroup_end_page_stat()',11,454)
+		LexToken(BRAOPEN,'{',11,481)
+		LexToken(TLINE,'__rcu_read_unlock();',12,507)
+		LexToken(BRACLOSE,'}',13,550)
+		End of block
+		LexToken(BRACLOSE,'}',14,572)
+		LexToken(TLINE,'__tlb_remove_page();',15,594)
+		LexToken(TLINE,'vm_normal_page();',16,635)
+		LexToken(TLINE,'mark_page_accessed();',17,673)
+		LexToken(TLINE,'page_remove_rmap()',18,715)
+		LexToken(BRAOPEN,'{',18,734)
+		LexToken(TLINE,'mem_cgroup_begin_page_stat()',19,758)
+		LexToken(BRAOPEN,'{',19,787)
+		LexToken(TLINE,'__rcu_read_lock();',20,813)
+		LexToken(BRACLOSE,'}',21,854)
+
+	This is really just based on the first example in the PLY documentation (calclex.py):
+		http://www.dabeaz.com/ply/ply.html
+
+	My example code is checked into the DB4SIL2 repository.
+

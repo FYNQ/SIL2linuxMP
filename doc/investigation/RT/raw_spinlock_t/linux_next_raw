@@ -1,0 +1,1491 @@
+
+cocci scan for raw_spin_lock sections
+printk and blk_mq_main_cpu_notify look potentially lengthy
+
+diff -u -p ./block/blk-mq-cpu.c /tmp/nothing/block/blk-mq-cpu.c
+--- ./block/blk-mq-cpu.c
++++ /tmp/nothing/block/blk-mq-cpu.c
+@@ -25,15 +25,8 @@ static int blk_mq_main_cpu_notify(struct
+ 	struct blk_mq_cpu_notifier *notify;
+ 	int ret = NOTIFY_OK;
+ 
+-	raw_spin_lock(&blk_mq_cpu_notify_lock);
+ 
+-	list_for_each_entry(notify, &blk_mq_cpu_notify_list, list) {
+-		ret = notify->notify(notify->data, action, cpu);
+-		if (ret != NOTIFY_OK)
+-			break;
+-	}
+ 
+-	raw_spin_unlock(&blk_mq_cpu_notify_lock);
+ 	return ret;
+ }
+ 
+@@ -41,16 +34,10 @@ void blk_mq_register_cpu_notifier(struct
+ {
+ 	BUG_ON(!notifier->notify);
+ 
+-	raw_spin_lock(&blk_mq_cpu_notify_lock);
+-	list_add_tail(&notifier->list, &blk_mq_cpu_notify_list);
+-	raw_spin_unlock(&blk_mq_cpu_notify_lock);
+ }
+ 
+ void blk_mq_unregister_cpu_notifier(struct blk_mq_cpu_notifier *notifier)
+ {
+-	raw_spin_lock(&blk_mq_cpu_notify_lock);
+-	list_del(&notifier->list);
+-	raw_spin_unlock(&blk_mq_cpu_notify_lock);
+ }
+ 
+ void blk_mq_init_cpu_notifier(struct blk_mq_cpu_notifier *notifier,
+diff -u -p ./sound/drivers/pcsp/pcsp_lib.c /tmp/nothing/sound/drivers/pcsp/pcsp_lib.c
+--- ./sound/drivers/pcsp/pcsp_lib.c
++++ /tmp/nothing/sound/drivers/pcsp/pcsp_lib.c
+@@ -159,10 +159,6 @@ static int pcsp_start_playing(struct snd
+ 		return -EIO;
+ 	}
+ 
+-	raw_spin_lock(&i8253_lock);
+-	chip->val61 = inb(0x61) | 0x03;
+-	outb_p(0x92, 0x43);	/* binary, mode 1, LSB only, ch 2 */
+-	raw_spin_unlock(&i8253_lock);
+ 	atomic_set(&chip->timer_active, 1);
+ 	chip->thalf = 0;
+ 
+@@ -179,11 +175,7 @@ static void pcsp_stop_playing(struct snd
+ 		return;
+ 
+ 	atomic_set(&chip->timer_active, 0);
+-	raw_spin_lock(&i8253_lock);
+ 	/* restore the timer */
+-	outb_p(0xb6, 0x43);	/* binary, mode 3, LSB/MSB, ch 2 */
+-	outb(chip->val61 & 0xFC, 0x61);
+-	raw_spin_unlock(&i8253_lock);
+ }
+ 
+ /*
+diff -u -p ./kernel/printk/printk.c /tmp/nothing/kernel/printk/printk.c
+--- ./kernel/printk/printk.c
++++ /tmp/nothing/kernel/printk/printk.c
+@@ -1700,79 +1700,34 @@ asmlinkage int vprintk_emit(int facility
+ 	}
+ 
+ 	lockdep_off();
+-	raw_spin_lock(&logbuf_lock);
+-	logbuf_cpu = this_cpu;
+ 
+-	if (unlikely(recursion_bug)) {
+-		static const char recursion_msg[] =
+-			"BUG: recent printk recursion!";
+ 
+-		recursion_bug = 0;
+ 		/* emit KERN_CRIT message */
+-		printed_len += log_store(0, 2, LOG_PREFIX|LOG_NEWLINE, 0,
+-					 NULL, 0, recursion_msg,
+-					 strlen(recursion_msg));
+-	}
+ 
+ 	/*
+ 	 * The printf needs to come first; we need the syslog
+ 	 * prefix which might be passed-in as a parameter.
+ 	 */
+-	text_len = vscnprintf(text, sizeof(textbuf), fmt, args);
+ 
+ 	/* mark and strip a trailing newline */
+-	if (text_len && text[text_len-1] == '\n') {
+-		text_len--;
+-		lflags |= LOG_NEWLINE;
+-	}
+ 
+ 	/* strip kernel syslog prefix and extract log level or control flags */
+-	if (facility == 0) {
+-		int kern_level = printk_get_level(text);
+ 
+-		if (kern_level) {
+-			const char *end_of_header = printk_skip_level(text);
+-			switch (kern_level) {
+-			case '0' ... '7':
+-				if (level == LOGLEVEL_DEFAULT)
+-					level = kern_level - '0';
+ 				/* fallthrough */
+-			case 'd':	/* KERN_DEFAULT */
+-				lflags |= LOG_PREFIX;
+-			}
+ 			/*
+ 			 * No need to check length here because vscnprintf
+ 			 * put '\0' at the end of the string. Only valid and
+ 			 * newly printed level is detected.
+ 			 */
+-			text_len -= end_of_header - text;
+-			text = (char *)end_of_header;
+-		}
+-	}
+ 
+-	if (level == LOGLEVEL_DEFAULT)
+-		level = default_message_loglevel;
+ 
+-	if (dict)
+-		lflags |= LOG_PREFIX|LOG_NEWLINE;
+ 
+-	if (!(lflags & LOG_NEWLINE)) {
+ 		/*
+ 		 * Flush the conflicting buffer. An earlier newline was missing,
+ 		 * or another task also prints continuation lines.
+ 		 */
+-		if (cont.len && (lflags & LOG_PREFIX || cont.owner != current))
+-			cont_flush(LOG_NEWLINE);
+ 
+ 		/* buffer line if possible, otherwise store it right away */
+-		if (cont_add(facility, level, text, text_len))
+-			printed_len += text_len;
+-		else
+-			printed_len += log_store(facility, level,
+-						 lflags | LOG_CONT, 0,
+-						 dict, dictlen, text, text_len);
+-	} else {
+-		bool stored = false;
+ 
+ 		/*
+ 		 * If an earlier newline was missing and it was the same task,
+@@ -1782,22 +1737,7 @@ asmlinkage int vprintk_emit(int facility
+ 		 * If the preceding printk was from a different task and missed
+ 		 * a newline, flush and append the newline.
+ 		 */
+-		if (cont.len) {
+-			if (cont.owner == current && !(lflags & LOG_PREFIX))
+-				stored = cont_add(facility, level, text,
+-						  text_len);
+-			cont_flush(LOG_NEWLINE);
+-		}
+-
+-		if (stored)
+-			printed_len += text_len;
+-		else
+-			printed_len += log_store(facility, level, lflags, 0,
+-						 dict, dictlen, text, text_len);
+-	}
+ 
+-	logbuf_cpu = UINT_MAX;
+-	raw_spin_unlock(&logbuf_lock);
+ 	lockdep_on();
+ 	local_irq_restore(flags);
+ 
+@@ -2240,81 +2180,27 @@ void console_unlock(void)
+ 
+ 	/* flush buffered message fragment immediately to console */
+ 	console_cont_flush(text, sizeof(text));
+-again:
+-	for (;;) {
+-		struct printk_log *msg;
+-		size_t ext_len = 0;
+-		size_t len;
+-		int level;
+-
+-		raw_spin_lock_irqsave(&logbuf_lock, flags);
+-		if (seen_seq != log_next_seq) {
+-			wake_klogd = true;
+-			seen_seq = log_next_seq;
+-		}
+ 
+-		if (console_seq < log_first_seq) {
+-			len = sprintf(text, "** %u printk messages dropped ** ",
+-				      (unsigned)(log_first_seq - console_seq));
+ 
+ 			/* messages are gone, move to first one */
+-			console_seq = log_first_seq;
+-			console_idx = log_first_idx;
+-			console_prev = 0;
+-		} else {
+-			len = 0;
+-		}
+-skip:
+-		if (console_seq == log_next_seq)
+-			break;
+ 
+-		msg = log_from_idx(console_idx);
+-		if (msg->flags & LOG_NOCONS) {
+ 			/*
+ 			 * Skip record we have buffered and already printed
+ 			 * directly to the console when we received it.
+ 			 */
+-			console_idx = log_next(console_idx);
+-			console_seq++;
+ 			/*
+ 			 * We will get here again when we register a new
+ 			 * CON_PRINTBUFFER console. Clear the flag so we
+ 			 * will properly dump everything later.
+ 			 */
+-			msg->flags &= ~LOG_NOCONS;
+-			console_prev = msg->flags;
+-			goto skip;
+-		}
+-
+-		level = msg->level;
+-		len += msg_print_text(msg, console_prev, false,
+-				      text + len, sizeof(text) - len);
+-		if (nr_ext_console_drivers) {
+-			ext_len = msg_print_ext_header(ext_text,
+-						sizeof(ext_text),
+-						msg, console_seq, console_prev);
+-			ext_len += msg_print_ext_body(ext_text + ext_len,
+-						sizeof(ext_text) - ext_len,
+-						log_dict(msg), msg->dict_len,
+-						log_text(msg), msg->text_len);
+-		}
+-		console_idx = log_next(console_idx);
+-		console_seq++;
+-		console_prev = msg->flags;
+-		raw_spin_unlock(&logbuf_lock);
+ 
+ 		stop_critical_timings();	/* don't trace print latency */
+ 		call_console_drivers(level, ext_text, ext_len, text, len);
+ 		start_critical_timings();
+ 		local_irq_restore(flags);
+-	}
+-	console_locked = 0;
+ 
+ 	/* Release the exclusive_console once it is used */
+-	if (unlikely(exclusive_console))
+-		exclusive_console = NULL;
+ 
+-	raw_spin_unlock(&logbuf_lock);
+ 
+ 	up_console_sem();
+ 
+@@ -2324,12 +2210,7 @@ skip:
+ 	 * there's a new owner and the console_unlock() from them will do the
+ 	 * flush, no worries.
+ 	 */
+-	raw_spin_lock(&logbuf_lock);
+-	retry = console_seq != log_next_seq;
+-	raw_spin_unlock_irqrestore(&logbuf_lock, flags);
+ 
+-	if (retry && console_trylock())
+-		goto again;
+ 
+ 	if (wake_klogd)
+ 		wake_up_klogd();
+
+arch:
+diff -u -p arch/arm64/mm/context.c /tmp/nothing/arm64/mm/context.c
+--- arch/arm64/mm/context.c
++++ /tmp/nothing/arm64/mm/context.c
+@@ -113,14 +113,10 @@ void __new_context(struct mm_struct *mm)
+ 	unsigned int asid;
+ 	unsigned int bits = asid_bits();
+ 
+-	raw_spin_lock(&cpu_asid_lock);
+ 	/*
+ 	 * Check the ASID again, in case the change was broadcast from another
+ 	 * CPU before we acquired the lock.
+ 	 */
+-	if (!unlikely((mm->context.id ^ cpu_last_asid) >> MAX_ASID_BITS)) {
+-		cpumask_set_cpu(smp_processor_id(), mm_cpumask(mm));
+-		raw_spin_unlock(&cpu_asid_lock);
+ 		return;
+ 	}
+ 	/*
+@@ -128,24 +124,11 @@ void __new_context(struct mm_struct *mm)
+ 	 * ASID) isn't active on any other CPU since the ASIDs are changed
+ 	 * simultaneously via IPI.
+ 	 */
+-	asid = ++cpu_last_asid;
+ 
+ 	/*
+ 	 * If we've used up all our ASIDs, we need to start a new version and
+ 	 * flush the TLB.
+ 	 */
+-	if (unlikely((asid & ((1 << bits) - 1)) == 0)) {
+ 		/* increment the ASID version */
+-		cpu_last_asid += (1 << MAX_ASID_BITS) - (1 << bits);
+-		if (cpu_last_asid == 0)
+-			cpu_last_asid = ASID_FIRST_VERSION;
+-		asid = cpu_last_asid + smp_processor_id();
+-		flush_context();
+-		smp_wmb();
+-		smp_call_function(reset_context, NULL, 1);
+-		cpu_last_asid += NR_CPUS - 1;
+-	}
+ 
+-	set_mm_context(mm, asid);
+-	raw_spin_unlock(&cpu_asid_lock);
+ }
+diff -u -p arch/arm64/kernel/smp.c /tmp/nothing/arm64/kernel/smp.c
+--- arch/arm64/kernel/smp.c
++++ /tmp/nothing/arm64/kernel/smp.c
+@@ -683,10 +683,6 @@ static void ipi_cpu_stop(unsigned int cp
+ {
+ 	if (system_state == SYSTEM_BOOTING ||
+ 	    system_state == SYSTEM_RUNNING) {
+-		raw_spin_lock(&stop_lock);
+-		pr_crit("CPU%u: stopping\n", cpu);
+-		dump_stack();
+-		raw_spin_unlock(&stop_lock);
+ 	}
+ 
+ 	set_cpu_online(cpu, false);
+diff -u -p arch/arm64/kernel/irq.c /tmp/nothing/arm64/kernel/irq.c
+--- arch/arm64/kernel/irq.c
++++ /tmp/nothing/arm64/kernel/irq.c
+@@ -103,9 +103,6 @@ void migrate_irqs(void)
+ 	for_each_irq_desc(i, desc) {
+ 		bool affinity_broken;
+ 
+-		raw_spin_lock(&desc->lock);
+-		affinity_broken = migrate_one_irq(desc);
+-		raw_spin_unlock(&desc->lock);
+ 
+ 		if (affinity_broken)
+ 			pr_warn_ratelimited("IRQ%u no longer affine to CPU%u\n",
+diff -u -p arch/sparc/prom/p1275.c /tmp/nothing/sparc/prom/p1275.c
+--- arch/sparc/prom/p1275.c
++++ /tmp/nothing/sparc/prom/p1275.c
+@@ -38,13 +38,8 @@ void p1275_cmd_direct(unsigned long *arg
+ 
+ 	local_save_flags(flags);
+ 	local_irq_restore((unsigned long)PIL_NMI);
+-	raw_spin_lock(&prom_entry_lock);
+ 
+-	prom_world(1);
+-	prom_cif_direct(args);
+-	prom_world(0);
+ 
+-	raw_spin_unlock(&prom_entry_lock);
+ 	local_irq_restore(flags);
+ }
+ 
+diff -u -p arch/c6x/platforms/megamod-pic.c /tmp/nothing/c6x/platforms/megamod-pic.c
+--- arch/c6x/platforms/megamod-pic.c
++++ /tmp/nothing/c6x/platforms/megamod-pic.c
+@@ -71,9 +71,6 @@ static void mask_megamod(struct irq_data
+ 	irq_hw_number_t src = irqd_to_hwirq(data);
+ 	u32 __iomem *evtmask = &pic->regs->evtmask[src / 32];
+ 
+-	raw_spin_lock(&pic->lock);
+-	soc_writel(soc_readl(evtmask) | (1 << (src & 31)), evtmask);
+-	raw_spin_unlock(&pic->lock);
+ }
+ 
+ static void unmask_megamod(struct irq_data *data)
+@@ -82,9 +79,6 @@ static void unmask_megamod(struct irq_da
+ 	irq_hw_number_t src = irqd_to_hwirq(data);
+ 	u32 __iomem *evtmask = &pic->regs->evtmask[src / 32];
+ 
+-	raw_spin_lock(&pic->lock);
+-	soc_writel(soc_readl(evtmask) & ~(1 << (src & 31)), evtmask);
+-	raw_spin_unlock(&pic->lock);
+ }
+ 
+ static struct irq_chip megamod_chip = {
+diff -u -p arch/c6x/kernel/irq.c /tmp/nothing/c6x/kernel/irq.c
+--- arch/c6x/kernel/irq.c
++++ /tmp/nothing/c6x/kernel/irq.c
+@@ -37,18 +37,12 @@ static void mask_core_irq(struct irq_dat
+ {
+ 	unsigned int prio = data->hwirq;
+ 
+-	raw_spin_lock(&core_irq_lock);
+-	and_creg(IER, ~(1 << prio));
+-	raw_spin_unlock(&core_irq_lock);
+ }
+ 
+ static void unmask_core_irq(struct irq_data *data)
+ {
+ 	unsigned int prio = data->hwirq;
+ 
+-	raw_spin_lock(&core_irq_lock);
+-	or_creg(IER, 1 << prio);
+-	raw_spin_unlock(&core_irq_lock);
+ }
+ 
+ static struct irq_chip core_chip = {
+diff -u -p arch/mips/loongson32/common/time.c /tmp/nothing/mips/loongson32/common/time.c
+--- arch/mips/loongson32/common/time.c
++++ /tmp/nothing/mips/loongson32/common/time.c
+@@ -128,30 +128,18 @@ static irqreturn_t ls1x_clockevent_isr(i
+ 
+ static int ls1x_clockevent_set_state_periodic(struct clock_event_device *cd)
+ {
+-	raw_spin_lock(&ls1x_timer_lock);
+-	ls1x_pwmtimer_set_period(ls1x_jiffies_per_tick);
+-	ls1x_pwmtimer_restart();
+-	__raw_writel(INT_EN | CNT_EN, timer_base + PWM_CTRL);
+-	raw_spin_unlock(&ls1x_timer_lock);
+ 
+ 	return 0;
+ }
+ 
+ static int ls1x_clockevent_tick_resume(struct clock_event_device *cd)
+ {
+-	raw_spin_lock(&ls1x_timer_lock);
+-	__raw_writel(INT_EN | CNT_EN, timer_base + PWM_CTRL);
+-	raw_spin_unlock(&ls1x_timer_lock);
+ 
+ 	return 0;
+ }
+ 
+ static int ls1x_clockevent_set_state_shutdown(struct clock_event_device *cd)
+ {
+-	raw_spin_lock(&ls1x_timer_lock);
+-	__raw_writel(__raw_readl(timer_base + PWM_CTRL) & ~CNT_EN,
+-		     timer_base + PWM_CTRL);
+-	raw_spin_unlock(&ls1x_timer_lock);
+ 
+ 	return 0;
+ }
+@@ -159,10 +147,6 @@ static int ls1x_clockevent_set_state_shu
+ static int ls1x_clockevent_set_next(unsigned long evt,
+ 				    struct clock_event_device *cd)
+ {
+-	raw_spin_lock(&ls1x_timer_lock);
+-	ls1x_pwmtimer_set_period(evt);
+-	ls1x_pwmtimer_restart();
+-	raw_spin_unlock(&ls1x_timer_lock);
+ 
+ 	return 0;
+ }
+diff -u -p arch/mips/kernel/cevt-gt641xx.c /tmp/nothing/mips/kernel/cevt-gt641xx.c
+--- arch/mips/kernel/cevt-gt641xx.c
++++ /tmp/nothing/mips/kernel/cevt-gt641xx.c
+@@ -50,16 +50,9 @@ static int gt641xx_timer0_set_next_event
+ {
+ 	u32 ctrl;
+ 
+-	raw_spin_lock(&gt641xx_timer_lock);
+ 
+-	ctrl = GT_READ(GT_TC_CONTROL_OFS);
+-	ctrl &= ~(GT_TC_CONTROL_ENTC0_MSK | GT_TC_CONTROL_SELTC0_MSK);
+-	ctrl |= GT_TC_CONTROL_ENTC0_MSK;
+ 
+-	GT_WRITE(GT_TC0_OFS, delta);
+-	GT_WRITE(GT_TC_CONTROL_OFS, ctrl);
+ 
+-	raw_spin_unlock(&gt641xx_timer_lock);
+ 
+ 	return 0;
+ }
+@@ -68,13 +61,8 @@ static int gt641xx_timer0_shutdown(struc
+ {
+ 	u32 ctrl;
+ 
+-	raw_spin_lock(&gt641xx_timer_lock);
+ 
+-	ctrl = GT_READ(GT_TC_CONTROL_OFS);
+-	ctrl &= ~(GT_TC_CONTROL_ENTC0_MSK | GT_TC_CONTROL_SELTC0_MSK);
+-	GT_WRITE(GT_TC_CONTROL_OFS, ctrl);
+ 
+-	raw_spin_unlock(&gt641xx_timer_lock);
+ 	return 0;
+ }
+ 
+@@ -82,14 +70,8 @@ static int gt641xx_timer0_set_oneshot(st
+ {
+ 	u32 ctrl;
+ 
+-	raw_spin_lock(&gt641xx_timer_lock);
+ 
+-	ctrl = GT_READ(GT_TC_CONTROL_OFS);
+-	ctrl &= ~GT_TC_CONTROL_SELTC0_MSK;
+-	ctrl |= GT_TC_CONTROL_ENTC0_MSK;
+-	GT_WRITE(GT_TC_CONTROL_OFS, ctrl);
+ 
+-	raw_spin_unlock(&gt641xx_timer_lock);
+ 	return 0;
+ }
+ 
+@@ -97,13 +79,8 @@ static int gt641xx_timer0_set_periodic(s
+ {
+ 	u32 ctrl;
+ 
+-	raw_spin_lock(&gt641xx_timer_lock);
+ 
+-	ctrl = GT_READ(GT_TC_CONTROL_OFS);
+-	ctrl |= GT_TC_CONTROL_ENTC0_MSK | GT_TC_CONTROL_SELTC0_MSK;
+-	GT_WRITE(GT_TC_CONTROL_OFS, ctrl);
+ 
+-	raw_spin_unlock(&gt641xx_timer_lock);
+ 	return 0;
+ }
+ 
+diff -u -p arch/mips/kernel/spinlock_test.c /tmp/nothing/mips/kernel/spinlock_test.c
+--- arch/mips/kernel/spinlock_test.c
++++ /tmp/nothing/mips/kernel/spinlock_test.c
+@@ -20,11 +20,6 @@ static int ss_get(void *data, u64 *val)
+ 	start = ktime_get();
+ 
+ 	while (cont) {
+-		raw_spin_lock(&ss_spin);
+-		loops--;
+-		if (loops == 0)
+-			cont = 0;
+-		raw_spin_unlock(&ss_spin);
+ 	}
+ 
+ 	finish = ktime_get();
+@@ -74,11 +69,6 @@ static int multi_other(void *data)
+ 		; /* spin */
+ 
+ 	while (cont) {
+-		raw_spin_lock(&s->lock);
+-		loops--;
+-		if (loops == 0)
+-			cont = 0;
+-		raw_spin_unlock(&s->lock);
+ 	}
+ 
+ 	atomic_dec(&s->exit_wait);
+diff -u -p arch/mips/loongson64/lemote-2f/irq.c /tmp/nothing/mips/loongson64/lemote-2f/irq.c
+--- arch/mips/loongson64/lemote-2f/irq.c
++++ /tmp/nothing/mips/loongson64/lemote-2f/irq.c
+@@ -37,13 +37,6 @@ int mach_i8259_irq(void)
+ 	irq = -1;
+ 
+ 	if ((LOONGSON_INTISR & LOONGSON_INTEN) & LOONGSON_INT_BIT_INT0) {
+-		raw_spin_lock(&i8259A_lock);
+-		isr = inb(PIC_MASTER_CMD) &
+-			~inb(PIC_MASTER_IMR) & ~(1 << PIC_CASCADE_IR);
+-		if (!isr)
+-			isr = (inb(PIC_SLAVE_CMD) & ~inb(PIC_SLAVE_IMR)) << 8;
+-		irq = ffs(isr) - 1;
+-		if (unlikely(irq == 7)) {
+ 			/*
+ 			 * This may be a spurious interrupt.
+ 			 *
+@@ -51,11 +44,6 @@ int mach_i8259_irq(void)
+ 			 * significant bit is not set then there is no valid
+ 			 * interrupt.
+ 			 */
+-			outb(0x0B, PIC_MASTER_ISR);	/* ISR register */
+-			if (~inb(PIC_MASTER_ISR) & 0x80)
+-				irq = -1;
+-		}
+-		raw_spin_unlock(&i8259A_lock);
+ 	}
+ 
+ 	return irq;
+diff -u -p arch/mips/loongson64/common/cs5536/cs5536_mfgpt.c /tmp/nothing/mips/loongson64/common/cs5536/cs5536_mfgpt.c
+--- arch/mips/loongson64/common/cs5536/cs5536_mfgpt.c
++++ /tmp/nothing/mips/loongson64/common/cs5536/cs5536_mfgpt.c
+@@ -53,22 +53,14 @@ EXPORT_SYMBOL(enable_mfgpt0_counter);
+ 
+ static int mfgpt_timer_set_periodic(struct clock_event_device *evt)
+ {
+-	raw_spin_lock(&mfgpt_lock);
+ 
+-	outw(COMPARE, MFGPT0_CMP2);	/* set comparator2 */
+-	outw(0, MFGPT0_CNT);		/* set counter to 0 */
+-	enable_mfgpt0_counter();
+ 
+-	raw_spin_unlock(&mfgpt_lock);
+ 	return 0;
+ }
+ 
+ static int mfgpt_timer_shutdown(struct clock_event_device *evt)
+ {
+ 	if (clockevent_state_periodic(evt) || clockevent_state_oneshot(evt)) {
+-		raw_spin_lock(&mfgpt_lock);
+-		disable_mfgpt0_counter();
+-		raw_spin_unlock(&mfgpt_lock);
+ 	}
+ 
+ 	return 0;
+diff -u -p arch/mips/sni/rm200.c /tmp/nothing/mips/sni/rm200.c
+--- arch/mips/sni/rm200.c
++++ /tmp/nothing/mips/sni/rm200.c
+@@ -296,21 +296,13 @@ static inline int sni_rm200_i8259_irq(vo
+ {
+ 	int irq;
+ 
+-	raw_spin_lock(&sni_rm200_i8259A_lock);
+ 
+ 	/* Perform an interrupt acknowledge cycle on controller 1. */
+-	writeb(0x0C, rm200_pic_master + PIC_CMD);	/* prepare for poll */
+-	irq = readb(rm200_pic_master + PIC_CMD) & 7;
+-	if (irq == PIC_CASCADE_IR) {
+ 		/*
+ 		 * Interrupt is cascaded so perform interrupt
+ 		 * acknowledge on controller 2.
+ 		 */
+-		writeb(0x0C, rm200_pic_slave + PIC_CMD); /* prepare for poll */
+-		irq = (readb(rm200_pic_slave + PIC_CMD) & 7) + 8;
+-	}
+ 
+-	if (unlikely(irq == 7)) {
+ 		/*
+ 		 * This may be a spurious interrupt.
+ 		 *
+@@ -318,12 +310,7 @@ static inline int sni_rm200_i8259_irq(vo
+ 		 * significant bit is not set then there is no valid
+ 		 * interrupt.
+ 		 */
+-		writeb(0x0B, rm200_pic_master + PIC_ISR); /* ISR register */
+-		if (~readb(rm200_pic_master + PIC_ISR) & 0x80)
+-			irq = -1;
+-	}
+ 
+-	raw_spin_unlock(&sni_rm200_i8259A_lock);
+ 
+ 	return likely(irq >= 0) ? irq + RM200_I8259A_IRQ_BASE : irq;
+ }
+diff -u -p arch/mips/bcm63xx/timer.c /tmp/nothing/mips/bcm63xx/timer.c
+--- arch/mips/bcm63xx/timer.c
++++ /tmp/nothing/mips/bcm63xx/timer.c
+@@ -31,23 +31,14 @@ static irqreturn_t timer_interrupt(int i
+ 	u32 stat;
+ 	int i;
+ 
+-	raw_spin_lock(&timer_reg_lock);
+-	stat = bcm_timer_readl(TIMER_IRQSTAT_REG);
+-	bcm_timer_writel(stat, TIMER_IRQSTAT_REG);
+-	raw_spin_unlock(&timer_reg_lock);
+ 
+ 	for (i = 0; i < BCM63XX_TIMER_COUNT; i++) {
+ 		if (!(stat & TIMER_IRQSTAT_TIMER_CAUSE(i)))
+ 			continue;
+ 
+-		raw_spin_lock(&timer_data_lock);
+-		if (!timer_data[i].cb) {
+-			raw_spin_unlock(&timer_data_lock);
+ 			continue;
+ 		}
+ 
+-		timer_data[i].cb(timer_data[i].data);
+-		raw_spin_unlock(&timer_data_lock);
+ 	}
+ 
+ 	return IRQ_HANDLED;
+diff -u -p arch/x86/kernel/apic/vector.c /tmp/nothing/x86/kernel/apic/vector.c
+--- arch/x86/kernel/apic/vector.c
++++ /tmp/nothing/x86/kernel/apic/vector.c
+@@ -541,42 +541,16 @@ asmlinkage __visible void smp_irq_move_c
+ 	entering_ack_irq();
+ 
+ 	/* Prevent vectors vanishing under us */
+-	raw_spin_lock(&vector_lock);
+ 
+-	me = smp_processor_id();
+-	for (vector = FIRST_EXTERNAL_VECTOR; vector < NR_VECTORS; vector++) {
+-		struct apic_chip_data *data;
+-		struct irq_desc *desc;
+-		unsigned int irr;
+-
+-	retry:
+-		desc = __this_cpu_read(vector_irq[vector]);
+-		if (IS_ERR_OR_NULL(desc))
+-			continue;
+ 
+-		if (!raw_spin_trylock(&desc->lock)) {
+-			raw_spin_unlock(&vector_lock);
+ 			cpu_relax();
+-			raw_spin_lock(&vector_lock);
+-			goto retry;
+-		}
+-
+-		data = apic_chip_data(irq_desc_get_irq_data(desc));
+-		if (!data)
+-			goto unlock;
+ 
+ 		/*
+ 		 * Check if the irq migration is in progress. If so, we
+ 		 * haven't received the cleanup request yet for this irq.
+ 		 */
+-		if (data->move_in_progress)
+-			goto unlock;
+ 
+-		if (vector == data->cfg.vector &&
+-		    cpumask_test_cpu(me, data->domain))
+-			goto unlock;
+ 
+-		irr = apic_read(APIC_IRR + (vector / 32 * 0x10));
+ 		/*
+ 		 * Check if the vector that needs to be cleanedup is
+ 		 * registered at the cpu's IRR. If so, then this is not
+@@ -584,16 +558,7 @@ asmlinkage __visible void smp_irq_move_c
+ 		 * next attempt by sending another IRQ_MOVE_CLEANUP_VECTOR
+ 		 * to myself.
+ 		 */
+-		if (irr  & (1 << (vector % 32))) {
+-			apic->send_IPI_self(IRQ_MOVE_CLEANUP_VECTOR);
+-			goto unlock;
+-		}
+-		__this_cpu_write(vector_irq[vector], VECTOR_UNUSED);
+-unlock:
+-		raw_spin_unlock(&desc->lock);
+-	}
+ 
+-	raw_spin_unlock(&vector_lock);
+ 
+ 	exiting_irq();
+ }
+diff -u -p arch/x86/kernel/irq.c /tmp/nothing/x86/kernel/irq.c
+--- arch/x86/kernel/irq.c
++++ /tmp/nothing/x86/kernel/irq.c
+@@ -365,19 +365,11 @@ int check_irq_vectors_for_cpu_disable(vo
+ 		 * Protect against concurrent action removal, affinity
+ 		 * changes etc.
+ 		 */
+-		raw_spin_lock(&desc->lock);
+-		data = irq_desc_get_irq_data(desc);
+-		cpumask_copy(&affinity_new,
+-			     irq_data_get_affinity_mask(data));
+-		cpumask_clear_cpu(this_cpu, &affinity_new);
+ 
+ 		/* Do not count inactive or per-cpu irqs. */
+-		if (!irq_desc_has_action(desc) || irqd_is_per_cpu(data)) {
+-			raw_spin_unlock(&desc->lock);
+ 			continue;
+ 		}
+ 
+-		raw_spin_unlock(&desc->lock);
+ 		/*
+ 		 * A single irq may be mapped to multiple cpu's
+ 		 * vector_irq[] (for example IOAPIC cluster mode).  In
+@@ -447,13 +439,7 @@ void fixup_irqs(void)
+ 			continue;
+ 
+ 		/* interrupt's are disabled at this point */
+-		raw_spin_lock(&desc->lock);
+ 
+-		data = irq_desc_get_irq_data(desc);
+-		affinity = irq_data_get_affinity_mask(data);
+-		if (!irq_has_action(irq) || irqd_is_per_cpu(data) ||
+-		    cpumask_subset(affinity, cpu_online_mask)) {
+-			raw_spin_unlock(&desc->lock);
+ 			continue;
+ 		}
+ 
+@@ -462,36 +448,14 @@ void fixup_irqs(void)
+ 		 * non intr-remapping case, we can't wait till this interrupt
+ 		 * arrives at this cpu before completing the irq move.
+ 		 */
+-		irq_force_complete_move(irq);
+ 
+-		if (cpumask_any_and(affinity, cpu_online_mask) >= nr_cpu_ids) {
+-			break_affinity = 1;
+-			affinity = cpu_online_mask;
+-		}
+-
+-		chip = irq_data_get_irq_chip(data);
+-		if (!irqd_can_move_in_process_context(data) && chip->irq_mask)
+-			chip->irq_mask(data);
+-
+-		if (chip->irq_set_affinity) {
+-			ret = chip->irq_set_affinity(data, affinity, true);
+-			if (ret == -ENOSPC)
+-				pr_crit("IRQ %d set affinity failed because there are no available vectors.  The device assigned to this IRQ is unstable.\n", irq);
+-		} else {
+-			if (!(warned++))
+-				set_affinity = 0;
+-		}
+ 
+ 		/*
+ 		 * We unmask if the irq was not marked masked by the
+ 		 * core code. That respects the lazy irq disable
+ 		 * behaviour.
+ 		 */
+-		if (!irqd_can_move_in_process_context(data) &&
+-		    !irqd_irq_masked(data) && chip->irq_unmask)
+-			chip->irq_unmask(data);
+ 
+-		raw_spin_unlock(&desc->lock);
+ 
+ 		if (break_affinity && set_affinity)
+ 			pr_notice("Broke affinity for irq %i\n", irq);
+@@ -525,14 +489,6 @@ void fixup_irqs(void)
+ 		if (irr  & (1 << (vector % 32))) {
+ 			desc = __this_cpu_read(vector_irq[vector]);
+ 
+-			raw_spin_lock(&desc->lock);
+-			data = irq_desc_get_irq_data(desc);
+-			chip = irq_data_get_irq_chip(data);
+-			if (chip->irq_retrigger) {
+-				chip->irq_retrigger(data);
+-				__this_cpu_write(vector_irq[vector], VECTOR_RETRIGGERED);
+-			}
+-			raw_spin_unlock(&desc->lock);
+ 		}
+ 		if (__this_cpu_read(vector_irq[vector]) != VECTOR_RETRIGGERED)
+ 			__this_cpu_write(vector_irq[vector], VECTOR_UNUSED);
+diff -u -p arch/x86/kernel/nmi.c /tmp/nothing/x86/kernel/nmi.c
+--- arch/x86/kernel/nmi.c
++++ /tmp/nothing/x86/kernel/nmi.c
+@@ -349,26 +349,13 @@ static void default_do_nmi(struct pt_reg
+ 	}
+ 
+ 	/* Non-CPU-specific NMI: NMI sources can be processed on any CPU */
+-	raw_spin_lock(&nmi_reason_lock);
+-	reason = x86_platform.get_nmi_reason();
+ 
+-	if (reason & NMI_REASON_MASK) {
+-		if (reason & NMI_REASON_SERR)
+-			pci_serr_error(reason, regs);
+-		else if (reason & NMI_REASON_IOCHK)
+-			io_check_error(reason, regs);
+-#ifdef CONFIG_X86_32
+ 		/*
+ 		 * Reassert NMI in case it became active
+ 		 * meanwhile as it's edge-triggered:
+ 		 */
+-		reassert_nmi();
+-#endif
+-		__this_cpu_add(nmi_stats.external, 1);
+-		raw_spin_unlock(&nmi_reason_lock);
+ 		return;
+ 	}
+-	raw_spin_unlock(&nmi_reason_lock);
+ 
+ 	/*
+ 	 * Only one NMI can be latched at a time.  To handle
+diff -u -p arch/x86/kernel/cpu/perf_event_intel_uncore.c /tmp/nothing/x86/kernel/cpu/perf_event_intel_uncore.c
+--- arch/x86/kernel/cpu/perf_event_intel_uncore.c
++++ /tmp/nothing/x86/kernel/cpu/perf_event_intel_uncore.c
+@@ -41,19 +41,7 @@ struct intel_uncore_box *uncore_pmu_to_b
+ 	if (box)
+ 		return box;
+ 
+-	raw_spin_lock(&uncore_box_lock);
+ 	/* Recheck in lock to handle races. */
+-	if (*per_cpu_ptr(pmu->box, cpu))
+-		goto out;
+-	list_for_each_entry(box, &pmu->box_list, list) {
+-		if (box->phys_id == topology_physical_package_id(cpu)) {
+-			atomic_inc(&box->refcnt);
+-			*per_cpu_ptr(pmu->box, cpu) = box;
+-			break;
+-		}
+-	}
+-out:
+-	raw_spin_unlock(&uncore_box_lock);
+ 
+ 	return *per_cpu_ptr(pmu->box, cpu);
+ }
+@@ -841,11 +829,6 @@ static int uncore_pci_probe(struct pci_d
+ 	uncore_box_init(box);
+ 	pci_set_drvdata(pdev, box);
+ 
+-	raw_spin_lock(&uncore_box_lock);
+-	if (list_empty(&pmu->box_list))
+-		first_box = true;
+-	list_add_tail(&box->list, &pmu->box_list);
+-	raw_spin_unlock(&uncore_box_lock);
+ 
+ 	if (first_box)
+ 		uncore_pmu_register(pmu);
+@@ -877,11 +860,6 @@ static void uncore_pci_remove(struct pci
+ 
+ 	pci_set_drvdata(pdev, NULL);
+ 
+-	raw_spin_lock(&uncore_box_lock);
+-	list_del(&box->list);
+-	if (list_empty(&pmu->box_list))
+-		last_box = true;
+-	raw_spin_unlock(&uncore_box_lock);
+ 
+ 	for_each_possible_cpu(cpu) {
+ 		if (*per_cpu_ptr(pmu->box, cpu) == box) {
+diff -u -p arch/x86/kernel/cpu/perf_event_intel.c /tmp/nothing/x86/kernel/cpu/perf_event_intel.c
+--- arch/x86/kernel/cpu/perf_event_intel.c
++++ /tmp/nothing/x86/kernel/cpu/perf_event_intel.c
+@@ -2373,12 +2373,8 @@ static void intel_put_excl_constraints(s
+ 		 * conditional.
+ 		 */
+ 		if (!xl->sched_started)
+-			raw_spin_lock(&excl_cntrs->lock);
+ 
+-		xl->state[hwc->idx] = INTEL_EXCL_UNUSED;
+ 
+-		if (!xl->sched_started)
+-			raw_spin_unlock(&excl_cntrs->lock);
+ 	}
+ }
+ 
+diff -u -p arch/x86/oprofile/nmi_int.c /tmp/nothing/x86/oprofile/nmi_int.c
+--- arch/x86/oprofile/nmi_int.c
++++ /tmp/nothing/x86/oprofile/nmi_int.c
+@@ -344,10 +344,6 @@ static void nmi_cpu_setup(void *dummy)
+ 	int cpu = smp_processor_id();
+ 	struct op_msrs *msrs = &per_cpu(cpu_msrs, cpu);
+ 	nmi_cpu_save_registers(msrs);
+-	raw_spin_lock(&oprofilefs_lock);
+-	model->setup_ctrs(model, msrs);
+-	nmi_cpu_setup_mux(cpu, msrs);
+-	raw_spin_unlock(&oprofilefs_lock);
+ 	per_cpu(saved_lvtpc, cpu) = apic_read(APIC_LVTPC);
+ 	apic_write(APIC_LVTPC, APIC_DM_NMI);
+ }
+diff -u -p arch/arm/mm/copypage-xscale.c /tmp/nothing/arm/mm/copypage-xscale.c
+--- arch/arm/mm/copypage-xscale.c
++++ /tmp/nothing/arm/mm/copypage-xscale.c
+@@ -92,13 +92,9 @@ void xscale_mc_copy_user_highpage(struct
+ 	if (!test_and_set_bit(PG_dcache_clean, &from->flags))
+ 		__flush_dcache_page(page_mapping(from), from);
+ 
+-	raw_spin_lock(&minicache_lock);
+ 
+-	set_top_pte(COPYPAGE_MINICACHE, mk_pte(from, minicache_pgprot));
+ 
+-	mc_copy_user_page((void *)COPYPAGE_MINICACHE, kto);
+ 
+-	raw_spin_unlock(&minicache_lock);
+ 
+ 	kunmap_atomic(kto);
+ }
+diff -u -p arch/arm/mm/copypage-v4mc.c /tmp/nothing/arm/mm/copypage-v4mc.c
+--- arch/arm/mm/copypage-v4mc.c
++++ /tmp/nothing/arm/mm/copypage-v4mc.c
+@@ -72,13 +72,9 @@ void v4_mc_copy_user_highpage(struct pag
+ 	if (!test_and_set_bit(PG_dcache_clean, &from->flags))
+ 		__flush_dcache_page(page_mapping(from), from);
+ 
+-	raw_spin_lock(&minicache_lock);
+ 
+-	set_top_pte(COPYPAGE_MINICACHE, mk_pte(from, minicache_pgprot));
+ 
+-	mc_copy_user_page((void *)COPYPAGE_MINICACHE, kto);
+ 
+-	raw_spin_unlock(&minicache_lock);
+ 
+ 	kunmap_atomic(kto);
+ }
+diff -u -p arch/arm/mm/copypage-v6.c /tmp/nothing/arm/mm/copypage-v6.c
+--- arch/arm/mm/copypage-v6.c
++++ /tmp/nothing/arm/mm/copypage-v6.c
+@@ -85,17 +85,10 @@ static void v6_copy_user_highpage_aliasi
+ 	 * Now copy the page using the same cache colour as the
+ 	 * pages ultimate destination.
+ 	 */
+-	raw_spin_lock(&v6_lock);
+ 
+-	kfrom = COPYPAGE_V6_FROM + (offset << PAGE_SHIFT);
+-	kto   = COPYPAGE_V6_TO + (offset << PAGE_SHIFT);
+ 
+-	set_top_pte(kfrom, mk_pte(from, PAGE_KERNEL));
+-	set_top_pte(kto, mk_pte(to, PAGE_KERNEL));
+ 
+-	copy_page((void *)kto, (void *)kfrom);
+ 
+-	raw_spin_unlock(&v6_lock);
+ }
+ 
+ /*
+@@ -114,12 +107,8 @@ static void v6_clear_user_highpage_alias
+ 	 * Now clear the page using the same cache colour as
+ 	 * the pages ultimate destination.
+ 	 */
+-	raw_spin_lock(&v6_lock);
+ 
+-	set_top_pte(to, mk_pte(page, PAGE_KERNEL));
+-	clear_page((void *)to);
+ 
+-	raw_spin_unlock(&v6_lock);
+ }
+ 
+ struct cpu_user_fns v6_user_fns __initdata = {
+diff -u -p arch/arm/kernel/smp.c /tmp/nothing/arm/kernel/smp.c
+--- arch/arm/kernel/smp.c
++++ /tmp/nothing/arm/kernel/smp.c
+@@ -551,10 +551,6 @@ static void ipi_cpu_stop(unsigned int cp
+ {
+ 	if (system_state == SYSTEM_BOOTING ||
+ 	    system_state == SYSTEM_RUNNING) {
+-		raw_spin_lock(&stop_lock);
+-		pr_crit("CPU%u: stopping\n", cpu);
+-		dump_stack();
+-		raw_spin_unlock(&stop_lock);
+ 	}
+ 
+ 	set_cpu_online(cpu, false);
+diff -u -p arch/arm/kernel/irq.c /tmp/nothing/arm/kernel/irq.c
+--- arch/arm/kernel/irq.c
++++ /tmp/nothing/arm/kernel/irq.c
+@@ -185,9 +185,6 @@ void migrate_irqs(void)
+ 	for_each_irq_desc(i, desc) {
+ 		bool affinity_broken;
+ 
+-		raw_spin_lock(&desc->lock);
+-		affinity_broken = migrate_one_irq(desc);
+-		raw_spin_unlock(&desc->lock);
+ 
+ 		if (affinity_broken)
+ 			pr_warn_ratelimited("IRQ%u no longer affine to CPU%u\n",
+diff -u -p arch/powerpc/platforms/52xx/media5200.c /tmp/nothing/powerpc/platforms/52xx/media5200.c
+--- arch/powerpc/platforms/52xx/media5200.c
++++ /tmp/nothing/powerpc/platforms/52xx/media5200.c
+@@ -87,9 +87,6 @@ void media5200_irq_cascade(unsigned int
+ 	u32 status, enable;
+ 
+ 	/* Mask off the cascaded IRQ */
+-	raw_spin_lock(&desc->lock);
+-	chip->irq_mask(&desc->irq_data);
+-	raw_spin_unlock(&desc->lock);
+ 
+ 	/* Ask the FPGA for IRQ status.  If 'val' is 0, then no irqs
+ 	 * are pending.  'ffs()' is 1 based */
+@@ -105,11 +102,6 @@ void media5200_irq_cascade(unsigned int
+ 	}
+ 
+ 	/* Processing done; can reenable the cascade now */
+-	raw_spin_lock(&desc->lock);
+-	chip->irq_ack(&desc->irq_data);
+-	if (!irqd_irq_disabled(&desc->irq_data))
+-		chip->irq_unmask(&desc->irq_data);
+-	raw_spin_unlock(&desc->lock);
+ }
+ 
+ static int media5200_irq_map(struct irq_domain *h, unsigned int virq,
+diff -u -p arch/powerpc/platforms/embedded6xx/hlwd-pic.c /tmp/nothing/powerpc/platforms/embedded6xx/hlwd-pic.c
+--- arch/powerpc/platforms/embedded6xx/hlwd-pic.c
++++ /tmp/nothing/powerpc/platforms/embedded6xx/hlwd-pic.c
+@@ -127,9 +127,6 @@ static void hlwd_pic_irq_cascade(unsigne
+ 	struct irq_domain *irq_domain = irq_desc_get_handler_data(desc);
+ 	unsigned int virq;
+ 
+-	raw_spin_lock(&desc->lock);
+-	chip->irq_mask(&desc->irq_data); /* IRQ_LEVEL */
+-	raw_spin_unlock(&desc->lock);
+ 
+ 	virq = __hlwd_pic_get_irq(irq_domain);
+ 	if (virq != NO_IRQ)
+@@ -137,11 +134,6 @@ static void hlwd_pic_irq_cascade(unsigne
+ 	else
+ 		pr_err("spurious interrupt!\n");
+ 
+-	raw_spin_lock(&desc->lock);
+-	chip->irq_ack(&desc->irq_data); /* IRQ_LEVEL */
+-	if (!irqd_irq_disabled(&desc->irq_data) && chip->irq_unmask)
+-		chip->irq_unmask(&desc->irq_data);
+-	raw_spin_unlock(&desc->lock);
+ }
+ 
+ /*
+diff -u -p arch/powerpc/mm/hash_native_64.c /tmp/nothing/powerpc/mm/hash_native_64.c
+--- arch/powerpc/mm/hash_native_64.c
++++ /tmp/nothing/powerpc/mm/hash_native_64.c
+@@ -159,17 +159,6 @@ static inline void tlbie(unsigned long v
+ 	if (use_local)
+ 		use_local = mmu_psize_defs[psize].tlbiel;
+ 	if (lock_tlbie && !use_local)
+-		raw_spin_lock(&native_tlbie_lock);
+-	asm volatile("ptesync": : :"memory");
+-	if (use_local) {
+-		__tlbiel(vpn, psize, apsize, ssize);
+-		asm volatile("ptesync": : :"memory");
+-	} else {
+-		__tlbie(vpn, psize, apsize, ssize);
+-		asm volatile("eieio; tlbsync; ptesync": : :"memory");
+-	}
+-	if (lock_tlbie && !use_local)
+-		raw_spin_unlock(&native_tlbie_lock);
+ }
+ 
+ static inline void native_lock_hpte(struct hash_pte *hptep)
+@@ -601,31 +590,19 @@ static void native_hpte_clear(void)
+ 	/* we take the tlbie lock and hold it.  Some hardware will
+ 	 * deadlock if we try to tlbie from two processors at once.
+ 	 */
+-	raw_spin_lock(&native_tlbie_lock);
+ 
+-	slots = pteg_count * HPTES_PER_GROUP;
+ 
+-	for (slot = 0; slot < slots; slot++, hptep++) {
+ 		/*
+ 		 * we could lock the pte here, but we are the only cpu
+ 		 * running,  right?  and for crash dump, we probably
+ 		 * don't want to wait for a maybe bad cpu.
+ 		 */
+-		hpte_v = be64_to_cpu(hptep->v);
+ 
+ 		/*
+ 		 * Call __tlbie() here rather than tlbie() since we
+ 		 * already hold the native_tlbie_lock.
+ 		 */
+-		if (hpte_v & HPTE_V_VALID) {
+-			hpte_decode(hptep, slot, &psize, &apsize, &ssize, &vpn);
+-			hptep->v = 0;
+-			__tlbie(vpn, psize, apsize, ssize);
+-		}
+-	}
+ 
+-	asm volatile("eieio; tlbsync; ptesync":::"memory");
+-	raw_spin_unlock(&native_tlbie_lock);
+ 	local_irq_restore(flags);
+ }
+ 
+@@ -689,22 +666,8 @@ static void native_flush_hash_range(unsi
+ 		int lock_tlbie = !mmu_has_feature(MMU_FTR_LOCKLESS_TLBIE);
+ 
+ 		if (lock_tlbie)
+-			raw_spin_lock(&native_tlbie_lock);
+ 
+-		asm volatile("ptesync":::"memory");
+-		for (i = 0; i < number; i++) {
+-			vpn = batch->vpn[i];
+-			pte = batch->pte[i];
+-
+-			pte_iterate_hashed_subpages(pte, psize,
+-						    vpn, index, shift) {
+-				__tlbie(vpn, psize, psize, ssize);
+-			} pte_iterate_hashed_end();
+-		}
+-		asm volatile("eieio; tlbsync; ptesync":::"memory");
+ 
+-		if (lock_tlbie)
+-			raw_spin_unlock(&native_tlbie_lock);
+ 	}
+ 
+ 	local_irq_restore(flags);
+diff -u -p arch/powerpc/mm/tlb_nohash.c /tmp/nothing/powerpc/mm/tlb_nohash.c
+--- arch/powerpc/mm/tlb_nohash.c
++++ /tmp/nothing/powerpc/mm/tlb_nohash.c
+@@ -301,10 +301,6 @@ void __flush_tlb_page(struct mm_struct *
+ 		if (mmu_has_feature(MMU_FTR_USE_TLBIVAX_BCAST)) {
+ 			int lock = mmu_has_feature(MMU_FTR_LOCK_BCAST_INVAL);
+ 			if (lock)
+-				raw_spin_lock(&tlbivax_lock);
+-			_tlbivax_bcast(vmaddr, pid, tsize, ind);
+-			if (lock)
+-				raw_spin_unlock(&tlbivax_lock);
+ 			goto bail;
+ 		} else {
+ 			struct tlb_flush_param p = {
+diff -u -p arch/powerpc/mm/mmu_context_nohash.c /tmp/nothing/powerpc/mm/mmu_context_nohash.c
+--- arch/powerpc/mm/mmu_context_nohash.c
++++ /tmp/nothing/powerpc/mm/mmu_context_nohash.c
+@@ -232,95 +232,34 @@ void switch_mmu_context(struct mm_struct
+ 	unsigned long *map;
+ 
+ 	/* No lockless fast path .. yet */
+-	raw_spin_lock(&context_lock);
+ 
+-	pr_hard("[%d] activating context for mm @%p, active=%d, id=%d",
+-		cpu, next, next->context.active, next->context.id);
+ 
+ #ifdef CONFIG_SMP
+ 	/* Mark us active and the previous one not anymore */
+-	next->context.active++;
+-	if (prev) {
+-		pr_hardcont(" (old=0x%p a=%d)", prev, prev->context.active);
+-		WARN_ON(prev->context.active < 1);
+-		prev->context.active--;
+-	}
+ 
+- again:
+ #endif /* CONFIG_SMP */
+ 
+ 	/* If we already have a valid assigned context, skip all that */
+-	id = next->context.id;
+-	if (likely(id != MMU_NO_CONTEXT)) {
+ #ifdef DEBUG_MAP_CONSISTENCY
+-		if (context_mm[id] != next)
+-			pr_err("MMU: mm 0x%p has id %d but context_mm[%d] says 0x%p\n",
+-			       next, id, id, context_mm[id]);
+ #endif
+-		goto ctxt_ok;
+-	}
+ 
+ 	/* We really don't have a context, let's try to acquire one */
+-	id = next_context;
+-	if (id > last_context)
+-		id = first_context;
+-	map = context_map;
+ 
+ 	/* No more free contexts, let's try to steal one */
+-	if (nr_free_contexts == 0) {
+ #ifdef CONFIG_SMP
+-		if (num_online_cpus() > 1) {
+-			id = steal_context_smp(id);
+-			if (id == MMU_NO_CONTEXT)
+-				goto again;
+-			goto stolen;
+-		}
+ #endif /* CONFIG_SMP */
+-		if (no_selective_tlbil)
+-			id = steal_all_contexts();
+-		else
+-			id = steal_context_up(id);
+-		goto stolen;
+-	}
+-	nr_free_contexts--;
+ 
+ 	/* We know there's at least one free context, try to find it */
+-	while (__test_and_set_bit(id, map)) {
+-		id = find_next_zero_bit(map, last_context+1, id);
+-		if (id > last_context)
+-			id = first_context;
+-	}
+- stolen:
+-	next_context = id + 1;
+-	context_mm[id] = next;
+-	next->context.id = id;
+-	pr_hardcont(" | new id=%d,nrf=%d", id, nr_free_contexts);
+ 
+-	context_check_map();
+- ctxt_ok:
+ 
+ 	/* If that context got marked stale on this CPU, then flush the
+ 	 * local TLB for it and unmark it before we use it
+ 	 */
+-	if (test_bit(id, stale_map[cpu])) {
+-		pr_hardcont(" | stale flush %d [%d..%d]",
+-			    id, cpu_first_thread_sibling(cpu),
+-			    cpu_last_thread_sibling(cpu));
+ 
+-		local_flush_tlb_mm(next);
+ 
+ 		/* XXX This clear should ultimately be part of local_flush_tlb_mm */
+-		for (i = cpu_first_thread_sibling(cpu);
+-		     i <= cpu_last_thread_sibling(cpu); i++) {
+-			if (stale_map[i])
+-				__clear_bit(id, stale_map[i]);
+-		}
+-	}
+ 
+ 	/* Flick the MMU and release lock */
+-	pr_hardcont(" -> %d\n", id);
+-	set_context(id, next->pgd);
+-	raw_spin_unlock(&context_lock);
+ }
+ 
+ /*
+diff -u -p arch/powerpc/kernel/pmc.c /tmp/nothing/powerpc/kernel/pmc.c
+--- arch/powerpc/kernel/pmc.c
++++ /tmp/nothing/powerpc/kernel/pmc.c
+@@ -46,35 +46,18 @@ int reserve_pmc_hardware(perf_irq_t new_
+ {
+ 	int err = 0;
+ 
+-	raw_spin_lock(&pmc_owner_lock);
+ 
+-	if (pmc_owner_caller) {
+-		printk(KERN_WARNING "reserve_pmc_hardware: "
+-		       "PMC hardware busy (reserved by caller %p)\n",
+-		       pmc_owner_caller);
+-		err = -EBUSY;
+-		goto out;
+-	}
+ 
+-	pmc_owner_caller = __builtin_return_address(0);
+-	perf_irq = new_perf_irq ? new_perf_irq : dummy_perf;
+ 
+- out:
+-	raw_spin_unlock(&pmc_owner_lock);
+ 	return err;
+ }
+ EXPORT_SYMBOL_GPL(reserve_pmc_hardware);
+ 
+ void release_pmc_hardware(void)
+ {
+-	raw_spin_lock(&pmc_owner_lock);
+ 
+-	WARN_ON(! pmc_owner_caller);
+ 
+-	pmc_owner_caller = NULL;
+-	perf_irq = dummy_perf;
+ 
+-	raw_spin_unlock(&pmc_owner_lock);
+ }
+ EXPORT_SYMBOL_GPL(release_pmc_hardware);
+ 
+diff -u -p arch/powerpc/sysdev/uic.c /tmp/nothing/powerpc/sysdev/uic.c
+--- arch/powerpc/sysdev/uic.c
++++ /tmp/nothing/powerpc/sysdev/uic.c
+@@ -203,12 +203,6 @@ void uic_irq_cascade(unsigned int virq,
+ 	int src;
+ 	int subvirq;
+ 
+-	raw_spin_lock(&desc->lock);
+-	if (irqd_is_level_type(idata))
+-		chip->irq_mask(idata);
+-	else
+-		chip->irq_mask_ack(idata);
+-	raw_spin_unlock(&desc->lock);
+ 
+ 	msr = mfdcr(uic->dcrbase + UIC_MSR);
+ 	if (!msr) /* spurious interrupt */
+@@ -220,12 +214,6 @@ void uic_irq_cascade(unsigned int virq,
+ 	generic_handle_irq(subvirq);
+ 
+ uic_irq_ret:
+-	raw_spin_lock(&desc->lock);
+-	if (irqd_is_level_type(idata))
+-		chip->irq_ack(idata);
+-	if (!irqd_irq_disabled(idata) && chip->irq_unmask)
+-		chip->irq_unmask(idata);
+-	raw_spin_unlock(&desc->lock);
+ }
+ 
+ static struct uic * __init uic_init_one(struct device_node *node)
+diff -u -p arch/powerpc/sysdev/mpic.c /tmp/nothing/powerpc/sysdev/mpic.c
+--- arch/powerpc/sysdev/mpic.c
++++ /tmp/nothing/powerpc/sysdev/mpic.c
+@@ -381,10 +381,6 @@ static inline void mpic_ht_end_irq(struc
+ 		unsigned int mask = 1U << (fixup->index & 0x1f);
+ 		writel(mask, fixup->applebase + soff);
+ 	} else {
+-		raw_spin_lock(&mpic->fixup_lock);
+-		writeb(0x11 + 2 * fixup->index, fixup->base + 2);
+-		writel(fixup->data, fixup->base + 4);
+-		raw_spin_unlock(&mpic->fixup_lock);
+ 	}
+ }
+ 
+diff -u -p arch/powerpc/sysdev/i8259.c /tmp/nothing/powerpc/sysdev/i8259.c
+--- arch/powerpc/sysdev/i8259.c
++++ /tmp/nothing/powerpc/sysdev/i8259.c
+@@ -41,23 +41,13 @@ unsigned int i8259_irq(void)
+ 	if (pci_intack)
+ 		irq = readb(pci_intack);
+ 	else {
+-		raw_spin_lock(&i8259_lock);
+-		lock = 1;
+ 
+ 		/* Perform an interrupt acknowledge cycle on controller 1. */
+-		outb(0x0C, 0x20);		/* prepare for poll */
+-		irq = inb(0x20) & 7;
+-		if (irq == 2 ) {
+ 			/*
+ 			 * Interrupt is cascaded so perform interrupt
+ 			 * acknowledge on controller 2.
+ 			 */
+-			outb(0x0C, 0xA0);	/* prepare for poll */
+-			irq = (inb(0xA0) & 7) + 8;
+-		}
+-	}
+ 
+-	if (irq == 7) {
+ 		/*
+ 		 * This may be a spurious interrupt.
+ 		 *
+@@ -65,15 +55,7 @@ unsigned int i8259_irq(void)
+ 		 * significant bit is not set then there is no valid
+ 		 * interrupt.
+ 		 */
+-		if (!pci_intack)
+-			outb(0x0B, 0x20);	/* ISR register */
+-		if(~inb(0x20) & 0x80)
+-			irq = NO_IRQ;
+-	} else if (irq == 0xff)
+-		irq = NO_IRQ;
+ 
+-	if (lock)
+-		raw_spin_unlock(&i8259_lock);
+ 	return irq;
+ }
+ 
+diff -u -p arch/ia64/kernel/iosapic.c /tmp/nothing/ia64/kernel/iosapic.c
+--- arch/ia64/kernel/iosapic.c
++++ /tmp/nothing/ia64/kernel/iosapic.c
+@@ -751,12 +751,6 @@ iosapic_register_intr (unsigned int gsi,
+ 	}
+ 
+ 	desc = irq_to_desc(irq);
+-	raw_spin_lock(&desc->lock);
+-	dest = get_target_cpu(gsi, irq);
+-	dmode = choose_dmode();
+-	err = register_intr(gsi, irq, dmode, polarity, trigger);
+-	if (err < 0) {
+-		raw_spin_unlock(&desc->lock);
+ 		irq = err;
+ 		goto unlock_iosapic_lock;
+ 	}
+@@ -765,17 +759,8 @@ iosapic_register_intr (unsigned int gsi,
+ 	 * If the vector is shared and already unmasked for other
+ 	 * interrupt sources, don't mask it.
+ 	 */
+-	low32 = iosapic_intr_info[irq].low32;
+-	if (irq_is_shared(irq) && !(low32 & IOSAPIC_MASK))
+-		mask = 0;
+-	set_rte(gsi, irq, dest, mask);
+ 
+-	printk(KERN_INFO "GSI %u (%s, %s) -> CPU %d (0x%04x) vector %d\n",
+-	       gsi, (trigger == IOSAPIC_EDGE ? "edge" : "level"),
+-	       (polarity == IOSAPIC_POL_HIGH ? "high" : "low"),
+-	       cpu_logical_id(dest), dest, irq_to_vector(irq));
+ 
+-	raw_spin_unlock(&desc->lock);
+  unlock_iosapic_lock:
+ 	spin_unlock_irqrestore(&iosapic_lock, flags);
+ 	return irq;
+diff -u -p arch/ia64/kernel/irq_ia64.c /tmp/nothing/ia64/kernel/irq_ia64.c
+--- arch/ia64/kernel/irq_ia64.c
++++ /tmp/nothing/ia64/kernel/irq_ia64.c
+@@ -334,21 +334,8 @@ static irqreturn_t smp_irq_move_cleanup_
+ 
+ 		desc = irq_to_desc(irq);
+ 		cfg = irq_cfg + irq;
+-		raw_spin_lock(&desc->lock);
+-		if (!cfg->move_cleanup_count)
+-			goto unlock;
+ 
+-		if (!cpumask_test_cpu(me, &cfg->old_domain))
+-			goto unlock;
+ 
+-		spin_lock_irqsave(&vector_lock, flags);
+-		__this_cpu_write(vector_irq[vector], -1);
+-		cpumask_clear_cpu(me, &vector_table[vector]);
+-		spin_unlock_irqrestore(&vector_lock, flags);
+-		cfg->move_cleanup_count--;
+-	unlock:
+-		raw_spin_unlock(&desc->lock);
+-	}
+ 	return IRQ_HANDLED;
+ }
+ 
+arch/arm64/mm/context.c:116:1-14: RAW LOCK SEQUENCE
+arch/arm64/kernel/smp.c:686:2-15: RAW LOCK SEQUENCE
+arch/arm64/kernel/irq.c:106:2-15: RAW LOCK SEQUENCE
+arch/sparc/prom/p1275.c:41:1-14: RAW LOCK SEQUENCE
+arch/c6x/platforms/megamod-pic.c:74:1-14: RAW LOCK SEQUENCE
+arch/c6x/platforms/megamod-pic.c:85:1-14: RAW LOCK SEQUENCE
+arch/c6x/kernel/irq.c:40:1-14: RAW LOCK SEQUENCE
+arch/c6x/kernel/irq.c:49:1-14: RAW LOCK SEQUENCE
+arch/mips/loongson32/common/time.c:162:1-14: RAW LOCK SEQUENCE
+arch/mips/loongson32/common/time.c:131:1-14: RAW LOCK SEQUENCE
+arch/mips/loongson32/common/time.c:151:1-14: RAW LOCK SEQUENCE
+arch/mips/loongson32/common/time.c:142:1-14: RAW LOCK SEQUENCE
+arch/mips/kernel/cevt-gt641xx.c:53:1-14: RAW LOCK SEQUENCE
+arch/mips/kernel/cevt-gt641xx.c:85:1-14: RAW LOCK SEQUENCE
+arch/mips/kernel/cevt-gt641xx.c:100:1-14: RAW LOCK SEQUENCE
+arch/mips/kernel/cevt-gt641xx.c:71:1-14: RAW LOCK SEQUENCE
+arch/mips/kernel/spinlock_test.c:77:2-15: RAW LOCK SEQUENCE
+arch/mips/kernel/spinlock_test.c:23:2-15: RAW LOCK SEQUENCE
+arch/mips/loongson64/lemote-2f/irq.c:40:2-15: RAW LOCK SEQUENCE
+arch/mips/loongson64/common/cs5536/cs5536_mfgpt.c:56:1-14: RAW LOCK SEQUENCE
+arch/mips/loongson64/common/cs5536/cs5536_mfgpt.c:69:2-15: RAW LOCK SEQUENCE
+arch/mips/sni/rm200.c:299:1-14: RAW LOCK SEQUENCE
+arch/mips/bcm63xx/timer.c:34:1-14: RAW LOCK SEQUENCE
+arch/mips/bcm63xx/timer.c:43:2-15: RAW LOCK SEQUENCE
+arch/x86/kernel/apic/vector.c:544:1-14: RAW LOCK SEQUENCE
+arch/x86/kernel/apic/vector.c:560:3-16: RAW LOCK SEQUENCE
+arch/x86/kernel/irq.c:368:2-15: RAW LOCK SEQUENCE
+arch/x86/kernel/irq.c:450:2-15: RAW LOCK SEQUENCE
+arch/x86/kernel/irq.c:528:3-16: RAW LOCK SEQUENCE
+arch/x86/kernel/nmi.c:352:1-14: RAW LOCK SEQUENCE
+arch/x86/kernel/cpu/perf_event_intel_uncore.c:844:1-14: RAW LOCK SEQUENCE
+arch/x86/kernel/cpu/perf_event_intel_uncore.c:880:1-14: RAW LOCK SEQUENCE
+arch/x86/kernel/cpu/perf_event_intel_uncore.c:44:1-14: RAW LOCK SEQUENCE
+arch/x86/kernel/cpu/perf_event_intel.c:2376:3-16: RAW LOCK SEQUENCE
+arch/x86/oprofile/nmi_int.c:347:1-14: RAW LOCK SEQUENCE
+arch/arm/mm/copypage-xscale.c:95:1-14: RAW LOCK SEQUENCE
+arch/arm/mm/copypage-v4mc.c:75:1-14: RAW LOCK SEQUENCE
+arch/arm/mm/copypage-v6.c:117:1-14: RAW LOCK SEQUENCE
+arch/arm/mm/copypage-v6.c:88:1-14: RAW LOCK SEQUENCE
+arch/arm/kernel/smp.c:554:2-15: RAW LOCK SEQUENCE
+arch/arm/kernel/irq.c:188:2-15: RAW LOCK SEQUENCE
+arch/powerpc/platforms/52xx/media5200.c:90:1-14: RAW LOCK SEQUENCE
+arch/powerpc/platforms/52xx/media5200.c:108:1-14: RAW LOCK SEQUENCE
+arch/powerpc/platforms/embedded6xx/hlwd-pic.c:130:1-14: RAW LOCK SEQUENCE
+arch/powerpc/platforms/embedded6xx/hlwd-pic.c:140:1-14: RAW LOCK SEQUENCE
+arch/powerpc/mm/hash_native_64.c:692:3-16: RAW LOCK SEQUENCE
+arch/powerpc/mm/hash_native_64.c:604:1-14: RAW LOCK SEQUENCE
+arch/powerpc/mm/hash_native_64.c:162:2-15: RAW LOCK SEQUENCE
+arch/powerpc/mm/tlb_nohash.c:304:4-17: RAW LOCK SEQUENCE
+arch/powerpc/mm/mmu_context_nohash.c:235:1-14: RAW LOCK SEQUENCE
+arch/powerpc/kernel/pmc.c:70:1-14: RAW LOCK SEQUENCE
+arch/powerpc/kernel/pmc.c:49:1-14: RAW LOCK SEQUENCE
+arch/powerpc/sysdev/uic.c:206:1-14: RAW LOCK SEQUENCE
+arch/powerpc/sysdev/uic.c:223:1-14: RAW LOCK SEQUENCE
+arch/powerpc/sysdev/mpic.c:384:2-15: RAW LOCK SEQUENCE
+arch/powerpc/sysdev/i8259.c:44:2-15: RAW LOCK SEQUENCE
+arch/ia64/kernel/iosapic.c:754:1-14: RAW LOCK SEQUENCE
+arch/ia64/kernel/irq_ia64.c:337:2-15: RAW LOCK SEQUENCE

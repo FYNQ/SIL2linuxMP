@@ -1,0 +1,259 @@
+\section{Introduction to 61508}
+
+ IEC 61508 focusses on a complete safety life cycle for the development of
+safety related systems which include electric, electronic or programmable
+electronics utilized for safety functions. Technically it also coveres
+"other technologies" but that is really not its focus. The central theme of
+IEC 61508 are the concepts of risk management - "risk based approach" and 
+safety function provided by systems. As such
+IEC 61508 does not only cover technical safety aspects but also the integral
+process, that is issues of organization, quality assurance, configuration
+management, knowledge management etc. in short all components that
+contribute to a safety culture in a technical development.
+
+ IEC 61508, currently in its second edition, is an international basic
+safety standard. It is a generic safety standard, which means that it does
+not take any specific domain constraints into account. As a basic safety
+publication, according to IEC Guide 104, it is also used as a basis for
+domain specific standards. In the hierarchy of safety standards it is a type
+A standard (see also session 1 "2.1. What's a standard").
+
+ Note that there are some cases where IEC 61508 is not recommended - even
+though it is generic - examples are its use for medial device \footnote{see 
+Clause 1.3 of IEC 61508 - any part} or firealarm systems according to EN 54
+\cite{VDS3166}. So while it is generic, and non-compliance with a domain is
+%andi: the above reference is missing!
+rare, its application needs to be checked from case-to-case. \bigskip
+
+\textbf{Names}
+
+ IEC 61508 is available as an international standard but also as national standard. While some of the names are easy to associate, e.g. DIN EN 61508 for the German version, others are a bit harder like VDE 0803. Names under which IEC 61508 is known to us are:
+
+\begin{itemize}
+ \item IEC 61508
+ \item EN 61508
+ \item DIN EN 61508
+ \item VDE 0803
+\end{itemize}
+
+ IEC 61508 Ed 2 released in 2010 has 7 parts, furthermore there is a part 0
+of IEC 61508 Ed 1 which gives a very general introduction to functional
+safety and is worth reading if you are new to the topic. We are not aware of
+a part 0 in IEC 61508 Ed2. The adoption of this standard, notably in the
+European union is being driven to a significant extent by the efforts to
+harmonize safety standards - e.g. the domain standard for the automotive
+industry ISO 26262.
+
+\subsection{Notes on History}
+  
+  IEC 61508 originated in process industry. Work on IEC 61508 started at two
+ends, on the one side International Electrotechnical Committee Advisory
+Committee of Safety (IEC ACOS) was looking into possibilities to use
+programmable electronic systems (PES) for safety, which was not accepted in
+the 1980s. This initiative becomes IEC SC65A/Working Group 10. At the same
+time a second working group Working Group 9 was looking into standardization
+of software safety.  These two groups merged to treat software as a system
+issue in safety related development.
+ 
+ This origin is partially still visible, e.g. the strong slant towards
+hardware solutions and the inherent scepticism regarding complex software.
+How far this scepticism goes is best expressed by a clause:
+
+\begin{verbatim}
+   As far as practicable the design shall keep the 
+   safety-related part of the software simple.
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-3 Ed 2 7.4.2.6]
+\bigskip
+
+Its origin may also be a key reason why managing complexity is one of the
+red-lines going through this standard. Other aspects of IEC 61508 that can
+be attributed to its origin in process industry are the focus on single
+systems,  that is no consideration for serial or batch production. The
+breadth of IEC 61508 (fail safe/fail operational,
+continuous-mode/demand-mode, etc.) also can be attributed to the process
+industry which covers highly complex and large plants that encompass more or
+less all types of safety related devices. This heritage also manifest it
+self in a bias towards "installation" that is a specific safety related plant
+and no consideration for serial or batch production which would need a
+subprocess for "type conformance" and the later production "item
+conformance" which for economic reasons can not be a full blown safety
+assessment (e.g. for each and every machine tool in a series).
+
+ When reading IEC 61508 in the context of other industries, e.g. automotive
+or medical devices, one can get the impression, that the standard does not
+really fit well. IEC 61508 is a generic standard and as such probably does
+not really fit any specific arena without adaptations or at least
+interpretation. It is though an essential standard to review when building
+functional safety devices even when a domain standard is available (and is
+thus being used).
+
+ Some of the lessons learned from process industry (Fixborough accident,
+Bhopal disaster, and unfortunately many others) are, that
+
+\begin{itemize}
+ \item Freedom from risk can never be achieved
+ \item Non-tolerable risks must be reduced to a tolerable level
+ \item Risks that are not reducible to a tolerable level must result in
+       rejecting such technical systems.
+ \item Safety is not an add-on property - it must be designed into the
+       system from the very beginning.
+ \item Safety is a system property not a component property
+ \item Achieving tolerable safety is not a purely technical issue, it must
+       encompass the supporting processes.
+ \item Safety considerations need to cover the entire life-cycle of the
+       system from the concept phase to de-commissioning and safe disposal.
+\end{itemize} 
+
+  The overall concept of IEC 61508 is, that acceptable functional safety is
+achieved by the proper system development life-cycle of a safety related
+system. To carry out a safety related functions with acceptable residual
+risk, it must be derived from an in depth risk focussed understanding of
+the entire system and its context over the entire life time. In this sense
+one of IEC 61508 main tenets is risk-informed decision making at all levels.
+\footnote{NASA calls this RIDM Risk Informed Decision Making - see NASA SP
+2010 580 "NASA System Safety Handbook"}.
+
+ IEC 61508 is not a frozen solution, it is, like most other functional
+safety standards, undergoing continuous evolution. Keep in mind that while
+you are using some domain standard rewrites of related standards might be in
+progress and it may be worth while keeping an eye on these developments to
+better understand the functional safety demands of your target domain as
+well as be prepared for upcoming changes.
+  
+\textbf{What 61508 does not cover}
+
+ IEC 61508 is a generic standard, and while it strives to cover the topic in
+the broadest possible manner it of course has its limitations. Some of the
+limitations that should be kept in mind when reading it are:
+
+\begin{itemize}
+ \item Serial or batch production 
+ \item Distinction between fail safe/fail operational
+ \item Human factors
+ \item Security (61508 Ed 2 does throw in a few hints) 
+ \item Distributed development
+%andi: continous vs. low demand mode?
+\end{itemize}
+
+ These topics are important though and often pop up in details in the
+respective domain standards.
+
+\subsection{A few more Terms}
+
+Before we get moving a bit of terminology clarification.
+\bigskip
+\textbf{Low-demand/continuous demand mode}
+
+ IEC 61508 differentiates between low-demand and continuous or high-demand
+mode of operations. Many of the requirements need to be interpreted in the
+context of operational modes and some may simply make no sense for a
+particular mode.
+
+\bigskip
+\textbf{fail safe/fail operational}
+
+ A fail safe system is one that, in the event of failure, responds in a way
+that will cause no harm. A fail safe system is typically one that can be
+halted with respect to some potentially hazardous operation without this
+halting it self being dangerous or indirectly causing a hazard. A traffic
+light is fail safe because we have agreed procedures what to do if a traffic
+light is all dark \footnote{this does not apply to China though}. This
+%andi: you might want to add another footnote after China, noting that this is not
+%	an exhaustive list :-)
+simple example shows that fail safe only can be claimed in the system
+context - in case of the traffic light there is no technical fail safe
+behavior only in the larger system of the traffic system, the users and the
+regulations is the system fail safe.
+
+ Some systems do not enter a safe system state when a component fails. A
+simple example would be the control system of an aircraft - if it were to
+simply shut down then a modern jet-liner would fall out of the sky
+\footnote{Precisely what happened to the Airbus M400 in Sevilla May 9 2015}
+. In case of a failure of a component in an aerospace control unit there
+must be some fall-back often with a de-graded mode of operation. In a civil
+aircraft if a critical system fails the aircraft will initiate a safety
+landing at the next airfield on its route rather than continue to its
+destination. For this transition to a safe-state (plane on the ground in one
+piece) the fail operational system must guarantee to provide the minimum
+required service needed to reach this safe state. In this sense
+fail-operational systems are fail-safe with long transition time.
+
+ Note: IEC 61508 does not distinguish between these types of system, so some
+requirements may be reduced if fail safe operation properties can be 
+demonstrated.
+\bigskip
+
+\textbf{independence}
+
+ Independence can apply to technical aspects like:
+
+\begin{verbatim}
+   channel
+     element or group of elements that independently implement 
+     an element safety function
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-4 3.3.6]
+
+ as well as to people involved in safety related activities.
+
+\begin{verbatim}
+   functional safety audit
+     systematic and independent examination to determine 
+     whether the procedures specific to the functional 
+     safety requirements to comply with the planned 
+     arrangements are implemented effectively and are 
+     suitable to achieve the specified objectives
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-4 3.8.4]
+
+ Independence requirements exist for many activities in the context of
+safety related systems, most notably with respect to verification related
+tasks. The levels of independence are formally defined in tables (e.g. IEC
+61508-1 Ed 2 Tables 4 and 5 covering minimum independence for functional
+safety assessment of system respectively software).
+
+\begin{verbatim}
+   independent person
+     person who is separate and distinct from the ac-
+     tivities which take place during the specific 
+     phase of the overall, E/E/PE system or software 
+     safety lifecycle that is subject to the functional
+     safety assessment or validation, and does not have 
+     direct responsibility for those activities
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-4 3.8.11]
+\begin{verbatim}
+   independent department
+     department that is separate and distinct from the 
+     departments responsible for the activities which 
+     take place during the specific phase of the overall, 
+     E/E/PE system or software safety lifecycle that is 
+     subject to the functional safety assessment or 
+     validation
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-4 3.8.12]
+\begin{verbatim}
+   independent organisation
+     organisation that is separate and distinct, by manage-
+     ment and other resources, from the organisations respon-
+     sible for the activities that take place during the 
+     specific phase of the overall, E/E/PE system or software 
+     safety lifecycle that is subject to the functional safety 
+     assessment or validation
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-4 3.8.13]
+
+ The underlying principle of these independence definitions and requirements
+is the 4 eye principle - nothing that only went through one persons brain
+should ever make it into a deployed system. This is actually true not only
+for safety related systems but for any system - just in the case of safety
+related systems we need to formally specify and verify independence
+\footnote{ISO 9001 effectively mandates a 4-eye principle as well for
+quality reasons}.
+
+If you are new to IEC 61508 we would strongly recommend to at least check
+definitions against part 4 when reading other parts - there will be surprises. 
+If one reads an abstract standard like IEC 61508 with wrong or inconsistent
+definitions in mind (wrong in the sense of "not the way 61508 uses it") then
+it can be very confusing. Terminology is not fully defined in part 4, but
+those terms are a basic set of terms one should have reviewed before working
+with IEC 61508. Don't try interpretations or tailoring without having
+digested the terminology !
+
+Another sources for general definitions would be IEC 24765 2010 - unfortunately
+there is no one coherent source of definitions available though. 

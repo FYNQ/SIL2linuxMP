@@ -1,0 +1,214 @@
+
+\section{Plan}
+
+ The second phase of the SIL2LinuxMP project is focussed on selection 
+and evaluation of key software elements. The source of the initial 
+selection is the Use-Cases provided by the full participants and the
+results of the Technology Investigation Phase.
+
+ The selection and evaluation phase is intended to ensure that we
+have a sufficiently detailed understanding of the candidate elements
+with respect to services they provide and the evidence available 
+as well as the additional measures/tools necessary to achieve the
+necessary assurance. This implies that the criteria for qualification of
+tools utilized to generate evidence are established and satisfiable.
+
+\subsection{Risk management}
+
+ There are two (known) specific risks of the selection and evaluation 
+phases which are:
+\begin{itemize}
+ \item That an initially selected element is found to be infeasible 
+       during evaluation (insufficient evidence and no reasonable mitigation
+       for lack of evidence) and would need to be replaced.
+ \item That an evidence source/method/tool selected for use is found to be
+       insufficiently reliable or the establishment of evidence is not
+       sufficiently robust (e.g. can not be quantified sufficiently).
+ \item That automation is not sufficient to allow effective usage of methods.
+ \item Technological/know-how needed is not available or not sufficient.
+       This may also pertain to the inability to satisfy the needs of domain
+       know-how.
+       %andi: is lack of domain know-how really a risk anymore? I mean, we
+       %      define the use-case + DRMs ourselves, I guess a review by
+       %      partners will be done, to avoid completly uselessness of the
+       %      Use-case/DRM  a review by the partners (and possible necessary
+       %      adaptions), this risk *SHOULD* be down to 0?
+\end{itemize}
+
+The general risks are addressed in the risks outlined in the SIL2LinuxMP 
+project plan (\acrshort{ci}: \acrshort{pp}-SIL2-OSADL) - all of which also
+apply to the \gls{sep}.
+
+\subsection{Work breakdown - task set}
+
+
+\begin{itemize}
+\item Task 1: Initialization of safety management
+   \begin{itemize} 
+    \item Formal appointment of safety manager
+    \item Initialization of safety management infrastructure
+    \item Formal start of safety management process including
+          presentations, familiarization as far as necessary
+   \end{itemize} 
+\item Task 2: Tools qualification 
+   \begin{itemize}
+ % andi: Before we try finializce tool ATCs -- do we already have a final list
+ %       of tools? My tool landscape image is a first step into that direction,
+ %       but maybe adding "finalization of tool selection" as an explicit
+ %       item would not be the worst thing to do?
+ %% yup - makes sense - hofrat
+    \item Define tool landscape required for core elements 
+    \item Finalization of \gls{atc}s for core tool set
+    \item Consolidate tool set in defined build environment (e.g. live-DVD)
+    \item Define monitoring procedures needed for individual tools
+    \item Initialize monitoring processes (this may be problematic or not
+          feasible for all tools in the context of \gls{sep} e.g. if tools are not
+          yet fully developed and the monitoring can not be meaningfully 
+          initialized - so this is a best-effort point).
+   \end{itemize}
+\item Task 3: Element documentation
+   \begin{itemize}
+    \item Identification of standards compliance of elements or function
+          groups in element, as well as identification of known non-compliance
+    \item Basic design documentation
+     \begin{itemize}
+      \item Available sources of design documentation
+      \item Generic design documentation that is applicable (e.g. UNIX, libc,
+            services, protocols).
+      \item Documentation of design documentation limits.
+     \end{itemize}
+   \end{itemize}
+\item Task 4: Element analysis
+   \begin{itemize}
+    \item Prepare tools for specific selected element
+    \item Collect data for selected elements
+    \item Conduct element level analysis 
+   \end{itemize}
+   Technically this is going to be a strongly iterative task with 
+   Task 5 as evidence and analysis method is quite interdependent the
+   core of Task 4 is to have all the element analysis tools in a 
+   usable (as far as necessary tailored) state for the core elements.
+\item Task 5: Element evidence specification
+   \begin{itemize}
+    \item Initial \gls{atc} Element specification
+    \item Draft Element \glspl{atc} for core elements (kernel, libc, busybox)
+    \item \glspl{ar} for element prepared
+   \end{itemize}
+\item Task 6: Use-Case definition process
+   \begin{itemize}
+    \item Scope definition
+    \item Selection of notation
+    \item Related Tools selection
+    \item Reference Use-Case specification
+   \end{itemize}
+\item Task 7: \gls{drm} process and procedures
+   \begin{itemize}
+    \item \gls{drm} Introduction and overview documentation
+    \item Initial \gls{drm} from Use-Case 
+    \item \gls{drm} refinement
+   \end{itemize}
+\item Task 8: \gls{hazop}
+   \begin{itemize}
+    \item Definition of HAZOP target (subsystems/funcitons)
+    \item Preperation of HAZOP study (study team and roles)
+    \item HAZOP keywords (selection and interpretation)
+    \item Study document set and domain expert
+   \end{itemize}
+\item Task 9: Development of mitigations (\gls{lopa})
+   \begin{itemize}
+    \item Detailed migitation demands identified
+    \item SACs identified and formally recorded
+    \item Hierarchical decomposition of mitigations \gls{gsn} -$>$ \gls{pra}
+    \item Consolidate LOPA process data of each element 
+   \end{itemize}
+   This task runs concurrently with all taks in SEP 
+\item Task 10: Specific Element qualification procedures 
+   \begin{itemize}
+    \item Define formalized element qualification procedures
+    \item Formalize working instructions 
+    \item Update/complete set of templates
+   \end{itemize}
+   Note that this is a concurrent task with Task 2,3,4 and 5
+\item Task 11: Preparation of report, Selection \& Evaluation
+               Report CI: SER-SIL2-OSADL. 
+\end{itemize}
+
+\subsection{Time-Line}
+
+ The time-line of individual tasks in phase 1:
+
+\begin{itemize}
+ \item Task 1: \textbf{TODO}
+\end{itemize}
+
+ The timeline needs to be discussed at the full partner meeeting
+ and then finalized based on the resource decisions and specific
+ needs. As this is not yet settled this is left open for now.
+ See also the full partner meeting report {\tt 20161014\_protocoll}
+
+\subsection{Task allocation}
+
+\textbf{Allocation Table}
+
+\begin{table}[!ht]
+\begin{center}
+\begin{tabular*}{14.1cm}{|p{4,8cm}|p{4,6cm}|p{0,6cm}|p{1,4cm}|}
+\hline lead team member  & Task Description  & Task Nr.        & Date started \\
+\hline Nicholas Mc Guire & SM Init &  1 & M\#0\\
+\hline Andreas Platschek & Tools   &  2 & M\#\\ 
+\hline Andreas Platschek, Markus Kreidl, Goerg Schiesser, Lucas B"ohm,
+Nciholas Mc Guire & Element Doc  &  3 & M\#\\ 
+\hline Andreas Platschek, Markus Kreidl, Goerg Schiesser, Lucas B"ohm,
+Nciholas Mc Guire & Element Analysis  &  4 & M\#\\ 
+\hline Nicholas Mc Guire, Andreas Platschek & Evidence Def & 5 & M\#\\
+\hline Lucas B\"ohm      & Use-Case   & 6 & M\#2\\
+\hline Nicholas Mc Guire & DRM        &  7 & M\#4\\
+\hline &        &  8 & M\#\\
+\hline &        &  9 & M\#\\
+\hline &        &  10 & M\#\\
+\hline Nicholas Mc Guire & SER-SIL2-OSADL  & 11 & M\#\\
+\hline \end{tabular*}
+\end{center}
+\end{table}
+
+ Status reporting during team meetings on the individual tasks state
+is the responsibility of the lead team member. If a task seems
+infeasible or threatens to fall behind schedule, it is the duty of the
+lead team member to notify \gls{pm}.
+
+\section{Transition criteria}
+
+ The selection and evaluation phase is the second phase of the SIL2LinuxMP 
+project, transition to the prototyping phase defined in the Prototype
+Implementation Plan (\acrshort{pip}) \acrshort{ci}: \acrshort{pip}-SIL2-OSADL,
+shall be guided by the following 
+criteria of which the majority shall be completed when the process 
+specification phase commences. For those not completed the outstanding
+efforts and results shall be known/estimated and documented - if 
+%andi: ...outstanding efforts and results as well as impact on other tasks shall be ...
+individual transition criteria are only partially satisfied this 
+may be acceptable - pending review by PM, \gls{cm2}, \gls{qmp} and the consortium.
+
+\begin{itemize}
+ \item Information made available to the entire team (not only the documents)
+       that is all participants have git access and established
+       work-flow.
+ \item All (more than 90\%) of inputs comply with \gls{cmp}/\gls{qmp2} (traceability, 
+       location, formats,etc.)
+ \item \gls{qms}/\gls{cms} status report for phase 2 completed and all major (or
+       above) findings have been addressed.
+ \item Selected elements understood by all team members and evidence sources
+       tools and methods evaluated (trainings/presentations where needed
+       have been conducted and documented)
+ \item Selection \& Evaluation Report, \acrshort{ci}: SER-SIL2-OSADL
+       completed and submitted to consortium.
+       \begin{itemize}
+        \item DD
+       \end{itemize}
+ \item Reference systems available - 2 systems per full partner
+ \item Concepts for improvements available
+\end{itemize}
+
+ Consortium members shall formally confirm acceptance of phase 2
+results and CI: SER-SIL2-OSADL, which is then the beginning of phase
+3 \acrshort{pip}.

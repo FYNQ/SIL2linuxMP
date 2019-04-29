@@ -1,0 +1,50 @@
+
+kernel mm (./mm)
+                          ./mm
+wrong                        1 (?)   
+sign missmatch              65
+down sized                   5
+up sized                    34
+declaration missmatch        0
+false positive (void *)     17
+                           122 
+
+
+Details:
+
+wrong 
+  1 pg_data_t * != struct pglist_data * ??
+
+sign missmatch
+ 31 ssize_t != size_t
+ 12 unsigned long != int
+  6 long != unsigned long
+  4 unsigned int != int
+  4 int != unsigned long
+  3 unsigned long != long
+  1 unsigned long != long long
+  1 unsigned != int
+  1 int != unsigned int
+  1 int != unsigned
+  1 enum lru_status != int
+
+down sized
+  3 int != long
+  1 unsigned long != u64
+  1 int != ssize_t
+
+up sized
+ 25 ssize_t != int
+  8 long != int
+  1 unsigned long != unsigned int
+
+declaration missmatch 
+  0
+
+false positive
+ 17 void * != some *  (or vice-versa)
+
+type analysis (x86_64)
+ typedef __kernel_long_t __kernel_ssize_t;
+ typedef __kernel_ulong_t __kernel_size_t;
+  -> typedef __kernel_size_t size_t;

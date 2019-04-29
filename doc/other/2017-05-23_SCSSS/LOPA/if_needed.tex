@@ -1,0 +1,139 @@
+\begin{frame}[fragile]
+\frametitle{Seccomp Developers}
+\framesubtitle{Lines in current version}
+\begin{center}
+	{\scriptsize
+\begin{verbatim}
+linux-stable$ find . -name *seccomp*\.[ch] | \
+ xargs git log --no-merges --format="%an" | sort | \
+ uniq -c | sort -nr 
+     27 Kees Cook
+      7 Will Drewry
+      7 Andy Lutomirski
+      7 Alexei Starovoitov
+      5 Daniel Borkmann
+      4 Mickaël Salaün
+      4 Matt Redfearn
+      3 Ralf Baechle
+      3 David Howells
+      3 Andrea Arcangeli
+\end{verbatim}
+	}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{cgroup developers}
+\framesubtitle{Lines in current version}
+	{\scriptsize
+\begin{verbatim}
+linux-stable$ find . -name *cgroup*\.[ch] | \
+  xargs git log --no-merges --format="%an" | sort | \
+  uniq -c | sort -nr
+    641 Tejun Heo
+    137 Li Zefan
+     42 Paul Menage
+     29 Vivek Goyal
+     22 Al Viro
+     18 Aristeu Rozanski
+     15 Ben Blum
+     13 Lai Jiangshan
+     12 Daniel Wagner
+     11 Johannes Weiner
+\end{verbatim}
+	}
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{seccomp developers}
+\framesubtitle{commits over all versions}
+	{\scriptsize
+\begin{verbatim}
+linux-stable$ for FILE in $(find . -name *seccomp*\.[ch]); do \
+  git blame --line-porcelain $FILE | egrep "^author "; done | \
+  cut -d " " -f 2- | sort | uniq -c | sort -nr
+   2740 Kees Cook
+    241 Will Drewry
+    100 Andy Lutomirski
+     89 Tycho Andersen
+     69 Matt Redfearn
+     61 Daniel Borkmann
+     55 AKASHI Takahiro
+     50 Arnaldo Carvalho de Melo
+     48 David Howells
+     44 Linus Torvalds
+\end{verbatim}
+	}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{cgroups developers}
+\framesubtitle{commits over all versions}
+	{\scriptsize
+\begin{verbatim}
+linux-stable$ for FILE in $(find . -name *cgroup*\.[ch]); do \
+  git blame --line-porcelain $FILE | egrep "^author "; done | \
+  cut -d " " -f 2- | sort | uniq -c | sort -nr
+   8772 Tejun Heo
+    907 Paul Menage
+    492 Aristeu Rozanski
+    407 Aneesh Kumar K.V
+    366 Aleksa Sarai
+    318 Serge E. Hallyn
+    288 Li Zefan
+    211 Sargun Dhillon
+    204 Daniel Borkmann
+    192 Aditya Kali
+\end{verbatim}
+	}
+\end{frame}
+
+\begin{frame}
+\frametitle{seccomp}
+Default behavior -- deny all system calls:
+
+\begin{center}
+	\texttt{ctx = seccomp\_init(SCMP\_ACT\_KILL);}
+\end{center}
+\bigskip
+
+Add used, safe system calls explicitly:
+\begin{center}
+	\texttt{seccomp\_rule\_add\_exact(ctx, SCMP\_ACT\_ALLOW, SCMP\_SYS(read), 1,
+	                                    SCMP\_A0(SCMP\_CMP\_EQ, fd));}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{cgroups}
+
+	\begin{itemize}
+		\setlength\itemsep{1.5em}
+		\item Add a new cgroup (device controller):\\
+			{\scriptsize
+				\texttt{\# cd /sys/fs/cgroup/devices/}\\
+				\texttt{\# mkdir newgroup}\\
+				\texttt{\# cd newgroup}\\
+			}
+		\item Access Permissions per cgroup (read/write/mknod) are defined
+			per device:\\
+			{\scriptsize
+			\texttt{\# echo a > devices.deny}\\
+			\texttt{\# echo 'c 1:3 w' > devices.allow}\\
+			}
+		\item Add application to cgroup:\\
+			{\scriptsize
+			\texttt{\# echo \$\$ $>$ tasks}\\
+			}
+		\item EPERM is returned by systemcalls that violate cgroups device controller rules:\\
+			{\scriptsize
+			\texttt{open("/dev/urandom", O\_RDWR)            = -1 EPERM (Operation not permitted)}
+			}
+	\end{itemize}
+
+\end{frame}
+

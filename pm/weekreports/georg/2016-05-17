@@ -1,0 +1,101 @@
+2016-05-17 8h
+
+Tue May 17 10:28:40 CEST 2016
+
+reading about kvm userspace irqchip, jh dev, qemu devel
+intremapping,
+https://lists.gnu.org/archive/html/qemu-devel/2016-04/threads.html#02829
+http://lists.nongnu.org/archive/html/qemu-devel/2016-05/threads.html#02674
+
+Tue May 17 11:31:23 CEST 2016
+
+vwm session 13-?
+
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ date
+Tue May 17 18:19:22 CEST 2016
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ "
+> phone call with andi
+> 1) sil pdf problem: good plan, need to double check andi's commits.
+> if all others are fine with it too, FWD -> mailinglist
+> BTW: carsten problems with existing pdfs?
+> 2) author NEQ commiter ? this must not occur, similar situation like
+> merging other trees. need to doublecheck existing commits.
+> why not? because I cannot verify identities, may have been faked.
+> session MI 14:00, maybe earlier
+> BTW: today vwm 13-1700, todo add more info, maybe usb stick logfiles
+> wlan testing, faytech ubuntu board (bad) and new papa SSDs (nice) SMART
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ git ls-files -i --exclude-standard | grep -v '\/\.'
+doc/investigation/TIP_Task1/UseCase/Requirements-elicitation.pdf
+doc/investigation/TIP_Task1/UseCase/Use-case.pdf
+doc/investigation/TIP_Task5/Tools/gcov/boot_opt_gcov_paper/gcov.pdf
+doc/investigation/TIP_Task6/arch/Arch_slides/slides.pdf
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ 
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/other$ vi git_commit_signoff_or_merge.sh ## print H "\t" A "\t" C "\t" S
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/other$ vi git_commit_author_and_committer.sh
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/other$ git log --format='%h      %an <%ae>       %cn <%ce>' | awk -F '\t' '($2!=$3)'
+5671424	Lukas Bulwahn <lukas.bulwahn@bmw-carit.de>	Lukas Bulwahn <Lukas.Bulwahn@bmw.de>
+5bcf624	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+634a44b	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+926a4d9	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+a3d0ec3	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+90e1ca4	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+4e25f7d	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+3346528	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+00d1277	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+513b01e	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+b9b4ecd	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+feb625f	Nicholas Mc Guire <hofrat@osadl.org>	Georg Schiesser <georg.schiesser@opentech.at>
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/other$ 
+
+
+Tue May 17 19:04:40 CEST 2016 ## break, dad buch hhgttg ## also, 2h driving
+
+Tue May 17 21:19:36 CEST 2016 ## cont..
+
+vwm firefox notes:
+"(EE) FBDEV(0): FBIOBLANK: Invalid argument"
+https://forums.gentoo.org/viewtopic-t-809655-start-0.html
+http://forums.debian.net/viewtopic.php?f=17&t=52253
+http://linux-sunxi.org/Xorg
+http://linux-sunxi.org/Display
+http://linux-sunxi.org/Kernel_arguments
+https://bbs.archlinux.org/viewtopic.php?id=123369
+https://wiki.archlinux.org/index.php/xorg
+debian fbturbo
+https://wiki.debianforum.de/Display-Manager
+https://wiki.ubuntuusers.de/GNOME3_Fallback-Modus/
+https://sfxpt.wordpress.com/2014/05/11/use-dbab-under-ubuntu-14-04-trusty/
+
+cubietruck gnome oh no something has gone wrong
+http://askubuntu.com/questions/465412/how-can-i-debug-why-gnome-settings-daemon-localeexec-is-not-started-on-login
+https://bugs.launchpad.net/ubuntu/+source/at-spi2-core/+bug/1285444
+https://bugs.launchpad.net/ubuntu/+source/gnome-session/+bug/1251281
+https://wiki.ubuntuusers.de/GNOME_Flashback/
+https://wiki.ubuntuusers.de/LXDE/
+http://linux-sunxi.org/Mali_binary_driver
+https://github.com/linux-sunxi/xf86-video-mali
+
+Tue May 17 21:33:00 CEST 2016
+
+reading more jailhouse related docs, refreshing APIC stuff..
+https://www.kernel.org/doc/Documentation/x86/i386/IO-APIC.txt
+https://www.kernel.org/doc/Documentation/x86/i386/IO-APIC.txt
+https://en.wikipedia.org/wiki/X2APIC
+https://en.wikipedia.org/wiki/Advanced_Programmable_Interrupt_Controller#XAPIC
+https://en.wikipedia.org/wiki/Message_Signaled_Interrupts
+https://en.wikipedia.org/wiki/X86_virtualization#INTERRUPT
+https://en.wikipedia.org/wiki/Second_Level_Address_Translation#EPT
+https://en.wikipedia.org/wiki/Input%E2%80%93output_memory_management_unit#Virtualization
+http://www.intel.com/content/dam/www/public/us/en/documents/product-specifications/vt-directed-io-spec.pdf
+https://en.wikipedia.org/wiki/Advanced_Configuration_and_Power_Interface
+https://lwn.net/Articles/578852/
+
+Tue May 17 22:39:25 CEST 2016
+
+reading / skipping through some of mkreidl source analysis
+reading more jh code
+
+
+Wed May 18 00:25:28 CEST 2016 ## done

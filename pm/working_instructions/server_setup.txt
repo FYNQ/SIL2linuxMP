@@ -1,0 +1,103 @@
+
+Server Setup and Maintenance Plan
+
+Author: Nicholas Mc Guire
+Review:
+Date: March 8 2014
+Expires: ----
+Keywords: server setup, server maintenance
+Status: initial draft
+Phase: all
+Ref: OSADL-QM
+QA: anual review
+Tracking: GIT
+Format: ascii text
+
+This server setup and maintenance plan addresses the requirements of
+Resource Management (CI: QM-OSADL) set forth in the Quality Manual 
+
+Sepcifically this plan is to address the following items from the 
+
+ * Quality Manual:
+   o Data retention, archiving and providing documents to the public
+   o Legal responsibilities for resources 
+   o Defined operation and maintenance of the product and the resources
+     necessary for the same
+ * Configuration Management Plan:
+   o no specific requirements
+ * Software Assurance Management Plan:
+   o periodic status reporting
+   o security updates (TBD)
+
+Server Selection criteria:
+ 1) all peripherals supported by mainline kernel
+ 2) Disk space adequate for project
+ 3) CPU performance and memory adequate for project (notably tools)
+ 4) Network bandwidth suitable for project
+ 5) Physical location secure and adequate for long-term stability 
+
+Distribution Selection criteria:
+ 1) Defined to be Debian 7.8 based on experience with comparable
+    projects and the overall stability of Debian. see distribution
+    selection pm/pm_docs/ATC_Server/
+
+Server setup plan:
+ 1) System Instalation
+    o install Debian 7.8 default configuration + git and web-services
+    o with filesystem in one / partition (not much to gain from elaborate
+      partitioning)
+ 2) add the following generic packages (if needed - if not mark it)
+    o openssh-server - needed for remote login
+    o apache2 - needed for web-page, gitweb, package repository
+    o git-core - central repository tool
+    o git-web - for browsing the repository
+    o reprepro - package repository tool
+    o if further packages are to be added they are to be explained.
+ 3) configuration of security policy
+    o changes are recorded in /root/ChangeLog (or some well defined
+      location and additionally under CM)
+    o who has root privileges/responsibilities: 
+      - Carsten Emded
+      - Nicholas Mc Guire
+    o network filter and traffic control
+      - operation behind well defined firewall
+      - local setting: limited ssh access to pre-exchanged keys (DSA)
+      - local TC setting: bandwidth reservation for critical services
+    o acl policy/setting (Note yet sure if we need this)
+    o authenticatoin methods: pre exchanged DSA keys 
+    o group rules 
+      - every user in a seperate group
+      - git user (rep owner) is read-only for all except designated CM
+      - git-tree of users is read-only for designated CM
+ 4) location of repostoties
+    o user repositories -> /home/USERNAME/SIL2LinuxMP
+    o central project repository -> /home/git/SIL2LinuxMP/
+ 5) creatoin of new users -> pre-exchanged keys + pass phrase
+ 6) security tasks
+    o security reviews (log files, dmesg etc.) specified
+    o periodic security reports (e.g. bi-anual to be determined)
+    o incident reports (e.g. maybe SNORT/efence or the like - for now
+      manual reporting on found events)
+
+Post-Install Checklist:
+ * was the selection of system argued anywhere ?
+ * are all tasks allocated to the system known ?
+ * is the system suitable for the tasks allocated ?
+ * was the instalation documented ?
+ * is there a changelog for the box in git ?
+ * is there a security policy for the system ?
+ * was the security policy communicated to all users ?
+ * are the services to be run on this system defined ?
+ * is the responsibility for maintaining the system assigned ?
+ * is there a maintenance plan ?
+
+Periodic Chcklist (monthly)
+ * Disk usage and disk device status (low level e.g. SMART)
+ * dmesg error reports 
+ * service problems/error reports 
+ * unexpected shutdowns 
+ * server status report (might just be 5 lines) committed to CM
+   and included in periodic team-meeting reoprts
+
+Security Checklist (...)
+ TBD

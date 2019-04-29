@@ -1,0 +1,246 @@
+
+
+\begin{frame}
+\frametitle{Intent of the OSS model}
+
+Allow our team to focus on:
+\begin{itemize}
+ \item re-use of generic functionality -$>$ functional basis intially unreliable
+ \item efforts on minimal new IP
+ \item allow rapid prototyping
+ \item How to mitigate shotcomings -$>$ delayed processes.
+\end{itemize}
+
+ Essentially OSS based development means adjusting the DLC and postponing
+the per element V\&V.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Product view}
+
+\begin{center}
+\epsfxsize=6cm
+\epsffile{product.eps}                                              
+\end{center}
+
+ Essentially OSS is about re-use of robust comopnents by selection through
+understanding the OSS model and adjusting your DLC.
+
+\end{frame}
+
+\section{OSS Phases}
+
+\begin{frame}
+\frametitle{1st phase - grab and run}
+
+\begin{center}
+\epsfxsize=6cm
+\epsffile{grabrun.eps}                                              
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{2nd phase - integrate the community}
+
+\begin{center}
+\epsfxsize=6cm
+\epsffile{integrate.eps}                                              
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{3ed phase - community integration}
+
+\begin{center}
+\epsfxsize=6cm
+\epsffile{migrate.eps}                                              
+\end{center}
+
+\end{frame}
+
+\section{DLC Model}
+
+
+\begin{frame}
+\frametitle{Standard DLC options}
+
+OSS process model - layered appraoch
+\begin{itemize}
+ \item extensions/applications bespoke ($1_S$)
+ \item DO 178C Route Z (Clause 3.2 Software Life Cycle Definition)
+ \item IEC 61508 Route $3_S$ (part 3 7.4.2.13)
+ \item EN 50128 pre-existing SW
+\end{itemize}
+
+ SIL0 components integration generally have a relatively light-weigth
+process associated - the main focus is on non-interference. From a product
+perspective dependability properties dominate - field data is a key
+advantage of OSS here.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Standard Prototyping DLC - DO 178C}
+
+\begin{center}
+\epsfxsize=6cm
+\epsffile{images/DO178C_figure3_1.png}
+\end{center}
+
+ Route Z - essentially the requirements elicitation and requirements
+validation is done through intensive prototyping - this route fits OSS
+best and allows defering the procedural aspects to the stable selection.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Adjusted DLC model for OSS}
+\begin{center}
+\epsfxsize=5cm
+\epsffile{images/DLC_split.png}
+\end{center}
+ As long as you are prototyping the bootom half is used "as-is"
+and the top half focusses on functionality. Because the approach
+allows keeping the efforts minimal until we need the process.
+
+\end{frame}
+
+\section{OSS DLC advantages}
+
+\begin{frame}
+\frametitle{Strength of the OSS model}
+
+Alternatives - e.g. init:
+\begin{itemize}
+ \item BootScripts,
+ \item eINIT,
+ \item dmd,
+ \item runit,
+ \item s6,
+ \item ...
+ \item -$>$ current trend: systemd as result of long discussion
+\end{itemize}
+
+Wider understanding of context through competing prototypes
+\begin{itemize}
+ \item peer review based on prototyping
+ \item acceptance based on early integration
+ \item transparent processes: detection of high-level faults
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Linux Workflow}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/workflow.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Linux DLC}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/LinuxDLC.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Faults in the Linux kernel - trends}
+
+\begin{center}
+\includegraphics[width=6.4cm]{images/fig10.png}
+\end{center}
+
+Linux 2.6 overall fault trend.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{fault-type development}
+
+\begin{center}
+\includegraphics[width=4.4cm]{images/fig11b.png}
+\includegraphics[width=4.4cm]{images/fig11a.png}
+\end{center}
+
+\begin{itemize}
+ \item Analyze data -$>$ select best fit
+ \item Analyze trends -$>$ plan selection and updates
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Faults per service/directory}
+
+\begin{center}
+\includegraphics[width=4.4cm]{images/fig12.png}
+\includegraphics[width=4.4cm]{images/fig13.png}
+\end{center}
+
+\begin{itemize}
+ \item Which version ? selection based on objective data
+ \item Drivers look bad ? mitigation: selection process
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+
+\frametitle{Effectivness of OSS process}
+
+\begin{itemize}
+ \item Multimillion line projects show robust trends
+ \item The OSS process is robust even though it is highly distributed
+ \item Concurrent/competing development seems effective
+ \item OSS model: prototype -$>$ evaluate -$>$ integrate
+\end{itemize}
+
+ Applying this model m allows rapid robust development.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Why build an OSS processes ? }
+
+\begin{itemize}
+ \item standards allow OSS/pre-exiting SW
+ \item economy mandates it
+ \item time to market recommends it
+ \item processes are there, they are just delayed to the point you really need
+       thmem (and that is definitely NOT the case during prototyping)
+ \item Why can we delay and stay robust ? because OSS builds on standards
+       (e.g. POSIX, Single Unix Specifications, C99)
+\end{itemize}
+
+ The OSS model applied in a smal agile team does not contradict the needs of
+dependable industrial software development.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item prototyping under re-use of OSS is not a replacement of stringent
+   processes it is a pre-cursor to optimize the same
+ \item strict processes can be effectively defered to after a preliminary
+   go/no-go decision based on requirements elicitation in form of a functional prototype
+ \item rigorous processes for OSS are available for non-safe componente and
+   under developmetnt for safe components (e.g. SIL2LinuxMP)
+ \item The goal of process models is minimizing risk - Route Z of DO 178C does
+   exactly that - minimize risk for complex systems.
+ \item building on OSS allows to focus
+   on the features we need to deliver without distraction from the generic efforts.
+\end{itemize}
+
+\end{frame}

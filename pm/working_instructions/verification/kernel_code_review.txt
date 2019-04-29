@@ -1,0 +1,90 @@
+
+Kernel code/coding style review
+
+Author: Nicholas Mc Guire
+Review: 
+Date: May 25, 2015
+Expires: 
+Keywords: code review, code analysis
+Status: initial draft
+Phase: TIP, DEP
+Ref: IEC 61508-3 B1 (and friends), 61508-7 C.2.6.2
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+TODO: move Coding Style analysis notes into here as measures and mitigations
+      see doc/investigation/CodingStyle
+
+
+Coding Style - Mapping in 61508-3/-7 Ed 2
+  61508-3 
+   7.4.4 "Support tools and coding standards"
+   7.4.5 "Requirements for detailed design and development ­"
+   7.4.6 "Requirements for code implementation ."
+   7.9 "Software verification "
+   Table A.4 "Software design and development"
+   Table B.1 "Design and coding standards"
+   Table C.4 "Properties for systematic safety integrity -- Software design and development
+   Table C.11 "Detailed properties -- Design and coding standards"
+  61508-7 
+   C.2.6 Design and coding standards
+   C.2.6.2 Coding standards
+
+Types of Measures:
+
+  Style checking
+    CHECKPATCH 
+
+  Static Code Analysis:
+    FRAMAC
+    COCCI
+
+  Code Review:
+    REVIEW
+
+Specific Measures:
+
+  Note that 61508-7 formally is "informative" only
+
+  C.2.6.2 Coding standards
+  Modular approach (Table A.2-7, Table A.4-4)
+    a) Specification of "local" size and complexity metrics and limits (for
+       modules)
+       TODO: frama-c should be suitable for this 
+       FRAMAC:
+         location:
+         script:
+         mitigation:
+           1) Defined threshold on complexity metrics
+           2) selection/exclusion of out-of-range code if possible
+           3) review/analysis -> justify on case-by-base level if
+              metrics out-of-range
+         outout:
+           1) component selection
+           2) analysis notes for out-of-range code cases
+           3) patches to fix this (if possible)
+    b) Specification of "global" complexity metrics and limits (for overall 
+       modules organisation)
+       REVIEW:
+         mitigation:
+           Manual Review of overall code structure (directory structure and
+           modularity)
+         output:  
+           "global code structure" report - Kernel Code Structure Review 
+    c) Parameter number limit / fixed number of subprogram parameters (Table
+       B.9-4)
+       COCCI:
+         Location: src/tools/cocci/metrics
+         script: list_funcs_with_out_of_range_parameter_lists.cocci
+         mitigation: 
+           1) define limit on parameters: < 8 (humans can remember 7 
+              random entities so reviewing code with 7 parameters is 
+              doable).
+           2) selection/exclusion of out-of-range functions
+           3) review/analysis -> justify on case-by-base level if
+              out-of-range
+         outout:
+           1) component selection
+           2) analysis notes for >= 8 parameters
+           3) patches to fix this (if possible)

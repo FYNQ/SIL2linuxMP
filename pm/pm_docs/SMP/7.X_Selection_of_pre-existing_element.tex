@@ -1,0 +1,403 @@
+%andi: the section numbering will need some fixing, the way you are doin it
+%	right now, every section and subsection will have two numbers, the
+%	one given by latex and the one statically given by you...
+
+%heinenr: The following proposal shall be discussed in 11.03.2016. What have been used as an input to define those kind objectives/requirements.
+%% added to agenda for Feb 11 2016
+%% main inputs was the overall treatment of pre-existing elements
+%% and tools (as one of the areas where agregates of pre-existing elements
+%% actually has been considered in Ed 2) as well as -1 7.2-7.6 (consistency),
+%% and considerations of what can go wrong with selection (process level
+%% hazards - of which the top cadidates are:
+%%  * incompatibility of elements (requirement level clashes - which are 
+%%    almost impossible to locate by testing or incident analysis)
+%%  * incompatibility of elements to the needs or assumptions made for the
+%%    system at hand (incomplete coverage of needs may manifest them selves 
+%%    only in corner cases that are not covered by testing and may be hard
+%%    to identify in incident analysis)
+%% The objectives (as this is in part 1) focus on complexity issues and 
+%% overall process issues - element selection issues are to be treated in
+%% the context of -3
+
+\section{7.X \gls{eepe} safety-related software element selection}
+
+ Note, that the 7.X process phase is introduced to allow putting all of the
+early phases of \acrshort{iec}~61508-1~Ed~2 in context of pre-existing software elements.
+
+ IEC~61508~Ed~2 was not conceived with the possibility to build an entire
+system more or less completely from pre-existing elements, notably software
+elements, thus the notion of selection is only covered in the context of
+part 2 and 3 (system and software respectively). For the intended case of
+SIL2LinuxMP the integration of this primary strategy into the system safety
+processes of part 1 is though essential.
+
+ This section is deliberately called 7.X to not conflict with the number
+scheme in IEC~61508~Ed~2 -- the location of this phase is documented in the
+introduction to the overall mapping of part 1.
+
+ For 7.X requirements we \textbf{do not} provide an interpretation as all
+of 7.X is in fact an interpretation of IEC~61508~Ed~2 with respect to
+selection of pre-existing elements for safety related systems.
+%andi: I know this is not a paper, of academic work, but should we stick to
+%	the convention not using "I" and "we"? then we should rewrite this to:
+%	"For 7.X requirements \textbf{no} interpretation is provided, as all
+%	of 7.X is in fact an ..."
+
+\textbf{All of 7.X requires a review and ack by the \gls{ca}.}
+
+\subsection{7.X.1 - Proposed objectives}
+
+\subsubsection{7.X.1.1 - 1st objective coverage of requirements}
+%andi: do you wanto to keep the part after "7.X.1.1" ? 61508 does not give names
+%	to the objectives...
+
+\emph{The first objective of the requirements of this subclause is to ensure 
+      that elements selected to satisfy the \gls{eepe} system requirements
+      (comprising the specification for the \gls{eepe} system safety functions
+      requirements and the specification for the bounded \gls{eepe} system safety
+      integrity requirements) conform to system safety requirements.}  
+
+\textbf{Strategy:}\\
+ The completeness of requirement mapping from the system requirements is
+to be provided by mapping of \gls{atc}/\glspl{ar} against Use-Case/\glspl{drm}.
+
+ For any actual deployment case the completeness of the Use-Case/\glspl{drm} with 
+respect to the specific system need to be reassessed.
+
+\subsubsection{7.X.1.2 - 2nd objective provision of coherent set}
+
+\emph{The second objective of the requirements of this subclause is to ensure
+      that software element selection results in a coherent set.}
+
+\emph{NOTE: coherent referring here to all forms of compatibility including
+      tools compatibility.}
+
+\textbf{Strategy:}\\
+ The element \glspl{atc} and at later phases \glspl{ar} are to be reviewed in the 
+context of the overall system architecture specification. Notably any
+dependencies between elements shall be considered during this assessment
+in the context of the verification efforts (system and software).
+
+ Formally the assessment of element \gls{atc}/\glspl{ar} can be placed in the context
+of the verification efforts - see IEC~61508-2 7.9.2.8 as well as
+\acrshort{iec}~61508-3~Ed~2 7.9.2.9 through 7.9.2 does not address compatibility of 
+%andi: this seems incorrect, I guess the 7.9.2 should be 7.9.2.14??
+elements directly as it is not focussed aggregation of pre-existing 
+elements.
+
+\subsection{7.X.2 - Proposed requirements}
+
+\subsubsection{7.X.2.1 - Development of element requirement specification}
+
+\emph{The \gls{eepe} element requirements specification shall be
+      derived from the allocation of safety requirements specified in 7.6
+      together with all relevant information related to the intended 
+      application \footnote{e.g. based on Use-Case/\glspl{drm} and revalidated 
+      in the context of actual deployment systems}. This information shall 
+      be made available to the \gls{eepe} safety-related system developer.}
+
+\emph{NOTE: significant iteration between element requirements specification and
+            allocation of overall requirements to elements is necessary to 
+            allow for effective elimination of potential shortcomings/hazard
+            initiating events.}
+
+\textbf{Mitigation:}\\
+ For each of the major element candidates selected for the previously
+developed overall system architecture, the element \gls{atc} shall contain the
+element requirement specification with respect to the proposed system (in
+form of the Use-Case/\glspl{drm}). Note, that the element specification may be
+significantly broader than those element functionality designated for use in
+the system (safe and/or non-safe).
+
+ The element requirement specification is to be documented in the element
+\gls{atc} and verified by the respective element \gls{ar}.
+
+ By means of reference or direct inclusion the element requirement
+specification shall also be present in the elements safety manual
+(conforming to Annex D of part 2 and 3).
+
+\subsubsection{7.X.2.2 - Consistency of selected elements}
+
+\emph{The \gls{eepe} element selection shall form a consistent set with
+      respect to dependencies placed on other elements, processes and
+      tools.}\\
+
+\emph{NOTE1: dependencies refer to both direct technical dependencies (e.g.
+             libraries/library versions) as well as indirect dependencies 
+             (language tools, design assumptions) and are to be addressed in 
+             the competency of engineering staff.}
+
+\emph{NOTE2: Other elements also refers to any non pre-existing/selected 
+             elements}
+%andi: what are "non pre-existing elements" that are selected rather than
+%	than developed!??
+%	Or do you mean, that the consistency must of course also exist betwenn
+%	selected, pre-existing elements and developed elements? (then this
+%	may need to be rephrased to be a bit clearer...)
+      
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item overall system architecture review (see IEC~61508-2 7.9.2.8) includes
+       the elements - the respective software verification step in
+       \acrshort{iec}~61508-3 7.9.2.9 is to be amended to cover compatibility and
+       coherency issues.
+ \item \textbf{consistency review of \gls{atc}/\glspl{ar}} as a second level of
+       per-element coherency review based on documented dependencies (e.g.
+       libraries/library-version/tools/tool-versions/etc.)
+\end{itemize}
+
+\textbf{TODO: feed this into the treatment of IEC~61508-3 7.9.2.X - specifically
+        7.9.2.6 needs an extension "d) check for incompatibilities between
+        elements", as well as 7.9.2.9 d) "4) the software architecture design,
+        and any incompatibilities between selected software elements".}
+
+\subsubsection{7.X.2.2 - specified integrity bounds of selected functions}
+
+\emph{The \gls{eepe} element requirements specification shall contain
+      requirements for the supported safety functions and the bounds on their 
+      associated safety integrity levels.}
+
+\textbf{Mitigation:}\\
+ All elements are bounded by a systematic capability of SC2 and an integrity 
+level of SIL2. \acrshort{sil}/\acrshort{sc} decomposition as outlined in IEC~61508-3 7.4.2.10/11
+respectively IEC~61508-2 7.4.3.2/7.4.3.3 is currently not intended to be
+invoked for software elements in SIL2LinuxMP\footnote{Lets see if we can
+stick to that...}.
+
+\subsubsection{7.X.2.3 - availability of element context}
+
+\emph{The \gls{eepe} element requirements specification, along with any 
+      assumptions, known constraints and element dependencies, shall be made
+      available to the developer of the \gls{eepe} safety-related system.}
+
+\textbf{Mitigation:}\\
+ Documentation in the respective element \gls{atc}, verified in the element \gls{ar} 
+and where necessary included (by reference or inclusion) in the elements
+safety manual (conforming to Annex D of part 2 and 3).
+
+\subsubsection{7.X.2.4 - Consistency of system scope with elements}
+
+\emph{Any assumptions made, constraints or dependencies considered in 7.X.2.3 
+      shall be consistent with the scope of the hazard analysis outlined in 
+      7.3 and 7.4 of IEC~61508~Ed~2}
+
+\emph{NOTE: this is kind of a no-brainer but noted here explicitly as we
+            see it as an approach specific systematic fault source - in
+            general pre-existing components have a significantly greater
+            capability set than would be needed for the specific system
+            and also have a significantly larger dependency set (languages
+            \gls{os}, tools or non-functional constraints like timing behavior).}
+
+\textbf{Mitigation:}\\
+ \textbf{consistency review of \gls{atc}/\glspl{ar}} with hazard analysis. For per-element 
+coherency of the element properties assumed during hazard analysis.
+
+\textbf{TODO: this needs some refinement}
+
+\subsubsection{7.X.2.5 - Properties of the element specification} 
+
+\emph{The \gls{eepe} element requirements specification shall be expressed 
+      and structured in such a way that it:}
+
+\begin{itemize}
+ \item \emph{a) is clear, precise, unambiguous, verifiable, testable,
+                maintainable and feasible;}
+ \item \emph{b) is written, or provides references, to aid comprehension by
+                those who are likely to utilize the information at any stage
+                of the \gls{eepe} system safety lifecycle;}
+ \item \emph{c) is expressed in natural or formal language and/or logic,
+                sequence or cause and effect diagrams that define the included
+                overall functions.}
+ \item \emph{d) additionally explicitly designates any safety functions with
+                each safety function being individually defined including
+                specific limitations/constraints or the absences of these.}
+\end{itemize}
+
+\emph{NOTE: e.g. if the specification for fun() is referenced but constraint in
+            the case of fun() being used to support a safety-related function are
+            being assumed.}
+
+\textbf{Mitigation:}\\
+ These criteria are to be used as a basis for the development of \glspl{atc} and the
+respective \glspl{ar}. An assessment of element \gls{atc} against 7.X.2.5 criteria by
+an independent person shall be done for every \gls{atc} specification prior to 
+developing the respective \gls{ar}.
+
+ Note, that does not address the functional safety assessment (Clause 8) rather
+it is addressing the consistency of the \glspl{atc} as pre-requisite to proper
+selection.
+%andi: should we, in order to being able to better enforce this add multiple review
+%	sections to the \gls{atc}/\gls{ar} template? so that the review according to 7.X.2.5 and
+%	and according to 8 are clearly distinguished? Or should we at least define
+%	the review process, such that defined keywords have to be added to the comments
+%	in order to make the purpose and focus of the reviews clear?
+
+\subsubsection{7.X.2.6 - Functional and integrity requirements}
+
+\emph{The specification of the selected \gls{eepe} element shall contain the 
+      \gls{eepe} system safety function requirements as well as address the
+      \gls{eepe} system safety function integrity.}
+
+\begin{itemize}
+ \item \emph{a) those functions designated for non-safe use only shall
+                explicitly and prominently give notice of being limited
+                to the use in SIL0 functions.}
+ \item \emph{b) with respect to non-interference all functions are to be
+                treated as having the highest safety integrity level/systematic 
+                capability level assigned to the element.}
+\end{itemize}
+
+\textbf{Mitigation:}\\
+ For each element the \gls{atc} and system software architecture specification
+(based on Use-Case) shall identify for which functionality a safety
+integrity respectively systematic capability is claimed permitting use in a
+dependent safety related function, and for which functionality
+non-interference is being claimed (implying that it is used in SIL0
+functions only or is unused but not removed).
+
+\subsubsection{7.X.2.7 - Properties of element functional specification}
+
+\emph{The \gls{eepe} element functions requirements specification shall
+      contain:}
+
+\begin{itemize}
+ \item \emph{a) a description of all constraints necessary to achieve the
+                required functional safety, which shall, for each safety 
+                function through \glspl{sac}:}
+  \begin{itemize}
+    \item \emph{- provide comprehensive detailed requirements sufficient for
+                  the design and development of the dependent safety-related
+                  function,}
+    \item \emph{- include the manner in which the element safety-related 
+                  function are intended to achieve or maintain a safe state 
+                  for the dependent safety-related function,}
+    \item \emph{- specify whether or not continuous control is required, and 
+                  for what periods, to achieve or maintaining a safe state of
+                  the dependent safety-related function, and}
+    \item \emph{- specify whether the dependent safety-related function is 
+                  applicable to \gls{eepe} safety-related systems operating in
+                  low demand, high demand or continuous modes of operation;}
+  \end{itemize}
+ \item \emph{b) response time performance (i.e. the time within which it is
+                necessary for the elements function is to be completed to 
+                ensure the conformance of the dependent safety-related 
+                function;}
+ \item \emph{c) \gls{eepe} safety-related system constraints and interfaces that 
+                are necessary to achieve the required functional safety of 
+                the dependent safety-related function;}
+ \item \emph{d) all information relevant to functional safety that may have 
+                an influence on the dependent safety-related function and 
+                safety-related system design;}
+\end{itemize}
+
+\textbf{Mitigation:}\\
+ These criteria are to be used for the development of \glspl{atc} and the
+respective \glspl{ar}. An assessment of element \gls{atc} against 7.X.2.7 criteria by
+an independent person shall be done for every \gls{atc} specification prior to 
+developing the respective \gls{ar} (see also 7.X.2.5). 
+
+ The findings of 7.X.2.7 a) through d) are to be encoded in the element or
+element function \glspl{sac}. This is to be included (by reference or inclusion) 
+in the element safety manual (conforming to Annex D of part 2 and 3).
+
+ Note, that this does not address the functional safety assessment
+(Clause 8) rather it is addressing the consistency of the \glspl{atc} as
+pre-requisite to proper selection.
+
+\subsubsection{7.X.2.8 - Specification of element constraints}
+
+\emph{The \gls{eepe} element requirements specification shall contain:}
+
+\begin{itemize}
+ \item \emph{a) the upper bounds on the safety integrity level/systematic 
+                capability that can be claimed for each dependent 
+                safety-related function and, when required, a specified
+                value for the target failure measure;}
+ \item \emph{b) the mode of operation (low demand, high demand or continuous)
+                of each dependent safety-related function;}
+ \item \emph{c) the required duty cycle and lifetime of each
+                dependent safety-related function;}
+ \item \emph{d) limiting and constraint conditions for the realization of \gls{eepe}
+                safety-related systems due to the possibility of common cause 
+                failures within the generic elements.}
+ \item \emph{e) limiting and constraint conditions for the realization of \gls{eepe}
+                dependent safety-related function due to the possibility of 
+                common cause between the element and dependent safety-related
+                function;}
+\end{itemize}
+
+NOTE: most of the information in 7.X.2.8 would be found 1:1 in the element
+      safety manual it is though listed here as it must be assumed that the
+      element safety manuals are not yet available (at least not complete)
+      at the point in the overall system life-cycle where 7.X.2.8 would be
+      invoked.
+
+\textbf{Mitigation:}\\
+
+ The specific mitigations are:
+\begin{itemize}
+ \item a) bounded upper limit of SIL2/SC2 for all safety related elements
+ \item b) each element \gls{ar} shall note if it was assessed against all \glspl{drm} 
+          (modes of behavior) or if any limitations where assumed in addition
+          to specifying the mode of operation \footnote{Currently we are
+          assuming that all generic functions would be operated in continuous 
+          mode - if this will be a mandatory assumption is not yet clear 
+          though}. 
+ \item c) this mainly impacts demands on diagnostic coverage and/or any
+          proof-test intervals - the element assumptions are to be based on
+          the respective \gls{drm}.
+ \item d) specification of adequate \glspl{sac} - see also 7.X.2.8.
+%andi: This is 7.X.2.8 -- what did I miss!???
+ \item e) considerations for \glspl{ccf} is notably mandatory for any SIL/SC
+          decomposition (see IEC~61508-2 7.4.3.2/7.4.3.3 and
+          IEC~61508-3 7.4.2.10/7.4.2.11) as well as any element found to
+          constitute a \gls{ccf} at the overall system architectural level.
+\end{itemize}
+
+All findings and/or constraints of elements are to be included (by reference
+or inclusion) in the element safety manual (conforming to Annex D of part 2
+and 3).
+
+\subsubsection{7.X.2.9 - justification for elements and their properties}
+
+\emph{The \gls{eepe} element selection shall be justified for:}
+
+\begin{itemize}
+ \item \emph{a) requirements allocated to the selected elements}
+ \item \emph{b) known discrepancies and limitations of the selected element}
+ \item \emph{c) assurance criteria and sources of evidence relied on.}
+\end{itemize}
+
+\textbf{NOTE: assurance processes may need to extend beyond the selection of
+              element including possible periodic review or continuous
+              monitoring efforts - see also IEC~61508-1~Ed~2 6.2.7}
+
+\textbf{Mitigation:}\\
+ The element \gls{ar} shall be assessed against the criteria in 7.X.2.9 by an
+independent person - see also 7.X.2.5/7.X.2.7.
+
+ Note, that this does not address the functional safety assessment (Clause 8)
+rather it is addressing the consistency of the \glspl{atc} as pre-requisite to proper
+selection.
+
+ The overall justification of the aggregated elements shall be documented in
+a structured manner allowing to perform an impact analysis if any element
+shows discrepancies \footnote{Currently we intend to provide this in the
+form of an overall \gls{gsn} tree - TBD}. 
+
+\subsubsection{7.X.2.10 - Documentation of selection findings}
+
+\emph{The \gls{eepe} element selection related informations from 7.X.2.1 - to
+      7.X.2.9 shall be documented.}
+
+\emph{NOTE: selection findings that can not be corrected are to be noted in
+            the element safety manual as well as considered as possible
+            trigger event for the instantiation of monitoring processes.}
+
+\textbf{Mitigation:}\\
+ A central repository for all relevant information as well as integration of 
+all relevant information in the element safety manual (Annex D of IEC~61508-1
+and \acrshort{iec}~61508-3) and continuous dissemination of information to partners. This
+also includes the definition of 7.X it self and its proposed handling which are
+themself a product of the SIL2LinuxMP project.
+

@@ -1,0 +1,93 @@
+
+Document Review Notes 
+
+File: selse_2014_17_paper.pdf
+Title: Soft Error Study of ARM SoC at 28 Nanometers
+Author: Austin Lesea, Wojciech Koszek, Glenn Steiner, Gary Swift1, and Dagan
+        White
+Date: 2014
+Keywords: Xilinx, Soft-error
+Summary: 
+
+Abstract:
+  proton beam to analyze on zynq (equiv to nuetron testing)
+
+I. INTRODUCTION
+  " Determining the SEU rate, or SEU cross-section, for a
+   processor system is relevant for safety critical systems
+   developers."
+  target:  Xilinx ZC702 demonstration kit printed circuit board
+  detailes of proton==neutron testing and advantages of proton testing
+
+II. VULNERABILITY FACTOR AND DATA CORRUPTION
+  Intel AVF (Architectural Vulnerability Factor) -> ref 7
+    Architectural Vulnerability Factor (or, does a soft error matter?), Shubu
+   Mukherjee, Intel, IEEE International Symposium on Defect and Fault
+   Tolerance of VLSI Systems, 2008.
+
+  Atmospheric Nuetrons as prime SEU/SET source.
+  " Both AVFs and the SDC rate reported here were measured
+   for 64 MeV protons, a reasonable surrogate for broad"
+
+III. EXPERIMENT SETUP
+   Zynq <--> USB <--> Laptop
+   defined instruction mix Load/Sore/FP/branch/NEON/ALU/other
+   "exercise of the processor system.             Failures in the
+    programmable logic are not discussed here, and are detailed in
+    [10] along with the techniques of mitigation."
+   More or less all units tested - not clear how
+   the A9 MPCore was tested thats not in VHDL but an ASIC as far as
+   I understood it....
+
+IV. TEST RESULTS
+   "New York City (sea level) equating to 12.9
+    neutrons per square centimeter per hour." -> JESD89A standard
+   FIGURE 1: PROTON VS. NEUTRON MEASUREMENTS ??  as a function of technology
+     node, ?? not clear what that means and how to read Fig 1 here
+
+   "Silent data corruption was estimated at less than 15 FIT as a result of
+    analysis of all test runs and the test duty cycle where mismatch
+    detection is working."
+   silent data corruption is quite low even though the silicon surface here
+   is quite large !
+   "This result of total FIT is half of what the estimates were
+    for the processor system from ARM and TSMC. The discrepancy is related
+    to the process used (HPL vs. estimates
+    were for HP), as well as the ultra-low alpha content of the
+    materials that Xilinx utilizes for the fabrication, packaging,
+    and assembly [13]."
+   Importance of process AND material !
+   BUT:
+   "AXI ports are 4 FIT in total. Such a result has a wide
+    uncertainty because perhaps only ten or so such errors were
+    present in the log."
+   ...and as usual the truth is a secret...
+   "Given the nature of testing results having dependency on the
+    embedded software, which is proprietary testing software in
+    this case, we can only discuss absolute FIT values through
+    NDA discussions."
+
+V. DISCUSSION
+   "   The hard failure rate for Xilinx 28nm HPL process devices
+    at TSMC is published in the quarterly reliability report [14],
+    and is 11 FIT (February 14, 2014). Arguably, once the soft
+    failure rate is as low as the hard failure rate, it makes little
+    sense to spend additional effort and resources to improve the
+    soft failure rate, as hardware failure rate becomes the
+    dominant factor."
+   Essentially soft error rates can be bbrought down to the HW failure rates
+   and at that point there is little point of doing anything more. Beyond
+   that point only architectural protection can help.
+   ECC on BRAMS, SEM IP  + Watchdogs should drive soft-error-rates down to
+   the level of hard error rates.
+
+   see also quarterly reliability report
+
+VI. CONCLUSIONS
+   Not much that can be done to lower FIT rates beyod those 
+   methods mentioned in V - beyond that architectural protection.
+
+Comments: Not that much details but useful data and notably the mitigatoin
+          seem absolutely feasible. The Zynq thus may be a good candidate
+          for an initial target of SIL1/2
+Reviewer: Nicholas Mc Gurie <der.herr@hofr.at>

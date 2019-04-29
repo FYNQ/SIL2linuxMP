@@ -1,0 +1,82 @@
+Document Review Notes 
+Title: Road vehicles -- Functional safety -- Part 10: Guideline
+Author: IEC
+Date: 2009-12-08
+Keywords: SEooC
+Summary: 
+Section 10 Safety element out of context:
+
+* A Safety Element out of Context (SEooC) is a safety element for which an
+  item does not exist at the time of the development. A SEooC can either be
+   o a subsystem, 
+   o a software component, or 
+   o a hardware component.
+   -> SIL2LinuxMP can be (in principle) treated as SEooC
+* SEooC Development
+  - ASIL Capability - Assumptions on safety goals (ASIL Safety Element out of 
+    Context Capability per system failure )
+    NOTE: "per system failure" ?
+TODO: clarify this with TueV !
+  - Assumptions on functional safety concept
+    -> Assumptions on functional safety requirements
+    -> SACs
+* The subphases depicted in ISO 26262-3, Figure 2 can be replaced with the:
+   o ASIL capability assignment and 
+   o ASIL Safety Element out of Context assumptions
+  as depicted in Figure 12 for a subsystem development.
+  So this should replace:
+   o 3-7 Hazard analysis and risk assessment
+   o 3-7 Hazard analysis and risk assessment
+   o 3-8 Functional safety concept
+  ?? scary
+TODO: fix that in Use-Case process 3-7/3-8 -> SACs !
+
+* Definitions
+  - A SEooC is never an item.
+  - subsystem, a hardware component, or a software component.
+  - Typically, requirements at higher levels remain in the status "assumed" (see ISO 
+    26262-8, Clause 5) and will be confirmed when the SEooC is used in an item 
+    development.
+TODO: in the Use-Case process develop
+   o internal requirements -> limited capabilities
+   o assumed env requirements/constraints
+   o assumed interface requirements/constraints
+  - The correct implementation of the assumed requirements will be verified during the 
+    SEooC development, but the validation takes place during the item development. The
+    development of a SEooC starts at a certain level of requirements and design, and 
+    all information on requirements or design prerequisites, are pre-determined in the
+    status "assumed".
+NOTE: correct here really just means - satisfies the requirements !
+      item development using SEooc (simplified):
+       input: set of requiremetns and assurance data that they are satisfied
+       process: validate assumtions 
+       output: report on suitability of SEooC for intended use.
+
+  - Non-functional requirements might be in the status "assumed" at the same level of
+    requirements where functional ones are in the status "accepted".
+TODO: not clear what this statement really means -> clarify.
+ * Assumptions
+   - 10.3 Use cases
+   - 10.3.4 Development of a SW Component ooC
+"Similarly the product development can start at the software level as a
+SEooC. In this case, the software is identified as a component in the system
+design. The system design specification (ISO 26262-4, Clause 7) and the
+technical safety concept (ISO 26262-4, Clause 6) that provide the ASIL
+attributes, are replaced by assumptions. 
+
+ Route 1: defined components
+          assumtions:
+           -> system design specification (ISO 26262-4)
+           -> technical safety concept (ISO 26262-4, Clause 6)
+ Route 2: software architectural design (ISO 26262-6, Clause 7)
+          assumtions:
+           -> software unit design and implementation (ISO 26262-6, Clause 8) 
+           -> software safety requirements (ISO 26262-6, Clause 6)
+ Route 3: software unit design and implementation (ISO 26262-6, Clause 8)
+          assumtions:
+           -> architectural design specification (ISO 26262-6, Clause 7)
+           -> software safety requirements (ISO 26262-6, Clause 6)
+ (Route 1 here fits part 8 clause 12 more or less nicely)
+ 
+Comments: Very vague - lot of roome for interpretation (and errors...)
+Reviewer: hofrat <der.herr@hofr.at>

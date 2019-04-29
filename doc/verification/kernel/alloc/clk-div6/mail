@@ -1,0 +1,15 @@
+script: unchecked_kmalloc_array2.cocci
+
+config: shmobile_defconfig
+(implies CONFIG_ARCH_SHMOBILE_MULTI=y)
+
+file: 0001-clk-unchecked-return-of-kmalloc_array.patch
+
+mail: clk:
+ --to="Michael Turquette <mturquette@baylibre.com>" --cc="Stephen Boyd <sboyd@codeaurora.org>" --cc="Geert Uytterhoeven <geert+renesas@glider.be>" --cc="Sebastian Hesselbarth <sebastian.hesselbarth@gmail.com>" --cc="Heiko Stuebner <heiko@sntech.de>" --cc="linux-clk@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ December 14
+
+findings:
+  none

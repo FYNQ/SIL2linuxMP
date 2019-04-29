@@ -1,0 +1,18 @@
+2016-06-26 4h
+
+georg@tunix:~/2016-06-25-linux-git-stats$ "
+> IDEA: it may be possible to automate the 'Fixes:' tag. for example,
+> a oneliner fix concerning a single file.
+> we can ask: which commit did introduce those lines?
+>
+> for example faaf496612c39c8ca6d46fec5a6af78b85689f65
+> Fixes: 5f775498bdc4 ("clk: qcom: Fully support apq8064 global clock control")
+> drivers/clk/qcom/gcc-msm8960.c
+> - .enable_reg = 0x36c4,
+> + .enable_reg = 0x36cc,
+> git blame, annotate?
+> georg@tunix:~/2016-06-25-linux-git-stats$ git blame faaf496612c39c8ca6d46fec5a6af78b85689f65^ -- drivers/clk/qcom/gcc-msm8960.c > asdf
+> georg@tunix:~/2016-06-25-linux-git-stats$ git blame faaf496612c39c8ca6d46fec5a6af78b85689f65 -- drivers/clk/qcom/gcc-msm8960.c > bsdf
+> georg@tunix:~/2016-06-25-linux-git-stats$ diff -u asdf bsdf
+
+idea: use git blame to calculate number of different authors per file

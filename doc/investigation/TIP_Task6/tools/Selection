@@ -1,0 +1,200 @@
+
+GIT: binary: Debian package git
+     version: 2.1.4
+     source: 
+     doc: man pages (debian package git-doc)
+          http://git-scm.com/
+          https://git-scm.com/doc - git book and manual
+     mailing list: http://vger.kernel.org/vger-lists.html#git
+     list address: git@vger.kernel.org
+     archive: http://dir.gmane.org/gmane.comp.version-control.git
+     status: maintained
+     usage: mandatory
+     maintainer: 
+       Gerrit Pape <pape@smarden.org> (Debian Package)
+     location: /usr/bin/git
+     bug-reporting info: http://www.chiark.greenend.org.uk/~sgtatham/bugs.html
+     bug-tracking: git@vger.kernel.org
+     bts status: git-core
+     * Status
+          + 1 Outstanding
+     * Severity
+          + 1 Minor bugs
+     * Classification
+          + 1 Unclassified
+     #600131 [m|  |p] [git-core] dummy git-core package cannot be removed
+     Modified 4 years and 154 days ago
+
+
+perf: binary: from source
+      version: (always - needs to fit the kernel) - e.g. perf-4.1
+      source: git://git.kernel.org/pub/scm/linux/kernel/git/tip/tip.git
+                  branch: perf/core
+              linux-stable/tools/perf
+      doc: https://perf.wiki.kernel.org/
+           linux-stable/Documentation/trace/tracepoint-analysis.txt
+           linux-stable/tools/perf/Documentation
+           https://en.wikipedia.org/wiki/Perf_(Linux)
+      mailing list: http://vger.kernel.org/vger-lists.html#linux-perf-users
+      list address: linux-kernel@vger.kernel.org
+      archive: http://dir.gmane.org/gmane.linux.kernel.perf.user
+      status: maintained/integrated
+      usage: optional
+      maintainer: 
+        Peter Zijlstra <a.p.zijlstra@chello.nl>
+        Ingo Molnar <mingo@redhat.com>
+        Arnaldo Carvalho de Melo <acme@kernel.org>
+      location: linux-stable/kernel/events/*
+      bug-tracking:
+
+
+kernel gcc:
+      binary: https://www.kernel.org/pub/tools/crosstool/files/bin/i686/4.6.3
+      version: gcc-4.6.3 
+      source: ftp://ftp.gnu.org/gnu/gcc/ (with patches)
+              http://gcc.gnu.org/
+              http://www.gnu.org/software/binutils/
+      patches: https://www.kernel.org/pub/tools/crosstool/patches/
+        (link broken !!)
+      doc: https://www.kernel.org/pub/tools/crosstool/ (very limited)
+      mailing list: none !
+      list address: none !
+      archive: none !
+      status: maintained/integrated
+      usage: mandatory (atleat if it should go upstream)
+             see: linux-stable/Documentation/development-process/4.Coding
+      maintainer: 
+      location: http://git.infradead.org/users/segher/buildall.git
+      bug-tracking:
+
+TODO: mail sent to tony@bakeyournoodle.com (no typo - thats the address)
+
+Make: binary: Debian package
+      version: 3.81-8.2
+      source: ftp://ftp.gnu.org/gnu/make/
+      doc: http://www.gnu.org/software/make/
+           Debian package make-doc
+      mailing list: 
+      list address:
+      archive: 
+      status: 
+      usage:
+      maintainer: 
+        Manoj Srivastava <srivasta@debian.org> (Debian package)
+      location: 
+      bug-tracking:
+      bts status:
+
+sparse: 
+      binary: from source (see working_instructions/Build_setup_guide.txt
+      version: 0.5.0
+      source: git://git.kernel.org/pub/scm/devel/sparse/sparse.git
+      doc: https://sparse.wiki.kernel.org/
+           git: Documentation/
+           linux-stable/Documentation/sparse.txt
+      mailing list: http://vger.kernel.org/vger-lists.html#linux-sparse
+      list address: linux-sparse@vger.kernel.org
+      archive: http://www.spinics.net/lists/linux-sparse/
+      status: maintained/integrated
+      usage: mandatory
+      maintainer: 
+        Christopher Li <sparse@chrisli.org>
+      location: linux-stable/include/linux/compiler.h
+      bug-tracking:
+
+coccinelle: 
+      binary: from source (see working_instructions/Build_setup_guide.txt
+      version: 1.0.0
+      source: git://git.kernel.org/pub/scm/linux/kernel/git/mmarek/kbuild.git
+              https://github.com/coccinelle/coccinelle (with some delay)
+      doc: http://coccinelle.lip6.fr/
+           git: docs/manual/
+           linux-stable/Documentation/coccinelle.txt
+           https://en.wikipedia.org/wiki/Coccinelle_(software)
+      mailing list: https://systeme.lip6.fr/mailman/cocci
+      list address: cocci@systeme.lip6.fr (moderated)
+      archive: https://systeme.lip6.fr/pipermail/cocci
+      status: maintained/integrated
+      usage: mandatory
+      maintainer: 
+        Julia Lawall <Julia.Lawall@lip6.fr>
+        Gilles Muller <Gilles.Muller@lip6.fr>
+        Nicolas Palix <nicolas.palix@imag.fr>
+        Michal Marek <mmarek@suse.cz>
+      location: linux-stable/scripts/coccinelle/*
+      bug-tracking:
+
+herodotus:
+
+Binutils: 
+      binary: Debian package
+      version:
+      source: <ftp://ftp.kernel.org/pub/linux/devel/binutils/>
+      doc: 
+      mailing list: 
+      list address:
+      archive: 
+      status: 
+      usage:
+      maintainer: 
+      location: 
+      bug-tracking:
+      bts status:
+
+OProfile:
+      binary:
+      version:
+      source: <http://oprofile.sf.net/download/>
+      doc: 
+      mailing list: 
+      list address:
+      archive: 
+      status: 
+      usage:
+      maintainer: 
+      location: 
+      bug-tracking:
+
+gcov/lcov:
+      binary: Debian package gcc-4.9.2
+      version: 4.7.2 (Debian 7) 4.9.2 (Debian 8)
+      source:
+      doc: Debian package gcc-doc
+           man pages (man gcov
+           info gcc section 10 'gcov'--a Test Coverage Program
+      mailing list: 
+      list address:
+      archive: 
+      status: 
+      usage:
+      maintainer: 
+        Debian GCC Maintainers <debian-gcc@lists.debian.org> (Debian package)
+      location: 
+      bug-tracking:
+      bts-status:
+     
+      NOTE: LCOV = LTP GCOV extension 
+      binary: Debian package lcov
+      version: 1.11
+      source: https://github.com/linux-test-project/lcov.git
+      history: http://ltp.sourceforge.net/coverage/lcov.php
+      doc: Debian package lcov
+           http://ltp.sourceforge.net/coverage/lcov.php
+           man pages (man lcov)
+           http://sourceforge.net/projects/ltp/ (LTP general) 
+      mailing list: http://sourceforge.net/p/ltp/mailman/
+      list address: ltp-coverage@lists.sourceforge.net
+      archive: http://sourceforge.net/p/ltp/mailman/ltp-coverage/
+      status: maintained 
+      usage: optional 
+      maintainer: 
+        Alastair McKinstry <mckinstry@debian.org> (Debian package)
+      location: /usr/bin/lcov
+      testing: http://ltp.sourceforge.net/documentation/test_plans/
+               http://ltp.sourceforge.net/documentation/test_plans/EAL3_test_plan_v1.9.php
+      bug-tracking:
+      bts-status
+
+TODO: benchmarking tools
+
+(in kernel tools like ftrace,lockdep,etc. => kernel selection)

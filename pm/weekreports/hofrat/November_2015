@@ -1,0 +1,721 @@
+November 1
+
+ Travel to LZU
+
+November 2 M
+
+mail: debian-legal, gcc-help, kernelnewbies
+      Oct 1 Oleksandr Gavenko "Status of CC-BY 3.0/4.0?"
+        status of license in DFSG as packages are being
+        shipped already - thread added to legal
+      Oct 1 Avi Kivity "Re: FW: noreturn atribute and its optimization"
+        noreturn attribute clarification. added to gcc-help
+      Oct 30 Yang Shi "[PATCH] bpf: convert hashtab lock to raw lock"
+        on adding more raw locks - thread added to rt,locking
+      Nan Xiao "How to disable "module verification failed: signature
+        and/or required key missing - tainting kernel" message?" thread
+        added to doc
+TODO: merge into kbuild documentation ?
+
+ LZU Unix intro
+   History
+
+ LZU Safety 1
+   low/high complexity systems
+
+ TIP Task 7: TIR cont.
+   Introduction.tex 1st shot done
+   Management.tex 1st. shot done
+   Core_Tech.tex started
+
+November 3 
+
+mail: rt-users, debian-legal
+      Thomas Gleixner "Re: [PATCH] bpf: convert hashtab lock to raw lock"
+        thread added to rt,locking
+      Mailto Waibel Georg - ping on Use-Case
+      Paul Wise - "Re: [A]GPL vs Apache 2" discussion on what permissive
+        means and what licenses are permissive 
+<snip>
+https://en.wikipedia.org/wiki/Permissive_free_software_licence
+https://www.gnu.org/philosophy/categories.html#LaxPermissiveLicensedSoftware
+<snip>
+        - added to legal
+
+  Background: PQM system cont.
+      Chapters 6 - improvement process 9001 8.4/8.5 basically
+                   local loop/big loop - nothing exciting in here
+                   some notes in book
+
+  Updated raw_spinlock.txt notes
+TODO  Move raw_spinlock.txt changes to doc/design/RT/raw_spinlock.txt !
+
+  TIP Task 7: TIR cont.
+   Core_Tech.tex cont.
+   Concepts.tex started (overview of core concepts)
+   TIP_Task1 goals,status and findings first shot added
+
+  Missing kernel design docs.
+   doc/other/SeqLock/seqlock.txt started
+
+ LZU Unix intro
+   Processes - fork and clone, exec
+
+ LZU Safety 2
+   concept of functional safety management
+
+November 4
+
+mail: gcc-help, rt-users
+     Jonathan David "Re: [RFC] e1000e: Add delays after writing to
+       registers" - thread added to rt
+     Martin Sebor "Re: UndefinedBehaviorSanitizer failed to deallocate"
+       -possible gcc bug in gcc 6.0.0 20151018 - added to
+       gcc-help,workflow,tools
+     Martin Sebor "Re: gcc on Red Hat EL 5.11 generating "GNU/Linux" OS/ABI
+       binaries that are unusable on same system" gcc 4.7.2 but seems to be
+       a REL specific issue
+<snip>
+I was asked to pass on to you the following response on behalf
+of the Red Hat Developer Toolset team.
+
+Thanks for using the Red Hat Developer Toolset.  As your question
+relates to a Red Hat product rather than the upstream gcc project,
+we recommend visiting the Red Hat Customer Portal
+(<https://access.redhat.com/support/cases/#/case/new>)
+and opening a new case so our customer support team can help you
+further, if you still suspect there's a bug.
+<snip>
+          added to workflow,gcc-help
+
+
+  LZU Unix intro
+   Proces environment - envp, auxv, ldd and 
+     runtime dependencies
+
+  LZU Safety 3
+   qualitative methods, risk matrix, risk estimation
+  
+  Background: PQM system cont.
+      Chapters 7 - 7.1 monitoring data and process
+                   very high-level not much in here.
+
+  TIP Task 7: TIR cont.
+    TIP_Task2 goals, status (tools)
+
+  Review of SRS in RMTOO (mail to andi)
+
+November 5
+
+mail: gcc-help, kernelnewbies
+      Nov 2 Matthias Goldhoorn "Possible Bug in gcc5.2" - testcase provided
+        and tested with clang (no failure) not critical as it prevens
+        start of application - but interesting. added to tools, gcc-help
+      Maxim Pugachev - "Re: How to properly write tests for kernel
+        functions" thread added to kernelnewbies,workflow
+
+  TIP Task 7: TIR cont.
+    TIP_Task 2 status HL-req/Safety-Req
+    some cleanups in git related to raw notes/data
+  
+  LZU Unix intro
+    Proces statup (disecting hello_worlds)
+    gcc build and gdb...nobody here uses GDB !
+
+  LZU Safety 4
+    Terminology - basics
+    ALARP - simple practical exercises
+
+November 6
+
+mail:
+      Nov 5 David Brown "Optimisations and undefined behaviour" 
+<snip>
+There has been some discussions going on in the comp.lang.c newsgroup about
+how far compilers are allowed to go regarding optimisation using their
+knowledge of undefined behaviour (i.e., if a piece of code has undefined
+behaviour, the compiler can assume that the user does not care about the
+result in that case, and can therefore do whatever it wants in order to
+generate faster code).
+<snip>
+        discussion about treatment of undefined behavior in gcc - seems to
+        be an issue that needs to be observed - especially the second case !
+<snip>
+ see http://blog.regehr.org/archives/1234
+<snip>
+	Andrew Haley "Optimisations and undefined behaviour"
+<snip>
+> How is the programmer to be sure that the compiler does not apply this
+> optimisation logic?
+
+If your code may overflow, use an unsigned type.
+<snip>
+        thread added to gcc-help, tools.
+
+  Background:
+    http://lkml.org/lkml/2005/8/6/58
+    discussion on kmallc vs kcalloc and checking/overflow
+
+  Background:
+    http://elinux.org/Kernel_Timer_Systems
+    Timer subsystem and gtod
+
+  Git cleanup - quite a bit of uncommitted/dirty stuff
+    cleaning up my local git mess...
+  
+  TIP Task 7: TIR cont.
+    TIP_Task 6 Intro and goals
+    cleanup of raw material and notes
+  
+  LZU Unix intro
+    Proces environment cont.
+      minimum chroot shell env
+      ldd, syscalls, caching of process variables
+      vdso and linuxgates
+
+  LZU Safety 5
+
+November 7
+
+mail: debian-legal,rt-users
+      Glenn McGrath "TPP 14.17" - discussion on TPP no longer
+        permitting the enforcement of the GPL !
+        added to legal.
+TODO: this needs broad attention
+      Jonathan David "Re: [RFC] e1000e: Add delays after writing to
+        registers" - PCI stall induced latency in the 30us range
+        trace and discussion - thread added to rt
+      Nov 6 Thomas Gleixner "Re: kernel BUG at kernel/rtmutex_common.h:75"
+        bug in rt confirmed - fix proposal posted. thread added to rt
+      Andreas Platschek "producing OSS"
+<snip>
+producingoss.com/en/producingoss.html
+<snip>
+
+  STW Use-Case:
+    review of Codesys manual started
+    extracting requirements/constraints
+    2oo2 seems the most realistic architecture here.
+  
+  TIP Task 7: TIR cont.
+    TIP_Task 6 goals and status completed (first shot)
+  
+  LZU Unix intro
+    minimal shell from scratch
+    requirements -> design -> implement
+    shell implementation took more time - skipped safety
+
+November 8 nop
+
+November 9
+
+mail: gcc-help
+      Segher Boessenkool "Re: Optimisations and undefined behaviour"
+      on the difference of UD/ID and signed vs unsigned tupes
+<snip>
+That is implementation-defined. not undefined (6.3.1.3); GCC documents
+it like this:
+
+     For conversion to a type of width N, the value is reduced modulo
+     2^N to be within range of the type; no signal is raised.
+<snip>
+        added to gcc-help, tools
+
+  TIP Task 7: TIR cont.
+    TIP_Task 3 Introductin, goals and status, findings - draft comleted
+    TIP_Task 4 Introductin, goals, status and findings 
+  
+  LZU Unix intro
+    vfs - history, basic vfs structure/terms 
+    fault injection in ext2/ext3
+    playing with loopmounts
+
+  LZU Safety 
+    HAZOP basics
+      simple data transmission example
+      analysis based on pseudocode models
+
+November 10
+
+mail:
+      Nov 9 Tilmann Ochs "Re: BMW use-case update" - kernel is now
+            ASIL-D - looks like we are out.
+      Martin Sebor  "Re: C inlines that are also builtins." - possible bug
+            with inline and builtin namespace colision ?
+            added to tools,gcc-help
+
+  BMW Use-Case review:
+    writing up a simple exmaple of page flipping
+    
+
+  TIP Task 7: TIR cont.
+    Task5 summary started
+  
+  LZU Unix intro
+    vfs3 - basic security issues in VFS/FS
+    layering
+    exercise: getdirentries - seems tis was very hard
+
+  LZU Safety 
+    Principles and numbers
+
+November 10
+
+mail: next,debian-legal
+      Andrew Morton "Re: [PATCH] instmem/gk20a: do not use non-portable
+        dma_to_phys()" - core process notes - added to next,workflow
+      Ian Jackson "Re: CISST licence and DFSG" - used in some ROS related
+        package in debian - while the license is seen not to be very good (from
+        a legal perspective that is unclear) it is probably DFSG-free.
+        thread added to legal
+
+  LZU Unix intro
+    Concurrency and threads
+    fun with mtx mutexattr (type/protocol) -> benchmarking
+    Amdals law and the benchmark data.
+
+  LZU Safety 
+    Mapping interpretation
+      some examples - this seems to be harder than I thought 
+
+  TIP Task 7: TIR cont Task 5
+    Intro, goals,status  - quite a bit of overlap of the tasks
+    a lot incomplete in here - merge
+TODO: OSADL/SIL2Linux/safety_case/safety_strategy - investigation/TIP_Task5/
+    
+
+November 12
+
+mail: gcc-help
+      Victor Rodriguez "Function Multiversioning (FMV) in mainline" 
+        this could also be used for assessing diversity ? 
+        added to gcc-help,tools
+
+  Exida report draft review
+    Input on one-issues sent 
+
+  LZU Unix intro
+    Minimum UNIX runtime - pure mechanism for basic commands
+    brute force init/shell - ramdisk and boot into minimal system
+  
+  pBSeq benchmarking on imx6
+    timing and scalabilitly (0.964(pinned)0.970(unpinned))
+    comparison with rwlock/mutex (2/4 threads)
+
+November 13
+     
+mail: 
+      ktenzer@redhat.com "Re: Einladung: BMW, Red Hat and OSADL Kickoff - Fr
+        20. Nov. 2015 2PM - 4PM (ktenzer@redhat.com)" - added to sil2
+
+  Travel back to .at - optimized route with 16h stay at Beijing airport
+
+November 14
+
+  Travel back to .at
+
+November 15 dead
+
+  NOP
+
+November 16M
+
+mail: linux-next
+      Nov 13 Russell Doty "Re: Introductions between Russell and Nicholas"
+        REHL certification discussion - added to sil2
+      Michal Marek " Re: linux-next: clean up the kbuild tree?"
+        some notes on LTO and transition to gcc 5.X notes - added to next,
+        tools
+
+  Bckground: Requirements engineering started.                                 
+             Chapter 3.2.4-6 Enttity Relation, State charts and OO
+               notes in book.
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+  TIP Task 2
+    RMTOO requirements derived from 61508 cleanup and merge into
+      rmtooAR
+
+November 17M
+
+ mail: kernelnewbies
+       Robert P. J. Day "Re: looking for decent, current online discussion
+         of user-space drivers" - thread added to kernelnewbies.
+<snip>
+http://www.crashcourse.ca/wiki/index.php/User_space_drivers
+<snip>
+       Tilmann Ochs " AW: POSIX RTOS Features" - first blob - added to sil2
+
+
+  Bckground: Requirements engineering started.                                 
+             Chapter 3.3 Methods
+               3.3.1 Viewpoint based requirements
+                -> CORE notably the system transaction view -> POSIX 
+               notes in book most relevant p62/63.
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+  Design/analysis
+    Init process specification and constraints
+      -> summary in LZU_2015/session1/outline
+  
+  Bckground: Requirements engineering started.                                 
+             Chapter 3 done - CORE seems to be the most intereesting
+               of the accepted methods. some notes in book
+             (ref IEC 61508-7 C.2.1.2 Controlled Requirements Expression)
+
+  BMW Requirements blob
+    first review run - no notes sent yet - this
+    looks like a serious challenge now...PSE-54 !
+    a few inconsistencies need fixup
+    checking basics.
+
+November 18M
+
+mail: linux-next,emc-developers,kernelnewbies
+      Lucas Tanure "depmod: ERROR: Found 2 modules in dependency cycles!"
+<snip>
+> depmod: ERROR: Found 2 modules in dependency cycles!
+> depmod: ERROR: Cycle detected: lnet -> libcfs -> lnet
+> Makefile:1139: recipe for target '_modinst_post' failed
+> make: *** [_modinst_post] Error 1
+>
+> Can anyone give a way to fix this ?
+
+It looks like you've may have run into a known recent issue with the
+lustre modules: https://lkml.org/lkml/2015/11/9/702
+<snip>
+         rare config issue in next - added to next, workflow
+       Nov 17 bari "[Emc-developers] Coreboot info" - on the
+         death of coreboot (LinuxBIOS) - added to tools,emc-developers
+       Nov 17 Guenter Roeck "Runtime warning in next-20151117 due to 'leds:
+         gpio: Remove work queue'" - added to next
+       Pranay Srivastava "Re: Correctly locking a Block Device Request
+         Handler"
+<snip>
+You can check one here https://github.com/pranjas/block_driver. No
+real device though.
+<snip>
+         added to kernelnewbies, locking
+       Arnd Bergmann "Re: next build: 235 warnings 3 failures
+         (next/next-20151117)" - ARM64 build failures - macro problem with
+         typeof and const. fix proposal via unions.
+         added to next,locking
+       Waibel Georg "STW Use Case" - Requirements and ATC draft
+         added to sil2
+  
+
+  Design/analysis:
+    Init process 
+      doc/design/init/*
+
+
+  STW Requirements review
+    atleat this is USe-case specific and looks usable
+      for deriving DRM/Use-Case.
+    checking request sent to georg waible - no intent of reviewing
+      attachments...
+ 
+  Background:
+
+November 19 M
+
+mail: gcc-help
+        Jeff Epler "Re: Compiling x86 code"
+<snip>
+'-mpush-args'
+'-mno-push-args'
+<snip>
+        useful for call frame diversity !
+        added to gcc-help,tools
+
+  SEP Preperation:
+    SEP-SIL2-OSADL started
+      overall structure, introduction, course grain work breakdown.
+      pm/pm_docs/SEP/ incomplete (not yet committed)
+
+  Team meeting in Bullendorf
+    Discussion of main SEP tasks
+
+  Status - next steps
+
+TueV                                                                            
+  Q: RMTOO ATC/AR discussion
+  Q: veschiebung termin in Marz
+
+Requirements
+  live-dvd clearnup / mirror
+  test RMTOSO
+  -> send out request for review
+SEP
+  no majro tasks missing
+  CCB: for ARCH/requiremtns
+  TODO: Bugzilla
+  TODO: Code-reveiw tool "git for teams"
+
+  Background
+    Metrics and Models of SW Quality Engineering                                
+    2.8 process maturity frameworks and quality standard
+    Some interesting questions in Malcoom Baldrige Assessment
+    ISO 9001 is out of date (probably refering to 9001:2000 not sure)
+    notes in book.
+    (ref 61508-7 Ed 2 C.5.13 Complexity metrics)
+
+  Planing for Dez 8
+    Andi made notes - sent out by e-mail 
+
+November 20 M
+
+mail; csmith-dev,kernelnewbies
+      Andreas Platsch "Vorbereitung TÜ Meeting"
+        allocation to Andi/Carsten/and me
+        -> prototype/QEMU -> georg 
+        added to sil2
+      John Regehr "Re: [csmith-dev] [PATCH] FIx PowerPC read_time()"
+<snip>
+Ugh, thank you for noticing and fixing this.  I don't think any of us has
+tested ppc for a long time (obviously).  Can I ask you to put this forward
+as a pull request on github?
+<snip>
+        bug in powerpc discovered by Anton Blanchard - added to csmith-dev,
+        workflow, tools
+      Robert P. J. Day "Re: viability of supporting interrupts in user space
+        driver?"
+<snip>
+http://dpdk.org/
+<snip>
+        thread added to kernelnewbies,io
+      Keith Tenzer "BMW Saftey Linux Meeting Notes November 20th 2015"
+        added to sil2
+
+  Design/analysis:
+    Init process - summary slides
+      doc/design/init/slides
+      signals to init:
+      see also: http://www.gnu.org/software/libc/manual/html_node/Miscellaneous-Signals.html#Miscellaneous-Signals
+    outline for analysis/documentation needs
+    slides for init1 session (LZU unix prog class)
+ 
+  Glibc interface review notes:
+    API safety concepts in GNU Libc
+      http://www.gnu.org/software/libc/manual/html_node/
+      POSIX-Safety-Concepts.html#POSIX-Safety-Concepts
+      MT/AS/AC/Preliminary - notably the laster is ov importnace
+      during interface FMEA !!
+
+  Busybox: inline "hunting" - kernel anlysis scripts at
+    http://www.busybox.net/~vda/inline_hunt/inline_hunting_v2/README 
+    look usful for all sorts of metrics - including inlines!
+
+  Phone meeting with RH/BMW
+    Keith sending out summary for review
+    TODO; put them in contact tiwh tIoTG
+
+  KLEE review - init
+    http://klee.llvm.org/
+    coreutil tests - should be doable on busybox
+    atleast on the minimal subset for the core system.
+ 
+November 21 M
+
+mail:
+
+  Prep class/LZU class
+    setup of unix_proc repo
+    
+  NOP
+
+November 22 M
+
+mail:
+
+ Cleanup of scripts (restarted again)
+   cleanup of safety 2
+   TODO: probably should add a "statistics primer" somewhere as well. 
+
+
+November 23
+
+mail: rt-users, gcc-help
+      kbuild test robot <lkp@intel.com> "[PATCH] locking_selftest:
+        Save/restore migrate_disable_atomic in locking selftest
+        another build bot - added to bot
+<snip>
+  https://lists.01.org/pipermail/kbuild-all
+<snip>
+TODO: need to put together an overview of bots and notably 
+      the data they provide.
+      added to tools,rt
+      TO Georg Waibl - reminder to checkin use-case in doce/requirements.
+      staticx "Question about default optimizations" - discussion of -On
+        settings, dependencies and how to find out what is really being
+        set -> verboase-asm - thread added to gcc-help, tools
+      Steven Rostedt "Re: [PATCH] locking_selftest: Save/restore
+        migrate_disable_atomic in locking selftest" - extending the 0day
+        build for -rt proposal. adde to rt,tools
+
+
+  Design/analysis:
+    Init - busybox init
+      version 1.20.0 as shipped with debian wheezy 
+              1.22.0 as shipped with debian jessie
+      review of changelogs
+        /usr/share/doc/busybox/changelog.Debian.gz (wheezy)
+        /usr/share/doc/busybox-static/changelog.Debian.gz (jessie)
+      bugs.debian.org review
+      see: doc/design/init/busybox/debian_known_bugs.txt
+
+  VWM Use-case: phone discussion with Lucas Boehm
+    Use-Case cleanup should be done this week.
+    Meeting on friday.
+
+  Generic element ATC:
+    developing it with init as "sue-case"
+    notes in /doc/design/init/process/generic (outline)
+      Generic design evaluation.
+
+  Legal track for Embedded World -> Feb 25
+    Miriam Ballhausen JBB confirmed, 
+    Jeremeia Foster/Mirko Boehm Cofnirmation request sent.
+    Siemens request sent.
+
+  Phone meeting with intel (Weast/Esslinger)
+    AVF/ACE/FIT of MP
+    slides on FIT derating updated (not much)
+    diversification with coccinelle slideset (adopted from kopenhagen)
+    added to doc/other/2015-09-23_OSADL/cocci_div/
+
+
+November 24
+
+mail:
+
+
+  Meeting with Andi/Georg
+    next steps - strategy for December 8th
+
+  Discussion with Ochs
+    SIL4DB session tentatively on the 17t
+
+  Review of SIL4DB updates from Wang Ye
+    setup of new DB on 192.168.1.207
+    Debian jessie from scratch
+    linux-stable/linux-next git
+    setup of suitable kernel (4.1.0 for now)
+
+November 25
+
+mail: gcc-help, debian-legal
+      Warlich, Christof "default specs file" - on adding a new option
+        via specfile. added to gcc-help
+      Ian Jackson "Re: licensed under GPL-2 but need to accept license
+        dialog" - discussion thread on click-throug and license display on 
+        startup of GPL V2 code - thread added to legal
+     Vineet Gupta "arc-convert-to-dma_map_ops.patch added to -mm tree"
+<snip>
+the original version went through the buildbot, which succeeded.  It seems
+like the official buildbot does not support arc, and might benefit from
+helping to set up an arc environment.  However in the meantime Guenther
+<snip>
+       -mm tree -> next but buildbot does NOT cover all archs !
+       added to tools, bot
+
+
+  Formal selection requirements specification started
+    doc/requirements/process/selection.txt
+
+November 26
+
+mail: linux-next
+      Mark Brown "Re: next-20151126 build: 3 failures 15 warnings
+        (next-20151126)" - build failure triggered by 
+        directory reorg in wifi suspected - added to workflow
+        next
+
+
+  Requirements tools/re-use background
+    Anthony Finkelstein "Re-use of formatted requirements specifications"
+    Software Engineering Journal September, 1988 (!)
+    CORE is referenced in iec 61508-7 C.2.1.2 
+    added to doc/requirements/background/
+
+  The Art of Software Testing, Second Edition. G. Myers et al., Wiley & Sons,
+    New York, 2004, ISBN 0471469122, 9780471469124
+    Chapters 1-3 - notes in book
+    p39/p42 relevant refs for SIL4DB argumentations
+    (combination of whitebox/backbox testing)
+    IEC 61508-7 ref B.2.5 Checklists
+                    B.2.6 Inspection of the specification
+                    B.3.4 Modularisation
+                    B.3.7 Inspection (reviews and analysis)
+                    B.5.1 Functional testing
+                    B.5.2 Black-box testing
+                    B.6.8 Expanded functional testing
+                    C.2.9 Modular approach (??)
+                    C.5.4 Boundary value analysis
+                    C.5.5 Error guessing
+                    C.5.7 Equivalence classes and input partition testing
+                    C.5.8 Structure-based testing
+                    C.5.14 Formal inspections
+                    C.5.15 Walk-through (software)
+                    C.5.16 Design review
+    ...one book - with the details of many of 
+    the techniques not being much more than the summary in IEC 61508
+    not bad - but really not up to date - much of what is being covered
+    has automated or partial-automated solutions by now - and this ref
+    ignores this entierly.
+
+November 27
+
+mail: gcc-help
+      Nov 23 Andi Kleen "Re: linux-next: clean up the kbuild tree?"
+<snip>
+> missing in binutils side, although it's already built with plugin.
+
+Yes it needs HJ Lu's Linux binutils, not the standard FSF binutils.
+The patch to fix LTO with ld -r was submitted to standard binutils, but they
+didn't want to fix the issue.
+<snip>
+        on LTO build ussue - thread added to tools, nexto
+      Nov 20 Jonathan Wakely "Re: gcc-5.2: error :Checking multilib
+        configuration for libgomp..." 5.2 build issue - and "dirty"
+        resolution, documented in
+<snip>
+See https://gcc.gnu.org/wiki/InstallingGCC and the script
+contrib/download_prerequisites
+<snip>
+        added to gcc-help
+ 
+  
+  The Art of Software Testing, Second Edition. G. Myers et al., Wiley & Sons,
+    New York, 2004, ISBN 0471469122, 9780471469124
+    Chapters 4 - notes in book
+
+  DA Boehm - final review and grading
+
+November 29
+
+mail: emc-developer
+      Gene Heskett "[Emc-developers] I'm back to tlo problems"
+        thread added to tools,emc-developers
+  
+  The Art of Software Testing, Second Edition. G. Myers et al., Wiley & Sons,
+    New York, 2004, ISBN 0471469122, 9780471469124
+    Chapters 5-6 - notes in book
+    Some relevant notes on impact of communication issues
+    -> argument for use of FLOSS
+    Bias issues -> argument for use of FLOSS
+    Independence in SIL2LinuxMP - advantage that we are no t assessing our
+    own element design/code
+  
+  DA Boehm - final review and grading
+
+November 30 M
+
+mail:
+      Andreas Platschek "SIL4DB Fragen" - discussion about a
+        discrepency of results from SIL4DB runs and manual runs for
+        SyS_write - thread added to andreas.platschek
+
+TODO: document gray-box testing formally
+      this should go into the 7.X. documentation of 
+      selection !

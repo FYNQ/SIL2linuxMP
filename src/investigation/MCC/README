@@ -1,0 +1,19 @@
+mcc_over_versions.sh uses the minimize.py tool to minimize the source for
+mulitple versions and then runs pmccabe over that.
+
+The versions that shall be handled are set via the $VERSIONS variable, by
+default this set to all versions from v3.0 to the latest version (not including
+-rc's).
+
+The output is one pmccabe file per version the filenames are just the string
+"pmccabe_" with the version as a postfix.
+
+NOTE: This is currently just a quick and dirty script with mulitple things
+statically configured to work on my workstation -- this will need some cleanup
+and generalization in the future. For now, check all the directories and
+configurations in that script before using it.
+
+
+The resulting pmccabe_<VERSION> files given by mcc_over_versions.sh are then
+read by mcc.R. The script then produces the mean/median MCC/function length
+over all versions and plots those values.

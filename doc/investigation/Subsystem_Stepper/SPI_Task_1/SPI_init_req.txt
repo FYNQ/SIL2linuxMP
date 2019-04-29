@@ -1,0 +1,48 @@
+Initial requirements for subsystem Stepper
+
+Author: Lucas Boehm
+Review: 
+Date: 02.05.2017
+Expires: 
+Keywords: initial requirements
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 7.2
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+
+Introduction:
+This set of initial requirements is derived from the experience with the 
+Coliminder prototype as well as from initial feedback from field trials.
+
+        
+Note: 
+
+Req: 1
+Synopsis: The subsystem shall control 3 stepper peristaltic pumps
+Description:
+	For the correct procedure of the Coliminder measurement process 
+	its necessary to use 3 stepper motors (Filling, dosage substrate and puffer)
+Rational: 
+	There may be other possible designs to fulfill the system requirements 
+	of Dosage and Filling, but through the experience of the Coliminder 
+	prototype and the known problems / hazards its an requirement to use 3 
+	stepper peristaltic pumps.  
+
+
+Req: 2
+Synopsis: SPI daisy chain shall be used as bus topology to control the stepper pumps
+Description:
+	To minimize the amount of used GPIOs (for CS) and SPI bus 
+	(each devices on a different bus) its a  common way to use 
+	SPI daisy chain topology.
+
+Rational:
+	Through the use of the SPI daisy chain topology a reduce set of GPIOs is 
+	needed for the CS.  
+
+	
+
+

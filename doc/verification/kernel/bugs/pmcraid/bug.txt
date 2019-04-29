@@ -1,0 +1,23 @@
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Thu, 11 Jun 2015 20:25:38 +0200
+Subject: [BUG ?] pmcraid: condition with no effect                   
+
+
+scanning for trivial bug-patters with coccinelle spatches returned:
+./drivers/scsi/pmcraid.c:1603
+        WARNING: condition with no effect (if branch == else)
+
+introduced in 'commit c20c426732a5 ("[SCSI] pmcraid: MSI-X support and other changes")'
+
+drivers/scsi/pmcraid.c - line numbers from 4.1-rc7
+1603         if (fw_version <= PMCRAID_FW_VERSION_1)
+1604                 hidden_entry = (cfg_entry->unique_flags1 & 0x80) != 0;
+1605         else            
+1606                 hidden_entry = (cfg_entry->unique_flags1 & 0x80) != 0;
+
+As "hidden_entry = (cfg_entry->unique_flags1 & 0x80) != 0;" is probing the
+bit the if condition simply looks unnecessary - if this "fix" would do is
+not clear though without knowing details of the driver.
+
+thx!
+hofrat

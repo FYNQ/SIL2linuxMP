@@ -1,0 +1,34 @@
+
+     Minimum: 4-core, MMU, second (external) time-source
+     Drivers: Ethernet, RS 232
+     Diverse ABI support may be interesting (32/64bit)
+     hwardware diagnostics support available
+     documentation
+     Currently: ARM, x86_64 seem potential targets
+
+     arch4/4hardened
+
+    Main software-elements
+       kernel 4.1 (in stable maintenance since last week)
+         - RT_PREEMPT patch
+         - PALLOC patch
+       glibc 2.19
+         - default config as found in Debian 8
+       busybox 1.22
+         - still a bit in flux
+         - minimum config
+       launcher ($1\_S$)
+         - generated C-source
+
+     Tools
+       T1:
+         - Debian 8 development env
+         - RMTOO,oGSN,git,LaTeX
+       T2:
+         - ftrace, lockdep, sparse, coccinelle
+         - checkpatch.pl, DB4SIL2, gcov
+       T3:
+         - gcc 4.6.3
+         - binutils 2.25
+         - Launcher generator
+

@@ -1,0 +1,143 @@
+\section{System configuration}
+
+ This is the Use-Case specific extension requirements set.
+ Basically all SIL2LinuxMP reference systems need to provide
+ an equivalent extension set expanding the generic cases
+ to the actual platform configuration.
+
+ The initial test-system for the Hitachi ARS prototype is based on an Intel
+ Platform with Xeon processors.
+
+\subsection{Specific configuration needs}
+
+ Some of these may be in the generic setup, never the less they are listed
+ here to ensure that changes in the generic setup would not drop any Use-Case
+ specific need.
+
+\begin{itemize}
+ \item Specific peripherals
+  \begin{itemize}
+   \item PCIe support (for NICs)
+   \item SATA or SAS controller support
+  \end{itemize}
+ \item Mass storage device support
+  \begin{itemize}
+   \item SATA or SAS Flash disk drives
+   \item USB flash memory for development/debugging
+   \item Final setup: \textbf{(TBD)}
+  \end{itemize}
+ \item Mass storage filesystem support
+  \begin{itemize}
+   \item ext4
+   \item vfat (optionally, for USB flash) \textbf{(TBD)}
+  \end{itemize}
+ \item Ethernet
+  \begin{itemize}
+   \item 10/100/1000 Mbit support
+   \item Custom device driver to support shared memory feature
+  \end{itemize}
+ \item Serial
+  \begin{itemize}
+   \item RS232 compatible serial port
+   \item suitable as system console (debugging)
+  \end{itemize}
+\end{itemize}
+
+\subsection{SIL2LinuxMP configuration}
+
+ In this section we outline the SIL2LinuxMP base platform setup that is
+ to be used for the ARS Use-Case evaluation.
+
+\begin{center}
+\includegraphics[width=15cm]{ARS-processes.png}
+\end{center}
+
+
+\begin{itemize}
+ \item SIL2 Containers
+  \begin{itemize}
+   \item minimum glibc based environment
+   \item Non-blocking socket communication via UNIX-domain sockets between
+         SIL2 RT threads and MQ non-RT processes
+   \item Minimum environment testing:
+    \begin{itemize}
+     \item POSIX test-suit PSE 51 subset
+     \item Multi-threads support
+     \begin{itemize}
+      \item Data are stored in shared memory among the threads
+     \end{itemize}
+     \item Inter-processes communication using non-blocking UNIX-domain sockets
+           within RT-processes in SIL0 Container
+     \item rt-tests operational
+    \end{itemize}
+  \end{itemize}
+ \item SIL0 Container
+  \begin{itemize}
+   \item Access to Ethernet communication, based on the requests from the SIL2
+         container, from RT and non-RT processes
+   \item Access to the filesystems based on the requests from the SIL2
+         container (for logging, etc.)
+   \item UNIX-domain socket communication from non-RT and RT processes
+   \item Minimum environment testing:
+    \begin{itemize}
+     \item POSIX test-suit
+     \item stress available
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsection{General performance criteria}
+\label{REF_General_performance_criteria}
+
+\begin{itemize}
+
+ \item Tasks:
+  \begin{itemize}
+   \item SIL2:
+    \begin{itemize}
+     \item Up to 500 user rt-threads (SCHED\_FIFO) are loaded into memory
+     \item The rt-threads are queued into rings for several levels when they
+           are activated:
+     \begin{itemize}
+      \item A-Level: necessary threads for ARS
+      \item B-Level: threads scheduled only when A-Level is empty
+     \end{itemize}
+     \item One of the rt-threads in the ring for the highest level is selected
+           and scheduled by the master scheduler thread
+    \end{itemize}
+   \item SIL0:
+    \begin{itemize}
+     \item 2..10 user rt-threads (SCHED\_FIFO) active
+     \item 1..5 system rt-threads (SCHED\_FIFO) active
+     \item 2..10 none-rt-threads (SCHED\_OTHER) active
+     \item CPU overload permitted
+    \end{itemize}
+  \end{itemize}
+ \item Real-Time performance
+  \begin{itemize}
+   \item Minimum thread cycle time is 1ms
+   \item The all threads queued in the A-Level must be executed every second
+   \item Up to 1000 context switches per second (when the thread does nothing)
+  \end{itemize}
+
+ \item API
+  \begin{itemize}
+   \item SIL2: PSE 51 subset with shared memory, IPC \textbf{(TBD)}
+   \item SIL0: set of untrusted/not-permitted subset \textbf{(TBD)}
+  \end{itemize}
+
+ \item Periphery/Communications
+  \begin{itemize}
+   \item Ethernet
+    \begin{itemize}
+     \item 1MB/sec bidirectional \textbf{(TBD)}
+     \item 10 active connections \textbf{(TBD)}
+    \end{itemize}
+   \item Serial
+    \begin{itemize}
+     \item Speed: 115.2kBaud
+    \end{itemize}
+
+  \end{itemize}
+\end{itemize}
+

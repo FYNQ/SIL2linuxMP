@@ -1,0 +1,385 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=1.5cm]{logo}{images/logo}
+\logo{\pgfuseimage{logo}}
+
+\usecolortheme{ot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={EMC Tests},
+	pdfauthor={Markus Kreidl},%
+	pdfsubject={emc},%
+	pdfkeywords={emc}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{EMC CENELEC}
+\author{
+Markus Kreidl\\
+$<$markus.kreidl@gmail.com$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\section{Types of Test}
+
+\begin{frame}
+\frametitle{Outline}
+\begin{itemize}
+ \item BURST
+ \item SURGE
+ \item Isolation
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item What is a Burst?
+\end{itemize}
+\begin{center}
+\epsfxsize=10cm                                            
+\epsffile{images/Burst_wave.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item Different Levels?
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm                                            
+\epsffile{images/Levels.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item Different Levels?
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm                                            
+\epsffile{images/Levels.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item Injection - Direct (1)
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Connect_network.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item Injection - Capacitve (2)
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/CC.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item EUT - Equipment under test (1)
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/EUT_1.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{BURST}
+
+\begin{itemize}
+ \item EUT - Equipment under test (2)
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/EUT_2.png}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Selection of the test levels}
+\begin{itemize}
+ \item Level 1: Well-protected environment \ 
+The computer room may be representative of this environment.
+ \item Level 2: Protected environment \
+physical separation of unshielded power supply and control cables from signal and
+communication cables.
+ \item Level 3: Typical industrial environment \
+dedicated cables for power supply, control, signal and communication lines;
+ \item Level 4: Severe industrial environment \
+no separation between power supply, control, signal and communication cables
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{SURGE}
+
+\begin{itemize}
+\item Power system switching transients 
+\item Lightning transients
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SURGE}
+
+\begin{itemize}
+ \item Wave form
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Surge_wave.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SURGE}
+
+\begin{itemize}
+ \item Test 3 phases
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Surge_test_3p.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{SURGE}
+
+\begin{itemize}
+ \item Test 2 phases
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Surge_test_2p.png}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{SURGE}
+
+\begin{itemize}
+ \item Test data lines shielded
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Surge_test_data_lines.png}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Design blocks}
+\begin{itemize}
+ \item Blocks
+\begin{itemize}
+ \item Voltage supply
+ \item Communication (CAN, RS485)
+ \item Inputs/Outputs
+ \item Supervision
+\end{itemize}
+ \item Interfaces
+\begin{itemize}
+ \item Internal
+ \item External
+\end{itemize} 
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Design}
+
+\begin{itemize}
+ \item Overview simplified system I
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Aufbau_STW_Simple.png}
+\end{center}
+
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Design}
+
+\begin{itemize}
+ \item Overview simplified system II 
+\end{itemize}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/2Channel_System.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Design}
+
+\begin{itemize}
+ \item Power Supply
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Power_60V=.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Design}
+
+\begin{itemize}
+ \item Integration (Software / Hardware)
+ \item Part parameters corresponding to the application
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/Integration.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Design}
+
+\begin{itemize}
+ \item CAN / RS485
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/cmc_can.jpg}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Design}
+
+\begin{itemize}
+ \item Special relais 
+\end{itemize}
+
+\begin{center}
+\epsfxsize=10cm
+\epsffile{images/ZwaGeRel.jpg}
+\end{center}
+
+\end{frame}
+
+
+
+
+
+\end{document}

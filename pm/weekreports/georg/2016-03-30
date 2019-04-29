@@ -1,0 +1,40 @@
+2016-03-30 7h
+
+session @ vwm
+
+georg@tunix:~/projects.osadl.org/cubietruck$ "
+> cleaning up after vwm session:
+> TODO paper notes, would be nice if i add them to the repo
+> TODO add latest version from USB stick to the features repo
+>
+> ## georg@tunix:/media/georg/7C07-A51C$ cp -a serial/ /home/georg/projects.osadl.org/cubietruck/latest-serial-version-from-usbstick
+>
+> ## georg@tunix:~/projects.osadl.org/cubietruck$ ./ssh.sh
+> ## georg@tunix:~/projects.osadl.org/cubietruck$ netcat localhost 8024
+> ## georg@tunix:~/projects.osadl.org/cubietruck$ ./qemu.sh
+> -serial stdio
+> -serial tcp:127.0.0.1:8024,server,nowait
+> -serial tcp:127.0.0.1:8023,server,nowait
+>
+> write summary of session problems, incl: CRLF in serial.readline()
+> flow control -> strange unidirectional communication
+> ubuntu vi multiple inotify events (but works with echo/tail)
+> still missing /etc/coliminder communication requirement
+> dont forget to install python-serial and python-pyinotify
+> tested systemd service crash, syslog reporting works fine
+> investigate systemd restarting -> eg every 10 min
+
+## firefox cleanup: mostly concerning serial stuff, while implementing:
+https://github.com/seb-m/pyinotify/blob/master/python2/examples/daemon.py
+http://pyserial.readthedocs.org/en/latest/pyserial_api.html
+http://www.tutorialspoint.com/python/python_multithreading.htm
+https://en.wikibooks.org/wiki/Python_Programming
+https://docs.python.org/2/library/linecache.html#module-linecache
+http://stackoverflow.com/questions/845058/how-to-get-line-count-cheaply-in-python
+http://stackoverflow.com/questions/3277503/python-read-file-line-by-line-into-array
+http://stackoverflow.com/questions/4092528/how-to-clamp-an-integer-to-some-range-in-python
+http://stackoverflow.com/questions/17262256/reading-one-line-of-csv-data-in-python
+http://bruno.im/2013/may/18/django-stop-writing-settings-files/
+https://docs.python.org/2/library/configparser.html
+https://wiki.python.org/moin/ConfigParserExamples
+http://stackoverflow.com/questions/13069634/python-daemon-and-systemd-service

@@ -1,0 +1,33 @@
+
+script: msecs_to_jiffies.cocci
+
+config: x86_64_defconfig (implies CONFIG_USB_IRDA=m)
+
+file:
+ 0001-irda-irda-usb-use-msecs_to_jiffies-for-conversions.patch
+
+mail: irda: irda-usb:
+ --to="Samuel Ortiz <samuel@sortiz.org>" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ 19 May 2015
+
+finding:
+ current code: mod_timer(&self->rx_defer_timer, jiffies + (10 * HZ / 1000));
+ for HZ < 100 (e.g. CONFIG_HZ == 64|32 in alpha) this effectively results in
+ no dalay at all.
+
+drivers/net/irda/irda-usb.c: In function 'irda_usb_net_timeout':
+drivers/net/irda/irda-usb.c:625:6: warning: variable 'done' set but not used
+[-Wunused-but-set-variable]
+
+<snip>
+ 710         /* Maybe we need a reset */
+ 711         /* Note : Some drivers seem to use a usb_set_interface() when
+they
+ 712          * need to reset the hardware. Hum...
+ 713          */
+ 714 
+ 715         /* if(done == 0) */                                                
+<snip>
+   so that looks ok and the build warning can be treated as false positive.

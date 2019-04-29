@@ -1,0 +1,118 @@
+21.11.:
+	Review hitachi use-case
+
+	First small steps with Django
+
+	Review of DjangoSR
+
+	NOTE, on think I noticed today is, that there is a problem in trace-cmd
+	DLC as Steven Rostedt (as maintainer) never sends his own patches to
+	lkml (all other patches go through lkml) making a Reviewed-by and friends
+	impossible to be used on those patches.
+
+22.11.:
+
+	"Safety Integrity Selection -- Systematic Methods including LOPA"
+	Marszal & Scharpf; ISBN-13: 978-1556177774
+
+23.11.:
+	tool landscape 
+
+	"Safety Integrity Selection -- Systematic Methods including LOPA"
+	Marszal & Scharpf; ISBN-13: 978-1556177774
+
+	add feature to share/Makefile , so .eps are are automatically
+	generated from .svg (where applicable) and deleted (same as .fig/.png)
+	In order to avoid having the same image checked in as svg and eps.
+
+24.11.:
+
+	"Safety Integrity Selection -- Systematic Methods including LOPA"
+	Marszal & Scharpf; ISBN-13: 978-1556177774
+
+
+	read src/investigation/dlcdm/small-world-analysis/README
+
+	and tried to run scripts... oops:
+
+andi@sunnyside:~/working_git/linux-next$ python3 kernel_developer_network_stat.py 
+Warning: graph has 4813 nodes...layout may take a long time.
+
+	had it running over night and it did not finish.
+
+	paper: "The Small World Effect: The influence on Macro Level Properties
+		of Developer Collaboration Networks on OpenSource Project Success"
+		read up to about half of page 10.
+		
+	First Chapter of "Django unleashed"
+
+25.11.:
+	Reducing the time-window from 1 year to one month:
+
+andi@sunnyside:~/working_git/linux-next$ python3 kernel_developer_network_stat.py 
+Warning: graph has 2649 nodes...layout may take a long time.
+	
+	... so that is not much better. tryed 5 day and 2 days as well, but that
+	did take to long for my patience as well...
+
+	Django Unleashed, Section 3.5:
+		"You should always use Django to build your database. One of the
+		biggest mistakes beginners make is to try to create the database
+		separately from Django, either before or after creating their
+		Django models. This is a clear instance of developers "fighting
+		the framework". Not only is it an unproductive use of time, it
+		is actually counter-productive."
+
+		NOTE: not sure if this really applies to us ... we have the
+		database not only created but also filled externally... unless
+		there is some soluction for this case comming up, I'll probably
+		have to "fight the framework" ...
+
+		NOTE2: having read a 80 more pages, it seems that it would
+		actually be an advantage, to turn it around and rewrite large
+		parts of dlcdm to use django data manager... we'll see if this
+		feeling persists.
+
+		ORM -- Object-relational mapper
+
+		p.78:
+		When loading a template, Django treats all of the template
+		directories as a single directory. Consequently, file name
+		conflicts may result, as /orgaizer/templates/template.hml
+		and /blog/templates/template.html look like the same file
+		to Django.
+
+		p.128:
+		In production Django would send back an HTTP 404 response.
+		HOWEVER, because we have DEBUG=TRUE in our
+		suorganizer/settings.py file, Django instead tries to warn
+		us of the problem and shows us a list of valid URL paths.
+
+		p.135:
+		"The error in this section is different from a nonmatching
+		URL. If you browse to http://127.0.0.1:8000/nopath/, Django
+		will tell you, it couldn't match the URL to a URL pattern
+		and, in production, will return a 404 automatically. The
+		issue we solved here was when the URL did match but the view
+		did not behave as expected.
+
+		NOTE: that means, if a URL does not match a Regex in urls.py,
+		then Django will take care of it. If, however a URL does match
+		a URL but the data for the (otherwise valid!) dynamic URL does
+		not exist, then	the Regex of course matches, and we have to
+		take care of this manually, that means catching the exception
+		raised when we find out the data does not exist, and raising a
+		Http404 exception.
+
+	Read Chapters 2 - 5.5 today
+
+	A few minor things on tool landscape (just to get a small break from Django :-) )
+
+26.11.:
+
+		p.187 /section 6.7:
+		"When organizing Code in Django, many beginners ask 'Where do
+		 I put this?'. Experienced developers answer cryptically: use
+		 fat models, thin views and thinner templates."
+
+	Read Chapters 5.6 - 9.2.1 today

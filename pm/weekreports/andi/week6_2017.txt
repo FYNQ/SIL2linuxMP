@@ -1,0 +1,192 @@
+06.02: Took the day off
+
+07.02.: clean up git repo -- did some quick fixes for fosdem (mostly in dlcdm)
+	that needed to be commited in junks
+
+	refresher on arithmetic codes and started to write a section on it for
+	our whitepaper.
+
+08.02.: comparsion of cyclomatic complexity as calculated by the gcc-plugin in
+	the linux kernel and as done by pmccabe (see src/investigation/MCC for
+	details).
+
+just started looking at the difference and the very first function I picked was
+different:
+
+from pmccabe (second column is the Cyclomatic complexity):
+
+21      21      70      31      134     ./init/calibrate.c(31): calibrate_delay_direct
+8       8       35      177     63      ./init/calibrate.c(177): calibrate_delay_converge
+
+and from the gcc-plugin:
+
+Cyclomatic Complexity 25 init/calibrate.c:34:calibrate_delay_direct
+Cyclomatic Complexity 8 init/calibrate.c:186:calibrate_delay_converge
+
+so one is the same the other is higher in the gcc-plugin (the expected case...)
+
+I also tried to find this in the code, the inline functions used are:
+
+static inline int read_current_timer(unsigned long *timer_val)
+and probably printk
+
+So I started to write a simple tool to compare those two, here are some first
+results... need to redo this due to differen configs use (stupid me...)
+but here we go with some preliminary comparison:
+
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | wc -l
+8005
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "WARN" | wc -l
+295
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "SAME" | wc -l
+5451
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "GCC GREAT" | wc -l
+1571
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py | grep "PMCCABE GREAT" | wc -l
+688
+
+the "WARN" means that we are checking a function that is in pmccabe output but
+not in gcc-plugin -- these is for various reasons, e.g. user-space tools:
+
+WARNING: printf in pmccabe but not gcc-plugin output!
+
+so printf won't be in the gcc-plugin as those are not built using the plugin...
+another example are macros that were resolved:
+
+WARNING: SYSCALL_DEFINE0 in pmccabe but not gcc-plugin output!
+
+makes sense that this is not there anymore either...
+*probably* also inlines, did not verfiy that yet though.
+
+"SAME" are those with the same CC, and the both directions were one of the two
+tools calculates a greater CC.
+
+and of course a quick historgram of the difference in the CC:
+
+andi@SHARK:~/examples/cyclomatic_complexity_comparison$ python3 CC_compare.py  | grep DIFF | cut -d ":" -f2 | sort -n | uniq -c
+   1205  1
+    386  2
+    296  3
+    124  4
+     54  5
+     41  6
+     21  7
+     24  8
+     12  9
+      7  10
+      9  11
+      7  12
+     13  13
+      6  14
+      6  15
+      5  18
+      2  19
+      1  20
+      1  21
+      1  27
+      1  29
+      1  32
+      1  40
+      1  62
+      3  64
+      6  65
+      3  66
+      9  67
+      1  68
+      1  69
+      1  72
+      1  73
+      4  128
+      1  134
+      1  195
+      1  201
+      1  258
+      1  259
+
+While the majority is -- unsurprisingly not very far apart, we do have some big differences as well, so lets look at those:
+
+GCC GREATER: alloc_large_system_hash: 19 < 278
+DIFF: 259
+
+GCC GREATER: rhashtable_init: 16 < 274
+DIFF: 258
+
+GCC GREATER: dma_generic_alloc_coherent: 9 < 210
+DIFF: 201
+
+GCC GREATER: kmem_cache_open: 18 < 213
+DIFF: 195
+
+GCC GREATER: slab_order: 4 < 138
+DIFF: 134
+
+GCC GREATER: wb_min_pause: 6 < 134
+DIFF: 128
+
+Those cases were the gcc-plugin gets the higher complexity, the highest I could find for pmccabe is:
+
+PMCCABE GREATER: chacha20_block: 36 > 4
+DIFF: 32
+
+I looked into the code, but I could not come up with a reasonable explaination
+ad-hoc... that will need further investigation why this is happening...
+
+<<<<<<< HEAD
+=======
+
+>>>>>>> week report / 09.02.
+09.02.:
+
+taking over CM, Carsten got me an account on project.osadl.org.
+
+After a few brute-force tries to get around gitolite security mechanisms (got commits
+checked in by disabling hooks, but those same hooks are needed to update the gitolite
+config, so ...) I got gitolite to use my own admin.pub key by running:
+
+gl-setup /home/andi/admin.pub
+
+in the gitolite directory. From that point on the rest was straight forward. Added
+new users and did first merges.
+
+Fixing IRC -- we tried to use IRC a while ago and it did not work. It turns out that the last
+changes to the tunnels authorized_keys file was done as user root, and that therefore, the user
+tunnel was not allowed to access it, so I had to redo the chown tunnel:tunnel on that file and
+now it works again ...
+
+Since one of my first tries to fix this was to restart ircd-hybrid ... the loggers were not
+running anymore, so I found out that georg had scripts for that in his home dir, so I copied
+those and started the loggers again.
+
+So I guess the only open point is to find out which git hooks George used for CM... found:
+
+	SIL2/andi/src/investigation/git-hooks$
+
+<<<<<<< HEAD
+10.02.:
+	session@Bullendorf -- USE CASE
+
+	starting point:
+	-1, clause 7.2 "develop a level of understanding for the ECU"
+		DCD of coliminder to get understanding of interaction of coliminder
+		with it's environment.
+
+	-> hofrat writes use-case and describes images and Lucas and
+	   I draw images
+
+
+	Lucas will dig out real problems they encountered with their prototypes.
+	These can be used to show the difference between analyzsing by
+	"brainstorming" vs. using a real analysis (HAZOP or FMEA).
+
+
+
+	CM: preparation from light-weight CM to full CM with start of PIP phase.
+	
+		.) stricter rules -> more rejects expected
+		.) Documentation of Reviews (Reviewed-By, Acked-By, etc.)
+	
+	thus we will probably need to switch to e-mail bases patch submission
+	(+ patchwork).
+=======
+
+>>>>>>> week report / 09.02.

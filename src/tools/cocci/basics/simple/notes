@@ -1,0 +1,98 @@
+
+Simple filters:
+---------------
+
+When there are things you are interested in and things you are not
+interested in, you can use a disjunction:
+
+(
+uninteresting
+|
+uninteresting
+|
+uninteresting
+|
+* interesting
+)
+
+In the place of uninteresting you could put for example *x = y, if you
+consider that to be uninteresting.  And in the place of interesting, you
+could put for example *x.
+
+Example:
+
+Test-case:
+<snip>
+#include <stdlib.h>     /* malloc */
+
+int main (int argc, char **argv) {
+   int y = 3;
+   int *x;
+   x = malloc(sizeof (int));
+   *x = 5;
+   *x = y;
+}
+<snip>
+
+interesting.cocci:
+<snip>
+     1  virtual report
+     2  virtual org
+     3
+     4  @interesting@
+     5  type T;
+     6  identifier x;
+     7  expression E;
+     8  position p;
+     9  @@
+    10
+    11  <+...
+    12  (
+    13  T *x;
+    14  | 
+    15  x = malloc(...)
+    16  | 
+    17   *x =@p E;
+    18  )
+    19  ...+>
+    20
+    21  @script: python@
+    22  p<<interesting.p;
+    23  @@
+    24  print "*x assigned at %s %s" % (p[0].file, p[0].line)
+<snip>
+
+Note that the leading space in line 17 is needed here as we want the
+variable to be dereferenced and not the line to be reported. with this
+in place spatch will only print the assignments that were declared to
+be interesting
+
+hofrat@debian:/tmp$ spatch --sp-file interesting.cocci interesting.c
+init_defs_builtins: /usr/local/share/coccinelle/standard.h
+HANDLING: interesting.c
+*x assigned at interesting.c 7
+*x assigned at interesting.c 8
+
+Note if you want the lines to be dumped you need to mark them with a 
+leading * - in this case then line 17 is
+
+<snip>
+    17   *x =@p E;
+<snip>
+
+and then we get:
+hofrat@debian:/tmp$ spatch --sp-file interesting.cocci interesting.c
+init_defs_builtins: /usr/local/share/coccinelle/standard.h
+HANDLING: interesting.c
+*x assigned at interesting.c 7
+*x assigned at interesting.c 8
+diff = 
+--- interesting.c
++++ /tmp/cocci-output-22071-4d19ad-interesting.c
+@@ -4,6 +4,4 @@ int main (int argc, char **argv) {
+    int y = 3;
+    int *x;
+    x = malloc(sizeof (int));
+-   *x = 5;
+-   *x = y;
+ }

@@ -1,0 +1,37 @@
+2016-06-27 6h
+
+georg@tunix:~/2016-06-25-linux-git-stats$ date
+Mon Jun 27 12:45:30 CEST 2016
+georg@tunix:~/2016-06-25-linux-git-stats$ ## git blame file age
+
+> IDEA: how to make my (or maybe generic) git-blame very fast:
+> create a new repository, very similar to linux, but instead of containing
+> code lines, it shall hold git-blame commit information.
+> For space and algorithm efficiency, we could use 160bit binary sha1, maybe
+> even truncate them to 64bit or even 32bit and handle collisions.
+> Further, we then only need a mapping between linux commits and db commits.
+> 
+> For example, lets git blame linux v4.0 Makefile: lookup our v4.0 hash,> then: git show db_repo db_v40_hash:Makefile
+> 
+> more or less a huge git-blame cache.
+> 
+> we can either build it up slowly with git-blame, or do it all together
+> without git-blame, beginning at the start and committing sha1 lines instead
+> of content lines.
+
+georg@tunix:~/2016-06-25-linux-git-stats$ vi git-blame-with-fix-commit.sh 
+georg@tunix:~/2016-06-25-linux-git-stats$ vi two.sh 
+
+georg@tunix:~/2016-06-11-hikey$ vi 2016-06-11
+linaro@linaro-developer:~$ dmesg | tail
+[   18.051712] of_dma_request_slave_channel: dma-names property of node '/smb/uart@f7111000' missing or empty
+[   18.063031] uart-pl011 f7111000.uart: no DMA platform data
+[   18.113803] (stc): st_tty_open 
+[   18.114046] (stk) :line discipline installed
+[   18.114879] (stk) :ti-connectivity/TIInit_11.8.32.bts
+[   18.120326] (stk) :change remote baud rate command in firmware
+[   18.120360] (stk) :skipping the wait event of change remote baud
+[   19.049010] (stc): add_channel_to_table: id 4
+[   19.049031] (stc): add_channel_to_table: id 2
+[   19.049039] (stc): add_channel_to_table: id 3
+linaro@linaro-developer:~$ 

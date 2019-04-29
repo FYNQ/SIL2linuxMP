@@ -1,0 +1,348 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Status},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Status report}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{SIL2LinuxMP Linux Qualification - Methods}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Overall assurance development flow
+\item Problem and mitigation of methods in Route $3_S$
+\item Practical example
+\end{itemize}
+
+}
+
+\section{Assurance development}
+
+\frame{
+\frametitle{Overall DLC}
+
+\begin{center}
+\epsfxsize=7cm
+\epsffile{images/DLC_split2.png}
+\end{center}
+
+}
+
+\begin{frame}[fragile]
+\frametitle{Practical treatment of high-level/low-level}
+
+\begin{itemize}
+ \item System Level:
+ \begin{verbatim}
+ Mapping <----.
+ | `----> Selection Criteria  <----------.
+ |                                       |
+ `-->System Safety Architecture <---.    |
+       `---> Design level element integration 
+ \end{verbatim}
+\item Element Level:
+ \begin{verbatim}
+  ATC Element
+    `---> Element AR
+ \end{verbatim}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Mapping}
+
+\begin{itemize}
+ \item for phases that cannot be run in a compliant manner because they
+       already were executed - the requirements are transformed to
+       assessment criteria.
+ \item for methods that cannot be applied to an element, be it because 
+  \begin{itemize}
+   \item the element already passed that phase or
+   \item the method is not applicable technically
+  \end{itemize}
+  appropriate replacement mappings of methods are to be determined/developed
+  and a mapping against properties in Annex C done to demonstrate equivalent
+  coverage of phase properties.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Selection Criteria - General}
+
+\begin{itemize}
+ \item Generic
+  \begin{itemize}
+   \item satisfies standards (Language, API, services)
+   \item known diversions from standard
+  \end{itemize}
+ \item Satisfies the functional requirements
+  \begin{itemize}
+   \item assessment against use case
+   \item assessment against DRMs
+  \end{itemize}
+ \item Transparent development resources
+  \begin{itemize}
+   \item Source code
+   \item Tooling and necessary procedures
+   \item Development history
+   \item Minimum CM/QA
+    \begin{itemize}
+     \item Controlled submission process
+     \item Enforcement of basic QA demands
+     \item Established review/feedback  process
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Selection Criteria - Safety}
+
+\begin{itemize}
+ \item Safety related capabilities
+  \begin{itemize}
+   \item are provided by element in a systematic way,
+   \item are amendedable by additional measures, or
+   \item can be managed at system/organisational level
+  \end{itemize}
+ \item Assurance data at least in significant parts available
+  \begin{itemize}
+   \item General information
+   \item Widely deployed use cases
+   \item Service history
+   \item Community analysis processes/data
+   \item Specific analysis/testing
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Design level integration - Selection}
+
+\begin{itemize}
+ \item Suitability of element
+  \begin{itemize}
+   \item Safety capabilities $\rightarrow$ GSN
+   \item Dependencies 
+   \item Functionality
+  \end{itemize}
+ \item Interoperability of element (tools and other elements)
+  \begin{itemize}
+   \item non-compliances known
+  \end{itemize}
+ \item Availability of adequate information
+  \begin{itemize}
+   \item design intent
+   \item requirements mapping 
+  \end{itemize}
+ \item Tools availability for V\&V
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Design level integration - Configuration}
+
+\begin{itemize}
+ \item Configuration trade-off:
+  \begin{itemize}
+   \item Where elements are configured to include/exclude features these
+         shall be mapped to requirements
+   \item Where element configuration does not comply with "usual"
+         configuration the evidence needs to take this into consideration
+   \item Element configuration included but not designated for use
+         shall be backed by evidence of non-interference
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Integrated assurance development flow}
+
+\begin{center}
+ \includegraphics[width=5cm]{share/images/big_picture.eps}                     
+\end{center}
+
+\end{frame}
+
+\section{Methods in Route $3_S$}
+
+\begin{frame}[fragile]
+\frametitle{Goal}
+
+ The goal is to demonstrate that:
+ \begin{itemize}
+  \item the overall set of pre-existing measures and procedures, amended by
+    measures to mitigate identified shortcomings of existing processes,
+    results in overall technical properties equivalent to an element that
+    followed a compliant development, and
+  \item that the data of a pre-existing element together with data from
+    any related mitigation effort achieve the same level of assurance in the
+    element as would have been achieved with the assurance efforts of a
+    compliant development.
+ \end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Context of methods}
+
+\begin{itemize}
+ \item Buildup of general element know-how (SIL2LinuxMP core team)
+  \begin{itemize}
+   \item Identification of potentials
+    \begin{itemize}
+     \item Asessment of methods suitable for element
+     \item Asessment of methods actually in use during element DLC
+     \item Appropriate identification of gaps
+           (qualitative/semi-quantitative/quantiative)
+    \end{itemize}
+   \item Identify/document dependencies
+  \end{itemize}
+ \item Tight communication with respective domain experts (SIL2 partners)
+  \begin{itemize}
+   \item Use-Case/DRMs
+   \item "system"-level HAZOP/FMEA
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\section{Examples}
+
+\begin{frame}[fragile]
+\frametitle{}
+\begin{center}
+ \huge{Example}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Contex: Linux kernel as one of the core elements}
+
+\begin{center}
+\epsfxsize=7cm
+\epsffile{images/arch4_div_hard.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Two basic approaches}
+
+\begin{enumerate}
+ \item Develop the potentials based on the requirements mapped to the
+       respective methods from IEC 61508-7 Ed 2 in the context of the
+       individual requirements/subrequirements
+ \item Treatement of tables in Annex A/B as aggregated set of methods
+       to ensure consistency and overall coverage.
+\end{enumerate}
+
+For the first the example is relatively complete - the second is still a bit
+incomplete - but the principle should be clear never the less
+(switching to pm/pm\_docs/ATC\_Element/ATCE.pdf section 2.4.1/2.4.2)
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+\begin{enumerate}
+ \item Methods must be evaluated in the context of the elements
+ \item Assurance is conditioned on the role of the lement in the overall
+       architecture
+ \item Treatment of \emph{measures and techniques} seems doable
+ \item Qualitative/semi-quntitative assurance data should be doable in most
+       cases - some work on metrics though will be needed
+ \item Real quantitative data will be limited - management of uncertainty in
+       PRA
+ \item The process level adjustments are considerable and this will need 
+       significant review \& coordination with CA
+\end{enumerate}
+
+ 
+
+\end{frame}
+
+\end{document}

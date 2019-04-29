@@ -1,0 +1,89 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+\usepackage{graphicx}
+
+\usepackage{ifxetex}
+\usepackage{floatflt}
+\usepackage{booktabs}
+\usepackage{tabu}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 IS1 \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/17}{}}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}SIL2 Safety Intro 2 - \textbf{SIL2 IS2}\\\end{center}\Large \textbf{IS2-SIL2-OSADL}}
+
+\title{SIL2LinuxMP - Working with Standards\\\Large SIL2 IS2}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & OSADL \\ 
+Working Group:    & Safety Critical Linux Working Group \\ 
+Author:           & Nicholas Mc Guire \\[.5cm]
+Release:          & 0 \\
+Revision:         & 3 \\
+Revision Number:  & 0.3 \\
+Date:             & November 22 2015 \\
+Expires:          & -- \\
+Ref:              & \\
+Status:           & \textbf{unreviewed Draft} \\
+Format:           & \LaTeX \\
+Tracking          & GIT \\
+QA:               & initial review\\
+License:          & Creative Commons\\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\begin{center}\textbf{SIL2 IS2}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+%\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{content}
+\include{acronyms}
+\include{bibliography}
+
+\end{document}

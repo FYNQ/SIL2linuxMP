@@ -1,0 +1,80 @@
+Function Name: read()
+API Summary ID: API_8
+Status: Incomplete
+LTP tests:
+	ltp/testcases/kernel/syscalls/read/read01.c
+	ltp/testcases/kernel/syscalls/read/read02.c
+	ltp/testcases/kernel/syscalls/read/read03.c
+	ltp/testcases/kernel/syscalls/read/read04.c
+
+
+Expected Tests:
+	1> Count bytes are read from the current file offset and
+	   the offset is advanced by count. Current offset is modified
+	   by e.g. seek(). Return value equals count.
+	2> Remaining bytes are read from the current file offset
+	   if count is more than bytes left in the file. The number
+	   of actual read bytes are returned. The file offset is advanced
+	   to the end of file.
+	3> No bytes are read if the current file offset is not within the
+	   file and zero is returned.
+	4> Available bytes are read from the current file if count is
+	   greater than the available bytes and reading more bytes would
+	   block. Number of read bytes is returned.
+	5> Read reads 0x7ffff000 bytes if count is greater than 0x7ffff000.
+	   File offset is advanced accordingly and return value is
+	   0x7ffff000 (Check: Is this the case?)
+	6> errno is set to EAGAIN if the call would block and the file descriptor
+	   is set to non-blocking. -1 is returned.
+	7> errno is set to EBADF if the file descriptor is not open for reading.
+	   -1 is returned.
+	8> errno is set to EFAULT if buf is outside your accessible address space.
+	   -1 is returned.
+	9> errno is set to EINTR if the call was interrupt by a signal before
+	   any data was read. -1 is returned.
+	10> errno is set to EINVAL and -1 is returned, if ...
+	    10.1) fd is attached to an object which is
+	   	  unsuitable for reading;
+	    10.2) the file was opened with the O_DIRECT
+	          flag, and the address specified in buf is not suitably aligned
+	    10.3) the value specified in count does not match a suitable alignment.
+	    10.4) the file offset is not suitably aligned.
+	11> errno is set to EINVAL if fd was created via a call to
+	    timerfd_create(2) and the wrong size buffer was given to read();
+	    -1 is returned.
+	12> errno is set to EIO on IO error. -1 is returned.
+	13> errno is set to EISDIR if fd refers to a directory.
+	    -1 is returned.
+	14> If a read() is interrupted by a signal after it has successfully
+	    read some data, it shall return the number of bytes read.
+
+Use-Case Relevant Tests:
+	ltp/testcases/kernel/syscalls/read/read02.c:
+		(7), (13), (8), (10.2), (10.3)
+	ltp/testcases/kernel/syscalls/read/read03.c: (6)
+	ltp/testcases/kernel/syscalls/read/read04.c:
+		(1): returned bytes and content is tested.
+
+Not relevant Tests:
+	STS_3020 restricts read() to full files only. Therefore count must
+	always be equal to the file size. The following tests are therefore
+	not relevant:
+	(2), (3), (4), (10.4)
+
+Identified shortcomings:
+	Missing test case for (1): offset is advanced.
+
+	Missing SAC wrt. (5): Files must be smaller than 0x7ffff000. (As a
+	consequence of STS_3020 [reading full files only])
+
+	Missing test case for (9).
+	
+	Missing test case for (10.1).
+
+	Missing test case for (10.4).
+
+	Missing test case for (11)
+
+	Missing test case for (12).
+
+	Missing test case for (14).

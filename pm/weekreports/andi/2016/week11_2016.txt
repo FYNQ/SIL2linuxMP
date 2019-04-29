@@ -1,0 +1,145 @@
+14.1.:
+	further work on reducing the ncc output by removing inline functions.
+	Apparently the System.map is not the perfect fit for this here is
+	an e-mail from kernelnewbies:
+
+	---<snip>---
+
+	On 03/11/2016 07:47 PM, Greg KH wrote:
+	> On Fri, Mar 11, 2016 at 01:39:53PM -0500, Wenda Ni wrote:
+	>> Hi all,
+	>>
+	>> For a function that is defined static but without an explicit "inline" keyword,
+	>> is there a possibility that compiler will optimize it to be a static inline
+	>> function?
+	>
+	> Yes there is.
+	>
+	>> We observe that some of the functions defined as static but not "inline" in in
+	>> modules are not present in kernel system table, i.e., can not be found in /proc
+	>> /kallsysms.
+	>
+	> The symbols do not need to be in the symbol table if they are static to
+	> the file, the compiler can just drop them as no one else needs to care
+	> about them.
+	>
+	> thanks,
+	>
+	> greg k-h
+
+	---<snap>---
+
+	Nevertheless I see this as our best option for getting implicid + explicit inlines
+	although some errors may be in there. 2 kinds of problems have been identified so
+	far:
+
+		-> a function is inlined in some cases but not in all -- thus i will stay
+		   in the ncc callgraph but not turn up in ftrace output.
+
+		-> functions are local (see e-mail) and not in the symbol table.
+		   Nevertheless they show up in ftrace output, but are removed from ncc
+		   output during callgraph reduction.
+
+	Both these problems can be found. We'll se how many of those we get and then
+	need to find some solution. Hard to say how often both of these show up.
+
+	I also tried to find out whether gcc may be convinced to not throw away any
+	symbols, specifically the -fvisibility flag seemed to be doing this. I tried
+	to build the kernel with =default ; =internal; =hidden but those did not change
+	anything :-(
+	Some links to -fvisibility:
+		https://gcc.gnu.org/wiki/Visibility
+		https://www.akkadia.org/drepper/dsohowto.pdf
+
+	I managed to get the first full runs through the linux kernels callgraph/System.map
+	today. There are still some problems that need attention ...
+
+15.3.:
+
+        Meeting on JHS safe @ ARTech -- on important thing that came up for
+	SIL2LinuxMP is, that ARTech has a test suite for POSIX PSE51 which
+	is used for the Xilkernel -- probably this could also be used as
+	testexecutable for DB4SIL2.
+
+16.3.:
+
+	One of my next projects is to pull the PALLOC patch up to 4.X kernel series.
+	A first shot in December showed that most of the patch works right out of
+	the box, BUT the split of sysfs into sysfs + kernfs requires a bit of a
+	rewrite of the sysfs part. For this an investigation into kernfs is
+	necessary; here are some of the relevant documents:
+
+		http://www.phoronix.com/scan.php?page=news_item&px=MTU3NzQ
+		https://lwn.net/Articles/571590/
+
+	starting to pull PALLOC from 3.13 / 3.15 up to 4.1.15 -- the patch
+	can be easily applied -- some HUNKs fail but those can be found manually
+	without any problem.
+
+	Procedure was done as follows -- unpack linux-4.1.15, init a git repo
+	and add clean 4.1.15 tree and commit as "init commit" based on this
+	clean tree the patch is worked into 4.1.15 so we can get a patch on
+	top of 4.1.15 later on.
+
+	A first compile of x86_64_defconfig with PALLOC enabled stops with a
+	couple of errors / warnings I'll just go through those one by one.
+
+----
+mm/page_alloc.c: In function ‘palloc_show’:
+mm/page_alloc.c:193:8: error: implicit declaration of function ‘bitmap_scnlistprintf’ [-Werror=implicit-function-declaration]
+        bitmap_scnlistprintf(buf, 256, &sysctl_palloc_mask, sizeof(unsigned long)*8);
+        ^
+
+bitmap_scnlistprintf() is no longer part of the kernel API, it was removed in
+February 2015 in patch 46385326cc15 -- the comment on that patch states that
+
+" Now that all bitmap formatting usages have been converted to
+    '%*pb[l]', the separate formatting functions are unnecessary.  The
+    following functions are removed."
+
+so thats what we should use here as well -- just scnprintf() and format with %*pbl;
+this requires to args, the number of bits in the mast and a pointer to the mask so 
+we end up with:
+       scnprintf(buf, 256, "%*pbl", (int) sizeof(unsigned long)*8, &sysctl_palloc_mask);
+----
+mm/page_alloc.c:1236:32: error: too few arguments to function ‘__free_one_page’
+                                __free_one_page(page, zone, 0, get_pageblock_migratetype(page));
+                                ^
+mm/page_alloc.c:758:20: note: declared here
+ static inline void __free_one_page(struct page *page,
+                    ^
+in commit dc4b0caff2:
+<<SNIP>>>
+  */
+ 
+ static inline void __free_one_page(struct page *page,
++               unsigned long pfn,
+                struct zone *zone, unsigned int order,
+                int migratetype)
+<<SNAP>>>
+
+----
+
+mm/page_alloc.c: In function ‘__rmqueue_smallest’:
+mm/page_alloc.c:1412:53: error: ‘palloc_subsys_id’ undeclared (first use in this function)
+        ph = ph_from_subsys(current->cgroups->subsys[palloc_subsys_id]);
+                                                     ^
+mm/vmstat.c:929:26: note: each undeclared identifier is reported only once for each function it appears in
+mm/page_alloc.c: In function ‘buffered_rmqueue’:
+mm/page_alloc.c:2200:47: error: ‘palloc_subsys_id’ undeclared (first use in this function)
+  ph = ph_from_subsys(current->cgroups->subsys[palloc_subsys_id]);
+                                               ^
+
+*_subsys_id was renamed to *_cgrp_id to just replace palloc_subsys_id
+with palloc_cgrp_id.
+----
+
+17.03.: 
+	Meeting@Bullendorf: ALPHA has landed!
+
+	Weekly IRC Meetings shall be re-established.
+
+18.3:
+	started to look into cert farm and how to setup the subracks for embedded boards,
+	what infrastructure is needed, what do we need to order? how to power things etc.
+	

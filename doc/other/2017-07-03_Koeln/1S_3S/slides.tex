@@ -1,0 +1,343 @@
+\documentclass{beamer}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+    pdftitle={Linux Qualification - 1S vs 3S},
+    pdfauthor={Nicholas Mc Guire},%
+    pdfsubject={SIL2LinuxMP},%
+    pdfkeywords={FLOSS, Safety, Use-Case, compliance}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{System Context of Use-Case - putting it together}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Context}
+
+\begin{frame}
+\frametitle{Adjusted V-model}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/DLC_split2.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Big-picture}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/big_picture.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Problem statement}
+
+\begin{itemize}
+ \item $3_S$: assurance based on "assessment of non-compliant development"
+ \item $1_S$ derived requirements \textbf{using} $3_S$ elements
+ \item Problem: Perceived inconsistency
+  \begin{itemize}
+   \item $1_S$ usage is safe: Selection + SACs
+   \item BUT: $3_S$ does \textbf{not} apply these rules
+  \end{itemize}
+\end{itemize}
+
+ SACs and constraints apply to safety applications on top of
+ $3_S$ elements but not \textbf{within} $3_S$ elements
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Primary strategy}
+
+\begin{itemize}
+ \item Risk elimination
+  \begin{itemize}
+   \item System level (requirements/design/architecture)
+   \item Safety applications (subsets, SACs, selection criteria)
+   \item Selection of pre-existing elements
+   \item Configuration of pre-existing elements
+  \end{itemize}
+ \item Risk control
+  \begin{itemize}
+   \item System level monitoring/trending
+   \item Logical isolation -$>$ risk partitioning (LOPA) 
+   \item Element level monitoring process (bug-reports, CVEs, etc.)
+   \item Safety application level -$>$ 61508-3 Ed 2 process
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Application ($1_S$)}
+
+\begin{itemize}
+ \item Constraint API subset
+ \item Defined context -$>$ residual risks
+ \item Known criticality -$>$ Use-Case decomposition
+ \item Focus: 
+  \begin{itemize}
+   \item risk elimination at system level
+   \item risk control at application level
+   \item residual risk assessment in BH-Safety elements
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Example $1_S$ SACs allocation}
+
+ Technology aware specific HAZOP emitted SACs for allocation of
+ application memory.
+
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{1,5cm}|p{7,3cm}|}
+\hline STS ID & Safety Application Condition \\
+\hline  1     & Locking the already used pages in memory to assure that they are not paged out\\
+\hline  3     & Physical memory ranges must be pre-allocated\\
+\hline  4     & Memset must be done with random pattern\\
+\hline  5     & Memsets must be read back\\
+\hline
+\end{tabular*}
+\end{table}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example $1_S$ usage}
+
+ Applying the SACs and the subset restrictions:
+\tiny{
+\begin{verbatim}                                                                          
+#define BUFFERSIZE 4096
+int main(int argc, char ** argv) {
+        char *buffer = NULL;
+        int rpattern = 0;
+        int i = 0;
+        /* lock into ram */
+        if(mlockall(MCL_CURRENT|MCL_FUTURE) != 0) {
+                perror("mlockall:");
+                return -1;
+        }
+        /* perpare random pattern */
+        srand((int)getpid());
+        rpattern = rand();
+        /* allocate */
+        buffer=malloc(BUFFERSIZE);
+        if(!buffer) 
+                return -1;
+        /* set and check */        
+        memset(buffer, rpattern, BUFFERSIZE);
+        for(i=0; i<BUFFERSIZE-1; i++) {
+                if(buffer[i] != (char)rpattern)
+                        fprintf(stderr,"memset failed");
+        }
+        /* do something with this buffer */        
+        free(buffer);
+        printf("done\n");
+        return 0;
+}
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Implied $3_S$ usage}
+
+\begin{itemize}
+ \item glibc internal
+  \begin{itemize}
+   \item File open (e.g. lib/*.so, /etc/ld.so.conf, syslog, ...)
+   \item Allocation (state, meta-data, buffers, ...)
+  \end{itemize}
+ \item kernel
+  \begin{itemize}
+   \item Kernel thread creation (e.g. migration/#, watchdog/#, ...)
+   \item Allocation (task structs, buffers, list-elements, ...)
+  \end{itemize}
+\pause
+ \item Problem:
+  \begin{itemize}
+   \item Usage in $3_S$ context no addressed by SACs
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+     
+\begin{frame}[fragile]
+\frametitle{Examples allocation $3_S$}
+
+\begin{itemize}
+ \item glibc::catgets/open\_catalog.c:\_\_open\_catalog()
+ {\tiny
+ \begin{verbatim}
+        ...
+        /* mmap failed perhaps because the system call is not
+           implemented. Try to load the file. */
+        size_t todo;
+        catalog->file_ptr = malloc (st.st_size);
+        if (catalog->file_ptr == NULL)
+                goto close_unlock_return;
+ \end{verbatim}}
+ \item kernel::mm/slub.c:alloc\_loc\_track()
+ {\tiny
+ \begin{verbatim}
+        ...
+        struct location *l;
+        int order;
+
+        order = get_order(sizeof(struct location) * max);
+
+        l = (void *)__get_free_pages(flags, order);
+        if (!l)
+                return 0;
+ \end{verbatim}}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Protection of $3_S$ usage ?}
+
+\begin{itemize}
+ \item Usage assumptions:
+  \begin{itemize}
+   \item Usage is not application specific (generic) -$>$ breadth of
+         deployment over archs/system types
+   \item Usage data available e.g. glibc-2.19 -$>$ Debian
+   \item Calls in $1_S$ usual usage profiles -$>$ Debian packages
+  \end{itemize}
+ \item Assurance
+  \begin{itemize}
+   \item System elimination of risks by selection (Clause 7.X)
+   \item Use-Case control of risks (elimination -$>$ mitigation)
+    \begin{itemize}
+     \item Use-Case design $<$-$>$ analysis (HDD)
+     \item Element selection criteria
+     \item Application SACs
+     \item LOPA
+    \end{itemize}
+   \item Assessment of non-compliant development for pre-existing elements
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Assessment of non-compliant development}
+
+\begin{itemize}
+ \item Assessment of generic protective measures
+  \begin{itemize}
+   \item Review, testing, ...
+   \item Modularity, managed integration,...
+   \item Defined tooling
+  \end{itemize}
+ \item How do we know it is good enough ?
+  \begin{itemize}
+   \item Indicators do not describe risk
+   \item The organizational environment is what makes it "good enough"
+   \item CMMI, ISO 9001, ASPICE, ... but for FLOSS ?
+  \end{itemize}
+\end{itemize}
+
+ The "trick" is to look at risk directly
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Direct risk comparison}
+
+\begin{center}
+\includegraphics[width=2.4cm]{share/images/enough_bespoke1.png}
+\pause
+\includegraphics[width=5.6cm]{share/images/enough_bespoke2.png}
+\end{center}
+\pause
+\begin{center}
+\includegraphics[width=8cm]{share/images/enough_floss.png}
+\end{center}
+   
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item $3_S$ elements do not directly provide safety functions -$>$ BH-Safety
+ \item Residual risks must be kept in tolerable range 
+  \begin{itemize}
+   \item assessment of non-compliant development
+   \item monitoring of elements (generic usage)
+   \item monitoring of elements in context of safety-related system
+  \end{itemize}
+ \item Risks must be analyzed/understood in system context
+  \begin{itemize}
+   \item Requirements to Arch: $1_S$ -$>$ Hazard Driven Decomposition
+   \item Managed element selection for $3_S$
+  \end{itemize}
+ \item Is it enough ? - direct risk comparison might show us.
+\end{itemize}
+
+ Much of this has little/nothing to do with GNU/Linux - its just about
+ complex software - but GNU/Linux has properties that allow this to
+ be done (assurance data) - which is why we selected it.
+
+\end{frame}
+
+\end{document}

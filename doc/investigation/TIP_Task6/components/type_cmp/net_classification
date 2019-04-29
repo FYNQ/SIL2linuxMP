@@ -1,0 +1,87 @@
+
+kernel net (./net)
+                        ./net
+wrong                      1
+sign missmatch           218
+down sized                21 
+up sized                 123
+declaration missmatch     15
+false positive (void *)   89
+                         467
+
+Details:
+
+wrong 
+  1 bool != struct net_device *
+
+sign missmatch
+ 84 ssize_t != size_t
+ 37 int != size_t
+ 18 int != u16
+ 15 int != u32
+ 13 int != unsigned int
+ 10 unsigned int != int
+  7 u32 != int
+  7 bool != int
+  6 enum != int
+  5 int != unsigned char
+  3 u8 != int
+  3 int != u8
+  2 u16 != int
+  2 ssize_t != unsigned int
+  2 int != const u16
+  1 unsigned short != int
+  1 __u16 != int
+  1 ssize_t != const size_t
+  1 int != unsigned short
+  1 int != unsigned long
+  1 int != u_int32_t
+  1 int != __u32
+  1 int != sctp_assoc_t
+
+down sized
+  7 int != ssize_t
+  2 u32 != u64
+  2 u16 != u32
+  2 int != long
+  1 unsigned short != unsigned int 
+  1 unsigned int != unsigned long
+  1 uint8_t != int
+  1 u32 != unsigned long
+  1 u32 != s64
+  1 u32 != s32
+  1 u32 != rds_rdma_cookie_t
+  1 u32 != long
+
+up sized
+107 ssize_t != int
+  9 long != int
+  2 unsigned long != unsigned int
+  2 int != bool
+  1 unsigned int != u8
+  1 u32 != u8
+  1 size_t != unsigned int
+
+declaration missmatch 
+  7 unsigned int != u32
+  2 int != const int
+  1 unsigned int != __u32
+  1 uint != u32
+  1 u32 != unsigned int
+  1 __u32 != u32
+  1 struct sctp_chunkhdr * != sctp_chunkhdr_t *
+  1 struct irda_device_info * != discinfo_t *
+
+false positive
+  89 void * != some *  (or vice-versa)
+
+type analysis (x86_64)
+ typedef __kernel_long_t __kernel_ssize_t;
+ typedef __kernel_ulong_t __kernel_size_t;
+  -> typedef __kernel_size_t size_t;
+ typedef enum sctp_disposition_t;
+ typedef enum netdev_tx netdev_tx_t;
+ typedef uint64_t        rds_rdma_cookie_t;
+ typedef enum LM_REASON;
+ typedef __s32 sctp_assoc_t
+ typedef struct irda_device_info         discinfo_t;

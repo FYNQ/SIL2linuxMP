@@ -1,0 +1,122 @@
+
+\newglossaryentry{srdf}
+{
+name = {safety releated dependent function},
+description = {Any element safety function of SC/SIL $\ge 1$ that depends on
+	the generic functionality in question. The concept of safety related
+	dependent funcions is only applied in the context of aggregating
+	generic functions with element safety function but not with aggregation
+	of element safety function - see IEC 61508-3 7.4.2.10/11 for the later
+	case.\\
+	\textbf{Example:} 
+	A safety related control function that utilizes a OS or library
+	function during startup or communication of results, but does not
+	algorithmically depend on the OS or library function.
+	}
+}
+
+\newglossaryentry{nsrdf}
+{
+name = {non-safety related dependent function},
+description = {Any element function that depends on a bottom-half service that
+	is qualified with a SC/SIL $\ge 1$, but that it self is not deemed
+	safety related. For any such function, non-interference requirements
+	will apply. \\
+	\textbf{Example:}
+	Any general-purpose service function (e.g. shell) that is used for
+	non-safety related activities but that utilizes functionality from
+	services the OS or libraries that are also utilized by functions with
+	a SC/SIL $\ge 1$
+	}
+}
+
+
+\newglossaryentry{logsep}
+{
+name = {logical separation},
+description = {Independence of behavior of two or more elements independent
+	of their temporal and/or spatial independence. Seperation is achieved
+	by demonstration of interference being detectable or tollerable.
+	Logical independence is a property of a specific function in a given
+	context and not a property of the overall application (contrary to e.g.
+	spatial isolation). \\
+	\textbf{Example:}
+	Two applications utilizing OS or library functions that are structurally
+	and spatially randomized and thus unintended interference will not lead
+	to a detrimental effect for a specific call due to differences in
+	parameter list/size(types) and/or alignement.
+	}
+}
+
+\newglossaryentry{elrep}
+{
+name = {element replication (in FCUs)},
+description = {An element that is replicated in some form of fault containment
+	so that both systematic and random (including cumulative) faults in the
+	one FCU has no or a tollerable probability of impacting the element in
+	a different FCU.\\
+	\textbf{Example:}
+	By replication of a library in a FCU that utilizes an independent
+	namespace and that is treated as distinct entity by the underlying
+	elements (e.g. OS) library faults in one instance of the library can be
+	treated as independent of the other instance, conditioned on the
+	assurance of isolation the FCU and and any underlying shared elements
+	provide.
+	}
+}
+
+\newglossaryentry{bhserv}
+{
+name = {bottom-half services},
+description = {Any service that for it self only provides a mechanism but no
+	or only beneric policy, that, when invoked from a safety releated
+	dependent function or non-safety releated dependent function, operates
+	strictly on behalve of the invoking entity (process or thread) that is
+	a bottom half service does not take action on its own. \\
+	\textbf{Example:}
+	The send operation of an ethernet device 
+	sis900\_start\_xmit()/sis900\_finish\_xmit()
+	invoked via a recv()/recvfrom()/recvmsg() on a socket that was bound to
+	an appropriately and for which the process initialized an active
+	connection (via connect()).
+	}
+}
+
+\newglossaryentry{bhsafety}
+{
+name = {bottom-half safety},
+description = {Functions in an OS/library (type B systems) that are in the
+	sequence of a safety related function but where the safety related
+	functions algorithm is not part of the OS/library function. These
+	functions do not provide any safety functions on their own but only
+	in conjunction with an invoking instance that is safety related.\\
+	\textbf{Example:}
+	To provide a software watchdog function a software timer may be based
+	on a POSIX timer. To initialize this timer a calls to library functions
+	like timer\_create()/timer\_setttime() etc. might be used to handle OS
+	level timer services. In such a case the timer service as well as the
+	API to setup, configure, respond to and/or delete the timer are
+	bottom-half safety functions.
+	}
+}
+
+\newglossaryentry{Bounded Multi-processing}
+{
+name = {Bounded Multi-processing},
+description = {Bound Multi-processing (BMP)
+        extends symmetric multi-processing (SMP) by allowing the 
+        developer to bind any process and all of its associated threads 
+        to a specific core while using a common operating system across 
+        all cores {\tt ref: FAA CAST-32}.
+        }
+}
+
+\newglossaryentry{blrep}
+{
+name = {blessed repository},
+description = {Blessed Repository
+          The master branch of a repository which is exclusively written
+          to by an authorized person (e.g. CM), all other team members may
+          read and pull from it though not directly write to it. 
+        }
+}

@@ -1,0 +1,18 @@
+Synopsis:       The SIL2LinuxMP shall only allow the partition to communicate
+                with the partitions and devices mentioned in the Manifest.
+Description:    The partition(s) and device(s) that a partition can communicate
+                is configured in the compile time in the manifest of every
+                partition. Whenever the partition try to communicate to another
+                partition or device in the run time, the SIL2LinuxMP shall only
+                allow it if it is registered in the partition manifest. The not
+                registered partitions and devices shall not be allowed and the
+                health monitor shall be informed in such cases.
+Rationale:      This is required to limit the inter-partition and
+                partition-to-device dependency.
+Depends on:     SRS/EM/EM_0001
+Status:         Proposed
+Type:           requirement
+Created by:     Mandar Pitale
+Created on:     2015-07-22
+Topic:          SRS
+ASIL Level:     ASIL-B

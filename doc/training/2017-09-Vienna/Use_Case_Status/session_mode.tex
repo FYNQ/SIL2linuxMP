@@ -1,0 +1,180 @@
+\begin{frame}
+\frametitle{HD$^3$ Sessions -- Mode}
+
+\begin{itemize}
+\setlength\itemsep{1em}
+\item Phone / In Person
+\item max. 2h at time
+\item One Recorder
+\item SACs in HAZOPtool as well
+\item API Summary
+\item Review of edit (outside HAZOP session) via e-mail
+\item Weekly update of open reviews
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Analysis Repositories}
+	\begin{itemize}
+		\item Integrated into SIL2LinuxMP repo as git submodules.
+		\item HAZOP\_Report can be built with simple {\tt make}.
+		\item Tables can be integrated in other documents easily.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Results / API Summary}
+\hline
+	{\tiny
+	\begin{center} ID: API\_1 \phantomsection\label{API_1} \end{center}
+		\begin{description}
+			\item[System Call:] mlockall()
+			\item[Origin:] Allocation of Memory (\hyperref[ST_3000]{ST\_3000}-\hyperref[ST_3009]{ST\_3009})
+			\item[HAZOP IDs:] \hyperref[SDF_4000]{\hyperref[SDF_4000]{SDF\_4000}}-\hyperref[SDF_4009]{\hyperref[SDF_4009]{SDF\_4009}}
+			\item[References:]
+				1) man mlockall
+				2) POSIX 1003\_13, part of \_POSIX\_MEMLOCK mandatory for PSE51 (Table 1-19)
+				3) susV Issue 6: \href{http://pubs.opengroup.org/onlinepubs/009695399/functions/mlockall.html}{mlockall()}
+			\item[Related SACs:] \hyperref[STS_3001]{STS\_3001} (memory must be locked)
+			\item[Related syscalls:] memset(), mlockall()
+			\item[Restrictions/Notes:] (MCL\_CURRENT|MCL\_FUTURE) must be used.
+		\end{description}
+	}
+	\hline
+
+\end{frame}
+
+\begin{frame}
+\frametitle{HD$^3$ Decomposition}
+
+\begin{itemize}
+\item Technology agnostic analysis
+	\begin{itemize}
+	\item Concept development/validation
+	\item Derived concepts/concept extensions
+	\end{itemize}
+\item Unspecific technology aware analysis
+	\begin{itemize}
+	\item Technology selection validation
+	\item Derived technology/technology adjustments
+	\end{itemize}
+\item Specific technology aware analysis
+	\begin{itemize}
+	\item Element selection criteria
+        \item Derived elements/element specifications
+	\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Properties of Analysis Layers}
+
+	\begin{center}
+	\includegraphics[width=11cm]{share/images/layered_analysis.eps}
+	\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Technology Agnostic}
+
+High-Level Process as if done manually in the Lab:
+
+\begin{enumerate}
+	\item take "average" water sample
+	\item put 5.5ml sample in a clean bottle
+	\item stirr sample with controlled speed to get homogeneous mix up and
+		heat controlled to reaction temperature so as not to kill the 
+		bacteria $\rightarrow$ No thermal hotspots
+	\item dosage puffer (400ul) and substrate (20ul) 
+	\item measure fluorescences response over time (while stirring and 
+		maintaining reaction temperature) $\rightarrow$ slope
+	\item calculate mMFU
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Unspecific Technology Aware}
+
+\begin{itemize}
+\setlength\itemsep{1em}
+	\item Automation of the Process
+	\item Setup and Components Known
+	\begin{itemize}
+		\item Pumps
+		\item Valves
+		\item Tubing
+		\item Sensors
+		\item \ldots
+	\end{itemize}
+\pause
+	\item \textbf{Specifics of the Components UNKNOWN!}
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Specific Technology Aware}
+	
+\begin{center}
+	\textbf{Specifics of the Components KNOWN!}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Top-to-Bottom Example}
+\framesubtitle{Clean}
+
+	\begin{description}
+		\item[HL SACs:] 
+			\begin{itemize}
+			\item HS\_1: Container has to be cleaned before taking
+			the sample. (Origin: HL\_3 -- Take Sample/As well as)
+			\item HS\_4: Whole system has to be cleaned. (Origin:
+			HL\_11: -- Put 5.5ml in clean bottle/As well as)
+			\end{itemize}
+
+		\item[UT]
+			\begin{itemize}
+			\item HS\_6: Effectiveness of cleaning substance needs
+			to be verified. (Origin: UT\_1012 -- Clean
+			MEASUREMENT\_CELL/Less)
+			\item HS\_14: Compatibility between cleaning substances
+			and hydraulic elements has to be assured. (Origin:
+			UT\_1033 -- Re-Calibration/As well as)
+			\end{itemize}
+
+		\item[ST]
+			Both of the UT SACs are not developed further for the
+			Use-Case, but passed "Up" to be handled by trained
+			personell.
+	\end{description}
+	
+\end{frame}
+
+\begin{frame}
+\frametitle{Top-to-Bottom Example}
+\framesubtitle{Data Storage}
+
+	\begin{description}
+		\item[HL SACs:] HSD\_105: Critical data must be verified after
+			write. (Origin: HL\_120 -- Storage/No)
+%			\item HSD\_107: Data storage in critical path must be
+%			RAM based storage. (Origin: HL\_123 --
+
+		\item[UT] UT\_1020: Grey-channel the storage media.
+			(Origin: UT\_1070 -- Record FLUORESCENCE\_RESPONSE/No)
+
+		\item[ST] Not done yet. Expected Output: allocation of
+			concrete grey-channeling mechanisms e.g. data
+			replication, checksums, timestamps/sequence numbers,
+			check of known data, etc. (see IEC 61784-3 or EN 50159
+			for details).
+	\end{description}
+	
+\end{frame}
+

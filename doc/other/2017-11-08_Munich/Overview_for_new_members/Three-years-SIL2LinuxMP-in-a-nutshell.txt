@@ -1,0 +1,149 @@
+Three years SIL2LinuxMP in a nutshell --- A Project Summary for Newcomers
+
+Author: Lukas Bulwahn
+Review: ----
+Date: presented on 2017-11-08;
+Expires: 000
+Keywords: Project Management Status/Overview
+Status: final draft, unreviewed
+Phase: project management
+Ref:
+QA: QM-review at commit only
+Tracking: GIT
+Format: ascii text (with a markdown-like syntax)
+
+Remark: I created this text file by copy&paste from Powerpoint slides to text,
+using markdown-like syntax to indicate slides and indentation.
+
+## Three years SIL2LinuxMP in a nutshell --- A Project Summary for Newcomers
+
+# Disclaimer
+
+  - I have only followed progress on the SIL2LinuxMP project since 2013.
+  - I actually never could work a full week on SIL2LinuxMP (besides the workshops).
+  - I created the slides last night.
+  - I did not have time to discuss them with Nicholas.
+
+# Vision
+
+  - Using Linux in safety-critical environments is well understood and generally accepted state of the art.
+    - It is not necessarily easy and it is not less work.
+    - It is for a certain class of complex software, not for low-complexity software.
+    - But generally widespread within the industry (there is a general part of shared efforts, otherwise the business model does not fly).
+  - In the beginning, it was completely unclear what can be done collaboratively and what will be done individually.
+  - ... and we optimistically ignored the business model question (as it was not even clear if technically feasible.)
+
+# Spoiler: Results of SIL2LinuxMP
+
+  - Many in this group are convinced about the technical feasibility of a Linux qualification.
+  - We have a plan how to do it (Qualification Route).
+  - We know the specific activities (and the effort).
+  - We know the tricky parts and we know the show stoppers (and the absense of them in certain parts).
+
+# First year
+
+  - Activities:
+    - Understanding the customer requirements on an informal level
+    - Results of those discussions are in the SRS document
+    - Understanding Route 3S
+    - Investigation of current kernel development process
+  - Two people working full-time (one and half funded)
+
+# Second year
+
+  - Activities:
+    - Trying to refine customer requirements
+      - Lessons learned:
+        - Choosing previous system designs were designed not to fit as Linux qualification use-cases
+        - Current/Future system designs that were considering Linux were not developed sufficiently (or contained too much internal IP to be discussed with others).
+      - Reaction by end of second year: Select the coliminder system as reference system for all further discussions.
+    - Investigation/Development of the statistical qualification argument
+    - Documenting Interpretation of Route 3S
+    - Development of Big Picture (Qualification Route)
+    - Development of DLC metrics
+    - Sketching useful tools for Linux kernel investigations
+  - Two people (and a half) working full-time
+
+# Third year
+
+  - Activities:
+    - Full system and safety engineering of coliminder reference system
+      - Result: HAZOP Document & API Summary
+      - That's what the customer use cases should always have delivered. Now, development companies know and can do it (cf. workshops) and appropriateness of company results can be determined (or results can be rightly rejected).
+    - Workshops:
+      - Disseminate results among the funding companies
+      - Five workshops this year to provide more information on work of previous years
+    - More work on tools, refining results etc.
+  - Three people working full-time (funded), now four
+
+# Issues in the past three years
+
+  - Project Management:
+    - Project Continuation plans were/are provided too late for large corporations.
+    - Funding Companies require more care to continue funding
+      - Project Reporting must read&look nicely, even if it provides little technical content, no further insights, or no useful project results
+      - More effort needed even at cost of overall project effort efficiency, but needed to ensure and increase funding
+      - Result: Funding/Number of partners did not increase as much as one would hope for.
+    - However, for a two/three-man team, this was simply infeasible/unreasonable.
+      - Building up the project in the future will allow to spend more effort on taking care of funding companies.
+
+# Issues in the past three years
+
+  - General approach for open-source projects:
+    - Provide something small&useful
+    - Get first users, users benefit, users become developers
+    - Developers make it more useful -> more users -> ... -> world domination
+
+But in SIL2LinuxMP...
+
+# Issues in the past three years
+
+  - Problem with work in SIL2LinuxMP:
+    - Work is a feasibility gateway.
+    - Feasibility is not clear -> no one commits effort -> Feasibility remains unclear longer -> no one commits effort -> ... -> Everyone believes it unfeasible (vicious circle)
+    - We did not reach the small&useful gateway in the past, but this will only be reached when we have the first evidences for the coliminder reference system.
+    - Current work/efforts is still argued on the coliminder reference system (with everyone having their own internal systems in mind.)
+
+  - Pre-development for safety-critical projects:
+    - Safety-critical development: System design -> Technology selection -> Investment in Product Development
+    - Pre-development must happen before system design, but system design needed for proper pre-development
+      - Resolution: Start with current reference system to do work now, re-use work in next system, provide back extended results of next system...
+
+# Collaborative Setup of Safety-Critical Linux
+
+  - Done individually:
+    - Full and extensive system and safety engineering
+      - To the point of syscall constraint sets on the operating system.
+      - With an expert on the specific top-level hazards at the table when handing results over.
+  - Done/Funded collaboratively:
+    - Assess acceptable Route 3S approach:
+      - Shared commonly agreed assessment of process measures and their effectiveness
+      - `The IEC61508 standardization group for the Linux development process`
+    - Common training on needed safety-engineering methods for internal development
+    - Gather evidences of Linux kernel development process
+      - Continuously and Extensively
+    - Extension of QA activities
+      - possibly just coordinate involvement/funding of existing Linux project work
+    - Qualification of tool chain (use case independent)
+    - Shared Maintenance/Operations effort when first systems are out in the field.
+  - SIL2LinuxMP has just sketched what (and how it) must be done.
+
+# Future plan
+
+- Safety-Critical Linux is now at a tipping point:
+  - Many in the group are convinced about the technical feasibility of a Linux qualification, but the needed effort is beyond the current project engagement. Feasibility is not the issue anymore, a common commitment is.
+- Two scenarios:
+  - #1: Finish the current research and all companies decide to build other `simpler` systems (different system designs), use other available solutions. It is feasible to do a Linux qualification, but there are not enough supporting companies to continue doing so.
+    “Choosing Linux and being the lone wolf will be a bad choice for anyone in the long term”
+  - #2: Significantly ramp up the engagement to make Safety-Critical Linux a reality and fill the sweet spot in the market (there is currently no multi-core full-fledged OS available). Do this collaboratively.
+
+# Make Safety-Critical Linux Real
+
+- Set up a proper collaborative project in the Linux Foundation?
+  - Linux Foundation is well-established, successful for 20+ years, large network, has much experience with global collaborative industrial projects.
+  - First discussions are ongoing and promising
+  - If there is now a critical mass of companies, Linux Foundation will welcome us and we can continue Safety-Critical Linux at larger scale.
+  - First step: `Commit to being interested towards Linux Foundation` (no formal commitment, but dry-run for `reaching critical mass`)
+  - (Probable) Consequence: Linux Foundation will define memberships with higher entry gates (needs an internal decision on in-or-out.)
+  - For scenario #2, it will need more engagement from each company.
+  - This at least addresses some issues of the previous years.

@@ -1,0 +1,149 @@
+
+April 02 
+
+Task: develop git-tag/data table according to 
+ Nicholas instructions in mail 01/04/2014
+
+* Gathering various Python docs/tutorials and 
+	gnuplot stuff and Ubuntu packages (will be working
+ 	offline for next couple of days)
+
+	$ git clone https://github.com/gitpython-developers/GitPython
+
+	$ wget -c https://docs.python.org/2/archives/python-2.7.9-docs-pdf-a4.tar.bz2
+
+
+* Using default Ubuntu 12.04 Python verson:
+
+	$ python
+	Python 2.7.3 (default, Feb 27 2014, 19:58:35) 
+	[GCC 4.6.3] on linux2
+
+* Downloaded Python docs
+
+	http://www.tutorialspoint.com/python/python_exceptions.htm
+
+	http://linuxgazette.net/114/andreasen.html
+
+	http://www.scipy.org/	
+	http://www.scipy.org/install.html
+	
+* Ubuntu support packages
+	
+	$ sudo apt-get install  python-scipy python-matplotlib ipython ipython-notebook 
+
+* Some Python-GNUPLOT stuff
+
+	http://idl.utsa.edu/me5013/files/2012/10/gnuplot-py.pdf
+
+	$ sudo apt-get install python-gnuplot ## installs gnuplot
+
+
+	$ sudo apt-get install gnuplot
+
+* misc
+
+	http://stackoverflow.com/questions/13204764/python-gnuplot-read-from-file
+
+April 03: 
+
+* Learning Python; selected tutorial:
+
+	http://www.tutorialspoint.com/python/
+
+* Misc notes:
+	
+	Python also includes "bin(NUMBER)" type conversion
+	
+	$ pygtk-demo ## an assort. of PyGTK Code Demos	
+
+April 04: GNUPLOT+Python
+
+Adopting template from:
+
+	http://www.astro.rug.nl/~onderwys/PYTHON_DOCS/Gnuplot/Gnuplotdemo.html
+
+Determining attributes of a python object
+
+>>> dir(MODULE)
+
+Determining location of Ubuntu python modules:
+
+>>> import sys
+>>> sys.path
+['', '/usr/lib/python2.7', '/usr/lib/python2.7/plat-linux2', '/usr/lib/python2.7/lib-tk', '/usr/lib/python2.7/lib-old', '/usr/lib/python2.7/lib-dynload', '/usr/local/lib/python2.7/dist-packages', '/usr/lib/python2.7/dist-packages', '/usr/lib/python2.7/dist-packages/PIL', '/usr/lib/python2.7/dist-packages/gst-0.10', '/usr/lib/python2.7/dist-packages/gtk-2.0', '/usr/lib/pymodules/python2.7', '/usr/lib/python2.7/dist-packages/ubuntu-sso-client']
+
+Notes:
+	
+	>>> import numeric
+
+deprecated, from:
+
+	$ find -iname "*numeric*"
+		[...]
+	./dist-packages/numpy/core/numeric.py
+		[...]
+	./dist-packages/numpy/core/numeric.pyc
+	./dist-packages/numpy/core/numerictypes.py
+		[...]
+
+Use:
+
+	>>> import numpy
+
+
+04: Git review: Understanding tags
+
+Git tutorial:
+
+http://free-electrons.com/pub/video/2008/ols/
+ols2008-james-bottomley-git.ogg
+
+# display all the tags
+
+	$ git tag -l 
+
+# tags reside in
+
+	.git/refs/tags/
+
+# tagging
+
+	$ git tag -a -m "some tag" TAGNAME
+
+April 05: 
+
+Don't have a linux git tree!! Bandwidth problems
+acquiring one. Using an old linaro-linux tree 
+I have for testing [git://git.linaro.org/kernel/linux-linaro-tracking.git]
+
+	"git tag -l" only lists tags without date info
+
+	"git log --tags":
+
+From GIT-LOG(1)
+
+--tags[=<pattern>]
+     Pretend as if all the refs in refs/tags are listed on the command
+     line as <commit>. If <pattern> is given, limit tags to ones
+     matching given shell glob. If pattern lacks ?, *, or [, /* at the
+     end is implied.
+
+git log --tags
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

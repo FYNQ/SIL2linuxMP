@@ -1,0 +1,375 @@
+
+\section{Introduction}
+\begin{frame}
+\frametitle{Overall SLC Overview}
+
+Two major parts in this overview
+
+\begin{itemize}
+ \item Safety Management Approach
+ \item Technical Safety Approach
+\end{itemize}
+
+\end{frame}
+
+\section{Safety Management}
+
+\begin{frame}
+\frametitle{Safety Policy}
+
+\begin{itemize}
+ \item Organizational safety policy
+  \begin{itemize}
+   \item Independence
+   \item Documentation and review
+   \item Openness policy
+   \item Management of missing competency 
+    \begin{itemize}
+     \item -$>$ build up of know-how internally
+     \item -$>$ external partners
+    \end{itemize}
+  \end{itemize}
+ \item ISO 9001 framework
+  \begin{itemize}
+   \item OSADL certification (completed)
+   \item Integration of safety activities in process landscape
+   \item Resource management/policies (including data retention/backups)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Description of roles and responsibilities}
+   Key roles:
+\begin{itemize}
+ \item OSADL: 
+  \begin{itemize}
+   \item PM - Carsten Emde
+   \item CM - Georg Schiesser
+   \item QM - Andreas Platschek
+   \item SM - Nicholas Mc Guire
+  \end{itemize}
+ \item Full partners (BMW,ARTech,STW,Kuka)
+  \begin{itemize}
+   \item process/domain know-how
+   \item Use-Case inputs
+   \item DRMs
+  \end{itemize}
+ \item Reviewing partners 
+  \begin{itemize}
+   \item process/domain know-how
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety related procedures}
+
+\begin{itemize}
+ \item Tailored DLC/SLC (from 61508 Ed 2 Route 3\_S)
+ \item Mapping interpretation of standard
+ \item Development of procedures/methods
+ \item Integration into ISO 9001 framework of OSADL
+ \item Training plans generic and for procedures
+ \item V\&V of procedures 
+  \begin{itemize}
+   \item 1st level CM/QM $\rightarrow$ CCB (see CMP)
+   \item 2nd level PIP
+   \item 3ed level CA (and dissemination)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety management tasks}
+
+\begin{itemize}
+ \item Knowledge management
+  \begin{itemize}
+   \item Phase model (TIP/SEP/PIP)
+   \item Tractability of intermediate information and sources
+   \item Document management (outputs/deliverables)
+   \item Training (for all participants) and dissemination of results at conferences
+  \end{itemize}
+ \item Continuous activities
+  \begin{itemize}
+   \item Process recording (TIP informal/formalize during SEP/PIP)
+   \item Monitoring of components and tools (see SRS)
+   \item Long-term testing (QA-Farm,SIL4DB)
+   \item Periodic safety audits (TBD)
+   \item Continuous reporting of work efforts
+  \end{itemize}
+ \item Competence
+  \begin{itemize}
+   \item Competency registry (no input from partners yet)
+   \item Documented allocation of roles $<$--$>$ tasks
+  \end{itemize}
+ \item Safety Life-cycle management
+\end{itemize}
+     
+\end{frame}
+     
+%\section{Technical Safety}
+
+\begin{frame}
+\frametitle{Overall System Description}
+\begin{itemize}
+ \item System safety function development
+  \begin{itemize}
+   \item Based on Use-Case/DRMs
+   \item HAZOP $\rightarrow$ LOPA system context
+   \item Review by partners
+   \item Allocation to HW/SW $<$--$>$ Selection
+   \item Element analysis (e.g. FMEA) $\rightarrow$ LOPA for aggregated elements in context
+   \item Element ATCs -$>$ ARs
+  \end{itemize}
+ \item Target hardware constraints
+  \begin{itemize}
+   \item Minimum resource requirements
+   \item Maximum resource assumptions
+   \item HW SoC FIT (random faults)
+   \item Software contributions (SACs)
+   \item FIT de-rating
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Overall System Description}
+
+\begin{itemize}
+ \item Bottom-Half-Safety concept
+ \item Partitioning/containment --$>$ FCUs
+ \item Separation SIL2/SIL0, management/applications
+ \item API subsets (role-based)
+  \begin{itemize}
+   \item Mapping to standards (PSE5X)
+   \item Additional constraints (analysis results)
+   \item Testing/monitoring of elements
+   \item Runtime enforcement (off-line:code-checkers, on-line:seccomp)
+   \item Runtime monitoring (resources/temporal "behavior")
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Context and modes}
+
+\begin{itemize}
+ \item Operational Context
+  \begin{itemize}
+   \item Mixed Criticality
+    \begin{itemize}
+     \item SIL2 high-level constraints
+     \item SIL0 high-level constraints
+    \end{itemize}
+   \item System configuration assumptions
+   \item Environment assumptions
+  \end{itemize}
+ \item Operational Modes
+  \begin{itemize}
+   \item Continuous mode/high-demand mode of operation
+   \item Constraints on low-demand mode (if any)
+   \item System startup transition
+   \item (Maintenance issues not yet started)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Targets}
+
+\begin{itemize}
+ \item Acceptable risk - residual risk at system level
+  \begin{itemize}
+   \item Treatment of systematic capabilities
+   \item Treatment of random faults -$>$ assumptions/constraints
+  \end{itemize}
+ \item Maximum claimed risk reduction targets
+  \begin{itemize}
+   \item Global maximum targets SIL2/SC2/ASILB
+   \item ALARP/GAMAB
+  \end{itemize}
+ \item General safety criteria
+  \begin{itemize}
+   \item Compliance route $3_S$
+   \item Tailored life-cycle model
+    \begin{itemize}
+     \item Pre-existing software selection
+     \item FLOSS Safety life-cycle - methods
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Hazard identification}
+
+\begin{itemize}
+ \item Methods for hazard identification used
+  \begin{itemize}
+   \item System HAZOP -$>$ PRA -$>$ LOPA
+   \item Element capability -$>$ PRA -$>$ LOPA
+   \item Element level interface FMEA
+   \item Use of expert judgement
+   \item Analysis of pre-existing component history
+  \end{itemize}
+ \item Identification of hazard scenarios (DRMs/Use-Case)
+ \item Major hazards identified
+ \item Foreseeable misuse
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Analysis and assessment of risk} 
+  
+\begin{itemize}
+ \item Options for risk-reduction (high-level e.g. arch adjustments)
+ \item For each hazard: assessments of the likelihood of their occurrence
+ \item Identification of possible consequences and existing/possible mitigations
+ \item Description of ALARP criteria and their application
+ \item Description of GAMAB criteria and their application/tradeoff
+ \item Deployment constraints (SEooC)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Overall Safety Architecture}
+
+\begin{itemize}
+ \item Safety architecture - FCUs
+ \item Separation
+  \begin{itemize}
+   \item Management/applications
+   \item Safe and non-safe library and applications
+   \item Independent safety-related functions
+  \end{itemize}
+ \item Layered protection approach
+  \begin{itemize}
+   \item multiple layers of protection
+   \item qualitative/semi-quantitative composition
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Overall Safety Architecture - Hardware}
+
+\begin{itemize}
+ \item Hardware
+  \begin{itemize}
+   \item RAM Bank partitioning
+   \item Dedicated CPUs/Cores (cpu-affinity)
+   \item CPU Shielding (IRQ<->CPU mapping)
+   \item Dedicated devices (HW-level)
+   \item Separated physical mass-storage
+   \item Diagnostic capabilities of HW
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Overall Safety Architecture - Software}
+
+\begin{itemize}
+ \item Software
+  \begin{itemize}
+   \item PALLOC allocator, physical isolation,cache coloring
+   \item cgroup resource partitioning
+   \item Disjoint namespaces 
+   \item Replicated glibc (per container)
+   \item constraints on SIL2 container 
+   \item Linux process isolation (based on MMU)
+   \item ASR/SSP
+   \item Virtualized devices (veth) or dedicated devices
+   \item Options
+    \begin{itemize}
+     \item seccomp extension for safety related applications
+     \item User-space TCP stack (via netlink sockets)
+     \item cgroup device isolation
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+       
+\end{frame}
+
+\begin{frame}
+\frametitle{Key software elements - Kernel}
+
+Linux kernel v4.1 (LTS)
+\begin{itemize}
+ \item cgroups/namespace
+ \item seccomp/LSM(smack)
+ \item Patches
+  \begin{itemize}
+   \item PREEMPT\_RT pach set
+    \begin{itemize}
+     \item Large patch set
+     \item Very invasive
+     \item Limited documentation
+     \item Good test-data (including long-term data) 
+    \end{itemize}
+   \item PALLOC patch set 
+    \begin{itemize}
+     \item Small (removed/added:-4/+485 new:$\le$100 lines in 3.15)
+     \item Local patch to mm/
+     \item Low invasive design
+     \item Well documented (papers and patch it self)
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Key software elements - User-space}
+
+User-space
+\begin{itemize}
+ \item glibc-2.19
+  \begin{itemize}
+   \item Long-term evolutionary DLC
+   \item Good tractability 
+   \item Widely deployed 
+   \item Reliable bug-reporting
+   \item Unmodified configuration (includes dead-code)
+  \end{itemize}
+ \item Minimal busybox-1.2X RTE (core OS)
+ \item Container launcher (Route $1_S$)
+ \item Safe containers - minimum RTE or glibc only
+ \item SIL0 container - Debian GNU/Linux with restrictions at packet level
+ \item Application not in scope
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Treatment of security}
+
+Very brief and incomplete - not the main focus but not ignored either...
+
+\begin{itemize}
+ \item Sil2 regions - functional constraints
+ \item SIL0 container - IPC constraints
+ \item Communication - device constraints
+\end{itemize}
+
+\begin{itemize}
+ \item Safety features also enhance security (subsets/runtime enforced constraints)
+ \item Resource partitioning limits attack surface
+ \item Device management (Core) and 
+ \item limited dynamics in SIL2 containers (static configs)
+\end{itemize}
+
+\end{frame}
+

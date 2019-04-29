@@ -1,0 +1,189 @@
+%\begin{frame}
+%\frametitle{Requirement\\Management}
+
+%\end{frame}
+
+\begin{frame}
+\frametitle{RMTOO}
+\begin{itemize}
+\item Homepage: \texttt{http://rmtoo.florath.net/}
+\item Simple text-file format
+\item Output in pdf and/or html
+\item Analytics modules 
+	\begin{itemize}
+	\item Mandatory data provided?
+	\item Syntax errors in input file format.
+	\item Detect disconnected requirements.
+	\item ...
+	\end{itemize}
+\item Fully modular design: additional output requires minimal effort (see next slide)
+\item RMTOOs requirements are managed by RMTOO.
+\item Fully automated test environment (about 95\% code coverage).
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Extensions for RMTOO}
+
+RMTOO is not specifically developed for safety projects, therefore some small
+extensions have been implemented to make it a perfect fit for SIL2LinuxMP:
+\bigskip
+
+\begin{itemize}
+\item Reviewed By -- Allow reviews on a per-requirement basis.
+\item Checking -- How will the implementation of this requirement be checked?
+\item Formatting of \textit{Depends On} an \textit{Solved By}.
+\item Make used level names for \LaTeX  output configurable.
+\item Argued By -- Hyper-reference to the safety argumentation of this safety requirement.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{OGSN}
+
+The OSADL goal-structuring notation (OGSN) editor, was created due to the lack
+of FLOSS implementations that were usable and met our requirements on a GSN
+Editor \footnote{\texttt{SIL2LinuxMP/doc/investigation/TIP\_Task5/Tools/gsn\_editor.txt}}
+
+\begin{itemize}
+\item Currently only a prototype is available.
+\item Simple text files as input.
+\item Output is split in two parts:
+	\begin{itemize}
+	\item Image of the GSN (configurable format)
+	\item Data dictionary in \LaTeX
+	\end{itemize}
+\item Can be integrated into RMTOO build process.
+\item Supports all GSN Core elements + arrows.
+\item Supports GSN Away Goal.
+\item Independent checker tools that are perform checks on the GSN tree (e.g. cycle free).
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Traceability}
+
+The above presented set of tools provides traceability of requirements:
+
+\begin{itemize}
+\item{Traceability in time.}
+\item{Traceability of the dependencies between requirements.}
+\item{Traceability between the safety argumentation (safety case) and safety requirements.}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Traceability in Time}
+
+\begin{columns}[c]
+
+  \column{4cm}  % slides are 3in high by 5in wide
+\includegraphics[width=4cm]{images/traceability_time.eps}
+  \column{6cm}
+
+  \begin{itemize}
+  \item One file per requirement\\ $\Rightarrow$ management on a per-requirement basis.
+  \item Version control using GIT\\ $\Rightarrow$ traceability in time.
+  \end{itemize}
+
+  \end{columns}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Dependencies between\\Requirements}
+Traceability of the dependencies between requirements.
+\vspace*{.25cm}
+
+\begin{center}
+\includegraphics[width=10cm]{images/req-graph2.png}
+\end{center}
+
+\begin{itemize}
+\item SolvedBy and DependsOn relation between requirements managed by RMTOO.
+\item Graphical representation (see above).
+\item Hyper-references in the requirements document.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Origin of Safety\\Requirements}
+Traceability between the safety argumentation (safety case) and safety requirements.
+
+\begin{itemize}
+\item Every safety requirement exists for a reason. This reason is documented
+in the safety argumentation (safety case).
+\item Traceability between the safety case and safety requirements gives a per-requirement point to the argument for this requirement.
+\item This traceability is implemented by hyper-references between the safety case and the safety requirements.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Dataflow}
+\begin{center}
+\includegraphics[width=11cm]{images/req_doc_build.eps}
+\end{center}
+
+Integration of these tools via one central \texttt{Makefile}.
+\end{frame}
+
+\begin{frame}
+\frametitle{Demo}
+Now let's see what that looks in practice by looking at the current version
+of the SIL2LinuxMP System Requirement Specification (SRS).
+\end{frame}
+
+\begin{frame}
+\frametitle{Reusability}
+
+The goal of the SIL2LinuxMP project is not to certify one version of the
+Linux kernel but to create a well-defined process on how to provide the evidence
+needed for certifying an arbitrary (future!) version of the Linux kernel.
+\bigskip
+
+Therefore, for each and every part of the output it has to be considered whether
+or not a strategy for reusability and maintainability can be put in place.
+\bigskip
+
+This will assure a minimum of work for certification of future Linux kernel versions.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Layered Safety Case}
+
+\begin{center}
+\includegraphics[width=8cm]{images/layered_safety_case.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Layered Safety Case\\Explained}
+\begin{description} 
+\item [Requirements and Specification Layer] Requirements and specification
+	as introduced by the used standards. (e.g.: POSIX, SuSv3)
+\item [Design Layer] The design and its conformance with the standards
+	introduced in the requirements and specification layer are investigated.  
+%      \begin{itemize} 
+%         \item If only subsets of chosen standards or specifications are 
+%                used, these subsets have to be well documented and  
+%                rationalized. 
+%         \item Requirements for the system are derived from (a subset of)  
+%                the chosen standards. 
+%         \item Selection of an appropriate design methodology - an accepted design method (e.g. RTSAD) is chosen 
+%      \end{itemize} 
+\item [Implementation Layer] The actual implementation is  
+  evaluated. The goal of this layer is to: 
+	\begin{itemize}
+	\item Describe the conformance evaluation of the systems components, and
+	\item Specify the integration process. 
+	\end{itemize}
+\item [Management Layer] The \textit{management layer}  contains all the organizational kind of things that hold the other three layers together (e.g. definition of the DLC, strategy on how to maintain the traceability, etc.)
+\end{description}
+
+\end{frame}

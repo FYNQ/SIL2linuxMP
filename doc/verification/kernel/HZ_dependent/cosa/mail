@@ -1,0 +1,21 @@
+
+script: check_HZ_dependency.cocci
+ ./drivers/net/wan/cosa.c:520:2-18: WARNING: timeout (30) seems HZ dependent
+
+config: i386_defconfig
+CONFIG_WAN=y
+CONFIG_ISA=y
+CONFIG_HDLC=m
+CONFIG_COSA=m
+
+file:
+ 0001-cosa-use-msecs_to_jiffies-for-conversions.patch 
+
+mail: cosa:
+ --to="Jan Yenya Kasprzak <kas@fi.muni.cz>" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 5 2015
+
+findigns:
+ none

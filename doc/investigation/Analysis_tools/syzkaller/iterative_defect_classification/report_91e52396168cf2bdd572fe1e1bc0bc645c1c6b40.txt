@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=91e52396168cf2bdd572fe1e1bc0bc645c1c6b40
+Bug-fix commit:      https://patchwork.kernel.org/patch/10385985/
+
+Assessment: Double free on error.
+Defect-type: Bad Access (Read)
+Confidence: high
+Locality: interprocedural
+Rationale: machine_kexec_free_page_tables() is called by both machine_kexec_alloc_page_tables() and machine_kexec_cleanup() when memory allocation failed inside machine_kexec_alloc_page_tables(). So the machine_kexec_clean() is accessing a no longer existing value, thus the defect type. The fix is to not free it in machine_kexec_alloc_page_tables().
+
+CWE-826: Premature Release of Resource During Expected Lifetime
+CWE-415: Double Free

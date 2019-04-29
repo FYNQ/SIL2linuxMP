@@ -1,0 +1,168 @@
+\begin{frame}
+\frametitle{Definition: Safety Case}
+"A documented body of evidence that provides a {\color{green} \bf convincing and valid argument} that a system is adequately safe for a given application in a given environment”\\
+				$[$A Methodology for Safety Case Development, Peter Bishop$]$
+
+\bigskip
+
+
+"\textbf{safety case}\\
+argument that the safety goals for an item are {\color{green} \bf complete and satisfied by evidence} compiled from work products of the safety activities during development\\
+
+{\it NOTE Safety case can be extended to cover safety issues beyond the scope of this standard.}"\\
+											$[$ISO 26262-1, 1.103$]$
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Case}
+
+\begin{itemize}
+\item A Safety Case is more than just a collection of evidence.
+
+\item Single point of entrance to the safety argumentation
+
+\item Logical connection of evidence via Sub-Goals to show that the Top-Level Goal is fulfilled. A Safety Case \ldots
+
+\begin{itemize}
+\item Presents the argumentation in a way that the reader can {\color{green} \bf understand the argument} and why it is valid.
+\item Documents strategies, assumptions and justifications on why one solution has been chosen over another possible solution.
+\item Links evidence to goals and explains why this evidence is sufficient.
+\item Gives different viewpoints depending on the level of abstraction/detail.
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+
+%\begin{frame}
+%\frametitle{GSN Intro -- Purpose}
+
+%{\bf A graphical notation for structuring arguments.}
+
+%\end{frame}
+
+\begin{frame}
+\frametitle{GSN Intro}
+\framesubtitle{Core Elements 1/2}
+\includegraphics[width=10cm]{images/GSNcorelements1.eps}
+
+{\tiny Image Source: GSN Community Standard V1.0, Figure 7}
+\end{frame}
+
+\begin{frame}
+\frametitle{GSN Intro}
+\framesubtitle{Core Elements 2/2}
+\includegraphics[width=10cm]{images/GSNcorelements2.eps}
+{\tiny Image Source: GSN Community Standard V1.0, Figure 7}
+\end{frame}
+
+\begin{frame}
+\frametitle{GSN Intro}
+\framesubtitle{Arrows}
+\includegraphics[width=10cm]{images/GSNarrows.eps}
+{\tiny Image Source: GSN Community Standard V1.0, Figure 8}
+\end{frame}
+
+\begin{frame}
+\frametitle{GSN Editor}
+\framesubtitle{Requirements}
+
+Functional Requirements:
+\begin{itemize}
+\item Ideally fully compliant with GSN community standard.
+\item Shall provides at least the Core GSN Elements from the community standard.
+\item From extended Elements the \textbf{Away Goal} shall be available.
+\end{itemize}
+
+Management Requirements:
+\begin{itemize}
+\item Long-Term availability.
+\item Easy to install.
+\item No dependencies on elements (e.g. libraries) may not be available in the future.
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Available GSN Editors}
+
+\begin{itemize}
+\item A long list of proprietary ones -- discarded for licensing reasons.
+\item D-Case
+\item Assurance Case Editor (ACEdit)
+\item AdvoCATE (part of NASA CertWARE)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Problems with GSN Editors}
+Problems with the evaluated ones:
+\begin{itemize}
+\item Only managed to install D-CASE for the others the Eclipse version it definitely works for was not (or wrong) documented.
+\item Deviations from the GSN Community standard
+\item Important elements not available at all (e.g. No Away-Goal).
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{OGSN -- Status}
+
+\begin{itemize}
+\item A Prototype implementation is available.
+\item Automatic layout of nodes -- Sometimes not that beautiful, but efficient on quick changes.
+\item Known deviations from the GSN community standard:
+	\begin{itemize}
+	\item Justifications and Assumptions miss the J/A in the lower right corner.
+	\item Undeveloped Goals/Strategies are mitigated by adding a diamond connected by an arrow.
+	\item Away Goals don't have the file-symbol.
+	\end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example: GSN description}
+\scriptsize
+\begin{verbatim}
+[G0]
+parents: ROOT
+desc: An appropriate set of<BR/>T2 tools is selected and<BR/>the reliance these T2 tools<BR/>is justified.
+type: GOAL
+
+[S1]
+parents: G0
+desc: Show, that the objectives<BR/>of IEC 61508-3 Ed2., clause 7.4.4.<BR/>are met.
+type: STRATEGY
+
+[S2]
+parents: G0
+desc: Show that the selcted<BR/>tools cover all SW properties.
+type: STRATEGY
+
+[G1]
+parents: S1
+desc: A template for T2<BR/>tools is provided.
+type: GOAL
+\end{verbatim}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Example: GSN Graph}
+\includegraphics[width=11cm]{images/T2tool_compliance.eps}
+\end{frame}
+
+\begin{frame}
+\frametitle{OGSN Next Steps}
+
+\begin{itemize}
+\item Transition from prototyping to IEC 61508 Ed.2 compliant development.
+\item Get as compliant with GSN Community Standard as possible.
+\item Provide a set of tools to check different properties on the tree (e.g. no cycles).
+\item Modular development of GSN -- allow usage of multiple input-files.
+\item Allow drawing of sub-trees (pass the ROOT node as parameter).
+
+\end{itemize}
+\end{frame}
+

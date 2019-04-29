@@ -1,0 +1,22 @@
+
+dynamics/-rt:
+LD_BIND_NOW
+
+pointers:
+LD_POINTER_GUARD
+       LD_POINTER_GUARD
+              Set  to  0 to disable pointer guarding.  Any other value
+enables pointer guarding, which is also
+              the default.  Pointer guarding is a security mechanism whereby
+some pointers to code  stored  in
+              writable  program memory (return addresses saved by setjmp(3)
+or function pointers used by vari-
+              ous glibc internals) are mangled semi-randomly to make it more
+difficult  for  an  attacker  to
+              hijack the pointers for use in the event of a buffer overrun
+or stack-smashing attack.
+
+
+explicid diversity:
+  LD_USE_LOAD_BIAS 
+  LD_POINTER_GUARD 

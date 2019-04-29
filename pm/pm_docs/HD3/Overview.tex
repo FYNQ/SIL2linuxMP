@@ -1,0 +1,281 @@
+
+\section{Overview}
+
+ IEC 61508 and its derived standards build on the premise that safety is a
+ system property and thus system safety is the prime focus. While there are
+ many reasons to strive for component based safety \footnote{sometimes
+ referred to as Safety Engineer out of Context (SEooC)}} we consider the
+ treatment of elements in isolation as conceptually broken for complex
+ systems. 
+
+ A number of derived standards address low-complexity systems and
+ reference back to IEC 61508 for high-complexity elements. As an example,
+ representative for the principle approach, we cite IEC 62061 treatment of
+ complex components:
+
+\otquote{$[$IEC 62061 6.7.2.1 $]$}
+	{The subsystem shall be realised by either selection (see 6.7.3) or
+      design (see 6.7.4) in accordance with its safety requirements 
+      specification (see 6.6.2.1.7), taking into account all the requirements 
+      of 6.2.  Subsystem(s) incorporating complex components shall comply with
+      IEC 61508-2 and IEC 61508-3 as appropriate for the required SIL.}
+
+\otquote{$[$ IEC 62061 6.7.4.2.3 $]$}
+        {Where the design of a subsystem incorporates a complex component (as a
+      subsystem element) which satisfies all relevant requirements of IEC 
+      61508-2 and IEC 61508-3 in relation to the SILCL, it can be considered 
+      as a low complexity component in the context of a subsystem design since
+      its relevant failure modes, behaviour on detection of a fault, rate of 
+      failure, and other safety-related information are known. Such 
+      components shall only be used in accordance with its specification
+      and the relevant information for use provided by its supplier.}
+
+ The key point being that the overall set of failure modes and behavior under
+ fault-condition of the complex element is \textbf{not} assumed to be
+ exhaustively known but only the ´relevant failure modes´ are assumed to be
+ known. 
+
+\subsection{Motivation for $HD^3$}
+
+ The intent is expressed clearly, what we found not so clearly expressed is
+ the measures and techniques to be employed to achieve this goal in a
+ satisfactory manner with respect to adequate completeness and consistency.
+
+ The intent of $HD^3$ is to provide a systematic approach to developing a
+ complex system from the initiating functional design intent \footnote{This
+ is the basic functionality of the system which is apparent without any
+ design documentation - that is the "obvious functionality", e.g.
+ "Measure the number of E.Coli bacteria in water."} commensurated
+ with the risk potential, through decomposition led by the principle of
+ \begin{itemize} 
+  \item Minimize the safety related role of software \footnote{see IEC
+        61508-3 Ed 2 7.4.2.6}
+  \item Risk removal before risk elimination
+ \end{itemize} 
+ to achieve the overall intent of a safe system design.
+
+ To achieve this, an exploratory approach is needed - for this we employ the
+ well known HAZOP method at each of the levels of decomposition - and a
+ process that will allow to retain the hierarchical relation and dependencies
+ of the system deign layers in a traceable (and thus maintainable) 
+ manner.
+
+ Hazard driven decomposition, design and development strives to evolve a
+ system from its initial design intent through a guided process to a safe
+ system which is ultimately the aggregation of: 
+ \begin{enumerate}
+  \item Directly intended functionality (system design intent)
+  \item Risk elimination, reduction and detection needs
+  \item Generic elements providing unspecific base-services and
+        functionality in the context of 1 and 2.
+ \end{enumerate}
+
+\subsection{Process overview}
+
+ In traditional system design we are driven by functionality. The design
+ intent of the new system is postulated and is then decomposed, at a
+ functional level, into modules with well-defined interfaces. The effect of
+ this is that any hazard source may follow complex and not necessarily
+ intuitively related, paths through the overall system. Making such hazard
+ related coupling of elements explicit in complex systems is hard. The
+ reasons for this difficulty lies in contextual sensitivity of hazards
+ and in the inherent difference of hazard context and functional context. 
+
+ The next step in safety related systems is to analyze a design in the
+ context of safety demands. The classical HAZOP method utilized the 
+ design descriptions, requirements documents, etc. as input to the HAZOP
+ intending to explore all possible hazard sources present. While this has
+ shown to be effective it is fundamentally not slanted towards the goal of
+ inherent safe design: 
+
+      
+\otquote{$[$ IEC 61508-0 \textbf{Ed 1} 3.2 $]$}
+     {Functional safety is just one method of dealing with hazards, and
+       other means for their elimination or reduction, such as inherent safety
+       through design, are of primary importance.} 
+
+ To mitigate these issues $HD^3$ employs the HAZOP method as the means of
+ evolving the system from the initial design intent down to the dependent
+ functions. The input is \textbf{not} requirements specification and/or
+ preliminary design documentation, but rather a, often incomplete and naiive
+ `understanding` of the intent for building this new system only. From this
+ top level design intent all elements are emitted \textbf{as needed to
+ minimize the risk} associated with providing the intended functionality.
+
+ $HD^3$ is a layered approach that focusses on the decomposition of hazards
+ in the sense that each detected hazard has a trace through the hierarchical
+ decomposition of the system allowing to perform impact analysis at the
+ granularity of a perceived hazard through the set of known contributing,
+ moderating and mitigating elements.
+
+ $HD^3$s layering overview is as follows
+
+ \textbf{Input:} Top-level system intent (design intent)\\
+ \textbf{Flow:}
+ \begin{enuerate}
+  \item Technology agnostic analysis
+   \begin{itemize}
+    \item Derived technology agnostic functions
+    \item System safety application conditions
+   \end{itemize}
+  \item Unspecific technology aware analysis
+   \begin{itemize}
+    \item Derived technology aware functions and services
+    \item Functional safety application conditions
+   \end{itemize}
+  \item Specific technology aware analysis
+   \begin{itemize}
+    \item Derived technology aware specific functions
+    \item Dependent technology aware specific helper/wrappers
+    \item Specific safety application conditions
+   \end{itemize}
+ \begin{enuerate}
+ 
+ The intent of this phase model is to address the system as a whole at
+ all levels by providing a linked context. The analysis at the detailed
+ level is in a context that can be followed `back-up` at all steps. This
+ iteration is a necessity not only to stay in system context, but also
+ to review the higher levels of decomposition in the lower-level specific
+ context (and amend it where needed). The flow shown might suggest a
+ waterfall like development life-cycle, it should be clear though that this
+ is an iterative process with the intent to reach the bottom only after the
+ overall hierarchy has achieved \textbf{consistency and completeness by
+ systematic iteration} - see IEC 61508-3 Ed 2 7.1.1.4 \footnote{For those that do
+ not yet have a favorite clause in IEC 61508 Ed 2 we strongly recommend
+ 7.1.1.5 in part 3}
+ 
+\subsection{Generated Artefacts}
+
+ The overall goal of $HD^3$ is the generation of a system design that 
+ addresses all relevant uncovered hazards in a way that continuous
+ assurance of the overall system safety is feasible. The guiding statement
+ for the design of the $HD^3$ procedure is:
+
+\otquote{$[$ IEC 61508-3 Ed 2 7.4.1.4 $]$}
+	{The fourth objective of the requirements of this subclause is to 
+       design and implement software that fulfils the specified requirements
+       for safety-related software with respect to the required safety 
+       integrity level, which is \textbf{analysable and verifiable}, and 
+       which is \textbf{capable of being safely modified}.}
+
+ In the context of a high-complexity element being integrated into a system,
+ for which ´its \textbf{relevant} failure modes, behaviour on detection of 
+ a fault´ (see note on IEC 62061 above) shall be understandable over the 
+ life-time of the modifications to the system, the analysis needs to focus
+ on the path of hazard derivation and resolution, or maintainability will
+ necessarily break during maintenance. It is not feasible to regenerate 
+ system context each and every time a system containing complex elements is
+ modified. This is ultimately the problem $HD^3$ is striving to address.
+
+ To do so the $HD^3$ process generates hierarchically dependent and
+ explicitly coupled artefacts at each level of decomposition. Note, that
+ discovery of artefacts is not a waterfall but iterative by the processes
+ nature. Using the procedural layering from above, the following categories
+ of results from the $HD^3$ process are attained:
+
+\begin{enumerate}
+  \item Technology agnostic analysis
+   \begin{itemize}
+    \item Concept validation
+     \begin{itemize}
+      \item Safety application conditions
+     \end{itemize}
+    \item Derived concepts/concept extensions
+     \begin{itemize}
+      \item Derived safety application conditions
+     \end{itemize}
+   \end{itemize}
+  \item Unspecific technology aware analysis
+   \begin{itemize}
+    \item Technology selection validation
+     \begin{itemize}
+      \item Safety application conditions
+     \end{itemize}
+    \item Derived technology/technology adjustments
+     \begin{itemize}
+      \item Derived safety application conditions
+     \end{itemize}
+   \end{itemize}
+  \item Specific technology aware analysis
+   \begin{itemize}
+    \item Element selection criteria
+     \begin{itemize}
+      \item Safety application conditions
+     \end{itemize}
+    \item Derived elements/element specifications
+     \begin{itemize}
+      \item Derived safety application conditions
+     \end{itemize}
+    \item Dependent elements/element specification
+     \begin{itemize}
+      \item Derived dependent safety application conditions
+     \end{itemize}
+   \end{itemize}
+ \end{enumerate}
+
+ From the overall structure and the relation to the process, under
+ consideration of the iteration needs the application of $HD^3$
+ effectively mandates some level of automation. This automation 
+ is needed to manage the dependency graphs as well as for the
+ traceability of the artefact evolution.
+
+\subsection{Roles and Competence}
+
+ Given the system level of the analysis and the relatively high dependency
+ between the artefacts emitted from the different layers of decomposition,
+ it is crucial to ensure that the
+ involved actors in the $HD^3$ process addressing each of the relevant
+ roles in the process, have the necessary competence at their disposal.
+ 
+ As with all system analysis methods, it is neither expected, nor actually
+ desirable, to have a single actor dominate the process. Essentially these
+ issues are the same as for HAZOP sessions which is why we will not 
+ repeat the roles and competence needs here in detail (see
+ \cite{RedmilHAZOP} for a fast-track introduction). The key roles
+ in $HD^3$ and their core competence:
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular*}{13.7cm}{|p{0,4cm}|p{2,8cm}|p{9,3cm}|}
+\hline ID & Role              & Competence \\
+\hline 0  & Study Lead        & Authority and disposable resources,
+                                knowledge of legal and regulatory framework \\
+\hline 1  & Recorder          & Safety Management, Context understanding, 
+                                authority to question \\
+\hline 2  & CM                & Tools competence to manage operational tools
+                                and related traceability needs, authority to
+                                reject contributions \\
+
+%andi: that is interessting, because the CM is not part of HAZOP -- why? because
+% every document I read so far, describes how a study (one!!) is conducted, and
+% says in one paragraph that you should do "studies at appropriate points in
+% time. What they do not define is the relationship between those studies.
+% Even if they are talking about purely functionally driven layers of
+% abstraction, they should actually mandate traceability between the studies!
+% I think this should be noted somewhere -- probably in the Introduction?
+% Based on our discussion on the mailinglist
+% (http://lists.osadl.org/pipermail/sil2review/2017-July/000065.html):
+% TODO [andi]: write a summary of this and find a place where to put it. 
+
+\hline 3  & Design Manager    & System Safety, Design methodology, Safety
+                                life-cycle properties \\
+\hline 4  & Domain Experts(s) & Domain and system environment understanding,
+                                knowledge of the available solution space \\
+\hline 5  & Implementation Engineer(s) & Technology capability understanding
+                                notably complexity impact \\
+\hline 
+\end{tabular*}
+\caption{Roles and Competence for the initial $HD^3$}
+\label{RoleAndCompetence}
+\end{center}
+\end{table}
+
+ Note that the life-time of $HD^3$ is not just the development of the
+ system but essentially it would continue until the decommissioning of the
+ system. The roles listed here now focus on the initial requirements, design 
+ and development phases, for maintenance/modification/retrofitting the 
+ competence and know-how may change (e.g. knowledge of operational history)
+
+ Further note that joining roles may or may not be adequate for a particular
+ project at a given integrity. Joining of roles shall be justified.
+%andi: wanna give an example -- we join recorder + cm we ...

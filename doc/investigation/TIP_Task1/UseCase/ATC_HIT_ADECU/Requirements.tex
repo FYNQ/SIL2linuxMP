@@ -1,0 +1,161 @@
+\section{General Acceptance Requirements}
+
+ As this is a prototype based acceptance of a only partial system a set of
+ selected system tests are used for the acceptance process. These test-cases
+ are to abstract the specifics of the CCP to a point where unspecific
+ benchmarks and/or test-cases can be used to verify functional and
+ performance criteria that are closly comparable to the actual system
+ deployment case. Ideally the test-cases are a superset of any actual
+ operational condition, where this is found not to be the case the ATC
+ results as a whole are invalidated.
+
+\subsection{Compliance with ISO 9001 Section 4 and 7}
+
+\begin{itemize}
+\item actions are to be planed and plans recorded
+\item plans comply to standards or are reviewed for accpetance
+\item activities are traced (involved people, efforts and actions)
+\item records are maintained (integrity and completness)
+\end{itemize}
+
+\subsection{Acceptance Requiremetns}
+
+\begin{itemize}
+\item The selection of components (notably software components) shall be traced
+\item The integration process shall be controlled by the software
+      configuration management procedures as defined by vendor in-house (CM
+      procedures if standardized can reference the standard otherwise we
+      request a reiew of the respective CM guids may be necessary).
+\item Integration testing shall check that all the data exchanged across an
+      interface agrees with the stated acceptance criteria.
+\item Integration testing shall confirm that the control flows defined in
+      the architecture definition have been implemented.
+\item System testing shall verify compliance with system objectives, as
+      stated in the acceptance criteria.
+\item Selected components shall comply with the requirements specified in
+      the SRS (currently still not final) notably COTS requirements, kernel
+      requirements and OS requiremetns shall be satisfied.
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ To verify that the work products comply with the needs of the final CCP, a
+ use-case scenario is defined and the performance criteria layed out that are
+ to be verified by testing.
+
+\subsubsection{Use-case definition}
+
+The use-case is based on the core software components being installed on
+the target hardware in an operational manner.
+The ADECU specific peripherals are replaced by evaluation kits of the respective hardware though on the
+same interface. Acceptance is against the evaluation kits, \emph{not}
+against the target peripherals.
+
+The evaluation board is as follows:
+
+\begin{itemize}
+  \item Renesas ADAS Starter Kit.
+\end{itemize}
+
+ The evaluation boards for the reference setup are provided by Renesas.
+
+\textbf{Setup}
+
+ Basic setup of the test environment
+
+\begin{center}
+\includegraphics[width=10cm]{images/HIT_ADECU_image.eps}
+\end{center}
+
+This is an evaluation board connected to the pseudo cameras and sensors that imitate
+the behaviors of those in real cars via Ethernet,
+and to the pseudo actuators via CAN.
+The interconnect between SIL2 container and SIL0 container is constrained
+to some means of POSIX compliant IPC and shared memory.
+The former can be some open-source interface that can be accessed by applications in both containers
+via POSIX compliant system calls, such as ``veth'' connections or UNIX domain
+sockets.
+The latter is designated memory areas that can be accessed by both containers;
+some areas are constrained to be writable only by SIL2 container.
+
+All the inputs are first accepted by a safety application in the SIL2 container,
+and stored in the shared memory or sent by the IPC.
+Applications on the SIL0 container perform calculation, such as object detection,
+based on the input data provided by the SIL2 container.
+The result of the calculation is stored in the shared memory, the application
+in the SIL2 container verifies it for safety, and outputs safe directions for
+the actuators.
+
+\subsubsection{Operational Criteria}
+
+ Operational accpetance criteria are based on standard operaitonal
+capabilities of GNU/Linux with the specific extension of the MCC as well as
+the operation of the PREEMT\_RT on the Cortex A15 processor SIL2 container.
+
+  \begin{itemize}
+   \item GNU/Linux operates stable with all intended interfaces operational
+   \item Stability and performance is assessed by sucessful execution of LTP
+         in the SIL0 Container while assessing RT capabilities in the SIL2
+         container (cyclictest)
+   \item Compliance of interfaces is verified by execution of posixtest-suit
+   \item Compliance of HW interfaces is verified by operation of reference
+         boards
+   \item The COTS/Kernel requirements outlined in the section {System
+         Acceptance Test Requirements Specification}(see below) are satisfied.
+   \item Managability criteria are verified by:
+   \begin{itemize}
+    \item reinstalling the system from scratch in-house, resulting in the
+          identical system operational.
+    \item adding and removing of software packages available for ARMv7
+          architecture in the selected distribution (preferably Debian GNU/Linux
+          7.X) for the SIL0 container.
+    \item a license compliance statement and the necessary data/sources of
+          all the selected/installed/tested components is provided in some
+          form (e.g.  DVD)
+   \end{itemize}
+   \item Build, download and startup of the Linux-RTOS from source is
+         reproduced in-house.
+   \item Communication with a task-level/thread-level instance on the SIL2
+         container from GNU/Linux container is verified by exchanging data
+         via IPC.
+   \item Communication with the actuators connected to the ADECU from the
+         SIL2 container is verified by exchanging data via CAN.
+   \item Communication with the cameras and sensors to SIL0 container is
+         verified by exchanging data via Ethernet.
+   \item The overall data-flow from peripherals to an external entity
+         accessible via Ethernet/ModbusTCP can be confirmed for a simple
+         bi-directional communication (see use-case defintion) verifying
+         that the overall system is operational.
+   \item The non-interference of the SIL0 container on the SIL2 container
+         operations is verified to be bounded (compliance,interface,behavior
+         and real-time) via:
+         \begin{itemize}
+          \item kernel level tracing (SIL4DB)
+          \item rt-tests in the SIL2 container
+         \end{itemize}
+  \end{itemize}
+
+\subsubsection{Performance Criteria}
+
+The performance criteria are based on current and resonably anticipated
+performance needs of ADECU.
+Although the specific design and requirements, especially in the performance
+aspect, are not established for ADECU,
+the requirements below are tentative and subject to change in the future.
+On agreement in technical discussions in Hitachi, the final criteria
+are to be published.
+
+\textbf{Scenarios:}
+\begin{itemize}
+\item Input data:
+  The goal of this test scenario is to verify the functions of camera input and
+  control information.
+  \begin{itemize}
+  \item Camera input of 1M pixel at 20fps via Ethernet
+  \item Camera data -$>$ SIL0Container -$>$ shmem/IPC -$>$ SIL2Container -$>$ CAN -$>$ CAN Receiver
+  \end{itemize}
+\item More scenarios: TBD.
+\end{itemize}
+
+The evaluation success criteria are that all the scenarios above functionally work
+within specified times.

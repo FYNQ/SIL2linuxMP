@@ -1,0 +1,763 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=1.5cm]{logo}{images/logo}
+\logo{\pgfuseimage{logo}}
+
+\usecolortheme{ot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Introduction to IEC 61508},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={61508},%
+	pdfkeywords={61508}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Overview of 61508}
+\author{
+Nicholas Mc Guire\\
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\section{Introduction}
+
+\begin{frame}
+\frametitle{Outline}
+\begin{itemize}
+ \item Introduction to 61508
+ \item 61508 Principles
+ \item Structure of 61508
+ \item Some of 61508 Concepts
+ \item COTS/pre-existing SW
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 intro}
+
+Focus:
+
+\begin{itemize}
+\item System scope embedding functional safety
+\item Managing complexity - system context
+\item Provide Methodology of achieving tolerable risk
+\item Help you specify sound and consistent procedures
+\item Focus on generic aspects
+\item Says nothing about certification !
+\end{itemize}
+
+61508 is a basic safety standard - it is the basis for a number of application sector specific standards. No mater what derived standard you work with you should take the time to read 61508 Ed 2.
+\end{frame}
+
+\begin{frame}
+\frametitle{What is 61508 ?}
+
+A generic safety process template:
+
+\begin{itemize}
+\item procedural safety life-cylce -$>$ safety case
+\item risk based approach
+\item generic safety life-cycle specification
+\item guidance more than guide-lines. 
+\end{itemize}
+
+\sf{\emph{
+A major objective is to facilitate the development of application sector specific standards}} [61508-1 Ed 2 Introduction]
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 scope}
+
+
+\begin{itemize}
+\item Functional Safety
+\item Focus on a conceptually monolitic safety case
+\item Slanted towards systems of low complexity
+\item Targeting organisational, specification and design faults
+\item Limited considerations for human factors [61508-1 1.2 Note 2]
+\item Very limited considerations for security [61508-1 1.2 m)]
+\end{itemize}
+
+You can't "follow" 61508 - it can guide you though on your path \textbf{after you defined your path}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 constraints}
+
+
+\begin{itemize}
+\item System Level
+\item global safety context
+\item somewhat hardware centric
+\item no notion of failure mode (fail-safe/fail operational)
+\item slant towards low complexity PES
+\item must be heavily interpreted 
+\end{itemize}
+
+When you read it the first time it will seem vague, inprecise and inconsistent - and if you try to treat it as a checklist it is !
+
+\end{frame}
+\begin{frame}
+\frametitle{61508 Context}
+
+61508 - reduce risk to an acceptable level:
+
+\begin{itemize}
+\item Social
+\pause
+\item Economic
+\pause
+\item Regulatory (National)
+\end{itemize}
+
+61508 must be reinterpreted in the specific context of its application -
+don't limit this to the technical aspects only.
+
+61508 is \textbf{not} about a safety development lifecycle, it's about a
+system safety life-cycle - requirements to decommissioning.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Costs of faults}
+
+Products with a 15-30 year life-cycle
+
+\begin{itemize}
+\item Development: 20-30\%
+ \begin{itemize}
+  \item Requirements 70\%
+  \item Design 15\%
+  \item Implementation 3\%
+  \item Integration 10\%
+  \item Testing 2\%
+ \end{itemize}
+\pause
+\item Maintenance: 70-80\%
+\end{itemize}
+
+ And if you would include decommissioning some domains would have 99\% of the coste there (e.g. Nuclear Power-plants - anybody have an idea how to dismantle them ?)
+
+ side-note: 61508 can help you save costs - if applied from the very outset of your project
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Location of faults}
+
+\begin{center}
+\begin{table}
+\begin{tabular*}{10.3cm}{|p{7,2cm}|p{0,9cm}|p{0,9cm}|}
+\hline  Primary cause by phase                                 & Frequ. & \% \\
+\hline 
+{\sf Inad. functional requirements specification}       & 4        & 12 \\
+{\sf Inad. safety integrity requirements specification} & 11       & 32 \\
+\textbf{Total specification}                      & 15       & \textbf{44} \\
+\hline 
+\textbf{Total design and implementation}          & 5        & \textbf{15} \\
+\hline 
+\textbf{Total installation and commissioning}     & 2        & \textbf{6} \\
+\hline 
+{\sf Inadequate operation}                                   & 1        & 3 \\
+{\sf Inadequate maintenance}                                 & 4        & 12 \\
+\textbf{Total operation and maintenance}          & 5        & \textbf{15} \\
+\hline 
+{\sf Inadequate modification}                                & 7        & 20 \\
+{\sf Inadequate de-commissioning}                            & 0        & 0 \\
+\textbf{Total change control after commissioning} & 7        & \textbf{20} \\
+\hline 
+\end{tabular*}
+\end{table}
+\end{center}
+
+\end{frame}
+
+\section{Principles}
+
+\begin{frame}
+\frametitle{Generic Goals}
+
+\begin{itemize}
+ \item Plan A - Hazard elimination
+ \pause
+ \item Plan B - Hazard mitigation
+ \pause
+ \item Plan C - Hazard containment
+\end{itemize}
+
+\pause
+\emph{Diagnostic tests can provide significant benefits in the
+achievement of functional safety of an E/E/PE safety-related system.
+However, care must be exercised not to unnecessarily increase the complexity
+which, for example, may lead to increased difficulties in verification,
+validation, functional safety assessment, and maintenance and modification
+activities. Increased complexity may also make it more difficult to maintain
+the long-term functional safety of the E/E/PE safety-related system.}
+[61508-2 C.2 Note 2]
+
+ All of IEC 61508 and its derived standards are only Plan B (and some hints
+on Plan C)
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Tollerable Risk}
+
+\begin{verbatim}
+tolerable risk
+  risk which is accepted in a given context 
+  based on the current values of society
+\end{verbatim}
+[IEC 61508-4 Ed 2 3.1.7] [ISO/IEC Guide 51:1999, definition 3.7]
+
+ IEC 61508 can't say what your target risk goal is.
+
+\pause
+\begin{itemize}
+ \item Home accident: 1500/a (aprox)
+ \item Traffic      : 479/a (2015)
+ \item Work related : 140/a (2015)
+ \item Rail traffic : $<$ 10/a 
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Tollerable Risk}
+\begin{itemize}
+ \item reduce to atleast the specified safety target (thats what the SIL
+       level expresses)
+ \pause
+ \item reduce below the specified safety targets as far as economically
+       feasible
+ \pause
+ \item continuously strive to improve the systems safety and the
+       organisational safety capabilities.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Generic Goals}
+
+61508 states goals not methods
+
+\begin{itemize}
+ \item Structural test coverage (statements) 100 \%
+ \pause
+ \item Where 100 % coverage cannot be achieved (e.g. statement coverage of
+       defensive code), an appropriate explanation should be given
+ \pause 
+ \item 61508-7 C.5.6 Error seeding 
+ \pause
+ \item \emph{Aim: To ascertain whether a set of test cases is adequate.}
+\end{itemize}
+
+What ever you applie from any clause,subclause or notes from an annex the
+first question is what is the goal of that requiremnt/statement -$>$
+Interpretation.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Strategies as Requirements}
+
+61508 states some strategies as requirements:
+
+\begin{itemize}
+ \item Some clauses are stragey recommendations not even requirements: 
+       \sf{\emph{As far as practicable the design shall keep the safety-related 
+       part of the software simple.}}
+ \pause
+ \item Some clauses are not requiremnts at all: \sf{\emph{The overall,
+       E/E/PE system and software safety lifecycle figures are simplified views 
+       of reality and as such do not show all the iterations relating to 
+       specific phases or between phases.  Iteration, however, is an essential
+       and vital part of development through the overall, E/E/PE system and 
+       software safety lifecycles.}}
+ \pause
+ \item Some clauses are formal non-compliance waifers: \sf{\emph{Provided
+       that the software safety lifecycle satisfies the requirements of Table
+       1, it is acceptable to tailor the V-model (see Figure 6) to take account
+       of the safety integrity and the complexity of the project.}}
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Monolitic Nature of 61508}
+
+\begin{itemize}
+ \item Documented DLC
+  \begin{itemize}
+   \item tailoring
+   \item V-model
+   \item iteration
+  \end{itemize}
+ \pause
+ \item Consolidated CDP
+  \begin{itemize}
+   \item verified input/outputs for each phase
+  \end{itemize}
+\end{itemize}
+
+ Once you reached a consisten state of work (e.g. before entering service)
+your overall consolidated work-products forma a waterfall model and all the
+intermediate states are no longer visible - that ideal waterfall model is
+purlely monolitic and fits exactly one system.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mitigation by procedures}
+
+\begin{itemize}
+ \item Systematic problem
+  \begin{itemize}
+   \item We can't quantify systematic faults of HW/SW
+   \item We \textbf{can} quantify faults of Humans - which are very often systematic faults (e.g. lack of understanding, prejudice, confirmatory bias, ignorance..)
+  \end{itemize}
+\pause
+ \item The mitgation
+  \begin{itemize}
+   \item Minimize oportunity - structured organization
+   \item Manage it - structured approach that can be traced
+   \item Communicate it - open - no blame 
+   \item $2^n$ eye principle (minimum 4) at all steps
+   \item Complet,consisten -$>$ prcesses, procedures and methods
+   \item Effective, efficient -$>$ state of the art in engineering.
+   \item Add managed competence and you have IEC 61508
+  \end{itemize}
+\end{itemize}
+
+The root-cause is that our meager brains can't handle the complexity of the
+systems we are building.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 Principle}
+
+It's simple - almost trivial...
+
+Achieving and Maintaining an acceptable level of risk:
+
+\begin{itemize}
+\item Risk Assessment
+\pause
+\item Risk Elimination - Implicit !
+\pause
+\item Residual Risk Mitigation
+\pause
+\item Effective Risk Monitoring ...a bit hidden.
+\end{itemize}
+
+No system is risk free - but every system must stay in the tollerable range.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{61508 Flow}
+
+\sf{
+\begin{verbatim}
+-> Devine system
+ -> Identify potential hazards
+  -> Map to risks
+   -> Derive SIL requirement(s) for hazard mitigation
+    -> Apply appropriate methods
+     -> Deriove SIL requirement(s) for decomposition
+      -> Apply appropriate methods
+       -> Justify risk mitigation (safety case)
+        -> Monitor the system - verify your claims
+\end{verbatim}}
+
+This path is followed by all derived standards inside a framework for functional safety management. Note that it does not depend on the component being COTS/OSS or bespoke.
+
+\end{frame}
+\begin{frame}
+\frametitle{System Safety}
+
+\begin{center}
+\epsfxsize=6cm
+\epsffile{images/systemsafety.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Types of Safety}
+
+
+\begin{itemize}
+\item Inherently Safe
+\pause
+\item Reactive Safety
+  \begin{itemize}
+  \item fault detection
+  \item fault reaction
+  \item self-check requirements
+  \end{itemize}
+\pause
+\item Composite Safety
+  \begin{itemize}
+  \item fault tolerance
+  \item detectability through isolation
+  \item availability issues
+  \end{itemize}
+\end{itemize}
+
+61508 does not consider fail-safe/fail-operational - it is a very generic process. 
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Functional Safety Architecture}
+
+
+\sf{
+\begin{itemize}
+\item Redundancy/Replication
+   \begin{itemize}
+   \item 2oo2/NooM
+   \item relevance of random errors (types)
+   \item SIL level [61508-3 7.4.2.8 Note]
+   \end{itemize}
+\item Diversity
+   \begin{itemize}
+   \item types of diversity
+   \item effects of diversity
+   \item safety case based on diversity [61508-6 Appendix E]
+   \end{itemize}
+\end{itemize}}
+
+The architecture is an essential component in SW safety.
+
+\end{frame}
+
+\section{Structure}
+
+\begin{frame}
+\frametitle{61508 Structure (SW)}
+
+\begin{itemize}
+\item 61508-4 Definitions (global)
+\item Clause 5/6 Doc/Management (global)
+\item 7.1-7.5 Development of Requirements ($<$- Part 5)
+\item 7.6 Allocation of safety functions
+\item 7.10 Implementation -$>$ 61508-2,61508-3 
+\item 61508-6 guide to application of 61508-2/3
+\item 61508-7 Methods
+\end{itemize}
+
+61508 is not a simple standard as it has strong horizontal and vertical linking of clauses. You must develop \textbf{your} path !
+
+\end{frame}
+
+\begin{frame}
+\frametitle{phase structure}
+
+\begin{itemize}
+\item IEC 61508-1 Ed 2
+ \begin{itemize}
+  \item Phases 1-5 address analysis and requirements development
+  \item Phases 6-13+15 address realisation: planing, HW and SW
+  \item Phases 14-16 address operation and de-commissioning.
+ \end{itemize}
+\item IEC 61508-1 10 -$>$ 61508-2
+\item IEC 61508-1 10 -$>$ 61508-3
+\end{itemize} 
+
+Part 1 focus on the broader system aspects and supporting process, part 2 focusses on the system implementation and part 3 on software aspects.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 Structure (SW)}
+\begin{center}
+\epsfxsize=8cm
+\epsffile{61508_big.jpg}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508-3 Overview}
+
+Functional Safety of software for E/E/PES safety related systems
+
+\begin{itemize}
+\item tightly coupled to 61508-2
+\item Software is never maintained only modified
+\item anything using an OS or libraries qualifies as high-complexity
+\item \emph{"Previously developed software"} == COTS
+\item Ed 2 provides well defined routes for COTS.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508-4/5/6/7}
+
+61508 provides the methods necessary to handle COTS - notably 61508-6 Appendix E gives a COTS based SIL3 system concept overview !
+
+\begin{itemize}
+\item 4 - Definitions
+\item 5 - Guidance in assigning SIL
+\item 6 - Guidance in applying 61508-2, 61508-3
+\item 7 - Approved methodologies
+\end{itemize}
+
+The problem is that too many engineers simply do not read it - your \emph{safety} can't read it for you...
+\end{frame}
+
+\section{Concepts}
+
+\begin{frame}
+\frametitle{Safety Management}
+
+\begin{itemize}
+\item Problem: Fault -$>$ Error -$>$ Failure -$>$ Hazard -$>$ Accident
+\item 61508: Hazard identification is the key to functional safety management in 61508 and derived standards.
+\end{itemize}
+
+ The main worry of functional safety management is to preserve consistency - this is in my opinion the main reason for the dominance of the monolithic safety model. 
+
+ Humans are very bad in finding inconsistencies in compex systems - a structured and traceable aproach is currently the only defence we have.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Integrity Level (SIL)}
+
+\sf{
+Discrete level (one out of a possible four) for specifying the safety integrity requirements of the safety functions to be allocated to the E/E/PE safety related systems, where safety integrity level 4 has the highest level of safety integrity and safety integrity level 1 has the lowest
+}
+[61508-4 3.5.6]
+
+\begin{itemize}
+\item risk reduction needed to achieve acceptable risk level
+\item defined for continuous and low demand mode
+\item Note not all derived standards define SIL4 !
+\item Safety Integrity Level can be assigned by quantitative or qualitative methods [61508-5].
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety-related (component)}
+
+\begin{itemize}
+\item Safety-related electronic control system:\\
+\sf{
+Electronic control system of a machine who's failure can result in the immediate increase of the risk(s)
+}
+[62061 3.2.4]
+\item Subsystem:\\
+\sf{
+Entity of the top-level architectural design of the SRECS where a failure where a failure of any subsystem will result in the failure of a safety related control function. 
+}
+[62061 3.2.5]
+\item Module:\\
+\sf{
+routine, discrete component or a functional set of encapsulated routines or discrete components belonging together
+}
+[61508-4 3.3.6]
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Diversity}
+
+\sf{
+\begin{itemize}
+\item Types of diversity
+ \begin{itemize}
+ \item software: N-version programming
+ \item hardware: different HW-platforms
+ \item usage: diversity of access 
+ \item temporal: diversity of env-state
+ \end{itemize}
+\item level of diversity
+ \begin{itemize}
+ \item organisational 
+ \item specification (procedural vs. rule-driven)
+ \item Selection (i.e. libraries, servers)
+ \item implementation (i.e. languages)
+ \item integration (i.e. compiler, generators)
+ \end{itemize}
+\end{itemize}}
+
+Diversity can address some of the COTS worries of 61508.
+
+\end{frame}
+
+\section{COTS}
+
+\begin{frame}
+\frametitle{Options for COTS SW}
+
+\begin{itemize}
+\item 1 S Compliant development
+\item 2 S Proven in use
+\item 3 S Non-compliant development (pre-existing software)
+\end{itemize}
+
+ Note that pre-existing software does not mean pre-dating the standard but rather:
+\emph{pre-existing software:\\
+software element which already exists and is not developed specifically for the current project or safety-related system.} [IEC 61508-4 Ed 2 3.2.8]
+
+\end{frame}
+
+\begin{frame}
+
+\frametitle{Proven-in-use}
+
+\begin{itemize}
+\item Evidence - not specified clearly
+\item Route 2 S : compliance with the requirements for evidence that the equipment is proven in use [61508-2 Ed 2 7.4.2.2] 
+\item Requirements for proven in use elements [61508-2 Ed 2 7.4.10]
+\item Field experience [61508-7 Ed 2 B5.4]
+\item Proven-in-use [61508-7 Ed 2 C 2.10.1]
+\item In case of tools - "Increased confidence from use" [61508-3 A3 4b)]
+\end{itemize}
+
+Especially the derived standards have a quite varying interpretation of evidence and multiple terms for COTS. Proven-in-use is \textbf{not} going to be your main strategy for any complex component/system.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Softwares role in safety}
+\sf{
+As far as practicable the design shall minimize the safety-related part of the software.[61508-3 7.4.2.6]
+}
+
+62061 constraints on software:
+\sf{
+\begin{itemize}
+\item Architectural constraints (HW) [62061 - 6.7.6]
+\item Probability of dangerous random HW failures [62061 - 6.7.8]
+\item Requirements for systematic SIL (SILCL) [62061 - 6.7.9]
+\end{itemize}}
+
+62061 is a 61508 derivative for the Machine sector.
+
+This is well in line with 61508 Ed 2 7.4.2.13.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{previously developed software - 61508 \textbf{Ed 1}}
+\sf{
+\begin{itemize}
+\item if standard or previously developed software is to be used as part of the
+design then it shall be clearly identified. [61508-3 Ed 1 7.4.2.11]
+\item The software suitability in satisfying the specification of requirements for software safety (see 7.2) shall be justified. [61508-3 Ed 1 7.4.2.11]
+\item Suitability shall be based upon evidence of satisfactory operation in a
+similar application ... [61508-3 Ed 1 7.4.2.11]
+\item or having been subject to the same verification and validation procedures as would be expected for any newly developed software [61508-3 Ed 1 7.4.2.11]
+\item Constraints from the previous software environment shall be evaluated [61508-3 Ed 1 7.4.2.11]
+\end{itemize}}
+
+This is very strongly reflected in EN 50128 Ed 1 (Rail signaling)
+
+\end{frame}
+
+\begin{frame}
+\frametitle{previously developed software 61508 Ed 2}
+
+\begin{itemize}
+ \item \emph{Route 3 S (pre-existing software elements only): compliance with the requirements of IEC 61508-3, 7.4.2.12} [61508-2 7.4.2.2]
+ \item \emph{Route 3 S assessment of non-compliant development. Compliance with 7.4.2.13.} [61508-3 Ed 2 7.4.2.12 a)]
+ \item \emph{provide a safety manual (see Annex D of IEC 61508-2 and Annex D of this standard) that gives a sufficiently precise and complete description of the element to make possible an assessment of the integrity of a specific safety function that depends wholly or partly on the pre-existing software element.} [61508-3 Ed 2 7.4.2.12 b)]
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Route 3 S Requirements}
+
+\begin{itemize}
+\item a) documented software safety requirements 
+\item b) satisfies the objectives of 61508-3
+\item c) documented design
+\item d) evidence includes the hardware
+\item e) evidence of systematic V\&V
+\item f) side-effect freedom of dead code
+\item g) credible failures have been identified
+\item h) well defined configuration
+\item i) satisfaction of safety manual constraints
+\end{itemize}
+ Note that this is really \textbf{very much} simplified - more on this later
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 Ed2 Concluding Remarks}
+
+\begin{itemize}
+ \item Read it first - take your time
+ \item How: 
+  \begin{itemize}
+   \item part 1 (with part 4 and 7 on your desk) 
+   \item part 5  
+   \item part 2 (with part 4,7 and 1 on your desk) 
+   \item part 3 (with part 4,7 and 1 on your desk) 
+   \item part 6 
+  \end{itemize}
+ \item Make sure all engineers involved in the safety related project read it (CM, QA, testers, coders, managers, piza-deliverer...)
+\end{itemize}
+
+ The big problem - no fast route into 61508 - if you don't have the time in your plan - don't do safety.
+  
+\end{frame}
+
+\end{document}

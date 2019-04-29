@@ -1,0 +1,1450 @@
+
+May 1 
+  mail: sprase,rt
+       Apr 30 josh@joshtriple "[PATCH] sparse/parse.c: ignore hotpatch
+         attribute" - looks like implicitly ignoring new attribute is off the
+         table (good !) - thread added to tools,spars.
+       Nathan Sullivan "softirq behavior during a UDP flood" - livelock on 
+         zynq (3.14 rt kernel) - added to rt,sil2 - forwarded on to
+         m.auchmann
+
+  Cont. kernel cleanup patches
+  * API consolidation                                                           
+    192.168.1.35:~/cocci/completion/API_conformance/signed_return/sh_flctl
+      0001-mtd-sh_flctl-fixup-wait_for_completion_timeout-retur.patch
+      0002-mtd-sh_flctl-fix-allignment-of-function-argument.patch
+      0003-mtd-sh_flctl-remove-unused-variable-and-assignment.patch
+    need a SH toolchain for this one
+    crosstools-ng from git://crosstool-ng.org/crosstool-ng
+    Build (top level README)
+      ./bootstrap
+      mkdir ~/tools/
+1:    ./configure --prefix=$HOME/tools
+      make 
+      make install
+        see: docs/2 - Installing crosstool-NG.txt
+      sudo cp /home/hofrat/git/crosstool-ng/ct-ng.comp /etc/bash_completion.d/ 
+      export PATH=~/tools/bin:$PATH (added to .bashrc)
+      cd ~/tools/
+      mkdir ct
+      cd ct
+      ct-ng menuconfig 
+        -> Operating System -> Linux (default was bare-metal)
+        -> Target options -> SH4
+        -> glibc version (2.13) (for wheezy)
+        -> gcc version (4.7.2)
+TODO: most cases "HELP" is
+<snip>
+ There is no help available for this option.
+<snip>
+      ct-ng list-samples ...sh4-unknown-linux-gnu
+      ct-ng build sh4-unknown-linux-gnu
+        libcloog build failure -> apt-get install libcloog-ppl-dev
+                                  apt-get install libcloog-isl-dev
+        needs cloog 18.0 or 18.0.1 but libcloog-isl-dev is 0.17 !
+        resetting to 1.9.2
+          git reset --hard crosstool-ng-1.0.2
+          make distclean
+          goto 1 
+    export PATH=/home/hofrat/x-tools/sh4-unknown-linux-gnu/bin/:$PATH
+    cd ~/git/linux-next/
+    make sdk7786_defconfig ARCH=sh
+    make ARCH=sh CROSS_COMPILE=sh4-unknown-linux-gnu-
+<snip>
+sh4-unknown-linux-gnu-gcc: error: command line option '-m4-nofpu' is not
+supported by this configuration
+<snip>
+  REF: https://www.kernel.org/pub/tools/crosstool/
+  list of crosstools for kerenel and packages
+  e.g. for SH$ https://www.kernel.org/pub/tools/crosstool/files/bin/i686/4.6.3
+               /i686-gcc-4.6.3-nolibc_sh4-linux.tar.bz2
+  installed in 192.168.1.35:~/tools/kernel.org
+               note: these are 32bit tools 
+TODO: add to tools selection cadidantes !
+      -> ATC_Distribution ?
+  patches compile tested and submitted.
+  finding: unused variable -> removed.
+
+  TIP_Task1 cont.
+    requirements cleanup
+    TIP_Task1/Init_SRS/KernelGeneric.txt merging cont.
+      Network and Modules reviewed and added.
+    updated pm/pm_docs/SRS/Requirements.tex                                     
+
+ TIP Task 6 cont.
+  Namespaces: https://lwn.net/
+   notes for part 3 added to
+    doc/investigation/TIP_Task6/ns.notes.txt
+
+ Background: review of 61508-7 C.5.8 Structure-based testing (MCDC
+             discussion with Mandar) and notably the notes on Rigor:
+<snip>
+Measures of code coverage will vary as follows, depending upon the level of
+rigour required. In all cases, 100 % of the selected coverage metric should 
+be the aim; if it is not possible to achieve 100 % coverage, the reasons 
+why 100 % cannot be achieved should be documented in the test report (for
+example, defensive code which can only be entered if a hardware problem 
+arises).
+<snip>
+  So basically we should be good with GCOV even for those parts of error
+  handline that is not covered. FTRACE seems suitable for "Entry point"
+  and "Basis path" - an argument for "data flow" will be needed
+
+  MCDC Structural test coverage (conditions, MC/DC) 100 %** C.5.8 R R R HR
+
+  so not an issue - only HR for SIL4 ! and since we can target 7a/7b which
+  are HR for SIL2 this should be covered.
+
+  Cleanup of slides from April 29 Arch discussion
+    added all figures and extended arch samples by arch5 (multiple cores in 
+    once container).
+    dumped all the images files currently in use all over the place into
+      shared/images 
+TODO: add in some of the missing figure sources !
+
+May 2
+
+  mail: gcc-help
+    Laurent Pinchar - review notes on "mtd: sh_flctl: " dmeaengin_submit()
+      is not side-efct free ... and the return value might be fixed up while
+      at it as well. V2 fixed up and resent
+    Mikael Petterss - gcc/clang double to 64bit uint conversion issue -
+      looks like a false negative in clang. added to gcc-help,tools
+  
+  Cont. kernel cleanup patches
+  * API consolidation - brainded bug dmaengin_submit() kind of obviously
+    is not side-effect free - fixed up V2 as suggested by Laurent Pinchar
+    192.168.1.35:~/cocci/completion/API_conformance/signed_return/sh_flctl
+      0001-mtd-sh_flctl-let-flctl_dma_fifo0_transfer-return-0-o.patch
+      0002-mtd-sh_flctl-drop-unused-variable.patch
+      0003-mtd-sh_flctl-fix-function-parameter-alignment.patch
+      0004-mtd-sh_flctl-fix-wrapped-condition-alignment.patch
+    192.168.1.35:~/cocci/event/API_conformance/HZ_dependent/hid-lg/
+      0001-HID-make-timeout-HZ-independent.patch submitted.
+
+   cocci-script:
+    - API verification scriptscleanup 
+      fixing false positive in check_HZ_dependent.cocci
+      no false positives now
+      new finding: drivers/scsi/qla2xxx/tcm_qla2xxx.c
+        ./drivers/scsi/qla2xxx/tcm_qla2xxx.c:522:2-29: WARNING: timeout is
+           HZ dependent
+   - API compliance testing for event interface started.
+     src/tools/cocci/API_compliance/event/check_HZ_dependent.cocci
+	./sound/arm/pxa2xx-ac97-lib.c:69:5-23: WARNING: timeout is HZ dependent
+	./sound/arm/pxa2xx-ac97-lib.c:69:5-23: WARNING: timeout is HZ dependent
+	/sound/arm/pxa2xx-ac97-lib.c:106:5-23: WARNING: timeout is HZ dependent
+	/drivers/staging/fwserial/fwserial.c:1347:8-40: WARNING: timeout is HZ dependent
+	./drivers/video/fbdev/tmiofb.c:379:7-39: WARNING: timeout is HZ dependent
+	./drivers/misc/genwqe/card_ddcb.c:1200:8-40: WARNING: timeout is HZ dependent
+ 
+     src/tools/cocci/API_compliance/event/check_HZ_dependent.cocci
+     cocci for typechecking - playing with simple type checking scripts
+       check_for_nonbool.cocci works fine 
+       but generalization of this via python comparison is slow (but finds
+         a lot ! -> check_for_signature_return_match.cocci
+         2319 findings - a few checked - looks like its working !
+     added to
+     src/tools/cocci/API_compliance/typechecking/
+     (probably this should go somwhere else ?)
+
+  Cgroup Verification:
+    code-reading notes
+      CSS -> Cgroup Subsys State
+      ida as in ida_simple_get -> ID Allocate
+      idr as in idr_max -> ID Radix (reference to the radix structure used) 
+
+May 3
+
+  mail:
+
+bseq: kernel/sched/core:tg_set_rt_bandwidth
+      looks like a cadidate for a bseq lock !
+
+  review of automatic typeconversions found in core parts:
+    /kernel/sched/core.c:7758 return of wrong type
+       sched_group_set_rt_period is called in one place at 
+       kernel/sched/core.c:cpu_rt_period_write_uint:8318
+<snip>
+static int cpu_rt_period_write_uint(struct cgroup_subsys_state *css,
+                                    struct cftype *cftype, u64 rt_period_us)
+{
+        return sched_group_set_rt_period(css_tg(css), rt_period_us);            
+}
+<snip>
+
+       here rt_period_us is automatically type converted to long and then cast 
+       back to u64 in sched_group_set_rt_period which should be equivalent to 
+       simply passing it as u64 and dropping the cast.
+
+<snip>
+static int sched_group_set_rt_period(struct task_group *tg, long rt_period_us)  
+{
+        u64 rt_runtime, rt_period;
+
+        rt_period = (u64)rt_period_us * NSEC_PER_USEC;
+        rt_runtime = tg->rt_bandwidth.rt_runtime;
+
+        return tg_set_rt_bandwidth(tg, rt_period, rt_runtime);
+}
+<snip>
+      0001-genirq-fix-unecessary-automatic-conversion.patch
+      0001-genirq-fix-type-inconsistency.patch
+      0001-sched-core-remove-unnecessary-down-up-conversion.patch
+
+    initialized tree in doc/verification/kernel/
+      for verification testing results and reports
+      indexed and linked
+TODO: move the patches from 214 
+TODO: Table B.9 4 "Parameter number limit / fixed number of subprogram
+      parameters" -> C.2.9
+
+
+  TIP_Task1 cont.
+    requirements cleanup
+    TIP_Task1/Init_SRS/KernelConfig.txt merging started
+      basic config requirements added.
+      updated some verification requirements
+      refs still incomplete.
+    updated pm/pm_docs/SRS/Requirements.tex                                     
+    figure location changed ?
+    -> updated Introduction.tex figures and table (numeric req ranges)
+
+  TIP_Task2 cont.
+    added 61508-1 7.2 maping to High-Level_Req for the Use-case to
+    doc/investigation/TIP_Task2/High-Level_Req
+    (intput to ARTech workshop end of May)
+
+May 4 nop
+
+mail: 
+     Laurent Pinchar "[PATCH 2/4] mtd: sh_flctl: drop unused variable" -
+       need another fixup round.
+<snip>
+I would rephrase the commit message to avoid mentioning shdma_tx_submit() as
+that's not relevant. Something like "dmaengine_submit() returns the assigned
+cookie but this is not used here so the variable and assignment can be
+dropped."
+<snip>
+     Vinod Koul "[PATCH 4/4] mtd: sh_flctl: fix wrapped condition alignment"
+       coding style issue - answered by Joe Perches - added to kernel.
+     Tilmann.Ochs@bm "AW: minimum services" 
+<snip>
+https://www.autosar.org/fileadmin/files/releases/4-2/software-architecture/general/auxiliary/AUTOSAR_EXP_FunctionalSafetyMeasures.pdf
+<snip>
+       base ref - safety function of AUTOSAR
+     Darren Hart "SIL2LinuxMP launch and Intel CPU" - discussion -> GA May
+       21 - added to sil2
+
+May 5
+
+mail: next, cocci
+      john.hubbard@gmail.com "[PATCH] watchdog: Fix a watchdog crash in some
+        configurations" - WDT crash for "CONFIG_NO_HZ_FULL set, and
+        CONFIG_NO_HZ_FULL_ALL *not* set" - not critical as it crashes in
+        lockup_detector_init(). added to sil2, nexto
+      Mathieu Poirier <mathieu.poirier@linaro.org> "Coresight tree to -next
+        please" (drivers/hwtracing/coresight) request for inclusion in
+        linux-next, added to next,sil2
+TODO: check out coresight capabilities for verification 
+      tip-bot for Nicholas Mc Guire <tipbot@zytor.com> "[tip:irq/core]
+        genirq: Fix unnecessary automatic type conversion" and
+        "[tip:irq/core] genirq: Fix type inconsistency" - signed off and queued
+        added to kernel.
+      Andy Whitcroft "[PATCH RFC] checkpatch: flag split arithmetic
+        operations with CHECK" - pointers to debuggin of checkpatch
+        added to tools
+      Joe Perches "[PATCH RFC] checkpatch: flag split arithmetic
+        operations with CHECK" - ref to placement - added to tools.
+      Julia Lawall "Re: [Cocci] [PATCH RFC] Coccinelle: Check for return not 
+        matching function signature" - review notes and significant
+        improvements - my cocci script missed 90% of the cases !!
+        updated - not yet sure which version is better.
+        added to tools,cocci
+
+  TIP Task3: subtaks 1 tools
+  coccinelle notes:
+   ... S ... vs <... S ...> exactly one in each of the basic block vs any number
+   <... S ...> vs <+... S ...+> any vs atleast one on every non-error
+TODO: this really needs clarification - too stupid to figure it out
+  A few documented examples:
+    http://home.regit.org/technical-articles/coccinelle-for-the-newbie/
+  Started src/tools/cocci/basics/ - time for a writeup...
+    typechecking scanner sent out for review 
+    added to;
+      src/tools/cocci/API_compliance/typechecking
+      0001-Coccinelle-Check-for-return-not-matching-function-si.patch
+      indexed and linked.
+      posted - fixes from Julia lawal - 25146 cases in the kernel...
+    script cleanup:
+      src/tools/cocci/braindead/condition_with_no_effect.cocci
+      testcase condition_with_no_effect_test.c
+      linux-kernel core - only in arch/sh
+<snip>
+        } else if ((pc & 1) == 0) {
+                /* SHcompact */                                                 
+                /* TODO : provide handling for this.  We don't really
+                 * support user-mode SHcompact yet, and for a kernel fault,
+                 * this would have to come from a module built for SHcompact.
+		 */
+                return -EFAULT;
+        } else {
+                /* misaligned */
+                return -EFAULT;
+        }
+<snip>
+       fs/kernfs/file.c:
+<snip>
+         * Both paths of the branch look the same.  They're supposed to
+         * look that way and give @of->mutex different static lockdep keys.
+         */
+        if (has_mmap)
+                mutex_init(&of->mutex);                                         
+        else
+                mutex_init(&of->mutex);
+<snip>
+      so these are legal (because documented and meaningful) case
+      the rest is in drivers ...and some looks quite bad :)
+  git note:
+<snip>
+get_maintainers.  It's irrelevant to Coccinelle, but I use the option
+--git-min-signatures 50000 to only sent the patch to the maintainers, not
+to the recent contributers for the given files.
+<snip>
+
+  checkpatch:
+    0001-checkpatch-test.patch - testpatch to show that
+      leading && are not being flagged.
+<snip>
+commit d1fe9c099cecc6e49324355f1b15573e9dbbe0f9
+Author: Joe Perches <joe@perches.com>
+Date:   Fri Mar 23 15:02:16 2012 -0700
+
+    checkpatch: add some --strict coding style checks
+    
+    Argument alignment across multiple lines should match the open
+    parenthesis.
+    
+    Logical continuations should be at the end of the previous line, not the
+    start of a new line.
+    
+    These are not required by CodingStyle so make the tests active only when
+    using --strict.
+<snip>
+TODO: mandate the use of --strict !
+    added case for split arithmetic expression
+     initialized src/tools/checkpatch/CHECK/
+     added 0001-checkpatch-flag-split-arithmetic-operations-with-CHE.patch
+     indexed and linked. 
+    Debugging of checkpatch.pl
+      scripts/checkpatch.pl --strict --debug values=1 -f test.c
+      see: sub annotate_values
+      E indentation
+      V func|variable names
+      T type
+      N ??
+      C ??
+      B Binary operator
+      U Unary operator
+      c Cast
+    e.g.
+<snip>
+Lin# 
+15 > .  x = y - x 
+15 > EEEVVNNVVNNTTT
+15 >  ________B____
+
+TODO: once this is clarified move it all to doc/investigation/... somewhere.
+
+May 6 (late start - lectures)
+
+mail: cocci
+
+  TIP Task6:
+    running cocci scripts on core componenents
+     kernel
+     glibc-2.9
+     busybox-1.2.2.1 
+    versions are random for now - get the tools owrking first
+    first results added in:
+      doc/investigation/TIP_Task6/components/param_cmp
+      indexed and linked. no real suprises here.
+    
+  meeting with georg
+   CM report
+   .tex template/cleanup issues
+   minimal container demo/prototype and iproute2 issues
+
+  frama-c metrics
+   simple examples working (cil)
+   kernel code - problems with include
+   reviewing mailing list etc.
+   TODO: https://forge.ispras.ru/projects/astraver/wiki
+     looks like a coherent tool setup for the kernel
+  formal-methods general for GNU
+   http://www.gnu.org/software/hurd/open_issues/code_analysis.html
+TODO: see what can be applied resonably well for metrics.
+
+May 7
+
+mail: gcc-help, next
+      To gcc-help - "-fdirectives-only question" - added to sil2
+      Jiri Kosina "[PATCH] HID: make timeout HZ independent" applied for 4.2
+        added to kernel.
+      Brian Norris "[PATCH 1/2 RESEND] mtd: fsmc_nand: fix handling of
+        wait_for_completion_timeout return value" - Applied to l2-mtd.git
+        added to kernel
+      James Hogan "[BUG ?] MIPS: KVM: condition with no effect" - feedback
+        on reported bug - seems like it is actually a type bug. - patch sent.
+      Build bot for M "next-20150507 build: 0 failures 42 warnings
+        (next-20150507)" added to sil2
+      TO: broonie@kernel.org "Build bot data" - request to access build-bot
+        data for trending sent. - added to sil2
+      Mark Brown "Re: Build bot data" - ref to kernel.org test-bot folks
+        info@kernelci.org - added to sil2
+      Kevin Hilman "Re: Build bot data" data is on-line at
+        http://storage.kernelci.org/next/ - basically they would
+        collaborate - added to sil2
+
+
+  TIP Task6:
+   results categorization - gave up automation - lots of manual
+      work needed.
+   added to doc/investigation/TIP_Task6/components/type_cmp/
+   completion fixup patch for type missmatch added to 
+     src/tools/cocci/API_compliance/typechecking/completion/
+     src/tools/cocci/API_compliance/typechecking/workqueue/
+     indexed and linked.
+  
+  Cont. kernel cleanup patches
+   MIPS KVM bug fix patch compile testing
+   (malta does not seem to compliel for 4.1)
+   compile testing with msp71xx_defconfig
+     findings: unused variable
+       -> actually missing error recovery !
+          patch RFC sent.
+
+May 8
+
+mail: cocci, gcc-help, next
+      Kevin Hilman "Re: Build bot data" - ref to 0day build
+        Fengguang Wu at Intel - added to sil2
+TODO: contact 0day build people
+      tip-bot for Nicholas Mc Guire <tipbot@zytor.com> " [tip:sched/core]
+        sched/core: Remove unnecessary down/up conversion" - added to kernel.
+      Daniel C. Klaue "long long bitfield layout (i686-linux-gnu)" - will 
+        cross 4/8 byte boundaries - so no "natural alligment" as SysV
+        ABI for i386 defines - added to gcc-help, tools
+      N?lte, Bernhard "Coordination of first workshop" - mid-end september
+        doable - August not doable (shool hoidays) -> sil2
+      James Hogan "[PATCH RFC] MIPS: KVM: role back pc in case of 
+        EMULATE_FAIL" review notes - fixed up patch and reposted.
+        added to kernel.
+
+  Admin: flight for Japan booked
+TODO: hotel.
+
+  Typechecking of functions
+    type.cocci - partially working but the rules are not
+                 really disjoint - to stupid for this one
+                 -> posted to cocci list. 
+    busybox is working
+    testing on the kernel tree - no db interface yet.
+  
+  Cont. kernel cleanup patches
+   MIPS KVM buildwarning fix patch compile testing
+     0001-MIPS-KVM-fix-unused-variable-build-warning.patch
+     added to src/tools/cocci/braindead/mips-kvm
+    
+<snip>
+[6150811.200973] EXT4-fs (sdb3): last error at time 1405695617:
+ext4_lookup:1047: inode 41819
+[6237301.535362] EXT4-fs (sdb3): error count since last fsck: 16
+[6237301.535370] EXT4-fs (sdb3): initial error at time 1405695617:
+ext4_lookup:1047: inode 41819
+[6237301.535372] EXT4-fs (sdb3): last error at time 1405695617:
+ext4_lookup:1047: inode 41819
+[6323791.869761] EXT4-fs (sdb3): error count since last fsck: 16
+[6323791.869769] EXT4-fs (sdb3): initial error at time 1405695617:
+ext4_lookup:1047: inode 41819
+[6323791.869771] EXT4-fs (sdb3): last error at time 1405695617:
+ext4_lookup:1047: inode 41819
+[6410282.204186] EXT4-fs (sdb3): error count since last fsck: 16
+[6410282.204193] EXT4-fs (sdb3): initial error at time 1405695617:
+ext4_lookup:1047: inode 41819
+[6410282.204196] EXT4-fs (sdb3): last error at time 1405695617:
+ext4_lookup:1047: inode 41819
+<snip>
+ HD seems to be blowing up real slow... 
+
+May 9
+
+mail: cocci,gcc-help
+      Julia Lawall "[Cocci] Installing Coccinelle 1.0.0 on Ubuntu 14.04" 
+        known install problem - therad added to tools,cocci
+TODO: add note that in server setup !
+      Andrew Haley "Re: gcc: why is "abcdef"[3] not a constant (error:
+        initializer element is not constant)"
+<snip>
+> gcc has many extensions, and there's no reason it couldn't add this
+> one, which I agree would be useful.
+
+I think you'll find there are not many recent ones.  We're a lot less
+eager to add nonstandard extensions to GCC than we were in the past.
+<snip>
+        thread added to tools,gcc-help
+      sig-safety-critical@fsfeurope.org "Welcome to the
+        "Sig-safety-critical" mailing list" - seems like I finally made it
+        on to that list.
+TODO: how to coordinate with FSFE ?
+
+  Background:
+    basic coccinelle examples
+    added src/tools/cocci/basics/switch/*
+      different filters for switches
+    ran it on the entire kernel
+      2240 findings - some in the core
+        (but those that I checked looked okk)
+      added scan of 4.1-rc2 to
+       src/tools/cocci/basics/switch/match_no_default_present.cocci.log
+    simple filters added to
+      src/tools/cocci/basics/simple
+    simple if case - turns out not to be that simple due
+      to standard.iso !
+      solution and test-case added to
+        src/tools/cocci/basics/if/
+      description in:
+        src/tools/cocci/basics/if/ifonly.txt 
+        not indexed/linked - waiting for feedback on the list
+        this might be plain wrong :)
+      https://lwn.net/Articles/315686/
+        notes in src/tools/cocci/basics/LWN_315686_nots.txt
+      wget http://www.emn.fr/z-info/coccinelle/ols07-padioleau.pdf
+        notes in src/tools/cocci/basics/ols07-padioleau_notes.txt
+        up to section 3.2
+ 
+  Basic processes - Working instructions
+    added
+    pm/working_instructions/Build_setup_guide.txt
+    indexed and linked
+    testing on 192.168.1.231
+    checking if the match_no_default_present.cocci script works on 1.0.0
+      as it was reported not to work (I was still on -rc23)
+
+May 10
+
+mail: cocci, gcc-help, frama-c
+  Julia Lawal "[Cocci] Data provided by position variables" - discussion
+    about SmPL infos - man Coccilib (installed by default)
+    suggested rather than additional infos built in. added to cocci
+  Fabio Estevam "[Cocci] [PATCH *" - may cleanups in the cocci files - so
+    typos,formating and language here is also being reviewed !
+    added to cocci
+  May 9 Victor Rodrigue "Problem building kernel 4.0 with gcc5 Werror"
+    looks like gcc5 will need a type cleanup anyway ! added to
+    tools,gcc-help
+  To: Laurent Pinchart "Re: [PATCH 2/4] mtd: sh_flctl: drop unused variable"
+    dmaengine API requirements interpretation and error checki scan over
+    kernel submitted for review.
+  Julia Lawall "type mismatch" - case of accidentally working (void *) cast
+    that depends on the position in the struct !! BAD
+    added to cocci, tools, sil2
+  David A. Wheeler "Re: [Frama-c-discuss] Simplify prover instalation
+    problem" - some notes on differeces of proovers and recommendations
+    why to use Simplify *and* e.g. CVC4 - thread added to tools, frama-c
+  May 10 Julia Lawall "Re: [Cocci] Question about the use of "...when !=" in
+    SmPL" - false postivie fix for the switch case 
+      in parsing_c/control_flow_c_build.ml - added too tools, cocci
+  Joe Perches "Re: [PATCH RFC V2] checkpatch: flag split arithmetic
+    operations with CHECK" - nop V2 does not do it - need another rewrite
+    (unless they really go for the full-featured version in which case I'm 
+     probably out :) - added to tools, kernel
+
+ 
+  checkpatch V2:
+    patch to flag split arithmetic ops
+    got lost with perl regex - had to read-up on this - this seems like
+      a sufficient summary - atleast for this job:
+      http://www.troubleshooters.com/codecorn/littperl/perlreg.htm
+    problem - leading * fixed by checking against checkpatch type
+      field
+    V2 added to
+      src/tools/checkpatch/CHECK/V2_0001-checkpatch-flag-split-arithmetic-operations-with-CHE.patch
+    patch submitted and updated src/tools/checkpatch/CHECK/mail.
+      V2 won't do it either ... lets see where the discussion goes.
+
+  Background:
+    doc review:
+      wget http://www.emn.fr/z-info/coccinelle/ols07-padioleau.pdf cont.
+        notes in src/tools/cocci/basics/ols07-padioleau_notes.txt
+        up to  3.2.4 Sequences
+    src/tools/cocci/basics/switch/find_missing_default.cocci (Julia Lawal)
+      added - this is simpler and uses positional variable inheritance 
+      rather than conditional execution of the script.
+      some experimenting with inheritnace - see dmaengine patch rules
+      attempts (which are not yet clean)
+
+  API cleanup cont.
+    dmaengine error handling - this is fallout form the dicsussion of the
+      patches for sh_flctl - problem seems to be quite generic !
+    added scanners to
+      src/tools/cocci/dmaengine
+        scanner: check_dmaengine_submit_return.cocci
+        results for 4.1-rc2: check_dmaengine_submit_return.cocci.log
+      indexed and linked 
+
+  TIP_Task2 cont.
+    added 61508-1 7.3 maping to High-Level_Req for the Use-case to              
+    doc/investigation/TIP_Task2/High-Level_Req
+    7.3.2.5 TODO "types of initiating events"
+    (intput to ARTech workshop probably early June...)
+
+May 11
+
+mail: kernel-janitors, cocci
+      Lukas.Bulwahn "Showcase f?r cgroup Nutzung" - first results available
+        at https://github.com/bmwcarit/dpc. added to sil2
+      Dan Carpenter "Re: type mismatch"
+<snip>
+struct foo {
+        int one, two, three;
+        whatever;
+};
+
+memcpy(&foo.one, src, sizoef(struct foo));
+<snip>
+       more type ugliness in the kernel to scan for. 
+       Dan just sent a correction - its not that common (mainly in the
+         emulex code) - but the three cases found need a fi anyway.
+       Julia Lawall "Re: type mismatch" - fix for simple scanner - check for
+         sizeof(T) not only sizeof(s) begin passed -> 3 findings vs only 1.
+         added to cocci - updated src/tools/cocci/basics/simple/
+TODO: send out patches.
+       Jiri Slaby "Re: [PATCH] livepatch: match return value to function
+         signature" - Reviewed by - seems that in core code this goes *much*
+         faster (good) - added to kernel.
+       ZhouYuan "[Cocci] Question on dealing with parameters and arguments"
+         type checking of parameters being passed to functions
+         thread added to cocci.
+       N?lte, Bernhard "AW: start of SIL2LinuxMP" - first workshop time
+         window set to :
+           primary: Sep 22-25
+           secondary: Sep 29 Oct 2
+TODO: send out/coordinate with Carsten
+       Josh Poimboeuf "Re: [PATCH] livepatch: match return value to function
+         signature" - Ack'ed - added to kernel
+ 
+  TIP Task6: 
+  type missmatch cleanup 
+  doc/investigation/TIP_Task6/components/type_cmp/kernel_core:
+  bool != struct kobject *, ./kernel/livepatch/core.c:131 WARNING: return of wrong type
+  git blame -L 125,135 kernel/livepatch/core.c
+   ...
+   b700e7f0 (Seth Jennings 2014-12-16 11:58:19 -0600 131)  return klp_root_kobj;
+   ...
+  git log b700e7f0
+   very large patch - not much of an explainatino for this
+   particular line:
+    -> patch prepared.
+     patch submitted
+     added to
+       src/tools/cocci/API_compliance/typechecking/livepatch/
+       0001-livepatch-match-return-value-to-function-signature.patch
+   ref: https://gcc.gnu.org/gcc-5/changes.html
+     indexed and linked. 
+  ./kernel/rcu/tree.c:3538 WARNING: return of wrong type
+                    int != bool,
+
+    as the description of rcu_cpu_has_callbacks() states:
+    " * Return true if the specified CPU has any callback...."
+    this probably should be a bool
+    All (3) call sites are conditions and are treating it as boolean.
+     patch submitted
+     added to
+       src/tools/cocci/API_compliance/typechecking/rcu/
+       0001-rcu-change-function-declaration-to-bool.patch
+       -> V2 fix commit message as requested by Josh Triplett
+         V2_0001-rcu-change-function-declaration-to-bool.patch
+         again reveiw comments within hours...
+         -> V3 fix commit message again :)
+         Josh was ok with V3 Steven is still not happy... one more 
+         -> V4 sent out with ref to origin of problem.
+    fix fallout from compile testing
+<snip>
+  CHK     include/config/kernel.release
+  CHK     include/generated/uapi/linux/version.h
+  CHK     include/generated/utsrelease.h
+  CHK     include/generated/bounds.h
+  CHK     include/generated/asm-offsets.h
+  CALL    scripts/checksyscalls.sh
+  CC      kernel/rcu/tree.o
+kernel/rcu/tree.c:223:15: warning: no previous prototype for
+'rcu_rnp_online_cpus' [-Wmissing-prototypes]
+<snip>
+  
+
+  some git cleanup - getting a bit messy...
+    sent pull request 50 commits ahead of HEAD now.
+
+  kernel API cleanup cont.
+    infiniband eHCA - powerpc64 
+      gcc 4.6.3 fails -> upgrading to 4.8.0
+      ...doh - its a union - patch is complete nonsense...
+      lets see how long it takes for them to flag this ...
+
+  Background:
+    doc review:
+      wget http://www.emn.fr/z-info/coccinelle/ols07-padioleau.pdf cont.
+        notes in src/tools/cocci/basics/ols07-padioleau_notes.txt
+        up to section 4.0
+          src/tools/cocci/basics/open/check_open_checked2.cocci + open3.c
+          example added - not yet indexed and linked.
+  
+  TIP_Task1 cont.
+    requirements cleanup
+    TIP_Task1/Init_SRS/KernelConfig.txt merged the current state
+      initrd/verification and selftest missing.
+      refs still incomplete.
+    updated pm/pm_docs/SRS/Requirements.tex                                     
+    figure location changed ?
+      problem with sil2_min_map.png - fusses about not
+      being able to determine size - tools incompatibility ?
+
+May 12
+
+mail: next,
+      Jiri Kosina "[PATCH] livepatch: match return value to function
+        signature" - applied to  for-4.2/upstream - added to kernel
+      Doug Ledford "[PATCH] IB/ehca: use correct destination for memcpy" 
+        applied - added to kernel
+      Build bot - tree for linux-next today - moved all build bot messages
+        to bot folder.
+      Apr 10 Paul E. McKennep "Re: [PATCH V2] rcu: change function
+        declaration to bool" 
+<snip>
+ I queued V4 with Josh's Reviewed-by.
+<snip>
+        added to kernel
+      Daniel Thompson "Re: [PATCH] kdb: match return value to function
+        signature" - review notes need to fix up comment - V2 sent - added
+        to kernel.
+  
+  TIP_Task2 cont.
+    7.3.2.5 "types of initiating events"
+    added 61508-1 7.4 maping to High-Level-Safety_Req for the Use-case to
+    doc/investigation/TIP_Task2/High-Level-Safety_Req 
+     -> defered to High-Level-Safety_Req 7.4.1.1/2/3 as that
+        is actually the output of the HAZOP in 7.4.1.2
+    (intput to ARTech workshop)
+TODO: locate proper IEC standard for HAZOP
+TODO: clarify HAZOP result policy -> (61508-1 Ed 2 7.4.2.11) - proposal
+      CI: HAZOP-SIL2-PARTNERNAME -> non-public doc.
+    Overall process structuring
+<snip>
+7.1.4.4 Each phase of the overall safety lifecycle shall be divided into 
+        elementary activities with the scope, inputs and outputs
+        specified for each phase.
+<snip>
+TODO: translate 61508-1 7.1.X into a process specification template.
+
+
+  Tools: xmllint (for pm/other/html_files_must_pass_xmllint.sh) 
+TODO: xmllint -> libxml2-utils
+      add to list of packages on development env !
+<snip> 
+root@debian:~# apt-get install libxml2-utils
+Reading package lists... Done
+Building dependency tree       
+Reading state information... Done
+The following packages were automatically installed and are no longer
+required:
+  libgmp3-dev libppl0.11-dev
+Use 'apt-get autoremove' to remove them.
+The following NEW packages will be installed:
+  libxml2-utils
+0 upgraded, 1 newly installed, 0 to remove and 180 not upgraded.
+Need to get 96.7 kB of archives.
+After this operation, 151 kB of additional disk space will be used.
+Err http://security.debian.org/ wheezy/updates/main libxml2-utils amd64
+2.8.0+dfsg1-7+wheezy2
+  404  Not Found [IP: 212.211.132.250 80]
+Failed to fetch
+http://security.debian.org/pool/updates/main/libx/libxml2/libxml2-utils_2.8.0+dfsg1-7+wheezy2_amd64.deb
+404  Not Found [IP: 212.211.132.250 80]
+E: Unable to fetch some archives, maybe run apt-get update or try with
+--fix-missing?
+<snip>
+   ? huh ? clarify
+
+  TIP Task6: 
+  type missmatch cleanup 
+  doc/investigation/TIP_Task6/components/type_cmp/kernel_core:
+  unsigned long != long, ./kernel/debug/kdb/kdb_support.c:611 WARNING: return of wrong type
+  added to 
+  src/tools/cocci/API_compliance/typechecking/kdb/mail
+    0001-kdb-match-return-value-to-function-signature.patch
+    patch submitted
+    indexed and linked
+    -> Daniel Thompson - unhappy with my comment reformating
+       V2_0001-kdb-match-return-value-to-function-signature.patch
+       sent out.
+  fixing up fallout 
+    0001-kdb-fix-Wsign-compare-build-warnings.patch
+    patch submitted.
+    notes and why the 4th finding is not fixed added to
+      src/tools/cocci/API_compliance/typechecking/kdb/mail
+      section findings:
+      interesting c99 6.5.3.4 says sizeof() is an unsigned int of  size_t
+
+  enum treatement
+    c99 6.7.2.2 - enumeration specifiers 
+      -4 "Each enumerated type shall be compatible with char, a signed
+          integer type, or an unsigned integer type. The choice of type is
+          implementation-defined"
+      gcc 4.7 -> __builtin_types_compatible_p(typeof(bar), unsigned int) == 1
+        so enums are unsigned int (which makes sense but wonder why they are
+        not size_t ?)
+        see: gcc manual "6.54 Other built-in functions provided by GCC"
+
+  Politics: 17:00-18:00 AGL phone meeting on how LF and OSADL can collaborate
+    on functional safety issues - basically sounded good to me.
+
+ Cont. kernel cleanup patches
+  * API consolidation                                                                     
+    192.168.1.214:~/cocci/completion/API_conformance/signed_return/carl9170/
+      0001-carl9170-match-wait_for_completion_timeout-return-ty.patch
+      mail
+      patch submitted.
+
+May 13 (short day lectures VFS)
+
+mail: next,
+     Paul E. McKenne "Re: [PATCH RFC] rcu: fix missing prototype build
+       warning" - not clear why there actually is  a build warning givebn
+       that the definition preceeds any use... added to kernel
+     Stephen Rothwel "linux-next: please clean up the clockeven tree" -
+       rare case of tree level conflict - added to next 
+     -> Daniel Lezcano "linux-next: please clean up the clockeven tree" -
+       fix-up reported within aprox 1h
+     Christian Lampa "Re: [PATCH] carl9170: match
+       wait_for_completion_timeout return type" - Acked-by - added to kernel
+   
+  TIP_Task1 cont.
+   kernel configuration requirements - verification (tooling) 
+   TIP_Task1/Init_SRS/KernelConfig.txt - verificatoin section
+    GCOV - Documentation/gcov.txt
+  DONE TODO: move to a procedure file in working_instruction/verification/ 
+    notes: doc/investigation/TIP_Task2/Tools/gcov.txt
+  updated
+    doc/investigation/TIP_Task1/Init_SRS$ git add KernelConfig.txt
+    GCOV only.
+
+May 14
+
+mail:
+      Paul E. McKenne "Re: [PATCH RFC] rcu: fix missing prototype build
+        warning" - the build warning really make little sense as Paul points
+        out -> check with different gcc versions.
+      Kalle Valo "Re: [PATCH] ath9k_htc: wmi: match 
+        wait_for_completion_timeout return type" asking to put the
+        build/test information below the "---" line again...
+        added to kernel, workflow
+ 
+  DA Stocklasser meeting 10:00-12:00 with Andi
+    topics:
+     1) minimal container tools for bb
+     2) iprout2 subset (veth) tools for bb
+     3) honynet for industrial PLCs/security testing
+     4) admissin control for safe container
+TODO: access to SIL2LinuxMP repo for Stocklasser
+    next meeting (introduction of minimal prototype and topic of DA)
+      aprox June 15.
+    
+ 
+  TIP_Task1 cont.
+   kernel configuration requirements - verification (tooling) 
+   TIP_Task1/Init_SRS/KernelConfig.txt - verificatoin section
+    FTRACE: Documentation/trace/ftrace.txt
+    notes: doc/investigation/TIP_Task2/Tools/ftrace_notes.txt
+      indexed and linked.
+   
+  TODO: git log -p b74c4589
+    + rcu_fanout_leaf > sizeof(unsigned long) * 8
+    where does this sizeof(unsigned long) * 8 come from ?
+    mail sent
+  
+  Cont. kernel cleanup patches
+  * API consolidation                                                           
+    192.168.1.214:/root/cocci/completion/API_conformance/signed_return/wmi
+      0001-wil6210-match-wait_for_completion_timeout-return-typ.patch
+      mail
+    192.168.1.214:/root/cocci/completion/API_conformance/signed_return/htc
+      0001-ath9k_htc-match-wait_for_completion_timeout-return-t.patch
+      0001-ath9k_htc-drv_init-match-wait_for_completion_timeout.patch
+      0001-ath9k_htc-wmi-match-wait_for_completion_timeout-retu.patch
+      mail
+    192.168.1.214:/root/cocci/completion/API_conformance/signed_return/ath9k
+      0001-ath9k-match-wait_for_completion_timeout-return-type.patch
+      mail
+    192.168.1.214:~/cocci/completion/API_verify/signed_return/libfc/
+      0001-scsi-match-wait_for_completion_timeout-return-type.patch
+      finding -> 0001-scsi-fix-Wunused-but-set-variable-buildwarning .patch
+      mail
+    patch submitted.
+
+May 15
+
+mail: next,gcc-help
+      Andreas Platschek "Re: missing files?" notes on some files mentioned
+        in PP but not in the repo -> send as request to sil2cm@osadl.org
+        added to sil2
+      Vasu Dev "Re: [Open-FCoE] [PATCH] scsi: fix Wunused-but-set-variable
+        buildwarning" - Acked-by - added to kernel
+      Vasu Dev " Re: [Open-FCoE] [PATCH] scsi: match
+        wait_for_completion_timeout return type" - Acked-by - added to
+        kernel
+      Prasad Gondi "[Open-FCoE] [PATCH] scsi: fix Wunused-but-set-variable
+        buildwarning" - discussion about the correctness of commit "[SCSI]
+        libfc: remove tgt_flags from fc_fcp_pkt struct" which introduced the
+        build warning - thread added to kernel
+      Richard Sewards "Address Sanitizer fails due to odd system library
+        mappings" - problesm on powerpc with gcc 5.1.0
+        added to gcc-help,tools
+      vasu.dev@linux.intel.com "Re: [Open-FCoE] [PATCH] scsi: fix
+        Wunused-but-set-variable buildwarning" - confirmation of cleanup patch
+      Prasad Gondi "RE: [Open-FCoE] [PATCH] scsi: fix
+        Wunused-but-set-variable buildwarning" - acked vasu.dev - so patch
+        should be ok - added to kernel
+
+   detailed classification of faults:
+    * kernel_classification
+    * mm_classification
+    * init_classification
+    * lib_classification
+    * ipc_classification
+    * net_classification
+    types - list of types mapping
+    updated cmp.tex - summary data
+TODO: index
+
+  TIP Task6: 
+  type missmatch cleanup 
+  doc/investigation/TIP_Task6/components/type_cmp/kernel_core:
+  ./kernel/sched/fair.c:162 WARNING: return of wrong type
+                int != unsigned int
+  src/tool/cocci/API_compliance/typechecking/fair/
+    0001-sched-fix-function-decleration-return-type-mismatch.patch
+    mail
+  patch submitted
+  indexed and linked
+
+May 16 
+
+  irc server that georg installed checked - basicaly up and running
+
+  FH stuff today - no real work on SIL2LInuxMP
+
+May 17
+
+mail: cocci
+      tip-bot for Nicholas Mc Guire "[tip:sched/core] sched: Fix function
+        declaration return type mismatch" - Signed-off-by: Ingo Molnar after
+        fixing up my commit message - added to kernel
+      Julia Lawal "Re: [Cocci] Fatal error: exception Failure("not
+        supported")" - do while not supported !! - added to cocci,tools
+      Julia Lawal "Re: [Cocci] Fatal error: exception Failure("not
+        supported")" - solution:
+<snip>
+* x = read@p(...)
+  ... when != x < 0
+      when != x > 0
+      when != x == -C
+* x = read@p(...)
+<snip>
+        simply "unrole the loop" and check - not yet working for me but an
+        interesting example - added to
+        src/tools/cocci/basics/open/check_read_loop2.cocci
+  
+  TIP_Task1 cont.
+    requirements completion - initrd
+    TIP_Task1/Init_SRS/KernelConfig.txt initrd note ->
+    first shot in  pm/pm_docs/SRS/Requirements.tex - tools !
+TODO: build process for initrd - seperate this out and provide an initrd
+      build process specification and scripts (derived from Debian) or
+      simply re-use Debian initrd tools (initramfs-tools) as is for build 
+      - tradeoff - the known bug-list seems quite serious for a T3 tool
+                   so probably this will need a minimalistic stand-alone
+                   implementation/scripting.
+<snip>
+https://bugs.debian.org/cgi-bin/pkgreport.cgi?package=initramfs-tools;dist=unstable
+     * Outstanding bugs -- Grave functionality bugs; Unclassified (1 bug)
+     * Outstanding bugs -- Important bugs; Patch Available (4 bugs)
+     * Outstanding bugs -- Important bugs; Unclassified (9 bugs)
+     * Outstanding bugs -- Important bugs; More information needed (3
+       bugs)
+     * Outstanding bugs -- Normal bugs; Patch Available (4 bugs)
+     * Outstanding bugs -- Normal bugs; Unclassified (26 bugs)
+     * Outstanding bugs -- Normal bugs; Will Not Fix (1 bug)
+     * Outstanding bugs -- Minor bugs; Unclassified (2 bugs)
+     * Outstanding bugs -- Wishlist items; Patch Available (3 bugs)
+     * Outstanding bugs -- Wishlist items; Unclassified (28 bugs)
+     * Outstanding bugs -- Wishlist items; Will Not Fix (1 bug)
+     * Forwarded bugs -- Normal bugs (1 bug)
+     * Resolved bugs -- Serious (policy violations or makes package unfit
+       for release) (1 bug)
+     * Resolved bugs -- Important bugs (1 bug)
+     * From other Branch bugs -- Important bugs (3 bugs)
+     * From other Branch bugs -- Normal bugs (6 bugs)
+     * From other Branch bugs -- Wishlist items (1 bug)
+https://bugs.debian.org/cgi-bin/pkgreport.cgi?package=initramfs-tools;dist=unstable
+     * Outstanding bugs -- Grave functionality bugs; Unclassified (1 bug)
+     * Outstanding bugs -- Important bugs; Patch Available (4 bugs)
+     * Outstanding bugs -- Important bugs; Unclassified (9 bugs)
+     * Outstanding bugs -- Important bugs; More information needed (3
+       bugs)
+     * Outstanding bugs -- Normal bugs; Patch Available (4 bugs)
+     * Outstanding bugs -- Normal bugs; Unclassified (26 bugs)
+     * Outstanding bugs -- Normal bugs; Will Not Fix (1 bug)
+     * Outstanding bugs -- Minor bugs; Unclassified (2 bugs)
+     * Outstanding bugs -- Wishlist items; Patch Available (3 bugs)
+     * Outstanding bugs -- Wishlist items; Unclassified (28 bugs)
+     * Outstanding bugs -- Wishlist items; Will Not Fix (1 bug)
+     * Forwarded bugs -- Normal bugs (1 bug)
+     * Resolved bugs -- Serious (policy violations or makes package unfit
+       for release) (1 bug)
+     * Resolved bugs -- Important bugs (1 bug)
+     * From other Branch bugs -- Important bugs (3 bugs)
+     * From other Branch bugs -- Normal bugs (6 bugs)
+     * From other Branch bugs -- Wishlist items (1 bug)
+<snip>
+
+
+TODO: Debian is restructuring debian.org -> check of DebianAR needs an
+      update
+
+
+  Background:
+  src/tools/cocci/basics/open/ 
+    simple protocol scanners for proper use of open/close malloc/memset/free
+    and read loop. 
+    check_read_loop.cocci is parsing properly but gives a runtime error !
+      posted to cocci list.
+    added to;
+
+  Netlink (for virtual network) - replace full iproute 2 with a minimal
+    tool (host-side) that allows veth in the GPOS container.
+    just scanning docs/example - no test-code yet.
+    backgorund (google search "+netlink +basics" gave the most useful hits)
+    http://maz-programmersdiary.blogspot.fr/2011/09/netlink-sockets.html
+    http://www.netfilter.org/projects/libmnl/doxygen/
+    http://docs.pyroute2.org/netlink.html
+    https://github.com/ebiken/doc-network/wiki/Linux-Basics-:-NETLINK
+    Minimal netlink interface for virtual network (veth0) from container
+    to host.
+    (google search +netlink +veth +example)
+    http://m.linuxjournal.com/article/7356dd
+    http://www.infradead.org/~tgr/libnl/
+    lwn.net/Articles/232688/
+    libnl/tests/test-create-veth.c
+    -> git clone https://github.com/thom311/libnl
+    http://www.linuxfoundation.org/collaborate/workgroups/networking/generic_netlink_howto
+    from the example code it looks like implementing a simple veth 
+    should be a resonable effort.
+
+May 18
+
+mail:
+      Paul E. McKenney "Re: [PATCH RFC] rcu: fix missing prototype build
+        warning" tree.c + tree_plugin.h is intended as one compilation unit
+        -> therapie make rcu_rnp_online_cpus() static - added to kernel
+
+  Cont. kernel cleanup patches
+    adding all archs to toolchain from 
+      https://www.kernel.org/pub/tools/crosstool/ 
+    Kbuild patch for constant folding in msecs_to_jiffies/usecs_to_jiffies
+      build testing v5: 
+         x86_64_defconfig,
+         powerpc64_defconfig, powerpc - 44x/virtex5_defconfig
+         sparc64_defconfig, sparc32_defconfig
+         arm - imx_v6_v7_defconfig, vexpress_defconfig
+         sh - se7780_defconfig,
+         cris - etrax-100lx_v2_defconfig
+         m68k - multi_defconfig
+         mips64 - loongson3_defconfig, ar7_defconfig,
+      boot/run testing
+         x86_64_defconfig, i3
+   patch in Patches/const_p/v5/
+     0001-time-move-timeconst.h-into-include-generated.patch
+     0002-time-refactor-msecs_to_jiffies.patch
+     0003-time-allow-gcc-to-fold-constants-when-possible.patch
+     mail
+   (need something faster for build testing...)
+
+  Type cleanup:
+    kernel/locking/percpu-rwsem.c
+      clear_fast_ctr cleanup -> unsigned int - > in t
+    proposed update:
+      change fast_read_ctr to int
+      change clear_fast_ctr:sum to int
+      change update_fast_ctr:val to int
+
+
+  TIP_Task 6 cgroups:
+    running georgs ns/unshare example in qemu (4 core)
+    adding cgroups should be trivially:
+<snip>
+mount -t cgroup cgroup /sys/fs/cgroup/
+mkdir /sys/fs/cgroup/cpuset
+mkdir /sys/fs/cgroup/cpuset/gpos
+echo 2-3 > /sys/fs/cgroup/cpuset/gpos/cpuset.cpus
+echo 1 > /sys/fs/cgroup/cpuset/gpos/cpuset.mems
+echo $$ > /sys/fs/cgroup/cpuset/gpos/tasks
+# current task is now limited to cpu 2 and 3 now
+# run the unshare cmd.
+<snip>
+    mail sent.
+
+May 19
+
+mail: rt, cocci
+      Georg Schiesser "Re: cgroups in your kernel ?" cgroups working
+        update /home/georg/qbb2 (not in git - too large) - added to sil2
+      Sebastian Andrzej Siewior "[ANNOUNCE] 3.18.13-rt10" - minor updates -
+        still no git tree yet.
+      Thomas Gleixner "Re: softirq behavior during a UDP flood" discussion 
+        thread on zynq napi issues - some notes from Thomas on rt design
+        with respect to softirq handling in RT. added to rt, rtdesign
+      Daniel Granat " [Cocci] [PATCH v2] Add coccinelle script that makes
+        sure that tables are NULL terminated"
+<snip>
++identifier var, arr;
++identifier name = {of_device_id, i2c_device_id, platform_device_id};
++expression E;
++@@
++
++(
++struct name arr[] = {
+<snip>
+      Julia Lawall "[Cocci] [PATCH v2] Add coccinelle script that makes
+        sure that tables are NULL terminated"
+<snip>
+Also, rather than making an identifier name, it would be more efficient to
+put struct \(of_device_id \| i2c_device_id \| platform_device_id\) arr[] =
+...  The Coccinelle will only work on files that contain those
+identifiers.
+<snip>
+       added to cocci,tools
+TODO: add this as a case to basics/ !
+      N?lte, Bernhard "SIL2LinuxMP - Zugriff auf Projektinformationen, git
+        repository." - introduction of GitLAB to ease access to SIL2LinuxMP
+        git - added to sil2. forwarded on to sil2cm
+      Peter Zijlstra "Re: [PATCH] locking: type cleanup when accessing
+        fast_read_ctr" - basically seems ok even if he is not that
+        happy with the signed type here - added to kernel
+      Stocklasser Dominik - DSA Key - added by CM - so we should be able to 
+        start up the DA soon. added to sil2
+
+
+  TIP_Task6 cont.
+    Testing demonstrator on x86
+<snip>
+container:
+/ # halt
+halt
+Terminated
+/ # 
+
+host:
+The system is going down NOW!
+Sent SIGTERM to all processes
+Sent SIGKILL to all processes
+Requesting system halt
+unshare: child exit failed: No such file or directory
+<snip>
+    looks like something still needs to be fixed here
+    but basically it worked as it should - host stays up.
+    shutdown in host:
+<snip>
+/ # umount: can't umount /: Invalid argument
+The system is going down NOW!
+Sent SIGTERM to all processes
+[ 5719.050142] reboot: System halted
+<snip>
+    basically ok as well - some cleanup needed.
+TODO: fix the umount
+   Netlink investigation
+     notes in
+     doc/investigation/TIP_Task6/components/netlink.notes.hofrat
+     indexed and linked.
+
+   Some git cleanup - still not quite done with indexing...
+
+May 20-22 Heidelberg/Frankfurt
+
+May 23
+
+mail;
+      May 21 Kalle Valo "Re: [PATCH] ath9k_htc: wmi: match
+               wait_for_completion_timeout return type"
+<snip>
+Different maintainers have different opinions, there is no one answer,
+but if Steven is okay to have this in the commit log so am I. So no need
+to change anything.
+<snip>
+               added to kernel,workflow
+      Oleg Nesterov "Re: [PATCH] locking: type cleanup when accessing
+        fast_read_ctr" - discussion on signed/unsigned continued ...
+        added to kernel.
+      May 20 Vladimir Zapols "  [Cocci] Matching from upper level struct"
+        matching nested structs - thead added to tools,cocci
+TODO: schould go into basiscs!
+
+
+  TIP Task 6:
+    Type cleanups continued crcu.c and fair.c
+TODO: void * conversions checking
+
+   6.5.4 Cast operators
+     3 Conversions that involve pointers, other than where permitted by the constraints 6.5.16.1, shall be specified by means of an explicit cast.
+
+   unsigned int / int overflow behavior
+     Reviewing J2 undefined behavior (again)
+
+     "-- A function is defined with a type that is not compatible with the type (of the expression) pointed to by the expression that denotes the called function (6.5.2.2).  
+
+     int unsigned int are of the same type so this is fine
+     6.5.7 applies to bitshift ops only not to arithmetci
+     so Olegs arg is not valid here ?
+
+  repo cleanup 
+
+May 24
+
+mail:
+      May 23 Steven Rostedt "Re: [PATCH RFC] rcu: change return type to
+        bool" - question regarding gccs handling of bool type conversion
+        -> as far as I can see no typechecking/warning/promotioin what so
+           ever. added to kernel
+      Joe Perches  "Re: [PATCH RFC] rcu: change return type to bool"
+        -> ref "6.8.6.4 The return statement" - it does type convert
+           without the !! - added to kernel
+
+  TIP Task6 cont.
+    type cleanups and code analysis kernel_core mainlly
+
+  C99 standard review of type conversion rules details 
+    TODO: write this up.
+
+May 25
+
+mail: cocci, next
+      heechul Yun "Re: first results" - discussion on PALLOC - palloc update
+        thread added to sil2
+      David Miller "Re: [PATCH] net: use msecs_to_jiffies for conversion to
+        jiffies" - wrong prefix to patch -> resubmit
+      Tejun Heo "Re: [PATCH] cgroup: add explicit cast and comment for
+        return type conversion" - does not seem to happy about explicit
+        conversions with casts. added to kernel
+      May 24 Fabio Estevam "[Cocci] [PATCH] coccinelle: irqf_oneshot.cocci:
+        Improve the generated commit log" - fix documentaton in cocci files
+        by adding refs to relevant commits - thread added to workflow
+
+  FS verification
+    apt-get install fsmark !
+    http://sourceforge.net/projects/fsmark/
+
+  User-space binary testing Mayhem
+    http://lists.debian.org/debian-devel/2013/06/msg00720.html
+     -> http://lists.debian.org/debian-devel/2013/06/msg00853.html
+    http://users.ece.cmu.edu/~arebert/papers/mayhem-oakland-12.pdf
+TODO: put this on the minimal bb-container !
+
+
+  Frama-C:
+    make x86_64_defconfig 
+    make -j 8 (or some generated files will be missing !)
+    export CPP
+       or http://lists.gforge.inria.fr/pipermail/frama-c-discuss/2011-March/002596.html
+   hofrat@debian:~/git/linux-next$ make kernel/sched/wait.i
+     CHK     include/config/kernel.release
+     ...
+     CALL    scripts/checksyscalls.sh
+     CPP     kernel/sched/wait.i
+   hofrat@debian:~/git/linux-next$  frama-c  -metrics -metrics-ast cabs
+   -metrics-by-function kernel/sched/wait.i
+   ./arch/x86/include/asm/cpufeature.h:439:[kernel] user error: syntax error
+   [kernel] user error: skipping file "kernel/sched/wait.i" that has errors.
+   [kernel] Frama-C aborted because of invalid user input.
+   ...
+<snip>
+#endif
+
+                asm_volatile_goto("1: jmp %l[t_no]\n"
+                         "2:\n"                                                 
+<snip>
+   looks like asm_volatile goto is a killer for frama-c :(
+
+   cocci-script:
+    - API verification scriptscleanup / metrics
+<snip>
+hofrat@debian:~/git/linux-next$ spatch --sp-file
+~/git/SIL2LinuxMP/src/tools/cocci/metrics/scan_type_of_function_equiv.cocci
+kernel/sched/fair.c
+init_defs_builtins: /usr/local/share/coccinelle/standard.h
+Using SQLAlchemy version:
+0.7.8
+HANDLING: kernel/sched/fair.c
+Unable to parse #if condition: defined CONFIG_SMP || defined
+CONFIG_RT_GROUP_SCHED
+===========sign mismatch===========
+<function(name='get_cpu_usage',
+source_file='kernel/sched/fair.c',
+line='4987',
+column='3',
+ftype='int',
+rtype='unsigned long')>
+===================================
+--------unknown type found---------
+<function(name='fbq_classify_group',
+source_file='kernel/sched/fair.c',
+line='6535',
+column='3',
+ftype='enum fbq_type',
+rtype='int')>
+-----------------------------------
+...
+<snip>
+    enum and * need additional handling...
+TODO: filter out * assignements and handle enums !
+
+
+May 26 FH VO IPC
+
+
+May 27
+
+ mail: next,
+    May 26 Paul E. McKenne "Re: [PATCH RFC] rcu: change return type to bool" 
+      - !! not needed - thread added to kernel
+    to Jiri Slaby "Re: [PATCH] livepatch: match return value to function
+      signature" - request to drop this unnecessary patch sent.
+    Eduardo Piombin "__builtin_types_compatible_p or__is_array() alternative
+      for g++?" - compile time differenciation between arrays and pointers 
+      added to tools,gcc-help
+
+
+  TIP_Task6  Type cleanup
+    V2_0001-rcu-change-return-type-to-bool.patch
+    6.8.6.4 clarified this - dropped !! and resent
+
+
+  * API consolidation                                                           
+     doc/verification/kernel/HZ_dependent/
+       V2_0001-net-use-msecs_to_jiffies-for-conversion-to-jiffies.patch
+       0001-staging-rts5208-pass-timeout-as-HZ-independent-value.patch
+       0001-snsc-pass-timeout-as-HZ-independent-value.patch
+
+  Status meeting with georg
+    * CM report
+    * working instruction issues -> restore text mode files
+    * container implementation efforts estimation
+
+  Coccinelle:
+    posted HZ scanner for review
+      check_HZ_dependent_ignore_1.cocci
+      filter for false positives working properly now
+      Issue: can miss some bugs !
+
+May 28
+
+mail: cocci,gcc-help,rt
+      Julia Lawall "Re: [Cocci] [PATCH RFC] coccinelle: flag constants being
+        passed for jiffies" - cleanups - but they seem to be a lot slower.
+        added thread to cocci.
+      Paul E. McKenney "Re: [PATCH V2] rcu: change return type to bool" -
+        Ack'ed - added to kernel
+      Joe Perches "Re: [PATCH 2/2] time: allow gcc to fold constants when
+        possible" - bad title - crap - added to kernel.
+      KESTENER Pierre "RE:Problem build gcc 5.1 with openacc support for
+        nvptx" - added to tools,gcc-help
+
+
+  RTLWS 18 - formal mini sumit
+   Ack from Alexey, Julia, Paul
+     Wu, Jiri sent - resp. outstanding.
+
+   TIP_Task1 cont.
+    Monitoring POST/OLT requiremnts added
+      started review of "Kernel Hacking" capabilities 
+    updated pm/pm_docs/SRS/Requirements.tex                                     
+   
+   patch in Patches/const_p/ - 2nd batch usecs_to_jfiffies
+     0001-time-refactor-msecs_to_jiffies.patch
+     0002-time-allow-gcc-to-fold-constants-when-possible.patch
+     mail - submitted
+   (need something faster for build testing...)
+
+  Prep Automotive Summit
+    slides cleanup
+    OSADL slides
+
+May 29
+
+ mail:
+   Heiko Carstens "[PATCH RFC] s390/sclp: pass timeout as HZ independent
+     value" 
+<snip>
+Just change processor type to "IBM System z10", or manually edit .config,
+and change CONFIG_MARCH_ZEC12 to be disabled and CONFIG_MARCH_Z10
+instead to yes.  The same applies to CONFIG_MARCH_ZEC12_TUNE.  However
+we will accept the patch also without compile test.
+<snip>
+     added to kernel.
+   Dan Carpente "Re: [PATCH 2/2] staging: dgnc: switch timeout to signed
+     type" - patch is broken - I broke the fix that I had put in first :)
+     thread added to kernel.
+
+  Review DA Lucas Boehm
+    MA_LucasBoehm_Coliminder_Safety_V0.0.pdf
+    notes: MA_LucasBoehm_Coliminder_Safety_V0.0.txt
+    short phone discussion -> review notes of first blob sent by mail
+    reveiw meeting next friday 9:00
+
+  TIP Task1 cont:
+    Use-Case - SEooC notes added to
+      doc/investigation/TIP_Task1/Use_Case/SEooC.notes.hofrat.txt
+
+  TIP Task2 cont:
+    added 61508-1 7.5 maping to High-Level-Safety_Req for the Use-case to
+    doc/investigation/TIP_Task2/High-Level-Safety_Req 
+    Some requirements for the Use-Case process and TODOs.
+    (intput to ARTech workshop)
+  
+  Prep Automotive Summit
+    slides cleanup - findings overview - dropped tools section - its too
+      loong again.
+    TODO: cleanup SEooC mapping.
+
+  Background:
+    basic coccinelle examples
+      review of the database examples siro wrote up
+      this still needs some work - and the location problem is back...
+  
+  Cont. kernel cleanup patches
+  * API consolidation 
+    - schedule_timeout scanner - check if helper equivalent code is in use
+      check_run_local_timers.cocci - no findings
+      check_usleep_range.cocci - no findings
+      check_state_schedule_timeout.cocci - 7 findings - patches submitted.
+    s390 toolchain problem resolved.
+    doc/verification/kernel/sched/HZ_dependent/
+      V2_0001-s390-sclp-pass-timeout-as-HZ-independent-value.patch 
+    doc/verification/kernel/sched/API_conformance/schedule_timeout/
+      xen: 0001-x86-xen-use-schedule_timeout_interruptible.patch
+      periodic_work: 0001-staging-unisys-use-schedule_timeout_interruptible.patch
+      panel: 0001-staging-panel-use-schedule_timeout_interruptible.patch
+      msnd_pinnacle: 0001-sound-oss-use-schedule_timeout_interruptible.patch 
+      me_daq: 0001-staging-me_daq-use-schedule_timeout_interruptible.patch
+      dgnc_utils: 0001-staging-dgnc-use-schedule_timeout_interruptible.patch
+
+  

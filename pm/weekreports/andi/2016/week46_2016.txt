@@ -1,0 +1,80 @@
+14.11.:
+
+MCC via gcc plugin -- did a few quick tests, very easy to use, just compile the
+kernel with gcc plugins enabled, and you get the results per function onto 
+stderr.
+
+further cleanup of the trace-cmd patches for python3 support. In this second
+round of cleanups, I added conditional checks for the python version (at
+run-time in python code and via a -DPYTHON3 and pre-processorm macros for
+c-code.)
+
+I adapted the Makefile, so it buildas a ctracecmd.so and a ctracecmd3.so.
+
+I'll need one more round of clean-ups (e.g. I found a problem in the Makefile
+after I created the Makefile patch so I have a second patch that should go
+into the first one...) and of course some testing (python2 as well as python3).
+
+Sent out the patches to fix the library for python2:
+https://patchwork.kernel.org/patch/9427335/
+https://patchwork.kernel.org/patch/9427333/
+
+15.11.:
+
+Steven Rostedt found that my patches violate the license of trace-cmd library;
+that will need some fixing.
+
+17.11:
+session in Bullendorf, dicussion with Juri on the data-mining and
+mathemtical/statistical approaches.
+
+18.11.:
+
+Here is the e-mail I sent to Steven Rostedt today; it summarizes the
+license issues in trace-cmd I've been thinking about the last few days:
+
+----------
+I took this off-list as I don't want to cause any license discussions...
+
+Yesterday I started to look at the licenses of the different source
+files, and I think there already is a problem in the current version.
+Looking at all the licenses in TCMD_LIB_OBJS and PEVENT_LIB_OBJS:
+
+LGPL: trace-util trace-input trace-ftrace trace-output trace-recorder
+      trace-blk-hack kbuffer-parse event-plugin trace-hooks event-parse
+      trace-seq parse-filter
+
+GPL: trace-record trace-restore
+
+no license (no boiler plate): trace-usage parse-utils
+
+that means there are already 2 GPL licensed objects linked into the LGPL library.
+
+A second potential issue I spotted is the licenses of header files:
+trace-cmd.c includes trace-local.h which includes trace-cmd.h, where
+trace-cmd.c and trace-local.h are GPL and trace-cmd.h is LGPL. Now afaik (which
+may be plain wrong) it should be ok to do this, as long as there is no
+functions in the header file?
+
+But there are two small functions in trace-cmd.h: tracecmd_host_bigendian() and
+tracecmd_peek_data_ref().
+
+I have absolutely no idea if that second issue is real or not, but in general,
+it is putting me off, that there are dependencies between the GPL and LGPL code.
+IMHO I should not have gotten the unresolved symbols without linking the modules
+if there were no dependency.
+
+I discussed the issue with Nicholas Mc Guire yesterday, who suggested to
+write a short summary on this, and send it to Carsten Emde, who as you may
+know is very interested in having tracing clean from the legal perspective
+and would discuss this with OSADL's lawyer Till Jäger, whom you most
+likely know, as they are searching for practical examples of license
+issues and this would be a good case study allowing us to
+get a solid answer/resolution.
+----------
+
+python3 patches are in good shape now, some minor fixes and they would be
+ready to send them out as soon as the license issues are fixed (and probably
+that will also require some rework... but should not be to wild from this
+point).
+

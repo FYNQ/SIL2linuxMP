@@ -1,0 +1,27 @@
+
+ Highly optimized systems are generally frowned on in traditional safety
+related systems development. The reason for this is in part that the
+generated code is hard to understand and some of the optimizations sometimes 
+very hard to assess with respect to corner-case side-effects, but more
+importantly, high levels of optimization have an invalidating effect on test
+results if even minuscule changes are made to the code due to the complex
+and often far reaching dependency chains exploited by optimizers, thus
+inducing significant changes in the object code. 
+
+ In SIL2LinuxMP one of our guiding tenets is to capitalize on complexity.
+In the case of automated diversity we strive to capitalize on the large
+scope of optimizing compilers by deliberately seeding functionally
+irrelevant differences that allow for significantly different optimizations
+at the object code level. The example we will describe in detail here is a
+basically trivial function that is call-by-value and is transformed, through
+a series of semantic transformations into call-by-reference, then we
+evaluate the impact on the binary with respect to diversity at the source
+code and object code level. A second transformation from the security
+domain, Pittsfield. is then applied to the transformed code and finally the
+transformed code is compiled for a different bit-width (32bit vs 64bit).  
+
+ What we have to note here though is that our assessment currently has one
+significant uncertainty and that is that we can not assess if the perceived
+diversity is actually still present at microcode level, thus these results
+must be seen as intermediate only until the question of microcode diversity
+attains an affirmative answer.

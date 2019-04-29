@@ -1,0 +1,19 @@
+What: Relate Syzkaller reportings/bugs to tested code (subsystem).
+Example: There are 40-50 filesystems in the linux kernel. We focus on 30 with similar amount of users and write a syzkaller corpus only triggering bugs in the filesystem.
+We then let syzkaller run on different kernels in combination with different filesystems for ~1h. Afterwards we can create a metric for the syzkaller results; probably the easiest is "amount of crashes", but we could think of others like reproducability aswell.
+If the score is nearly equal, the fuzzer is probably not finding bugs in the actual filesystem. However, we would expect a variation.
+Our hypothesis is, that this variation comes due to properties in the file system and could derive that some file systems are better than others.
+We then relate our syzkaller score to commits fixing bugs in the filesystem (which we find from the git history) and look for a correlation.
+A third metric to relate to, would be asking filesystem maintainers about the status of their system and others.
+
+Who: Philipp
+Prerequisites: Access to "powerful" machine; working syzkaller setup
+Why: If we find a correlation, syzkaller would be a tool that can in general evaluate the quality of a system. So we could take a commercial operating system and test its quality with syzkaller.
+We then compare the score to Linux score and show that either Linux is worse than the commercial one or vice versa.
+
+Steps:
+1. Setup syzkaller corpus and VM with arbitrary filesystem
+2. Find filesystems to test (4 for the beginning)
+3. Run syzkaller
+-> first evaluation - is there actually any variation?
+4. Evaluate bugfix commits

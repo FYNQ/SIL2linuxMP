@@ -1,0 +1,41 @@
+
+Trivial Coliminder System DRM:
+
+Author: Nicholas Mc Guire
+Review: 
+Date: May 25, 2017
+Expires: 
+Keywords: DRM, dynamic properties
+Status: initial draft
+Phase: Design
+Ref: Technology aware unspecific HAZOP,
+     Use-Case-Allocation.txt
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+Based on the Technology aware unspecific HAZOP driven decomposition
+of the top-level CCD/DCD, three entities with a SC/SIL greater 0
+are derived. 
+
+ Boot -> Init-+-> Start monitoring SIL2 -----+-> shutdown -> Halt
+              |                              |
+              +-> Launch Calculation SIL2 ---+
+              |                              |
+              +-> Launch Measurement SIL2 ---+
+              |                              |
+              `-> Launch GPOS (com) SIL0 ----´
+
+Management core:
+  Boots and initializes the system
+  Provides runtime monitoring
+
+Calculation Container:
+  Porcesses measurement data 
+
+Measurement Container:
+  Manages the hydraulic elements and
+  Provides the raw measurement data
+
+GPOS Container:
+  Base securitty and communication services

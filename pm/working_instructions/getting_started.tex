@@ -1,0 +1,209 @@
+\section{Getting Started}\label{sec:getting_started}
+
+We setup a server at \gls{osadl} to provide a central \acrshort{git} repository. \gls{ssh} running on
+non-standard port 2200 is used for authentication, and git-o-lite for
+authorization. You should now be able to authenticate using your private key
+(from the \gls{ssh} key pair you generated and the public key you provided to us).
+So assuming your private key file is \texttt{/path/to/osadl\_id\_dsa}, please
+type:
+
+\begin{verbatim}
+ssh -i /path/to/osadl_id_dsa -p 2200 gitolite@projects.osadl.org
+\end{verbatim}
+
+Please note, that \texttt{/path/to/osadl\_id\_dsa} is a placeholder. In your
+case you should use the real location of your key.
+The following output will appear:
+
+\begin{verbatim}
+hello user, this is gitolite 2.3-1 (Debian) running on git 1.7.10.4
+the gitolite config gives you the following access:
+@R W SIL2LinuxMP
+@R W gitolite-admin
+\end{verbatim}
+
+However, in exceptional cases corporate network policies do not allow
+users to let network packages travel to port tcp/2200 of OSADL's
+projects.osadl.org \acrshort{git} server. As a solution, the server is additionally
+listening to tcp/80 and tcp/443, since at least one of these ports
+usually is enabled to let people use the Internet.
+
+To check out whether the original port tcp/2200 works, you may use the
+ssh test as explained above. Should the system respond with
+
+\begin{verbatim}
+ssh: connect to host projects.osadl.org port 2200: No route to host
+\end{verbatim}
+
+\begin{flushleft}
+please try
+\end{flushleft}
+
+\begin{verbatim}
+ssh -i /path/to/osadl_id_dsa -p 80 gitolite@projects.osadl.org
+ssh -i /path/to/osadl_id_dsa -p 443 gitolite@projects.osadl.org
+\end{verbatim}
+
+In case all of this does not work, please contact OSADL at
+\href{mailto:office@osadl.org}{\texttt{office@osadl.org}}. An
+individual solution will most probably be found.
+
+In addition, it has to be noted, that the SIL2LinuxMP project incorporates
+git submodules (see explained in more detail in Section \ref{sec:submodules}).
+In order to assure, that the submodules can be checked out correctly, make sure,
+that the Host label in your ssh-config, is exactly the
+same as described below.  the configurration file also helps to assure
+that \acrshort{git} uses your correct private key, which can be controlled via
+the ssh configuration file, also the port that shall be used can be
+changed here as well:
+
+\begin{verbatim}
+$ cat ~/.ssh/config
+Host projects.osadl.org
+Port 2200
+User gitolite
+IdentityFile /path/to/osadl_id_dsa
+\end{verbatim}
+
+While you are at it, you should setup your correct username and email address
+in the \acrshort{git} configuration, please type
+
+\begin{verbatim}
+git config --global user.name "FirstName LastName"
+git config --global user.email your.name@your.domain
+\end{verbatim}
+
+Before you can access and work on the documents in \acrshort{git} a work copy has to be
+installed (cloned) on your local system:
+
+\begin{verbatim}
+git clone ssh://gitolite@projects.osadl.org:2200/SIL2LinuxMP
+cd SIL2LinuxMP
+\end{verbatim}
+
+If the {\tt .ssh/config} file is set up correctly, this can be abbreviated to:
+
+\begin{verbatim}
+git clone --recursive projects.osadl.org:SIL2LinuxMP
+cd SIL2LinuxMP
+\end{verbatim}
+
+Note that the \texttt{{ --recursive} ensures that all of the directly referenced
+repositories that build up the final SIL2LinuxMP resources will be pulled
+in as well.
+
+For an overview about the existing branches, use
+
+\begin{verbatim}
+git branch --all
+\end{verbatim}
+
+For information about previous activities, type
+
+\begin{verbatim}
+git log
+\end{verbatim}
+
+A pager will start and show the activities in a list with the most recent log
+entry first. Use the \texttt{space} key to scroll forward a screen and type
+\texttt{q} to quit the pager. A list of available pager commands can be
+displayed on screen by typing \texttt{h}.
+
+You are working in a local copy of the central repository. In order to fetch
+the latest commits and become up-to-date later on, use:
+
+\begin{verbatim}
+git remote update
+\end{verbatim}
+
+To integrate those updates into your local working tree, use:
+
+\begin{verbatim}
+git pull
+\end{verbatim}
+
+You may now work on the existing files, add new files and directories etc. as
+required for the SIL2LinuxMP job that you accepted. The changes made can be
+inspected using \acrshort{git}'s diff subcommand such as
+
+\begin{verbatim}
+git diff
+\end{verbatim}
+
+A pager may start, if the list of changes is longer than the screen can take.
+
+If you edited TeX files, you need to create the related \gls{pdf} document for
+the records. Please type
+
+\begin{verbatim}
+make
+\end{verbatim}
+
+\begin{flushleft}to do so. At the end of this procedure all intermediate files will be
+removed automatically. The resulting PDF document, however, will remain
+and must be moved out of the entire SIL2LinuxMP directory tree, since \acrshort{git} 
+is unable to handle such binary documents.
+\end{flushleft}
+
+As a next step you may wish to check-in the modified files and prepare
+them for being pulled into the master branch. To do so, please see the
+following instruction:
+
+If you added a new file to your local directory such as this HOWTO, type
+
+\begin{verbatim}
+git add pm/working_instructions/git_howto.txt
+\end{verbatim}
+
+\begin{flushleft}
+and to commit it, type
+\end{flushleft}
+
+\begin{verbatim}
+git commit --message="Log entry"
+\end{verbatim}
+
+You may combine the two previous command lines by simply adding the
+\texttt{--all} option to the commit line. In addition, you should use the
+\texttt{--signoff} option which will add your \texttt{Signed-off-by:} line such
+as
+
+\begin{verbatim}
+git commit --signoff --all --message="Log entry"
+\end{verbatim}
+
+If you want a longer log text to better explain what you did (which almost
+always is a good idea), do not specify the \texttt{--message} option. An editor is
+then called and lets you enter the log text. Please make sure that you start
+editing at the top of the text in such a way that the \texttt{Signed-off-by:}
+line becomes the last line.
+
+To publish your changes, you need to push your commits, where username is the
+name of the account you provided to us.
+
+\begin{verbatim}
+git push origin master:username
+\end{verbatim}
+
+This will upload your latest changes into your own private branch, where only
+you are allowed to write into. Note that it is recommended to use
+topic branches which can be created easily see \ref{sec:personalbranches}.
+
+Finally, send a notification to
+\href{mailto:sil2cm@osadl.org}{\texttt{sil2cm@osadl.org}},
+to pull your changes into the main master branch such as:
+
+\begin{verbatim}
+To: sil2cm@osadl.org
+Subject: pull request
+Hello CM, I just finished working with such and such, please pull.
+\end{verbatim}
+
+For further information, please refer to the \acrshort{git} manual:
+
+\begin{verbatim}
+man GIT
+\end{verbatim}
+
+There is also a web page that contains on overview about the most important \acrshort{git} 
+commands \url{http://rogerdudler.github.io/git-guide/}.

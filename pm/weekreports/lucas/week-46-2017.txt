@@ -1,0 +1,40 @@
+13.11 NOP
+
+14.11 7h
+	test led driver tlc5916
+	pick up new amplifer module from vwm. to test exitaction light driver
+	and amplifier module ADC AD7682.
+	build up system.
+
+	NOTE: Current test rpi is rpi 2 V1.1 test works with that model but it should 
+		build up with rpi3...need to change this
+
+15.11 9h
+	work on rpi module v2 (some minor changes)
+	adapter pcb add findings from Version V0.0
+            *ch R31 from pull down to pull up -- Reset (Low Active) from
+             MCP23S17 was pulled down instead pulled up.
+            *Add USB connector instead Molex 2 pin header -- to power up the
+             rpi a "standard" USB to uUSB can be used
+            *change 5V LDO LM1117 to LM1083-5 -- LM1117 can only
+             power 0.8A and goes sometimes into thermal shutdown (without heatsink)
+             LM1083-5 can supply 2A and have a better heat convection
+
+16.11 ILL
+
+17.11 ILL
+
+19.11 6h
+	playing with raspberry pi with gpios (rpi.gpio lib / wiring pi), spi (python spi-dev lib) and wiring.
+	with coliminder and evaluation boards of stepper and port expander.
+	GPIO: http://raspberrypiguide.de/howtos/raspberry-pi-gpio-how-to/
+	SPI: tightdev.net/SpiDev_Doc.pdf
+	Smart and easy libs.
+	GPIO works out of the box without any problems.
+	SPI has somne problems with diffrent modes. it seems that the rpi cannot
+	handle all SPI modes...need further investigation.
+	NOTE:scripts need to be checked in are on laptop!!!
+	
+ 
+
+

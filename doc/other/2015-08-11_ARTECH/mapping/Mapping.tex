@@ -1,0 +1,516 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=1.5cm]{logo}{images/logo}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Introduction to IEC 61508},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={mapping},%
+	pdfkeywords={61508}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Introduction to 61508 - part 3 - mapping}
+\author{
+Nicholas Mc Guire\\
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\section{Introduction}
+
+\begin{frame}
+\frametitle{Outline}
+\begin{itemize}
+ \item Introduction
+ \item Mapping
+ \item Interpretation
+ \item Evidence
+ \item Safety Case
+ \item Conclusions
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{What are standards}
+
+\begin{itemize}
+ \item (good) standards are no checklists
+ \item 61508 is generic - no system can satisfy all requirements listed
+ \item the scope of 61508 includes fail-safe/fail-operational low-demand/continuous - its a very broad scope !
+ \item 61508 is designed for supporting the development of application sector standards which are "tailored versions of 61508"
+ \item understanding 61508 helps when working with the derived standards
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Standards relation}
+
+\begin{center}
+\epsfxsize=8cm                                                                  
+\epsffile{images/standards_rel.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Tailoring standards}
+
+\begin{itemize}
+\item \emph{"Unless justified, each phase of the overall safety life-cycle shall be applied and the requirements met"} [61508-1 Ed 2 7.1.4.3] 
+
+ \item \emph{The functional safety planing shall define the strategy for software procurement, development, integration, verification, validation and modification to the extent required by the safety integrity level of the safety functions implemented by the E/E/PE safety-related system} [61508-3 Ed 2 6.2.2]
+
+ \item \emph{NOTE The philosophy of this approach is to use the functional safety planing as an opportunity to customize this standard to take account of the required safety integrity for each safety function implemented by the E/E/PE safety-related system} [61508-3 Ed 2 6.2.2 Note]
+\end{itemize}
+
+ In essence this describes the process of mapping.
+
+\end{frame}
+
+\section{Mapping}
+
+\begin{frame}
+\frametitle{Mapping method}
+
+\begin{itemize}
+ \item Down-mapping: for the given system select all applicable clauses and subclasses. For those de-scoped provide a rational and a justification. Get this mapping accepted by your CA !
+ \item Up-mapping: for every clause and sub-clause as well as derived requirements, selected to satisfy the objectives of the standard, provide evidence of compliance.
+ \item Interpretation - transform vague terminology into context specific statements
+\end{itemize}
+
+ The essence is that the processes are documented in a clear way so as to allow the CA to follow your path and assess the consistency and completeness of your strategy in relation to the specific safety related system.
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Mapping Method}
+
+\begin{itemize}
+ \item Develop the terminology
+ \item Define the overall safety life-cycle strategy (compliance route)
+ \item Develop the system context in 61508-2
+ \item Develop the software context in 61508-3
+ \item Select methods 61508-7 (61508-5/6)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{V-model in 61508 Ed 2 (SW)}
+
+\begin{center}
+\epsfxsize=8cm                                                                  
+\epsffile{images/61508_3_figure6.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Zooming in a bit}
+
+\begin{center}
+\epsfxsize=9cm                                                                  
+\epsffile{images/61508_DLC_partial.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Mapping example "proven-in-use"}
+
+\begin{verbatim}
+ 61508-1
+   61508-7.4.2.2 
+           `-> 7.4.10
+                 `-- 7.4.10.1-7
+                           `-- 61508-7 B 5.4
+                                 `-- 61508-7.C 2.10
+\end{verbatim}
+
+ For each of the clauses one would provide an interpretation in the specific context. Note this is one specific mapping for "proven-in-use" argument structure not for an entire safety related system
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mapping process}
+
+ Mapping options:
+ \begin{itemize}
+  \item endorse it unmodified
+  \item tailor it to your particular situation - and justify the tailoring
+  \item de-scope it and justify the de-scoping
+ \end{itemize}
+
+ This mapping process results in:
+ \begin{itemize}
+  \item A specific subset of the standard and the justification for it
+  \item Interpretation of the "vague" terms in the context of the system
+  \item formulation of project requirements that are then placed under CM
+ \end{itemize}
+
+
+\end{frame}
+
+\section{Interpretation}
+
+\begin{frame}[fragile]
+\frametitle{Providing Interpretation}
+
+\begin{verbatim}
+sufficient...
+adequate..
+as necessary..
+depending on size...
+   --> provide interpretation 
+      --> get ok from CA !
+\end{verbatim}
+
+
+ These clarifications - tailoring the standard - are essential before it
+ hits the "workshop-floor" (or your CA ...).
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Interpretation}
+
+\emph{The policy and strategy for achieving functional safety shall be specified, together with the means for evaluating their achievement, and the means by which they are communicated within the organization}
+
+\small{
+\begin{verbatim}
+Organization == Safety Critical Linux Working Group
+Policy: Centralized responsibility for SIL2LinuxMP 
+      component at OSADL (Planing, CM, QA, V&V,...)
+Evaluation: CM,QA,V&V activities as well as the 
+      CA-Liaison process
+Communication: electronic means, periodic workshops 
+      and review meetings (including meetings with CA)
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Derived project requirements}
+
+\small{
+\begin{verbatim}
+SM_61508-1.6.3
+The project and safety policy shall be formally stated 
+and brought to the attention of participating partners
+
+SM_61508-1.6.4
+Evaluation is to be based on Use-Case (systems) and is 
+to be specified in a separate 
+ - Configuration Management Plan, 
+ - Quality Assurance Plan, 
+ - Validation and Verification Plan 
+ - as well as through the documented Liaison process. 
+
+SM_61508-1.6.5
+All communication shall be recorded in written searchable
+form and committed in a traceable form to the appropriate 
+CM resource
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Example:61508-1 6.2.7}
+
+\emph{"Requirements for periodic functional safety audits shall be specified, including:
+\begin{itemize}
+ \item a) the frequency of the functional safety audits
+ \item b) the level of independence of those carrying out the audits
+ \item c) the necessary documentation and follow-up activities.
+\end{itemize}}
+
+ So where does this go - what plan which working instructions ?
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Resolving 61508-1 6.2.7}
+
+\begin{itemize}
+ \item Safety Life-cycle Plan
+ \begin{itemize}
+  \item frequency and independence -$>$ rational !
+  \item the information to be documented
+  \item scheduling of audits
+ \end{itemize}
+ \item Configuration Management
+  \begin{itemize}
+   \item provisions for this "class of documents"
+   \item process for change management/status change
+  \end{itemize}
+ \item Quality Assurance
+  \begin{itemize}
+   \item training needs (methods know ?)
+   \item criteria for the evaluation of "necessary" and assurance of "independence"
+  \end{itemize}
+ \item Project Plan
+  \begin{itemize}
+   \item Coordination of overall activities
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Management and Plans}
+
+\begin{verbatim}
+ How/Why                   What 
+project specific     often generic
+ -> develop plan      -> ref standards !
+\end{verbatim}
+
+ Example: Audits -$>$ NASA "Safety and Mission Assurance (SMA) Audits, Reviews, and Assessments" NPR 8705.6B
+
+\begin{itemize}
+ \item It must be clear where answers can be found
+ \item Keep it short enough that it will be read !
+ \item Don't write your own unless there is none you can re-use.
+\end{itemize}
+
+\end{frame}
+
+\section{Evidence}
+
+\begin{frame}
+\frametitle{What is the evidence ?}
+
+\begin{itemize}
+ \item document your analysis of the standard at a clause by clause level
+ \item specify the location at which the clause will be handled (what phase , what plan covers it, what methodology)
+ \item map-back in the respective plans so that it is traceable for your CA \textbf{why} you are doing this step.
+ \item Translate the specific evidence requirements into working instructions so as to assure that the evidence needed to perform the "up-mapping" is actually collected.
+\end{itemize}
+
+ The goal is simply a 1:1 correspondence of your requirements mapping and the final product.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Goal of safety life-cycle evidence}
+
+\begin{itemize}
+ \item All requirements are traceable to actions in the life-cycle phases that satisfy the objectives behind the requirements.
+ \item All actions taken a traceable to requirements describing the objectives
+\end{itemize}
+
+ At the end of the project you want to end up with a 1:1 mapping: \textbf{requirements $<$--$>$ system}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Detecting Faults}
+
+\begin{itemize}
+ \item Any unimplemented requirements shall be detected
+ \item Any activities not mandated by a requirement shall be detected
+\end{itemize}
+
+ 61508-7 Annex B covers the methods suitable to avoid such high-level failures: Project Management, Configuration Management, Quality Assurance and adequate level of independence paired with the necessary authority to take action.
+
+ Essentially any safety related project starts at a well defined organizational structure - if this structure is unclear the likelihood of the project failing is quite high - no matter how good your code is!
+
+
+\end{frame}
+
+\section{Safety Case}
+
+\begin{frame}
+\frametitle{Def: Process Approach}
+
+"The application of a system of processes within an organization together with the identification and interaction of these processes, and their management to produce the desired outcome, can be referred to as the process approach." [ISO 9001 Ed 4 2008 0.1]
+
+\begin{itemize}
+ \item In this sense IEC 61508 Ed 2 could be described broadly as a safety process approach.
+ \item IEC 61508 is providing the objectives and requirements for the processes to be implemented but does not detail the processes them selves.
+\end{itemize}
+
+ The development of plans is one of the first steps in any SLC.
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Role of Plans}
+
+Plans serve three distinct purposes and must address each of them to be useful !
+ 
+\begin{itemize}
+ \item \textbf{Support the actor} of the plan (e.g. PM) in doing his work including making his decisions in a systematic way.
+ \item \textbf{Guide the engineer} in answering questions of "what should I do at this point and why ?"
+  \item \textbf{Document for the purpose of CAs IV\&V} efforts, what, when
+and especially why things are being done (with other words provide the
+rational) so that the suitability of chosen methodology and procedures can
+be established and traced.
+\end{itemize}
+
+The key difference of a simple "what to do now" type plan and a plan for a
+safety related project is the "why" part you need to answer. ISO 9001 is
+widely used in industry and some papers describe SIL1/2 development as ISO
+9001  "+ a little bit"... but ISO 9001 does not cover \textbf{Why}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{General note on safety and ISO 9001}
+
+\begin{itemize}
+ \item design and development treated as one step - not sufficient for safety
+ \item verification not sufficiently treated
+ \item validation (..customer satisfaction) in focus
+ \item independence criteria vague / non-existent
+ \item functional focus: goal is "most properties" not all
+\end{itemize}
+
+That is though not saying that ISO 9001 is not relevant for a safety related development - but the requirements must be compliant with the safety standards and the processes developed in 7.3.1 need to consider the safety standard as well.
+
+It is a good basis for SIL1/2 - but not sufficient !
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Can ISO 9001 be an argument ?}
+
+\begin{itemize}
+ \item it can cover QA demands if:
+  \begin{itemize}
+   \item traceability (Clause 4.2.X) is adjusted
+   \item if product design and implementation 7.3.1-7 includes safety related requirements 
+   \item if V\&V efforts are adjusted to comply (61508-3 7.8 as entry point)
+  \end{itemize}
+ \item can be a supportive argument for organizational suitability
+ \item can be a supportive argument for personnel competence
+ \item could be useful for SIL1/2 products
+\end{itemize}
+
+ ISO 9001 it self was not designed for safety related systems development, but there is a large overlap. ISO 9001 is a framework - there are no specific requirements - if the framework is "fed" with appropriate (that is 61508 compliant) requirements, then it is a usable procedural framework.
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Case goals}
+
+Def: safety-case: single place to store compliance information
+
+\begin{itemize}
+ \item assessment of specific product design details
+ \item an assessment of the safety management system of the product manufacturer
+ \item competency of those professionals involved in the product creation
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Safety Case elements}
+
+\begin{itemize}
+ \item Product requirements (mapped to 61508)
+ \item safety management system requirements 
+ \item an argument as to how the product design and the creation process meets the requirement 
+ \item traceable evidence to establish the credibility of the arguments 
+ \item arguments for the credibility of the evidence (often the process)
+\end{itemize}
+
+ Most of the safety case elements will be located in other project related documents, the safety case is often simply the means to provide a well structured access to the claim-argument-evidence tipples in the overall project documentation.
+
+\end{frame}
+
+\section{Conclusions}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+\begin{itemize} 
+ \item safety management is a lot about ensuring completeness and
+consistency - both are problems for our little brains in complex projects
+ \item the safety case is intended to provide structured access to the compliance information to make it auditable
+ \item developing a safety case draws from many project documents, if those are not suitable to the task then then safety case will become inconsistent, incomplete or both 
+ \item writing a safety case is also a final review of the consistency and completeness of the processes approach in use (process, competence and products)
+\end{itemize} 
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Summary}
+\sf{
+\begin{verbatim}
+                 System Safety
+
+Management Process       Technical Process
+Select strategy          hazard analysis
+ map to standard          risk assessment
+  develop interpretation    determine risk reduction 
+   derive requirements       map to SIL
+    develop plans and         mitigate by defined 
+    working instructions      methods or justify 
+                              alternatives
+
+  processes evidence + justification == safety case.
+\end{verbatim}}
+\end{frame}
+
+\end{document}

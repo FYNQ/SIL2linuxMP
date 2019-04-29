@@ -1,0 +1,225 @@
+% Created 2016-05-09 Mo 16:57
+\documentclass[paper=a4paper,oneside,DIV=12]{scrreprt}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fixltx2e}
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{textcomp}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+%\usepackage[bitstream-charter]{mathdesign}
+\usepackage[scaled=.9]{helvet}
+\usepackage{courier} % tt
+\date{\today}
+\title{}
+\hypersetup{
+ pdfauthor={},
+ pdftitle={},
+ pdfkeywords={SIL2LinuxMP, SRS},
+ pdfsubject={Workshop regarding SIL2LinuxMP SRS},
+ pdfcreator={}, 
+ pdflang={English}}
+\begin{document}
+
+
+\section*{SRS Review Full Partner}
+\label{sec:orgheadline1}
+
+Goal: Review of SIL2LinuxMP SRS requirements.
+
+Location: KUKA Headquarters, Augsburg
+
+Date: \textit{<2016-05-04 Mi>}, 08:30 - 17:00
+
+Attendees:
+\begin{itemize}
+\item \href{http://www.artech.at}{A\&R TECH GmbH}
+\begin{itemize}
+\item Matthias Auchmann (\url{mailto:m.auchmann@artech.at})
+\end{itemize}
+\item \href{http://www.bmw-carit.de}{BMW Car IT GmbH}
+\begin{itemize}
+\item Kazi Khaled Al-Zahid (\url{mailto:kazikhaled.al-zahid@bmw-carit.de} )
+\item Mandar Pitale (\url{mailto:mandar.pitale@bmw-carit.de})
+\end{itemize}
+\item \href{http://www.kuka-robotics.com}{KUKA Roboter GmbH}
+\begin{itemize}
+\item Quirin Gylstorff (\url{mailto:Quirin.Gylstorff@kuka.com})
+\item Christian Hartmann (\url{mailto:Christian.Hartmann@kuka.com})
+\item Frank Roland (\url{mailto:Frank.Roland@kuka.com})
+\item Florian Steigenberger (\url{mailto:Florian.Steigenberger@kuka.com})
+\end{itemize}
+\item \href{https://www.osadl.org/}{OSADL eG}
+\begin{itemize}
+\item Nicholas Mc Guire (\url{mailto:hofrat@osadl.org})
+\end{itemize}
+\item \href{http://www.sensor-technik.de}{Sensor-Technik Wiedemann GmbH}
+\begin{itemize}
+\item Waibel Georg (\url{mailto:Georg.Waibel@sensor-technik.de})
+\item Luger Philipp (\url{mailto:Philipp.Luger@sensor-technik.de})
+\end{itemize}
+\end{itemize}
+Guest:
+\begin{itemize}
+\item \href{https://www.linutronix.de/}{Linutronix GmbH}
+\begin{itemize}
+\item Thomas Gleixner (\url{mailto:tglx@linutronix.de})
+\end{itemize}
+\end{itemize}
+
+\begin{longtable}{|r|c|p{10cm}|}
+\caption{Review of SRS}
+\\
+Req. & Review & Note\\
+\hline
+\endfirsthead
+\multicolumn{3}{l}{Continued from previous page} \\
+\hline
+
+Req. & Review & Note \\
+
+\hline
+\endhead
+\hline\multicolumn{3}{r}{Continued on next page} \\
+\endfoot
+\endlastfoot
+\hline
+4.2.1 & ok & \\
+4.2.2 & ok & \\
+4.2.3 & ok & \\
+4.2.4 & ok & \\
+4.2.5 & ok & License requirement\\
+4.2.6 & ok & Exchangeable needed (ATC)\\
+4.2.7 & ok & \\
+4.2.8 & ok & \\
+4.2.9 & ok & \\
+4.2.10 & ok & \\
+4.2.11 & ok & \\
+4.2.12 & ok & \\
+4.2.13 & ok & \\
+4.2.14 & ok & \\
+4.2.15 & ok & \\
+4.2.16 & ok & Distinct standard from home-brewed implementations.\\
+4.2.17 & ok & Is standard here the same as 4.2.16?\\
+ &  & Yes.\\
+ &  & Standard is widely used and accepted.\\
+ &  & Non compliance should be a patch, so you can do an impact assessment.\\
+4.2.18 & ok & same as 4.2.17\\
+4.2.19 & ok & same as 4.2.17\\
+4.2.20 & ok & same as 4.2.17\\
+4.2.21 & ok & \\
+4.2.22 & ok & \\
+4.2.23 & ok & What is approval\footnotemark?\\
+ &  & Provide applicable licenses to legal department and get approval.\\
+4.2.24 & ok & Clarification needed\\
+ &  & E.g. exports to china could be an issue.\\
+ &  & Not required to be handled in safety manual.\\
+4.2.25 & ok & \\
+4.2.26 &  & Heading\\
+4.3.1 & ok & \\
+4.3.2 & ok & How is this going to be a safety req.?\\
+ &  & What about e.g. fork?\\
+ &  & Extension with functions/subset of functions.\\
+ &  & Possible would be also POSIX PSE 52.\\
+ &  & Correctness per call must be verified, it is easier to show non-interference.\\
+4.3.3 & ok & \\
+4.3.4 & ok & Clarification about meaning of SC2?\\
+ &  & \(\to\) Systematic capability for SIL2.\\
+4.3.5 & ok & \\
+4.3.6 & ok & Clarification: is that needed?\\
+ &  & \(\to\) Yes, security without multiuser would be a hard thing.\\
+ &  & Multiple restrictions can be applied.\\
+4.3.7 & ok & Does this come with a HAZOP requirement?\\
+ &  & Who does this, if so?\\
+4.3.8 & ok & Same as 4.3.7\\
+4.3.9 & ok & \\
+4.3.10 & ok & \\
+4.3.11 & ok & \\
+4.3.12 & ok & \\
+4.3.13 & open & Not part of cgroups.\\
+ &  & Determinism not guaranteed for core boundary sched.\\
+ &  & Some issues with EDF that would have to be discussed.\\
+ &  & Possible restriction to SIL0.\\
+4.3.14 & ok & \\
+4.3.15 & ok & \\
+4.3.16 & ok & \\
+4.3.17 & ok & \\
+4.3.18 & ok & \\
+4.3.19 & ok & Testing of code integrity is problematic after\\
+ &  & relocation with randomized addresses.\\
+ &  & Can be switched of?\\
+4.3.20 & ok & \\
+4.3.21 & ok & Run in user space or kernel space?\\
+4.4.1 & ok & \\
+4.4.2 & ok & \\
+4.4.3 & ok & What does non-standard interface mean?\\
+ &  & \(\to\) For example \texttt{/proc} and two or three glibc functions.\\
+ &  & This is a documentation requirement.\\
+4.4.4 & ok & \\
+4.4.5 & ok & \\
+4.4.6 & ok & \\
+4.4.7 & ok & Assessed by whom?\\
+ &  & Bugzilla.org and distributions bug tracking lists, as well as tracking some of the trees.\\
+4.4.8 & open & General discussion about use-case.\\
+ &  & Field monitoring is required anyway.\\
+ &  & Counting number of errors is not sufficient, one also needs error cause information.\\
+4.4.9 & ok & Can parts be done cooperatively?\\
+ &  & \(\to\) See discussion below\\
+4.4.10 & ok & Distinction to 4.4.8?\\
+4.4.11 & open & Discussion (see note in SRS)\\
+ &  & \(\to\) There is no way around kernel update.\\
+ &  & Mandatory: Upgrade process.\\
+ &  & Open: Do we want to specify trigger conditions.\\
+4.4.12 & ok & Skip the work for now.\\
+4.4.13 & ok & Who is the user?\\
+ &  & \(\to\) The direct next instance.\\
+4.4.14 & ok & \\
+4.4.15 & open & TÜV wants to see data of one year uptime for initial system. Updates need an impact analysis.\\
+ &  & This has nothing to do with proven-in use arguments.\\
+4.4.16 & open & Depends on 4.4.15\\
+ &  & Can be different for each partner.\\
+4.4.17 & ok & \\
+4.4.18 & ok & \\
+4.4.19 & ok & \\
+4.4.20 & ok & Note: Strictly hardware dependant.\\
+4.4.21 & ok & Restricted to IPv4?\\
+ &  & \(\to\) Yes, because IPv6 would be huge. Might be included later.\\
+ &  & Socket CAN also required by STW and A\&R TECH.\\
+4.4.22 & ok & Message queues depend on networking.\\
+4.4.23 & ok & \\
+4.4.24 & ok & \\
+4.4.25 & ok & \\
+4.4.26 & ok & \\
+4.4.27 & ok & \\
+4.4.28 & ok & Needed for cgroups\\
+4.4.29 & ok & \\
+4.4.30 & ok & What about signing?\\
+4.4.31 & ok & \\
+4.4.32 & change & Unloading after system may not be good, because load order should not change (problem for testing).\\
+ &  & \textbf{Change to} only supported for development system.\\
+4.4.33 & ok & Kernel to module version match check.\\
+4.4.34 & ok & Code Coverage requires T2 assessment of tools (e.g. gcov) and configuration (all that is required to measure coverage).\\
+4.4.35 & open & \\
+4.4.36 & open & \\
+4.4.37 & ok & \\
+4.5.1 & ok & \\
+4.5.2 & ok & \\
+4.5.3 & ok & \\
+4.5.4 & ok & \\
+4.5.5 & ok & \\
+4.5.6 & ok & Not mainline requires extra justification.\\
+4.5.7 & ok & \\
+4.5.8 & ok & Should be compiled in.\\
+4.5.9 & ok & \\
+4.5.10 & open & Probably better addition to uname.\\
+4.5.11 & ok & Suggestion is to use hash function here.\\
+\end{longtable}
+\footnotetext[1]{License is to be checked}
+\end{document}

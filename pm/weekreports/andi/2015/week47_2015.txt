@@ -1,0 +1,146 @@
+16.11.:
+	-> Work on integration of rmtoo and ogsn -- first prototype running, in
+	order to clean this up and make it usable to all SIL2LinuxMP members,
+	I'll take the following approach:
+
+		o) build .deb packages of ogsn and rmtoo for debian jessie,
+		   these can then easily be integrated into the reference
+		   system/live-dvd.
+		o) provide a Makefile that is confgured to compile everything
+		   out of the box under the assumption that the build is
+		   happening on the reference platform.
+
+	-> Start to make debian packages from ogsn and rmtoo.
+	   For ogsn it is trivial. RMTOO has the configuration files to build
+	   debian packages BUT these are for squeeze (might work in wheezy), but
+	   do not work in jessie, as some of the tools used to build packages
+	   have been replaced (not sure with which ones yet). The approach I'll
+	   probably take here, is to jsut create new config files for jessie.
+
+	some important links on building debian packages:
+		http://www.debian.org/doc/manuals/maint-guide/
+		https://debian-handbook.info/download/stable/debian-handbook.pdf
+		https://www.debian.org/doc/packaging-manuals/python-policy/
+		https://wiki.debian.org/Teams/PythonModulesTeam
+		https://wiki.debian.org/Python/TransitionToDHPython2
+
+17.11.:
+	when packaging python programs that have their own modules, it seems
+	that there is only one very important point -- namely where to put those
+	modules. The first explaination on this issue I found is here:
+	
+	"A program using /usr/bin/python as interpreter can come up with private
+	Python modules. These modules should be installed in /usr/share/module,
+	or /usr/lib/module if the modules are architecture-dependent
+	(e.g. extensions)."
+	https://www.debian.org/doc/packaging-manuals/python-policy/ch-programs.html
+
+	Nevertheless, the first test following this guide failed. As it turned out
+	the given directory seems to be incorrect. Using /usr/share/pyshared/module
+	instead lead to a debian package that allows us to compile the SRS with
+	out any problems (yeay!).
+
+	unfortunatly it did not work on a clean live-dvd. The reason being that
+	the PYTHONPATH variable has to be set for rmtoo to work. on a clean
+	live-dvd image the following has to be done, in order to make SRS build
+	cleanly:
+
+		wget -v http://opentech.meinserver.at/~andi/ogsn_0.01_all.deb
+		wget -v http://opentech.meinserver.at/~andi/rmtoo_23.0.1_all.deb
+	1)	sudo dpkg -i ogsn_0.01_all.deb
+	2)	sudo dpkg -i rmtoo_23.0.1_all.deb
+		cd /usr/local/src/SIL2LinuxMP/
+		git checkout -b andi origin/andi
+		git pull
+		cd pm/pm_docs/SRS
+	3)	export PYTHONPATH=/usr/share/pyshared/
+	4)	source setenv.sh DEB
+		make
+
+	obviously, the first two only have to be done the very first time, and
+	the 3rd and 4th need to be run in every new terminal.
+	The first two should also become part of the live-dvd build asap.
+
+	Start Cleanup of Introduction.tex in the SRS
+
+18.11.: 
+	Cleanup of Introduction.tex in the SRS
+
+	better config for .deb packages
+
+19.11.:
+	Session @hofrat, mostly preparation for the TÜV Meeting Notes from the
+	Meeting:
+
+---<snip>---
+Top Goal: Generelle Vorgehensweise -- Akzeptabel oder Nicht ??
+
+Von Anfang an festlegen: bei welchen Topics können wir bereits ins Detail
+gehen, bei welchen noch nicht.
+
+Wichtig ist, klar zu machen, dass die Priorität auf einem wohldefinierten
+Prozess liegt und nicht auf einer einmaligen Zertifizierung. D.h. im März soll
+z.B. evaluiert werden ob ausreichend Evidenzen für die einzelnen Komponenten
+vorhanden sind oder nicht (==> more work needed?). Dies muß jedoch mit der
+Definition klarer Metriken einhergehen die definieren, wann die Evidenzen
+ausreichend sind, damit unter Verwendung des Prozesses zu einem späteren
+Zeitpunkt die Grenzen klar definiert und bekannt sind. 
+
+------------------------
+TOPICS:
+
+-> Overview DLC (hofrat)
+	-- Formalisieren von Selection == ATC + ARs
+		-> ist das ein gangbarer Weg?
+
+-> Organisational Structure (carsten)
+	-- loose während TIP phase
+	-- strikter während SEP phase
+	-- ordentlich während finaler phase
+
+-> Ansatz Layered Safety Case!?? (andi)
+
+-> Die Rolle der Use Cases (hofrat)
+
+-> Konkret
+	-- Überblick Safety Management Plan (hofrat)
+	-- Überblick SRS (andi)
+
+-> Spekulativere Topics
+	-- Safety Konzept (hofrat)
+		o System safety requ.
+		o Software safety requirements
+		o generic (non use-case specific.)
+	-- Software LoPA (Layer of Protection Analysis) (hofrat)
+	-- Unified HAZOP (Safety & Security [Im Sinne von 7.4.2.3] !!) (andi)
+	-- SIL4DB Ansatz (andi)
+		o inherent Diversity
+		o Testvollständigkeit über Pfadanalysis über posix testsuite
+
+-> Organisational overview (Roles, etc.) (hofrat/carsten)
+	==> Nur für den Fall dass wir es brauchen.
+
+-> Frage: Inwiefern kennen sie das GIT Repository, müssen wir da Zeit darauf
+	verwenden, oder sind sie up-to-date? ==> Foliensatz vorbereiten
+	(nur für den Fall!) (andi)
+
+-> Wie gehen wir mit der HW um? ==> Safety Element out of Context wie in 26262
+	Definition der Annahmen auf die HW, diese Annahmen gehen in die
+	Zertifizierung ein.
+
+-> Reliability growth oder nicht?
+	IEC 61508-7 Annex D
+	IEC 61164
+
+----
+Open Questions
+===============
+
+-> Questions on organisational stuff
+	Q: Formale spec. des CA Liasion Prozesses? (Einbindung in CM?)
+	Q: Wie sollen offene Punkte mit dem CA gehandelt werden?
+
+---<snap>---
+
+20.11.:
+	signing of .deb packages / apt repository

@@ -1,0 +1,78 @@
+
+\section{Introduction}
+
+ The functional prototyping of the platform based on high-level requirements 
+ for an abstract use-case (demo-case) is the basis for the acceptance of the 
+ operational baseboard and the final acceptance with achieving full operation
+ of all peripherals defined for the platform.
+
+ The constraints for this early functional prototype are outlined in detail 
+ in the general requirements as well as the kernel and OS requirements. A 
+ high-level overview is as follows:
+
+\begin{itemize}
+ \item Generic open-source Tool-chain available
+ \item Mainline (linux-stable/LTS) kernel booting
+  \begin{itemize}
+   \item PREEMT\_RT patch set optionally available
+  \end{itemize}
+ \item busybox booting including at least basic container management
+       services
+ \item Debian GNU/Linux booting (within a QM container) including at least
+       basic services
+ \item Network up and running:
+  \begin{itemize}
+   \item Ethernet (PCIe Intel 1Gbit NIC)
+   \item Ethernet-based shared memory device (PCIe)
+  \end{itemize}
+ \item All on-board peripherals connected via the intended interconnects
+       (e.g. PCIe)
+ \item All on-board peripherals accessible via standard interfaces (typical
+       Linux interfaces, need not be standardized in all cases)
+\end{itemize}
+
+ To achieve these goals a systematic and traceable though light-weight software
+ development life-cycle shall be used.
+
+\section{Scope}
+
+The system under development is the Intel Platform with Xeon quad-core
+processor.
+
+\section{Definitions and Acronyms}
+
+ See the appendix of this document
+
+\section{Audience}
+
+ This document is to be brought to the attention of all engineers participating
+ in the overall Auto Route Setting(ARS, that is called 'Program Route Control'
+ in Japan) system development.
+ This document may be submitted to any external audits.
+
+ This document is provided to the general public as reference document in
+ the context of SIL2LinuxMP under the Common Criteria license.
+
+\section{Responsibilities}
+
+\textbf{TBD}
+
+ The software development lifecycle model is according to BCCS 962 issue 1 for
+ small SW projects. The phase requirements are not formally covered, rather
+ a selected subset of requirements is in use as this is an iterative process
+ with a dedicated early integration (functional prototyping).
+
+ Responsibilities for phases are marked - note that 
+
+\begin{itemize}
+ \item Definition of the relevant subset of user requirements (STW)
+ \item Definition of partial core software requirements (STW)
+ \item Definition of the architectural design (SIL2LinuxMP)
+ \item Detailed design/selection/integration of the code (STW)
+ \item Transfer of the software to prototype operations (STW)
+\end{itemize}
+
+ With the transfer to prototype operations a selected set of system tests 
+ are used for establishing the acceptance criteria (generic module and
+ integration tests).
+

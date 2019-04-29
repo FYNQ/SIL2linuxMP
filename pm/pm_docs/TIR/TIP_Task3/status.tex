@@ -1,0 +1,37 @@
+\subsubsection{Status of Task 3}
+
+\begin{itemize}
+ \item Overall mapping/interpretation of 61508-1 Ed 2:\\
+       The majority of the mappings are done and key issues for procedures 
+       method selection (CM/QA) are known. The early phases are mostly
+       covered and no show-stoppers uncovered (7.1-7.6).
+ \item Detailed compliance route options evaluation/trade-offs:\\
+       The overall mapping of route $S_3$ is completed (roughly 
+       IEC 61508-2 -$>$ 7.4.2.2/61508-3 7.4.2.12 -$>$ 7.4.2.13 a-i -$>$ more
+       or less all of part 3 interpreted in the context of pre-existing SW)
+       The addition of some bespoke elemnts (launcher,veth) mandate treating 
+       these elements as $1_S$ though none of them are complex. The main 
+       trade-off issues arise with the selection of evidence methods (both
+       at the procedural and technical level). Mostly we think that a
+       consistent set of processes and tools can be defined (and a significant 
+       part has been selected - pending acceptance by CA).
+ \item Develop a joined V\&V requirements for generic (non-application)
+       pre-existing software:\\
+       This is in a relatively early stage with some of the possible
+       technical and procedural solutions known, but not yet consolidated.
+       A set of static code checkers has been "played" with
+       (stanse,coccinelle,sparse) and a based approach to dynamic testing
+       is available as prototype (SIL4DB). The actual test-space though will
+       depend on the use-case selections (API subset qualified to SIL2) and
+       this needs to be cross-checked with the current state of the
+       posix testsuit.
+ \item Mapping of Annex D (IEC 61508-2 and -3) - "SIL2 safety manual":\\
+       While some of the inputs to the safety manual are available no effort
+       to write it up has been started due to too many open issues
+       (technical means, suitability for use-cases and assessment of
+       available evidence). We do not see any show stoppers in the Annex D
+       of part 2 and 3 provided that the overall process is accepted by CA.
+       Effectively all demands in Annex D are subsets or identical to
+       demands already covered in parts 1 (2) and 3.
+\end{itemize}
+

@@ -1,0 +1,100 @@
+
+\section{Tool testing}
+
+\subsection{Acceptance Criteria}
+
+\subsubsection{Testing of Tool buildenv documents}
+ 
+ Objective: verification of tool build information being correct
+            consistent and reproducible.
+
+\textbf{Process:}
+
+\subsubsection{Testing of Tool buildenv tools install}
+ 
+ Objective: verification of tool build on reference system - assurance
+            of consistency.
+
+\textbf{Process:}
+
+\subsubsection{Testing of Tool buildenv - sample use}
+
+ Objective: verification against known case (e.g. built-in test-suit or 
+            source/input provided by Tool project).
+
+\textbf{Process:}
+
+\subsubsection{Testing of Tool buildenv compliance}
+
+ Objective: verify that core V\&V tools execute on the target tree for a 
+            known target version (e.g. kernel,.tex sources). 
+
+\textbf{Process}
+
+\subsubsection{testing of packet-level rebuild}
+
+ Objective: ensure that the individual packages can be rebuilt on the 
+            installed (live-DVD based) reference system.
+
+\textbf{Process:}
+  
+\subsection{Tool specific criteria}
+ 
+\subsubsection{rebuild rmtoo requirements with rmtoo}
+
+ Objective: ensure that the rmtoo requirements build correctly
+
+\textbf{Process:}
+
+\begin{verbatim}
+  git clone http://github.com/florath/rmtoo
+  cd rmtoo
+  git checkout v23
+  export RMTOO_BASE_PATH=$PWD
+  export PYTHONPATH=$PYTHONPATH:$RMTOO_BASE_PATH
+  export PATH=$PATH:$RMTOO_BASE_PATH
+  source setenv.sh $RMTOO_BASE_PATH
+  make
+  xpdf -z 800 artifacts/requirements.pdf (works)
+\end{verbatim}
+
+
+\subsubsection{run rmtoo built-in testsuit}
+
+ Objective: verify that the test-suit executes on the reference systems
+            and record the output report.
+
+\textbf{Process:}
+
+ Additional packages are required for the rmtoo test-suit which are not
+ included in the reference system (and will not be due to them being
+ specific to this test-setup only). The dependencies are though satisfied
+ with standard Debian instal procedures via apt-get.
+
+\begin{verbatim}
+      apt-get install python3-nose
+      apt-get install python3-coverage 
+      make tests > /tmp/v23_tests.log 2>&1
+\end{verbatim}
+
+ The results are to be verified against the initial assesment runs (see
+appendix)
+
+\subsubsection{rmtoo build of ogsn requirements}
+
+ Objective: verify that the ogsn requirements from git build
+
+\textbf{Process:}
+
+ Note that the path to the SIL2LinuxMP repository is based on the live-DVD
+ and may need changing for a local clone.  \acrshort{rmtoo}\_BASE\_PATH, PATH, PYTHONPATH
+ are to be set as noted above in the rmtoo requirements build.
+
+\begin{verbatim}
+  export SIL2=/usr/local/src/SIL2LinuxMP/
+  cd $SIL2/doc/investigation/\acrshort{tip}_Task5/Tools/ogsn_requirements
+  source setenv.sh $RMTOO_BASE_PATH
+  mkdir artifacts
+  make
+  xpdf artifacts/requiremetns.pdf
+\end{verbatim}

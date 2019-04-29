@@ -1,0 +1,208 @@
+<html>
+<body>
+<h2>Title: psycopg2 miniHOWTO	</h2>
+<h4>Author: Daniele Varrazzo <daniele.varrazzo@gmail.com> </h4>
+<h4>URL: initd.org/psycopg/docs/ </h4>
+<h4>Date: 23/05/2015 </h4>
+keywords: PSYCOPG2, DB-API2, PYTHON, POSTGRES
+
+<h3>Psycopg - PostgreSQL Database Adapter for Python</h3>
+<p>
+Psycopg is the most popular PostgreSQL database adapter
+for the Python programming language. Its main features
+are the complete implementation of the Python DB API 2.0
+specification and the thread safety (several threads can share the same connection). It was designed for heavily
+multi-threaded applications that create and destroy lots
+of cursors and make a large number of concurrent INSERTs 
+or UPDATEs.
+</p>
+<p>
+Psycopg 2 is mostly implemented in C as a libpq wrapper,
+resulting in being both efficient and secure. It features
+client-side and server-side cursors, asynchronous
+communication and notifications, COPY TO/COPY FROM
+support. Many Python types are supported out-of-the-box
+and adapted to matching PostgreSQL data types; adaptation
+can be extended and customized thanks to a flexible 
+objects adaptation system.
+</p><p>
+Psycopg 2 is both Unicode and Python 3 friendly.
+</p><p>
+The current psycopg2 implementation (as of 2015) supports:
+<p>
+<ul>
+<li>    Python 2 versions from 2.5 to 2.7</li>
+<li>    Python 3 versions from 3.1 to 3.4</li>
+<li>    PostgreSQL versions from 7.4 to 9.4</li>
+</ul>
+<h3>Installation</h3>
+<code>
+sudo apt-get install python-psycopg2
+</code>
+<h3>Basic Module Usage</h3>
+The main entry points of Psycopg are:
+<ul>
+<li>    The function connect() creates a new database session and returns a new connection instance.</li>
+<li>    The class connection encapsulates a database session. It allows to:
+<ul>
+<li>        create new cursors using the cursor() method to execute database commands and queries,</li>
+<li>       terminate transactions using the methods commit() or rollback().</li>
+</ul>
+<li>    The class cursor allows interaction with the database:
+<ul>
+<li>        send commands to the database using methods such as execute() and executemany(),</li>
+<li>        retrieve data from the database by iteration or using methods such as fetchone(), fetchmany(), fetchall().</li>
+</ul>
+</ul>
+<h4>Sample Session</h4>
+<code>
+>>> import psycopg2<br>
+<br>
+# Connect to an existing database<br>
+>>> conn = psycopg2.connect("dbname=test user=postgres")<br><br>
+
+# Open a cursor to perform database operations<br>
+>>> cur = conn.cursor()<br><br>
+
+# Execute a command: this creates a new table<br>
+>>> cur.execute("CREATE TABLE test (id serial PRIMARY KEY, num integer, data varchar);")<br><br>
+
+# Pass data to fill a query placeholders and let Psycopg perform<br>
+# the correct conversion (no more SQL injections!)<br>
+>>> cur.execute("INSERT INTO test (num, data) VALUES (%s, %s)",<br>
+...      (100, "abc'def"))<br><br>
+
+# Query the database and obtain data as Python objects<br>
+>>> cur.execute("SELECT * FROM test;")<br>
+>>> cur.fetchone()<br>
+(1, 100, "abc'def")<br><br>
+
+# Make the changes to the database persistent<br>
+>>> conn.commit()<br><br>
+
+# Close communication with the database<br>
+>>> cur.close()<br>
+>>> conn.close()<br>
+</code>
+<h3>Passing parameters to SQL queries</h3>
+
+Psycopg casts Python variables to SQL literals by type. Many standard Python types are already adapted to the correct SQL representation.
+<p>
+Example: the Python function call:
+</p>
+<code>
+>>> cur.execute(<br>
+...     """INSERT INTO some_table (an_int, a_date, a_string)<br>
+...         VALUES (%s, %s, %s);""",<br>
+...     (10, datetime.date(2005, 11, 18), "O'Reilly"))<br>
+</code>
+<p>
+is converted into the SQL command:
+</p>
+<code>
+INSERT INTO some_table (an_int, a_date, a_string)<br>
+ VALUES (10, '2005-11-18', 'O''Reilly');<br>
+</code>
+<p>
+Named arguments are supported too using %(name)s placeholders. Using named arguments the values can be passed to the query in any order and many placeholders can use the same values:
+</p>
+<code>
+>>> cur.execute(<br>
+...     """INSERT INTO some_table (an_int, a_date, another_date, a_string)<br>
+...         VALUES (%(int)s, %(date)s, %(date)s, %(str)s);""",<br>
+...     {'int': 10, 'str': "O'Reilly", 'date': datetime.date(2005, 11, 18)})<br>
+</code>
+<p>
+When parameters are used, in order to include a literal % in the query you can use the %% string. Using characters %, (, ) in the argument names is not supported.
+</p>
+While the mechanism resembles regular Python strings manipulation, there are a few subtle differences you should care about when passing parameters to a query:
+<ul>
+<li>    The Python string operator % is not used: the execute() method accepts a tuple or dictionary of values as second parameter. Never use % or + to merge values into queries.</li>
+
+<li>    The variables placeholder must always be a %s, even if a different placeholder (such as a %d for integers or %f for floats) may look more appropriate:
+<code>
+    >>> cur.execute("INSERT INTO numbers VALUES (%d)", (42,)) # WRONG<br>
+    >>> cur.execute("INSERT INTO numbers VALUES (%s)", (42,)) # correct<br>
+</code>
+</li>
+<li>    For positional variables binding, the second argument must always be a sequence, even if it contains a single variable. And remember that Python requires a comma to create a single element tuple:
+<code>
+    >>> cur.execute("INSERT INTO foo VALUES (%s)", "bar")    # WRONG<br>
+    >>> cur.execute("INSERT INTO foo VALUES (%s)", ("bar"))  # WRONG<br>
+    >>> cur.execute("INSERT INTO foo VALUES (%s)", ("bar",)) # correct<br>
+    >>> cur.execute("INSERT INTO foo VALUES (%s)", ["bar"])  # correct<br>
+</code>
+</li>
+<li>    Only variable values should be bound via this method: it shouldn’t be used to set table or field names. For these elements, ordinary string formatting should be used before running execute().
+</li>
+</ul>
+<h3>The problem with the query parameters</h3>
+<p>
+The SQL representation of many data types is often different from their Python string representation. The typical example is with single quotes in strings: in SQL single quotes are used as string literal delimiters, so the ones appearing inside the string itself must be escaped, whereas in Python single quotes can be left unescaped if the string is delimited by double quotes.
+</p>
+<p>
+Because of the difference, sometime subtle, between the data types representations, a naïve approach to query strings composition, such as using Python strings concatenation, is a recipe for terrible problems:
+</p>
+<code>
+>>> SQL = "INSERT INTO authors (name) VALUES ('%s');" # NEVER DO THIS<br>
+>>> data = ("O'Reilly", )<br>
+>>> cur.execute(SQL % data) # THIS WILL FAIL MISERABLY<br>
+ProgrammingError: syntax error at or near "Reilly"<br>
+LINE 1: INSERT INTO authors (name) VALUES ('O'Reilly')<br>
+</code>
+<p>
+If the variables containing the data to send to the database come from an untrusted source (such as a form published on a web site) an attacker could easily craft a malformed string, either gaining access to unauthorized data or performing destructive operations on the database. This form of attack is called SQL injection and is known to be one of the most widespread forms of attack to database servers. Before continuing, please print this page as a memo and hang it onto your desk.
+</p><p>
+Psycopg can automatically convert Python objects to and from SQL literals: using this feature your code will be more robust and reliable. We must stress this point:
+<ul>
+<li>Warning: Never, never, NEVER use Python string concatenation (+) or string parameters interpolation (%) to pass variables to a SQL query string. Not even at gunpoint.
+</li>
+</ul>
+</p>
+<p>
+The correct way to pass variables in a SQL command is using the second argument of the execute() method:
+</p>
+<code>
+>>> SQL = "INSERT INTO authors (name) VALUES (%s);" # Note: no quotes<br>
+>>> data = ("O'Reilly", )<br>
+>>> cur.execute(SQL, data) # Note: no % operator<br>
+</code>
+<h3>Adaptation of Python values to SQL types</h3>
+See initd.org/psycopg/docs/usage.html
+<h3>Constants adaptation</h3>
+<p>
+Python None and boolean values True and False are converted into the proper SQL literals:
+<p>
+<code>
+>>> cur.mogrify("SELECT %s, %s, %s;", (None, True, False))<br>
+'SELECT NULL, true, false;'<br>
+</code>
+
+<h3>Numbers adaptation</h3>
+<p>
+Python numeric objects int, long, float, Decimal are converted into a PostgreSQL numerical representation:
+</p>
+<code>
+>>> cur.mogrify("SELECT %s, %s, %s, %s;", (10, 10L, 10.0, Decimal("10.00")))<br>
+'SELECT 10, 10, 10.0, 10.00;'<br>
+</code>
+<p>
+Reading from the database, integer types are converted into int, floating point types are converted into float, numeric/decimal are converted into Decimal.
+</p>
+<ul>
+<li>Note:
+<p>
+Sometimes you may prefer to receive numeric data as float instead, for performance reason or ease of manipulation: you can configure an adapter to cast PostgreSQL numeric to Python float. This of course may imply a loss of precision.
+</p>
+</li>
+</ul>
+<p>
+See also: PostgreSQL numeric types (http://www.postgresql.org/docs/current/static/datatype-numeric.html)
+</p>
+<h3>Strings adaptation</h3>
+<p>
+Python str and unicode are converted into the SQL string syntax. unicode objects (str in Python 3) are encoded in the connection encoding before sending to the backend: trying to send a character not supported by the encoding will result in an error. Data is usually received as str (i.e. it is decoded on Python 3, left encoded on Python 2).
+</p>
+
+</body>
+</html>

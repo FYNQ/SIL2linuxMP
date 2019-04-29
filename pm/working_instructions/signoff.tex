@@ -1,0 +1,96 @@
+\section{Usage of GIT Tags}\label{sec:tags}
+
+\subsection{Sign your work}
+
+The sign-off is a simple line at the end of your commit message, which
+certifies that you are the original author, or otherwise have the right to pass
+it on as an open-source contribution to our project.
+
+The rules are pretty simple: if you can certify the below,
+\footnote{from \texttt{linux/Documentation/SubmittingPatches}},
+then just add a line at the end of your commit message, saying:
+\begin{verbatim}
+Signed-off-by: Random J Developer <random@developer.example.org>
+\end{verbatim}
+using your real name and email address.
+
+\begin{quote}
+Developer's Certificate of Origin 1.1
+
+By making a contribution to this project, I certify that:
+
+\begin{enumerate}
+\item The contribution was created in whole or in part by me and I have the
+right to submit it under the open source license indicated in the file; or
+
+\item The contribution is based upon previous work that, to the best of my
+knowledge, is covered under an appropriate open source license and I have the
+right under that license to submit that work with modifications, whether
+created in whole or in part by me, under the same open source license (unless
+I am permitted to submit under a different license), as indicated in the file;
+or
+
+\item The contribution was provided directly to me by some other person who
+certified (1), (2) or (3) and I have not modified it.
+
+\item I understand and agree that this project and the contribution are public
+and that a record of the contribution (including all personal information I
+submit with it, including my sign-off) is maintained indefinitely and may be
+redistributed consistent with this project or the open source license(s)
+involved.
+\end{enumerate}
+\end{quote}
+
+We need a sign-off for every single commit in the repository. The recommended
+way to add this line to your message is by using \texttt{git commit --signoff}.
+This will prepare a proper signed-off-by line inside your commit message, just
+add your regular commit subject and the message body above the sign-off, such
+that the \texttt{Signed-off-by:} becomes the last line of your commit message.
+
+\subsection{Review other peoples commits}
+
+In addition to the above mentioned \texttt{Signed-off-by} tag, the SIL2LinuxMP
+project uses other tags to explicitly document the review process. The tags
+used as well as their respective meaning is described in Table
+\ref{tab:usedtags}.
+
+
+\begin{table}
+	\begin{tabular}{|l|p{8cm}|}
+\hline
+Tag & Meaning in SIL2LinuxMP Context \\
+\hline
+\hline
+Acked-by & A Review was done, and the patch is ok as it is, no (not even
+		trivial) changes are necessary from the view of the
+		reviewer.\\
+\hline
+Reviewed-by & A Review was done, and while the reviewer likes it in general
+		a few changes (typos, formatting, improvement of wording,
+		etc.) need to be addressed before it can be merged. 
+		Depending on the kind of changes necessary, they can be done
+		by the \gls{cm2} when the patch is applied, or a new version
+		that already includes the Reviewed-by tag has to be resent
+		by the author.\\
+
+\hline
+
+Reported-by & The problem fixed by this patch was reported by a user indicated
+		other than the author of the patch.
+		\textbf{NOTE:} It is ok (or even expected) that the patch is
+		also reviewed by the user that reported the fixed problem.\\
+
+\hline
+
+Tested-by & The patch was tested on top of the branch it is destined for.
+		\textbf{NOTE:} Ususally this will be used for source code,
+		the applicablity to documents (if relevant at all) is 
+		very limited.\\
+
+\hline
+\end{tabular}
+\caption{Summary of GIT Tags used in the SIL2LinuxMP project.}
+\label{tab:usedtags}
+\end{table}
+
+

@@ -1,0 +1,19 @@
+02-04.05. -- sick ...
+
+05.05. -> callcov.py; This works in priciple, but we still have to much data in the traces
+	that shall be removed during post processing.
+
+	This manifasts itself by a growing number of "total function calls" which of course
+	should not grow as it is derived from the system calls control flow graph. But since
+	more functions in the tracing data show up at a later time, these functions have to
+	be searched in the overll control flow graph, and through that search it appears that
+	the system calls call graph is growing -- which of course it is (and can) not, instead
+	code that is not part of the system call is analysed and added to the result.
+
+	To prevent this, we need to imporve post-processing -- this growing of the total number
+	of system calls can now also be used as an inidcator that there are more code pieceses
+	that need to be handled by post processing.
+
+
+06.05. -> code cleanup in DB4SIL2, move helpers to process ncc output into its own package.
+

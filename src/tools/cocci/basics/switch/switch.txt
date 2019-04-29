@@ -1,0 +1,23 @@
+
+Processing of switch statements is a bit limited in cocci
+so to detect a missing default case one can not use
+a
+   ... when != default: 
+clause but must use two rules one with default and one without
+default and then condition the reporting script on 
+   withcase && !withdefault
+or similar.
+
+Shortcomming:
+ 
+ currently match_no_default_present.cocci will not handle fallthrough cases
+to the default correctly - that is in case you have
+
+   switch(X) {
+   case C1:
+   default:
+      do_this();
+      break;
+   }
+
+the switch statement will be reported as having no default case.

@@ -1,0 +1,93 @@
+\section{Monitoring Tasks}
+
+ Monitoring tasks are an umbrella risk mitigation to detect problems
+at the tools level or distribution (packet) level early on and notivy
+the team rather than hunt for bugs that are out of scope. This
+monitoring can also increase confidence in the tooling environment so
+we know that bug are actually our bugs...
+
+ Monitoring tasks are typical tasks that can get out of hand - one can
+spend infinite amount on monitoring - so each monitoring task must be
+formally limited to a maximum effort:
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular*}{13.7cm}{|p{4,0cm}|p{4,0cm}|p{4,0cm}|}
+\hline target & effort & Comment \\
+\hline distribution & $\le 8h/month$ & use \gls{bts} $^1$\\
+\hline gcc    & $\le 2h/month$ & monthly manual review of bugzilla $^2$\\
+\hline kernel tools & $\le 8h/month$ & mailing list monitoring \\ 
+\hline
+\end{tabular*}
+\end{center}
+\end{table}
+\footnote{Debian bugtracking system: http://www.debian.org/Bugs/} 
+\footnote{see https://gcc.gnu.org/bugzilla/} 
+ 
+ If significant findings occure, time for impact analysis will need to
+be allocated.
+ 
+
+\subsection{Distribution monitoring}
+
+ A designated team member is assigned the task to review the
+bug-tracking of the selected distribution periodically and reports on
+any critical findings once per menth in a informal "Distribution
+Status Report".
+
+ The designted team member shall subscribe to any related allert
+mailing list of the distribution to receive critical notice, if a
+notice pertains to a package/SW-bundle not specified in the project
+life-cycle environment configuration index it shall only be recorded
+(for statistical purposes) but no notificaton of the team is needed.
+Statistics on overall bug reports and security allerts fpr tje
+selected distribution shall be included in the Distribution Status
+Report.
+ 
+ This status report shall be brought to the attention of all team
+members.
+
+\subsubsection{Out-of-tree packages}
+
+ Monitoring of out-of-tree packages depends on their criticality, if
+they are safety related (T1,T2 or T3) tools, then appropriate
+monitoring is to be set up and included in the Distribution Status
+Report.
+
+\subsection{Tool monitoring}
+ 
+ A designated team member is assigned the task to review the
+bug-tracking of the selected tool-chain periodically and reports on
+any critical findings once every two menth in a informal "Tools
+Status Report".
+
+ This team member shall subscribe to relevant mailing lists and
+monitor the same for any critical reports (e.g. gcc-help or coccinelle
+mailing list)
+
+ The tools monitored shall cover all relevant tools that are used for
+all phases (gcc, binutils, kernel qa-tools, etc.) The exact list
+should be determined together with QM/PM (we will not be able to
+monitor each and every tool - but if we can monitor the most important
+then we already can reduce risks)
+
+\subsection{Reporting}
+
+ Reporting should be poriodict, that means that if there is nothing to
+report then there should be a reoprt stating that there were no
+finding for the distribution or tools being monitored.
+
+ As far as doable with resonable effort statistics should be included
+in reports (e.g. for a distribution this could be the total number of
+additional bug reports, total number of new packets, etc.)
+
+ Monitoring should \textbf{not} be done manually, but rather the
+inital manual monitoring should be automated as far as possible (e.g.
+Debian has a mail interface to the bug-tracking-system (\gls{bts}) that
+would allow automating generation of statistics or automatic checking
+of relevant packages).
+
+ All scripts used for automation are to be under CM and go  into the
+respective location under \emph{/src/}. Documentation of the scripts
+goes into the respective development-life-cycle documentation.
+

@@ -1,0 +1,29 @@
+Create a central source for acronyms and glossary:
+
+	SIL2LinuxMP/share/SIL2Linux_Abbreviations.tex
+and
+	SIL2LinuxMP/share/SIL2Linux_Glossar.tex
+
+these can be used in all documents, and will result in the acronyms being
+consistend througout the documents.
+
+I started to use those acronyms in the first few documents, and adapted the
+Makefile so all documents will still build, even if the glossary package
+is not used (yet).
+
+The current approach is to have script that automatically search/replaces many
+of the acronyms, and the diff is reviewed to assure the search/replace did not
+introduce any nonsense.
+
+The rest of the replacement will have to be done by hand...
+
+
+Start to play with syzkaller, installation not straight forward, needs some
+special stuff:
+
+-> gcc 6.0 (or at least some svn revision that already supports -fsanitize-coverage flag)
+
+-> kcov patched kernel
+
+
+

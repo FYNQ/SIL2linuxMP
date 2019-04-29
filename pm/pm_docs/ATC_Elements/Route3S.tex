@@ -1,0 +1,662 @@
+
+\section{Handling of Route $3_S$}
+
+
+ The goal of $3_S$ is to provide elements that have the same technical 
+ properties as a compliantly ($1_S$) developed element, based on the use of
+ recommended or equivalent methods, or by amendment with additional 
+ procedures, for all development life cycle phases. 
+
+ An element is a pre-existing functional unit (HW or SW) with appropriately
+ defined configuration, defined development environment and known set of
+ dependencies.
+
+ The treatment of safety-related contributions and/or needs is provided by
+ introduction of restrictions (internal) as well as requirements on the
+ system utilizing the element (external to the element) and defined demands
+ on tools for configuration, analysis, testing and deployment.
+
+ The goal is to demonstrate that:
+ \begin{itemize}
+  \item the overall set of pre-existing measures and procedures, amended by
+    measures to mitigate identified shortcomings of existing processes,
+    results in overall technical properties equivalent to an element that
+    followed a compliant development, and
+  \item that the data of a pre-existing element together with data from
+    any related mitigation effort achieve the same level of assurance in the
+    element as would have been achieved with the assurance efforts of a
+    compliant development.
+ \end{itemize}
+
+
+ To achieve this goal in a manageable manner, the following overall process
+ for pre-existing elements is introduced. The basic approach is at two
+ distinct levels, which exhibit significant dependencies but are separated
+ from each other.
+
+\begin{itemize}
+ \item System Level:
+ \begin{verbatim}
+ Mapping <----.                            
+ | `----> Selection Criteria    <------------.
+ |                                           |
+ `--->System Safety Architecture <---.       |
+         `---> Design level Integration of element
+ \end{verbatim}
+\item Element Level:
+ \begin{verbatim}
+  ATC Element
+    `---> Element AR
+ \end{verbatim}
+\end{itemize}
+
+ To demonstrate the individual goals of the noted processes, each of the
+ processes is outlined below. This assumes that the proposed 7.X process,
+ amending \acrshort{iec}~61508-1 Ed 2, is in place and addresses the element in the context
+ of part 3 (software). In principle it would be applicable to part 2 (system)
+ though the focus is on software and wording thus may be software-specific.
+
+\subsection{Mapping}
+
+
+\begin{itemize}
+ \item for phases that cannot be run in a compliant manner because they
+       already were executed - the requirements are transformed to assessment
+       criteria.
+ \item for methods that cannot be applied to an element, be it because 
+  \begin{itemize}
+   \item the element already passed that phase or
+   \item the method is not applicable technically
+  \end{itemize}
+  appropriate replacement mappings of methods are to be determined/developed
+  and a mapping against properties in Annex C done to demonstrate equivalent
+  coverage of phase properties.
+\end{itemize}
+
+\subsection{Selection Criteria}
+
+\begin{itemize}
+ \item Generic
+  \begin{itemize}
+   \item satisfies standards (Language, \gls{api}, services)
+   \item known diversions from standard
+  \end{itemize}
+ \item Satisfies the functional requirements
+  \begin{itemize}
+   \item assessment against use case
+   \item assessment against \glspl{drm}
+  \end{itemize}
+ \item Safety related capabilities
+  \begin{itemize}
+   \item are provided by element in a systematic way,
+   \item are amendedable by additional measures, or
+   \item can be managed at system/organisational level
+  \end{itemize}
+ \item Transparent development resources
+  \begin{itemize}
+   \item Source code
+   \item Tooling and necessary procedures
+   \item Development history
+   \item Minimum \acrshort{cm}/\acrshort{qa}
+    \begin{itemize}
+     \item Controlled submission process 
+     \item Enforcement of basic \acrshort{qa} demands
+     \item Established review/feedback process 
+    \end{itemize}
+  \end{itemize}
+ \item Assurance data at least in significant parts available
+  \begin{itemize}
+   \item General information
+   \item Widely deployed use cases
+   \item Service history
+  \end{itemize}
+\end{itemize}
+
+\subsection{Design Level Integration}
+
+\begin{itemize}
+ \item Configuration trade-off:
+  \begin{itemize}
+   \item Where elements are configured to include/exclude features these shall
+         be mapped to requirements
+   \item Where element configuration does not comply with "usual" configuration
+         the evidence needs to take this into consideration
+   \item Element configuration included but not designated for use
+         shall be backed by evidence of non-interference
+  \end{itemize}
+ \item Suitability of element
+  \begin{itemize}
+   \item Safety capabilities $\rightarrow$ \gls{gsn}
+   \item Dependencies 
+  \end{itemize}
+ \item Interoperability of element (tools and other elements)
+  \begin{itemize}
+   \item non-compliances known
+  \end{itemize}
+ \item Availability of adequate information
+  \begin{itemize}
+   \item design intent
+   \item requirements mapping 
+  \end{itemize}
+ \item Tools availability for \gls{vv}
+\end{itemize}
+
+\subsection{Practical Example}
+  
+With respect to methods being selected, Route $3_S$ for software interfaces 
+to all individual clauses and subclauses of the conformant development
+(\acrshort{iec}~61508-3 Ed 2 route $1_S$) -- to manage these individual assignments 
+we introduce the following two strategies:
+
+\begin{enumerate}
+ \item Develop the potentials based on the requirements mapped to the
+       respective methods from \acrshort{iec}~61508-7 Ed 2 in the context of the
+       individual requirements/subrequirements
+ \item Treatement of tables in Annex A/B as aggregated set of methods
+       to ensure consistency and overall coverage.
+\end{enumerate}
+
+For both cases we now run an example.
+ 
+\subsubsection{Developing the potentials}
+
+ As a practical example we selected a clause from part 3 and run a full
+procedure for this specific clause. Note that this is intended as an example
+of the procedure only and will most likely not be reviewed at the same
+level as the actual mapping. The details of the example thus may turn out
+to be incomplete or even plain wrong, since the focus is on showing how the
+process is being executed rather than on gaining results.
+
+
+ \acrshort{iec}~61508-3 Ed 2 subclause 7.4.3 
+"Requirements for software architecture design" defines the architectural
+requirements for software elements. For pre-existing elements these 
+requirements cannot be applied as is, simply because the architecture 
+is given and the process/methods used during development have been 
+applied "as is" -- so there is nothing to change. In consequence, the
+requirements must be transformed to \textbf{assessment criteria} and
+technically fed into a gap analysis. The example used here is Clause 
+7.4.3.2 specifically addressing 7.4.3.2 a) and 7.4.3.2 e).
+For the interpretation/mapping we refer you to the compliance route
+documentation "SIL2 61508 Ed 2 Compliance Route".
+
+\textbf{\emph{7.4.3.2 The software architecture design shall be established
+              by the software supplier and/or developer, and shall be detailed.
+              The software architecture design shall:}}
+
+\begin{itemize}
+ \item \textbf{\emph{a) select and justify (see 7.1.2.7) an integrated set of
+       techniques and measures necessary during the software safety life cycle
+       phases to satisfy the software safety requirements specification at the
+       required safety integrity level. These techniques and measures include
+       software design strategies for both fault tolerance (consistent with the
+       hardware) and fault avoidance, including (where appropriate) redundancy
+       and diversity;}}
+ \item \emph{b) be based on a partitioning into elements/subsystems, for
+       each of which the following information shall be provided:}
+  \begin{itemize}
+   \item \emph{1) whether the elements/subsystems have been previously
+         verified, and if yes, their verification conditions;}
+   \item \emph{2) whether each subsystem/element is safety-related or not;}
+   \item \emph{3) software systematic capability of the subsystem/element.}
+  \end{itemize}
+ \item \emph{c) determine all software/hardware interactions and evaluate
+       and detail their significance;}
+  \sffamily{ \emph{NOTE Were the software/hardware interaction is already
+             determined by the system architecture, it is sufficient to refer 
+             to the system architecture.}}
+ \item \emph{d) use a notation to represent the architecture which is
+       unambiguously defined or restricted to unambiguously defined features;}
+ \item \textbf{\emph{e) select the design features to be used for maintaining 
+       the safety
+       integrity of all data. Such data may include plant input-output data,
+       communications data, operator interface data, maintenance data and
+       internal database data;}}
+ \item \emph{f) specify appropriate software architecture integration tests
+       to ensure that the software architecture satisfies the software
+       safety requirements specification at the required safety integrity
+       level.}  
+\end{itemize}
+
+ \textbf{Addressing Subrequirement a)}
+ Subrequirement a of 7.4.3.2 calls for selection of software design strategies
+ to address fault tolerance, fault avoidance, redundancy and diversity. Note 
+ that the order is wrong as \textbf{fault avoidance} shall have precedence. 
+ The measures available for fault avoidance are outlined in \acrshort{iec}~61508-7 Annex B
+ (informative) \emph{Overview of techniques and measures for \gls{eepe} safety 
+ related systems: avoidance of systematic failures (see \acrshort{iec}~61508-2 and 
+ \acrshort{iec}~61508-3)}. For the specific element these methods now can be evaluated.
+
+ We first categorize the recommended methods -- here given with the "Aim" as 
+ presented in \acrshort{iec}~61508-7 for the respective method -- and then do a
+ "qualitative allocation" for each method with respect to the element.
+ This allocation should describe whether the method is applicable to the
+ element at all and, if so, to what degree using four levels of
+ (not applicable (NA), don't care (-), minor contribution (MC), significant
+ contribution (SC).
+
+\begin{itemize}
+ \item Integral Process:
+  \begin{itemize}
+   \item B.1.1 Project management\\
+         Aim: To avoid failures by adoption of an organizational model and
+              rules and measures for development and testing of
+              safety related systems.
+   \item B.1.2 Documentation\\
+         Aim: To avoid failures and facilitate assessment of system safety,
+              by documenting each step during development.
+  \end{itemize}
+ \item System Design Level:
+  \begin{itemize}
+   \item B.1.3 Separation of \gls{eepe} system safety functions from non-safety
+         functions\\
+         Aim: To prevent the non-safety-related part of the system from 
+              influencing the safety-related part in undesired ways.
+   \item B.1.4 Diverse hardware\\
+         Aim: To detect systematic failures during operation of the \gls{euc}, 
+              using diverse components with different rates and types of
+              failures.
+  \end{itemize}
+ \item Requirements Level (B.2 \gls{eepe} system design requirements
+       specification)
+  \begin{itemize}
+   \item B.2.1 Structured specification\\
+         Aim: To reduce complexity by creating a hierarchical structure
+              of partial requirements. To avoid interface failures between 
+              the requirements.  
+   \item B.2.2 Formal methods\\
+         Aim: Formal methods transfer the principles of mathematical
+              reasoning to the specification and implementation of 
+              technical systems and, therefore, increase the completeness, 
+              consistency or correctness of a specification or implementation.
+   \item B.2.3 Semi-formal methods\\
+         Aim: To express parts of a specification unambiguously and 
+              consistently, so that some mistakes, omissions and wrong 
+              behaviour can be detected.
+   \item ...
+\end{itemize}
+
+ This categorization is then used for assignment of methods and a first
+ qualitiative judgement of contributions they can deliver.
+
+ \textbf{Addressing Subrequirement e)}
+ Subrequirement e of 7.4.3.2 calls for selection of software design features 
+ to be used for maintaining the safety integrity. The measures available 
+ achieving and maintaining the safety integrity are outlined in Annex C of
+ \acrshort{iec}~61508-7 Ed 2 under the heading of \emph{ Overview of techniques and 
+ measures for achieving software safety integrity}. As we are concerned with
+  design here we focus on design methods only.
+
+\begin{itemize}
+   \item C.2.1 Structured diagrammatic methods:\\
+         Aim: The main aim of structured methods is to promote the quality
+              of software development by focusing attention on the early parts
+              of the life cycle. The methods aim to achieve this through both 
+              precise and intuitive procedures and notations (assisted by 
+              computers), to determine and document requirements and 
+              implementation features in a logical order and a structured 
+              manner.
+
+   \item C.3.11 Safety and Performance in real time: Time-Triggered
+         Architecture:\\
+         Aim: Composability and transparent implementation of
+              fault tolerance into safety-critical real-time systems 
+              with predictable behavior.
+   \item ...
+  \end{itemize}
+\end{itemize}
+
+ These methods now are mapped to the specific properties of each element, in
+ this example we focus on the \textbf{Linux Kernel}. Selecting methods
+ requires that one reviews again the specific intent of the method in 
+ \acrshort{iec}~61508-7 Ed 2 and then \textbf{based on judgement} tags each method for the
+ use in the assessment of the non-compliant kernel development process.
+ This tagging has a significant level of subjectivity and thus any such
+ ranking needs a review by a second engineer suitably familiar with the
+ element in question. Note please that one \textbf{cannot} judge the intent
+ of methods simply be review of the titles -- you will find some suprises when
+ looking into the respective annexes of \acrshort{iec}~61508-7 Ed 2!
+
+\begin{table}[ht]
+\begin{tabular*}{16.7cm}{|p{1,2cm}|p{2,0cm}|p{3,2cm}|p{8,6cm}|}
+\hline Method  & Contribution Potential & Data  & Comment \\
+\hline B.1.1   & SC                     & \gls{dlc} spec. & documentation and
+kernel summit decisions, tools support\\
+\hline B.1.2   & SC                     & Documentation & in kernel and
+books \\
+\hline B.1.3   & SC                     & \gls{cve}  & LW-virtualization, Security audits (Debian)\\
+\hline B.1.4   & SC                     & TBD   & 32/64bit x86 \gls{abi}, thumb2, inherent diversity...\\
+\hline B.2.1   & NA                     &       & \\ 
+\hline B.2.2   & SC                     & Tools & lockdep, coccinelle, \gls{rcu} models\\
+\hline B.2.3   & MC                     &       & detailed design level\\
+\hline ...     & ...                    & ...   & \\
+\hline C.2.1   & NA                     &       & none of the listed methods
+applicable - map through Annex C\\
+\hline ...     & ...                    & ...   & \\
+\hline C.3.11  & SC                     & \gls{qa} Farm & \gls{rt} performance design
+level and specific board\\
+\hline
+\end{tabular*}
+\end{table}
+
+ This is at a qualitative level only -- it is about identifying potentials of
+individual elements and then structuring the contributions they might be
+able to provide for the overall safety of the system utilizing the element --
+in this case the kernel.
+
+ Note that the NA for "Structured specification" refers to the available
+specification of the element, not to the structured specification of
+SIL2LinuxMP. Clearly here a lack of structured specification would be a
+significant problem and must be mitigated in the context of the SIL2LinuxMP
+project by creating suitable structured requirements for the element.
+ 
+ The MC for "Semi-formal design methods" is due to the listed methods
+"B.2.3.2 Finite state machines / state transition diagrams" and "B.2.3.3
+Time Petri" being rarely used for Linux kernel code design (\glspl{fsm} have been
+used in design specifications/discussions, but we are not aware of any use of
+Timed Petri Nets for specification of kernel code), and the overall goal of 
+semi-formal methods given as \emph{Aim: To prove that the design meets its
+specification.} is generally \textbf{not} applicable to kernel development
+practice \footnote{What ever prove should mean in the context of semi-formal
+methods !}.
+ 
+ The NA for "C.2.1 Structured diagrammatic methods" needs more explanation,
+as this might seem like an obvious candidate for any complex software --
+unfortunately, the methods listed in part 7 are a bit out of date.
+Specifically the following methods are noted:
+\begin{itemize}
+ \item C.2.1.2 Controlled Requirements Expression (\gls{core})
+ \item C.2.1.3 Jackson System Development (JSD)
+ \item C.2.1.4 Real-time Yourdon
+\end{itemize}
+of which none are applicable to something like the Linux kernel, glibc or
+probably not even busybox (as a minimum \gls{rte}).
+
+
+ This means that there are gaps here -- and these gaps need to be mitigated.
+Mitigation can be done:
+\begin{itemize}
+ \item by applying methods to existing code "after-the-fact"
+ \item by mapping existing methods to the intended contributions of methods
+ \item or by providing arguments why the reduced coverage of the properties
+       addressed by the proposed method set is tolerable.
+\end{itemize}
+
+ How to do this in practice is now discussed for each of these
+principle cases.
+
+\begin{itemize}
+ \item applying methods as is to existing code:\\
+  \begin{itemize}
+   \item \emph{B.1.3 Separation of \gls{eepe} system safety functions from
+               non-safety functions:}\\
+   \emph{Aim: To prevent the non-safety-related part of the system from
+              influencing the safety-related part in undesired ways.}
+   \emph{Description: In the specification, it should be decided whether a
+         separation of the safety-related systems and non-safety-related 
+         systems is possible. Clear specifications should be written for 
+         the interfacing of the two parts. A clear separation reduces the 
+         effort for testing the safety-related systems.}
+   \item While this is referenced in part 2 for a system, we are applying it
+         here for software because we are looking at a multi-core system, and the
+         preliminary architecture proposes to use extensive containment by 
+         hardware supported software isolation methods. So we are applying
+         it to the system software architecture in SIL2LinuxMP by
+         enumerating isolation mechanisms that would be available:
+    \begin{enumerate}
+     \item Process space separation -- Linux processes
+     \item Control Group separation -- Linux cgroups
+     \item Namespace separation -- Linux namespace support
+     \item \gls{ram} bank partitioning/cache coloring -- PALLOC kernel patch
+     \item diversity by \gls{abi} level separation (e.g. 32-bit/64-bit containers)
+    \end{enumerate}
+        and defining a number of safety application conditions
+    \begin{enumerate}
+     \item All applications within a given container must be of the same
+           integrity level (including technically non-safety-related
+           processses).
+     \item The set of applications in SIL2 containers shall be minimized.
+     \item Initialization and management of containment shall be isolated
+           from application level processes.
+    \end{enumerate}
+     and finally map this to a set of verification methods (which are always
+     analysis and testing \footnote{See \acrshort{iec}~61508-3 Ed 2 7.4.5.4 Note 2}) that may 
+     be used to analyze and test the proposed isolation methods -- e.g. for 
+     cgroups this could be:
+    \begin{enumerate}
+     \item review/analysis of design concepts (e.g. LWN.net series on
+           cgroups by Neil Brown, July 2014)
+     \item review/analysis of \acrshort{git} changelog of kernel/cgroup.c
+     \item review of cgroup/namespace related \glspl{cve}
+     \item review of cgroup/namespace related bug-reports
+     \item related program bug reports (e.g. lxc)
+     \item crashme -- tool to test kernel stability
+     \item hackbench -- scheduler benchmark/stress test in combination with
+     \item cyclictest -- high-resolution test program
+    \end{enumerate}
+  \end{itemize}
+ \item mapping methods to intended contributions of 61508 methods:\\
+  \begin{itemize}
+   \item inspection of the recommended methods contribution:\\
+    Table A.2 -- Software design and development -- software architecture design 
+    lists as 11a \emph{Structured diagrammatic methods} as highly
+    recommended method. From here we now enter into Annex C of part 3
+    Table C.2 -- \emph{Properties for systematic safety integrity - Software 
+    design and development -- software Architecture Design} which lists 8
+    properties of the methods contributing to the task of architecture
+    design considered relevant to reduce the likelihood of systematic faults.
+    These properties are now to be evaluated for a SIL2 target which maps to
+    Rigor R1 -- defined as \emph{without objective acceptance criteria, or
+    with limited objective acceptance criteria. E.g., black-box testing based on
+    judgement, field trials.}
+   \item Mapping of the specific contributions:\\   
+\textbf{Contributions of applicable methods (Annex C):}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 11a  & - & R1 & -
+            & R1 \tiny{(graphical descriptions are easier to understand)}
+            & - 
+            & R1 \tiny{(Structured designs are easier to verify and test)}
+            & - & - \\
+\hline
+\end{tabular*}
+\end{table}
+    The contributions of method 11a \emph{ Structured diagrammatic methods} 
+    are thus for three of the eight
+    methods relevant. Looking at these now in detail individually and see
+    where in the SIL2LinuxMP process they interact.
+    \begin{itemize}
+     \item \emph{Correctness with respect to software safety requirements
+                 specification}. Are the properties of the linux kernel
+                 design correct with respect to the software safety
+                 requirements specification? So by deriving the software
+                 safety requirements specifications for SIL2LinuxMP in the
+                 iterative phase of the software architecture design we
+                 can ensure a resonable probability that the software safety
+                 requirements specification is complient with the design
+                 intent of the mechanisms we build on (e.g. isolation
+                 properties like cgroups and namespaces). But we need to
+                 enumerate the properties we are expecting from this
+                 pre-existing components design and then define the necessary
+                 verification efforts for these expected properties (which
+                 is though a derived requirement for the later phases and
+                 not in the architecture design). In the case of the Linux
+                 kernel this means independence (at the design level) of
+                 functionality like process isolation and cgroups. This
+                 could then be achieved by
+      \begin{enumerate}
+       \item review/analysis available documents
+       \item analysis of \glspl{cfg} for subsystems of interest and evaluation of
+             dependencies.
+       \item point inspection of code within specific subsystem providing the
+             property of interest
+       \item expert judgement -- by sending questionnaires to kernel developers
+             regarding design intent of the element.
+      \end{enumerate}
+     \item \emph{Simplicity and understandability} ... of the design methods
+           used for the kernel. In the case of the Linux kernel this points
+           to the available documentation. Now arguably simplicity cannot
+           be provided given the overall complexity of the Linux kernel
+           (though at the conceptual level of the kernel it is mostly well 
+           entrenched concepts) but understandability of available
+           literature can be demonstrated given the quite significant amount
+           of books on the Linux kernel and the design of the same. Even
+           with the relatively rapid evolution of the kernel source, concepts 
+           are remarkably stable. The satisfaction of the simplicity and
+           understadability property could thus be argued by:
+      \begin{enumerate}
+       \item review of relevant literature and extraction of a summary
+             kernel architecture description
+       \item documentation of kernel structure based on subsystems and
+             their interrelation.
+       \item publication of documentation and peer review by the broader
+             Linux community.
+      \end{enumerate}
+     \item \emph{Verifiable and testable design} - what this means is
+           elaborated a bit in Annex F of part 7 - specifically Table F.2
+           \emph{Software design and development: software architecture
+           design}:
+\begin{verbatim}
+  The  Software Architecture Design  and  the  Design Documentation allow and
+  facilitate the production  of  credible evidence  that  all  the  specified
+  software safety requirements are correctly taken into account by the Design
+  and that the Design is free from intrinsic faults.  Verifiability may imply
+  derived  properties  like  simplicity,  modularity,  clarity,  testability,
+  provability, etc., depending on the verification techniques used.
+\end{verbatim}
+           the interpretation here though is that the effectively existing
+           design would not contradict any of the safety requirements -- 
+           obviously none were taken into account during the design of the
+           Linux kernel at a formal level but many (e.g. process isolation) 
+           quite clearly were under continuous review by developers over the 
+           year as they are simply functionally essential. Arguments here
+           could thus be:
+      \begin{enumerate}
+       \item history of kernel feature mapped to the safety requirement
+             (e.g. namespaces)
+       \item bug reports related to the design feature of interest
+       \item contributions of the community test infrastructure to the
+             design intent of the kernel.
+       \item Analytical metrics to verify design features like simplicity
+             and clarity.
+      \end{enumerate}
+   \item Generate summary report based on the sepcific configuration of 
+         SIL2LinuxMP with respect to the software architecture design
+         methods listed in Table 2.
+  \end{itemize}
+ \item provide arguments why the reduced coverage of the properties
+       addressed by the proposed method set is tollerable and how this
+       deficite may be compensated (during development or at runtime).
+  \begin{itemize}
+   \item Cyclic behaviour, with guaranteed maximum cycle time:\\
+         referencing C.3.11 \emph{Safety and Performance in real time:
+         Time-Triggered Architecture} which in turn is addressing
+         distributed real-time systems and not single-node systems.
+         Thus, this method is of limited applicability to SIL2LinuxMP,
+         and we simply drop the notion of distributed real-time (and thus
+         TT behavior at a high system level). So looking at 13a and 13c as
+         highly recommended methods in Table A.2, we see that they serve
+         quite different purposes and the notes in Annex C do not make
+         them look equivalent \footnote{I skipped 13b TT as the contribution
+         it claims seems heavily biased - one could speculate which company
+         wrote that part...}
+
+\textbf{Contributions of applicable methods (Annex C):}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 13a  & - & R1 \tiny{(for timing aspects of specification)}
+            & R1 \tiny{(for timing aspects of specification)} 
+            & - & R1 \tiny{(for timing aspects of specification)}
+            & R1 \tiny{(for timing aspects of specification)}
+            & - & - \\
+\hline 13b  & ... & ... & ... & ... & ... & ... & ... & ...\\ 
+\hline 13c  & - & - & 
+            & R1 \tiny{Event driven architectures may hinder
+              understandibility} 
+            & R2 \tiny{Event driven architectures may hinder
+              understandibility} 
+            & R1 \tiny{Makes testing more predictable}
+            & - & -\\
+\hline
+\end{tabular*}
+\end{table}
+   \item \acrshort{gnu}/Linux cannot be analyzed by \gls{wcet} methods \footnote{provided
+         any superscalar processor can, the complexity of paths would be 
+         technically prohibitive}. While applications may decide to use
+         strictly cyclic behavior, as is commonly the case for control
+         loops, a guaranteed worst-case cycle time based on a \gls{wcet} 
+         analysis is substituted by a set of measures addressing the
+         properties that Table A.2 13a was to address:
+      \begin{enumerate}
+       \item A safety margin on the permitted design level temporal
+             requiremnts of applications (e.g. factor 2 on the worse case
+             measured and factor 10 on the mean case measured -- whichever
+             is worse)
+             \textbf{Addressing: correctness with respect to software safety
+                                 requirements specification}
+       \item Long-term measurements over multiple platforms and
+             architectures allowing to assess the principle mechanisms and
+             overall design robustness of the PREEMPT\_RT patch set.
+             \textbf{Addressing: freedom from intrinsic design faults}
+       \item Long-term shadow measurements with the specific target hardware
+             to ensure that the overall behavior on the target systems is in
+             an expected range (comparable to the reference systems in the
+             broader measurements of the QA Farm)
+             \textbf{Addressing: predictability of behavior}
+       \item Runtime monitoring by enabling minimum invasive latency tracers
+             in the runtime systems which have been verified by use in the
+             QA Farm, with a defined safety margin (e.g. 70% of the
+             permitted/specified worst case scheduling/timer latency).
+             \textbf{Addressing: Verifiable and testable design}
+      \end{enumerate}
+   \item In addition event-driven is noted to potentially hinder
+         understandability so the technology involved in the real-time subsystem
+         (respectively the patch in the case of SIL2LinuxMP) needs additional
+         attention to counter this issue.
+      \begin{enumerate}
+       \item Review of available documentation and possibly amendment of the
+             same
+       \item Constraints to well-established \gls{api} subset (e.g. \acrshort{pse} 51 minimum
+             real-time profile, to enhance the understandability of safety 
+             applications by resorting to a well specificied and well known
+             \gls{api}/behavior subset (competency is always an implicit \gls{sac}...)
+       \item Appropriate notice in the safety manual pointing out that while
+             \acrshort{gnu}/Linux \gls{rtos} allows for non-cyclic real-time models it is
+             recommended for safety-related applications to easy system
+             understandability.
+      \end{enumerate}
+         \textbf{Addressing: Simplicity and understandability (of the safety
+                 applications)}
+   \item Documentation of conditions in the element safety manual, provision
+         and documentation of test-environment of the \gls{qa} Farm as T2 tool (TBD)
+         and development of a temporal watchdog application to monitor 
+         runtime thresholds that are below the specified worst-case
+         assumptions, leading to a safe state of the system.
+   \item Subject this alternative method to review by independent \gls{ca}, and
+         include the review report in the safety manual.
+  \end{itemize}
+\end{itemize}
+\end{itemize}
+
+% TODO: partial \gls{gsn} of potentials
+

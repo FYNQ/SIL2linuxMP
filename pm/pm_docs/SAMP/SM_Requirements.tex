@@ -1,0 +1,369 @@
+\section{Software Safety}
+
+\begin{itemize}
+\item Software Quality
+ \vspace{-0.1cm}
+ \begin{itemize}
+   \item Software Quality Assurance
+    \vspace{-0.2cm}
+   \item Software Quality Control
+    \vspace{-0.2cm}
+   \item Software Quality Engineering
+    \vspace{-0.2cm}
+ \end{itemize}
+\item \textbf{Software Safety}
+ \vspace{-0.3cm}
+\item \textbf{Software Reliability}
+ \vspace{-0.3cm}
+\item \textbf{Software \gls{vv}}
+ \vspace{-0.3cm}
+\item \gls{ivv}.
+\end{itemize}
+
+
+\textbf{Top level goal:} Ensure that the functionality provided is reliable 
+        enough to cover the hazards it has to mitigate and does not introduce,
+        directly or indirectly, new hazards into the system. The
+        assurance of overall residual faults being in a tolerable
+        range shall comply with \acrshort{sil}2 according to \acrshort{iec}~61508 Ed 2.
+
+  Note that in the context of \acrshort{iec}~61508 this section covers the system 
+ safety aspects of software as well as the systematic capabilities of 
+ software products. The target level for SIL2LinuxMP is bounded by 
+ \acrshort{sc}2 (generally equated with \acrshort{sil}2).
+
+\subsection{Software Safety Overview}
+
+  Why treat safety and reliability together? The goals are quite distinct, 
+ though there is overlap in methodology:
+
+\begin{itemize}
+\item Safety 
+ \begin{itemize}
+  \item no hazard is caused by the generic/system \gls{sw} component of the
+        core \gls{os} software.
+  \item no hazard mitigation by \gls{sw} fails in the core \gls{os} software without
+        response (be it at safety application or core \gls{os} level)
+  \item no hazard monitored by \gls{sw} silently fails in core \gls{os} software
+        components involved.
+ \end{itemize}
+  Note that "no hazard" is the goal - an acceptable level of residual hazards
+  may though be present.
+\item Reliability 
+ \begin{itemize}
+  \item Faults are detected and mitigated while still satsifying functionality
+  \item Functional redundancy is built into the system (at design
+        level)
+ \end{itemize}
+\end{itemize}
+
+  A \gls{os}/\gls{rtos} is a \textbf{generic set of functions}. One commonly describes
+ a general \gls{os} as a \gls{hal}, transforming the
+ specifics of the hardware into a generic abstract resource set for the
+ application accessible by standard \gls{api}. For this generic level of
+ functionality the needs of safety functions and reliability not only 
+ overlap but in fact largely fall together with respect to techniques 
+ and measures empolyed. While this is not necessarily true for the 
+ application level development (e.g. non-safety related applications
+ may well have reliability demands while exhibiting no safety constraints
+ or might have no reliability demands and exhibit singificant
+ potential instability) this is sufficiently well the case at the
+ generic \gls{os} level and therefore we do not treat reliability engineering
+ as a separate discipline but as an integral part of safety engineering
+ in SIL2LinuxMP.
+
+  Especially in industrial systems the safety properties are tightly 
+ intertwinded with the reliabililty properties. While individual safety 
+ related systems may enter defined safe states, it is often the case that
+ continuation of overall operations in a "degraded mode of operations" is
+ mandated by economic tenets - resulting in significant increase of risk
+ - e.g.  see the comparison of electronic operated train control vs. manual
+ operated train control vs. manual operation when the electronic control 
+ failed in \cite{JensEisenbahn}. High reliability of safety related systems 
+%rbertossi: This citation does not exist.
+ thus can significantly contribute to system safety in the broader scope.
+ Treating safety and reliability together for a well defined subsystem 
+ like the core \gls{api} of SIL2LinuxMP therefore, we believe, makes sense.
+
+\subsection{System \gls{drm} + Model approach rational} \label{sec:DRM}
+
+  As outlined in Section 7 of \acrshort{iec}~61508-1 Ed 2 there is a strong dependency
+ between software lifecycle process, hardware lifecycle process and system
+ lifecycle process. As the target of development here is a generic 
+ core \gls{os} layer and we do not actually have a specific system at hand 
+ (or actually in mind), we run into the problem of: how to define the
+ starting point of the system safety process - \acrshort{pssa}/\acrshort{pha} - if we have no 
+ system?
+
+  The "solution" to this is to take notice of the information flow described 
+ in software safety standards like \acrshort{rtca} DO 178C (notably figure 2.1) and 
+ cover the "down-flow" by Use-case models of systems and \acrfullpl{drm} 
+ to give the specific context. The key elements of this
+ approach, used to define the context of the core \gls{os} layer, are:
+
+\begin{itemize}
+ \item Use-Case:\\
+  A set of functionality and hardware constraints (timing, bandwidth, memory 
+ footprint, etc.) of a realistic runtime configuration model for 
+ a particular 
+ deployment case including the environment. This could be a "\acrshort{cnc} mill in a
+ factory production line" or a "telecommunication satellite in geosynchronous
+ orbit" (just for the fun of a real challenge).
+
+ \item \gls{drm}:\\
+  While the Use-Case defines the elements and functionality, it does not cover
+ the specifics of the environment and transitional phases (power-on,
+ calibration...operations...maintenance). Notably these \glspl{drm} are needed
+ for the hazard analysis and to derive severity of determined hazards. The
+ \glspl{drm} are oriented towards common scenarios and are assured by independent
+ expert review provided by consortium partners. By definition they cannot be 
+ complete but strive to provide a superset of realistic deployment cases so as to
+ have suitable mitigations in place.
+
+\end{itemize}
+  
+  The key challenge here is to specify "enough" that the \gls{drm}/use-case
+ is actually a usable subset of the functionality \acrshort{gnu}/Linux could
+ provide and is constraint "enough" that we actually can handle it.
+
+  Note that any actual deployment will mandatorily need to review the 
+ assumptions of the use-case and \glspl{drm} against the specific deployment intent
+ and where discrepencies are found mitigate these by re-entering the 
+ appropriate life-cycle phase. The \gls{drm}/use-case is the basis for the
+ description of context in the Safety Manual (complient with \acrshort{iec}~61508-3 Ed 2
+ Annex D).
+ 
+  With this context defined one now can create the high-level requirements
+ along with the potential safety impact of these functional and 
+ non-functional requirements. So the overall flow we encounter is as 
+ follows:
+
+\begin{enumerate}
+ \item Define functionality of the system in the context defined by
+       the \gls{drm}/Use-Case
+ \item Translate the functionality (e.g. image processing) into a set of 
+       computer tasks and resources (e.g. periodic sampling thread,
+       image transformation operations thread, etc. along with memory 
+       demands and estimated/bounded I/O activities)
+ \item Flow this set of software tasks and the appropriate  
+       \gls{rte} down to the generic core \gls{os} level to derive
+       the high-level \gls{os} requirements for resource handling, 
+       monitoring, I/O and \gls{ipc}, etc.
+ \item Perform a \gls{pha} on the \gls{os} level functions \textbf{in the
+       Use-case model + \gls{drm} context}
+ \item Document findings and the derived requirements for the system
+       software layer (e.g. memory overrun protection by an \gls{mmu} or 
+       \gls{mce} handling on occurance of a uncorrectable \gls{ecc} error)
+ \item Document the constraints that are imposed on the system (up-streaming) 
+       to allow effective engineering of systems without violating the 
+       assumptions made during requirements development and design as 
+       well as selection and evaluation of any software componentes
+       usage in actual systems (including non-safety related systems).
+\end{enumerate}
+
+  The assumption is that the Use-Cases/\glspl{drm} carry enough detail and are
+ sufficiently realistic so that any actual deployment would effectively be 
+ a subset of the Use-Case/\gls{drm} developed. Thus all Use-Cases/\glspl{drm} are part 
+ of the system documentation provided as part of SIL2LinuxMP to the
+ users.
+ 
+  To allow for the system process and the hardware development lifecycle to
+ be effectively performed at a later, that is at deployment time, an
+ extensive rational for proposed mitigations and constraints in the form
+ of \glspl{sac} must be developed and documented. 
+ This rational is the basis for the assurance process of the system 
+ respectivley the hardware and safety application software components
+ to be performed when SIL2LinuxMP is selected as core OS for a
+ particular project. 
+
+  The system safety lifecycle of the actual system would then roughly show
+ the following flow:
+
+\begin{enumerate}
+ \item Develop the initial requirements and high-level design (roughly
+       pre-phase A in SP-2007-6105 / \acrshort{iec}~61508-1 7.1-7.5)
+ \item Evaluate the requirements one would flow down to the core OS
+       software components component by ensuring that all attributes 
+       are a subset of the assumptions made by the Use-case model + \gls{drm} 
+       that was employed for the initial SIL2LinuxMP hazard analysis 
+       (\gls{pssa}/\gls{pha}) and the actual \gls{dlc}/\gls{slc}.
+ \item If the evaluation returns a consistent subset - that is all 
+       requirements allocated to generic functions are at least
+       satisfied by the core OS components of SIL2LinuxMP, then a
+       deployment would be feasable. If not an impact analysis 
+       would be needed and appropriate change management (though
+       this is out of scope of the current effort) and re-entering
+       of the appropriate \gls{dlc}/\gls{slc} phase.
+ \item For the set of unused features/functions, an argument by analysis
+       will be needed to show that they either have no impact if
+       unintentionally invoked, will, with reasonable probability, not be
+       invoked spuriously, or can be removed without side-effect or
+       -- in the least desireable case -- be tolerated without
+       hazardous side-effects (e.g. transition to safe state).
+ \item For the \gls{pssa}/\gls{pha} of the actual system, the analysis performed during
+       the SIL2LinuxMP development along with the rationals would 
+       then "substitute" the interface to the actual software 
+       lifecycle process of the core \gls{os} software development.
+\end{enumerate}
+
+%hofrat
+ 
+  Essentially the above outlines a selection process that is equivalent to
+ a requirements, design, implement, integrate life-cycle for the generic 
+ or (\gls{seooc} in \acrshort{iso}~26262-8 terminology) hypervisor component.
+
+  It should be noted that this model is not generalizeable but in fact
+ feasable only because the functionality of this safety related hypervisor
+ can be well specified in an abstract way (similar to a generic interface
+ standard that is agonstic to the specific use). Nevertheless engineers
+ must be aware of the system process needs and ensure that the tracking
+ data and process data is adequate for the later system process.
+
+\subsection{Addressing \acrshort{iec}~61508-1/2/3 Clause 6}
+
+ See \acrshort{cmp}-\acrshort{sil}2-\acrshort{osadl} for \gls{cm} related
+requirements from \acrshort{iec}~61508~Ed2.
+
+\subsubsection{Safety Management Process}
+
+  Safety management is a continuous process that starts in the early phases 
+ of a project (pre-phase A in 6105 SE nomenclature) and is completed
+%rbertossi: Does 6105 refer to the NASA SP-2007-6105 standard? Please make the reference clearer.
+ with the safe de-commisioning of the system. Safety management is a
+ monitoring or oversight activity in line with the formal integral process 
+ activities of \gls{cm}, \gls{qa} and certification liaison process. While \acrshort{iec}~61508 Ed 2
+ does not formally specify the certification liaison process it is usually
+ the best way to approach certification to get in touch with the \gls{ca} as early
+ in the project as possible. Thus we adopt the \gls{rtca} DO 178C notion of 
+ a certification liaison process as described in Clause 9. Procedural
+ requirements for safety management are largely based on the safety concept
+ expressed in \acrshort{nasa} SP-2010-580:
+
+\begin{itemize}
+ \item meeting a minimum threshold level of safety unconditionally at 
+       every phase and in all activities.
+ \item the safety system is as safe as reasonably practicable, that is it 
+       is improved beyond the minimum threshold to the point where the 
+       efforts to further improve are no longer justified.
+\end{itemize} 
+
+\textbf{Safety:}
+ \emph{safety\\
+freedom from unacceptable risk}
+[\acrshort{iec}~61508-4 Ed 2 3.1.11]
+
+ That definition is a bit tearse. \acrshort{nasa} SP-2010-580 is a bit more specific while endorsing
+ the MIL-STD-882D notion of safety formulated as absolute goal rather than
+ practically achievable property.
+
+ \emph{Safety is freedom from those conditions that can cause death, injury, 
+       occupational illness, damage to or loss of equipment or property, or 
+       damage to the environment. In any given application, the specific 
+       scope of safety must be clearly defined by the stakeholders in 
+       terms of the entities to which it applies and the consequences 
+       against which it is assessed. For example, for non-reusable and/or 
+       non-recoverable systems, damage to or loss of equipment may be
+       meaningful only insofar as it translates into degradation or 
+       loss of mission objectives.} 
+
+  For the purpose of \acrshort{sil}2 we do not know the system so we only can look at
+ specific functionality and conditions that arise from failures or 
+ malfuctioning at the level of their functional manifestation (e.g. 
+ malloc fails -$>$ hypercall fails with error code returned, the requested
+ action is not executed) - this then needs to be assessed in the specific 
+ context of the intended deployment to assign this failure a severity. The
+ assurance level we provide is assigned to be \acrshort{sc}2/\acrshort{sil}2. The question of
+ a specific hazard resulting in a tollerable risk or not cannot be 
+ answered at the hypervisor level. The mitigation is to provide enough
+ information on the hazard potential of each functionality so as to ensure
+ that the analysis in the context of a specific deployment can be conducted.
+
+\subsubsection{\gls{qa}/\gls{sm} merging rational}
+
+  \acrshort{iec}~61508 Ed 2 introduces the objectives of the safety management and 
+ system safety process (notably in part 1), The formal structure is though
+ not defined and is left to the organisation intending to comply with 
+ \acrshort{iec}~61508 Ed 2:
+
+\emph{The documentation structure may take account of company procedures and 
+      the working practices of specific product or application sectors.}
+
+  Thus provided the other documentation requirements outlined in Clause 5 of 
+ \acrshort{iec}~61508 Ed 2 are met; the document structure can be adjusted to the size
+ and complexity. As SIL2LinuxMP is a relatively small project and quality assurance
+ and safety management have many overlapping methods and procedures we
+ have decided to join these two processes.
+
+  As the specific constellation of this software project is not integrated
+ into a particular project as outlined in the above sections we rely on
+ Use-case models and \glspl{drm}, we include the notion of safety management 
+ into the \gls{qa} process. This process includes safety related activities as 
+ well as reliability related activities in the form of audits, reviews,
+ analysis and management of the interaction of the "virtual system process" 
+ with the software lifecycle activities.
+
+ TODO: figure needed here.\\
+
+  Given the breadth of \acrshort{iec}~61508 as a generic safety standard---covering more
+ or less anything (except medical)---there are potential limitations that
+ could arise by using \acrshort{iec}~61508 Ed 2 and generic procedures too uncritically.
+ To ensure that the rational and details of processes selected can be 
+ effectively communicated to the open-source community, we employ a set of
+ \acrshort{nasa} Standards and \acrlong{npr} (\acrshortpl{npr}) along with \acrshort{esa}
+ standards/guidelines to ensure that the overall process suitability can
+ be assessed for the intended domain. In the following sections we provide
+ a brief rationale for the used standards.
+
+\subsubsection{Rational for \acrshort{nasa} STD 8739.8}
+%TODO: might be better to move this ?
+
+  \acrshort{iec}~61508 does not define a development life-cycle - rather it specifies
+ constraints on the same, and requirements that it must meet.
+
+  While developing standards is attractive with respect to the ability to 
+ tailor the procedures to the specific problem, it requires a significant
+ amount of experience to do so. Further the problem of detecting high-level
+ procedural failures stongly discourages developing such procedural
+ standards afresh, rather re-use of standards (\acrshort{nasa} and \acrshort{esa}) is the prime
+ preventive measure to reduce the probability of systematic shortcomings
+ at the procedural level while still ensuring the open/free (as in freedom)
+ access to the standards for the JH community. Since this community does not 
+%rbertossi: JH community? I'm not familiar with that term and a quick internet search didn't help. Please clarify here.
+ yet have the necessary experience to develop software lifecycle standards, 
+ notably related to safety of generic components, the decision is to build 
+ on well established best practice as expressed in the \acrshort{nasa}/\acrshort{esa} standards.
+
+  The selection of \acrshort{nasa} standards as the main guidance is based on the fact
+ that it is the organisation with the longest history of published standards,
+ has been undergoing continuous review and refinement and is designed to be
+ compliant with the needs of key procedural safety standards like \acrshort{rtca} DO 178B.
+ The \acrshort{ecss} system of standards from \acrshort{esa} is consulted as a second source to
+ consolidate specific procedural questions notably when tailoring. The 
+ tailoring done with respect to the selected standard primarily is due
+ to the relatively small size and relatively low complexity of this project
+ thus some of the procedural requirements noted in the standards, that are
+ intended to satisfy the needs of large and very large projects, would be 
+ infeasible---tailoring thus focusses on process flow but is not concerned
+ with changing process objectives. As a prime source of guidance on tailoring
+ we employ \acrshort{esa} \acrshort{bssc}-962.
+
+  Notably the tight integration of the system safety and software safety 
+ process with the SE procedures and methods (see \acrshort{nasa} SP-2007-6105) are 
+ the basis to develop the necessary lifecycle data and evidence allowing
+ to effectively and safely perform the asynchronous process (see section
+ \ref{sec:DRM})
+
+\subsubsection{Rational for \acrshort{sil}2}
+
+ \acrshort{iso}~26262-8~Clause~12
+
+\subsubsection{Rational for Certification}
+
+ Note relating certification and qualification
+ Reference \gls{alarp} $\Rightarrow$ \gls{sil}
+
+
+\subsubsection{Addressing \acrshort{nasa}~STD~8739.8~Clause~7.1 Software Safety}
+\subsection{General Software Safety Requirements}
+\subsection{Specific core \acrshort{os} Safety Requirements}
+\subsubsection{Complience with \acrshort{iec}~61508~Ed2}

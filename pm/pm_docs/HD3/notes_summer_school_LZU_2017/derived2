@@ -1,0 +1,264 @@
+
+2nd Round of consolidation into a set of derived items
+
+All DOWN features are consolidated into derived items, we refer
+to "features" not SACs here as SACs may contain multiple functional
+or non-functional requirements that can thus be allocated to multiple
+dervied itmes
+
+Derived items are placeholders for design intent extensions and in some
+cases may also include design intent constraints that might not have
+any functional implementation in the final system but just a constraint
+type requirement (e.g. configuration limit or the like).
+
+The original intent had no notion of "estimate speed" or "Trending"
+so these are design extensions and they (at the suitable level) will
+then provide the serices or capabilities outlined in the allocated SAcs.
+
+As an example we take RecordData. There were a number of SACs that 
+emitted data recording needs - so all of those can be sonsolidated to
+a core high-level function "RecordData". The data recording element
+then need to be compatible with all the assigned SACs it will though
+not actually implement them, e.g. RecordData is concerned with how to
+record a timing data element not with how to generate it (e.g. HLS_8
+(record timing)).
+
+The High-Level derived functions still are technology agnostic - togh
+in some cases this can be highly artificial - for RecordData it is not
+hard to imagine that a human could record all data items with paper
+an penciel though.
+
+Note also that SACs may be allocated multiple times simply because they
+fit multiple abstract categories. For each SAC the criticality is basically
+known as it was introduced to ither cover a:
+  false negative           -> critical
+  false positive           -> less critical
+  dont-care (maintenance)  -> uncritical
+
+But all the derived design extensions have conceptually \textbf{lower} 
+criticality than the initial functions as (if designed properly) they
+only can emit false-positive but no longer false-negatives (this implies 
+non-interference here !). When would this assumption be violated ? Here are
+a few criteria to use (not that we actually already know all of them
+
+   false negative  > false positive
+   multiple use    > singe use
+   uniq mitigation > mitigation set member
+   multiple items  > single item
+
+The first should be clear from above, the second I guess is intuitively
+clear, as a failure of the SACs implementation would jaepordize
+multiple indications/mitigations. The third applies to SACs that are
+only employed in a single instance, if that fails it would only impact
+a single point in the system - many system are though built to not permit
+a single point of failure. The fourth is only true for items have 
+a relation to each other that allows a later item to detect a design 
+deviation - if they would share a SAC it could be a potential 
+common-cause-fault (CCF)
+
+It is important to record this level of
+criticality to allow effective allocation of efforts with the target
+of maximum hazard reduction. If a function that is "dont care" from
+the safety perspective takes up too much resources then these are
+missing in the critical protection functions. For critical protection
+functions we might decide to use architectural means or LOPA while
+for less critical the failure rate might be tollerable.
+
+Note that we generally can not allocate risk here because it is not easy to
+say what probability of failure a indication/mitigation has in general
+We could try to build LOPA type qualitative dependencies - but this is
+not the topic of this little HD3 outline.
+
+The goal of the derived item colsolidation is to find a ideally minimal
+set of items that have maximum cohesion and minimal coupling. If SACs
+can be allocated to unique derived items that is an indication of low
+coupling (good) if many SACs pop up multiple times it means that the
+allocateion has potentially high coupling (bad) - in that case a further
+iteration is adviseable.
+
+   FIGURE sac_consolidate.png 
+
+Note that the level of coupling/cohesion really depends significantly on how you
+grouped SACs - with other words what grouping you considered.
+
+The example case is allocation by functionality of the SAC and then
+(if warranted) split by criticality.
+
+Split by functionality of SAC:
+------------------------------
+
+RecordData
+1  DOWN Periodic reporting of monitor shall be provided
+8  DOWN Timing of observations shall be recorded
+10 DOWN Detection status shall be record
+12 DOWN Unclassified objects shall be recorded
+15 DOWN the level of detection assurance shall be recorded.
+18 DOWN Speed of objects shall be estimated/recorded
+20 DOWN Empty halway shall be detected and recorded.
+22 DOWN Status shall include the current number of objects considered parked
+        and moving as well as the number of bicycles considered parked and
+        moving.
+24 DOWN Parking or non-parking of monitored objects shall be included in
+        object status (ensures continuous operation of Detect-Parking)
+25 DOWN Average object speed shall be analyzed based on status
+        records.
+3  DOWN process time and transition shall be recorded
+
+TimeSupervision
+9  DOWN Timeout supervision shall be provided
+27 DOWN State updates of objects shall be periodic and temporally monitored 
+        (variance, maximum).
+8  DOWN Timing of observations shall be recorded
+
+Plausibilisation
+2  DOWN Periodic plausibility check for changes in hallway based on previous
+        features detected
+6  DOWN Trending over observations sshall be provided
+14 DOWN bicylce detection shall be based on satisfying a valid
+        subset of bicylce features.
+23 DOWN Permissible processing sequences or process relatios shall be
+        provided for sanity checking.
+(Note wording here needs fixing - its being provided for checking not checked)
+26 DOWN Synchronous parking of multiple objects, notably all
+        objects, shall be treated as a suspected error case.
+
+OnlineTesting
+5  DOWN A controled feature source (e.g. a blinking light) shall be provided
+28 DOWN The alarm capability shall be periodically invoked in a way not
+        false-alarming humans but allowig verification of function.
+19 DOWN Invariant hallway features shall be checked for periodically. 
+
+EnterSafeState
+7  DOWN A unrecoverable failure of the detection system shall leed to
+        issuing an alarm
+30 DOWN If alarm media found congested at a critical level the alarm shall
+        be issued ensuring that it can still be noticed.
+
+Trending
+16 DOWN Processing times shall be monitored and trended.
+27 DOWN State updates of objects shall be periodic and temporally monitored 
+        (variance, maximum).
+29 DOWN The alarm media (optical, acoustic) shall be monitored for
+        necessary intensity of alarm
+
+DetectEmtyHalway
+20 DOWN Empty halway shall be detected and recorded.
+
+TrackPositionSpeed
+21 DOWN Bicycles shall be tracked (position and speed) from entry to exit,
+        dissapearing bicylcles detected.
+18 DOWN Speed of objects shall be estimated/recorded
+25 DOWN Average object speed shall be analyzed based on status records.
+
+TestAlarm
+28 DOWN The alarm capability shall be periodically invoked in a way not
+        false-alarming humans but allowig verification of function.
+29 DOWN The alarm media (optical, acoustic) shall be monitored for
+        necessary intensity of alarm
+30 DOWN If alarm media found congested at a critical level the alarm shall
+        be issued ensuring that it can still be noticed.
+31 DOWN The alarm capability shall be invoked at varying intensity.
+33 DOWN The alarm media monitoring shall be trended/sanity checked for underreading
+34 DOWN The alarm capability shall be invoked for a defined time during testing
+35 DOWN Only one function for invocation of the alarm shall be in use (same for
+        testing and actual alarm)
+36 DOWN Test-conditions shall be directly derived from parking detection.
+37 DOWN Alarm status shall be recorded
+
+Split by criticality:
+---------------------
+
+Criticality has a few aspects, is it protecting aginast false positives r
+false negatives ? how often is the same mitigation called for ?
+haw many items could be affected by systematic faults ?
+
+Monitor
+ 1  High 2  1 Periodic reporting of monitor shall be provided
+ 2  High 2  1 Periodic plausibility check for changes in hallway based 
+              on previous features detected
+              (referenced in note of Monitor:Other-thana)
+ 5  High 3  2 A controled feature source (e.g. a blinking light) shall 
+              be provided (referenced in Monitor:Part-of in the question)
+ 6  High 1  1 Trending over observations sshall be provided
+ 7  High 38 4 A unrecoverable failure of the detection system shall leed to
+              issuing an alarm.
+              (This is a generic safety requirement and actually not
+               allocated to any of the specific SACs - if a SAC is
+               violated -> safe state is true for all SACs)
+
+Detect Bicycle:
+ 8  High 2 2 Timing of observations shall be recorded
+ 9  High 5 2 Timeout supervision shall be provided
+ 12 High 5 2 Unclassified objects shall be recorded
+ 14 High 2 1 bicylce detection shall be based on satisfying a valid
+             subset of bicylce features.
+ 15 High 2 1 the level of detection assurance shall be recorded.
+ 10 Mid  3 2 Detection status shall be record
+ 16 Mid  3 2 Processing times shall be monitored and trended.
+             Note that while Alarm:Other-than is "High" it is 1oo3 mitigations
+             so it is left in the "Mid" class.
+
+Detect Parking:
+ 18 High 3 1 Speed of objects shall be estimated/recorded
+ 19 High 1 1 Invariant hallway features shall be checked for periodically. 
+ 20 High 1 1 Empty halway shall be detected and recorded.
+ 24 High 2 1 Parking or non-parking of monitored objects shall be included in
+             object status (ensures continuous operation of Detect-Parking)
+ 26 High 1 1 Synchronous parking of multiple objects, notably all
+             objects, shall be treated as a suspected error case.
+ 27 High 1 1 State updates of objects shall be periodic and temporally
+             monitored (variance, maximum).
+ 21 Mid  1 1 Bicycles shall be tracked (position and speed) from entry to exit,
+             dissapearing bicylcles detected.
+ 22 Mid  1 1 Status shall include the current number of objects considered parked
+             and moving as well as the number of bicycles considered parked and
+             moving.
+ 25 Mid  1 1 Average object speed shall be analyzed based on status
+             records.
+2 3 Mid  1 1 Permissible processing sequences or process relatios shall be
+             provided for sanity checking.
+
+Alarm:
+ 28 High 2 1 The alarm capability shall be periodically invoked in a way not
+             false-alarming humans but allowig verification of function.
+ 29 High 1 1 The alarm media (optical, acoustic) shall be monitored for
+             necessary intensity of alarm
+ 30 High 1 1 If alarm media found congested at a critical level the alarm shall
+             be issued ensuring that it can still be noticed.
+ 31 High 1 1 The alarm capability shall be invoked at varying intensity.
+ 33 High 1 1 The alarm media monitoring shall be trended/sanity checked for
+             underreading
+ 34 High 1 1 The alarm capability shall be invoked for a defined time 
+             during testing
+ 35 High 1 1 Only one function for invocation of the alarm shall be in use 
+             (same for testing and actual alarm)
+ 36 High 1 1 Test-conditions shall be directly derived from parking detection.
+ 37 High 3 1 Alarm status shall be recorded
+
+
+SACs in lower levels:
+---------------------
+
+Some of these functions might not actually be treated as 
+high-level derived functions but could be "delegated" to later
+levels simply because a technology agnostic interpretation does not
+make too much sense in some cases. It will though not hurt to do
+an analysis on an item that is only a proxy for a lower-level 
+item (it probably would not emit any new SACs ither).
+
+The next level of analysis is already emitting SACs that are only
+there to prevent non-detection of false-positives/negatives and
+prevention of false-positives. Keeping this in mind is important as
+it may be legitimately decided that increasing the design complexity
+further to prevent a non-detection of a false-positive is not justified.
+Essentially hazard driven design may drop possible mitigations if they
+are responsible only for low-criticality events and the design complexity
+increase is fiewed as more harming than the benefit of the added 
+diagnostics. There is not rule for this - this is engineering judgement.
+
+If we can manage to trace the criticallity all the way down to the lowest level
+of design - just before we transit to implementation or selection of 
+a particular cadiate:configuration - then the high-level safety impact of
+failed isolation can be judged quite accurately. This is a common problemin
+complex designs that at the lowest level nobody actually knows what 
+the hazard contribution of a failure is - not even at a qualitative level !

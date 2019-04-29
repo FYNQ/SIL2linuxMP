@@ -1,0 +1,30 @@
+Function Name: pthread_attr_setstack()
+API Summary ID: API_7
+Status: Incomplete
+
+LTP tests:
+  1  ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/2-1.c
+  2  ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/6-1.c
+  3  ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/7-1.c
+  4  ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/1-1.c
+  5  ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/4-1.c
+
+Expected Tests:
+    1> good case test create thread with sane attr thread properties
+    2> test of stack size < PTHREAD_STACK_MIN
+    3> test of aligment (beginning and end of stack)
+    4>
+        4.1 test of [EINVAL] error
+        4.2 test of [EACCES] error
+
+
+Use-Case Relevant Tests:
+    ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/2-1.c (1>)
+    ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/6-1.c (2>)
+    ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/7-1.c (3>)
+    ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/1-1.c (4.1)
+    ltp/testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/4-1.c  (4.1)
+
+
+Identified shortcomings:
+Test case for [EACCES] (4.2) needs to be implemented.

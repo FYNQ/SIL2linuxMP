@@ -1,0 +1,279 @@
+\section{Project planing and results handling}
+
+\subsection{Approach}
+%budao: Software Development Plan currently not available.
+
+The project will follow an iterative development software life cycle
+\footnote{IEC 61508 Ed 2 Part 1 Clause 7.1.1.4}, as
+described in document SDP-SIL2-OSADL.
+
+During the project, the following basic documents will be created and 
+maintained to ensure planned and traceable activities. 
+
+\begin{itemize}
+\item Basic set of ISO 9001 Ed 4 2008 documents, Quality Policy, 
+      QP-OSADL, Quality Objectives, QO-OSADL and Quality Manual,
+      QM-OSADL provide the foundation of planned processes and their
+      execution.
+\item Software Assurance Management Plan (SAMP-SIL2-OSADL):\\
+      Covering general quality, safety and other assurance 
+      disciplines management issues (project level).
+\item Configuration Management Plan (CMP-SIL2-OSADL):\\
+      Addressing configuration management, traceability, accessibility
+      and management of deliverables (CIs)
+\item Project Plan (PP-SIL2-OSADL):\\
+      Overall project motivation, objectives, structure, resources
+      and time-line. For each phase a separated plan is developed prior
+      to initializing the phase and after satisfying the appropriate
+      transition criteria.
+      \begin{itemize}
+       \item 1st phase plan: Technology Investigation Plan (CI: TIP-SIL2-OSADL)
+       \item 2nd phase plan: Selection \& Evaluation Plan (CI: SEP-SIL2-OSADL)
+       \item 3rd phase plan: Prototype Implementation Plan (CI: PIP-SIL2-OSADL)
+      \end{itemize}
+\item Safety Management Plan (SMP-SIL2-OSADL):\\
+      This plan provides the detailed foundation for all SIL2 safety 
+      activities.
+      The Safety Management Plan outlines the projects safety management
+      process, including organizational structure, the approval process
+      interfaces, and the required criteria for analysis, reporting, 
+      evaluation. This safety plan describes forms of analysis and provides 
+      conditions (triggers) for performing of component/subsystem/system 
+      level analyses
+%TODO: SDP and SMP could maybe be merged ?
+%rbertossi: is this already done or still outstanding?
+\end{itemize}
+
+The project will be managed according to details set forth in the
+CMP-SIL2-OSADL, SAMP-SIL2-OSADL and SMP-SIL2-OSADL as well as the
+overall Project Plan PP-SIL2-OSADL and finally detailed phase plans
+with the ISO 9001 framework documents (QP-OSADL,QO-OSADL, QM-OSADL)
+as first level (non-safety related) QA.
+%busao: Do we need to review those documents?
+
+For a preliminary set of documents we refer you to the CMP section 
+on CIs (Configuration Items).
+
+For the duration of the project staff of OSADL and staff of
+OpenTech as well as designated engineers from participating partners
+will collaborate using a GIT server at OSADL providing the
+platform for version control. It will be accessible to all team 
+members and from a suitable time point on, to the public (the exact
+nature of this access has not been determined it could be a read-only
+access or a separate repository). 
+
+Further, on request, the work trees (read-write) of participating
+engineers can be hosted by OSADL (see SIL2\_Workflow for details).
+
+Electronic mail and Internet-relay-chat (IRC) will be the primary
+means of traceable communication between the team members. For this 
+purpose, a dedicated mailing list will be created at OSADL, IRC 
+services will be provided at a named location (not yet set).
+
+\subsection{Deliverables}
+
+This list of deliverables includes the key deliverables only,
+basically the entire project work outputs including intermediate
+outputs is delivered. For a list of CIs see the respective section in
+the Configuration Management Plan (CI: CMP-SIL2-OSADL).
+
+\begin{itemize}
+ \item Technology Investigation Report: TIR-SIL2-OSADL
+ \item Design Evaluation/Selection Report: DER-SIL2-OSADL
+ \item System Integration Report: SIR-SIL2-OSADL
+ \item Certification Data Package: CDP-SIL2-OSADL
+ \item Whole GIT repository (including the project management
+       information)
+ \item Archived mailing list and IRC meetings
+\end{itemize}
+
+We note that a key "deliverable" will be the workshops for hand-over of
+technology and investigation results. These are formally not
+deliverables as they constitute activities; nevertheless, they are a key
+in handing over technology beyond documents and make it even easier for
+participants to fully exploit the actual deliverables.
+\vspace{0.5cm}
+
+Documents that are formal configuration items (CIs) are assigned by
+CM/QM/PM and managed in the CMS -- a majority of documents (notably
+investigation) are informal and use simplified templates for recording
+and are assigned defined location in the repository (for  naming
+conventions, formats, work-flow see pm/working\_instruction/ files). All
+of the intermediate and final results are managed in a CMS (git) and
+prepared with a HTML overlay tree for ease of navigation. 
+\vspace{0.5cm}
+
+Traceability is via GIT and week-reports for details and through defined
+milestones at the global project level (formal reports).
+
+\subsection{Overall plan}
+
+The overall phase plan of the SIL2LinuxMP project is a high-level
+de-composition to allow detailed planing, the intent is not to provide a
+detailed work breakdown. This is provided in the respective phase plans
+(detailed plans)
+
+The project phases for SIL2LinuxMP and the respective plans are:
+\begin{enumerate}
+ \item Investigation - Technology Investigation Plan (CI: TIP-SIL2-OSADL) 
+ \item Process specification - Selection \& Evaluation Plan (CI: SEP-SIL2-OSADL)
+ \item Prototype Integration and qualification - Prototype
+       Implementation Plan (CI: PIP-SIL2-OSADL)
+ \item Consolidation and Finalizing of CDP -- we expect that some
+       cleanup efforts and defect mitigation will be needed -- no plan
+       yet for this.
+\end{enumerate}
+
+Phase details and transition criteria are given in the referenced
+CIs.
+
+\subsubsection{Project phases}
+
+This section shall not be read as an entirely linear flow of work, 
+some of the topics are independent and may be run concurrently, 
+others might reveal subtle dependencies only later when evolving.
+
+The intent of this first coarse grain decomposition is to allow 
+effort planing/estimation and allocation of topics to team members
+as well as preparing any necessary resources.
+
+All phases of the SIL2LinuxMP project are under CM.
+
+\begin{enumerate}
+ \item Phase 1 Investigation:
+  \begin{itemize}
+   \item scope definition (system and functional requirements)
+   \item safety requirements
+   \item initial safety case concept
+   \item architecture definition -- SIL2LinuxMP
+  \end{itemize}
+  \begin{itemize}
+   \item 1st Workshop -- preliminary safety case concept review
+   \item 2nd Workshop -- high-level architecture and evaluation targets
+  \end{itemize}
+ \item Phase 2 Process Specification:
+  \begin{itemize}
+   \item initial safety concept development
+    \begin{itemize}
+     \item final architecture/component set and detailed scope initial
+           functional requirements of use-cases
+     \item use-case based hazard assessment -- categorization
+     \item mapping of IEC 61508 Ed2 -- certification route and "road-map"
+     \item safety case concept review -- safety case layering
+    \end{itemize}
+    \begin{itemize}
+     \item informal acceptance of mapping/route by TUeV 
+    \end{itemize}
+     \textbf{Assumption:} We assume that by the end of M6 all participating
+             companies would be able to provide two hardware systems of the 
+             initial certification targets -- if not, efforts may need 
+             shifting.\\ 
+     \textbf{Note:} A team communications review is being considered between 
+             M6-M7 to ensure that the necessary robustness of communication
+             in this multi-disciplinary team is established.
+   \item procedure specification
+    \begin{itemize}
+      \item Component selection guide/process 
+      \item Evidence evaluation procedures and criteria
+      \item Tools categorization and qualification demands for build-tools,
+            evaluation-tools, evaluation infrastructure (long-term testing)
+      \item Test methods, test evidence and assurance demands --
+            procedural issues and OSADL Cert Farm integration
+    \end{itemize}
+    \begin{itemize}
+     \item First dissemination activities (publication and OSADL seminars)
+    \end{itemize}
+  \end{itemize}
+ \item Phase 3 Prototype Integration and Qualification:
+  \begin{itemize}
+   \item component evaluation -- application of selection process
+    \begin{itemize}
+     \item Establish sources of evidence for selected 
+           components
+     \item Develop and document procedures (statistics,
+           formal-methods based screening)
+     \item Conduct evaluation and document results
+     \item Test methods development and integration
+           into long-term tests Cert-Farm
+    \end{itemize}
+   \item result evaluation -- assurance data
+    \begin{itemize}
+     \item Initial evaluation of evidence base -- TUeV review
+     \item Determine shortcomings of evidence/mitigation 
+           needs
+     \item Develop mitigations (i.e. wrapper libraries, 
+           kernel patches, tools, SACs)
+     \item Define evidence constraints and resulting SACs
+    \end{itemize}
+   \item consolidation of assurance data 
+    \begin{itemize}
+     \item Produce safety manual (IEC 61508-2/3 appendix D)
+     \item Formal recording start at Cert Farm
+     \item Continuous test runs launch and initial test reporting
+     \item CDP draft documents
+    \end{itemize}
+  \end{itemize}
+ \item Phase 4 Consolidation and Finalizing of CDP:
+  \begin{itemize}
+   \item final Certification Data Package
+    \begin{itemize}
+     \item Consolidation of CDP
+     \item Cert Farm evaluation (first 3 month data set)
+     \item Upstream tools and methods to relevant components
+     \item Evaluation report by TUeV on CDP
+    \end{itemize}
+  \end{itemize}
+\end{enumerate}
+
+Followup expected that is not formally part of the SIL2LinuxMP
+project are
+\begin{itemize}
+ \item Dissemination activities (workshops and publications)
+ \item Support for product certification utilizing CDP jointly with TUeV Rheinland 
+\end{itemize}
+
+
+\subsection{Time-lines}
+
+This time-lines are preliminary as of September, 2014.
+
+\begin{itemize}
+ \item M0-M4: initial investigation
+ \item M2-M7: scope definition
+ \item M3-M11: clarification of procedural issues
+ \item Stop/go decision
+ \item M11-M14: component evaluation
+ \item M12-M17: result evaluation
+ \item M15-M20: consolidation
+ \item M20-M24: final Certification Data Package
+\end{itemize}
+
+It must be expected that the accuracy of effort estimation will decrease
+from early to later phases. This reflects the uncertainty of the project
+planning as this project does have some key results that are not yet
+known and thus only speculative effort estimation is possible.
+Adjustments and tailoring, with the consent of project partners, may be
+needed.
+
+\subsection{Milestones}
+
+\begin{itemize}
+ \item Milestone 1: Investigation phase completed: M4 
+ \item Milestone 2: Process specification completed: M11
+ \item Stop/go decision
+ \item Milestone 3: Integrated and qualified prototype: M20
+ \item Milestone 4: Certification Data Package accepted: M24
+\end{itemize}
+
+Details of the status beyond the milestones can be found in the detailed
+plans for each phase in the section "Transition Criteria". The plans
+relating to these project phases are as follows:
+\begin{itemize}
+ \item Technology Investigation Plan: TIP-SIL2-OSADL (1st Phase)
+ \item Selection and Evaluation Plan: SEP-SIL2-OSADL (2nd phase)
+ \item Prototype Implementation Plan: PIP-SIL2-OSADL (3ed phase)
+\end{itemize}
+
+At the start of project only the TIP-SIL2-OSADL is more or less
+completed, the next phase plan will be available latest at the
+second workshop with TUeV Rheinland (M4).

@@ -1,0 +1,169 @@
+
+Proposed extension to IEC 61508-3 Ed 2 
+Annex R Methods introduction
+
+Author: Nicholas Mc Guire
+Review: 
+Date: May 28, 2017 
+Expires: 
+Keywords: new Methods, method introduction 
+Status: initial unreviewed draft
+Phase: all
+Ref: IEC 61508 Ed 2
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+
+ R.1 Objectives
+
+ R.1.1 The first objective of the requirements of this sub-clause is to
+ specify the requirements for introducing new safety-related measures
+ and techniques in terms of the requirements for software safety
+ and the requirements for assurance capability.
+
+ Q.1.2 The second objective of the requirements of this sub-clause is to
+ specify the requirements for selection of new safety-related measures and 
+ techniques to achieve the objectives of the respective phase in terms
+ of systematic capabilities and evidence assurance with respect to the
+ allocated properties.
+
+ Note: For property allocation see Annex-C in combination with the
+       respective phase overview in Annex-A/B
+
+ R.1.3 The third objective of the requirements of this sub-clause is to
+ specify the requirements for determining the permissible rigor levels 
+ of new methods and techniques in terms of achieving the overall 
+ objectives of suitable sets of measures and techniques under consideration
+ of managing complexity.
+
+ Note: It is not the intent to encourage significant increase of the 
+       method and technique set-size, as this would be detrimental to the
+       management and maintainability of functional safety.
+
+ R.1.4 The fourth objective of the requiremets of this sub-clause is to
+ specify the adjustment of requirements on tools (see 61508-3 Ed 2 7.4.4)
+ intended to provide the new methods and techniques. 
+
+ Note1: While many tools have a significant usage history and this should
+        be part of any evaluation, tools history does not allow a resonable
+        mapping to potential rigor. This is on the one hand due to the
+        limitation of any usage-data (no rigor in non-safety-related
+        developments) and on the other hand to the significant contextual 
+        change of IEC 61508 Ed 2 effectively considering tool sets, see
+        IEC 61508-3 7.4.4.2)
+ Note2: Methods and technuques for which tools curently do not exist
+        and are to be developed in the context of a E/E/PE system 
+        development may need to address additional aspects related to
+        the specific context in which they are being developed as these
+        tools lack generalization and thus have a significantly different 
+        fault detection scope.
+
+ R.2 Requirements
+ 
+ R.2.1 As a prerequisite to selection of new measures and techniques
+ the property coverage for safety-related software shall have been 
+ specified for the phase of the E/E/PE safety-related system in 
+ aqccordance with 61508-3 Ed 2 Annex C. (see also Q.2.1 and Q.2.2)
+
+ Note: where a software element can not address the set of properties
+       as outlined in Annex C of IEC 61508 Ed 2 part 3, a method or
+       technique shall only be applied if strongly related data is
+       available (e.g. development or test data)
+
+ R.2.2 An initial specification of the new measure or technique with
+ , as a minimum, the level of detail found  IEC 61508-7 Ed 2, shall be 
+ the basis for assessing the context and intent of the measure or 
+ technique. Depending on the level of recommendation (-,R,HR):
+ - measures and techniques marked as -- do not need a specification
+   the adjustment can be limited to recording the assumptions made on
+   the measure and technique.
+ - measures and techniques marked as R shall be based on determination
+   of the initial rational for recommendation by means of evaluation of
+   the individual capabilities. This evaluation may be based on previous
+   project experience and/or evaluation in other domains (e.g. security).
+ - measures and techniques marked as HR shall be based on determining the
+   initial rational for recommendation based on analysis of referenced
+   standards and/or literature, and where this is not available by 
+   reference and documentation of available literature demonstrating that
+   the intended new method or technique does not conflict with the current 
+   state-of-the-art. Further the effectivness of new measure or technique
+   with respect to the claimed contribution to properties shall be based 
+   on a documented analysis.
+ 
+ R.2.3 The allocated recommendation (--,R,HR) of new measure or technique
+ shall be justified.
+
+ Note1: If a measure or technique is marked as R due to limitation of           
+        analysis scope, e.g. due to the project specific needs, and not due
+        to principle limitations, then this should be noted in the
+        justification explicitly.
+ Note2: Factors assumed limiting the level of recommendation during initial
+        analysis/selection should be noted explicitly.
+ 
+ R.2.4 The naming of new measure or technique shall not conflict with names
+ in use or widely known. Project specific measures or techniques should be
+ indentifieable as such by carying names indicating project relation.
+
+ R.2.5 The specification of a new measure or technique shall be documented 
+ by specifying, as a minimu, the:
+ - Aim: a short concise description of the intent
+ - Description: the detailed description of the measure or technique, its
+   intended scope, context, intent with respect to the systematic faults
+   it is addressing and any limitations and finally a rational for why this
+   fault detecting capability is attributed to this measure or technique
+   (rational).
+ - References: to the respective phase (clause) or tables shall be given
+ - Technical References: the scientific and engineering basis for the claims
+   made with respect to the new measure or technique.
+ - Limitations: listing of any known limitations or assumptions made during
+   assessment of the new method or technique
+ - Assessment method overview and, where applicable, reference to an 
+   assessment report
+
+ R.2.6 Assessments are to be reviewed and the review documented including the
+ documentation (by inclusion of reference) of the competence of the
+ reviewing person.
+
+ Note: this may also suggest submitting any such change to the respective
+       certification authority or internal audit process.
+
+ R.2.7 New measure/technique suitability for all SIL/SC levels shall be 
+ specified in tabular form as found in 61508-3 Ed 2 Annex A/B. 
+ - method level (-/R/HR/NA)
+ - other dependent methods
+ - impact on competence needs
+
+ Q.2.8 New measures and techniques shall be consistently integrated in
+ the respective sets in Annex A/B/C
+ - if a new measure or technique impact analysis is limited to 
+   a particular SIL/SC then the method shall be marked as NA for
+   any higher SIL/SC.
+ - if a new measure or technique impact analysis is limited to
+   a particular phase then the method shall be marked as NA for 
+   all other phases that may reference related methods.
+ 
+ Q.2.9 The impact of the new measure and technique on the overall set
+ property matrix shall be reviewed. A comparison to the initial property
+ matrix derived from methods currently included in IEC 61508 Annex A/B
+ shall serve as reference for evaluation.
+
+ Q.2.10 Where a new method or technique can only provide partial coverage 
+ of properties in a specific system context, appropriate companion method 
+ shall be considered during the analysis of the new method with respect to 
+ the property matrix of annex-C in part 3. For any such new methods or
+ thechnique the following shall be documented for each assumed companion 
+ method:
+ a) the intended related methods/technique and phases
+ b) property coverage impact
+ c) relation of dependent methods (e.g. overlap)
+
+ Note: the property coverage impact refers to the possible dependent 
+       invalidation of the supplemented method if the companion method
+       were to fail or not available dor the referenced phase(s).
+
+ R.2.11 Non-standard measures and techniques shall be brought to the 
+ attention of those with responsibility for the respective activity/phase.
+
+ R.2.12 The results of the new measure or technique assessment and their
+ integration shall be documented.

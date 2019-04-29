@@ -1,0 +1,69 @@
+
+script: check_for_signature_return_match2.cocci
+see also doc/investigation/TIP_Task6/components/type_cmp/kernel_core
+
+config: x86_64_defconfig + CONFIG_KGDB=y, CONFIG_KGDB_KDB=y
+
+file:
+ 0001-kdb-match-return-value-to-function-signature.patch
+ finding: buildwarnings
+  -> 0001-kdb-fix-Wsign-compare-build-warnings.patch
+
+match return value to function signature
+
+mail: kdb:
+ --to="Jason Wessel <jason.wessel@windriver.com>" --cc="kgdb-bugreport@lists.sourceforge.net" --cc="linux-kernel@vger.kernel.org"
+ 
+ V2:
+ --to="Jason Wessel <jason.wessel@windriver.com>" --cc="Daniel Thompson <daniel.thompson@linaro.org>" --cc="kgdb-bugreport@lists.sourceforge.net" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 12 2015
+ V2 May 12 2015
+
+findings:
+kernel/debug/kdb/kdb_support.c: In function 'kdbnearsym':
+kernel/debug/kdb/kdb_support.c:125:17: warning: comparison between signed
+and unsigned integer expressions [-Wsign-compare]
+
+ no reasons for local scope int i being signed -> unsigned int i
+
+kernel/debug/kdb/kdb_support.c:130:9: warning: comparison between signed and
+unsigned integer expressions [-Wsign-compare]
+
+ same int i as above
+
+kernel/debug/kdb/kdb_support.c: In function 'kdbnearsym_cleanup':
+kernel/debug/kdb/kdb_support.c:164:16: warning: comparison between signed
+and unsigned integer expressions [-Wsign-compare]
+
+ trivially int -> unsigned int.
+
+kernel/debug/kdb/kdb_support.c: In function 'kdb_save_flags':
+kernel/debug/kdb/kdb_support.c:919:2: warning: comparison between signed and
+unsigned integer expressions [-Wsign-compare]
+
+line: 919
+
+<snip>
+static int kdb_flags_stack[4], kdb_flags_index;
+
+void kdb_save_flags(void)
+{
+        BUG_ON(kdb_flags_index >= ARRAY_SIZE(kdb_flags_stack));                
+        kdb_flags_stack[kdb_flags_index++] = kdb_flags;
+}
+
+void kdb_restore_flags(void)
+{
+        BUG_ON(kdb_flags_index <= 0);
+        kdb_flags = kdb_flags_stack[--kdb_flags_index];
+}
+<snip>
+
+  ARRAY_SIZE -> sizeof -> unsigned  (C99 6.5.3.4)
+  but the int is justified here as it is used to detect
+  unbalanced calles (kdb_restore_flags showing negative index
+  
+ ... why there are 23 ARRAY_SIZE macros in the kernel is
+     a different issue :)

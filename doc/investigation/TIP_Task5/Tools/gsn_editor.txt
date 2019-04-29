@@ -1,0 +1,230 @@
+
+Review Note:
+ * document template should probably be used here.
+ * A short intro or reference to GSN migh talso be good
+
+
+GSN Editor Selection
+====================
+
+According to IEC 61508-3:
+
+"7.4.4.3 The selection of the off-line support tools shall be justified."
+
+In the following, this is done for the GSN Editor.
+
+1. Management Requirements
+--------------------------
+
+The GSN Editor is a central tool that is used from very early in the safety
+process and will be used until the very end -- e.g. the dissemination of
+the product. Therefore aside from the functional requirements (discussed
+later on), the GSN editor also has to fulfill a number of management
+requirements. The important thing for the selection of the editor is, that:
+
+a> It's availability is assured -- the editor has to be available for a
+   rather long time. (If availability can not be guaranteed, then at the very
+   least it has to produce an output that can be used as input for another
+   tool.)
+
+b> It should be executable on a variety of platforms -- although the SIL2Linux
+   project suggests that most participants will be using Linux, we have to
+   assume that some BSD users are amongst us :-) It would thus be nice if
+   the editor is available for different platforms.
+
+c> It should be executable on future platforms -- availability alone is nice,
+   but the risk that it can not be executed on future platforms shall be
+   evaluated.
+
+d> License -- The Editor shall be available under an open source license.
+
+Review Note: it might be simpler to re-use the COTS requirements
+             from the SRS here. Respectively update the same if needed.
+
+2. Functional Requirements
+--------------------------
+
+In addition to theses management requirements, a set of functional requirements
+have to be fulfilled by the GSN editor:
+
+e> Support for the goal structuring notation as defined in the GSN community
+   standard [0], Part1 shall be provided.
+   This Part1 defines the core GSN elements (Goal, Strategy, Solution, Context,
+   Assumption, Justification, Undeveloped Goal, Undeveloped Strategy), as well
+   as the arrows that connect them (two different are available: SupportedBy
+   and InContextOf).
+
+Review Note: also in line with Req 7 (SRS)
+
+f> From the extensions described in [0], Annexes A1 and B1, at least the 
+   Away Goal shall be implemented, other Entities may be available but are not
+   seen as mandatory.
+
+3. Selection Criteria
+---------------------
+
+The Selection Criteria are basically the requirements a-f from above, whereas
+the safety criteria will of course have the highest weight -- if those can
+not be met, then the other requirements do not matter.
+
+Secondly, the SIL2LinuxMP project is open source, and licenses of used tools
+shall be open source as well, therefore this is a second knock-out criteria.
+
+4. Considered GSN Editors
+-------------------------
+
+There is a number of commercially avialable GSN Editors, most of which are not
+considered in the following selection process due to licensing issues. A list
+is e.g. given here:
+
+	http://www.goalstructuringnotation.info/archives/41#more-41
+
+others which provide free evaluation licenses or are labeld as "freeware"
+are of course also not considered, for completeness here are a couple of those:
+
+	http://www.adelard.com/asce/general/pricing.html
+	http://dependablecomputing.com/tools/gsn-editor/index.html
+	http://www.cs.york.ac.uk/~tpk/gsn/gsnaddoninstaller.zip
+		(the last one being an Addon for M$ Visio)
+
+For the GSN editors in the following sections, the licensing requirement (d)
+has already been checked, the licenses will of course be stated explicitly as
+well.
+
+4.1 DCASE
+---------
+
+Homepage:
+	https://github.com/d-case/d-case_editor
+	http://wiki.portal.chalmers.se/agda/pmwiki.php?n=D-Case-Agda.D-Case-Agda
+Author(s): Yutaka Matsuno, Hisashi USUDA 
+Last Commit to Source Repository: 31.03.2015
+Bug Tracker: Issue Tracker on github.org is unused
+
+Notes by Requirement:
+	a> The source code is available on github. D-Case is written in Java, and
+	   implemented as an eclipse plugin.
+	b> this is given as it should be usable for any platform that runs Java
+	   and Eclipse.
+	c> same as b
+	d> License: Eclipse Public License - v 1.0
+	e> The notation has some similarities to the Community standard, but it
+	   has a different style, there are no undeveloped goals or undeveloped
+	   strategies, 
+	f> No away goal, instead the entities module and contract are available.
+
+Test Report:
+	The big problem I had with D-Case was, that the installation with the
+	eclipse that is in the debian package pool was not able to use it, as
+	it requires a rather old version of eclipse (Build id: 20100218-1602
+	of Eclipse is used in the tests). This is a rather old version of
+	eclipse, and it was not easy to find it on the eclipse homepage. It is
+	questionable what will happen in a couple of years.
+
+	Another problem is, that the Tool does allow arrows to run into the wrong
+	direction. Specifically, InContextOf arrows are defined as follows:
+
+	InContextOf, rendered as a line with a hollow arrowhead, declares a contextual 
+		relationship.  Permitted connections are: goal-to-context,
+		goal-to-assumption, goal-to-justification, strategy-to-context,
+		strategy-to-assumption and strategy-to-justification.
+
+	but in D-Case it is possibl to e.g. draw the InContextOf arrow from
+	context-to-goal. This is a trivial check, and should imho be doable by such
+	a tool.
+
+
+4.2 Assurance Case Editor (ACEdit)
+----------------------------------
+
+Homepage:
+	https://code.google.com/p/acedit/
+Author(s): Aris Apostolakis
+Last Commit to Source Repository: 12.01.2013
+
+Notes by Requirement:
+	a> The source code is available on google-code. ACEdit is written in Java, and
+	   implemented as an eclipse plugin.
+	b> this is given as it should be usable for any platform that runs Java
+	   and Eclipse.
+	c> same as b
+	d> License:  Eclipse Public License 1.0
+	e> From the screenshot it seems, that it is much closer to the GSN community
+	   standard than D-Case,
+	f> Away goal is shown in the screenshot, seems to be available.
+
+Test Report:
+	I actually was not able to install the plugin to eclipse, although I tried with
+	5 versions of eclipse.
+
+
+4.3 AdvoCATE
+------------
+
+Homepage:
+	http://nasa.github.io/CertWare/gsn.html
+	http://ti.arc.nasa.gov/m/profile/edenney/papers/sassur2012.pdf
+Author(s): Matt Barry <mrb@certware.net>
+Last Commit to Source Repository: 24.04.2015
+
+Notes by Requirement:
+	a> the git repository is available
+	b> and again: Java code for an eclipse plugin
+	c> same as b
+	d> NASA OpenSource Agreement
+	   (http://nasa.github.io/CertWare/collateral/2016276-NOSAP3PL.pdf)
+	e> Goals are ellipses instead of Boxes, Strategies are boxes instead of
+	   paralleograms, Jsutifications and Assumptions have the same shape as
+	   contexts instead of being ellipses.
+	   It seems, that no undeveloped goals are available.
+	f> From teh screenshots, it seems that not Away-Goal is available,
+	   although the homepage says "CertWare does not yet include support for
+	   extended GSN elements such as Away Goals but we expect to add these
+	   soon." The last update of the hompage was in 2011, so I guesss it
+	   could be available now...
+
+Test Report:
+	I actually was not able to install the plugin to eclipse, although I tried with
+	5 versions of eclipse.
+
+5. Selection
+------------
+
+From the above reports on possible choices for a GSN Editor, it seems that each one has
+its own sets of problems. Most of them are not maintained regularly and already make
+problems at installation time.
+
+Also, all of them are implemetned as eclipse plugins making them rather big junks of code.
+Therefore it a quick prototype for a gsn tool was written in the SIL2Linux project which
+
+-> has a rather small code base (it implements all items from e> and f> and is only
+	about 110 lines of python code).
+
+-> The only libraries this prototype relies on are:
+	-) the config parser library that is part of all python distributions.
+	-) the graphviz library which is in wide use.
+	-) the pygraphviz library which provides a convienient wrapper for the graphviz
+	   library for python.
+
+  While the first two are well maintained and have rather big community, the last one is
+  not well maintained at the moment, but this one is small enough to either maintain it
+  ourselves, or move to some similar library, or directly use graphviz.
+
+-> The nodes are automatically placed, no annoying moving around using the mouse.
+
+-> It is easy to supplement the GSN generator by a set of small tools that:
+	-) check certain properties like correct direction of arrows, non-existence of
+		cycles, etc.
+	-) implement a GUI for writing the GSN
+	-) beautify the layout of the GSN tree.
+
+For these reasons it was decided to rather implement our own tool instead of using any
+of the existing ones.
+
+Review Note: a statement on 61508 Ed 2 compliant development path might be
+needed here - I do not see the big issue here though documentation might be
+some effort.
+
+[0] GSN Community standard:
+    http://www.goalstructuringnotation.info/documents/GSN_Standard.pdf 
+    November 2011

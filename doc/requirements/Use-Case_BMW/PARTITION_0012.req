@@ -1,0 +1,20 @@
+Synopsis:       SIL2LinuxMP shall only allow the pre-configured list of kernel
+                calls to be called by each partition.
+Description:    The kernel functions that can be called by each partition is
+                configured in the compile time in the manifest of every
+                partition. Whenever the partition make a kernel call in the
+                run time, the SIL2LinuxMP shall only allow the call if it is
+                registered in the partition manifest. The not registered call
+                shall not be allowed and the health monitor shall be informed
+                in such cases.
+Rationale:      Only privileged partition can make kernel calls. This is
+                required to limit the kernel function exposure to partitions.
+Depends on:     SRS/EM/EM_0001
+Status:         Proposed
+Type:           requirement
+Created by:     Mandar Pitale
+Created on:     2015-07-22
+Topic:          SRS
+Assumption:     The SOC shall have multiple RAM Banks.
+ASIL Level:     ASIL-B
+Related to:     PARTITION_0013

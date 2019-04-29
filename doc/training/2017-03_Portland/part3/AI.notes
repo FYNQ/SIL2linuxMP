@@ -1,0 +1,320 @@
+
+Some standards crisis - notes
+
+Status of AI in Safety related systems
+
+\begin{itemize}
+ \item Everyone planing to use machine learning but
+  \begin{itemize}
+   \item Not a single usable standard on this planet
+   \item No consolidated concepts for V&V let alone certification
+   \item \textbf{naive} proven-in-use back on the table it seems...
+  \end{itemize}
+ \item Safety functions based on AI
+  \begin{itemize}
+   \item discuraged by standards (even for ths very restricted
+         fault-detection/diagnostics case !)
+   \item Multifaceted paradigm changes needed making it all evern wors
+    \begin{itemize}
+     \item new languages and tools
+     \item new concepts
+     \item no provable algorithms/correctness properties
+    \end{itemize}
+   \item "It works for me" prototpyes of highest complexity and now
+         qualification after the facts is "needed"...
+   \item Very often engineers working on AI have absolutely no
+         functional safety background and consequently this has
+         not been considered during requirements/design.
+  \end{itemize}
+\end{itemize}
+
+Shutdown -h now might seem the only path to a safe-state - but functional
+safety is about managing the actual needs of society while preventing this
+same society from making too much of a mess (but we blew it already with
+NPPs...)
+
+
+61508-3 Table A.2 - Software design and development - software architecture design
+
+5 Artificial intelligence - fault correction C.3.9 --- NR NR NR
+
+For ASIL-A/SIL1 it might be arguable 
+\begin{itemize}
+ \item Strategy 1 - keep AI at SIL1/ASIL-A or below (suitable for AI monitoring
+                   functions at best though)
+ \item Strategy 2
+  \begin{itemize}
+   \item rebutt the concerns systematically starting at the 
+         attributes of architecture design (where AI is marked NR)
+   \item develop metrics suitable for DLC verifiction (7.9)
+   \item establish tools and methods needed
+   \item justify the whole fun...
+  \end{itemize}
+\end{itemize}
+
+
+61508-7 C.3 Architecture design (-> 61508-3 7.4.3/A.2)
+
+Design level intent:
+\begin{itemize}
+ \item C.3.9 Artificial intelligence fault correction
+ \item "Aim: To be able to react to possible hazards in a very flexible way by
+   introducing a combination of methods and process models and some kind of
+on-line safety and reliability analysis."
+ \item ... \textbf{"some kind of"} in an IEC FuSa standard impresses me every time...
+ \item Focus
+  \begin{itemize}
+   \item fault detection 
+   \item online trending
+   \item minimize fault effects
+  \end{itemize}
+ \item Concerns -$>$ C.3.2 on correcting faulty data (which really does not
+    apply here - not sure what the intent was).
+\end{itemize}
+
+But what we are anticipating to do is - AI in control so as a primary risk
+driver not as a risk mitigation "only". We are out of context - the good
+news - we can now define (or try to define) the needs from scratch - not
+saying this will be easy !
+
+
+AI in design - what is needed
+
+Porperties/attributes Requirements level
+
+\begin{itemize}
+ \item completeness with respect to the safety needs to be addressed by software;
+ \item correctness with respect to the safety needs to be addressed by software;
+ \item freedom from intrinsic specification faults, including freedom from ambiguity;
+ \item understandability of safety requirements;
+ \item freedom from adverse interference of non-safety functions with the safety needs to be addressed by software;
+ \item capability of providing a basis for verification and validation.
+\end{itemize}
+
+Basically none of these rally fits -$>$ full replacement needed for
+AI-design. 61508 Ed 2 / ISO26262 simply wrong-context. The rest of t1508-3 
+Ed 2 7.2 is more or less also not applicable directly We will be using
+referening these standards as a first approximation of sound objectives and
+from there try to develop a consistent/tailored set of objectives -$>$
+requirements -$>$ indicator metrics for AI (atleast conceptually).
+
+
+Context of AI
+
+AI comes with a specific set of needs
+\begin{itemize}
+ \item Dynamic resources (memory, CPU, file-system)
+ \item Dynamic reconfiguration (almost by definition) for mode-switching
+ \item Significant amounts of data (environment data, learning data, 
+   learned contexts)
+ \item Programming language needs - it ain´t gona be C and Ada !
+ \item Dependency on pre-existing libraries
+ \item Significant tools dependencies - all levels of the DLC
+\end{itemize}
+
+The first dimension on approaching AI thus is looking at these aspects that
+\textb{are} covered by FuSa standards in "some kind of" way.
+
+Role of AI
+
+\begin{itemize}
+ \item Risk driver - it actuates/enables/commands risks
+ \item Evolutionary system - non steady state - non-predictable at the detailed
+       level
+ \item Non-deterministic system - basically in all aspects
+ \item \textbf{non-reproducible} in any realistic system
+  \begin{itemize}
+   \item this may be the first aspect to look into in more detail as this means
+     AI may evolve in a bad way but it will not do this in the entire fleet
+     so its risk potential is "naturaly bounded"
+  \end{itemize}
+ \item Monitoring - implying that there is sufficient inherent
+       diversity for AI to monitor it by a second AI channel.
+\end{itemize}
+
+
+Addressing C.3.2 note
+
+ "C.3.2    Error detecting and correcting codes
+
+ Aim: To detect and correct errors in sensitive information.
+
+ Description: For an information of n bits, a coded block of k bits is
+ generated which enables r errors to be detected and corrected. Two example
+ types are Hamming codes and polynomial codes.
+
+ It should be noted that in safety-related systems it will normally be
+ necessary to discard faulty data rather than try to correct it, since only a
+ predetermined fraction of errors may be corrected properly."
+
+This note can be de-scoped as this is not the intended usage.
+
+
+Checking scope
+
+ Evolution: covered for development but not autonomy - can we "recycle"
+   attributes of the designed system ?
+   bounds on change (e.g. by presenting defined challanges at runtime
+   and recording the change of response)
+ Non-determinism: 
+   - temporal -$>$ loosly coupled -$>$ inherent diversity
+   - spatial -$>$ diverse resource profiles -$>$ inherent diversity
+   - algorithmically - no precedence in 61508 - absolutely none
+     -$>$ bounded change of behavior necessary (see below)
+ Data:
+   - Annex G "data driven systems" and a few other cadidates for recycling
+   - Data assurance -$>$ quite traditional options applicable
+ Requirements:
+   - Mostly applicable at the level of definition
+   - Severe limitations with traceability down to code
+ Design:
+   - Nothiner available -$>$ reuse attributes from scratch
+ Implementation:
+   - Languages needed are not covered (attributes are out-of-context)
+   - Tools needed not covered - attributes may be reusable with limitations
+ Testing:
+   - No clue yet - googles approach sounds like Proven-in-use but
+     that will not fly not for complex systems in which "safety-relaed
+     faults" are not even defined -> no SFF
+ Verification:
+   - very limited given the open issues above and uncertainty on the
+     process it self -$>$ no indicator metrics available.
+ Validation:
+   - Not clear (to me) - lack of domain know-how
+ Modification:
+   - Data modification come natural in AI based systems (to some extent)
+   - Code modification - an entirely open issue
+ Monitoring
+   - continuous on-line simulation ?
+     feed the system modified input (delta_i) and see if the output is
+       bounded (delat_o to delta_i relation stable ?) but this may not
+       even be realistic for many of the intended applications.
+
+Sounds bad - it \textbf{is} bad - the suitability of 61508 Ed 2 for AI is at
+best partial and/or low. A completely new standard seems mandatory.
+
+
+Key changes to be mad to SLC
+
+ * All phases will need to
+   - make claims with respect to impact of AI
+   - provide statistical assurance of the claim
+ * Assurance groth is the key line of argument for safety properties
+ * Continuous assessment 
+   - on an individual system bases, and
+   - a fleet bases, 
+   - provide continuous confirmation of "safe state"
+ * Safety Management: manage assurance at the quantitative level (PRA)
+ * Addressing assurance deficites
+   - Constraints on hazard severity (energy, exposed peiople)
+   - Multiple layers (LOPA like) for functionality (qualitative to semin
+     quantitative levels and assurance)
+   - Fleed response capabilities by central "observer"
+
+
+Takling the requirements problem
+
+ Requirements definition procedures (e.g. 61508-2 B.1)
+ Unclear if terminology is resonably applicable
+ Functional specification of behavior - not clear what specification methods
+   would actually be available for that
+
+ TODO: lost on this one for now...  
+
+Takling the design problem (concept)
+
+Model:
+  Toulmin: practical arguments 
+    Theory -$>$ claim  to  claim <- argument/evidence/non-rebuttal
+  inferential function -$>$ justificatory function
+  qualitative -$>$ semi-quantitative -$>$ quantitative (bayes interpretation)
+  Determistic properties -$>$ Statistical determinism + quantified assurance
+
+Path:
+  * Claim of system property is made
+  * Supporting data (e.g. testing/simulation) is provided
+  * Evidence of the existing (actual) relations developed/extracted
+    connecting supporting data and claim (Warrant in Toulmin´s terms)
+  * Justification can be supported by a backing - primarily by increasing
+    the assurance level of the relation holding;
+  * Model qualifiers (qualitative -$>$ semi-quantitative -$>$
+    quantiative/bayesian) are provided to express the assurance level;
+  * Possible rebuttals are continuously considered (field-data incidents
+    classification -$>$ direct risk indicators) and if observed may 
+    decrease the assurance level or even invalidate the claim.
+  * Safety: mangaged continuous challeng of the assurance level with a
+    minimum threshold pre-set.
+
+
+AI function space
+
+Machine learning and AI is not one technology it is a set of technologies
+with quite different implications for FuSa and hugely different
+state-of-the-art.
+
+\begin{itemize}
+ \item Classifiers/Patternmatching
+ \item Observers (realm of unknown size, shape and dynamics)
+ \item Deciders (transition between states including safe state(s))
+ \item Configuration (modification of context/env data and settings(local and
+       global)
+\end{itemize}
+
+ What we have checked in Classification and pattern matching - and for that
+ we might be able to find FuSa arguments, for all other areas we currently
+ have nothing (atleast I know of nothing).
+
+
+Gaol: Statistica determinism (fleet and individual)
+
+desing verification -> physical constraints
+
+ * radar used for distance/object recognition
+   -> properties of radar can be crosschecked (e.g.
+      reflections, distrubances)
+   -> dynamic of signals/information can be used for
+      cross-checking dynamics of learning->adjustment
+      of state
+   -> sensor/information level HAZOP should be possible
+      -> deduced runtime checking criteria of "
+         "dynamics correlats to information input"
+ * model granularity as input
+   -> how many data points describe free-space ?
+   -> extimate uncertainty of objects that could "hide"
+   -> model paradox behavior (disapearing, periodic
+      objects, intereferece)
+      -> HAZOP on DRM that could lead to such praradox
+         and there detectability -> runtime checking
+         criteria of "paradox are handled properly"
+ * test inputs for known "situations" -> verify 
+   soundness of behavior
+
+
+Example: speed-limits are correctly categorized
+
+desing verification -> pattern matching works as expected
+
+\begin{itemize}
+ \item Claim: speed-limits will be identified correctly
+ \item Supporting data: test-data + simulation + field-confirmation from
+       monitoring multiple cars and correlating the detections. 
+ \item Evidence/Warrant: Off-line data and geo-information can be utilized
+       to verify the runtime detection of speed-limits.
+ \item Backing: trending over the model development, trending over 
+       multiple instances. Subclasses and trending over subclasses
+       (constance - e.g. all speeds are detected with the same 
+        probability or the like).
+ \item Qualifiers: steady-state of model parameters and high-detection rate 
+       -$>$ high assurance that future speed-limits will be properly detected
+ \item Rebuttals: field-data monitoring and statistics of multiple cars
+       synchronized with geo-information. If an individual care were 
+       exceptionally below the threshold of all other cars trend that
+       share the "experience of path x-to-y" then that cars assurance
+       level may be reduced or the claim of correct detection invlidated
+       with the car entering safe-state (e.g. manual driving only)
+ \item Safety: defined fleet inspection intervals (correlation over individual
+       cars) and thresholds per individual car (minimum detection rate and
+       model parameter stability).
+\end{itemize}
+
+

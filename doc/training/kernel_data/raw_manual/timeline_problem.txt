@@ -1,0 +1,20 @@
+  Locking at the release-time plots for 2.6/3.X/4.X we can see that there is
+ some level of consistency but there also is somewhat eratic fluctuation that
+ need to be loocked at. To generate such a releas-time plot we can use a quite
+ brute force git command and gnuplot.
+
+$ cd linux-stable
+$ for V in `seq 0 9` ; do for tag in `git tag | grep -e "v4.$V" | grep  -v -e "-rc" | sort -n -k 3 -t "." ` ; do echo -n "$V "; git log -1 --pretty=format:"%ct" $tag ; echo "" ; done > 4.$V ; done
+$ ls 4.*
+4.0  4.1  4.2  4.3  4.4  4.5  4.6  4.7  4.8  4.9
+$ gnuplot
+gnuplot> filename(n) = sprintf("4.%d", n)
+gnuplot> set title "4.X sublevel releasetime"
+gnuplot> set xlabel "seconds"
+gnuplot> set xlabel "seconds"
+gnuplot> plot [][-1:10] for [m=0:9] filename(m) using 2:1 notitle
+
+  So the time-line for initial release is quite precise but the 
+ "interarival-time" or releases is not really a constant. We will look at 
+ more coupling when we do model refinment - but just keep in mind that our
+ model here is already inherently imprecise.

@@ -1,0 +1,126 @@
+\section{Table Content Description}\label{sec:tabledesc}
+
+\subsection{HAZOP Tables}
+
+For each layer of abstraction that was subject to a HAZOP study at least one
+HAZOP table was created. These are listed in Appendices
+\ref{sec:HLHAZOP}-\ref{sec:SPIHAZOP}.
+
+\begin{description}
+\item[\gls{hazop} ID] Unique ID identifying the item + guideword combination.
+\item[Item] The item under investigation.
+\item[Guideword (GW)] The guideword that is applied on the item under
+	investigation in this row of the table.
+\item[Interpretation] The interpretation that was used for this item/GW
+	combination.\\
+
+	\textit{NOTE: In Tables \ref{table:hl_hazop.tex} and \ref{table:ut_hazop.tex}
+	do not contain this column, because we only found out during these
+	analysis that this column would add a great value to the analysis.
+	The reason is simply that we often found out in the middle of
+	discussing a item/GW combination that our interpretation of this
+	combination was quite different. Thus we introduced this new column
+	in order to first come to a common understanding of the interpretation
+	and only then start the actual hazard analysis. Basically the
+		interpretation explicitly states the hazard.}
+\item[Cause] The cause(s) that lead to the hazard of this item/GW
+	combination.
+\item[Consequence] The consequence(s) that arise from this hazard.
+\item[Indication] The indication(s) and/or mitigation(s) that are already
+	in place or could be introduced to counter-act the hazard.
+\item[Question/Notes] This contains open questions (most of them formulated
+	as TODOs), and other notes. We also note newly created \glspl{sac}
+	that were emitted from this item/GW combination in this column.
+
+\end{description}
+
+\subsection{SAC Tables}
+
+For each \gls{sac} presented in Sections \ref{sec:HLSACS}-\ref{sec:SPISACS},
+the following information is given:
+
+\begin{description}
+	\item[\gls{sac} ID] Unique ID identifying the SAC.
+	\item[Description] A cleaned-up version of the \gls{sac} description
+		from the HAZOP table.
+	\item[HAZOP ID] The HAZOP ID in which the \gls{sac} was identified
+		(multiple possible). This allows backward-traceability from
+		\gls{sac} to where it was identified.
+	\item[Direction] The direction indicates whether the \gls{sac} has to
+		be handled in the design of the use-case, or if it is assumed
+		to be handled by another entity and thus is de-scoped for the
+		use-case. There are only two possible values:
+		\begin{description}
+			\item[Down] The \gls{sac} has to be handled by the
+				use-case and it thus shall be reflected in the
+				design.
+			\item[Up] The \gls{sac} is de-scoped because it is
+				handled outside of the use-case. E.g. SAC ID 2
+				"Choose appropriate point to get sample" has to
+				be handled during system installation. This is
+				out of scope for our use-case and thus
+				de-scoped. But will show up in the safety manual
+				once installation and commissioning is covered (61508-1 7.9)
+		\end{description}
+	\item[Rationale/Note] Rationale for direction/de-scope and notes on
+		how the \gls{sac} could be fulfilled in the
+		design/implementation.
+\end{description}
+
+All of the above descriptive elements are used in the summary in Table
+\ref{tab:sacsummary}.
+
+\subsection{Selection Criteria}
+
+During the hazard analysis, some criteria that do not improve safety but are
+seen of show-stopper for other properties like availability, security,
+usability, etc. were identified and thus shall be also criteria that are
+considered in the selection process for pre-existing software elements.
+
+This knowledge -- although not important for safety -- shall not be lost and
+is thus collected in our "Selection Criteria" in Table
+\ref{sec:selection_criteria} which contains the following information:
+
+\begin{description}
+\item[ID] a unique ID for each selection criteria.
+\item[Selection Criteria] A short description of the identified selection criteria.
+\item[HAZOP ID] The unique HAZOP ID of the item/GW combination in which the
+	selection criteria was identified.
+\item[Rationale] A rationale on why this is in fact an important selection criteria.
+\end{description}
+
+
+\subsection{TODOs}
+
+During analysis we sometimes hit a point, at which we are not sure if e.g. a
+mitigation actually works out the way we think it could. In these cases we add
+a TODO to mark that there is an assumption in this place that needs to be
+checked, and only after the assumption is affirmed the HAZOP item is actually
+considered completed. Of course it may also happen that an assumption has to be
+dismissed, in which case the HAZOP item has to be re-opened and e.g. another
+indication or mitigation has to be found.\\
+
+These TODOs are collected in Section \ref{sec:TODOS} and contain the following
+information:
+
+\begin{description}
+\item[ID] A unique ID for each TODO.
+\item[TODO] Description of the TODO itself.
+\item[Origin] The HAZOP Id where this TODO was identified.
+\item[Creation Date] The day on which this TODO was created.
+\item[Responsible Person] The person responsible for the resolution of this TODO.
+\item[Date of Resolution] The day on which this TODO was resolved.
+\item[Usage] An explanation of how the output produced by this TODO is to
+	be used. The output can be e.g. code examples or a detailed description
+	of the problem at hand. \\
+
+	\textit{NOTE: The output of TODOs is collected in the SIL2LinuxMP git
+		repository in SIL2LinuxMP/src/HAZOP/ and an reference to the
+		specific directory (labeled with the TODOs ID) shall be added
+		to the Usage.}
+\item[Conclusion] The conclusion to be drawn from the output of the TODO -- what
+	does this mean for our HAZOP, are the assumptions we made correct, or
+	do we have to re-open a HAZOP item because the assumption was not
+	correct.
+\end{description}
+

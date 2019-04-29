@@ -1,0 +1,437 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=1.5cm]{logo}{images/logo2}
+\logo{\pgfuseimage{logo}}
+
+\usecolortheme{ot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Introduction to IEC 61508},
+	pdfauthor={Nicholas Mc Guire, Markus Kreidl},%
+	pdfsubject={Principles},%
+	pdfkeywords={61508}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Introduction to 61508 - part II - Principles}
+\author{
+Nicholas Mc Guire\\
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\section{Introduction}
+
+\begin{frame}
+\frametitle{Outline}
+\begin{itemize}
+ \item Key Concepts
+ \item Safety Principles
+\end{itemize}
+\end{frame}
+
+\section{Concepts}
+
+\begin{frame}
+\frametitle{History of Risk}
+
+ We started with guessing and then adjusted a bit to reality - but essentially the nunmbers we are using to date are qualified guesses and rules of thumb to a large extent. 
+
+\begin{itemize}
+ \item 1960 1:100 Million was proposed as "essentially zero"
+ \item 1973 FDA adopts 1:100 Million value (lifetime)
+ \item 1977 FDA "adjusts it" to 1:Million (lifetime)
+ \item 1980 FAA 100 airplanes, 33 years, 3000h/year, 10 critical system per plane, and only one of a fleet "may" be lost -$>$ $10^{-8}$ failures/h DAL Level A
+ \item 1988 EPA $10E^{-4} - 10E^{-6}$ of being infected by water (per year)
+ \item 1993 WHO $10E^{-5}$ of being infected by water born organisms
+ \item 2000 HSE 1:Million (year) at which no further action is needed.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Risk}
+
+What is risk ?
+\begin{itemize}
+ \item probability * severity of what ? -$>$ of loss
+ \item nominal risk may be quantitative or qualitative (risk matrix)
+ \item risk can be in relation to an individual or a group
+ \item risk may be relative to a single hazard or to a system/environment
+ \item there always is a subjective component in risk - even in numeric risk
+\end{itemize}
+
+there is no relation to a specific action - if you go outside for 2h then
+there is a probability of 1E-27 that you will be hit by a meteorite - there
+is no causality involved.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Social Dependency}
+
+HSE: risk of an individual dying in a year:
+\begin{itemize}
+   \item 1 in 1000 as the `just about tolerable risk' for any substantial
+     category of workers for any large part of a working life.
+   \item 1 in 10,000 as the `maximum tolerable risk' for members of the
+     public from any single \textbf{non-nuclear plant.}
+   \item 1 in 100,000 as the `maximum tolerable risk' for members of the
+     public from any \textbf{new nuclear power station.}
+   \item 1 in 1,000,000 as the level of `acceptable risk' at which no further
+     improvements in safety need to be made.
+\end{itemize}
+[from Water quality: Guidelines, Standards and Health]. 
+
+...whats with the "old" nuclear power stations ?
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Qualitative risk factors}
+
+Qualitative factors for acceptance
+
+\begin{itemize}
+ \item proximity of effect
+ \item subjective controllability
+ \item subjective responsibility
+ \item effort to mitigate
+ \item visibility of mitigation
+\end{itemize}
+
+ One problem that we have with all risk-mitigation is that you ideally never see it "in action" and even during accidents we rarely realize what mitigation efforts had contributed to the outcome.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Factors for Acceptance}
+
+What are the factors for acceptance ?
+\begin{itemize}
+ \item Is it our individual decision ? -$>$ very high acceptance (overweight/smoking)
+ \item Does it seem controllable by us ? -$>$ high acceptance (manual car/sports accidents)
+ \item Is there nobody that can be blamed ? -$>$ medium acceptance (natural disasters)
+ \item Human cause we can't control individually -$>$ low (rail/autonomous-cars/air-traffic)
+ \item Uncontrollable by humans if it goes wrong -$>$ very low (Nuclear power)
+\end{itemize}
+
+I can't proof this ranking - but rather it is a gut feeling based on safety
+literature and public media material. Climate change is an interesting case
+that does not fit into here in any clear way - for some reason we simply
+accept it.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{DRA}
+
+Differential Risk Aversion
+
+\begin{itemize}
+ \item Relation between consequence and acceptance
+ \item Britain and Germany - linear, Dutch - quadratic
+ \item While we can generally agree on a level of intolerable/negligible risk the area in-between is generally a problem and not constant over time
+ \item Differential risk aversion also depends on the situation - public effects have a different relation than cooperate or private effects.
+\end{itemize}
+
+Differential Risk Aversion is strongly dependant on socio-cultural,
+economic and regulatory factors and does not have a homogeneous
+acceptance in society. It is not even stable over time ! 
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Risk Acceptance}
+
+Risk acceptance models
+\begin{itemize}
+  \item ALARP Principle As Low As Reasonably Practicable.
+  \item MEM Principle Mean Endogen Mortality
+  \item GAMAB principle Globalement Au Moins Aussi Bon
+  \item qualitative and quantitative measures
+  \item measurable and empirical factors 
+\end{itemize}
+Its not as precise as many would like it to be - but I personally think this
+is inherent in the problem - risk is a very personal and subjective issue !
+
+\end{frame}
+
+\section{Principles}
+
+\begin{frame}
+\frametitle{ALARP}
+
+As Low As Reasonably Practicable
+
+\begin{itemize}
+ \item Associates a cost with safety integrity
+ \item The cost function: the utility it provides
+ \item no reasonable way to put the two in a quantitative relation
+ \item Practicable:
+ \begin{itemize}
+  \item at some point it makes no sense - i.e. to upgrade/maintain or exchange
+  \item changes to the state-of-the-art have limitations - at some point the change them self are more of concern then the improvement they can provide !
+ \end{itemize}
+\end{itemize}
+
+Fundamentally we have, as a society, a budget limit for safety - if we
+overdue it at one end we are losing at the other !
+
+\end{frame}
+
+\begin{frame}
+\frametitle{ALARP}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{share/images/ALARP.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{GAMAB}
+
+\begin{itemize}
+ \item Globally at least as good -$>$ permits tradeoff
+ \item Comparability of technically non-comparable technologies by "merits"
+ \item The cost target is an existing system
+\end{itemize}
+GAMAB and ALARP are effectively very close - its a difference in focus
+and the most important issue in GAMAB is acceptance of comparing at
+the risk level indiscriminant of the technological comparability.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{MEM}
+
+Minimal Endogenous Mortality
+\begin{itemize}
+  \item There is a technology related death rate
+  \item There is some age dependency
+  \item New technology should not significantly change this rate
+  \item Lowest technology induced death rate in the age group of 5-15
+  \item reference 2*10E-4 per person/year (Germany) -$>$ 10E-5 as target rate.
+\end{itemize}
+Interestingly enough this is the same value that ALARP based IEC
+61508 comes up with for SIL0 boundary.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Risk Management Model}
+
+ PID model of Risk Management
+
+\begin{itemize}
+   \item P Economic: Variable-dynamic - can damp Social-cultural demands as well as regulatory demands - prevention of "overreactions"
+   \item I Regulatory: low-dynamic - but long term consequences - integrate stable technologies, detect high-level problems in technology
+   \item D socio-cultural: high-dynamic - short term consequences but low impact - adaptable
+\end{itemize}
+This is a highly simplified model - (PID model) - essentially we have an
+adaptable system with respect to managing risks - with respect to public
+security we unfortunately lack such a sane regulatory methodology
+entirely, note thought that safety also went through a phase of ad-hoc
+development!
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Complexity}
+
+Inherent Limits of complex systems
+
+\begin{itemize}
+ \item Abstraction -$>$ risk of simplification 
+ \item Undetected absences of functionality -$>$ increased Risk
+ \item Increased risk willingness (societal issues)
+ \item Order of consequence scaling (Fukoshima)
+\end{itemize}
+
+ There is an inherent limit with respect to the accuracy with which we are able to judge complex systems.
+ 
+\end{frame}
+
+\begin{frame}
+\frametitle{Fault mitigation}
+
+What connects reliability and safety strongly are the underlying methods
+with respect to functionality.
+\begin{itemize}
+   \item Fault avoidance
+   \item Fault removal
+   \item Fault tolerance
+   \item Fault detection
+   \item Fault reaction
+\end{itemize}
+Note that we are too focussed on the later and often tend to ignore the
+potential that lies in fault avoidance - if there is nothing to mitigate then
+mitigation can't fail ! [DO 178C Clause 2]
+
+\end{frame}
+\begin{frame}
+\frametitle{Inherent safety ?}
+ Examples:
+\begin{itemize}
+    \item systems that have a tendency to divert to the safe side
+    \item Design for safety - systems that eliminate risks rather than
+     mitigate them
+    \item systems that have low energy associated with them -$>$ low
+     consequence
+    \item systems that tend to reveal there weaknesses -$>$ simplicity
+\end{itemize}
+ Abstract:
+\begin{itemize}
+    \item neg: systems that don't increase complexity to mitigate hazards
+    \item pos: systems that reduce complexity to eliminate hazards
+\end{itemize}
+Designing for inherent safety is generally a good habit - technology is a
+good answer when it can't be avoided.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plan B}
+
+Active functional safety - Plan B
+\begin{itemize}
+ \item Error prevention
+   \begin{itemize}
+     \item Fault detection
+     \item Error Detection and Correction
+   \end{itemize}
+  \item Failure control
+   \begin{itemize}
+      \item Fault Tolerance
+      \item Fault reaction
+   \end{itemize}
+  \item Hazard Containment
+   \begin{itemize}
+     \item initiate environment response
+   \end{itemize}
+\end{itemize}
+This should be plan B - all of it !
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Functional Safety}
+  
+Whats complicated about functional safety ?
+
+\begin{itemize}
+ \item No 1:1 mapping of function to paths like in mechanical or electric systems
+ \item Complexity of PE systems them selves
+ \item perceived low or no independence of components/functions
+ \item High variability paired with non-linear composability
+ \item The limitations with respect to analyzing individual functions/paths
+\end{itemize}
+
+  The problem we face with functional safety and PE systems has a lot to do with the history of safety and the KISS principle.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{KISS Principle}
+
+ This is my personal interpretation and others will disagree
+
+\begin{itemize}
+\item KISS was always referring to 
+ \begin{itemize}
+  \item Organization
+  \item Requirements
+  \item Design 
+  \item Operational procedures
+ \end{itemize}
+\item But not to
+ \begin{itemize}
+  \item Implementation
+  \item Integration of technical components
+ \end{itemize}
+\end{itemize}
+
+ We do not have a big problem with NULL pointers, we do have a very big problem if a top level requirement is wrong or if we design in a CCF in a corner case !
+\end{frame}
+
+\begin{frame}
+\frametitle{HSE Asessment}
+
+\begin{table}[h]
+\begin{tabular*}{10.1cm}{|p{5,4cm}|p{1,7cm}|p{1,7cm}|}
+\hline  
+Primary cause by phase                                 & Frequency & Phase \% \\
+\hline 
+\sffamily{Inadequate functional req. spec}       & 4        & 12 \\
+\sffamily{Inadequate SIL req. specification} & 11       & 32 \\
+\textbf{Total inadequate specification}                      & 15       & \textbf{44} \\
+\hline 
+\textbf{Total inad. design and impl.}          & 5        & \textbf{15} \\
+\hline 
+\textbf{Total inad. install./comm.}     & 2        & \textbf{6} \\
+\hline 
+\sffamily{Inadequate operation}                                   & 1        & 3 \\
+\sffamily{Inadequate maintenance}                                 & 4        & 12 \\
+\textbf{Total inadequate op/maint.}          & 5        & \textbf{15} \\
+\hline 
+\sffamily{Inadequate modification}                                & 7        & 20 \\
+{\sf Inadequate de-commissioning}                            & 0        & 0 \\
+\textbf{Total inad. change after comm} & 7        & \textbf{20} \\
+\hline 
+\end{tabular*}
+\end{table}
+HSE, UK, \emph{HSG 238 - Out of control - Why control systems go wrong and how to prevent failure}, 2003
+\end{frame}
+
+\end{document}

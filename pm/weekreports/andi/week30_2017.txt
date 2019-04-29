@@ -1,0 +1,102 @@
+24.07:
+
+	2h HAZOP session: cleanup write() considering mmap()ed files.
+
+		After we agreead that read() and write() syscall on mmap()ed
+		files does not make any sense at all, we need to rethink this,
+		so the topic is discussed on the mailing list and I started to
+		write examples on how these are used so we can do the
+		corresponding hazard analysis.
+	
+	3h CM:
+		.) merge reviewed patches
+		.) new repos for dependent functions (SDF_HAZOP and SDF_SACs)
+		.) Start a weekly report on open patches so everyone is aware
+			and up-to-date of patches that need more work before
+			they can be picked up OR unitl a new version of the
+			patch can be produced.
+		.) integrate the new repos as submodules into the SIL2LinuxMP
+		   git repo.
+
+	3h HAZOP preparation + session: mlockall().
+
+	1h reading gcc-plugin source.
+
+25.07:
+	5h HAZOPtool: make output formatting configurable -- specifically, we
+		have at least one project at the moement (HAZOP_TODOs) that
+		can not be properly printed into an A4 sheet of paper as a
+		table. Thus I added the possibility to have projects be
+		printed as descriptions rather than tables.
+
+	2h HAZOP preparation + session: memset().
+	
+	1h reading gcc-plugin source.
+
+26.07:
+
+	2h HAZOP preparation + session pthread_attr_setstack()
+		not fully done, needs more work tomorrow
+
+	2h HAZOPTool: include linebreaks into longer text, in order to avoid
+		those very long lines that are hard to review in patches.
+
+	2h cm-report.sh: include submodule top contributers into the CM report.
+
+	3h CM work: merge / review / pick-up
+
+27.07:
+
+	2h HAZOP preparation + session -- finished up yesterday
+		we renamed "phtread_attr_setstack()" to 
+		"effects of pthread_attr_setstack()", since the function only
+		operates on a pthread_t object and can be read-back to check if
+		everything was set correctly. Therefore we rather analyzed the
+		effects that would happen if those attributes were set
+		incorrectly.
+		Lucas will write up a more detailed summary on the above.
+
+	2h Makefile: finally incorporate the building of the HAZOPtool
+		submodules into .tex into the Makefile so we can build an
+		up-to-date version of the HAZOP_Report with just one simple
+		make . This was a bit tricky, so I tried a few variations and
+		ran into some Makefile specialities, but this version should
+		get us through the SIL2LinuxMP project.
+
+	1h on the phone with Markus & Lucas:
+		-> Markus: 
+			.) discussion on patch-impact tool and how it might
+		  	   be possible to get back from one big patch between
+			   two kernel version to the individual changes on a
+			   per object level.
+			.) contributing to HAZOPtool repos via patch and how
+			   to use git send-email
+		-> Lucas:
+			.) quick intro to git submodules.
+
+	2h HAZOP preparation + session -- pthread_getattr_np()
+
+ 
+28.07:
+	3h HAZOP Report:
+		-> resturcture of (sub-)sections
+		-> session organisation
+		-> first notes on traceability (incomplete)
+		-> description of content of tables
+
+	30min:
+		doc/investigation/support_tools/email2git.txt
+
+	3h HAZOPtool: looking into how hyper references could be done
+		-> as a first step I re-wrote the way projects are handled.
+			Instead of an integer ID we are now using project names,
+			which can then be used to reference to a table and and
+			item, so a ref. could e.g. look like this:
+			HTREF[<table>, <item>]
+
+		-> I also worked on the project configuration, the fields can
+			now be configured via the webinterface, new projects
+			are automatically intialized (git init) there is one
+			hick-up that needs fixing and that is the git add
+			and commit of initial .prjconfig file which for some
+			reason is making some troubles. 

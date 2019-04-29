@@ -1,0 +1,738 @@
+
+\section{Introduction}
+
+ For the purpose of the OSADL Quality Management System the Quality Policy
+ QP-OSADL (addressing 4.2.1.a) and the Quality Objectives in QO-OSADL
+ (addressing 4.2.1.a) shall be the basis. The remainder of this
+ Quality Manual is addressing Requirement 4.2.1.b-d, sections 5, 6 and 7
+
+ In preparation of this Quality Manual ISO 9001 Ed 4 2008 was reviewed - 
+ review notes are under CM and can be found in 
+ doc/investigation/ISO9001.notes.html (linked and indexed in the overall
+ repository structure)
+%QGylstorff:
+%I did not find these notes in the repository
+
+\section{Scope of the QMS (4.2.2.a)}
+
+ ISO 9001 2008 describes the QMS requirements addressing principles as well as the overall processes
+ environment for development and service provisions.
+%QGylstorff:
+%Abbrevations are missing from this document.
+ OSADL is the organisational structure for OS/RTOS R\&D projects and
+ may create separate working groups where needed. OSADL 
+ intends to address quality issues, typically not formally addressed in 
+ open-source projects, which are re-used in the context of SIL2 as well 
+ as for in-house work products, as a sound basis for general quality  
+ management and as a basis for future functional safety management.
+
+ The main intent is to re-use pre-existing components, and where needed, amend
+ these project without creating a fork or divert from the main development 
+ branch of existing FLOSS components. Where a bespoke component is initiated
+ it is to comply with requirements of FLOSS components unless it is an
+ independent in house development (independent IP) in which case it only needs
+ to adhere to the QMS rules and possible interface constraints when 
+ interoperating with open-source components.
+
+ The quality management system complies with all of ISO 9001 applicable 
+ requirements, covering the provision of services, software development as 
+ well as operations facility maintenance.  
+
+ We note, that the interpretation of purchasing in the context of FLOSS 
+ components and contributions is somewhat different as it often lacks the
+ formal customer/supplier relation - never the less purchasing requirements
+ are to be applied in a controlled process for FLOSS component selection to
+ achieve the objectives outlined in QO-OSADL.
+
+\subsection{Intent of the QM}
+
+\begin{itemize} 
+\item What is the QM providing to the distributed SIL2 developers
+  \begin{itemize} 
+   \item Single entry point for QMS understanding and problem resolution
+  \end{itemize} 
+\item What the Safety Critical Linux working group does
+  \begin{itemize} 
+   \item Software: thus ISO 90003 is also being considered where relevant
+         (and appropriately referenced).
+   \item Focused on quality management and configuration issues of the
+         open-source and in-house software components.
+   \item Use of quality management and configuration management as a
+         general umbrella mitigation of systematic faults at the
+         process,procedure and method level.
+  \end{itemize} 
+\item What is excluded
+  \begin{itemize} 
+   \item No exclusion of mandatory process according to ISO 9001 Ed 4 2008
+         planned. Some interpretation e.g. of outsourcing and supplier is
+         needed though.
+  \end{itemize} 
+\item What is the QMS covering
+  \begin{itemize} 
+   \item Resource management - related to development of components as well 
+         as re-use of open-source related activities and interaction with
+         the scientific community.  Notably communication,
+   \item Product and service realisation
+    \begin{itemize} 
+     \item Product: general R\&D, prototype software 
+     \item Services: 
+       \begin{itemize} 
+        \item Community management and communication
+        \item Document management and records (e.g. bug-tracking)
+        \item Scientific and technical research and development
+        \item Data analysis and training
+      \end{itemize} 
+    \end{itemize} 
+   \item Measurement, analysis and improvement
+   \item Documented procedures (by reference or by inclusion) all provided 
+         via a central project management repository under CM
+  \end{itemize} 
+\end{itemize} 
+
+\section{Terms and Definitions}
+
+ For specific terminology we refer you to ISO 9000.
+
+\begin{itemize}
+ \item For the purpose of this document services are treated as
+       products [ISO 9001 Ed 4 2008 Clause 3] 
+ \item FLOSS - Free Libre Open Source Software
+ \item Community - The open-source/free-software/scientific community
+\end{itemize}
+
+\section{QMS procedures (4.2.2.b)}
+
+ This quality manual documents our implementation of the quality policy and 
+ objectives and its assurance
+ references the mandatory procedures from ISO 9001 Ed 4 2008 
+ as well as other directly related standards. Further documents needed to
+ ensure effective planning, operation and oversight of our key processes 
+ related to the QMS it self are referenced.
+
+ An overall process approach with defined input, outputs and processes
+ accompanied by the necessary assurance measure is outlined.
+
+ Assurance is achieved by a combination of oversight methods including: 
+\begin{itemize}
+ \item monitoring, 
+ \item measures and analysis of relevant processes as well as 
+ \item the authority of assigned roles to take action to achieve planned results 
+ \item and ensures the continual improvement of the QMS it self. 
+\end{itemize}
+
+ Collaborative efforts as well as outsourced processes are controlled in 
+ compliance with ISO 9001 requirements.
+
+ QMS related procedures and flows are provided in the quality procedure
+ specifications found in the Safety Assurance Management Plan (SAMP) as well
+%QGylstorff:
+% Is SAMP now the Safety Assurance Management Plan as meantioned in this document or is it Software Assurance Management Plan is indicated by the title of the SAMP document?
+ as in the respective (specific) working instructions. General CMS related
+ issues are addressed in the Configuration Management Plan (CMP).
+
+\subsection{Requirements}
+
+ Individual procedural specifications are listed in relation to the ISO 9001
+ mandatory controls of the QMS. Periodic re-verification of QMS procedures is
+ noted in the individual process specifications.
+
+ Minimum requirements for compliance:
+\begin{itemize}
+\item Control of Documents $\rightarrow$ \url{pm/working_instructions/}
+%QGylstorff
+%Link to instruction document is missing -> which document in the directory is indented to be link -> working_instructions.pdf or one of the .txt documents.
+% recommended to add citation for working instructions instead of path
+\item Control of Records $\rightarrow$ \url{pm/working_instructions/}
+\item Internal Audit \cite{SAMP}
+\item Control of Non-Conforming Products \cite{CMP} change request and change 
+      control.
+\item Corrective \& Preventive Actions
+ \begin{itemize}
+  \item Corrective: through the CCB in \cite{CMP}
+  \item Preventive: 
+   \begin{itemize}
+    \item development tools and detailed process specifications (work 
+          instructions)
+    \item their integration in the development process spec 
+    \item project reviews
+    \item reference standards
+   \end{itemize}
+ \end{itemize}
+\item Additions from ISO 90003 Ed 1 2004:
+ \begin{itemize}
+  \item Control of Software Development Life Cycle (ISO 90003 5.4.2)\\
+        DLC: An iterative DLC \footnote{see: IEC 61508-1 Ed 2 7.1.1.4}
+        is to be defined and applied 
+   \begin{itemize}
+    \item Requirements: $\rightarrow$ \url{pm/working_instructions/}
+    \item Selection: Selection Process $\rightarrow$ \url{pm/working_instructions/},
+                     Acceptance and Test Criteria e.g. ATC\_Debian 
+                     \cite{ATCDistribution} and the respective reporting
+                     \cite{DebianAR}
+    \item Design: As far as new software elements are being designed in the
+          context of OSADL projects an informal documented design process is
+          to be applied, where the design is for a safety related component
+          the respective standards (e.g. IEC 61508) are to be applied (e.g.
+          SIL2LinuxMP components).
+    \item Implementation: Toolchain and development environment setup
+          (ECI \cite{ECI}). Specific processes will be again
+          covered by the working\_instructions (e.g. Submission process 
+          \cite{LinuxSubmittingPatches} \footnote{extensions in the context 
+          %andi: above cite missing!
+	  %QGylstorff: cite is available
+          of SIL2LinuxMP are being evaluated \cite{SubmissinCheck.txt}}
+          %andi: above cite missing!
+          To ensure synchronisation in this highly diverse team a 
+          reference\_platform specification is included in the ECI 
+          \cite{ECI}
+    \item Testing: Defined testsuites (e.g. posix-testsuite
+          \cite{posixtestsuit}) \footnote{test-suites are to be treated 
+          just as any other FLOSS component unless developed specifically 
+          for SIL2LinuxMP} and Test env setup documentation 
+          covered in the ECI \cite{ECI}
+    \item V\&V: methods and acceptance criteria and overall V\&V process
+          covered in the SAMP \cite{SAMP} as well as in the
+          specific working instructions.
+    \item Maintenance: Monitoring and long-term benchmarking tasks covered 
+          in the SAMP \cite{SAMP}
+   \end{itemize}
+ \end{itemize}
+\item Additions from IEC 61508-1 Ed 2 2010:\\
+  Control of Software Safety Life Cycle (7.1) are covered in the respective
+ overall management documents mostly SAMP \cite{SAMP} and CMP \cite{CMP}
+\end{itemize}
+
+\subsection{Process Specification}
+
+  Processes are specified in different locations as some are very general
+ and other very particular. Splitting them also is motivated by the 
+ expectation that specific processes will need updates (at least initially)
+ relatively frequently while processes derived from experience typically 
+ are quite constant.
+
+  This structuring also should simplify locating vital information if one 
+ does not yet exactly know what one is looking for.
+
+\begin{itemize}
+\item Global:
+ \begin{itemize}
+  \item Project Plan PP \cite{PP} as well as the specific phase
+        plans (e.g. Technology Investigation Plan \cite{TIP})
+  \item Configuration Management Plan CMP \cite{CMP}
+  \item Software Assurance Management Plan SAMP \cite{SAMP}
+  \item Environment Configuration Index ECI \cite{ECI}
+  \item Other plans notably detailed plans developed during the
+        projects, these are to be referenced in the above plans
+        (and the central index of CIs in the CMP updated accordingly)
+ \end{itemize}
+\item Specific: 
+ \begin{itemize}
+  \item \url{pm/working\_instructions/*} 
+  \item \url{pm/templates/*} 
+ \end{itemize}
+\item Process records: 
+ \begin{itemize}
+  \item \url{doc/review/*} reviews and audits
+  \item \url{pm/weekreports/*} work reporting, times are not relevant but 
+                         content/rational/sources of information 
+  \item \url{pm/communication/} irc logs, mailing lists, phone meetings
+  \item \url{pm/meetings/} any meeting records or conference proceedings
+  \item Bugtracking facilities/ticket system \footnote{tool selection is
+        one of the initial tasks thus it is not yet clear what tools
+        will be in use for tracking} 
+  \item Mailing lists and appropriate archiving
+  \item Tools related process records e.g. git log
+ \end{itemize}
+\end{itemize}
+
+\section{Document Control (4.2.3)}
+
+  All documents are under CM which is a central part of the QMS. Documents 
+ control is according to procedures outlined in the CMP.
+
+  For an initial list of documents under CM we refer you to the section 
+ "initial CIs" in the CMP.
+
+  All records are under CM, record control is covered in procedures outlined 
+ in the CMP. Templates for records are provided at organisation level in
+ doc/templates/*.
+
+\section{QMS process relation (4.2.2.c)}
+
+ Top-level document tree related to quality management
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=8cm]{share/images/qm.png}                                             
+\caption{Documents relation and input standards}
+\label{doc_struct}
+\end{figure}
+
+ simple top-level information and dependency flow.
+
+
+\section{Management Responsibilities (5)}
+
+\subsection{QMS Planing}
+ 
+  The quality system has been planned and implemented to meet our quality 
+ objectives set forth in OSADL-QO and the requirements of Section 4.1 of ISO 
+ 9001 Ed 4 2008. 
+
+  The quality planning process involves establishing and communicating our
+ quality policy and objectives through communication of the core QMS manuals
+ (OSADL-QP \cite{OSADL-QP},OSADL-QO \cite{OSADL-QO} and OSADL-QM(this 
+%andi: above cites missing.
+%QGylstorff: cites are available
+ manual)), as well as establishing its 
+ associated procedures and the oversight in place and finally creating 
+ awareness that the QMS is not just a paper mill (the hard part). 
+
+  The QM constitutes our overall plan for establishing, maintaining and 
+%QGylstorff
+%possible typo QM instead of QMP? 
+improving the QMS. Changes to the QMS planning are documented and changes
+ are conducted in a controlled manner through the CCB (all CIs are under CCB)
+ \cite{CMP}.
+
+  Our internal reviews (management review) and internal audit processes 
+ ensure the integrity of the QMS as well as reviews the acceptance (or 
+ non-acceptance) of the QMS as a whole and individual process specifications
+ - if it is not accepted it can't be effective.
+
+\subsection{QMS assigned roles and communication (5.5)}
+
+  Roles are defined in the OSADL-SIL2-CMP, they are given here extended 
+ only by the formal role of Management Representative.
+
+ Assigned Roles:
+\begin{itemize}
+ \item Management Representative - CEO
+ \item Project Manager (PM) - lead of the project planing 
+ \item Quality Manager (QM) - responsible for the general QM/QA efforts
+ \item Configuration Manager (CM) - covering configuration management in specific
+ \item Safety Manager (SM) - safety aspects of all life-cycle phases and the safety aspects of the integral and possible certification liaison process.
+\end{itemize}
+
+ Independence Requirements:
+  ISO 9001 does not require independence of assigned roles, but
+  the target use in safety-related systems at SIL2 mandates split
+  roles. The minimum independence shall be: 
+\begin{center}
+    \textbf{PM $\ne$ SM $\land$ QM $\ne$ CM}
+\end{center}
+  all other combinations should be fine. 
+
+\subsubsection{Communication Requirements}
+
+  Communication of QMS related information is through annual reporting to 
+ established communication channels (mailing list, team meetings and the 
+ repository with well defined locations of documents and records) 
+
+  All with assigned roles in the QMS shall carry responsibility for
+ establishing communications to convey the relevance and importance of QMS 
+ related activities.  Typically this information is conveyed.
+%QGylstorff: This sentence sounds incomplete - to whom is this information conveyed.
+
+  Cross-function improvements are to be addressed by formal and informal 
+ meetings of those with a QMS related roles assigned as well as with developers,
+ contributors and general community members that can bring in an outside view.
+
+  Changes to core QMS concepts/rules may in some cases mandate communication to 
+ customers/users or certification/regulatory bodies.
+
+\section{Resource Management (6)}
+
+  QMS related resources are provided by OSADL to the working groups including 
+ the SIL2 WG.  Availability of the resources to the SIL2 WG is ensured by
+ formal decisions of the OSADL general Manager and reviewed by OSADLs
+ directors.
+%QGylstorff: WG -> Working Group? abbrevation is missing
+  OSADL is taking responsibility to ensure, that its facility complies with 
+ relevant health and safety regulations.
+ Note that 6.3.a building/workspace might not be sufficient given the
+% QGylstorff 6.3a from ISO9001?
+ technologies in use at OSADL (e.g. Machinetools) - this point needs
+ a review from someone that knows Chinese regulations - reference !
+%QGylstorff: is this refrence available or outstanding
+  Personnel resources are covered by the OSADL in-house or by contracted work,
+ competence is ensured by documented trainings, including records of results,
+ where needed. Assignment of roles is documented in a formal statement of 
+ "assignment of role". Evaluation of competence is done by interviews 
+ in-house by those best suitable - selection is documented.
+
+  Management of central QMS resources are assigned to a named person, which 
+ may be the CM, and is communicated to all members of the SIL2 WG.
+
+  General maintenance of computing resources needed to achieve a stable QMS 
+ as well as supporting services (data retention, archiving and providing 
+ documents to the public space for peer review and/or information) are 
+ defined and assigned to a named person/organisation.
+
+  Legal responsibilities for resources as well as services (and content) are
+ to defined for all QMS related documents (defined license).
+
+\section{Product Realization (7)}
+
+\subsection{Planning (7.1)}
+
+  For each technical project a set of basic planing documents is created based 
+ on needs indefiried by the designated PMs. The Planing covers the needs
+%andi: indefiried: no idea what that word should be ...
+ outlined in 7.1 a-d and is extended by formal acceptance criteria as well 
+ as considerations for operations and maintenance. These specified needs include
+
+\begin{itemize}
+ \item The quality objectives and QMS requirements for the project
+ \item Selection of processes, initial CIs and resource demands
+ \item Verification, validation, monitoring, inspection and test requirements
+ \item Defined acceptance/test criteria (ATC)
+ \item Defined operation and maintenance of the product and the resources 
+       necessary for the same
+\end{itemize}
+
+  These specifications are included in or referenced by the respective Project
+ Plan (PP) as the central project specific document.
+
+\subsection{Customer Related Processes (7.2)}
+
+\subsubsection{Product requirements development (7.2.1)}
+
+  Product requirements are derived from:
+\begin{itemize}
+ \item Available user requirements
+ \item Statutory and regulatory requirements
+ \item Use-case/reference-system requirements and constraints
+ \item Legal constraints (notably licenses)
+\end{itemize}
+
+  The procedures for developing requirements are to be defined in the Project
+ Plan (by inclusion or reference) or can be satisfied by referring to 
+ state-of-the-art requirements development processes (e.g. IEC 61508 Ed 2 2010 
+ for a safety related project)
+
+\subsubsection{Product requirements reviews (7.2.2)}
+
+  Requirements failures are one of the prime sources of problems. Specifically 
+ for safety related systems this is critical as we have little (no) automated 
+ tools to effectively detect such requirements faults - thus this early DLC 
+ phase is emphasized in the rigor of the process and the outputs mandated:
+
+   The process ensures that:
+\begin{itemize}
+ \item Product requirements are defined
+ \item Product requirements comply with relevant statutory and regulatory needs
+ \item Divergence of requirements from any of the input sources is documented 
+       and where needed resolved. Note, that it is highly unlikely that the above
+       requirements sources would not have individual contradicting 
+       requirements.
+ \item OSADL has reasonable confidence in its ability to meet the defined 
+       requirements
+ \item Documentation outputs and procedural records are maintained including 
+       results of reviews as well as changes induced and lessons learned.
+ \item Final requirements are peer reviewed by the community before entering
+       the design phase.
+ \item Changes to requirements are handled according to a defined process 
+       (i.e. CCB)
+\end{itemize}
+
+\subsubsection{Customer Communication (7.2.3)}
+
+  7.2.3.b is interpreted in the context of FLOSS as being handled by the
+ respective FLOSS licenses.
+
+  Product and technological information is communicated through defined project
+ specific channels (e.g. mailing lists and documents in the repositories) as 
+ well as through general dissemination efforts (notably scientific conferences 
+ and publications).
+ 
+  Issues of user and scientific community feedback is addressed by the
+ appropriate infrastructure for:
+\begin{itemize}
+ \item user communication channels (e.g. mailing lists)
+ \item bug-tracking system (e.g. dedicated bugzilla)
+ \item traceability data (e.g. reported-by and tested-by tags in git) the 
+       feedback process requirements are summarized in the 
+       \cite{reporting_bugs.txt} reporting\_bugs.txt which is made availabe
+       through the appropriate channels and/or documentation.
+\end{itemize}
+  The quality of bug reports, notably in the early phase of a new technology,
+ critically depends on informed users, efforts are undertaken to ensure that
+ users have sufficient information to provide meaningful bug reports.
+
+\subsection{Design \& Development (7.3)}
+
+  Product development is guided by a defined development life-cycle model
+ which is reflected in the structure of the project repository. Guidance 
+ from ISO 90003 2004 7.1.1 "Software life cycle" has been considered.
+
+  The development model is a framework that mandates iterations and extensive
+ communication due to the distributed nature of the project - see also the 
+ section on customer communication above.
+
+  The lifecycle model used for the SIL2 is based on IEC 61508 Ed 2 2010, for
+ an overview we refer you to IEC 61508-1 Ed 2 2010 Clause 7.1. Note that all
+ parts of 61508 are being considered the detailed mappings are provided in 
+ the respective Safety Plan (if we formally endorse safety issues).
+
+  Suitability of develop ment methods is covered by the conformance to IEC 
+ 61508 Ed 2 2010 which is a superset of the demands set forth in ISO 9001 
+ Ed 4 2008 respectively ISO 90003 2004. Selection criteria and the rational
+ for development methods are given for methods not addressed in IEC 61508 Ed 2
+ in the selection report to the respective method.
+
+  ISO 9001 outlines the high-level inputs to the design phase which are
+\begin{itemize}
+
+ \item Functional (including safety functional) and performance
+ \item statutory and regulatory requierments - notably IEC 61508 Ed 2 
+       (compliance to SIL2) for any SIL2LinuxMP related activities.
+ \item Information derived from prev/similar designs by applying a defined
+       investigation phase
+ \item Other, notably derived requirements from the design phase it self, 
+       which shall be reviewed (via CCB) and checked for completeness/consistency
+       and ambiguity/conflicts.
+\end{itemize}
+
+  The SIL2 is to a large extent a software project, thus ISO 90003 also has been
+ taken into consideration and where needed IEC 61508 Ed 2 2010 notably part 3.
+
+\subsection{Software quality planning (ISO 90003 7.1.2)}
+
+ISO 90003 7.1.2 Quality planing coverage/tailoring is covered in this
+section. Only those subclauses not already covered in the CMP,SAMP,QM
+GIT workflow or V\&V plan (integral part of SAMP) are listed.
+
+Software quality planning at the project level should address the
+following:
+
+\begin{itemize}
+\item \emph{a) inclusion of, or reference to, the plans for development (see
+7.3.1);}
+
+ Covered in the Software Development Plan, CI: SDP-SIL2-OSADL
+
+\item \emph{c) quality management system tailoring and/or identification of
+specific procedures and instructions, appropriate to the scope of the
+quality manual and any stated exclusions (ISO 9001:2008);}
+
+ This is addressed by definition or selection of:
+
+\begin{itemize}
+ \item coding standard (kernel coding style)
+ \item commit procedures and its tools (e.g. checkpatch.pl)
+ \item git hooks for automated checking (client side) and enforcement (server side)
+\end{itemize}
+
+\item \emph{e) methods, life cycle model(s), tools, programming language
+conventions, libraries, frameworks and other reusable assets to be
+used in the project;}
+
+ More or less everything is re-usable as it is based on FLOSS
+components, tools, libraries, and conventions. The life-cycle model is
+a traditional V-model with an safety overlay concurrently being
+executed.
+
+ For reused components a risk-assessment is to be conducted, templates
+for risk assessment reports are to be provided.
+
+\item \emph{f) criteria for starting and ending each project stage;}
+
+ Phase transition criteria are to be specified in the SDP-SIL2-OSADL
+
+\item \emph{k) training needs in the use of tools and techniques, and
+scheduling of the training before the skill is needed;}
+
+ this is not yet specified in a training plan - any training needs though
+are to be recorded and trainings planed as needed.
+\end{itemize}
+\subsection{Purchasing (7.4)}
+
+  As SIL2 is to a significant extent based on FLOSS projects, software
+ components used must also comply with suitable FLOSS licenses, thus
+ the requirements for purchasing need a context specific interpretation to 
+ address these FLOSS components. OSADL treats selection of FLOSS components
+ as the equivalent to purchasing of commercial components  - that is software
+ components, tools and other resources are selected by a managed process:
+\begin{itemize}
+ \item Purchasing Requirements are identified with component selection
+       requirements (input)
+  \begin{itemize}
+   \item Identification of candidates (short list)
+   \item Identification of product or service to be selected, availability, 
+         and compliance
+   \item Requirements for approval or qualification of selected component,
+         procedures, processes or equipment
+   \item Requirements for the qualification/training of personnel related to 
+         selected component
+   \item QMS requirements for handling of selected components 
+  \end{itemize}
+\item Purchasing Verification is covered by component acceptance criteria for
+      both FLOSS and commercially purchased components (verification)
+  \begin{itemize}
+   \item Defining qualification criteria and approval of special processes
+         prior to use
+   \item Defining criteria for review and approval of the processes
+   \item Approval of equipment and qualification of personnel
+   \item Use of specific methods and procedures
+   \item Requirements for records
+   \item Revalidation
+  \end{itemize}
+\end{itemize}
+
+  In addition a formal risk management on external components is introduced
+ so as to mitigate risks related to the dynamics of FLOSS development and to
+ ensure that a selected component is available for the expected life-time
+ of project as well as conforming to license constraints that may be given. 
+ This process is documented in the:
+ 
+\begin{itemize}
+\item FLOSS Selection Process (process specification)
+  \begin{itemize}
+   \item Minimum attributes to be checked
+   \item Assessment of project/component stability (technical and community
+         aspects)
+   \item Assessment of infrastructure (reliability, long-term stability)
+   \item Review of license and general legal aspects/constraints
+   \item Assessment of sources of evidence (assurance)
+   \item Risk assessment report
+  \end{itemize}
+\item FLOSS Selection Form (output)
+  \begin{itemize}
+   \item Covering the overall Floss Selection Process
+   \item Conclusions providing recommendations (rational for selection or
+         rejecting a component) Note: rejected components are to be retained 
+         in the respective records
+  \end{itemize}
+\end{itemize}
+
+  These processes have no direct mapping to ISO 9001 Ed 4 2008 but address 
+ the intent of the QMS standard - no undefined process and managed risks.
+
+\subsection{Production \& Service Provision (7.5)}
+
+\subsubsection{Control of Production \& Service Provision (7.5.1)}
+
+  Provisions for controlled planning, administrative support and implementation 
+ trough all phases of the DLC, are in the form of process descriptions and
+ working instructions, including controls to be applied and required records.
+ Process control is part of the integral process (CM/QM) and safety specific
+ aspects handled by SM. As far as possible tool support is employed to 
+ automate oversight activities. 
+
+ Where applicable, the following controls take effect:
+\begin{itemize}
+ \item Quality control checks (point inspection and monitoring) notably of
+       selected components
+ \item Storage and provisions of data/sources
+ \item Records of completed activities
+ \item work instructions
+ \item Specifications for SIL2 as well as external components (tools) where needed
+ \item Assignment of component contributors
+ \item Development resource maintenance (administration)
+\end{itemize}
+
+\subsubsection{Validation of Processes for Production \& Service Provision (7.5.2)}
+%QGylstorff: this section reads like it is outstanding - possible missing TODO mark?
+ The exact plan structure is not yet set -  not sure if we will have a
+seperate V\&V plan that can be refd here or if this will be merged into
+other plans - the content expected in a V\&V plan though is part of the
+project planing.
+
+\subsubsection{Identification \& Traceability (7.5.3)}
+  
+  All work products are assigned to a Configuration Item (CI) managed via the
+ Configuration Management Plan (OSADL-SIL2-CMP).
+
+  See rules for nomenclature and tracing of documents and general work products 
+ \cite{CMP} and related working instructions under (doc/working\_instructions)
+
+\subsubsection{Customer Property (7.5.4)}
+
+  SIL2 is strongly utilizing FLOSS components, tools and publicly
+ accessible facilities. For all components used, the assessment of license 
+ terms is covered by the selection criteria - OSADL is committed to respect 
+ license and copyright terms. Where resources are under a closed and 
+ non-FLOSS license that would result in a non-compliance of the overall SIL2,
+ OSADL will refrain from using and/or integrating such components. 
+
+  Where a component is found to not be in compliance with a components license 
+ after deployment, notification as a defect is to take place and a change 
+ process to mitigate this defect to be initiated. As far as this non-compliance
+ would affect legal aspects for users these are notified in due time. 
+
+  If information needed for the work on SIL2 is restricted under an NDA that
+ would prohibit sharing vital design, algorithm or implementation rational 
+ with the community of the utilized FLOSS component such NDAs is
+ rejected. NDAs that do not impact shared information (e.g. hardware 
+ specifications for a particular component connected to a standard interface) 
+ such NDAs, signed by OSADL are permissible.
+ 
+\subsubsection{Preservation of Product (7.5.5)}
+
+  Digital Data (Documents/Source-Code/etc) is stored in a form that allows
+
+\begin{itemize}
+ \item Digital components/products to be retrieved without damage to its 
+       integrity or completeness
+ \item Ensuring control to prevent mixing conforming and non-conforming 
+       software/data components
+ \item Provides reasonable long-term availability (e.g. formats, availability)
+\end{itemize}
+
+  All products and materials utilized and delivered by OSADL are handled and
+ stored by suitable means to prevent damage or deterioration:
+\begin{itemize}
+ \item Components and products are handled and stored in a manner that
+       prevents damage or deterioration pending use or delivery
+ \item The CM ensures, that controls are implemented to prevent mixing conforming
+       and non-conforming materials
+ \item Where applicable, packing ensures specified or original manufacturing
+       packaging is utilized
+ \item All components/products are suitably packed to prevent deterioration
+       or damage during storage and delivery
+ \item All storage, transportation and delivery is handled with a minimum 
+       risk to the environment.
+\end{itemize}
+
+
+
+\subsection{Control of monitoring and measuring equipment (7.6)}
+
+  Calibration in the case of software can be interpreted to include
+ configuration of software components. Further parametrization of measurement 
+ and statistic software components.
+
+\begin{itemize}
+\item Software:
+ \begin{itemize}
+  \item Software which is used for monitoring and measurement is verified 
+        against defined parameters prior to use
+  \item Software configurations of compile time configurable components are 
+        documented and stored in suitable locations under CM
+  \item Software, that is runtime configurable is documented in form of defined 
+        procedures for use (e.g. user-manual) to ensure reproducible/reliable 
+        results
+  \item The execution environment of all software components is to be defined
+        so as to ensure, that measurements are reproducible
+  \item Software used for measurement/benchmarking carries version information 
+        and is under CM 
+  \item Record of calibration/configuration as well as measurements are kept
+        under CM.
+ \end{itemize}
+\item Hardware:
+ Where necessary to ensure valid results, measuring equipment is:
+ \begin{itemize}
+  \item Calibrated or verified at specified intervals, or prior to use, 
+        against measurement standards traceable to international or national
+        measurement standards
+  \item Protected from damage and deterioration during handling, maintenance 
+        and storage
+  \item Safeguarded from adjustments that would invalidate the measurement 
+        result
+  \item Identified to enable the calibration status to be determined
+  \item Adjusted or re-adjusted as necessary
+  \item Stored together with the respective product handbook/documentation
+ \end{itemize}
+\end{itemize}
+ 

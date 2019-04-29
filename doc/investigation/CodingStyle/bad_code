@@ -1,0 +1,38 @@
+
+drivers/media/dvb-frontends/dib7000m.c:926 bad conditional
+\begin{verbatim}
+  /* P_dintl_native, P_dintlv_inv, P_hrch, P_code_rate, P_select_hp */
+  value = 0; 
+  if (1 != 0) 
+          value |= (1 << 6); 
+  if (ch->hierarchy == 1) 
+          value |= (1 << 4); 
+  if (1 == 1) 
+          value |= 1; 
+  switch ((ch->hierarchy == 0 || 1 == 1) ? 
+          ch->code_rate_HP : ch->code_rate_LP) { 
+\end{verbatim}
+
+drivers/staging/rtl8723au/hal/rtl8723a_bt-coexist.c:7264 else duplicates if
+\begin{verbatim}
+   } else if (maxInterval == 2) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else if (maxInterval == 3) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   }
+\end{verbatim}
+
+
+drivers/ide/cmd640.c:680 redundant logic expression
+\begin{verbatim}
+  if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+          spin_unlock_irqrestore(&cmd640_lock, flags);
+          return 1;
+  }
+\end{verbatim}
+

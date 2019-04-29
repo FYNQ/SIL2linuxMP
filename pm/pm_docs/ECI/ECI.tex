@@ -1,0 +1,95 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 ECI \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/\pageref{LastPage}}{}}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}SIL2 Project Life-Cycle Environment Configuration Index - \textbf{SIL2 ECI}\\\end{center}\Large \textbf{CI: ECI-SIL2-OSADL}}
+
+\title{SIL2 Project Life-Cycle Environment Configuration Index\\\Large SIL2 ECI}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Open Source Automation Development Lab \\ 
+Working Group:    & Safety Critical Linux Working Group \\ 
+Author:           & Nicholas Mc Guire \\[.5cm]
+Release:          & 0 \\
+Revision:         & 1 \\
+Revision Number:  & 0.1 \\
+Date:             & September 11 2014 \\
+Expires:          & March 10 2015 \\
+Ref:              & \\
+Status:           & \textbf{unreviewed Draft} \\
+Format:           & \LaTeX \\
+Tracking          & GIT \\
+QA:               & initial review\\
+License:          & GNU FDL Version 1.2 \\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\begin{center}\textbf{SIL2 ECI}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+%\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{Introduction}
+\include{DistributionTools}
+\include{MonitoringTasks}
+\include{TrackingURLs}
+
+\addcontentsline{toc}{section}{Acronyms}
+\printglossary[type=\acronymtype]
+
+\label{LastPage}~
+\end{document}

@@ -1,0 +1,493 @@
+\section{Tools Acceptance Test Requirements Specification}
+
+ Ideally the requirements specification are the glue logic from top level 
+ requirements to standards or generic (\gls{cots}) components there is no intent 
+ to duplicate standards here - references to respective standards are
+ give when seen necessary..
+
+\subsubsection{Requirements numbering}
+
+ Requirements are grouped in 4 main sections with subsections introduced 
+ formally by numbering sub-requirements with a numeric extension to the main
+ requirements number. Thus the requirements numbers (internal) only pertain
+ to the main requirements of the respective section (i.e. 200 -> 200.1, 
+ 200.2 etc.)
+
+\begin{verbatim}
+  General             1-99
+    COTS                1-25
+    QA/CM               75-99
+  Tools General      100-199
+    Tools               150-
+  Safety              200-299
+\end{verbatim}
+
+ This number scheme is internal only (it will most likely be lost/replaced
+ by some requirement management tool like rmtoo later... 
+
+\subsection{General Requirements}
+
+\subsubsection{Introduction}
+
+ As SIL2LinuxMP anticipates utilization of \gls{floss}/\gls{cots} components, adjustments 
+ in project structure and management as well as configuration management and
+ development practice are needed. This set of requirements covers the
+ \gls{floss}/\gls{cots} related requirements that impact the Tools specifics, based on 
+ the adjustment of the overall development methodology to fit \gls{floss}/\gls{cots} 
+ integration needs.
+
+ Critical aspects targeted with this requirements set are:
+
+\begin{itemize}
+ \item preventing de-coupling from community efforts
+ \item maximize utilization of community performance,test and compliance data 
+ \item ensure efficient access to relevant information within the SIL2LinuxMP 
+       team
+ \item feeding back generic (non product specific "distinguishing" developments
+       to the respective communities
+ \item establishing basic rules to ensure long term availability
+ \item evading of legal conflicts due to license violations \footnote{but of
+       course I'm not a lawyer - this is a naive application of how I
+       understand \gls{lca}}
+ \item building awareness on what might be critical and thus should be flagged 
+       for in depth review by legal staff. 
+\end{itemize}
+
+\textbf{Reference Material}
+
+ This is still somewhat incomplete though a starting point never the less
+
+\begin{itemize}
+ \item GPL V2 http://www.gnu.org/copyleft/gpl.html
+ \item LGPL V2 http://www.gnu.org/copyleft/lgpl.html
+ \item Debian Policy Guidelines http://www.debian.org/doc/debian-policy/
+ \item OSD http://www.opensource.org/docs/osd
+ \item OSD Rational: http://www.opensource.org/docs/definition.php
+\end{itemize}
+
+\subsubsection{Generic \gls{cots} related requirements}
+
+\subsubsection{Generic Security related requirements}
+ 
+ De-scoped for tools acceptance - note that code generating tools may need
+ to be considered for a threat analysis at a later point in time.
+
+\subsubsection{Generic non-safety related dependability requirements}
+ 
+ De-scoped for tools acceptance - dependability is to be assessed at an
+ informal level expressed as relation of estimated usage to estimated bugs.
+ \textbf{TODO: play with this a bit to make it atleast qualitatively
+ reproducible}
+
+\subsubsection{Generic QA/CM related requirements}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 75 \\
+\hline Origin      & Top \\
+\hline Synopsis    & All additional package requirements shall be specified \\
+\hline Description & For any additional package/component/element to be 
+         deployed on the SIL2LinuxMP development systems, requirements are
+         to be provided or referenced in a traceable form.\\
+\hline Comment     & top level QA/CM requirements hook.\\
+\hline Type        & GCR\\
+\hline Checking    & selection report, working\_instructions\\
+\hline
+\end{tabular*}
+\end{table}
+
+\subsection{Kernel Requirements}
+
+\subsubsection{References}
+
+\begin{itemize}
+ \item Single Unix Specification Version 3 susV3-2002 
+ \item IEEE 1003.1-2001 System interface specification
+ \item HSE RR1336 2001
+\end{itemize}
+
+No tool shall utilize/trigger a non-posix system call (not yet sure if this
+will old - if not we might need to check things in more detail).
+
+No tool shall require kernel level modification/patches to operate correctly, that is if only de-graded mode of operation were possible for a tool without kernel level support it shall not be used (unless there is a dam good reason for it)
+
+\subsection{OS Requirements}
+
+ All tools shall be supported by the stable distribution selected (see
+ SIL2-ATCD-\acrshort{osadl} and SIL2-DebianAR-\acrshort{osadl}).
+
+\textbf{Definition:}
+ Supported means that all its dependencies (libraries, other applications,
+and services) are supported by the distribution and no "work-arounds" (e.g.
+manual resolving special library versions conflicting with default distribution
+libraries etc.) are needed.
+
+\subsection{Safety-qualification Requirements for T1 off-line Tools}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 200 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.2 \\
+\hline Synopsis    & Software off-line support tools shall be selected as 
+         a coherent part of the software development activities.\\
+\hline Description & Selected tools shall not conflict with respect to
+         library or tools versions.\\
+\hline Comment     & The assessment process is outlined in the Tools assessment report along with the assessment results.\\
+\hline Note        & If a essential tool is found to mandate a specific
+distribution/environment that is not generally applicable it may be a
+solution to provide this tool on a dedicated cetralized system.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 201 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.3 \\
+\hline Synopsis    & The selection of the off-line support tools shall be 
+         justified.\\
+\hline Description & The Tool selection shall be justified in
+         the tool or tool-set assessment report.\\
+\hline Comment     & The assessment process is outlined in the Tools
+         assessment report along with the assessment results.\\
+\hline Note        & tool-sets refere to closely related tools - e.g.
+compiler, assembler, linker are one tool-set and not individual packages.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 202 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.7 \\
+\hline Synopsis    & The results of tool validation should be documented.\\
+\hline Description & The following should be checked for
+\begin{itemize}
+ \item a) a chronological record of the validation activities;
+ \item b) the version of the tool product manual being used;
+ \item c) the tool functions being validated;
+ \item d) tools and equipment used;
+ \item e) the results of the validation activity; 
+ \item f) test cases and their results for subsequent analysis;
+ \item g) discrepancies between expected and actual results.
+\end{itemize}\\
+\hline Comment     & As 7.4.4.7 is not mandated for T1 tools in \acrshort{iec}~61508
+Ed2 these informations should be recorded where doable with low ffort as
+this simply helps make the overall development robus. This is not a safety
+measure.\\
+\hline Type        & DOR \\
+\hline Checking    & test-report,review (of community data) \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 203 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.9 \\
+\hline Synopsis    & The compatibility of the tools of an integrated toolset
+         shall be verified.\\
+\hline Description & The development system package management system (which
+         typically handles dependency and compatibility issues) shall be
+         assessed against the development tools to be hosted by the SIL2LinuxMP
+         developmetn system.\\
+\hline Comment     & The assessment process is outlined in the Tools
+         assessment report along with the assessment results.\\
+\hline Note        & This requirement is also applied 1:1 to the
+                     Distribution.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 204 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.17 \\
+\hline Synopsis    & Configuration management shall ensure that only tools 
+         compatible with each other and with the safety-related system are 
+         used.\\
+\hline Description & All activity related to the selection, assessment and 
+         testing of the development system distribution shall be placed 
+         under CM.\\
+\hline Comment     & This information is contained in the \gls{eci} 
+         (\acrshort{ci}: ECI-SIL2-\acrshort{osadl})\\
+\hline Note        & this also covers \acrshort{iso}~9001 Ed4 2008 7.4.2 c \\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & \gls{eci} review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 205 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.19 \\
+\hline Synopsis    & Responsibility for the selection and development system
+         assessment shall be assigned to a specified role.\\
+         justified.\\
+\hline Description & The development system selection selection process 
+         definition, selection activities as well as the distribution 
+         assessment and the related reporting shall be assigned to a 
+         specified role.\\
+\hline Comment     & This is defined in the \gls{cmp} (CI: \acrshort{cmp}-SIL2-\acrshort{osadl}) as well as
+         in the distribution assessment report.\\
+\hline Note        & this also addresses \acrshort{iso}~9001~Ed~4~2008~7.4.3 \\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & assessment, \gls{eci} \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 206 \\
+\hline Origin      & \acrshort{iec}~61508-3~Annex~C~1.1/1.2 \\
+\hline Synopsis    & The development system related methos shall achieve 
+         at least rigour R1.\\
+\hline Description & Each selected and applied method for the qualification
+         os the development system shall satisfy the demands of rigour R1 or
+         higher if doable with resonable effort. Specifically this means
+         \emph{without objective acceptance criteria, or with limited 
+               objective acceptance criteria. E.g., black-box testing based
+               on judgement, field trials.}\\
+\hline Comment     & The interpretation of R1 in the context of the develoment
+         env qualification needs to be coordinated with \gls{ca} - interpretation is
+         quite open...\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & assessment, \gls{eci} \\
+\hline
+\end{tabular*}
+\end{table}
+
+\subsection{Safety-qualification Requirements for T2 off-line Tools}
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 200 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.2 \\
+\hline Synopsis    & Software off-line support tools shall be selected as 
+         a coherent part of the software development activities.\\
+\hline Description & Selected tools shall not conflict with respect to
+         library or tools versions.\\
+\hline Comment     & The assessment process is outlined in the Tools assessment report along with the assessment results.\\
+\hline Note        & If a essential tool is found to mandate a specific
+distribution/environment that is not generally applicable it may be a
+solution to provide this tool on a dedicated cetralized system.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 201 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.3 \\
+\hline Synopsis    & The selection of the off-line support tools shall be 
+         justified.\\
+\hline Description & The Tool selection shall be justified in
+         the tool or tool-set assessment report.\\
+\hline Comment     & The assessment process is outlined in the Tools
+         assessment report along with the assessment results.\\
+\hline Note        & tool-sets refere to closely related tools - e.g.
+compiler, assembler, linker are one tool-set and not individual packages.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 201 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.4 \\
+\hline Synopsis    & specification or product shall be available\\
+\hline Description & The specification or product documentation which
+                     clearly defines the behaviour of the tool as well
+                     as instructions and constraints on its use shall
+                     be available.\\
+\hline Comment     & Instructions may be placed in a seperate document
+                     any constraints shall also be reference/listed in 
+                     the tool or tool-set assessment report.\\
+\hline Note        & ...what "clearly defineds the behavior" means is
+                     to be clarified \textbf{TODO}.\\
+\hline Type        & \acrshort{dor} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 201 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.5 \\
+\hline Synopsis    & An assessment of reliance shall be carried out.\\
+\hline Description & The assessment shall determine the level of 
+                     reliance placed on the tool, and the potential
+                     failure mechanisms of the tools that may affect
+                     the executable software. Where such failure 
+                     mechanisms are identified, appropriate mitigation 
+                     measures shall be taken.\\  
+\hline Type        & \acrshort{dor} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & \\
+\hline Origin      & \\
+\hline Synopsis    & Tools verification capabilities that are unique 
+                     shall be recorded.\\
+\hline Description & The assessment shall determine if any property
+                     verified by the tool is verified exclusively by
+                     this tool only.\\
+\hline Comment     & If this is the case the severity of tools failure
+                     would need to be asessed.\\
+\hline Type        & \acrshort{dor} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 202 \\
+\hline Origin      & \acrshort{iec}~61508-3~Ed2~7.4.4.7 \\
+\hline Synopsis    & The results of tool validation shall be documented.\\
+\hline Description & The following shall be covered
+\begin{itemize}
+ \item a) a chronological record of the validation activities;
+ \item b) the version of the tool product manual being used;
+ \item c) the tool functions being validated;
+ \item d) tools and equipment used;
+ \item e) the results of the validation activity; 
+ \item f) test cases and their results for subsequent analysis;
+ \item g) discrepancies between expected and actual results.
+\end{itemize}\\
+\hline Comment     & The assessment process is outlined in the Tools
+         assessment report along with the assessment results.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & test-report,review (of community data) \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 202 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.8 \\
+\hline Synopsis    & Where 7.4.4.7 can not be satisfied an alternative 
+                     tool should be selected..\\
+\hline Description & As the controling of verification tool failures for
+                     high complexity software is not a very resonable 
+                     approach 7.4.4.8 should be addressed by selecting
+                     an alternative tool. Defacto this de-scopes 7.4.4.8
+                     for T2 tools.\\
+\hline Comment     & 7.4.4.8 is not mandated for T2 - but in this form
+                     it should be considered for T2 as well.\\
+\hline Type        & GCR \\
+\hline Checking    & assessment report \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 203 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.9 \\
+\hline Synopsis    & The compatibility of the tools of an integrated toolset
+         shall be verified.\\
+\hline Description & The development system package management system (which
+         typically handles dependency and compatibility issues) shall be
+         assessed against the development tools to be hosted by the SIL2LinuxMP
+         developmetn system.\\
+\hline Comment     & The assessment process is outlined in the Tools
+         assessment report along with the assessment results.\\
+\hline Note        & This requirement is also applied 1:1 to the
+                     Distribution.\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 203 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.12 \\
+\hline Synopsis    & Use of suitable language and coding sandard.\\
+\hline Description & TODO \\
+\hline Comment     & \\
+\hline Note        & \\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 204 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.17 \\
+\hline Synopsis    & Configuration management shall ensure that only tools 
+         compatible with each other and with the safety-related system are 
+         used.\\
+\hline Description & All activity related to the selection, assessment and 
+         testing of the development system distribution shall be placed 
+         under CM.\\
+\hline Comment     & This information is contained in the \gls{eci}
+         (\acrshort{ci}: \acrshort{eci}-SIL2-\acrshort{osadl})\\
+\hline Note        & this also covers \acrshort{iso}9001~Ed4~2008~7.4.2~c \\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & \gls{eci} review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 205 \\
+\hline Origin      & \acrshort{iec}~61508-3 Ed 2 7.4.4.19 \\
+\hline Synopsis    & Responsibility for the selection and development system
+         assessment shall be assigned to a specified role.\\
+         justified.\\
+\hline Description & The development system selection selection process 
+         definition, selection activities as well as the distribution 
+         assessment and the related reporting shall be assigned to a 
+         specified role.\\
+\hline Comment     & This is defined in the \gls{cmp} (\acrshort{ci}: \acrshort{cmp}-SIL2-\acrshort{osadl}) as well as
+         in the distribution assessment report.\\
+\hline Note        & this also addresses \gls{iso}~9001~Ed4~2008~7.4.3 \\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & assessment, \gls{eci} \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 206 \\
+\hline Origin      & \acrshort{iec}~61508-3 Annex C 1.1/1.2 \\
+\hline Synopsis    & The development system related methos shall achieve 
+         at least rigour R1.\\
+\hline Description & Each selected and applied method for the qualification
+         os the development system shall satisfy the demands of rigour R1 or
+         higher if doable with resonable effort. Specifically this means
+         \emph{without objective acceptance criteria, or with limited 
+               objective acceptance criteria. E.g., black-box testing based
+               on judgement, field trials.}\\
+\hline Comment     & The interpretation of R1 in the context of the develoment
+         env qualification needs to be coordinated with \gls{ca} - interpretation is
+         quite open...\\
+\hline Type        & \acrshort{fur} \\
+\hline Checking    & assessment, \gls{eci} \\
+\hline
+\end{tabular*}
+\end{table}

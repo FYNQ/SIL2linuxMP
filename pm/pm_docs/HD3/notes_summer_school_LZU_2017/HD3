@@ -1,0 +1,606 @@
+
+Introduction
+------------
+
+Designs are typically driven by functional requirements atleast
+in the minds of engineers. Non-functional requirements often
+play a secondary role until the bite you (real-time, security
+safety,legal,...). The HD3 method is focussed on safety-related
+systems, and while we can imaging that this approach might be
+suitable for other systems than safety-related systems we have never
+tried to use it for other system, so all the considerations here really
+only apply to safety-related systems.
+
+Safety related systems have two basic classes with respect toth e
+design process:
+ * Safety-related control
+ * Safety-related monitors
+
+This classification sometimes leads to overlook first principles in 
+safety - the goal of safety related design is always to eliminate
+any hazard before mitigating or detecting/alarming.
+The general classes of safety related measurs under study
+ * Hazard elimination: Risk 0
+ * Hazard mintigation: Residual risk of hazardous system state AND mitigation 
+                       failing
+ * Hazard detection and alarm: Residual risk of hazardous system state AND the
+                               ability to evade accident is insufficient.
+
+Quite obviously hazard elimination is the best of the optoions. At the level of
+the mitigation or detect-and-alarm system we have the same issues again
+And the focus of HD3 is to allow uncovering potential deviations from design
+intent as-early-as-possible and eliminate related risks rather than to design a
+system functionally to then subject it to a hazard and risk analysis and "fix"
+it. The problem with this is that once the initial functional design is in the
+minds of engineers there ability to actually fix designs is already limited.
+
+The following is the outline of HD3 and a somewhat artificial example (how we
+got there can be found in the Annex "fire-safety assessment").
+
+step 1) Define design intent: "Monitor halway to alarm if bicycle is parked"
+        
+ this is highly unspecific - vague - and no two systems designed from this
+ starting point would match probably. Never the less that is , at some point
+ where we started as engineers - at some vague imprecise model of a
+ system in our head. We then refine it further and further and that
+ refinment is what HD3 is trying to give you a handle on.
+
+step 2) Allocate Class: Detect and Alarm system
+
+step 3) Generic Failure clases for detect and alarm:
+ 1a) fail to detect condition present
+ 1b) detect condition while not present
+ 2a) fail to alarm
+ 2b) alarm while not waranted
+
+ Non-independence: if 1b -> alarm (false positive)
+                   if 2a -> alarm (false positive)
+                   if 1a * 2b -> alarm (success)
+                   if 1a -> no alarm (false negative)
+                   if 2a -> no alarm (false negative)
+                   else -> alarm (success)
+
+step 4) Translate to design intent
+ a1) fail to detect bicylce
+ a2) fail to detect parking of bicyle
+ a3) detect bicycle while no bicycle present
+ a4) detect parking while no bicylce parked
+ b1) fail to alarm while parked bicylce present
+ b2) alarm while no bicylce parked in halway
+
+The cases are not independent of each other.
+the reliability chain is unfortunately already 3 long ...
+
+ mapping left as exercise to the reader.
+     
+Step 5) Initial decomposition
+
+The stated design intent is "Monitor halway to alarm if bicycle is parked"
+so that would lend it self to the following high level 
+decompositon.
+
+Decomposition of design intent - 3 main functions here
+ 1) Monitor the hallway
+ 2) Detect parked bicycles
+ 3) Conditionally alarm 
+
+or in pseudocode
+
+ while(1){
+    monitor(hallway)
+    if(detected parking bisycle)
+        alarm()
+ }
+
+Decision: decompose 2 as it seems complex - 4 main functions
+ 1) Monitor the hallway
+ 2) Detect bicycles
+ 3) Detect parking
+ 4) Conditionally alarm 
+
+again in pseudocode
+
+ while(1){
+    monitor(hallway)
+    if(detected bisycle)
+        if(bisycle is parked)
+            alarm()
+ }
+
+So we have the very basic structure of the design intent in a first
+decomposition and we have the impact of the element failure - the only one
+missed is the monitoring - the detction is based on the pseudocode 
+that is showing that the monitor is a pre-requisite to the
+if(detect bisycle). Adding the monitoring we get
+
+step 6) Translate of design intent to credible failure modes
+ a1) monitor fails
+ a2) fail to detect bicylce
+ a3) fail to detect parking of bicyle
+ a4) detect bicycle while no bicycle present
+ a5) detect parking while no bicylce parked
+ b1) fail to alarm while parked bicylce present
+ b2) alarm while no bicylce parked in halway
+
+REF IEC 62061 6.7.4.3 (?) credible failure modes.
+
+One could also include an unintended monitoring but
+that was considered unrealistic so it was omitted - if
+security was also to be considered then the unintended
+monitoring might be a legitimate issue to cover.
+
+Each keyword in the stated design intent is now a seperate item
+and that will next be analyzed in an exploratory manner in the
+context of the initial design intent and under the assumption of
+possible failure modes of the design intent.
+
+Design decomposition principle of HD3
+-------------------------------------
+
+The very basic iteration down through the design can e
+described as a two phase process:
+
+ * Analytical step: Analyze the design intent by HAZOP at item level
+ * Design step: Consolidate the emitted SACs into design extensions
+
+This sceeme is run down from the initial high-level design intent until
+we reach the basic functions that are not further de-composed - for 
+a pre-existing element focussed development that would be existing APIs
+or software function elements.
+
+Hazard Driven Decomposition, Design and Development
+---------------------------------------------------
+
+
+Decompose system - High-Level Technology Agnostic
+
+Decomposition of function 2
+Note LZU: ad-hoc - 3 tried - first delivered 3 requirements of which
+          the 3ed was "detect bicycle" ;)
+          after the 3ed round we stopped with ad-hoc requirements
+
+Looking at first item by HAZOP
+
+Keywords: ...the usual... with interpretation
+
+As we have NO design documentation at this point - the interpreation
+is very important - it is a replacement for the design representation
+to some extent or it could be decided that one needs to create a
+first design representation e.g. pseudocode to allow for an effective
+session. There may be informal design material, prototypes, discussion
+notes with customer - everything is a legitimate input - it should though
+be noted if such material is used.
+
+Also there generally are dependencies on other elements and if for those
+elements a failure mode is known that is not covered by any indication
+mitigation in that element then it may need to be considered during
+analysis of the dependent element, by default the "input" elements are
+assumed to have provided the expected.
+
+If a credibale deviation is explained (casue field) by a previous element
+fault/failure then a review of that element should ensure that it
+actually is covered, if not it may be covered in the dependent element
+or the previous element reopened, or both.
+
+item: Monitor 
+origin: Top
+keyword: No
+Interpretation: Agreed interpretation of the item:keyword
+                pair 
+Cause:
+ 1) No monitor present
+ 2) Monitor defect
+ 3) Monitor not suitable for the environment
+Consequence:
+ 1) description - criticality
+ 2) text - not critical/false-positive
+ 3) text - critical/false-negative
+Indication/mitigation: 1) text 2) text
+SAC: direction(UP/DOWN) - design extension/constraints if needed for indication of 1)...
+Question: TODO_# items
+Note: discussion notes and reference material
+
+Interpretation: the interpretation brings the key-word into the 
+                specific context as stated in the design intent of the
+                system. If the interpretation takes previous extensions
+                to the design intent into account that should be noted
+                (e.g. an earlier item might have added a constraint that
+                 makes a keyword obsolete -> not applicable + ref to that
+                 item/SAC)
+
+Causes: credible causes of the element failing in the manner
+        indicated by the Interpretation. During the discussion
+        of causes the interpretation may need updating/fixing !
+        If multiple causes are faund they should ideally be
+        independent and in sum complete. If they are known to be
+        incomplete that should be recorded (e.g. "No monitor present"
+        could be decided to be unrealistic and descoped)
+
+Consequence: For each cause the consequence of the element deviation 
+             from design intent is determined and after determination
+             its severity (false-positive/negative/dont-care) is
+             determined. There need not necessarily be a uniq consequence
+             for each cause !
+
+SACs: Safety Application Conditions extend or constraint the design
+      to ensure that it can be keppt in the tollerable risk range
+      SACs are marked DOWN if they are to be treated by later 
+        design decomposition derived elements or UP if they are
+        prerequisites or put on organisations that will deploy
+        a system.
+Example: "Monitor defect" might be detectable by having "no output"
+         as an invalid state of the system "something must be detected"
+         so this would go DOWN from the High-Level (HL) to the next level e.g.
+         via a SAC indicated by HLS (High-Level SAC) and the count:
+           HLS_3: the empty hall shall be detected and indicated by green light
+         "No monitor present" is obviously not detectable by the monitoring
+         function so it is UP - it must be handled in some procedure
+         for instalation or building assembly. The SAC might be
+           SAC: Monitor instalation is assumed to be assured during commisioning
+      Note that the DOWN have the usual shall/should/may requirement key-words
+      while UP should carry an "assumed" in them to indicate that they are 
+      assumptions not further verified or analyzed in the context of the target
+      system.
+
+Origin of SACs: Any indication/mitigation that is not an inherent
+                part of the initial stated design intent is 
+                a) extending the design
+                b) constraining the design or usage
+      A sac must be traceable to the origin of this extension so that
+      the context is preserved. If constraints are added as SACs then
+      these stem from a particular analysis item:key-word and may
+      be re-used in other item:key-words, then this should be made
+      traceable so that the context of the constraint is documented for
+      the later implementation/review of this constraint.
+
+Referencing SACs: If a SAC is applicable as indication/mitigation in a later
+                  item:key-word it should be referenced with a short
+                  description to easy readabilty e.g. the above SAC "HLS_3: the 
+                  empty hall shall be detected and indicated by green light"
+                  might be referenced by "HLS_3 (empty hall detection)". 
+                  reference by number only should be avoided.
+
+TODOs: items that are follow-up work or clarifications that
+       need to be undertaken for a final documentation of
+       the repective keyword. TODOs are indexed (TODO_0...)
+       and should be assigned to a team member if possible.
+
+discussion notes: issues that were discussed and maybe
+       descoped like "No monitor present - not realistic - dropped"
+       or key issues related to some particular indication
+         "Note: Indication 1) it is assumed that the average speed of
+                people/objects moving in a hallway would not significantly
+                change over time."
+
+
+Timelimits:
+ Each item should be studied for a specified time to ensure that
+ the study team does not exhaust it self on one item and then
+ only skimm over the others. 
+
+ There also should be a maximum time spent with HAZOP to ensure
+ that the concentration is still present - e.g max 2 items per day.
+
+Next level items - Derived items
+--------------------------------
+
+SACs that extend the design inten will need to be implemented
+they may be implemeted by constraints on the implementation of
+a HL item or they might merrit an additional item e.g.
+a common example is that a timing requirement appears in a SAC
+and that would them emit the derived itme "Timer" which was not
+in the original stated design intent. 
+
+The derived items are the collection of related SACs into 
+functionality that extends the initial design intent. For each
+of these derived items each of the key-words are again
+applied and further SACs may be emitted.
+
+The failure modes must be interpreted in the context of any
+dependent chain - it may be that an element deviation from design
+intent of a derived element does not in it self, lead to a false
+negative/positive but it may contribute to such an event together
+with others, e.g. a failure of a timeout (Timer - No) would not
+lead to a false negative/positive if the element is "just" a
+diagnostics that was added to mitigate a high-level element 
+deviation, but it could contribute to the false positive/negative if
+it occured and was not, as the intent of the derived element states,
+detect the deviation. For this the severity should be stated as
+"contributes to false positive/negative" in the consequence section.
+
+
+Reviewing the HL items during HD item development
+-------------------------------------------------
+
+Stay technology agnostic - all analysis of derived elements are still
+technology agnostic - so a "Timeer" is still technology independent
+it could be implemented by a dripping bucket, a human counting her
+heartbeat or by a big fat multi-core system with an NTP managed clock.
+
+We stay technology agnostic to \textbf{limit} the complexity of decomposition
+and ensure that the level of abstraction permits consolidation before
+entering the next level of detail "Unspecific technology aware" (discussed
+later). During review of the HL elements any technology specific entries
+in SACs and selection criteria need to be fixed to technology agnostic 
+descriptionss: e.g. a SAC for "record data" that would state "SAC:  
+RAM based storage shall be provided" is wrong - if the discussion
+resulted from "it must be low latency and not impact timing behavior of
+the system" then precisely this should be the emitted SAC "storage shall have
+no significant impact on temporal behavior while ensuring sufficient bandwidth"
+- with other words SACs at the HL level should be "mini-requirements" rather
+than "mini-solutions" - those do show up at lower levels.
+
+Interpretations must be understandable - if not the element keyword analysis
+should be rejected. Interpretations are in the context of an element so it is 
+not necessary to repeat basics of the element in each interpretation.
+
+SAC Consolidation
+-----------------
+HLS
+derive1
+derive2
+derive3
+
+Defining the Derived Itsms
+--------------------------
+
+Each derived item should be traceable to some higher level SAC or in some
+cases also a higher level item that merittes decomposition but did not 
+provide a SAC - this could be encoded as a TODO_# stating that a high-level
+itme should be investigated for splitting - in any case it needs to be 
+traceable to a safety based argument (and preferably thats a SAC). 
+
+ NOTE: SACs are at the system level so a SAC is never the local mitigation
+       e.g. "alarm time to short" as fault can not be mitigated "increase
+       alarm time" as the analysis is looking at a deviation not a status
+       a possible mitigation would be "periodically test alarm" or monitor
+       alarm by independent sensor" and the SAC could then be
+       "SAC: alarm shall be periodically exercised for testing"
+       "SAC: alarm shall be read-back and timing verified" which then 
+       in combination may allow to give a higher guarantee of proper alarm
+       operations on demand. But these SACs are extensions of the system design
+       and may cover other faults \textbf{as well as} introduce new problems 
+       so they will be subjected to analysis at the lower levels during
+       SAC consolidation.
+
+ Now for a single SAC this may be easy to allocate a derived item - the
+simplest is to allocate a derived item for each and every SAC you found !
+BUT if you do that your analysis (and probably the system ) wil explode
+Once you grouped the SACs you will have a set of SACs that need to be analyzed
+this analysis must start by the interpretation. \textbf{This} is the hard
+part about derived items ! Why ? Because the SACs can be at
+ * different levels of abstraction
+ * originating in different contexts (items:key-words)
+ * addressing slightly different notions of a common intent (if the difference
+   is more than a slight difference your grouping is \textbf{wrong})
+
+A bad example to start with:
+ <snip>
+ item: Monitor Process
+ Origin: 
+    HLS 16 (monitor process times) 
+    HLS 23 (defined process sequence) 
+    HLS 3  (process transition time recording)
+ keyword: No
+ Interpretation: No times and trending available - sanity check not possible
+ <snip>
+
+Technically this interpretation could be seen to be correct as it describes 
+the deviation from design intent of Monitor-Process as encoded by the
+mini-specification. The problem though is that this is actually just a listing
+of three independent interpretations in once sentence - thus the analysis would
+now start enumerating over each of the possible causes - effectively unraveling
+each SAC individually - which is useless. So how to unify these three SACs ?
+
+All three are related to process dynamics or process behavior, so one might try
+to unify this by "No process dynamics" available (that is an actual suggestion
+made by a student - not bad - but I did not like it). A somewhat better 
+one might be to look at the hierarchy that is encoded here. HLS_3 is transitions
+- so a specific process time - while HLS_16 is general process times 
+(unspecific), in this sense HLS_3 is just a refinment or sub-specification of
+HLS_16 - HLS_16 is at a higher abstraction level so its the one to go for.
+Now to HLS_23, this is about sequence, sequences are a virtual time basically
+so this might be the highest abstraction and process times and transition times
+only seen as the attributes of the sequence in this case (not in general). This
+is not something where there is a single correct answer - this is engineering
+judgement - nothing more ! The other approach would be to go up the lader of 
+abstraction and to ask what is the superset of process time and process
+sequence ? And that could be "control flow" - which is the one "we" decided
+(after some work to "convice" them). The final interpretaion was thus:
+
+ <snip>
+ item: Monitor Process
+ Origin: 
+    HLS 16 (monitor process times) 
+    HLS 23 (defined process sequence) 
+    HLS 3  (process transition time recording)
+ keyword: No
+ Interpretation: Control-flow checking not possible
+ <snip>
+
+ Which now allows us to enter into the exploratory analysis again. As this is
+a superset of the inital mini-specifiation (in form of the three SACs) we 
+might (probably will) end up with cases that are not in scope - those then
+need to be de-scoped on a per-case basis and noted in the Note: section
+so that it is later understandable.
+
+ Not that it can happen (atleast it did happen to us in some cases and we did
+not find a generic way to evade this) that the interpretation is not feasible
+for a given set of SACs. Maybe because when crawling up the abstractio lader
+your interpretation ends up being completely generic and thus almost 
+meaningless or it simply is contradicting SACs in some aspect (thats possible
+ - they do stem from different context - SACs \textbf{need not} be 
+contradiction free at the global level !). If that happens it means a 
+further iteration on grouping might be needed.
+
+ It also can happen that a SAC is too inclusive - that is it covers a larger
+context than it should have and that leads to contradictions, e.g. one
+SAC mandating that there shall be only one point of decision for X and
+a second mandating there shall be atleast 2 - there is \textbf{no} valid 
+consolidation - the only way to resolve this is by re-opening the HAZOP item 
+that introduced the inconsistency and resolve it there (and all dependent
+locations). It is unfortunate that such inconsistencies do not manifest them
+selves earlier some times - but as long as we can ucover them - we are safe.
+
+ What also should be kept in mind is that SACs may contain two quite 
+idnependent needs e.g. "SAC: calculate X and record it", it is helpful if
+this were formulated in two SACs - in some way the "rules" for good requirements
+apply to SACs as well - if this does happen then grouping this SAC in with
+other SACs recording different attributes would ither miss the "calculate X"
+part or lead to hard to interprete analysis. We noted above that SACs of this 
+nature may appear in multiple groupings - in the case that one only treats
+a part of a property it is best to note this in the analysis of the 
+item:key-word so that such inconsistency is understandable.
+
+ The next step after the interpretation would be to analyze the causes.
+In the first round this was simple - the funcion was defineed
+and all that needed to be done is interpreation of the key-word. Now the
+situation is a bit different, the interpretation is based on an abstraction
+of the grouped SACs so the review of the causes is necessary to verify
+that it actually covers (may be a superset - thats ok) the item:key-words
+that emitted the SACs in relation to the specific causes found that meritted
+this specific SAC. The directly visible consequence of this difference is that
+the causes found are not as generic as in the HL_HAZOP and may need
+consolidation - same as with the interpretation - you should not end
+up with one cause per itme:key-word that emitted the gruped SACs
+ 
+ <snip>
+ item: Monitor Process
+ Origin: 
+    HLS 16 (monitor/trend process times) 
+    HLS 23 (defined process sequence) 
+    HLS 3  (process transition time recording)
+ keyword: No
+ Interpretation: Control-flow checking not possible
+ Cause 
+  1) no control-flow data accessible 
+  2) spurious invalid control-flow sequence detected
+  3) processing of control-flow data fails 
+ Consequence:
+  1) control-flow violation not detected - non-detection of false negative
+  2) false alarm raised - false positive 
+  3) timeout supervision triggers - false positive
+ Indication/mitigation
+  1) inconsistent trending of procesing times
+  2) violation of well defined sequence issues alarm
+  3) timeout supervision of processing times issues alarm  
+ SAC
+  1) HDS_3: out of bounds trending shall fail trending, addressed by
+     implicid alarm via HLS_9 (timeout supervision)
+  2) addressed by HLS_7 (violations of SAC issue alarm)
+  3) addressed by HLS_7 and HLS_9 (timeout supervision) 
+ <snip>
+
+After verifying that this actually addresses the inten of the items
+that issues/re-used the respective SACs (here HLS_§,HLS_23 and HLS_16)
+the consequences and indications can be accepted. Note that indication
+mitigation 1) seems self-referencing, the cause was "no data available"
+and SAC_16 called for trending - obviously this is not doable without data.
+Once could now decide to emit a SAC to specify SAC_16 more accurately
+If this is necessary at this level is again a engineering decision. 
+This may leads to self references (e.g. HLS_16 being metigated by HLS_16)
+if the element will be further de-composed at later levels - if this
+is the case it should be noted (and it should be rare)
+
+SACs from derived items
+-----------------------
+
+ Derived items that emit further SACs should not violate the 
+level assumptions (technology independent/unspecific technology aware)
+It may though happen that constraints on the technology (unspecific or
+specific) are emitted, but no extensions of current layer that violates
+the scope of level.
+
+ Generally it is expected (though only limited experience backs this) that
+the derived level would not emit large amounts of SACs but rather SACs in 
+the derived level would often reference existing SACs or re-state existing 
+SACx more precisely (refining their definition). Note that high-level SACs 
+are not updated at this point as this would potentially invalidate the SAC 
+grouping and the definition of derived items.
+
+Transition to Technology aware unspecific
+=========================================
+
+Selection of suitable technology categories e.g. software or bus-communication
+or persistent digital storage, but leaving open which of the element
+cadidate technologies could find its way into the actual implementation
+e.g. at this level any software related element should not yet
+imply a particular HW, OS, language or tooling, it may introduce constraints on
+any of these element as well as emit requirements on these elemets e.g. 
+"physical concurrent execution shall be provided" or "the language shall 
+provide object oriented capabilities". 
+
+The elements are sometimes nominally the same as in HL and HLD or may
+stem from the translation of a HL/HLD SAC into an element. To take the 
+example from above.
+
+HLD SAC "storage shall have no significant impact on temporal behavior while ensuring sufficient bandwidth"
+
+At the unspecific technology aware level this may translate into the
+assumption that an OS is in use and provides basic file level
+io operations so "record data" might now be specific data
+
+UT "record temperature data"
+...
+UT SAC "RAM based storage shall be provided"
+UT SAC "Basic IO operations shall be limited to operations that do not significantly impact real-time performance"
+UT Selection Criteria "The OS sshall provide RAM based storage"
+
+but to be able to do this step you would need an evaluation of RAM based 
+storage and a risk-informed decision to use this technology. So the next
+step down is to analyze different technologies that can provide the
+stated intent e.g. "data storage with minimal timing impact"
+
+clustering of SACs
+------------------
+
+
+Technology selection
+--------------------
+
+After the technology agnostic analysis we basically know what
+hazards may be present and what false outputs/conclusions/ctonrol
+could introduce hazards. As the first principle is "hazard elimination"
+we now can use this knowledge to select the best suitable ttechnology
+that eliminates a maximum of the failure modes identified.
+
+This technology selection can now happen based on an understanding
+of the systems hazard capabilities as well as a first, crude , estimate
+of the severity and (depending on how often a failure mode occured)
+an ordinal ranking of probability. This - even though crude data - allows
+us to focus the technology selection on the most effective eliminations
+of hazard sources !
+
+As a raw minimum we need
+ * suitability of technology (defence against inherently broken design)
+ * performance of technology (defence against time faults)
+ * reliability of technology (defense against unecpected behavior)
+ * usability and understandability (defence against intrinsic design faults)
+ * maintainability of technolgy (defence against maintenance and retrofiting faults)
+
+TODO: ref IEC for suitability (selection) and map to 7.X
+
+The technology assessment it self should focus on those "corner-cases" of the
+system that showed up in the analysis - with other words wher false-negatives
+are possible. These functionalities can be then de-composed if necessary or
+protection layers established. While it is often not realistic to do a global 
+analysis of technology suitability for safety-related ssytems in general
+the builing down to "credible failure-modes" along with high-level indication
+and mitigations allows a focussed analysis in the context of the specific
+system - any such technology analysis -> selection is though \textbf{not} a
+general vindication for the technology as such - the selection is limited
+to the specific system context.
+
+For some technologies where failure modes are known this high-level list of
+fault behaviors would allow to assess the specific failure modes in a 
+qqulitative manner. This will most likely not allow to determine if a
+technology can-not contribute to a hazard, as the failure modes are nitehr
+complete nor at a sufficient level of detail, but it may allow identifying
+attributes of a technology that pose principle risks, and that would be the
+advantage of being able to do this at this early stage, rather than plastering
+the system with mitigations at the lower-levels of decomposition.
+
+Unspectific Technology aware analysis
+-------------------------------------
+
+

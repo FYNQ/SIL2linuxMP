@@ -1,0 +1,194 @@
+[P06/P07] Eingestellte Messzeit entspricht nicht genau wirklicher Messzeit
+
+
+1) Messfiles am HOAL kontrollieren und tatsächliche Messzeit berrechnen (State = H11,L23)
+2) Eingestellte Messzeit überprüfen
+
+[IST]
+1) 2477 s = 41.2 min
+2) 2400 s = 40 min
+
+Messdauer entspricht nach wie vor nicht eingestellter Messdauer.
+
+Grund:
+millis() basiert auf Interrupts und der Timer wird in anderen Interrupts nicht hochgezählt --> so nicht lösbar
+
+
+
+
+Unerwarteter String nach Caption Ausgabe (Datenlogger)
+
+Output:
+
+$P07_datalog;
+$Timestamp; Transmission; Fluorescence; Reference; Heater Probe; Heater Env; Excitation; Fan; CirclePump; Temperature Probe; Temperature Env; Temperature Ch2; Temperature Ch3; Voltage NTC; PowerSupply; Levelsensor; Active Sample; Probe ID; HState; LState; EState; PState Probeprep; EState Fill; EState Sub; EState Puf; UniqueID
+Initialization SD card failed!
+Waiting for a valid median ...
+
+--> falscher String
+$1;1;18.116;0.0000;0.0000;0.0000;101;101;101;101;101;101;101;101;101;101;101;101;101;101;00;00;0;0;0;0;0;0;43
+
+$1;1;2.021;0.0000;0.0000;0.0000;0.00;0.00;0;100;0;-20.48;-20.48;-20.48;-20.48;1.81;0.00;348;1;0;00;00;24576;0;0;0;0;0;16
+
+$1;1;4.008;0.0000;0.0000;0.0000;0.00;0.00;0;100;0;-20.48;-20.48;-20.48;-20.48;1.81;0.00;360;1;0;00;00;24576;0;0;0;0;0;23
+
+Problem tritt nicht immer auf, beobachtet mit 2 Arduinos ohne Messgerät
+
+Datenlogger sendet nun "\n" nach Neustart um den Receivebuffer am Steuerungsprint rückzusetzen.
+
+
+
+[P06] Konfigurationsdaten teilweise inkonsistent
+
+
+1) Env.Heat auf 10 °C stellen (remote Modus)
+2) in normalen Modus wechseln
+3) Env.Heat umstellen
+
+[IST]
+3) Env.Heat kann nicht umgestellt werden da 10 *C ausserhalb des gültigen Bereichs im normalen Modus ist
+
+[SOLL]
+3) Die Eingabe soll immer funktionieren
+
+Wenn auf der SD-Karte Werte ausserhalb des erlaubten Bereichs für die Menü-konfig gespeichert sind, werden nun im Menü die Einstellungen auf Max bzw. Min gesetzt.
+
+
+
+
+Exication Einstellung während LED OFF / Clean Modus Einstellung
+
+Wird die Exication während der LED OFF Phase beim Cleanzyklus geändert so bleibt 
+die LED nicht auf 0% sondern geht auf den eingestellten Wert.
+
+-> exc kann nun während der L-States EXC_LED_OFF und EXC_LED_Max nicht mehr umgestellt werden.
+
+
+
+
+[HOAL] Bravo - Messdaten werden im 4 Sekunden Takt geloggt
+Logdaten auf zotac1 kontrollieren
+
+[IST]
+Der relative Timestamp hat Sprünge von 4s, teilweise auch Sprünge von bis zu 20s
+
+[SOLL]
+Der relative Timestamp springt immer um ca. 2 s
+
+
+SD-Karten files wurden überprüft -> hier wurden die Daten im 2s Takt geloggt (während zeitgleich die Logfiles der Visualisieriungssoftware die 4s Sprünge hatten). Auch keine Auffälligkeiten im String-format auf der SD-Karte.
+
+Nach Neustart der Visualisierungssoftware + Datenlogger wird wieder im 2s Takt geloggt (auch in Visualisierungssoftware).
+Weitere Vorgehensweise:
+
+    Sobald Fehler wieder auftritt, am 2. seriellen Port Ausgabestrings überprüfen
+    Log-File der Visualisierungssoftware, welches mitloggt, wann welcher String über UART empfangen wird.
+
+
+Fehler in Visualisierungssoftware ....
+Änderung der Visualisierung von Octave/GNUplot auf jFreeChart
+
+
+
+
+Alpha HOAL 2 - Letzte AQD Füllung vor Measure füllt nicht ganz
+
+
+Die letzte Füllung geht nur bis ca. 3/4 der Küvette, da hier auch die Werte für 
+100% Trans genommen werden - keine Automatische auswertung möglich.
+Am Levelsensor Signal keine Fehler erkennbar - Level Sensor zeigt leer!
+
+    daher vermutlich software bug
+
+Füllfunktion überarbeitet mit zusätzlicher 2s Pause + Levelsensorcheck nach dem 
+Füllen. Falls nach dem Delay von 2s der Levelsensor nicht voll anzeigt wird, 
+wird noch einmal nachgefüllt. 
+
+
+[P05/P06] Software bleibt hängen bei Suche nach Probeaufbereitungsmodul wenn nicht angeschlossen
+
+
+1) Probeaufbereitungsmodul abstecken
+2) Am Steuerungsprint im normalen Modus nach dem Probeaufbereitungsmodul suchen
+
+[IST]
+2) Software bleibt im Zustand ProPrepMod hängen
+
+[SOLL]
+2) Timeout error
+
+Fehler war im SafeState --> empty Command wird gesendet, es tritt wieder ein Fehler auf, und daher Endlosschleife
+
+
+
+Zustände nach Abbarbeiten einer Funktion bzw. nach manuellen Abbruch einer Funktion nicht einheitlich
+
+
+
+Wird eine Prozedure (z.B. Measure / Flush / .... usw.) ausgeführt und entweder
+
+    zu Ende abgearbeitet
+    es tritt ein Fehler auf
+    durch Benutzer abgebrochen
+    ist der Ausgangszustand nicht überall im Code sauber definiert.
+
+Beispiele:
+
+    Nach Abbarbeitung des Messprogramms wird die Heizung deaktiviert, wird die Messung jedoch durch den Benutzer abgebrochen, so bleibt die Heizung aktiv
+    Nach Abbruch einer Prozedur wird der LState immer auf IDLE gestellt, unabhängig davon ob die CirclePump läuft oder nicht ....
+
+
+
+Bei Sampleswitching wird im Fehlerfall das aktuelle Sample nicht beibehalten
+Ist Sampleswitching aktiv (Sample1 u. Sample2) und es tritt ein Fehler auf (z.B. Sample not filled), so wird nach Bestätigung des Fehlers das Sample umgeschalten:
+
+z.B.:
+- Fehler mit Sample1: Sample not filled
+- Acknowledge
+- Active Sample = 2
+
+[SOLL]
+Im Fehlerfall soll das aktuelle Sample beibehalten werden
+
+Ensteht durch
+memcpy((void*)&xSettings, (const void*) &xSettingsBackup, sizeof(Settings));
+ 
+
+
+
+
+
+Lichtkalibrierung dauert mehrere Stunden
+
+
+ColiSimple bleibt mehrere Stunden im Zustand LightCalib.
+
+Messungen wurden daraufhin händisch abgebrochen und wieder neu gestartet.
+
+Kalibrationsfile im Anhang
+
+Ist ein Speicherproblem: In V03_11 wird bei jeder Lichtkalibrierung am 
+atenlogger ein Speicher allokiert, der aber nicht wieder frei gegeben wird.
+
+Dies führt dazu, dass nach in etwa 15 Lichtkalibrierungen der Datenlogger 
+abstürzt und neu gestartet werden muss.
+
+Fehler ist in V03_12 behoben.
+
+
+
+
+[P06/P07] Kein Airlock bei "Sample not filled"
+Tritt beim Dosieren (dosage oder Measure) der Fehler "Sample not filled" auf, 
+so wird der Vorgang abgebrochen und kein Airlock durchgeführt. Dies hat zur Folge, 
+dass bei der folgenden Messung zu viel dosiert wird.
+
+
+
+Echo Fill Sample retry Ventil 3 und Ventil 1 schalten nicht beim retry!
+Mit V2_13, V3_13 behoben
+
+
+
+
+

@@ -1,0 +1,18 @@
+2016-05-26 4h
+
+georg@tunix:~$ find /home/georg/projects.osadl.org/busybox-container/rootfs/
+georg@tunix:~/projects.osadl.org$ vi busybox-container/rootfs/init
+georg@tunix:~/2016-05-26-sil-ns$ ...
+
+PROBLEM: in order to work on various baremetal systems, we need various kernel
+modules for accessing the disk later. but, not only that, we also need some
+loader logic. it's not enough to have all modules in the initrd, we must load
+them. I really should investigate reusing initramfs tools. maybe, instead of
+using custom busybox init scripts, we can build on top of that, with hooks.
+georg@tunix:~$ man 8 initramfs-tools
+georg@tunix:/usr/share/initramfs-tools/hooks$
+
+ok, could use hooks for my binaries: unshare, nsenter, nlnetns, sth like:
+/usr/share/initramfs-tools/hooks/busybox
+run_scripts /scripts/init-top premount bottom, local vs nfs?
+/{etc,usr/share}/initramfs-tools/scripts

@@ -1,0 +1,19 @@
+2016-05-23 4h
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/src/investigation/kernel/namespace$
+reading my code, my task is to adapt those examples for baremetal db4sil2 testing..
+not sure whether we have sil2 busybox + sil0 debian yet
+georg@tunix:~/projects.osadl.org$ ls N busybox-container SIL2LinuxMP-georg-TODO-[12]
+georg@tunix:~/projects.osadl.org$ less busybox-container/rootfs/etc/init.d/rcS
+
+the main idea is to prepare a small initrd, which launches a completely seperate debian
+from harddisk in a new namespace using unshare.
+
+instead of debootstrap..., I'll assume a proper debian install. starting from this, build a new
+initrd with all neccessary stuff, place it in /boot, and add a grub-entry.
+in the best case this should not even modify the host system.
+
+one major problem are devices, e.g. tty[0-9], console, ttyS, sda..
+another one are kernel modules. I dont want to expect a big static kernel, I want to use
+a plain debian kernel instead.
+further, we need some special static binaries, including busybox, unshare, nsenter, my netlink tool

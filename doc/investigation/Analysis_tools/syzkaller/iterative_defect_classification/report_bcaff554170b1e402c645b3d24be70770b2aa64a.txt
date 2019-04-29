@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=bcaff554170b1e402c645b3d24be70770b2aa64a
+Bug-fix commit:      https://patchwork.kernel.org/patch/10399839/
+
+Assessment: Too long name caused WARN in create_syslog_header, which has only 128 Byte buffer from dev_vprintk_emit, but adds other characters aswell.
+Defect-type: Checking
+Confidence: medium
+Locality: interprocedural
+Rationale: The definition of NL80211_WIPHY_NAME_MAXLEN was too big, such that the check for correct length, passed. So it had to be modified to correct the check, the defect type is checking.
+
+CWE-131: Incorrect Calculation of Buffer Size

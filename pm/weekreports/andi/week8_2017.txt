@@ -1,0 +1,247 @@
+20.01.:
+
+	Meeting@Bullendorf
+		Mostly Q&A with Juri
+		the machine I wanna use for patchwork had some problems,
+		fixed that.
+
+21.02.:
+
+problems pushing a branch that was git reset --hard ... this is encouraged by
+the working_instructions.pdf but not possible due to config. Probably not the
+best way to do it anyway, we need to fix this in the CM rules.
+
+playing with cocci and I did a simple one that tries to find
+semicolons right after an if condition. First one I look at
+is from the very first git commit :-) (lines 24/25) :
+
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 21)            if (str[i] == '\n') {
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 22)                    do {
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 23)                            written = cfe_write(cfe_cons_handle, &str[last], i-last);
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 24)                            if (written < 0)
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 25)                                    ;
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 26)                            last += written;
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 27)                    } while (last < i);
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 28)                    while (cfe_write(cfe_cons_handle, "\r", 1) <= 0)
+
+and it's even copy-pasted a second time a few lines below:
+
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 33)            do {
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 34)                    written = cfe_write(cfe_cons_handle, &str[last], count-last);
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 35)                    if (written < 0)
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 36)                            ;
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 37)                    last += written;
+^1da177e arch/mips/sibyte/cfe/console.c        (Linus Torvalds 2005-04-16 15:20:36 -0700 38)            } while (last < count);
+
+
+BUT Most cases I found are basically there for documentation purposes e.g.:
+
+./drivers/parport/parport_mfc3.c:109:1-3
+        if (control & PARPORT_CONTROL_STROBE) /* Strobe */
+                /* Handled directly by hardware */;
+
+But there is a number of different scary/funny ones, like some anti-error-handling:
+
+                if (init_airo_card( irq[i], io[i], 0, NULL ))
+                        /* do nothing */ ;
+
+AND I think it's save to assume that this TODO is never gonna happen:
+
+079d88ccc (Wu Fengguang         2010-03-08 10:44:23 +0800  778)         /* TODO */
+079d88ccc (Wu Fengguang         2010-03-08 10:44:23 +0800  779)         if (cp_state)
+079d88ccc (Wu Fengguang         2010-03-08 10:44:23 +0800  780)                 ;
+079d88ccc (Wu Fengguang         2010-03-08 10:44:23 +0800  781)         if (cp_ready)
+079d88ccc (Wu Fengguang         2010-03-08 10:44:23 +0800  782)                 ;
+079d88ccc (Wu Fengguang         2010-03-08 10:44:23 +0800  783) }
+
+and if you don't know what to do, just declare it all as a TODO:
+
+        if (0) /* TODO: condition */
+                ; /* TODO: PHY op on reg 0x217 */
+
+and another one:
+
+        if (port->busy)
+                port->busy--;
+        if (!port->busy)
+                /* XXX */;
+
+and some from the pre-git era is still meditating over whether to panic:
+
+^1da177e (Linus Torvalds      2005-04-16 15:20:36 -0700 461)            if (fd.entrylength < sizeof(struct hfs_cat_dir))
+^1da177e (Linus Torvalds      2005-04-16 15:20:36 -0700 462)                    /* panic? */;
+
+AND
+
+^1da177e (Linus Torvalds      2005-04-16 15:20:36 -0700 482)            if (fd.entrylength < sizeof(struct hfs_cat_file))
+^1da177e (Linus Torvalds      2005-04-16 15:20:36 -0700 483)                    /* panic? */;
+
+actually... putting a TTL on TODO's really could be something that is not too
+stupid, I mean... I am sure the authors had the best of intentions to fix it,
+but then the support was there, and it worked, and no one complained so ...
+they just moved on.
+
+here is another one from a long time ago...
+
+e7797bf2c0 drivers/net/wireless/b43/phy_n.c          (Rafał Miłecki    2010-11-30 22:33:16 +0100 6230)                  } else if (nphy->mphase_cal_phase_id == 0)
+e7797bf2c0 drivers/net/wireless/b43/phy_n.c          (Rafał Miłecki    2010-11-30 22:33:16 +0100 6231)                          ;/* N PHY Periodic Calibration with arg 3 */
+
+
+anyways... here is my mini cocci script that found those:
+
+andi@SHARK:~/working_git/gcc$ cat ../linux-stable/semi.cocci 
+virtual report
+
+@semi@
+expression e;
+position p;
+@@
+
+if@p (e);
+
+@script:python depends on report@
+p << semi.p;
+@@
+
+coccilib.report.print_report(p[0],"Semicolon in weird spot!")
+
+
+22.02.:
+
+E-Mail conversation on Nicholas on git reset vs. revert for the SIL2LinuxMP repo:
+
+----<SNIP>----
+On Wed, 22 Feb 2017, Nicholas Mc Guire wrote:
+
+> On Wed, Feb 22, 2017 at 10:37:28AM +0000, Andreas Platschek wrote:
+> > On Wed, 22 Feb 2017, Nicholas Mc Guire wrote:
+> >
+> > > On Wed, Feb 22, 2017 at 10:16:47AM +0000, Andreas Platschek wrote:
+> > > > On Wed, 22 Feb 2017, Nicholas Mc Guire wrote:
+> > > >
+> > > > > On Wed, Feb 22, 2017 at 09:22:11AM +0000, Andreas Platschek wrote:
+> > > > > > Hi,
+> > > > > >
+> > > > > > in the working instructions its said that:
+> > > > > >
+> > > > > > "The user branch is reset to valid position, while keeping a backup of ..."
+> > > > > >
+> > > > > > now... I managed to commit a file I did not want to be commited (and already pushed),
+> > > > > > so what I did was to
+> > > > > >
+> > > > > >  -> create a backup branch
+> > > > > >  -> reset my branch --hard to valid position
+> > > > > >  -> cherry pick the commits that were ok
+> > > > > >  -> make a patch of the commit that was not ok, edit and git am
+> > > > > >
+> > > > > > so my branch (locally on my machine) looks exactly the way I want it to be, BUT
+> > > > > > I can't push it :-) I always get the request to pull first, because git sees
+> > > > > > that there are newer commits in the remote branch than in the local one because
+> > > > > > of the reset.
+> > > > > >
+> > > > > > So I see 2 options:
+> > > > > >
+> > > > > >     -> don't reset but revert.
+> > > > >
+> > > > > hmmm...traceability wise that is the right thing to do !
+> > > >
+> > > > ok, then we need to rewrite our working_instructions... but noone seems to have
+> > > > tried to reset yet anyway. there are a few reverts:
+> > >
+> > > Well I did once and made a mess ;)
+> > >
+> > > >
+> > > > andi@SHARK:~/working_git/SIL2/andi/src/investigation$ git log --grep revert --oneline
+> > > > c4d1b61 Revert "First Notes on an idea for a white paper"
+> > > > 34a855b share: tex Makefile cleanup (partial revert of 75f4f02e)
+> > > > 13399dd Fix SAMP.pdf screw up from my side
+> > > > 957c37d Revert "live-dvd: added localhost to .ssh/known_hosts"
+> > > > 29a91d8 fixes: broken Makefile and share symlinks
+> > > > bbef126 Revert "init requirements for ogsn"
+> > > > cd5e983 restore pm/working_instructions/git_howto.txt
+> > > > 4270f23 Revert "conflict cleanup - cocci braindead files added"
+> > > > 0e95527 Revert "generated from arch2.fig"
+> > > > 2cecc82 Revert "generated from arch.fig"
+> > > >
+> > > > >
+> > > > > >     -> set denyNonFastForwards to fals on the server side, this should
+> > > > > >        make it possible to push.
+> > > > >
+> > > > > but that can end up in a real mess - I dont think thats sound
+> > > > >
+> > > > > >
+> > > > > > both with their own (dis-)advantages.
+> > > > > >
+> > > > > so we can not actually hard reset the user branch on the server ?
+> > > > > that should be doable - I dont remember how but Im quite sure it
+> > > > > can be done. will go dig in linux-next archive I remember there
+> > > > > was a post on that issue there somewhere.
+> > > >
+> > > > yes, it can be done, if the server is configured that way... which
+> > > > it (obiviously) is not right now. see e.g. this discussion:
+> > > >
+> > > > http://stackoverflow.com/questions/9804211/can-not-push-changes-after-using-git-reset-hard#9804398
+> > > >
+> > > ok - so do we want do do it server side ?
+> >
+> > I really am not sure... the only big plus of revert over reset is the
+> > preservation of history -- *BUT* is hisotry worth preserving if is (in my case)
+> > a commit were accidentely a .pdf was updated (one that is checked in legitimately)?
+> >
+> for that case no - but for others it might AND it puts the work
+> load of cleanup on ALL not the CM
+
+ok, so revert over reset it is.
+
+andi
+
+---<SNAP>---
+
+BUG-Classes:
+
+Tried to fully interpret the bug-classed plot ... This is getting really fascinating!
+I was so focused on tools that I almsot did not see another problem.
+
+I uploaded a few screenshots to the repository starting with:
+
+/home/andi/Pictures/bug_class_unsigned_lesser_than_zero.png
+
+this is bascially an updated version of the bug-class unsigned_lesser_than_zero.cocci
+no also with data points vor v2.6.20..v.2.6.39
+
+Now this has 3 steep falling edges, so of course I assumed that it must be another tool
+involved ... but it turned out to be something different. Now the first fall that
+basically takes from 2.6.25 to 2.6.32 that seems to the gcc flag, most of the commits
+I grepped out with that warning were in that time frame (NOTE, the exact message seems
+to have chagned over time, so I am sure there a few more later on but that is fine).
+
+And the third edge from 4.2..4.6 is the cocci script.
+
+now what about that hump in the middle!? looking at the diff between v3.2 and v3.3
+it turns out that most of the difference in the warnings were all in one driver
+(3 files of that driver) there were fixed up, and it was only in there since 2.6.39
+explaining the rising edge! So I decided to just take that one driver out of the
+game and redid the plot without warnings from that driver:
+
+/home/andi/Pictures/bug_class_unsigned_lesser_than_zero_nofmdrv.png
+
+Now that really big hump is gone, but a smaller one is still there, so I again
+I looked at the diff of the warnings, and another driver that was just introduced in
+v3.3 and then entirely removed in 3.7 was the reason for that, so again I remvoed
+that driver from the data-set:
+
+/home/andi/Pictures/bug_class_unsigned_lesser_than_zero_nofmdrv_nomt2063.png
+
+and THAT looks reasonable and explainable ...
+
+AND it definitly shows that 1-2 sloppy written drivers and their cleanup can
+completely mess up the graph ... more manual work needed to get the data in a
+reasonable way.
+
+writedown of all of this into doc/investigation/Bug_Classes + screenshots
+
+24.02.:
+
+started writedown of the comparision of cyclomatic complexity as evalutated
+by pmccabe vs. gcc-plugin shipped with linux kernel source.
+

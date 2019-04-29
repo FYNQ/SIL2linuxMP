@@ -1,0 +1,153 @@
+
+Asessment of busybox bugs in the debian bugtracking system
+Preperation:
+ apt-get source busybox
+ apt-get install busybox
+
+      LANG=en_US lynx https://bugs.debian.org/busybox
+      1 serious bug in 1.22 -> fixed
+      "busybox-static is statically linked against libc6, but doesn't have
+       a Built-Using: field" -> policy violation no technical issue
+      1 important bug in 1.22 -> open
+      "busybox's switch_root makes read-only NFS root read/write" 
+      -> does not apply to SIL2LinuxMP as we do not provide NFS
+      2 normal bugs (confirmed):
+        * syslogd has no pidfile option
+TODO: check if this could be an issue - does not look like it would
+      affect our setup in any way. 
+      this was filed against 1.21 -> check if 1.22 is affected at all
+        * busybox: dc require whitespace between language elements
+      Not intended for use in SIL2LinuxMP and this report is against 1.13.3-1
+      on jessie:
+        apt-get install dc (1.06.95-9)
+      still present 1.22 though it issue an error message:
+<snip>
+hofrat@debian:~/busybox/busybox-1.22.0$ echo "10 2+f" | dc
+12
+hofrat@debian:~/busybox/busybox-1.22.0$ echo "10 2 + f" | dc
+12
+hofrat@debian:~/busybox/busybox-1.22.0$ echo "10 2+f" |busybox dc
+dc: syntax error at '2+f'
+hofrat@debian:~/busybox/busybox-1.22.0$ echo "10 2 + f" |busybox dc
+12
+<snip>
+      the bug report claims silent error - not reproducible
+      6 normal bugs (unclassified):
+        * busybox should invoke update-initramfs in postinst
+          reported in "unstable" 6 years and 55 ago (version not clear)
+        * busybox "--install is not documented" 
+          applies to version 1.19 3 years and 333 days ago
+      does not apply to 1.22 - it would not be a critical bug for SIL2LinuxMP
+      apt-get source busybox (jessie)
+      busybox-1.22.0/INSTALL -> Installing Busybox:
+        documents --install
+      busybox --help ->
+<snip>
+Usage: busybox [function [arguments]...]
+   or: busybox --list[-full]
+   or: busybox --install [-s] [DIR]
+<snip>
+      SIL2LinuxMP though.
+        * "wget is appending instead of replacing with "--header""
+          not reproducible - on wheeze/jessie the command returns a 404 both
+          with busybox wget and wget (contrary to the bug report).
+      would not affect SIL2LinuxMP though as we do not provide wget in the
+      SIL2 containers. 
+        * "sulogin says "System Maintenance Mode", doesn't asks for a 
+           password if the /etc/passwd (or shadow) entry for the user is empty"
+          files against 1.22.1
+          Can't reproduce - it always asks for a root 
+          dummy user with no password entry (/etc/passwd,/etc/shadow)
+<snip>
+root@debian:~# su - dummy
+dummy@debian:~$ busybox sulogin
+Give root password for system maintenance
+(or type Control-D for normal startup):
+Login incorrect
+Give root password for system maintenance
+(or type Control-D for normal startup):
+Normal startup
+dummy@debian:~$ exit
+logout
+<snip>
+        * "segmentation fault while unzipping bad archive"
+          applies to 1.22.0-15
+          ref: http://www.openwall.com/lists/oss-security/2015/10/25/3
+          marked as fixed in upstream - but current jessie is
+          1.22.0-9
+TODO: verify and move to 1.22.0-15+
+      check changelog of 1.22.0-15+ 
+      debian bug: #803097
+        * "busybox sh doesn't support multibyte characters in string * handling"
+          test-case given does not reproduce
+<snip>
+$ busybox sh -c 'a=$(/usr/bin/printf \\u00e9); echo $a ${#a}'
+  2
+hofrat@debian:~/busybox/busybox-1.22.0$ busybox sh -c 'a=$(/usr/bin/printf
+\\u00e9); echo $a ${#a}'
+\u00E9 6
+<snip>
+TODO: check test-case and why this is not reproducible respectively
+      it still looks wrong given:
+http://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_06_02
+
+      1 normal bugs (More information needed)
+      "valid rfc1123 hostname #789475zed as "bad"
+<snip>
+The valid hostname "52-54-0-12-34-56" is recognized as bad while it should
+be valid according to rfc1123 (Section 2.1)."
+<snip>
+      we probably can live with such hostnames being flagged as bad aside
+      from there being no intent to run udhcpc on the SIL2 core system.
+      thus this has no effect on SIL2LinuxMP
+
+      Outstanding bugs -- Wishlist items; Unclassified (3 bugs)
+      Outstanding bugs -- Wishlist items; Will Not Fix (1 bug)
+      reviewed but no details recorded - none applie to SIL2LInuxMP or
+      seem critical.
+
+      Forwarded bugs -- Important bugs (1 bug)
+
+      * #802702 CVE-2011-5325: busybox: Directory traversal via crafted tar 
+        file which contains a symlink pointing outside of the current directory
+        applies to 1.22.0-15 
+TODO: include in 62443 analysis - we will need some update mechanism and
+      that could be affected (though the deployment should not be 
+      allowing arbitrary .tar archives in the SIL2 container anyway !)
+      * "wget is unable to use IPv4 addresses for IPv6-capable servers"
+<snip>
+hofrat@debian:/tmp$ LANG=C busybox wget http://ftp.nl.debian.org/ -O
+/dev/null
+Connecting to ftp.nl.debian.org (130.89.149.21:80)
+null                 100% |*******************************|  5937   0:00:00 ETA
+<snip>
+      cant reproduce - not sure why - no ipv6 routes set on this box 
+      as there is no intent to provide wget in the SIL2 core/container that
+      should not affect SIL2LinuxMP anyway.
+
+Summary
+
+     * Status
+          + 17 Outstanding
+          + 2 Forwarded
+          + 1 Resolved
+          + 1 From other Branch
+     * Severity
+          + 1 Serious (policy violations or makes package unfit for
+            release)
+          + 3 Important bugs
+          + 12 Normal bugs
+          + 5 Wishlist items
+     * Classification
+          + 2 Patch Available
+          + 2 Confirmed
+          + 11 Unclassified
+          + 1 More information needed
+          + 1 Will Not Fix
+
+  Summary for SIL2LinuxMP
+    reports that need a review/confirmation
+    * #802702 Important bugs (CVE-2011-5325)
+    * #803097 Normal bugs; Unclassified
+    * #521483 Normal bugs; Confirmed
+  to check use:  LANG=en_US lynx https://bugs.debian.org/802702

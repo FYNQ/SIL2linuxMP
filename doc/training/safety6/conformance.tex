@@ -1,0 +1,172 @@
+\section{Conformance and Certification}
+
+ It might be a bit surprising to find conformance/certification at this
+point in the manual, we chose to place it here because there seem to be some
+common misconceptions regarding certification and IEC 61508 - so lets clear
+those before we go into the life-cycle overview.
+
+ IEC 61508 says nothing about certification, what it talks about is conformance.
+Note that the term conformance is not defined in IEC 61508-4 so care needs to
+be taken not to make assumptions - to resolve this here we define the term 
+first:
+\bigskip
+
+\textbf{Definition: Conformance}
+\vspace{-0.2cm}
+\begin{verbatim}
+   The fulfillment by a product, process or service of specified requirements. 
+\end{verbatim}\vspace{-0.2cm}  [IEC 24765:2010 3.570]
+
+\bigskip
+
+\textbf{Definition: Certification}
+\vspace{-0.2cm}
+\begin{verbatim}
+   1. a written guarantee that a system or component complies 
+   with its specified requirements and is acceptable for 
+   operational use 
+   2. a formal demonstration that a system or component 
+   complies with its specified requirements and is acceptable 
+   for operational use 3. the process of confirming that a 
+   system or component complies with its specified requirements 
+   and is acceptable for operational use
+\end{verbatim} \vspace{-0.2cm}  [IEC 24765:2010 3.371]
+\bigskip
+
+ So we could print out a certificate for you - it just would not be worth
+too much. A certificates value is bound to the credibility of the issuing
+institution - the certification body. In general there are rules at the
+national level, and often some form of cross-acceptance agreement between
+countries, in the form of accreditation issued by governmental regulatory
+bodies.
+
+ In IEC 61508 Ed 2 Clause 4 "Conformance to this standard" sets out the
+following requirement:
+
+\begin{verbatim}
+   4.1 To conform to this standard it shall be demonstrated
+   that all the relevant requirements have been satisfied 
+   to the required criteria specified (for example safety 
+   integrity level) and therefore, for each clause or sub-
+   clause, all the objectives have been met.  
+\end{verbatim}
+
+ So a certificate that some product of yours conforms to IEC 61508 says, that 
+you demonstrated in a convincing way, to an accepted certification authority:
+
+\begin{itemize}
+ \item that you have selected the right subset of requirements. Practically
+       speaking this means that you provide a rational for each and every
+       clause/subclause why you endorse it or not (more on this later when 
+       we cover mapping), %andi: maybe reference the section were this is done?
+ \item that you have achieved all the objectives of that subset to the level
+       of rigor required for you specific system in its defined context, and
+ \item that you have gathered suitable and credible evidence of conformance
+       so that achievement of the objectives to the expected rigour can be 
+       independently verified.
+\end{itemize}
+
+ Note, that conformance may be claimed not only for systems but also for
+subsystems or components. That is you may demonstrate conformance of the
+development of say a network stack or an operating system - it is not
+realistic to demonstrate conformance of a single function like malloc() -
+you will however not be able to achieve certification of a subsystem.
+%andi: I am not sure about that last part -- do you actually want to write
+%	"you will however be able to achieve" ???
+
+\subsection{Certification}
+
+ One confusion that pops up frequently is that of certification. You can
+follow every clause in IEC 61508 strictly and still fail at certification.
+IEC 61508 simply does not say anything about certification and as it does not
+pertain to a specific domain it actually can't. Its system safety
+life-cycle model defines requirements - it is up to you to implement these
+in processes, methods and the concrete products of your work. 
+
+\begin{verbatim}
+   For each lifecycle phase, appropriate techniques and measures shall
+   be used. Annexes A and B provide a guide to the selection of 
+   techniques and measures, and references to IEC 61508-6 and IEC 
+   61508-7. IEC 61508-6 and IEC 61508-7 give recommendations on 
+   specific techniques to achieve the properties required for 
+   systematic safety integrity. Selecting techniques from these 
+   recommendations does not guarantee by itself that the required
+   safety integrity will be achieved.
+\end{verbatim}  \vspace{-0.2cm} [IEC 61508-3 Ed 2 7.1.2.7]
+\bigskip
+
+ Certification is provided by accredited certification bodies - and as stated in the foreword:
+
+\begin{verbatim}
+   5) IEC itself does not provide any attestation of conformity. 
+      Independent certification bodies provide conformity assessment
+      services and, in some areas, access to IEC marks of conformity.
+      IEC is not responsible for any services carried out by inde-
+      pendent certification bodies.
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-1 Ed2 Forword]
+
+\bigskip
+\sffamily{ Note, that part 4 "Definitions and abbreviations" does not define
+certification.}
+\bigskip
+
+ These bodies will certify, that the overall handling of the safety related
+system conforms with the requirements of IEC 61508 (or not) and if the
+objectives have been met. That is they will certify, that they agree with 
+your tailoring/mapping of the standard to your specific system, agree with 
+interpretation of the generic requirements in the specific context of your
+system and certify, that the processes and methods were suitable to achieve
+the objectives to the claimed level of rigour. Finally certification will
+state that the evidence presented convinced the certification authority, 
+that the processes/measures have been successfully applied as specified.
+
+ The consequence of this is simply that one needs to get in touch with the
+certification authority as early as possible -- ideally once the high-level
+definition of the system is available and the conformity demands with
+respect to safety are known. From then on all safety related efforts need to
+be coordinated with the selected certification body. It is interesting to
+note, that one of the few standards that specifies this process as
+"CERTIFICATION LIAISON PROCESS" is RTCA DO 178 C Clause 9. We believe it is
+worth while giving this processes requirements a look in relation to RTCA DO
+178 C Clause 10 "OVERVIEW OF CERTIFICATION PROCESS" to get a better
+understanding of how the certification process and compliance relate.
+
+\subsection{Relation to other Regulations}
+
+  % p45 FSidP
+
+  Standards, be it technical or procedural standards, are generally a
+refined snapshot of the "state-of-the-art" in the respective domain.
+Standard organizations are not necessarily governmental organizations, e.g.
+the RTCA has legally no regulatory or governmental duties, nevertheless
+the RTCA closely works with government organizations like the FAA when
+developing standards. A Standard may be referenced in laws and may so become
+legally binding - more often laws though will refer to "state-of-the-art"
+(german "Stand der Technik") as criteria for determining responsibilities or
+compensations - laws themselves generally do not give any technical
+directives. A somewhat intermediate issue are guidelines like those issued
+by the EU commission (e.g. EG-Maschinen-Richtlinie 2006/42/EG \cite{EG42})
+%andi: another missing citation
+which become legally binding in member states of the EU, these guidelines
+reference standards in some cases. Further national standards are often
+harmonized, be it within political unions like the EU or through
+international organizations like ISO/IEC.
+
+ In many ways regulations will give general requirements for products that
+are to carry some formal quality seal (e.g. the well known CE). For any
+product, one thus also needs to take into account regulations and legally
+binding guidelines as well as of course national laws of the country in
+which the product is to be deployed. Note also that in some cases legal
+requirements of a production country may apply even if there is no binding
+regulation in the country to which a product was sold. But as I'm not a
+lawyer and this is not about legal issues, we leave it at the recommendation
+to take the time to check the legal environment before starting a safety
+related development.
+
+ Note that while conformance to ISO 9001 may be de-facto mandatory for a
+supplier ("adequate quality management system") or equivalently a CMMI Level
+3, there is no one-to-one mapping from ISO 9001/CMMI/SPICE to the
+requirements of IEC 61508, such a mapping would need to be part of the
+project safety plan and the evidence of fulfilment of any such mapping
+provided in the appropriate evidence submitted to the Certification
+Authority (CA).

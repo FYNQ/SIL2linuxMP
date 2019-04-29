@@ -1,0 +1,655 @@
+<html>
+<body>
+<h2>Week Summary:  Script development</h2>
+<ul>
+<li>Under <code>src/investigation/kernel/release_cycle_plots/deprecated</code> are "prototype" scripts to extract commit-date<br> info from a <code>linux.git</code> tree and produce a GNU Plot of the data.
+<p></p>
+This stuff is indexed in <code>src/investigation/kernel/index.html</code></li>
+<p></p>
+<ul>
+<li> <code>git_tag_info.py</code> extract committed date info from a <code>linux.git</code> tree.
+</li>
+<li> <code>gen_gti.sh</code> generate "per year" data from <code>git_tag_info.py</code> output for a python-gnuplot processing script.
+</li>
+<li> <code>gen_gnuplot_data.py</code> generate a gnuplot from <code>gen_gti.sh</code> output.</li>
+</ul>
+</li>
+</ul>
+<h2>April 13</h2>
+<ul>
+<li>Finally completed <code>linux.git</code> download:<br><br>
+<code>
+$ rsync -az --partial siro@opentech.meinserver.at:~/linux/.git/objects/pack/pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack --progress<br>
+Enter passphrase for key '/home/siro/.ssh/id_dsa':<br>
+siro@opentech.meinserver.at's password: <br>
+receiving file list ... <br>
+1 file to consider<br>
+pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack<br>
+   941378713 100%  112.04kB/s    2:16:45 (xfer#1, to-check=0/1)<br><br>
+
+$ cp -i -a  pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack linux/.git/objects/pack/<br><br>	
+
+$ du -hs linux/<br>
+1000M	linux/<br><br>
+
+$ rsync -az siro@opentech.meinserver.at:~/linux . --progress --partial<br><br>
+
+$ du -hs linux <br>
+1.7G	linux<br><br>
+</code>
+
+<li>Now, attempting to extract GIT tag info via
+<code>git_tag_info.py</code>:<br><br>
+<code>
+#!/usr/bin/env python<br>
+<br>
+import os<br>
+import re             # python regex<br>
+from git import Repo	# python git<br>
+<br>
+# disk file for output<br>
+fobj = open("/tmp/git_tag_info.txt", "w+", 0)<br>
+<br>
+# obtain git repo object<br>
+repo = Repo('./linux')<br>
+# get all tags from repo object<br>
+tags = repo.tags<br>
+<br>
+# loop through all tags <br>
+for t in tags:<br>
+	str0=t.commit.committed_date[0] # year<br>
+	str1=t.commit.committed_date[1] # month<br>
+	str2=t.name                     # tag name<br>
+	fobj.write("%s " % str0)<br>
+	fobj.write("%+2s " % str1)<br>
+	fobj.write("%+4s " % re.split('\.', str2)[0]) 	# major<br>
+	fobj.write("%+2s \n" % re.split('\.', str2)[1])	# minor<br>
+# fobj.write("%+2s \n" % re.split('\.', str2)[2]) # release<br>
+<br>
+fobj.close()<br>
+</code><br>
+
+failed with:<br><br>
+<code>
+$ ./git_tag_info.py <br>
+Traceback (most recent call last):<br>
+  File "./git_tag_info.py", line 17, in <module><br>
+    str0=t.commit.committed_date[0] # year<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br>
+</code><br>
+
+hmm, this script works with other git trees, for example:<br><br>
+<code>
+$ git clone git://git.savannah.gnu.org/grub.git<br>
+$ mv grub grub-git<br>
+$ diff ptags.py ${LINUXGIT}/git_tag_info.py<br>
+> # disk file for output<br>
+8c10,12<br>
+< repo = Repo('./grub-git')<br>
+---<br>
+> repo = Repo('./linux')<br>
+$ ./ptags.py <br>
+$ cat /tmp/git_tag_info.txt <br>
+2013   12 grub-2.02-beta1<br>
+2013   12 grub-2.02-beta2<br>
+2009   12 0.6.96<br>
+2010    3 1.98<br>
+2011    5 1.99<br>
+2012    6 2.00<br>
+</code>
+</li>
+</ul>
+Investigating ... options:
+<ul>
+<li>Try with another python version?<br><br>
+Unlikely to produce different results since script
+works with other git trees...
+</li>
+<p></p>
+<li>Something happend with went wrong with mixed
+<code>rsync(1)</code> and <code>git</code>?<br>
+Trying to see if this tree can <code>git pull</code>
+without errors (full log <a href="linux.git-git-pull-log"> here </a>):<p></p>
+<code>
+$ cd linux/<br>
+$ git pull<br>
+remote: Counting objects: 486, done.<br>
+remote: Compressing objects: 100% (485/485), done.<br>
+remote: Total 486 (delta 248), reused 0 (delta 0)<br>
+Receiving objects: 100% (486/486), 979.21 KiB | 29 KiB/s, done.<br>
+Resolving deltas: 100% (248/248), done.<br>
+From git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux<br>
+   f22e6e8..39a8804  master     -> origin<br>
+ * [new tag]         v4.0       -> v4.0<br>
+Updating f22e6e8..39a8804<br>
+Fast-forward<br>
+ .../devicetree/bindings/thermal/rcar-thermal.txt   |    2 +-<br>
+(...)
+ sound/usb/quirks.c                                 |    9 +-<br>
+ 72 files changed, 345 insertions(+), 217 deletions(-)<br>
+<br>
+$ sync<br>
+<br>
+$ cd ..<br>
+</code><br>
+Running <code>git_tag_info.py</code> still produces
+the same errors... trying interactive Python mode:<br>
+<code><br>
+$ python<br>
+Python 2.7.3 (default, Feb 27 2014, 19:58:35) <br>
+>>> import os<br>
+>>> import re<br>
+>>> from git import Repo<br>
+>>> repo = Repo('./linux')<br>
+>>> tags = repo.tags<br>
+>>> for t in tags:<br>
+...     print t.commit.committed_date<br>
+... <br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 2, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br>
+</code><br>
+This is strange since running:<br>
+<code><br>
+>>> dir(t.commit)<br>
+['__bake__', '__bake_it__', '__baked__', '__class__', '__delattr__', '__dict__', '__doc__', '__format__', '__getattribute__', '__hash__', '__init__', '__module__', '__new__', '__prebake__', '__reduce__', '__reduce_ex__', '__repr__', '__setattr__', '__sizeof__', '__str__', '__subclasshook__', '__weakref__', 'actor', 'author', 'authored_date', 'committed_date', 'committer', 'count', 'diff', 'diffs', 'find_all', 'id', 'id_abbrev', 'lazy_properties', 'list_from_string', 'message', 'parents', 'repo', 'stats', 'summary', 'tree']<br>
+</code><br>
+reveals that the python <code>repo.tags.commit</code> object indeed has the <code>committed_date</code> property.<br>
+Interestingly, the problem is with extracting the <code>commit</code> object properties: For example these work<br>
+<code><br>
+>>> tags ## displays all tags <br>
+>>> for t in tags:<br>
+...     print t.commit<br>
+... <br>
+5dc01c595e6c6ec9ccda4f6f69c131c0dd945f8c<br>
+5dc01c595e6c6ec9ccda4f6f69c131c0dd945f8c<br>
+(...)<br>
+560a83984c7d32dd40027c9920d3997d519e94a7<br>
+2191b3832b01c9d2cee0c1a85c46c187a8d02035<br>
+>>> t.commit<br>
+<git.Commit "5dc01c595e6c6ec9ccda4f6f69c131c0dd945f8c"><br>
+</code>
+But these fail:<br>
+<code><br>
+>>> for t in repo.tags:<br>
+...     print t.commit.message<br>
+... <br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 2, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br><br>
+>>> t.commit.committed_date<br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 1, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br><br>
+>>> t.commit.committer<br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 1, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br>
+</code><br>
+</li>
+</ul>
+<h2>April 14</h2>
+<ul>
+<li>Apparently oldest commits (i.e. <code>2.6.11*</code>) in this GIT tree are screwed up:<br><br>
+<code>
+$ cd $LINUXGIT && cd ..<br><br>
+$ python<br>
+Python 2.7.3 (default, Feb 27 2014, 19:58:35) <br>
+>>> import os<br>
+>>> import re<br>
+>>> from git import Repo<br>
+>>> repo = Repo('./linux')<br>
+>>> tags = repo.tags<br>
+>>> tags[0]<br>
+git.Tag "v2.6.11"><br><br>
+>>> tags[0].commit<br>
+git.Commit "5dc01c595e6c6ec9ccda4f6f69c131c0dd945f8c"><br><br>
+>>> tags[0].commit.message<br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 1, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br><br>
+>>> tags[0].commit.committed_date<br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 1, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br><br>
+>>> tags[1]<br>
+git.Tag "v2.6.11-tree"><br><br>
+>>> tags[1].commit.message<br>
+Traceback (most recent call last):<br>
+  File "<stdin>", line 1, in <module><br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 18, in __getattribute__<br>
+    self.__prebake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/lazy.py", line 28, in __prebake__<br>
+    self.__bake__()<br>
+  File "/usr/lib/pymodules/python2.7/git/commit.py", line 71, in __bake__<br>
+    temp = Commit.find_all(self.repo, self.id, max_count=1)[0]<br>
+IndexError: list index out of range<br><br>
+>>> tags[2]<br>
+git.Tag "v2.6.12"><br><br>
+>>> tags[2].commit<br>
+<git.Commit "26791a8bcf0e6d33f43aef7682bdb555236d56de"><br>
+>>> tags[2].commit.message<br>
+'Linux 2.6.12'<br><br>
+>>> tags[2].commit.committer<br>
+git.Actor "Linus Torvalds <torvalds@ppc970.osdl.org>"><br><br>
+>>> tags[2].commit.committed_date<br>
+time.struct_time(tm_year=2005, tm_mon=6, tm_mday=17, tm_hour=19, tm_min=48, tm_sec=29, tm_wday=4, tm_yday=168, tm_isdst=0)<br>
+</code>
+</li>
+<p></p>
+<li>So, some indexing will be required to skip these oldest commits, e.g:<br>
+<code><br>
+>>> idx = 0<br>
+>>> for t in tags:<br>
+...     if (idx < 2):<br>
+...             idx += 1;<br>
+...             continue<br>
+...     print t.commit.committed_date<br>
+</code><br>
+But this is too ad-hoc; using Python-regex for string matching is preferable e.g:<br><br>
+<code>
+>>> str=tags[1].name<br>
+>>> str<br>
+'v2.6.11-tree'<br>
+>>> if (re.search('v2.6.11', str)): print 'match!'<br>
+... <br>
+match!<br><br>
+>>> str=tags[2].name<br>
+>>> str<br>
+'v2.6.12'<br>
+>>> if (re.search('v2.6.11', str)): print 'match!'<br>
+... <br>
+>>><br>
+</code><br>
+This works, so script will include:<br>
+<code><br>
+>>> idx = 0<br>
+>>> for t in tags:<br>
+>>>     str = tags[idx].name<br>
+>>>     if (re.match('v2.6.11', str)): <br>
+>>>             idx += 1<br>
+>>>             continue<br>
+>>>     print t.commit.committed_date[0]<br>
+>>>     idx += 1<br>
+</code><br>
+This fix works.<br><br>
+Now, Linux versions >v3.0 no longer have <code>minor</code> release numbers and will cause:<br>
+<code><br>
+$ ./git_tag_info.py <br>
+Traceback (most recent call last):<br>
+  File "./git_tag_info.py", line 29, in <module><br>
+    fobj.write("%+2s \n" % re.split('\.', str2)[2]) # release<br>
+IndexError: list index out of range<br>
+</code><br>
+Fixing with:<br>
+<code><br>
+	try:<br>
+		re.split('\.', str2)[2] # > v3.0 have no separate release numbers<br>
+	except:<br>
+		fobj.write("\n"); <br>
+	else:<br>
+		fobj.write("%+10s \n" % re.split('\.', str2)[2]) # release<br>
+</code><br>
+</li>
+</ul>
+<h2>April 15</h2>
+<ul>
+<li>Adjusting <code>major</code> version print in <code>git_tag_info.py</code> to filter out the leading '<code>v</code>':<br><br>
+<code>
+	fobj.write("%+8s" % re.split('v',re.split('\.', str2)[0])[1]) 	# major
+</code></li><br>
+<li>Plot Data:<br><br>
+<ul>
+<li>Y-axis -> Major Number
+</li>
+<li>x-axis -> "Yearly" units (2005 - 2016); 12 "monthly" sub-units between each year.
+</li>
+</ul>
+</li>
+<p></p>
+<li>Steps:
+<p></p>
+<ul>
+<li>Separately obtain "per-year" data e.g:<br>
+<code><br>
+$ cat /tmp/git_tag_info.txt | awk '$1 ~ /2005/ { print }' | sort -n --key=2,2<br>
+<br>
+$ cat /tmp/git_tag_info.txt | awk '$1 ~ /2006/ { print }' | sort -n --key=2,2<br>
+<br>
+(...)<br>
+<br>
+$ cat /tmp/git_tag_info.txt | awk '$1 ~ /2014/ { print }' | sort -n --key=2,2<br>
+<br>
+$ cat /tmp/git_tag_info.txt | awk '$1 ~ /2015/ { print }' | sort -n --key=2,2<br>
+</code><br>
+this prints out from earliest to latest release of a given year. The <code>sort(1)</code> <br>command orders the month column.<br>
+</li><br>
+<li>In addition, the check for any changes in major number in the "per-year" data will<br> be required. For instance:<br>
+<code><br>
+$ cat /tmp/git_tag_info.txt | awk '$1 ~ /2011/ { print }' | sort -n --key=2,2 | awk '$4 ~ /2/ {print $2}' | uniq<br>
+1<br>
+2<br>
+3<br>
+4<br>
+5<br>
+<br>
+$ cat /tmp/git_tag_info.txt | awk '$1 ~ /2011/ { print }' | sort -n --key=2,2 | awk '$4 ~ /3/ {print $2}' | uniq<br>
+5<br>
+6<br>
+7<br>
+8<br>
+9<br>
+10<br>
+11<br>
+12<br>
+</code><br>
+i.e. print the months corresponding to that a given release that year. <br>
+</li>
+</ul>
+</li>
+<p></p>
+<li>A log of the development of related GNU plot data
+under <code>src/investigation/kernel/release_cycle_plots/deprecated/notes.txt</code>
+</li>
+<p></p>
+<li>Python has a <code>gdb(1)</code> like tool, <code>pdb
+(1)</code> ... hey!<br><br> For instance:<br>
+<code><br>
+$ pdb gen_gnuplot_data.py <br>
+> /gitlinux/gen_gnuplot_data.py(3)<module>()<br>
+-> import os<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(5)<module>()<br>
+-> idx = 0<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(6)<module>()<br>
+-> while(1):<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(7)<module>()<br>
+-> try:<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(8)<module>()<br>
+-> str = "/tmp/git_%d" % idx<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(9)<module>()<br>
+-> fobj = open(str, "r+", 0)<br>
+(Pdb) n<br>
+IOError: (2, 'No such file or directory', '/tmp/git_0')<br>
+> /gitlinux/gen_gnuplot_data.py(9)<module>()<br>
+-> fobj = open(str, "r+", 0)<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(10)<module>()<br>
+-> except:<br>
+(Pdb) n<br>
+> /gitlinux/gen_gnuplot_data.py(11)<module>()<br>
+-> break<br>
+(Pdb) n<br>
+--Return--<br>
+> /gitlinux/gen_gnuplot_data.py(11)<module>()->None<br>
+-> break<br>
+(Pdb) n<br>
+--Return--<br>
+</code><br>
+Indeed, the files were <code>gti_*</code> and not <code>git_*</code><br>
+</li>
+</ul>
+<h2>April 16</h2>
+<ul>
+<li> Extracting gnuplot coords in python from text files:<br><br>
+Using <code>echo</code> in:<br>
+<code><br>
+<snip><br>
+MONTH=$(cat /tmp/git_tag_info.txt | awk '$1 ~ /2014/ { print }' | sort -n --key=2,2 | awk '$4 ~ /3/ {print $2}' | uniq)<br>
+<br>
+for i in $MONTH ; do echo $i 3 >> /tmp/gti_10 ; done<br>
+</snip><br>
+</code><br>
+does not "scale" properly - generic indexing in python code won't work due to the variable field widths:<br>
+<code><br>
+</snip><br>
+>>> fobj = open("/tmp/gti_10", "r", 0)<br>
+>>> fobj.seek(0)<br>
+>>> b=fobj.readline()<br>
+>>> b<br>
+'1 3\n'<br>
+>>> b[0:2]<br>
+'1 '<br>
+>>> b[3]<br>
+'\n'<br>
+>>> b[2]<br>
+'3'<br>
+<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+<br>
+>>> b<br>
+'11 3\n'<br>
+>>> b[0:1]<br>
+'1'<br>
+>>> b[0:2]<br>
+'11'<br>
+>>> b[3]<br>
+'3'<br>
+</snip><br>
+</code><br>
+Using <code>printf(1)</code> instead:<br>
+<code><br>
+MONTH=$(cat /tmp/git_tag_info.txt | awk '$1 ~ /2014/ { print }' | sort -n --key=2,2 | awk '$4 ~ /3/ {print $2}' | uniq)<br>
+<br>
+for i in $MONTH ; do printf "%*d %*d\n" 2 $i 2 3 >> /tmp/gti_10 ; done<br>
+</snip><br>
+<br>
+>>> fobj = open("/tmp/gti_10", "r", 0)<br>
+>>> b=fobj.readline()<br>
+>>> b<br>
+' 1  3\n'<br>
+>>> b[0:2]<br>
+' 1'<br>
+>>> b[3:5]<br>
+' 3'<br>
+<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b=fobj.readline()<br>
+>>> b<br>
+'10  3\n'<br>
+>>> b=fobj.readline()<br>
+>>> b<br>
+'11  3\n'<br>
+>>> b[0:2]<br>
+'11'<br>
+>>> b[3:5]<br>
+' 3'<br>
+</code><br>
+good! <br>
+<br>
+Now, for string to interger conversions:<br>
+<code><br>
+>>> import string<br>
+>>> string.atoi(b[0:2])<br>
+11<br>
+>>> string.atoi(b[3:5])<br>
+3<br>
+</code><br>
+And for gnuplot list creation:<br>
+<code><br>
+>>> tmplist=[]<br>
+>>> gplist=[]<br>
+>>> fobj.seek(0)<br>
+>>> b=fobj.readline()<br>
+>>> tmplist.append(string.atoi(b[0:2]))<br>
+>>> tmplist.append(string.atoi(b[3:5]))<br>
+>>> gplist.append(tmplist)<br>
+>>> gplist<br>
+[[1, 3]]<br>
+>>> <br>
+>>> tmplist=[]<br>
+>>> b=fobj.readline()<br>
+>>> tmplist.append(string.atoi(b[0:2]))<br>
+>>> tmplist.append(string.atoi(b[3:5]))<br>
+>>> gplist.append(tmplist)<br>
+>>> gplist<br>
+[[1, 3], [2, 3]]<br>
+</code><br>
+</li>
+</ul>
+<h2>April 17</h2>
+<ul>
+<li>The details of the following work is under <code>src/investigation/kernel/release_cycle_plots/deprecated/notes.txt</code>:
+<ul>
+<li>Fixed x-axis ranging in <code>gen_gnuplot_data.py</code> such that each month of a year is offset by 12 months <br>from the previous year.</li>
+<li>Fixed for overlapping plots such that each round of plots appears on the same GNUplot window<br> as the previous plot.</li>
+</ul>
+<p></p>
+<li>Initial test scripts <code>src/investigation/kernel/release_cycle_plots/deprecated</code>. 
+</li>
+<p></p>
+<li>Pending work:
+<ul>
+<li>The <code>gen_gti.sh</code> requires <code>awk(1)</code>-code cleanup; fix passing shell variables to AWK regex expressions<br>to enable a generic loop mechanism over the current brain dead static "per-file" implementation.</li>
+</ul>
+</li>
+</ul>
+<h2>April 18</h2>
+Extending the simple GNU plot scheme to include release info. A few issues with respect to GNU plot axes settings:
+<ul>
+<li><h4>Stable Release Numbering</h4>
+<ul>
+<li>The stable release numbering scheme in the Linux v3 and v4 series deviates from that in the v2.6.<br>
+Linux	 v2.6 employed the <code>major.minor.release</code> numbering scheme, while v3 and v4 follow a <code>major.release</code> scheme.<br>
+To address this quirk, the <code>minor</code> is ignored for the v2.6 series since it is a constant.
+</li>
+<p></p>
+<li>The stable release numbering scheme for v2.6 now becomes:<br><br>
+<code><br>
+2.6.12 => 2.12<br>
+2.6.13 => 2.13<br>
+...<br>
+2.6.38 => 2.38<br>
+2.6.39 => 2.39<br>
+</code><br>
+to make it "compliant" with the stable release numbering scheme of v3 and v4.
+</li>
+</ul>
+<li><h4>Development Release Numbering</h4>
+<ul>
+<li>Development releases are tagged <code>-rcN</code>. To simplify the plotting scheme, these <br>tags are ommitted such that, say, all
+	<code>2.6.36-rcN</code> become <code>2.36</code>.<br>Recall that this scheme also applies to the stable release i.e. <code>2.6.36 => 2.36</code>.</li><br>
+<li>Then to distinguish between individual <code>-rcN</code> versions, and the stable release, the <br>corresponding month release info is used e.g:<br>
+<code><br>
+08 02.36<br>
+08 02.36<br>
+08 02.36<br>
+09 02.36<br>
+09 02.36<br>
+09 02.36<br>
+10 02.36<br>
+10 02.36<br>
+10 02.36<br>
+</code><br>
+<i>where:</i> the first column is month info. The first <code>02.36</code> corresponds to <code>2.6.36-rc1</code> while the last<br> corresponds to the stable release <code>2.6.36</code>.<br><br>
+This scheme also applies to the v3 and v4 releases e.g:<br>
+<code><br>
+01 03.19<br>
+01 03.19<br>
+01 03.19<br>
+01 03.19<br>
+02 03.19<br>
+02 03.19<br>
+</code><br>
+i.e. the first <code>03.19</code> implies the <code>3.19-rc1</code> development release while the last translates to the <code>3.19</code> stable release.
+</li>
+</ul>
+<li><h4>GNU Plot Axes Settings</h4>
+<ul>
+<li>In the current plotting scheme, <i>Y-Axis</i> data represents <code>major.release</code> numbers and<br> the <i>X-Axis</i> denotes number of months since 2005 - 2016 (<i>where</i> January of 2005<br> is <code>x = 0</code> and December of 2015 is <code> x = 132</code>).
+</li>
+<p></p>
+<li>As far as I can tell, GNU plot assumes/enforces equally spaced points on its axes. For example:<br><br>
+<code>0, 1, 2, ...</code><br><br>
+with each spacing divided in equally spaced sub-units e.g:<br><br><code>2.0, 2.1, ..., 2.9, 3.0</code></li><br>
+
+<li>Now, since the kernel releases are more-or-less on a monthly basis <i>X-Axis</i> data <br>will be quite smoothly distributed. However, for the <i>Y-Axis</i> release data, an odd situation arises:
+<p></p>
+<p></p>
+<ul>
+<li> For the v2.6 series, <i>Y-Axis</i> data lies within the range <code>2.12</code> and <code>2.39</code>
+</li>
+<li> For the v3 series, <i>Y-Axis</i> data lies within the range <code>3.00</code> and <code>3.19</code>
+</li>
+<li> For the v4 series, all <i>Y-Axis</i> data is currently at <code>4.00</code>
+</li>
+</ul>
+<p></p>
+In other words, huge gaps will exist between plots of a given release series.
+</li>
+</ul>
+<p></p>
+<li>Adding files to <code>src/investigation/kernel/release_cycle_plots/deprecated/relinfo</code>. In the <code>gen_gnuplot_data.py</code> script, comment the
+lines:<br>
+<code><br>
+g('set term png')<br>
+g('set output "/tmp/gplot_output.png"')<br>
+</code><br>
+to have GNU plot output to the display instead. 
+</li>
+</ul>
+<a href="mailto:siromugabi@gmail.com"> Siro</a>
+</body>
+</html>

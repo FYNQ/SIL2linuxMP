@@ -1,0 +1,370 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{url,verbatim,amsmath}
+%\usepackage{sans}
+\usepackage[english]{babel}
+%colored verbatim listings 
+\usepackage{listings,color}
+\definecolor{verbgray}{gray}{0.9}
+\lstnewenvironment{code}{%
+\lstset{backgroundcolor=\color{verbgray},
+        frame=single,
+        framerule=0pt,
+        basicstyle=\ttfamily,
+        columns=fullflexible}}{}
+
+\definecolor{shadecolor}{rgb}{.9,.9,.9}
+
+\usepackage{multicol}
+% paper format
+\setlength{\paperheight}{297mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\voffset}{-12mm}
+\setlength{\topmargin}{0mm}
+\setlength{\headsep}{8mm}
+\setlength{\headheight}{10mm}
+\setlength{\textheight}{235mm}
+\setlength{\hoffset}{-4mm}
+\setlength{\textwidth}{166mm}
+\setlength{\oddsidemargin}{0mm}
+\setlength{\evensidemargin}{0mm}
+\setlength{\marginparwidth}{0mm}
+\setlength{\marginparpush}{0mm}
+
+\setlength{\columnsep}{6mm}
+\setlength{\parskip}{3mm}
+% no paragraph indention
+\setlength{\parindent}{0in}
+%
+% headers and footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+% 
+% shadowbox and fancy verbatim
+\usepackage{fancybox,fancyvrb}
+%
+%links
+\usepackage[pdfborder={0 0 0},%
+            colorlinks=true,%
+            linkcolor=black,%
+            citecolor=red,%
+            urlcolor=blue]{hyperref}
+
+% ensure that the section headings are lower case
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhf{} % delete current setting for header and footer
+\fancyhead[LE,RO]{\bfseries\thepage}
+\fancyhead[LO]{\bfseries\rightmark}
+\fancyhead[RE]{\bfseries\leftmark}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\addtolength{\headheight}{0.5pt} % make space for the rule
+\fancypagestyle{plain}{ %
+        \fancyhead{} % get rid of headers on plain pages
+        \renewcommand{\headrulewidth}{0pt} % and the line
+}
+
+%% insert eps pictures
+%% use as \epsin{epsfile}{width_in_mm}{label}{caption}
+\usepackage{epsfig}
+\newcounter{figcounter}
+\def\epsin #1#2#3#4{
+\refstepcounter{figcounter} \label{#3}
+\[
+\mbox{
+  \epsfxsize=#2mm
+  \epsffile{#1.eps}
+}
+\]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf FIGURE \arabic{figcounter}:}\quad {\it #4 } } \\
+\end{center}
+}
+%% insert table
+%% use as \tabin{size_in_mm}{label}{caption}{table_data}
+\newcounter{tabcounter}
+\def\tabin #1#2#3#4{
+\refstepcounter{tabcounter} \label{#2}
+\[ \makebox[#1mm][c]{#4} \]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf TABLE \arabic{tabcounter}:}\quad {\it #3 } } \\
+\end{center}
+}
+\title{
+\begin{flushleft}
+{\bf TITLE:} Ubuntu Package Installation, Config and Testing for PostgreSQL+\texttt{psycopg2}\\
+{\bf Author:} Siro Mugabi\\
+{\bf Date:} 26 April 2015\\
+{\bf Keywords:} postgresql, python/psycopg2\\
+{\bf Summary:} An Ubuntu Installation/Config for PostgreSQL and psycopg2
+\end{flushleft}
+\begin{center}
+\end{center}}
+\vspace{8mm}
+%\author{Siro Mugabi (siromugabi@gmail.com)} 
+\date{}
+\begin{document}
+\maketitle
+\tableofcontents
+\section{Package Installation}
+The following instructions were carried out on Ubuntu 12.04 LTS, AMD64.
+\subsection{Installing PostgreSQL}
+{\small
+\begin{verbatim}
+$ sudo apt-get install postgresql
+\end{verbatim}
+}
+\subsection{Installing \texttt{psycopg2}}
+{\small
+\begin{verbatim}
+sudo apt-get install python-psycopg2
+\end{verbatim}
+}
+
+\section{PostgreSQL Configuration}
+In order to connect to a database, the system has to be configured
+appropriately (database access rights (user and permissions), 
+		name and port of PostgreSQL sever, etc)
+From \texttt{psql(1)}:
+{\small
+\begin{verbatim}
+   Connecting to a Database
+       psql is a regular PostgreSQL client application. In order to connect to
+       a database you need to know the name of your target database, the host
+       name and port number of the server, and what user name you want to
+       connect as.  psql can be told about those parameters via command line
+       options, namely -d, -h, -p, and -U respectively. If an argument is
+       found that does not belong to any option it will be interpreted as the
+       database name (or the user name, if the database name is already
+       given). Not all of these options are required; there are useful
+       defaults. If you omit the host name, psql will connect via a
+       Unix-domain socket to a server on the local host, or via TCP/IP to
+       localhost on machines that don't have Unix-domain sockets. The default
+       port number is determined at compile time. Since the database server
+       uses the same default, you will not have to specify the port in most
+       cases. The default user name is your operating-system user name, as is
+       the default database name. Note that you cannot just connect to any
+       database under any user name. Your database administrator should have
+       informed you about your access rights.
+			 [...]
+\end{verbatim}
+}
+\begin{enumerate}
+\item Configure a user account for the PostgreSQL server
+{\small
+\begin{verbatim}
+$ sudo -u postgres createuser user
+Shall the new role be a superuser? (y/n) n
+Shall the new role be allowed to create databases? (y/n) y
+Shall the new role be allowed to create more new roles? (y/n) n
+\end{verbatim}
+}
+
+To simplify matters, password authentication is disabled for the
+database access via the PostgreSQL server:
+{\small
+\begin{verbatim}
+$ cat /etc/postgresql/9.1/main/pg_hba.conf
+[...]
+ 91 # IPv4 local connections:
+ 92 host    all             all             127.0.0.1/32            trust
+[...]
+
+$ sudo service postgresql restart
+ * Restarting PostgreSQL 9.1 database server                             [ OK ]
+\end{verbatim}
+}
+Note:
+\begin{itemize}
+\item The configuration above only disables password authentication for
+{\em localhost} IPv4 TCP connections. If \texttt{user} attempts to 
+connect to the PostgreSQL server via someother connection, and without
+specifying a  password, he will likely run into the following error:
+{\small
+\begin{verbatim}
+>>> psycopg2.connect(database='userdb', user='user')
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/usr/lib/python2.7/dist-packages/psycopg2/__init__.py", line 179, in connect
+    connection_factory=connection_factory, async=async)
+psycopg2.OperationalError: FATAL:  Peer authentication failed for user "user"
+\end{verbatim}
+}
+
+\item The PostsgreSQL server {\em must} be restarted in order for
+the passwordless configuration to take effect.
+\end{itemize}
+
+\item Create a PostgreSQL Database for the new user:
+{\small
+\begin{verbatim}
+$ sudo -u postgres createdb mydb -O user
+\end{verbatim}
+}
+Note that creating a database before attempting to use it with \texttt{psycopg2} is required otherwise \texttt{user} will run into errors such as:
+{\small
+\begin{verbatim}
+>>> psycopg2.connect(database='userdb', host='localhost', user='user')
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/usr/lib/python2.7/dist-packages/psycopg2/__init__.py", line 179, in connect
+    connection_factory=connection_factory, async=async)
+psycopg2.OperationalError: FATAL:  database "userdb" does not exist
+\end{verbatim}
+}
+
+
+\end{enumerate}
+\section{Testing}
+\subsection{Server/Client Connection}
+\subsubsection{\texttt{psql(1)} Client}
+{\small
+	\begin{verbatim}
+$ psql -U user -h localhost -d testdb
+psql (9.1.16)
+testdb=>
+\end{verbatim}
+}
+
+\subsubsection{\texttt{psycopg2} Client}
+
+{\small
+\begin{verbatim}
+$ python
+>>> import psycopg2
+>>> con = psycopg2.connect("dbname='userdb' host='localhost' user='user'")
+>>> con
+<connection object at 0x179fbd0; dsn: 'dbname='userdb' host='localhost' user='user'', closed: 0>
+\end{verbatim}
+}
+
+{\em Notes:}
+\begin{itemize}
+\item Pay special attention to the manner of quoting of parameters to 
+\texttt{psycopg2.connect()}. Unless you know better, stick to the format
+presented.
+\item \texttt{host='localhost'}\\
+	Apparently, \texttt{psycopg2} defaults to using UNIX domain sockets
+  (for local connections). Now, in the above \texttt{/etc/postgresql/9.1/main/pg\_hba.conf} (re-)configuration:
+\begin{itemize}
+\item 	the connection \texttt{Method} for UNIX 
+	domain socket settings was left at the (default) \texttt{peer} value -
+	which requires password authentication.
+\item Connections via \texttt{127.0.0.1}, or {\em localhost}, were reconfigured as passwordless via the \texttt{trust} value setting. 
+\end{itemize}
+So, omitting the \texttt{host='localhost'} parameter will result in:
+{\small
+\begin{verbatim}
+>>> psycopg2.connect(database='userdb', user='user')
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/usr/lib/python2.7/dist-packages/psycopg2/__init__.py", line 179, in connect
+    connection_factory=connection_factory, async=async)
+psycopg2.OperationalError: FATAL:  Peer authentication failed for user "user"
+\end{verbatim}
+}
+\end{itemize}
+
+\subsection{Demo Session 1}
+{\small
+\begin{verbatim}
+$ python
+>>> import psycopg2
+>>> cars = (
+... (1, 'Audi', 2323),
+... (2, 'Mercedes', 4343),
+... (3, 'Volvo', 8908),
+... (4, 'Citreon', 7877)
+... )
+>>> con = psycopg2.connect("dbname='testdb' host='localhost' user='user'")
+>>> cur = con.cursor()
+>>> cur.execute("DROP TABLE IF EXISTS Cars")
+>>> cur.execute("CREATE TABLE Cars(Id INT PRIMARY KEY, Name TEXT, Price INT)")
+>>> query = "INSERT INTO Cars (Id, Name, Price) VALUES (%s, %s, %s)"
+>>> cur.executemany(query, cars)
+>>> con.commit()
+>>> if con:
+...   con.close()
+... 
+\end{verbatim}
+}
+
+{\small
+\begin{verbatim}
+$ psql -U user -h localhost -d testdb
+psql (9.1.16)
+
+testdb=> SELECT * FROM Cars;
+ id |   name   | price 
+----+----------+-------
+  1 | Audi     |  2323
+  2 | Mercedes |  4343
+  3 | Volvo    |  8908
+  4 | Citreon  |  7877
+(4 rows)
+\end{verbatim}
+}
+
+\subsection{Demo Session 2}
+{\small
+\begin{verbatim}
+$ python
+>>> import psycopg2
+>>> con = psycopg2.connect("dbname='testdb' host='localhost' user='user'")
+>>> cur = con.cursor()
+>>> cur.execute("SELECT * FROM Cars")
+>>> rows = cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(1, 'Audi', 2323)
+(2, 'Mercedes', 4343)
+(3, 'Volvo', 8908)
+(4, 'Citreon', 7877)
+\end{verbatim}
+}
+
+\section{References}
+\begin{itemize}
+\item http://zetcode.com/db/postgresqlpythontutorial/
+\end{itemize}
+\section{Appendix: \texttt{rollback}}
+
+The \texttt{rollback} method of a connection object instance can be quite
+useful during interactive session testing. It allows changes to the
+database, that result in errors, to be discarded - returning the 
+connection state to a previous working state. For example:
+{\small
+\begin{verbatim}
+>>> import psycopg2
+>>> con = psycopg2.connect("dbname='testdb' host='localhost' user='user')
+  File "<stdin>", line 1
+    con = psycopg2.connect("dbname='testdb' host='localhost' user='user')
+                                                                        ^
+SyntaxError: EOL while scanning string literal
+>>> con = psycopg2.connect("dbname='testdb' host='localhost' user='user'")
+>>> cur = con.cursor()
+>>> cur.execute("CREATE TABLE Numbers(Id INTEGER PRIMARY KEY, name TEXT, source_file TEXT, colmn INT, signature TEXT)")
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+psycopg2.ProgrammingError: relation "numbers" already exists
+
+>>> cur.execute("DROP TABLE IF EXISTS Numbers")
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+psycopg2.InternalError: current transaction is aborted, commands ignored until end of transaction block
+
+>>> cur.execute("CREATE TABLE Numbers(Id INTEGER PRIMARY KEY, name TEXT, source_file TEXT, colmn INT, signature TEXT)")
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+psycopg2.InternalError: current transaction is aborted, commands ignored until end of transaction block
+
+>>> con.rollback()
+>>> cur.execute("DROP TABLE IF EXISTS Numbers")
+>>> cur.execute("CREATE TABLE Numbers(Id INTEGER PRIMARY KEY, name TEXT, source_file TEXT, colmn INT, signature TEXT)")
+
+\end{verbatim}
+}
+
+\end{document}

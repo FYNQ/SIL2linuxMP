@@ -1,0 +1,138 @@
+
+\begin{frame}
+\frametitle{Practical treatment -$>$ VV effort in ATC\_Element}
+Concept of element ATCs
+
+\begin{itemize}
+ \item Specific element context
+ \item Config specifics
+ \item Per element treatement of Tables A/B
+ \item Assurance data process
+ \item Assurance process record -$>$ Assessment Report (ARs)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{ATC location in overall DLC}
+\begin{center}
+\includegraphics[width=8cm]{share/images/DLC_split2.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{ATC Model}
+\begin{center}
+\includegraphics[width=8cm]{share/images/model.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Treatment of Tables in Annex A/B - example Kernel tables}
+\begin{center}
+\includegraphics[width=10cm]{share/images/61508_3_Table_A1.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Selection Table A.1}
+\begin{center}
+\includegraphics[width=10cm]{share/images/method_selection_A1.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Table A.1 property matrix}
+\begin{center}
+\includegraphics[width=10cm]{share/images/property_matrix_A1.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Example of treatment}
+
+\begin{itemize}
+ \item Document intent -$>$ Aim of technique/measure
+ \item Provide References -$>$ DLC context
+ \item Specific contribution to intended properties and rigour
+ \item Outline assessment method/tool -$>$ automatic,manual/specific tool
+ \item Usage: Where does this method provide an argument ?
+ \item Properties addressed: per property description/rational
+ \item Quantification/Confidence: How/what and achieved rigour
+\end{itemize}
+      
+Example: pm/pm\_docs/ATC\_Kernel/ATCE.pdf Annex A
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Status of Element ATCs}
+
+\begin{itemize}
+ \item Process
+  \begin{itemize}
+   \item Defined and usable
+   \item Took three iterations to figure it out
+   \item Focus on completeness with respect to target properties
+  \end{itemize}
+ \item kernel
+  \begin{itemize}
+   \item Still slow, a lot to learn.
+   \item Developing methods at least as protoypes along the way
+   \item Focus on quantification and justified confidence
+  \end{itemize}
+ \item glibc, busybox
+  \begin{itemize}
+   \item Version selection based on bug-tracking and usage
+   \item Not really started - preliminary scans of key properties done.
+   \item Should be simpler than the kernel
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+\begin{frame}
+\frametitle{Findings up to now}
+
+\begin{itemize}
+ \item Lack of Use-Case/DRMs really starting to be a problem
+ \item Posix test-suite completeness issues/alternatives
+  \begin{itemize}
+   \item We will need to extend it for missing calls
+   \item Basis is
+    \begin{itemize}
+     \item SuSV3 Base Issue 6
+     \item POSIX 1003.13 PSE 51
+    \end{itemize}
+  \end{itemize}
+ \item Selection of test-suite set needed
+  \begin{itemize}
+   \item Overload tests (Use-Case/DRM profiles)
+   \item Corner cases (e.g. syzcaller) 
+  \end{itemize}
+ \item automation - otherwise it makes no sense
+  \begin{itemize}
+   \item Tool selection may need extension
+   \item Data processing still being worked on
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item ATC Elements are a key issue for the management of certification 
+       comlexity.
+ \item Per element treatment minimizes/eliminates the process dependencies. 
+ \item Per element handling allows for concurrent effort (scalability).
+ \item ATC\_Element concept looks usable - some corrections and tuning will
+       though most likely be needed before this is truely generic.
+ \item A key aspect though is close to full automation of compliance data
+       generation. 
+\end{itemize}
+
+ ATC\_Kernel is the first element ATC we are fully developing - even though
+ it turned out to be slow - progress looks promissing and other elements
+ should be simpler to handle.
+
+\end{frame}

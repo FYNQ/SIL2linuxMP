@@ -1,0 +1,456 @@
+Selection/Selection Criteria
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100 \\
+\hline Origin      & 1 2 \\
+\hline Synopsis    & Kernel selection criteria must be specified \\
+\hline Description & The criteria for the selection of a kernel and kernel 
+         version shall be specified in the selection report \\
+\hline Comment     & This document is an input to the validation \\
+\hline Type        & DOR \\
+\hline Checking    & validation \\
+\hline
+\end{tabular*}
+\end{table}
+
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.2 \\
+\hline Origin      & 100 \\
+\hline Synopsis    & Non-standard interfaces used shall be indentified as such\\
+\hline Description & For any non-standard interfaces in use to communicate 
+         from safety related components.\\
+\hline Comment     & This really should be avoided if at all possible.\\
+\hline Type        & TIR\\
+\hline Checking    & validation/assessment\\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.3 \\
+\hline Origin      & 100 \\
+\hline Synopsis    & Bug tracking for the selected kernel shall be available \\
+\hline Description & To increase the confidence and to ensure that bugs/faults 
+         found in the selected kernel do not impact safety related 
+         functions utilizing services of the kernel.\\
+\hline Comment     & Note this is not only on kernel.org but also on the 
+         distro pages. \\
+\hline Note        & This needs to be fed into the selection criteria for
+         the distribution (suitability of bug-tracking for purpose).\\
+\hline Type        & PHR \\
+\hline Checking    & maintenance \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.3.1 \\
+\hline Origin      & 100.3 \\
+\hline Synopsis    & Bug tracking monitoring for the selected kernel shall 
+         be initiated. \\
+\hline Description & For the selected kernel monitoring of the bug-tracking, 
+         ideally automated, is mandatory - kind of a no-brainner.\\
+\hline Comment     & scripts used for automation are to be under CM.\\
+\hline Type        & SAR \\
+\hline Checking    & report \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.4 \\
+\hline Origin      & 100 \\
+\hline Synopsis    & Kernel bug-tracking location shall be specified \\
+\hline Description & To ensure that bug-tracking can be done in a consistent
+         and traceable way the respective locations in use to provide the
+         necessary bug-tracking of the selected kernel is to be specified. \\
+\hline Comment     & This shoudl be part of the distribution infrastructure. \\
+\hline Type        & DOR \\
+\hline Checking    & assessment report \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.4.1 \\
+\hline Origin      & 100.4 \\
+\hline Synopsis    & Kernel bug-tracking validation \\
+\hline Description & To ensure that resonable assurance can be placed on\\
+         the bug-tracking an assessment of the bug-tracking system quality\\
+         shall be conducted.
+\hline Comment     & formally covered in V\&V efforts \\
+\hline Type        &  \\
+\hline Checking    & assessment report \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.4.2 \\
+\hline Origin      & 100.4 \\
+\hline Synopsis    & defined Kernel bug-tracking interface \\
+\hline Description & To ensure that reporting of found bugs\\
+         of the SIL2LinuxMP platform are reported an outomated reporting
+         mechanism shall be provided
+\hline Comment     & e.g. see collection tool like kerneloops-0.12.tar.gz \\
+\hline Type        &  \\
+\hline Checking    & TBD \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.5 \\
+\hline Origin      & 100 \\
+\hline Synopsis    & A impact analysis of published distribution kernel bugs
+         is to be performed \\
+\hline Description & To ensure that kernel level bugs do not adversely impact\\
+         dependability of the SIL2LinuxMP platform an impact analysis shall 
+         be provided.\\
+\hline Comment     & \\
+\hline Type        & SAR \\
+\hline Checking    & assessment/report \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 100.6 \\
+\hline Origin      & 100 \\
+\hline Synopsis    & kernel bugs found in operation are to be reported to 
+         the respective bug-tracking system\\
+\hline Description & Bugs found during usage of the SIL2LinuxMP platform\\
+         shall be reported to the community via the available 
+         community interfaces \\
+\hline Comment     & It may well turn out that there are known workarounds
+         or that an encountered bug is a symptom of a deeper issue - the 
+         kernel community is the place to report/ask. Such findings/request
+         should be recorded (informaly e.g. copy of e-mail) \\
+\hline Type        & SAR \\
+\hline Note        & a defined method for distribution will be needed !\\
+\hline Checking    & assessment \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 101 \\
+\hline Origin      & 4 \\
+\hline Synopsis    & A kernel upgrade procedure is to be provided  \\
+\hline Description & The trigger-conditions and process to update the\\
+         SIL2LinuxMP platform kernel to a newer version shall be specified. 
+\hline Comment     & through CCB \\
+\hline Type        & DOR \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 101.1 \\
+\hline Origin      & 101 \\
+\hline Synopsis    & Criteria for selecting a new kernel version are to be 
+         specified \\
+\hline Description & The initialization of a kernel version upgrade can be 
+         based on operation/production request, new legislation, modification
+         to the distribution, dependability and security related findings.
+         When this is to be done for SIL2LinuxMP platform shall be defined. \\
+\hline Comment     & This needs a definition of "critical bug" as trigger \\
+\hline Type        & SAR \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 101.2 \\
+\hline Origin      & 101 \\
+\hline Synopsis    & Kernel changes are to be made known to users \\
+\hline Description & It is not sufficient to only document kernel changes \\
+         but it must be ensured that these are actually known to users.\\
+\hline Comment     & This is primarily a means of ensuring smooth transition \\
+         on kernel upgrades and triggering appropriate safety life-cycle \\
+         activities.\\
+\hline Type        & SAR \\
+\hline Checking    & CCB \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 102 \\
+\hline Origin      & 100 \\
+\hline Synopsis    & The tooling needs are to be specified in the kernel 
+         selection criteria.\\
+\hline Description & The Linux kernel is bound (loosly) to gcc versions and
+         some other tools. The tools requirements of the kernel shall be 
+         satisfied by the SIL2LinuxMP development  system.
+\hline Comment: These constraints on tools shall be satisfied for all kernel
+         version / development system combinations.\\
+\hline Type: TIV\\
+\hline Checking: validation/assessment\\
+\hline
+\end{tabular*}
+\end{table}
+%hofrat
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 103 \\
+\hline Origin      &  \\
+\hline Synopsis    & A performance assessment of selected kernel is to be
+         done for all SIL2LinuxMP platforms\\
+\hline Description & To ensure that the selected kernel complies with the 
+         performance requirements of the SIL2LinuxMP platform task-set
+         (use-case) specific benchmarks shall be provided. \\
+\hline Comment     & overload and robustness tests are a different story and 
+         should be handled seperately\\
+\hline Type        & PRR \\
+\hline Checking    & performance test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 104 \\
+\hline Origin      &  \\
+\hline Synopsis    & An overload assment of selected kernel is to be done for
+         all SIL2LinuxMP platforms\\
+\hline Description & To ensure that the selected kernel can sustain critical
+         fucntionality during unintended overload the SIL2LinuxMP platform 
+         shall be subjected to overload tests and the impact on the task-set 
+         (use-case) monitored. \\
+\hline Comment     & TODO - criteria ?\\
+\hline Type        & SAR \\
+\hline Checking    & stress-test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 105 \\
+\hline Origin      &  \\
+\hline Synopsis    & power management shall be available for SIL2LinuxMP
+         development systems \\
+\hline Description & Power consumtion should be keept in mind so the power
+         saving capabilities of GNU/Linux should be exploited as far as 
+         possible to minimize power consumtion.\\
+\hline Comment     & This is impacted by the hardware selection and needs
+         review with respect to real-time behavior\\
+\hline Type        & PRR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106 \\
+\hline Origin      & \\
+\hline Synopsis    & Generic networking related kernel requirements for the
+         SIL2LinuxMP platform shall be specified. \\
+\hline Description & Linux has abundant networking capabilities to offer, 
+         which dramatically increases the kernel size and comlexity, a minimum
+         network subset (or none) shall be specified.\\
+\hline Comment     & This may depend on the feasibility of UIO based network.\\
+\hline Type        & DOR \\
+\hline Checking    & review \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106.1 \\
+\hline Origin      & 106 \\
+\hline Synopsis    & The kernel must support networking \\
+\hline Description & The SIL2LinuxMP platform is a networked systems thus 
+         the kernel shall support networking. \\
+\hline Comment     & support may be native or via UIO, in the later case UIO
+         and UIO-dma would be mandatory.\\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106.2 \\
+\hline Origin      & 106 \\
+\hline Synopsis    & Ethernet shall be supported \\
+\hline Description & The SIL2LinuxMP platform shall support standard IEEE 
+         802.3 Ethernet. \\
+\hline Comment     & This is probably more a matter of proper hardware
+         selection again - notably in the case of UIO the HW selection could
+         be critical.\\
+\hline Type        & FUR  \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106.3 \\
+\hline Origin      & 106 \\
+\hline Synopsis    & Loopback shall be supported \\
+\hline Description & Loopback devices (UNIX domain sockets) are commonly used 
+         for node-local communication thus shall be supported on the
+         SIL2LinuxMP platform. \\
+\hline Comment     & This may need reconsideration if the UIO path is taken.\\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106.4 \\
+\hline Origin      & 106 \\
+\hline Synopsis    & IPv4 p rotocol shall be supported \\
+\hline Description & Currently communication between systems still mandates
+         IPv4 support. \\
+\hline Comment     & \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106.5 \\
+\hline Origin      & 106 \\
+\hline Synopsis    & The kernel must support the IP protocol families TCP, 
+         UDP and ICMP \\
+\hline Description & SIL2LinuxMP platform require atleast UDP and ICMP for 
+         communication, the kernel thus shall support atleast
+         UDP and ICMP.\\
+\hline Comment     & UDP conceptually for RT.\\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 106.6 \\
+\hline Origin      & 106 \\
+\hline Synopsis    & UNIX domain socket support shall be provided \\
+\hline Description & As multiple COTS SW components utilize UNIX domain 
+         sockets via loopback communication, AF\_UNIX shall be supported. \\
+\hline Comment     & conditioned on UIO usage \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 108 \\
+\hline Origin      &  \\
+\hline Synopsis    & Loadable module support \\
+\hline Description & Most drivers can be provided as kernel modules
+         support for handling of kernel modules shall be provided by the
+         platform kernel.\\
+\hline Comment     & \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 108.1 \\
+\hline Origin      &  \\
+\hline Synopsis    & Module version support is to be enable \\
+\hline Description & To ensure that unauthorized modules/or missmached 
+         modules are not put into service, module versioning support 
+         shall be enabled in the distribution kernel. \\
+\hline Comment     & \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 108.2 \\
+\hline Origin      &  \\
+\hline Synopsis    & Module loading shall be supported \\
+\hline Description & Loading of kernel modules shall be supported
+         by the platform kernel.
+\hline Comment     & \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 108.3 \\
+\hline Origin      &  \\
+\hline Synopsis    & Module unloading shall be supported \\
+\hline Description & Unloading of kernel modules shall be supported
+         by the platform kernel.
+\hline Comment     & Needs to be discussed if that is desireable for a 
+         deployed system. TBD\\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 108.3 \\
+\hline Origin      &  \\
+\hline Synopsis    & Module version support is to be enable \\
+\hline Description & To ensure that unauthorized modules/or missmached 
+         modules are not put into service, module versioning support 
+         shall be enabled in the distribution kernel. \\
+\hline Comment     & \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req         & 108.4 \\
+\hline Origin      &  \\
+\hline Synopsis    & Module checksum support is to be enable \\
+\hline Description & To ensure that kernel modules can be traced to
+         the correct source a srcversion field can be included in each
+         kernel module allowing to verify the source tree version the
+         module was built against.
+\hline Comment     & \\
+\hline Type        & FUR \\
+\hline Checking    & system test \\
+\hline
+\end{tabular*}
+\end{table}

@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=4fe2536d0e707f5117e07ccc49befa896be2dde7
+Bug-fix commit:      https://patchwork.kernel.org/patch/10396503/
+
+Assessment: Missing expected values in different functions of the SMC_PNETID generic netlink family generate crashes
+Defect-type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: The commit only introduced more checks and error handling, thus it was a checking type defect.
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions

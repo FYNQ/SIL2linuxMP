@@ -1,0 +1,1538 @@
+\section{Interpretation Mapping of IEC~61508-1~Ed~2}
+
+\subsection{7.2 Concept}
+
+ This section contains the mapping interpretation of \acrshort{iec}~61508-1~Ed~2 7.2
+Note, that some of the interpretation and mitigations are specific to the
+overall approach of using Use-Case/\glspl{drm} as "replacement" of specific systems
+and can not be generalized without considering the implications this has
+on the know-how and competency management.
+
+\subsubsection{7.2.1 Objective}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.1 $]$}
+      {The objective of the requirements of this subclause is to develop a
+      level of understanding of the \gls{euc} and its environment (physical, 
+      legislative etc.) sufficient to enable the other safety lifecycle 
+      activities to be satisfactorily carried out.}
+
+\textbf{Interpretation:}\\
+
+ In the concept phase a sufficient understanding of the \gls{euc} context with
+respect to generic elements is to be developed, allowing to perform the
+other safety lifecycle activities.
+
+\textbf{Strategy:}\\
+ In SIL2LinuxMP this is addressed in two ways
+ \begin{itemize}
+  \item Buildup of general element know-how (SIL2LinuxMP core team)
+  \item Tight communication with respective domain experts (SIL2 partners)
+ \end{itemize}
+ The overall, abstract, models used for documentation of the concept phase
+are the Use-Cases and the \glspl{drm} provided by the full partners.
+
+\subsubsection{7.2.2.1 - Establish functional and physical familiarity}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.2.1 $]$}
+      {A thorough familiarity shall be acquired of the \gls{euc}, its required
+      control functions and its physical environment.}  
+
+\textbf{Interpretation:}\\
+ The \gls{euc} in the case of SIL2LinuxMP is the control platform it self that
+hosts the safety related applications. The control functions are a set of
+generic functionality that is provided by the SIL2LinuxMP platform. The
+physical environment is considered insofar, as constraints from the hardware
+platform are included as \glspl{sac}.
+
+\textbf{Mitigation:}\\
+ \begin{itemize}
+  \item Analysis of the generic software elements technology (TIP phase)
+%busao: Glossary should be extended or better a general glossary document should be made available.
+  \item Development of \gls{euc} functional demands understanding by collaborative
+        development of Use-Cases and \glspl{drm}.
+ \end{itemize}
+
+Analytical efforts during the \gls{tip} phase are documented and traced (in a
+relatively light-weight manner). The Use-Cases/\glspl{drm} are jointly developed
+(e.g. through workshops and electronic communication) and documented in 
+the respective Use-Case documents of the full partners (located in 
+%busao: Are this multiple documents leading to Safety Requirements or how is this handled.
+doc/requirements/ once completed).
+
+Understanding of physical constraints is provided by the domain experts of
+the full partners in the consortium as well as by reviewing partners with
+general (non-Use-Case specific) understanding of different domains.
+
+\subsubsection{7.2.2.2 - sources of hazards}
+7.2.2.2 The likely sources of hazards, hazardous situations and harmful
+events shall be determined.
+
+\subsubsection{7.2.2.2 - Identification of hazard sources}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.2.2 $]$}
+    {The likely sources of hazards, hazardous situations and harmful events
+      shall be determined.}  
+
+\textbf{Interpretation:}\\
+ For the generic components which support the execution of safety related
+functions any undetected failure to provide the specified service is a
+potential hazard or harmful event. 
+
+\textbf{Mitigation:}\\
+ \begin{itemize}
+  \item Analysis of high-level fault sources
+   \begin{itemize}
+    \item Reasonable organizational structure,
+    \item Robustness of processes and 
+    \item Tools used.
+   \end{itemize} 
+  \item Analysis of low-level faults 
+   \begin{itemize}
+    \item Suitability of service provisions (functional
+          specification/standards)
+    \item Compliance of implementation with specification/standards
+    \item Known defects
+    \item Historic defect data(regression)
+   \end{itemize}
+  \item Validation against specific fault model (Use-Case level \gls{hazop})
+ \end{itemize}
+
+ These issues are addressed in the per-element \glspl{atc} and findings/status
+%busao: Glossary (\glspl{atc})
+recorded in the respective \glspl{ar} based on available information of
+pre-existing elements as well as early validation by exposing specific
+hazards and harmful events via Use-case \gls{hazop} study.
+
+\subsubsection{7.2.2.3 - Information about hazards}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.2.3 $]$}
+     {Information about the determined hazards shall be obtained (for
+      example, duration, intensity, toxicity, exposure limit, mechanical force,
+      explosive conditions, reactivity, flammability etc.).}  
+
+\textbf{Interpretation:}\\
+ For the generic functionality the nature of the hazard can not be mapped to 
+specifics of a deployment case. The hazardous events and harmful events
+are of generic nature. It is the duty of the deploying entity to ensure that
+none of the documented hazards or harmful events (see 7.2.2.2) lead to an
+intolerable level of risk in the system.
+
+ Information used during the \gls{hazop} study of the specific Use-Case will be
+utilized for the validation of the elements \footnote{This information may
+be sensitive and thus availability limited to the respective \gls{ca}.}.
+
+ We thus proposed that 7.2.2.3 and 7.2.2.2 are merged - see mitigation in 7.2.2.2 above.
+
+\textbf{TODO: this is to be noted in the SIL2LinuxMP safety manual
+\footnote{See 7.4.2.13 b) and respectively Annex D of part 2 and 3}}
+%heinenr: It is recommended to put such details in an Annex as developers should find the SW specific items in the main of main part of the safety manual. ###
+\textbf{This needs an Ack by \gls{ca}}
+%busao: Accepted ###
+
+\subsubsection{7.2.2.4 - Knowledge of regulatory environment}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.2.4 $]$}
+     {Information about the current safety regulations (national and
+      international) shall be obtained.}  
+
+\textbf{Interpretation;}\\
+ The generic standards as well as the specific functional safety standards
+and safety related regulations (e.g. Maschinenrichtlinie 2006/42/EG) are to
+be known to the SIL2 core team. The nominated staff at partners that are to
+%heinenr: The SIL2 core team and there experience, training ....shall be part of a dedicated FSM plan. (See TÜV Template example) ###
+provide domain know-how are to be suitably qualified to cover the specifics
+of the respective Use-Case.
+
+ Note that the SIL2 core team must and will rely on the partners nominations
+being reasonable for the targeted Use-Case. A formal competency register is
+provided for the SIL2 core team it is though not possible to ensure that all
+nominated engineers at partners will be registered in the competency
+register - this is at the discretion of partners and would need to be
+provided to \gls{ca} on request directly (rather than going through SIL2LinuxMP
+facilities).
+
+\textbf{Mitigation:}\\
+ Documentation of review of key documents and standards is provided in the
+repository of SIL2LinuxMP. Continuous presentations at SIL2 partners as well
+as the broader safety community ensures that the overall understanding in
+the SIL2LinuxMP core team is adequate to the target \gls{sil} (SIL2).
+
+\textbf{This needs and Ack by \gls{ca}}
+%busao: Accepted ###
+
+\subsubsection{7.2.2.5 - Hazards due to interconnected \gls{euc}}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.2.5 $]$}
+     {Hazards, hazardous situations and harmful events due to interaction
+      with other equipment or systems (installed or to be installed) of the 
+      \gls{euc} shall be considered together with other \glspl{euc} (installed or to be 
+      installed)} 
+
+\textbf{Interpretation:}\\
+ This is de-scoped for SIL2LinuxMP insofar as we can not consider risk 
+mitigation provisions that can handle interactions with unknown systems.
+It is the duty of the 
+%andi: my guess: thepartners? and/or their customers? whoever deploys teh system?
+%	that sentence needs to be completed.
+\textbf{TODO: this is to be noted in the SIL2LinuxMP safety manual}
+\textbf{This needs an Ack by \gls{ca}}
+%busao: Accepted In our opinion this applies to the integrator in a later application of SI2LinuxMP ###
+
+\subsubsection{7.2.2.6 - Documentation of concept}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.2.2.6 $]$}
+     {The information and results acquired in 7.2.2.1 to 7.2.2.5 shall be
+      documented.}
+
+\textbf{Interpretation:}\\
+ All activities containing relevant information for the overall concept
+phase shall be documented in a manner that it is readily available to all
+involved parties.
+
+\textbf{Mitigation:}\\
+ Central repository for all relevant information as well as continuous
+dissemination of information to partners.
+
+\subsection{7.3 Overall (hazard) scope definition}
+
+ The main goal of the scope definition outlined in 7.3 is not so much to
+define the system in a functional sense, but to determine the reach of hazards
+inducing events. All (implicit and explicit) interfaces to the \gls{euc} and its
+control/protection system are to be defined though with a focus on hazardous
+events and their propagation more than on physical  boundaries. Specifically,
+if a system were to permit remote updates, then the hazard boundary could
+extend to the server systems providing the update images, even if there is no
+direct and/or permanent connection - our take on 7.3 is, that this server
+would be considered within the boundaries of the system.
+
+\subsubsection{7.3.1.1 - Definition of Boundary}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.1.1 $]$}
+     {The first objective of the requirements of this subclause is to
+      determine the boundary of the \gls{euc} and the \gls{euc} control system.}
+%andi: hmmm. in earlier objectives, you cited the exact objective (e.g. in 7.2.1
+%	7.2.2.1 or 7.3.2.1), here you "only" give a summary -- I think this
+%	should be done consistently by either always citing the exact objective
+%	or always giving a summary...
+
+\textbf{Interpretation:}\\
+ SIL2Linux assumes, that the \gls{euc} and the \gls{euc} control/protection system are 
+physically unified (internal logical separation may be present)
+\footnote{See IEC~61508-4~Ed~2 3.4.1 Note 3} and utilize a common set of
+generic functionality. 
+
+\textbf{Strategy:}\\
+The boundary of the overall safety related system is defined as being the
+explicit communication/data interfaces. Implicit environmental interfaces
+(e.g. \gls{emi} or thermal radiation) are not considered with respect to the
+software (other than that protection elements for these environmental
+interfaces may also utilize the same generic functions)\footnote{Note, that
+"the same" may or may not be a common physical entity e.g. common text
+segment - separation/partitioning and or \glspl{fcu} are treated in the
+software architecture specification}.
+  
+\subsubsection{7.3.1.2 - Boundary of hazard analysis}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.1.2 $]$}
+     {The second objective of the requirements of this subclause is to
+      specify the scope of the hazard and risk analysis (for example process
+      hazards, environmental hazards, etc.).}
+
+\textbf{Interpretation:}\\
+ The scope of any hazard and risk analysis is bounded by the generic
+interfaces provided by SIL2LinuxMP. This limitation implies, that any
+deviation from specification of a function provided must be assumed to be a
+contribution to a possible hazard.
+
+\textbf{Strategy:}\\
+ If the cause of deviation from specification can not be fully mitigated in
+the context of SIL2LinuxMP provided elements - that is, that the application
+\footnote{application: task related to the \gls{euc} rather than to the \gls{eepe}
+system IEC~61508-4~Ed~2 3.2.4} either will not be affected by the deviation
+or the application level constraints in form of \glspl{sac} are provided.
+
+\subsubsection{7.3.2.1 - Definition of system boundary}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.2.1 $]$}
+     {The boundary of the \gls{euc} and the \gls{euc} control system shall be defined so
+      as to include all equipment and systems (including humans where 
+      appropriate) that are associated with relevant hazards and hazardous 
+      events.\\
+      
+      NOTE: Several iterations between overall scope definition and hazard
+      and risk analysis may be necessary.}  
+
+\textbf{Interpretation:}\\
+ For the considerations of generic components, the applications (in the sense
+of IEC~61508-4~Ed~2 3.2.4) are external "equipment" in the sense that they
+impose stress on the generic functionality and assurance must be given that
+the outputs of generic functions are correct or detectably incorrect.
+Further, any of the explicit interfaces (peripherals + \gls{ipc} in the broadest
+sense of the meaning) determine the boundary of the generic system.
+
+\textbf{Mitigation:}\\
+ Use-Cases provide a first approximation of static resources as well as
+configuration elements that are expected to interact with the generic
+elements. \glspl{drm} provide a limited behavioral model, roughly categorized by
+modes of behavior \footnote{Note, that this term is used to distinguish 
+from modes of operation IEC~61508-4~Ed~2 3.5.16}.
+
+ Each Use-Case is to define the system boundary with respect to the
+analytical scope and a basic set of \glspl{drm} providing a first behavioral model
+for analysis of transitional issues, including transition to any safe-state
+\footnote{See IEC~61508-4~Ed~2 3.1.13 safe state NOTE}.
+
+\subsubsection{7.3.2.2 - Hazard analysis scope definition}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.2.2 $]$}
+    {The physical equipment, including the \gls{euc} and the \gls{euc} control system,
+      to be included in the scope of the hazard and risk analysis shall be
+      specified.}
+
+\textbf{Interpretation:}\\
+ The physical equipment in SIL2LinuxMP corresponds with the reference systems
+provided by full partners, including all physical interfaces that are
+operationally connected (safety related or not). Human factors are though
+explicitly de-scoped with the exception of security related issues pertaining
+to data transfer and software element exchange.
+
+\textbf{Mitigation:}\\
+ The physical equipment in SIL2LinuxMP is a given and assumed to be suitable
+for purpose up to an integrity level of 2. Further constraints of the
+hardware with respect to software based monitoring needs and/or any system
+response to "going out-of-spec" (e.g. over-temperature) are assumed to be
+defined in the respective hardware manuals. Notably any mechanism available
+for diagnostic coverage and enhancement of isolation (e.g. \gls{mmu}) are assumed
+to provide the necessary hardware integrity as well as suitable systematic
+capabilities at the hardware level (\gls{fit} values and process/technology
+documentation). Any assumptions made on the hardware capabilities
+(systematic and random) are documented as assumptions for the software
+elements being analyzed. Any statement of overall safety capability is
+conditioned on the assumptions placed on the hardware and the environment.
+These assumptions are to be documented in the safety manual \footnote{See
+Annex D of IEC~61508-2/-3~Ed~2 as well as IEC~61508-7~Ed~2 C.2.10.2 for a brief
+summary}.
+
+\subsubsection{7.3.2.3 - Specified external hazard analysis events}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.2.3 $]$}
+    {The external events to be taken into account in the hazard and risk
+      analysis shall be specified.}  
+
+Note - for a hazard analysis, events can be meaningfully treated in the case
+of generic elements, for a risk analysis this is not technically doable as
+the impact of an event can not be defined out-of-context. This is "resolved"
+by bounding the overall \acrshort{sil}/\acrshort{sc} value that can be covered by SIL2LinuxMP to 
+SIL/SC 2 - any risk analysis for a deployment case that would conclude that
+a risk would exceed SIL/SC 2 would thus be out-of-scope for SIL2LinuxMP.
+
+\textbf{Interpretation:}\\
+ All divergence from specified behavior of generic functions are internal
+events. External events are all those events that are due to intended or
+foreseeable unintended service requests on the generic elements (including
+peripheral interfaces).
+
+\textbf{Mitigation:}\\
+ Given the generic nature of SIL2LinuxMP there are basically two reasonable
+sources of relevant external events:
+\begin{itemize}
+ \item Valid assumptions/domain know-how from previously developed systems
+       at full partners \footnote{See IEC~61508-1~Ed~2 7.4.1.3 Note 2}.
+ \item Generic results of explorative hazard identification methods - e.g. 
+       software \gls{hazop}.
+\end{itemize}
+The first method noted will effectively be more of a review input to
+SIL2LinuxMP, actively a generic \gls{hazop} on the Use-Case/\glspl{drm} is our primary
+methodology to identify potential hazards. This de-rating of domain know-how
+is due to all intended products exhibiting significantly new concepts at the
+design and in some cases at the high-level requirements which limits the
+applicability of assumptions based on previously developed systems.
+
+\subsubsection{7.3.2.4 - Reference equipment specification}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.2.4 $]$}
+     {The equipment and systems that are associated with the hazards and
+      hazardous events shall be specified.}
+
+\textbf{Interpretation:}\\
+ The hardware system and all peripheral connectors are to be specified
+for the reference systems along with abstract specifications of connected
+end-points \footnote{Abstract specification here refers to bandwidth, data
+item size, interrupt rate etc. rather than a particular
+sensor/actor/service.}.
+
+\textbf{This needs an ack by \gls{ca}}
+%busao: Accepted ###
+
+\textbf{Mitigation:}\\
+ For the full partner`s use-cases a reference system is provided (runnable
+hardware element). The reference system consists of:
+\begin{itemize}
+ \item A complete core-system (boot-able) suitable for execution of target
+       software elements and any analytical instrumentation.
+ \item The sensor/actor or remote services are specified in abstract terms
+       suitable for a analytical methods application on generic 
+       services/function of SIL2LinuxMP.
+ \item Specification of any constraints and/or diagnostic coverage elements
+       that mandate software attention and/or system response to allow
+       assuring operations within specification of the aggregated hardware
+       elements.
+\end{itemize}
+ All statements of hazard analysis and/or constraints (as well as inherent 
+properties assumed) refers to these specific reference system. For any
+application of results of SIL2LinuxMP to different systems an impact
+analysis as well as possibly partial re-execution of life-cycle phases is
+needed - this is though not covered by SIL2LinuxMP.
+
+ Impact analysis may be based on the safety manuals for the selected
+elements as well as the specification of the reference systems \textbf{Note,
+that it is not yet assured that the reference system specification can be made
+public though.}.
+%heinenr: How is it assured that the user is able to perform an impact analysis if the reference system specification is not public. ###
+
+\subsubsection{7.3.2.5 - Specification of relevant event types}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.2.5 $]$}
+     {The type of initiating events that need to be considered (for example
+      component failures, procedural faults, human error, dependent failure
+      mechanisms that can cause hazardous events) shall be specified.}
+
+\textbf{Interpretation:}\\
+ As is.
+
+\textbf{Mitigation:}\\
+ The event types to be considered are deduced from the Use-Case/\gls{drm} as well
+as any known/common hazard cases and hazard analysis results. Initiating 
+events are categorized not by phenomena but by mitigation type to ease
+traceability of initiating events to mitigation measures.
+
+ The event types are mapped via \gls{gsn} tree to the generic mitigation measures
+for generic elements and \glspl{sac} for any applications as well as \gls{sac}s emitted
+for procedures or the deployment environment.
+
+\subsubsection{7.3.2.6 - Documentation of findings}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.3.2.6 $]$}
+     {The information and results acquired in 7.3.2.1 to 7.3.2.5 shall be
+      documented.}
+
+\textbf{Interpretation:}\\
+ All activities containing hazard and hazard analysis related information for 
+the reference system and generic elements shall be documented in a manner that
+it is readily available to all involved parties.
+
+\textbf{Mitigation:}\\
+A central repository is used to manage all relevant information as well as for
+continuous dissemination of information to the partners. Hazard analysis
+efforts are to be managed under \gls{ccb} (see \acrshort{ci}: CMP-SIL2-\acrshort{osadl}).
+
+\subsection{7.4 Hazard and risk analysis}
+
+ 7.4 focusses on the hazard and risk analysis of the system under
+development, be it the \gls{euc} and/or \gls{euc} control/protection (\gls{euc}/CP) system. 
+While 7.3 provided the boundary for hazards that can interfere with the 
+\gls{euc}/CP, 7.4 focusses on the "internal" hazard sources - though not limited to
+technical hazards. The final goal of 7.4 is to have a statement of the
+systems risk based on the hazard analysis - for SIL2LinuxMP this is to some
+extent shifted to the deployment as the actual risk can not be determined
+given the lack of the actual system. Its replacement by the Use-Case/\gls{drm} is
+incomplete and so any results of executing 7.4 (and results of executing
+IEC~61508-3 7.4.2.13) are only valid once the actual deployment
+environment/system is known and assessed against assumptions made in the
+SIL2LinuxMP process.
+ 
+\subsubsection{7.4.1.1 - Definition of hazard scenarios}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.4.1.1 $]$}
+     {The first objective of the requirements of this subclause is to
+      determine the hazards, hazardous events and hazardous situations 
+      relating to the \gls{euc} and the \gls{euc} control system (in all modes of 
+      operation) for all reasonably foreseeable circumstances, including 
+      fault conditions and reasonably foreseeable misuse.}
+
+\textbf{Interpretation:}\\
+ In the context of SIL2LinuxMP "all reasonably foreseeable circumstances,
+including fault conditions and reasonably foreseeable misuse" are encoded in
+the Use-Case/\glspl{drm} of the full partners. 
+
+\textbf{Strategy:}\\
+ Feed 7.3/7.4 into the Use-Case/\gls{drm} specification (and/or evaluation of the
+Use-Case/\glspl{drm}). The goal is, to achieve a as-complete-as-possible coverage
+for the anticipated actual deployment cases. Ideally any real deployment
+case is a strict subset of assumptions made during Use-Case/\gls{drm}
+specification.
+
+ For SIL2LinuxMP the Use-Case/\gls{drm} is the replacement for the actual system
+in question.
+
+\textbf{This strategy needs an Ack by \gls{ca}}
+%busao: Accepted ###
+
+\subsubsection{7.4.1.2 - Determination of hazard sequences}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.4.1.2 $]$}
+     {The second objective of the requirements of this subclause is to
+      determine the event sequences leading to the hazardous events determined 
+      in 7.4.1.1.}  
+
+\textbf{Interpretation:}\\
+ The set of generic functionality, that is provided by the SIL2LinuxMP
+platform for use in safety-related software elements is to be analyzed for
+initiating events that can lead to the same "going out of spec". 
+
+\textbf{Strategy:}\\
+The strategy for handling of identified events (initiating or intermediate) 
+is to form the set of protective measures in SIL2LinuxMP and integrate them
+into technical elements, processes and procedures (\glspl{sac}). These measures (at
+all levels) - in order of precedence - are:
+\begin{itemize}
+ \item Elimination of event \footnote{See 7.4.2.2 below}
+ \item Provisions to tolerate the event while staying within spec
+ \item Detection and reaction to events
+ \item Detection and escalation of events
+ \item Implicit detection of event (e.g. by external detection in an
+       \acrshort{noom}/\acrshort{noomd} system architecture)
+ \item Procedures to manage going out of spec (practically not in scope of
+       SIL2LinuxMP as we can not make reliable statements of the specific 
+       context of developed hazardous events)
+\end{itemize}
+
+\subsubsection{7.4.1.3 - \gls{euc} risk analysis}
+
+\otquote{$[$ IEC~61508-1~Ed2,~7.4.1.3 $]$}
+      {The third objective of the requirements of this subclause is to
+      determine the \gls{euc} risks associated with the hazardous events determined 
+      in 7.4.1.1.}  
+
+Note: see the somewhat specific definition of \gls{euc} risk in IEC~61508-4~Ed~2 3.1.9
+\otquote{$[$ IEC~61508-4~Ed~2 3.1.9 $]$}
+	{risk arising from the \gls{euc} or its interaction with the \gls{euc} control system}
+
+\textbf{Interpretation:}\\
+
+The interpretation pertains to IEC~61508-4~Ed~2 3.1.9 \gls{euc} risk, rather than
+7.4.1.3 it self which is left as is with the following definition of \gls{euc}
+risk applied:
+
+\textbf{\gls{euc} risks} of systems that aggregate the \gls{euc} functionality, \gls{euc} control
+and protection functionality in a single physical system element are all risks
+arising from the interaction of \gls{euc} execution elements and any \gls{euc} control 
+respectively \gls{euc} protection elements through intended and unintended
+interfaces.
+
+\textbf{This needs an Ack by \gls{ca}}
+%busao: Accepted ###
+
+\textbf{Strategy:}\\
+ The determination of the actual risk is de-scoped in SIL2LinuxMP. This is
+due to the actual deployment system not being known. The strategic solution
+to this shortcoming is to define an upper bound on the risk reduction that
+can be claimed for a single element of SIL2LinuxMP - any deployment of
+SIL2LinuxMP then must assure, by system level analysis covering 7.4, that no
+reliance on any capability provided exceeds this boundary \footnote{This is
+in line with the model in ISO~26262-8~Ed~1~2009, Clause 12.4.2 b) "the planing 
+of qualification of a software component"}.
+
+\textbf{This strategy needs an Ack by \gls{ca}}
+%busao: Accepted ###
+
+\subsubsection{7.4.2.1 - System hazard analysis}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.1 $]$}
+    {A hazard and risk analysis shall be undertaken which shall take into
+      account information from the overall scope definition phase (see 7.3). If
+      decisions are taken at later stages in the overall, \gls{eepe} system or
+      software safety lifecycle phases that may change the basis on which the
+      earlier decisions were taken, then a further hazard and risk analysis 
+      shall be undertaken.}  
+
+\textbf{Interpretation:}\\
+ An explorative hazard analysis method as well as the use of sector specific 
+(valid) assumptions based on domain know-how, at system level shall be 
+conducted. Recording of process and rational shall be suitable for
+re-entering the analysis if later changes at the Use-Case/\gls{drm} level or 
+the specific of the actual deployment case, introduce changes affecting
+the system/hazard assumptions.
+
+\textbf{Mitigation:}\\
+ System \gls{hazop} on the Use-Case/\glspl{drm} as "virtual system" conducted/recorded
+according to an accepted methodology \footnote{e.g. Redmill: \textit{``System
+Safety \gls{hazop} and Software \gls{hazop}``}}
+
+\subsubsection{7.4.2.2 - Elimination of hazards}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.2 $]$}
+     {Consideration shall be given to the elimination or reduction of the
+      hazards.}
+
+\textbf{Interpretation:}\\
+ At the requirements and design level respectively at the level of \glspl{sac}
+elimination of hazards and/or initiating events of hazards shall be the
+highest priority mitigation.
+
+Note, that it is unclear why 7.4.2.2 states that hazard elimination is not
+within the scope of IEC~61508~Ed~2 - this is contradicted in statements in
+IEC~61508-2 7.4.7.3, IEC~61508-3 7.4.2.6 as well as explicitly noting it as
+one of the properties for tools to be considered in IEC~61508-7 Table~F.3.
+In general, certain fault classes can only be resolved by elimination (many of
+the systematic faults) and thus IEC~61508~Ed~2 clearly covers hazard elimination
+extensively.
+
+\textbf{Mitigation:}\\
+ The first opportunity for hard elimination is in the system design 
+iteration over system architecture design in the context of
+hazard initiating events.
+
+ Hazard elimination by minimizing the safety related role of elements at
+the design level \footnote{see also IEC~61508-3~Ed~2 7.4.2.6} by minimizing
+the safety related functionality of elements (e.g. by configuration).
+
+ Note, that selection is also a key procedure that has great potential in
+hazard elimination, notably with the diverse/multi-version offerings of
+FLOSS (see also the 7.X procedures)
+
+\subsubsection{7.4.2.3 - Consideration for \gls{euc} operational scenarios}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.3 $]$}
+    {The hazards, hazardous events and hazardous situations of the \gls{euc} and
+      the \gls{euc} control system shall be determined under all reasonably 
+      foreseeable circumstances (including fault conditions, reasonably 
+      foreseeable misuse and malevolent or unauthorized action). This 
+      shall include all relevant human factor issues, and shall give 
+      particular attention to abnormal or infrequent modes of operation 
+      of the \gls{euc}. If the hazard analysis identifies, that malevolent or 
+      unauthorized action, constituting a security threat, as being 
+      reasonably foreseeable, then a security threats analysis should 
+      be carried out.}  
+
+\textbf{Interpretation:}\\
+ As is.
+
+\textbf{Mitigation:}\\
+By creating a system description in form of:
+\begin{itemize}
+ \item Use-Case (focus on functional scope and overall resources), and
+ \item \glspl{drm} (focus on modes of behavior and mode transition)
+\end{itemize}
+as the basis for a system level \gls{hazop} as the first explorative method and
+assumptions based on the domain know-how of the participants. Finally 
+application sector versions of this standard may also provide relevant 
+inputs to achieving completeness with respect to foreseeable circumstances.
+
+ Note, that the \gls{hazop} in question is a unified \gls{hazop} covering safety and
+security aspects. This \gls{hazop} is extended by a set of security related
+guidewords. \footnote{see doc/other/2015-12-08\_TUEV/threat\_analysis/ for
+an overview}.
+ 
+\subsubsection{7.4.2.4 - Determine hazard event sequences}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.4 $]$}
+    {The event sequences leading to the hazardous events determined in
+      7.4.2.3 shall be determined.}
+
+\textbf{Interpretation:}\\
+ For each of the identified hazards the initiating events shall be
+determined and the propagation of the hazards or initiating events
+determined. And (addressing NOTE 1 and 2) where possible elimination (by 
+selection of alternative element/element-version, configuration of element 
+or constraints of use) shall be sought.
+
+\textbf{Mitigation:}\\
+ The key point is to determine at what point in the event sequence an
+elimination of propagation conditions or other intervention is possible
+to prevent the hazardous condition to manifest it self.
+
+ Given the complexity of the elements in question the primary analysis is at
+the defined interfaces of elements (e.g. system call interface for the
+kernel or library \gls{api} for libc, etc.) and mitigation sought at the element
+interfaces. Where this is not possible, \glspl{sac} may be imposed to, ideally
+eliminate, or if that is not possible with acceptable constraints, mitigated
+at application level.
+
+ Mitigation by modification of pre-existing elements is not intended for
+elements selected in SIL2LinuxMP.
+
+\subsubsection{7.4.2.5 - Estimation of hazard likelihood}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.5 $]$}
+    {The likelihood of the hazardous events for the conditions specified in
+      7.4.2.3 shall be evaluated.}
+
+\textbf{Interpretation:}\\
+ For each of the identified hazards a qualified estimate of the probability
+shall be evaluated or pre-defined upper bounds given.
+
+\textbf{Mitigation:}\\
+ The probability is evaluated for systematic and random conditions. 
+\begin{itemize}
+ \item For random faults the probability is determined based on the hardware
+       assumptions and the modes of behavior (from the \glspl{drm}) are used to
+       define maximum mission times (all types of SEE).
+ \item For systematic faults qualitative measures of elements are evaluated
+       to deduce an overall estimate of systematic capabilities. For
+       hardware elements this results in assumptions/requirements, for
+       software this is treated in the compliance route for IEC~61508-3 
+       7.4.2.13 for a pre-defined bounds of SC2.
+\end{itemize}
+
+Note, this is in some ways inconsistent with the SIL2LinuxMP approach of
+predominantly utilizing pre-existing elements - thus this is addressed in
+7.X - specifically 7.X.2.2.
+
+\textbf{TODO: this needs some discussion with \gls{ca} based on 7.X}
+%busao: The 7.X approach is not fully reviewed yet and is still under consideration with the Route3S approach as described in Route.pdf. It is currently understood that the definition of Route.pdf is still in evaluation. Discussion on 29.01.2016.
+
+Note: 7.4.2.5 and 7.4.2.6 really should be in reverse order her - see note on
+categories if effects at the end of 7.4.2.6.
+
+\subsubsection{7.4.2.6 - Determination of hazard consequences}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.6 $]$}
+    {The consequences associated with the hazardous events determined in
+      7.4.2.3 shall be determined.}
+
+\textbf{Interpretation:}\\
+ The consequence of hazardous events on the correctness and/or side-effects
+of generic functions shall be determined. Consequences need to be
+differentiated with respect to the potential to allow for a false-positive
+output of a safety-related dependent function.
+
+\textbf{Mitigation:}\\
+ For each of the hazards or initiating events a semi-formal analysis (e.g.
+\gls{fmea} at the interface level) for the generic element boundary towards its
+safety-related dependent function shall be conducted. The consequence of the 
+hazards or initiating events should be categorized as
+\begin{itemize}
+ \item no effect
+ \item detectable effect -$>$ \gls{sac} (e.g. mandatory defensive measures)
+ \item undetectable effect
+\end{itemize}
+
+ Any finding in the undetectable effect category needs to then be treated
+with additional care with respect to the likelihood (see 7.4.2.5 above).
+
+ The proactive measures of any findings of undetectable effect also need to
+be fed into the analysis/testing process of the specific element and/or
+functionality affected (see IEC~61508-3~Ed~2 7.4.2.13 a) specifically references
+to 7.2.2.8/7.2.2.10 and 7.4.2.13 b) and references there to all of 7.4.7) 
+\footnote{For details on the interpretation/mapping see
+pm/pm\_docs/Compliance\_Route/Route.pdf}
+
+\subsubsection{7.4.2.7 - Risk estimation for determined hazards}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.7 $]$}
+    {The \gls{euc} risk shall be evaluated, or estimated, for each determined
+      hazardous event.}
+
+\textbf{Interpretation:}\\
+ At a qualitative level the risk of hazards and initiating events in the
+context of the Use-Case/\glspl{drm} shall be determined. 
+
+\textbf{Mitigation:}\\
+ As SIL2LinuxMP is providing generic elements and the applications are only
+represented in an abstract form of Use-Case/\glspl{drm}, a final judgement of risk
+is not feasible. The prime results here would be a qualitative
+classification with respect to residual risk of element that would then be
+used during assessment of any deployment case.
+
+ The risk of a generic element can thus only be a lower-bounds of claims
+made if no additional protective measures are taken and the application it
+self is not violating any assumptions made.
+
+ These constraints will need to be included (by reference or inclusion)       
+in the element safety manual (conforming to Annex D of part 2 and 3 of
+IEC~61508~Ed~2).
+
+\subsubsection{7.4.2.8 - NOP}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.8 $]$}
+    {The requirements of 7.4.2.1 to 7.4.2.7 can be met by the application
+      of either qualitative or quantitative hazard and risk analysis techniques
+      (see IEC~61508-5).}
+
+\textbf{Interpretation:}\\
+ This is not a requirement, rather this is simply a reference to part 5
+as "qualitative or quantitative" analysis techniques effectively covers all
+possibilities. 
+
+\textbf{Mitigation:}\\
+ None - any selected hazard and risk analysis techniques satisfies this
+"requirement" - this should probably be a NOTE. 
+
+\textbf{Request formally de-scoping 7.4.2.8 as a NOP}
+%heinenr: Accepted ###
+
+\subsubsection{7.4.2.9 - NOP}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.9 $]$}
+    {The appropriateness of the techniques, and the extent to which the
+      techniques will need to be applied, will depend on a number of factors,
+      including:
+\begin{itemize}
+ \item the specific hazards and the consequences;
+ \item the complexity of the \gls{euc} and the \gls{euc} control system;
+ \item the application sector and its accepted good practices;
+ \item the legal and safety regulatory requirements;
+ \item the \gls{euc} risk;
+ \item the availability of accurate data upon which the hazard and
+             risk analysis is to be based.
+\end{itemize}
+}
+
+\textbf{Interpretation:}\\
+ This is a set of criteria that need to be applied to method selection 
+related to 7.4.2.1 to 7.4.2.7 conditioned on the properties of the element
+being analyzed.
+
+\textbf{Mitigation:}\\
+ Note, that technically no mitigation is possible as this is not a
+requirement that can be checked (other than trivially stating that it "has
+been considered"). Except for the last point noted all of the criteria noted
+would have to have been considered in 7.4.2.1-7.4.2.7 respectively depend on 
+competency (e.g. legal noted explicitly in 6.2.14 j) already).
+
+ We treat this as a set of:
+\begin{itemize}
+ \item method selection assessment criteria and
+ \item competency assessment criteria 
+\end{itemize}
+to be considered in selection.
+
+\textbf{TODO: do we need an \gls{atc}\_methods ? probably...}
+
+\textbf{Request formally de-scoping 7.4.2.9 as a non-requirement if covered
+        by method selection}
+%heinenr: Accepted ###
+
+\subsubsection{7.4.2.10 - Specific per hazard documentation demands}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.10 $]$}
+{The hazard and risk analysis shall consider the following:
+\begin{itemize}
+  \item each determined hazardous event and the components that
+              contribute to it;
+  \item the consequences and likelihood of the event sequences with
+              which each hazardous event is associated;
+  \item the tolerable risk for each hazardous event;
+  \item the measures taken to reduce or remove hazards and risks;
+  \item the assumptions made during the analysis of the risks,
+              including the estimated demand rates and equipment failure
+              rates;
+  \item any credit taken for operational constraints or human
+              intervention shall be detailed.
+\end{itemize}
+}
+
+\textbf{Interpretation:}\\
+ As is. 
+
+\textbf{Mitigation:}\\
+ 7.4.2.10 shall be considered when defining the information being gathered
+for the element/element-function analysis (e.g. \gls{hazop} or \gls{fmea}) and
+documented in the context of the analysis.
+
+ These aspects respectively specific informations shall be collected in a
+structured way (e.g. as a \gls{gsn}) to allow effective impact analysis as well
+as assessment of the generic qualification argument for any later specific
+deployment case.
+
+ The recording of the above considerations shall be included (by reference
+or inclusion) in the element safety manual (conforming to Annex D of part
+2 and 3 of IEC~61508~Ed~2).
+
+\subsubsection{7.4.2.11 - Documentation of hazard and risk analysis findings}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.11 $]$}
+     {The information and results that constitute the hazard and risk
+      analysis shall be documented.}  
+
+\textbf{Interpretation:}\\
+ All activities generating relevant information for the hazard analysis
+phase shall be documented in a manner that it is readily available to all
+involved parties and can be traced to the specific methods. All informations
+shall be structured in a manner ensuring, that the expected iteration between
+hazard analysis and element selection/configuration can be effectively
+conducted.
+
+\textbf{Mitigation:}\\
+ Central repository for all relevant information as well as continuous
+dissemination of information to partners in form of specific workshops
+and/or topic sessions. Coordination of record formats (e.g. templates)
+to ensure that a consistent view of internally generated hazard related
+information and inputs from partners is achieved.
+
+ The specific process for hazard analysis shall be recorded in a working
+instruction allowing to reproduce (or at least retrace) results and the
+rational for these results (arguments/evidence).
+
+\subsubsection{7.4.2.12 - Hazard information retention}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.4.2.12 $]$}
+     {The information and results that constitute the hazard and risk
+      analysis shall be maintained for the \gls{euc} and the \gls{euc} control system
+      throughout the overall safety lifecycle, from the hazard and risk analysis
+      phase to the decommissioning or disposal phase.}
+
+\textbf{Interpretation:}\\
+ The generic analysis data and process specification shall be made available
+in a form and format (long term readability) so that any deployment of the
+SIL2LinuxMP elements can maintain the hazard analysis over the life-time of
+the system.
+
+\textbf{Mitigation:}\\
+ Records, as required in 7.4.2.11, shall be included (by reference or
+inclusion) in the final \gls{cdp}. All relevant material shall be in text based
+format sources, so as to ensure that there are no specific tool dependency to
+access them (e.g. readable content and meta-information as in .tex). This
+also shall apply to images as far as possible, where this is not possible
+formats that are suitably well specified shall be in use (e.g. png
+\footnote{see http://www.w3.org/TR/PNG/ for the format specification}
+
+\subsection{7.5 Overall safety requirements}
+
+ In this phase, the global safety targets of the system are claimed. In the
+case of a generic platform this is a set of functional claims and bounds on
+the integrity made for these functionality conditioned on a set of
+assumptions and constraints. 
+
+\subsubsection{7.5.1 - Development of overall safety requirements}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.1 $]$}
+     {The objective of the requirements of this subclause is to develop the
+      specification for the overall safety requirements, in terms of the overall
+      safety functions requirements and overall safety integrity requirements, 
+      for the \gls{eepe} safety-related systems and other risk reduction measures, 
+      in order to achieve the required functional safety.}  
+
+\textbf{TODO: clarify what the intent of the NOTE in 7.5.1 is - this seems
+        like it should be in 7.4 but not here - don't get it}
+%busao: We assume the same. ###
+
+\textbf{Interpretation:}\\
+ The overall generic functions requirements are to be developed under the
+assumption of a bounded overall safety integrity requirements/systematic
+capability in order to achieve the required functional safety at system
+level.
+
+NOTE: Other risk reduction measures are not in scope here though they may
+     be invoked in any of the specific deployment cases, resulting in some
+     level of relaxation of constraints/assumptions imposed.
+
+\textbf{Strategy:}\\
+ The overall safety-related requirements at system level are derived from a set
+of Use-Cases/\glspl{drm} and then consolidated to a common reduced (minimal) set.
+This set is then mapped against applicable standards to provide a well
+defined and consistent subset at the functional level - this implies that 
+functions could be included that are not directly derived from any of the
+Use-Cases/\glspl{drm} if it is found that the reduced combination would be "unusual".
+
+ Constraints and assumptions are recorded in a structured manner so as to
+allow for the generic platform argument (effectively some sort of \gls{cae}) to
+be evaluated in the specific context of the deployment case later.
+
+\subsubsection{7.5.2.1 - Define a set of overall safety functions}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.1 $]$}
+     {A set of all necessary overall safety functions shall be developed
+      based on the hazardous events derived from the hazard and risk analysis.
+      This shall constitute the specification for the overall safety functions
+      requirements.}
+
+\textbf{Interpretation:}\\
+ As is.
+
+ "Overall" refers here to technology independence and this also is the
+ guide for the level of abstraction/detail - see NOTE2.
+
+ An example for a generic hazard and its associate safety function might be
+ "prevent loss of logical isolation of unrelated functions" (see EXAMPLE in
+ 7.5.1)
+
+ on NOTE1 does not seem consistent with practice of joining hazard mitigations
+       where possible (e.g. at the ET/ESD level) there is no reason why each
+       hazard would have to have a separate mitigation (e.g. NooM can cover
+       sets of hazards in many systems).
+
+\textbf{Mitigation:}\\
+ The identified overall safety functions and the derived overall safety
+functional requirements shall be established in the context of the
+individual Use-Case/\gls{drm}. In a second step these safety functional
+requirements shall be consolidated (ideally to a coherent Use-case
+independent set and the Use-Case/\gls{drm} specific sets). Depending on the level
+of achievable consolidation the safety functional requirements specification
+for SIL2LinuxMP may be a single generic specification or may need
+differentiation into specific profiles.
+
+NOTE: The respective domain specific IEC~61508 derivations may help in the
+      definition of profiles respectively the common cut set.
+
+\subsubsection{7.5.2.2 - System security requirements specification}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.2 $]$}
+     {If security threats have been identified, then a vulnerability
+      analysis should be undertaken in order to specify security requirements.}
+
+\textbf{Interpretation:}\\
+ 7.4.2.3 mandates a security risks analysis is to be done if a security
+threat is identified, given that it is asking for risk a vulnerability
+analysis would have to have been done in the context of 7.4.2.3 not here.
+
+\textbf{Mitigation:}\\
+ A suitable \gls{pp} for the respective domain and/or some of the generic PPs
+(e.g. generic \gls{skpp}, or specific \gls{capp}/\gls{lspp}/\gls{rbacpp}) might be suitable
+%busao: Glossary (\gls{ca}PP/\gls{lspp}/\gls{rbacpp})
+targets as SIL2LinuxMP is a generic component and thus, just like with
+\gls{sil}/\gls{sc} rather than assessing the specific capabilities we need to bound the
+capabilities to a specific level (EAL in this case).
+
+ Note, though that a full treatment of security is out of scope of
+SIL2LinuxMP and at this point we are treating it more as "try not to create
+a conflict with security methods" than a stringent security policy.
+
+\textbf{TODO: treatment of security really needs to be discussed with \gls{ca}}
+%andi: shouldn't security issues result in at least one \gls{sac} as well?
+%busao: The approach as described within .\doc\other\2015-12-08_TueV\threat_analysis\slides.pdf is reasonable for the DUT.
+
+\subsubsection{7.5.2.3 - Setting per function integrity target}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.3 $]$}
+     {For each overall safety function, a target safety integrity
+      requirement shall be determined that will result in the tolerable risk 
+      being met. Each requirement may be determined in a quantitative and/or
+      qualitative manner. This shall constitute the specification for the 
+      overall safety integrity requirements.}
+
+\textbf{Interpretation:}\\
+ As SIL2LinuxMP is a generic platform the integrity targets/systematic
+capability claimed is not directly derived from the system hazards rather
+the maximum upper bounds of the integrity/systematic capability that can be
+claimed for any safety-related dependent function is defined to be SIL2/SC2.
+
+\textbf{Mitigation:}\\
+ All generic functions that are designated for use in safety-related
+dependent functions and/or configuration of safety related system
+functionality are bounded by SIL2/SC2.
+
+ The question of other risk reductions respectively of reducing the
+consequence of hazards identified is out of scope of SIL2LinuxMP and thus we
+can only focus on the reduction of frequency/probability but not directly
+impact the severity consequence. Further the question of any other sources of
+hazards is not addressed as the specific context is not known, this is
+delegated to the actual deployment case, where the effective overall hazard
+exposure would need to be addressed in the specific system context.
+
+\textbf{TODO: This needs an ack by \gls{ca}}
+%busao: Accepted ###
+
+\subsubsection{7.5.2.4 - Overall bounds on SIL/SC}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.4 $]$}
+     {The overall safety integrity requirements shall be specified in terms
+      of either
+\begin{itemize}
+ \item the risk reduction required to achieve the tolerable risk, or
+ \item the tolerable hazardous event rate so as to meet the tolerable
+             risk.
+\end{itemize}
+}
+
+\textbf{Interpretation:}\\
+ SIL2LinuxMP is a generic platform so the question of tolerable hazardous
+event rate can not be answered without knowing the specific context and the
+specific severity of the hazard. Likewise the risk reductions needed to
+achieve tolerable risk in a system are not generic. For SIL2LinuxMP this
+requirement is completely rewritten to:
+
+The overall upper bounds of safety integrity requirements/systematic
+capability that can be claimed for any safety-related dependent function
+shall be less than or equal to the target integrity/systematic capability
+of SIL2LinuxMP - SIL2/SC2.
+
+\textbf{Mitigation:}\\
+ Defined upper bounds of integrity/systematic capability that can be claimed
+for the overall safety related system utilizing SIL2LinuxMP shall be bounded
+to SIL2/SC2.
+
+NOTE: For the software elements of SIL2LinuxMP and assessment of non-compliant
+development (IEC~61508-3~Ed~2 7.4.2.12 Route $3_S$) is used as primary
+mitigation approach - for details see the compliance route mapping for part
+3. For any bespoke elements a conformant development is proposed. The use of
+any proven-in-use type arguments, that is based on field data only is not
+intended as a main source of assurance. For hardware elements a conformance
+to SIL2 is assumed as a prerequisite \footnote{For any practical hardware
+SIL2 demands will also emit some dependent requirements on the software e.g.
+to achieve suitable diagnostic coverage}.
+
+\textbf{TODO: this needs an ack by \gls{ca}}
+%busao: Accepted ###
+
+\subsubsection{7.5.2.5 - Risk threshold for SIL/SC requirement}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.5 $]$}
+     {If, in assessing the \gls{euc} risk, the average frequency of dangerous
+      failures of a single \gls{euc} control system function is claimed as being 
+      lower than $10^{-5}$ dangerous failures per hour then the \gls{euc} control
+      system shall be considered to be a safety-related control system subject 
+      to the requirements of this standard.}
+
+\textbf{Interpretation:}\\
+If the average frequency of dangerous failures of a single dependent 
+function is claimed as being lower than $10^{-5}$ dangerous failures per 
+hour then the system providing the generic function shall be considered 
+to be a safety-related control system subject to the requirements of this 
+standard.
+
+\textbf{Mitigation:}\\
+ SIL2LinuxMP based systems are considered to be safety-related and are to
+conform to the requirements of IEC~61508~Ed~2.
+
+\subsubsection{7.5.2.6 - NA - non-safety related control/protection system}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.6 $]$}
+     {Where failures of the \gls{euc} control system place a demand on one or more
+      \gls{eepe} safety-related systems and/or other risk reduction measures, and
+      where the intention is not to designate the \gls{euc} control system as a
+      safety-related system, the following requirements shall apply:...}
+
+\textbf{Interpretation:}\\
+ This does not apply to SIL2LinuxMP which is considered to be a safety
+related system - see 7.5.2.5
+
+\textbf{Mitigation:}\\
+ de-scope for SIL2LinuxMP
+
+\textbf{TODO: request formal de-scoping of 7.5.2.6 for SIL2LinuxMP}
+
+\subsubsection{7.5.2.7 - Safety related control/protection system}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.5.2.7 $]$}
+	{If the requirements of 7.5.2.6 a) to d) inclusive cannot be met,
+        then the \gls{euc} control system shall be designated as a safety-related
+        system. The safety integrity level of functions of the \gls{euc} control
+        system shall be determined by the rate of dangerous failure that 
+        is claimed for the \gls{euc} control system in accordance with Table 3 
+        (see Note 3 of 7.6.2.9). In such cases, the requirements in this 
+        standard, relevant to the allocated safety integrity level, shall 
+        apply to the \gls{euc} control system.}
+
+Note that they only refer to the "the rate of dangerous failure" but not the
+systematic capabilities \textbf{cut\&past bug from Ed 1 ?}.
+
+\textbf{Interpretation:}\\
+ As is.
+
+\textbf{Mitigation:}\\
+ Any system utilizing SIL2LinuxMP is designated as a safety-related system
+with a maximum support bounds of \gls{sil}/\gls{sc} that can be claimed of SIL2/SC2
+provided that all the constraints/assumptions are met.
+
+\subsection{7.6 Overall safety requirements allocation}
+
+ The intent here is to have a developed, technology independent, set of
+system level or overall safety functional requirements and
+integrity/systematic capability requirements and then enter into allocation
+to hardware and software. While this is always a phase of significant
+iteration/trade-off in system development, it is even more coupled if
+pre-existing component candidates with limited flexibility are to be the
+technical basis. Thus the requirements of 7.6 "Overall safety requirements
+allocation" which focusses on the technical safety functions to hardware and
+software elements, their interdependencies and resulting constraints, must
+be conducted in a tight-loop iteration with 7.X "\gls{eepe} safety-related
+software element selection" while emitting \glspl{sac} on the hardware elements.
+
+ While the focus in SIL2LinuxMP is on the provision of generic software
+elements, it is not possible to neglect the specifics of the hardware
+elements. In part any reasonable hardware assumptions will mandate some level
+of mitigation by diagnostics implemented in software and constraints on the
+level of independence that can be made on software and hardware elements.
+
+ The basis for some of the hardware related decisions are thus the reference
+systems of the full partners - it is thus not possible to generalize the
+strategies and mitigations of 7.6 completely - any deployment will need to
+re-open 7.6 and verify that the assumptions and constraints as well as the
+satisfaction of requirements that the hardware emitted on software elements
+holds for the specific case.
+
+ Note, that 7.X is titled "\gls{eepe} safety-related software element selection"
+to make it clear that the focus has been placed on software element
+selection and that this is not a fully generic approach (yet).
+
+ While IEC~61508~Ed~2 is covering safety-related systems both at the hardware
+and software level, the focus in this mapping interpretation is somewhat
+slanted towards software issues. It is the expressed intent of SIL2Linux to 
+cover those systems that would utilize pre-existing software as a prime or 
+prominent set of elements - thus while some statements might not explicitly
+mention hardware issues these are implied in all statements here.
+
+\subsubsection{7.6.1.1 - Allocation to \gls{eepe} systems}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.1.1 $]$}
+{The first objective of the requirements of this subclause is to
+allocate the overall safety functions, contained in the specification for
+the overall safety requirements (both the overall safety functions
+requirements and the overall safety integrity requirements), to the
+designated \gls{eepe} safety-related systems and other risk reduction measures.}
+
+\textbf{Interpretation:}\\
+ SIL2LinuxMP strives for SIL2/SC2 at the system level whereby the system is
+a single physical system comprised of the \gls{euc} control/protection system in a
+1oo1D architecture (hardware). As SIL2LinuxMP is assuming a multicore
+%busao: Is this inteded to be a 1oo1D architecture or will redundancy be supported as well? ###
+hardware and depends in part of the replicated structures in this hardware
+as well as isolation (fault containment) capabilities of such a hardware,
+the intention is to treat the partially isolated computing resources ("containers")
+as the designated \gls{eepe} safety-related systems to which allocation of
+safety requirements is to take place.
+
+\textbf{Strategy:}\\
+ There are two highly interrelated aspects of allocation to be considered:
+\begin{itemize}
+ \item Allocation of safety requirements to ideal containers (as \glspl{fcu}
+       (\gls{hw}/\gls{sw}))
+ \item Assessment of actual dependencies and level of isolation between 
+       containers with respect to \gls{ie} of potential hazards.
+\end{itemize}
+ These two aspects, while interrelated can be developed as a hierarchy of
+mitigation potentials and then - driven by the Use-Case/\glspl{drm} - selected
+along with the actual element realizing these potentials as actual
+capabilities with their specific constraints and assumptions.
+
+ The first level allocation thus is at the level of potentials, resulting in
+a conceptually sound design (system architecture $\rightarrow$ system software
+architecture) from which element potentials can then be allocated resulting
+in the effective element requirements as a subset of their actual functional
+capabilities.
+
+\subsubsection{7.6.2.1 - Designated safety-related systems definition}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.1 $]$}
+     {The designated safety-related systems that are to be used to achieve
+      the required functional safety shall be specified. The tolerable risk 
+      may be met by
+\begin{itemize}
+ \item \gls{eepe} safety-related systems; and/or
+ \item other risk reduction measures.
+\end{itemize}
+
+     NOTE This standard is applicable only if the tolerable risk is met at
+      least in part by an \gls{eepe} safety-related system.}
+
+\textbf{Interpretation:}\\
+The designated safety-related systems that are to be used to achieve
+the required functional safety shall be specified. The tolerable risk 
+are to be met by the \gls{eepe} safety-related systems.
+
+NOTE1: The \gls{euc}, \gls{euc} control/protection system can be realized in part or in
+       whole by one or more \gls{eepe} safety-related systems.
+
+NOTE2: Other risk reduction measures may constitute part of the environment
+       assumption/constraints and may influence the assessment of
+       hazards/risks but are not an integral part of SIL2LinuxMP it self.
+
+\textbf{Mitigation:}\\
+ The multicore processor system with the integrated generic SIL2LinuxMP core
+facilities constitute the designated safety-related systems. Any assumptions
+made with respect to other risk reduction measures are to be documented in
+the element safety manual.
+
+\textbf{TODO: this needs an ack from \gls{ca} as the role of other risk reduction
+        measures is significantly changed by this interpretation.}
+%busao: Accepted ###
+
+\subsubsection{7.6.2.2 - Consideration of skills and resources}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.2 $]$}
+     {In allocating overall safety functions to the designated \gls{eepe}
+      safety-related systems and other risk reduction measures, the skills and
+      resources available during all phases of the overall safety lifecycle 
+      shall be considered.}  
+
+\textbf{Interpretation:}\\
+ As is.
+
+\textbf{Mitigation:}
+ TODO
+%busao: TODO - no mitigation defined.
+
+\subsubsection{7.6.2.3 - Safety function to element mapping}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.3 $]$}
+     {Each overall safety function, with its associated overall safety
+      integrity requirement developed according to 7.5, shall be allocated 
+      to one or more of the designated \gls{eepe} safety-related systems and/or
+      other risk reduction measures, so that the tolerable risk for the
+      safety function is achieved. This allocation is iterative, and if it
+      is found that the tolerable risk cannot be achieved, then the 
+      specifications for the \gls{euc} control system, the designated \gls{eepe} 
+      safety-related systems and the other risk reduction measures shall
+      be modified and the allocation repeated.}
+
+\textbf{Interpretation:}
+ Each overall safety function, with its associated overall safety integrity 
+bounds developed according to 7.5, shall be allocated to one or more of the
+designated safety-related systems elements and/or \glspl{sac} (which may 
+include other risk reduction measures e.g. \gls{iwdt}), so that the tolerable
+risk for the safety function is achieved. This allocation is iterative,
+and if it is found that the tolerable risk cannot be achieved, then the 
+specifications for the \gls{euc} control system, the designated safety-related 
+system element and/or \glspl{sac} shall be modified and the allocation repeated.
+
+NOTE1: specifically any assumptions with respect to independence and
+       non-interference made during allocation shall be recorded in
+       sufficient detail to allow detection of any violation of assumptions
+       in later phases.
+
+NOTE2: As SIL2LinuxMP is targeting generic functionality risk reduction,
+       technically this can only be achieved by reduction of the 
+       frequency/likelihood of the hazardous/initiating event but not by
+       reduction of the consequences that are out of scope of SIL2LinuxMP.
+       However, the reduction potential of consequences in the context of 
+       deployment scenarios shall still have precedence over reduction of
+       likelihood.
+
+\textbf{Mitigation:}\\
+ During the allocation phase the first consolidated preliminary architecture
+shall be developed that maps all designated safety-related system elements
+and interfaces between the same. The level of logical isolation assumed
+shall be specified. This process is an iterative process that is based on 
+assumptions and constraints for each of the designated safety-related system
+elements and the safety-related dependent functions permitted for these
+elements (derived from the Use-Case/\gls{drm} applications broken down into
+functional requirements they emit on underlying elements).
+
+ For each of the designated safety-related system elements the assumptions
+and constraints shall be documented and included as part of the \gls{atc} to be
+verified in the respective element \gls{ar}.
+
+ Mitigations, notably diagnostic coverage, for designated safety-related
+system elements shall be tabulated in a way that common mitigations (and
+thus potential \glspl{ccf}) are clearly visible.
+
+\textbf{TODO: this needs some discussion with \gls{ca} based on 7.X and multicore
+              assumptions.}
+%busao: To be discussed on 11.3.2016
+
+\subsubsection{7.6.2.4 - Completeness of target failure measure allocation}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.4 $]$}
+     {The allocation indicated in 7.6.2.3 shall be done in such a way that
+      all overall safety functions are allocated and target failure measures 
+      are defined for each safety function (subject to the requirements 
+      specified in 7.6.2.10).}
+
+\textbf{Interpretation:}\\
+ The allocation of safety functions shall be complete with respect to the
+mapping to its logical position within the overall architecture and with
+respect to the upper bounds on target failure measures that may be claimed
+for any safety-related dependent function.
+
+\textbf{Mitigation:}\\
+ For all functionality intended for utilization in safety-related dependent
+functions the target failure measures are set as a predetermined upper bounds
+on the average frequency of a dangerous failure of the safety-related
+dependent function $[h^{-1}]$ for continuous mode of operation, conforming
+to SIL2/SC2. A continuous mode of operation is assumed (see 7.6.2.5 below).
+
+\textbf{TODO: 7.6.2.4/5 probably should be joined as they are really
+        addressing the same thing here - 7.6.2.5 is technically a
+        subrequirement of 7.6.2.4.}
+
+\textbf{TODO: request joining of 7.6.2.4/5}
+%busao: To be discussed.
+
+\subsubsection{7.6.2.5 - Consideration of modes}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.5 $]$}
+     {The safety integrity requirements for each safety function shall be
+      specified in terms of either.
+	\begin{itemize}
+	 \item the average probability of a dangerous failure on demand of
+             the safety function, for a low demand mode of operation, or
+	 \item the average frequency of a dangerous failure of the safety
+             function $[h^{-1}]$ for a high demand or a continuous mode
+             of operation.
+	\end{itemize}
+}
+
+
+\textbf{Interpretation:}\\
+The safety integrity requirements for each safety function shall be
+specified in terms of either:
+
+\begin{itemize}
+ \item the average frequency of a dangerous failure of the safety
+       function $[h^{-1}]$ for a high demand or a continuous mode
+       of operation,or.
+ \item the average probability of a dangerous failure on demand of
+       the safety function, for a low demand mode of operation, if
+       the function can not be converted to a continuous mode of
+       operation at the design level.
+\end{itemize}
+
+NOTE: Any low-demand mode safety-related generic function is currently seen
+      to be problematic unless they can be shown to be independent of
+      non-redundant generic software elements (e.g. an independent thermal
+      shutdown circuit or the like).
+
+\textbf{Mitigation:}\\
+ All safety-related generic functions are currently assumed to be utilized 
+in a continuous mode of operation and thus appropriate measures for average 
+failure rates/likelihood is assumed.
+
+ If any safety-related dependent function is categorized as low-demand mode
+then it shall be verified that no generic function is used that is not also
+in use for a continuous mode function. If this does not hold, then 
+\begin{itemize}
+ \item a redesign shall be the first mitigation, or
+ \item if this is not feasible, runtime-tests for the generic function shall
+       be provided so that the generic function is converted to a continuous 
+       mode of operation.
+\end{itemize}
+
+ The treatment of any generic safety-related functions where neither of these
+two approaches is possible are an open issue at this point (e.g. panic()
+in the Linux kernel).
+
+See also 7.5.2.3 above.
+
+\textbf{TODO: resolve low-demand function handling}
+%busao: Issue needs to be understood.
+
+\textbf{TODO: This needs an ack by \gls{ca}}
+%busao: To be discussed on 11.3.2016
+
+\subsubsection{7.6.2.6 - Suitability of allocation techniques}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.6 $]$}
+     {The allocation of the safety integrity requirements shall be carried
+      out using appropriate techniques for the combination of probabilities.}  
+
+\textbf{Interpretation:}\\
+ As is.
+
+\textbf{Mitigation:}\\
+ For the treatment of systematic capabilities, the first level of analysis
+is a \gls{hazop} on Use-Case/\glspl{drm} paired with an interface level \gls{fmea}. As the
+quantification of systematic failure rates is not feasible, probabilistic
+methods notably \gls{pra} \footnote{see \acrshort{nasa} SP-2011-3421 "Probabilistic Risk
+Assessment Procedures Guide for \acrshort{nasa} Managers and Practitioners" in
+conjunction with \acrshort{nasa} SP-2009-569 "Bayesian Inference for \gls{nasa} Probabilistic
+Risk and Reliability Analysis"} are presently the envisioned methods.
+
+NOTE1: see IEC~61508-5 A.5.4 notably 4) and 5) as well as 7.6.2.7/8 below
+       as SIL2LinuxMP, by definition, contains the kernel as system level \gls{ccf}.
+  
+NOTE2: \gls{sil}/\gls{sc} decompositions invoking IEC~61508-3~Ed~2 7.4.2.10/11 at the level
+       of safety-related dependent functions are not intended for SIL2LinuxMP
+       and any such de-composition would need to exclude the kernel level 
+       functionality (or come up with something real nifty...)
+
+NOTE3: A prime requirement on any of the applied methods is, that the results
+       can be readily re-assessed in the context of the final deployment
+       case. SIL2LinuxMP is targeting generic functionality and thus there
+       is a high probability that the analysis carried out by any method is 
+       incomplete with respect to the specifics of an actual deployment
+       case.
+
+For details of intended methods see the respective method section below, for
+an overview of method flow see the introduction section of this document.
+
+\textbf{TODO: fit in the overall methods into the big-picture once its
+        consolidated}
+
+\textbf{TODO: pending approval of overall method-set and flow by \gls{ca} once the
+        overall method-set is consolidated}
+%busao: To be discussed on 11.3.2016
+
+\subsubsection{7.6.2.7 - Element independence requirements}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.7 $]$}
+     {The allocation shall proceed taking into account the possibility of
+      common cause failures. If the \gls{euc} control system, \gls{eepe} safety-related
+      systems and other risk reduction measures are to be treated as 
+      independent for the allocation, they shall:
+\begin{itemize}
+ \item be independent such that the likelihood of simultaneous
+             failures between two or more of these \textbf{different systems 
+             or measures} is sufficiently low in relation to the required 
+             safety integrity;
+ \item be functionally diverse (i.e. use totally different approaches 
+             to achieve the same results);
+ \item be based on diverse technologies (i.e. use different types of
+             equipment to achieve the same results);
+ \item not share common parts, services or support systems (for
+             example power supplies) whose failure could result in a
+             dangerous mode of failure of all systems;
+ \item not share common operational, maintenance or test procedures.
+\end{itemize}
+
+ Within common cause analysis, limiting and constraint conditions for the
+realization of \gls{eepe} safety-related systems such as the aspect of necessary
+separation of different channels of an \gls{eepe} system, subsystem or element,
+for example by space, shall be checked this may not allow for example for
+two channels/microprocessors on one board or for on-chip redundancy (see IEC~61508-2, Annex~E).}
+
+\textbf{Interpretation:}\\
+ Given these requirements of independence we do not see that any generic
+component of SIL2LinuxMP can be treated as entirely independent and thus the
+overall process outlined in the introduction section, was conceived with 
+dependencies in mind.
+
+At a formal level 7.6.2.7 is thus not satisfied by SIL2LinuxMP or any of its
+generic and safety-related dependent functions \footnote{Given the
+requirements for independence noted here, we believe that no safety related
+system utilizing an \gls{os} that provides more than a single safety-related
+function could satisfy 7.6.2.7.}.
+
+\textbf{Mitigation:}\\
+ All safety related functions (generic and dependent) need to consider 
+dependencies of generic functions.
+
+ The first level of dependency treatment is by creating a hierarchy of
+potential mitigation capabilities of candidate elements (e.g. as \gls{gsn} tree)
+allowing to detect and manage dependencies on mitigation contributions.
+ A second high-level dependency treatment is at the level of Use-Case/\gls{drm}
+based \gls{hazop} and interface-\gls{fmea} with the express requirement to flag any
+mitigations that are shared. 
+ Finally the aggregate of mitigation measures developed into a set of
+partitioned services aggregated in the overall system architecture (with
+defined interconnections) is treated as a dependent set of measures in the
+context of \gls{lopa} on the preliminary architecture.
+
+\textbf{TODO: common cause treatment at the \gls{sac} level will be needed}
+
+\textbf{TODO: treatment at the method level is not resolved yet}
+%busao: TODO
+
+\subsubsection{7.6.2.8 - \gls{ccf} treatment at the allocation level}
+
+\otquote{$[$ IEC~61508-1~Ed~2,~7.6.2.8 $]$}
+     {If not all of the requirements in 7.6.2.7 can be met then the \gls{eepe}
+        safety-related systems and the other risk reduction measures shall not
+        be treated as independent for the purposes of the safety allocation. 
+        Instead, the allocation shall take into account relevant common cause 
+        failures between the \gls{euc} control system, the \gls{eepe} safety-related 
+        systems and the other risk reduction measures.}  
+
+\textbf{Interpretation:}\\
+ As is.
+
+\textbf{Mitigation:}\\
+ \gls{ccf} treatment is aggravated by the fact that systematic capabilities can not
+be numerically specified and thus "trivial" treatment of \glspl{ccf} by FT/ESD/ET
+methods at the numeric level is not feasible. The treatment of dependency
+thus needs to resort to probabilistic methods with respect to state of
+knowledge. For this we propose the utilization of \gls{ridm} in combination with
+\gls{pra} \footnote{see SP-2011-3421 specifically Chapter 7 "Modeling and
+Quantification of Common Cause Failures" in conjunction with Chapter 9 
+"Software Risk Assessment"}. The treatment of systematic capabilities in
+SIL2LinuxMP is where we see the greatest divergence from traditional safety
+related systems treatment.
+ 
+\textbf{TODO: this mitigation is not yet completely developed and will need
+        refinement based on the specific definition of involved methods}
+
+\textbf{TODO: A principle acceptance of the method flow as well as the 
+        principle acceptance of suitability of proposed method set 
+        by \gls{ca} is needed before we can finally endorse this approach}
+%busao: To be discussed on 11.3.2016.

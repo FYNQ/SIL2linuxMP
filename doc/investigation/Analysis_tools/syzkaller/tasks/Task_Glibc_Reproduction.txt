@@ -1,0 +1,15 @@
+What: Assess a set of known syzkaller bugs that are reproducible
+      in the raw (assembler) form by means of high-level (user
+      space) API in glibc. Notably any such execution would be
+      run as user and as root (which may make a difference in 
+      as well) and the cases that are rejected within glibc
+      recorded as well as any alteration of parameters that glibc
+      may conduct in case the system call is still executed but
+      shows no effect.
+Who: Philipp
+Prerequisites: A set of randomly selected reproducible syzkaller
+               bugs. Random selection is important for statistica
+               evaluation and reproducibility is crucial due to
+               non -> hard to reproduce syzkaller findings may
+               also depending on timing issues in some cases which
+               would not be given in the case of high-level wrapping. 

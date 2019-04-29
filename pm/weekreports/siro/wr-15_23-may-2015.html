@@ -1,0 +1,453 @@
+Thu May 14
+=============
+
+Downloaded the "correct" git tree
+
+Works with the very same script code. 
+
+Separate plots for major releases
+
+General naming convention: MAJOR.MIN.REL.EXTRA
+
+For 2.6:
+* -rcN get different colors
+* ignore MAJOR and MINOR
+* Y-axis is REL.EXTRA
+* REL range 12.0 - 39.4, i.e.
+
+This code does it:
+
+>>> tmplist = [x for x in rawlist if '2.6.16' in x[3]] 
+
+tmplist = [[2006, 3, 79, 'v2.6.16'], [2006, 1, 17, 'v2.6.16-rc1'], ..., [2007, 11, 306, 'v2.6.16.57-rc1'], [2008, 1, 6, 'v2.6.16.58'], [2008, 1, 6, 'v2.6.16.58-rc1'], ...
+
+<for i, v in enumerate(tmplist):
+	# filter out any trailing "-rcN" tag from release number
+	rel = float(re.split('-', re.split('\.', tmplist[i][3])[2])[0])
+	try:
+		# do we have an extra version number?
+		extra = re.split('\.', re.split('\.', tmplist[i][3])[3])[0]
+	except IndexError:
+	 rel += 0.0
+	else:
+		 # filter out any trailing "-rcN" tag from extra version number
+		 extra = re.split('-', extra)[0]
+		 rel += float(extra) / 100.0
+
+	print rel
+
+Friday May 15
+
+Customization of the axis ranges, axis labels, and plot title, as well as many
+ other features such as xtics and ytics:
+
+See "http://people.duke.edu/~hpgavin/gnuplot.html" in
+"4.2 Set Command Customization"
+
+Generating "grid" line plot for long-term releases
+
+Specifying xtics/ytics labels from gnuplot 4.2 manual.
+
+## and special "grid-lines" for long-term releases
+#g('set style arrow 1 nohead lc rgb "gray"')
+#g('set arrow from 0,16.0 to 3700,16.0 as 1')
+#g('set arrow from 0,27.0 to 3700,27.0 as 1')
+#g('set arrow from 0,32.0 to 3700,32.0 as 1')
+#g('set arrow from 0,34.0 to 3700,34.0 as 1')
+
+* Adding arrows and labels for long-term releases
+* Adding grid lines against long-term release numbers to facilitate viewing the 
+plot data
+* Specifing xtics in years and ytics in Linux versioning numbers
+* Changing default output from clumsy png to postscript
+
+May 19: Learning Coccinele
+
+https://lwn.net/Articles/315686/
+
+* Coccinelle is a tool to automatically analyze and rewrite C code.
+* it is aware of the structure of the C language
+and can make much more complex changes than are possible with pure
+string processing. 
+* The input to the tool is the file(s) to be changed and a "semantic patch,"
+written in SmPL (Semantic Patch Language). SmPL looks a like a unified
+diff (a patch) with some C-like declarations mixed in. 
+* The Coccinelle binary is called
+spatch. << In ubuntu, install with: >>
+
+	$ sudo apt-get install coccinelle
+
+* Example 1:
+
+	$ cat stest.c
+
+	#include <alloca.h>
+
+	int main(int argc, char *argv[])
+	{
+		unsigned int bytes = 1024 * 1024;
+		char *buf;
+		/* allocate memory */
+		buf = alloca(bytes);
+		return 0;
+	}
+
+Now, to replace "alloca" with "malloc" create the following semantic patch:
+
+	$ cat stest.cocci
+	@@ expression E; @@
+	-alloca(E)
+	+malloc(E)
+
+and run:
+
+	$ spatch -sp_file stest.cocci stest.c
+
+	init_defs_builtins: /usr/share/coccinelle/standard.h
+	HANDLING: stest.c
+	diff = 
+	--- stest.c
+	+++ /tmp/cocci-output-4160-2ead96-stest.c
+	@@ -6,7 +6,7 @@ int main(int argc, char *argv[])
+	 	char *buf;
+	 
+	 	/* allocate memory */
+	-	buf = alloca(bytes);
+	+	buf = malloc(bytes);
+	 
+	 	return 0;
+	 }
+
+
+Here, the line:
+
+	@@ expression E; @@
+
+declares the "metavariable" E as a variable that can match any expression, e.g.,
+ 1 + 2, sizeof(x), strlen(name) + sizeof(x) * 72. 
+When "spatch" processes the input, it sets the value of E to the argument to
+alloca(). The "@@ @@" syntax is chosen to resemble the line in a unified diff
+describing the lines to be patched.
+
+The next line:
+
+	-alloca(E)
+
+instructs spatch to remove any call to the function alloca(), and to save its
+argument in the metavariable E for later use - and
+he line:
+
+	+malloc(E)
+
+causes the call to alloca() to be replaced with a call to malloc() with the value of metavariable E as its argument.
+
+
+* Example 2:
+
+Continuing with stest.c, to include a check on
+the pointer value returned by malloc(3):
+
+	$ cat stest.cocci
+	@@ 
+	expression E;
+	identifier ptr;
+	@@
+
+	-ptr = alloca(E);
+	+ptr = malloc(E);
+	+if (ptr == NULL)
+	+ return -1;
+
+and running:
+
+	$ spatch -sp_file stest.cocci stest.c
+	init_defs_builtins: /usr/share/coccinelle/standard.h
+	HANDLING: stest.c
+	diff = 
+	--- stest.c
+	+++ /tmp/cocci-output-4293-8e229e-stest.c
+	@@ -6,7 +6,9 @@ int main(int argc, char *argv[])
+	 	char *buf;
+	 
+	 	/* allocate memory */
+	-	buf = alloca(bytes);
+	+	buf = malloc(bytes);
+	+	if (buf == NULL)
+	+		return -1;
+	 
+	 	return 0;
+	 }
+
+May 19: Paper: Semantic Patches Documenting
+and automatic collateral evolutions in linux device
+drivers	- Yoann Padioleau, Julia lawall, Gilles Muller.
+
+* Collateral evolutions: evolving API by libraries
+requires updating drivers. elements of a library API
+that can be affected include functions, both those
+defined by the library and the callback functions
+that the library expects to receive from a driver,
+global variables and constants, types and macros.
+
+* SmPL - the semantic patch language.
+* modifiers => the "+" and "-" operators to add and
+remove lines, respectively. any other listed lines
+serve as context.
+* Contast with traditional patch:
+a) a semantic patch must
+have the form of a complete C-language term (an
+expression, a function definition, etc). The 
+combination of the unannotated context code with the
+"-" code and the unannotatated context code with the
+"+" code must each have the form of valid C code,
+to ensure that the pattern described by the former
+can match against the valid driver code and that
+the transformation described by the latter will 
+produce valid C code as a result.
+
+b) semantic patch is insenstive to newlines, spaces,
+comments, etc. A semantic patch will match and 
+transform code on the same line, spread over 
+multiple lines, or separated by comments. The following semantic patch:
+
+-static int usb_storage_proc_info (
++static int usb_storage_proc_info (struct Scsi_Host *hostptr,
+char *buffer, char **start, off_t offset,
+-
+int hostno, int inout)
++
+int inout)
+
+is the same as:
+
+- proc_info_func (char *buffer, char **start, off_t offset,
+-                   int hostno, int inout)
++ proc_info_func (struct Scsi_Host *hostptr, char *buffer,
++            char **start, off_t offset, int inout)
+{ ... }
+
+To apply the semantic patch, it should be stored
+in a file, e.g. procinfo.spatch. It can then be
+applied e.g. to the set of C files in the current
+directory using 'spatch':
+
+	$ spatch *.c < procinfo.spatch
+
+* Metavariables
+
+Traditional patches describe transformations of a 
+specific set of lines in a specific file. 
+Semantic patches, on the other hand, can transform
+all the relevant files, accomodating the variations
+in them generically.
+
+A metavariable is a variable that matches an 
+arbitrary term in the source code. Metavariables are
+declared before the patch code specifying the 
+tranformatino, between two @@s.
+
+Metavariables are designated as matching terms of
+a specific kind, such as an `identifier`, 
+`expression`, or `statement`, or terms of a specific
+types such as `int` or `off_t`. 
+
+A *rule* is the combination of the declaration of 
+a set of metavariables and a transformation 
+specification. 
+
+For example:
+
+	@@ 
+	identifier proc_info_func;
+	identifier buffer, start, offset, inout, hostno;
+	identifier hostptr;
+	@@
+
+	proc_info_func (
+	+		struct Scsi_Host *hostptr,
+			char *buffer, char **start, off_t offset,
+	-		int hostno,
+			int inout){...}
+
+* Multiple rules and inherited metavariables
+
+May 21
+======
+Review of Python class concepts and general 
+SQL
+
+Begun "src/tools/cocci/basics/cocci-python/psycopg2-HOWTO.html"
+
+May 22
+=======
+
+[Ref: Programming with Python and PostgreSQL,
+Peter Eisentraut, PostgreSQL Conference East 2011]
+http://wiki.postgresql.org/wiki/Python
+
+> Low level python drivers (i.e. adapters) for postgres client side programming
+
+* Psycopg  http://initrd.org/psycopg
+
+* PyGresSQL http://www.pygresql.org/
+
+* ocpgdb http://code.google.com/p/ocpgdb/ 
+* py-postgresql  http://python.projects.postgresql.org 
+
+* bpgsql http://barryp.org/software 
+/bpgsql/ 
+
+* pg8000 https://pypi.python.org
+/pypi/pg8000
+
+
+> These drivers support DB-AP1 2.0. The standard Python database API.
+
+> Psycopg is the most popular libpq-based driver.
+It is designed for multi-threaded
+applications and manages its own connection pool.  Psycopg will automatically converts PostgreSQL array data types to a Python list.
+
+> Higher-level Interfaces to these low level drivers:
+
+* Zope
+* SQLAlchemy
+* Django
+
+TuTorials
+
+http://www.tutorialspoint.com/postgresql/postgresql_python.htm
+
+$yum install python-psycopg2
+
+Using the psycogp driver
+=========================
+
+Connecting
+------------
+
+* Driver dependence:
+
+	import psycopg2
+
+	dbconn = psycopg2.connect(...)
+
+However, this code remains psycopg driver dependent.
+For driver independent code:
+
+	import psycopg2 as dbdriver
+
+	dbconn = dbdriver.connect(...)
+
+
+* libpq options
+
+	dbconn = dbdriver.connect('dbname=dellstore2
+						host=localhost port=5432')
+
+	dbconn = dbdriver.connect(dsn='dbname=dellstore2
+						host=localhost port=5432')
+
+	dbconn = dbdriver.connect(database='dellstore
+														host='localhost'
+														port='5432')
+
+DB-API 2.0 says arguments are database dependent
+
+* Cursors:
+
+	cursor = dbconn.cursor() # client-side "cursor"
+													 # i.e. not a real DB cursor
+
+	cursor = dbconn.cursor(name='mycursor')
+							# real database cursor
+							# use for large result sets
+
+* Passing Parameters:
+
+o Positional variables and the execute statement:
+
+>>> cur.execute(
+...     """INSERT INTO some_table (an_int, a_date, a_string)
+...         VALUES (%s, %s, %s);""",
+...     (10, datetime.date(2005, 11, 18), "O'Reilly"))
+
+Or:
+
+>>> cur.execute(
+...     """INSERT INTO some_table (an_int, a_date, another_date, a_string)
+...         VALUES (%(int)s, %(date)s, %(date)s, %(str)s);""",
+...     {'int': 10, 'str': "O'Reilly", 'date': datetime.date(2005, 11, 18)})
+
+
+o The Python string operator % is not used: the 
+`execute()` method accepts a tuple or dictionary of
+ values as second parameter. 
+
+Use:
+ 	cursor.execute(""" .... """", [...])
+
+__and_not__
+
+	cursor.execute(""" .... """". % [...])
+
+Never use % or + to merge values into queries.
+
+o The variables placeholder must always be a %s, even if a different placeholder (such as a %d for integers or %f for floats) may look more appropriate:
+
+>>> cur.execute("INSERT INTO numbers VALUES (%d)", (42,)) # WRONG
+>>> cur.execute("INSERT INTO numbers VALUES (%s)", (42,)) # correct
+
+o For positional variables binding, the second argument must always be a sequence, even if it contains a single variable. And remember that Python requires a comma to create a single element tuple:
+
+>>> cur.execute("INSERT INTO foo VALUES (%s)", "bar")    # WRONG
+>>> cur.execute("INSERT INTO foo VALUES (%s)", ("bar"))  # WRONG
+>>> cur.execute("INSERT INTO foo VALUES (%s)", ("bar",)) # correct
+>>> cur.execute("INSERT INTO foo VALUES (%s)", ["bar"])  # correct
+
+See "initd.org/psycopg/docs/usage.html#passing-parameters-to-sql-queries" for the full story.
+
+* Fetching Query Results
+
+By index value Vs. by cursor factories:
+
+- Using DictConnection/RealDictConnection/NamedTupleConnection
+- Using DictCursor/RealDictCursor/NamedTupleCursor
+
+May 23: Porting "simple_func_db_v1.cocci" to PostgreSQL
+
+- The line:
+
+	<snip>
+	@initialize:python@
+	@@
+	</snip>
+
+and 
+
+		<snip>
+		@finalize:python@
+		@@
+		</snip>
+
+SHOULD BE:
+
+	<snip>
+	@initialize:python@
+	</snip>
+
+and 
+	<snip>
+	@finalize:python@
+	</snip>
+
+w/o the "@@" ... does this code even work?
+
+(see www.emn.fr/z-info/coccinelle/docs/main_grammar003.html)
+
+Finally! Discovered sane documentation for
+coccinelle:
+
+/www.emn.fr/z-info/coccinelle/docs/main_grammar011.html#toc1
+
+
+

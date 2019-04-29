@@ -1,0 +1,226 @@
+15.08. & 16.08.:
+
+Trying to investigate whether it is more likely that bug is found in a function
+with lower or higher MCC. First let's look at the first 4 columns of the big
+table below (this are the functions in allyesconfig in v4.7).The first column is
+the number of fixed functions that had the MCC in column 2 (e.g. there are
+84654 functions with an MCC of 1; 53825 functions with an MCC of 2; and so on)
+The 3rd column is the percentage of the number of functions in allyesconfig
+which have an MCC as in column2 (so 28.19% have an MCC 1; 17.92% have an
+MCC of 2; and so on.) and column 4 is the inverse of column3 (this will be used
+later on).
+
+Now let's look at columns 5 and 6; in column5 the number of functions that
+were in a fix (a patch that had a Fixes: tag) that had an MCC as in column6
+(e.g. there were 8010 functions that were fixed had an MCC of 1; 5016 had and
+MCC of 2; and so on). NOTE though, that the bug-data is no final, as the script
+collecting that is still running (this will take a while...)!
+
+Now, to find while in absolute numbers there were far more functions with an
+MCC of 1 that were fixed -- but then again, there are a lot more functions in
+the kernel with an MCC of 1. So what we want to do, is to weight calculate a
+weighted value that represents how many buggy functions there are with a
+certain MCC compared with other MCCs , considering that the total amount of
+functions with that MCC is different than for others. To get such a number
+I multiplied columns 4 and 7; the result is shown in column8...
+
+	 nr. functions                                                    nr. buggy funcs
+	 |      MCC     	  percentage      1/percentage                   |     MCC      % of buggy            weighted comparable value
+	 |      |             		|             |                          |      |           |
+	84654	1		28.1941289708	0.0354683772			8010	1	0.2542857143		0.0090191016
+	53825	2		17.9264889061	0.055783372			5016	2	0.1592380952		0.0088828379
+	39840	3		13.2687657783	0.0753649598			3581	3	0.1136825397		0.00856768
+	27524	4		9.1669053535	0.1090880686			2698	4	0.0856507937		0.0093434797
+	19477	5		6.4868411412	0.1541582379			2097	5	0.0665714286		0.0102625341
+	14379	6		4.7889453596	0.208814243			1442	6	0.0457777778		0.009559052
+	11079	7		3.6898759051	0.2710118242			1305	7	0.0414285714		0.0112276327
+	8533	8		2.8419271683	0.3518739013			1020	8	0.0323809524		0.011394012
+	6597	9		2.197139755	0.4551371836			807	9	0.0256190476		0.0116601812
+	5237	10		1.7441899192	0.5733320603			738	10	0.0234285714		0.0134323511
+	4288	11		1.4281241882	0.7002192164			576	11	0.0182857143		0.0128040085
+	3480	12		1.1590186975	0.8627988506			554	12	0.0175873016		0.0151743036
+	2883	13		0.9601870416	1.041463753			431	13	0.0136825397		0.0142498691
+	2335	14		0.7776749019	1.2858843683			358	14	0.0113650794		0.0146141779
+	2005	15		0.6677679565	1.4975261845			343	15	0.0108888889		0.0163063962
+	1655	16		0.551199984	1.814223565			208	16	0.0066031746		0.011979635
+	1507	17		0.5019083842	1.9923954877			270	17	0.0085714286		0.0170776756
+	1201	18		0.3999946712	2.5000333056			223	18	0.0070793651		0.0176986485
+	1032	19		0.3437089931	2.9094379845			173	19	0.0054920635		0.0159788181
+	878	20		0.2924190852	3.4197494305			123	20	0.0039047619		0.0133533073
+	728	21		0.2424613827	4.1243681319			134	21	0.0042539683		0.0175449311
+	682	22		0.2271410206	4.4025513196			138	22	0.0043809524		0.0192873677
+	617	23		0.2054926829	4.8663533225			132	23	0.0041904762		0.0203923377
+	513	24		0.1708553425	5.8529044834			106	24	0.0033650794		0.0196954881
+	446	25		0.148540902	6.7321524664			73	25	0.0023174603		0.0156014962
+	394	26		0.1312222318	7.6206598985			84	26	0.0026666667		0.0203217597
+	348	27		0.1159018698	8.6279885057			57	27	0.0018095238		0.0156125506
+	307	28		0.1022467644	9.7802605863			39	28	0.0012380952		0.0121088941
+	267	29		0.0889247104	11.2454681648			38	29	0.0012063492		0.0135659616
+	275	30		0.0915891212	10.9183272727			48	30	0.0015238095		0.0166374511
+	240	31		0.079932324	12.5105833333			44	31	0.0013968254		0.0174751005
+	227	32		0.0756026564	13.2270484581			33	32	0.001047619		0.0138569079
+	198	33		0.0659441673	15.1643434343			32	33	0.001015873		0.0154050473
+	189	34		0.0629467051	15.8864550265			47	34	0.0014920635		0.0237035996
+	180	35		0.059949243	16.6807777778			38	35	0.0012063492		0.020122843
+	161	36		0.0536212673	18.6493167702			23	36	0.0007301587		0.0136169615
+	150	37		0.0499577025	20.0169333333			20	37	0.0006349206		0.012709164
+	130	38		0.0432966755	23.0964615385			30	38	0.000952381		0.02199663
+	107	39		0.0356364944	28.0611214953			32	39	0.001015873		0.0285065361
+	113	40		0.0376348025	26.5711504425			19	40	0.0006031746		0.0160270431
+	95	41		0.0316398782	31.6056842105			10	41	0.0003174603		0.0100335505
+	90	42		0.0299746215	33.3615555556			25	42	0.0007936508		0.026477425
+	103	43		0.034304289	29.1508737864			11	43	0.0003492063		0.0101796702
+	82	44		0.0273102107	36.6163414634			22	44	0.0006984127		0.0255733178
+	72	45		0.0239796972	41.7019444444			6	45	0.0001904762		0.0079432275
+	55	46		0.0183178242	54.5916363636			15	46	0.0004761905		0.0259960173
+	59	47		0.0196500296	50.8905084746			3	47	9.52380952380952E-005		0.0048467151
+	59	48		0.0196500296	50.8905084746			17	48	0.0005396825		0.0274647189
+	48	49		0.0159864648	62.5529166667			25	49	0.0007936508		0.049645172
+	43	50		0.014321208	69.8265116279			11	50	0.0003492063		0.0243838612
+	49	51		0.0163195161	61.2763265306			8	51	0.0002539683		0.0155622417
+	35	52		0.0116567972	85.7868571429			12	52	0.0003809524		0.0326807075
+	41	53		0.0136551053	73.2326829268			9	53	0.0002857143		0.0209236237
+	34	54		0.0113237459	88.31				11	54	0.0003492063		0.0308384127
+	31	55		0.0103245918	96.8561290323			6	55	0.0001904762		0.0184487865
+	36	56		0.0119898486	83.4038888889			5	56	0.0001587302		0.0132387125
+	35	57		0.0116567972	85.7868571429			8	57	0.0002539683		0.0217871383
+	17	58		0.0056618729	176.62				5	58	0.0001587302		0.0280349206
+	28	59		0.0093254378	107.2335714286			11	59	0.0003492063		0.037446644
+	25	60		0.0083262837	120.1016			4	60	0.0001269841		0.0152509968
+	16	61		0.0053288216	187.65875			3	61	9.52380952380952E-005	0.0178722619
+	14	62		0.0046627189	214.4671428571			16	62	0.0005079365		0.1089356916
+	23	63		0.007660181	130.5452173913			1	63	0.000031746		0.0041442926
+	13	64		0.0043296675	230.9646153846			4	64	0.0001269841		0.02932884
+	21	65		0.0069940783	142.9780952381			8	65	0.0002539683		0.0363118972
+	22	66		0.0073271297	136.4790909091			6	66	0.0001904762		0.0259960173
+	17	67		0.0056618729	176.62				7	67	0.0002222222		0.0392488889
+	19	68		0.0063279756	158.0284210526			4	68	0.0001269841		0.0200671011
+	10	69		0.0033305135	300.254				3	69	9.52380952380952E-005	0.028595619
+	16	70		0.0053288216	187.65875			2	70	6.34920634920635E-005	0.0119148413
+
+
+Looking at column8, the overall trend shows that really, the number increase
+with higher MCCs -- there were some more bugs with higher MCC that I did not
+yet consider, because there were no bugs with some MCCs inbetween (actually
+MCC=71 was the first one that was (not yet) found.
+
+
+17.08.:
+
+Working on the tool to extract more info on bugs (MCC and lenght of patched
+functions, etc.)
+
+Had the tool running since Monday, at some points it stopped, the following
+commits were those that made troubles, need to look at it later, for now
+a simple ctrl-c will stop the python subprocess and the script continues
+at some other point. It seems though that the problem arises as soon as
+we look at a merge commit ...
+
+Previous HEAD position was 18f40c5... svm: Add VMEXIT handlers for AVIC
+HEAD is now at 7c10ddf... Merge branch 'drm-uapi-extern-c-fixes' of https://github.com/evelikov/linux into drm-next
+------------------------------------
+Previous HEAD position was f1705ec... net: ipv6: Make address flushing on ifdown optional
+HEAD is now at 1602f49... Merge git://git.kernel.org/pub/scm/linux/kernel/git/davem/net
+------------------------------------
+Previous HEAD position was 652353e... drm/sti: set CRTC modesetting parameters
+HEAD is now at cf48106... Merge branch '2016-02-26-st-drm-next' of http://git.linaro.org/people/benjamin.gaignard/kernel into drm-next
+------------------------------------
+Previous HEAD position was e9fd702... audit: convert audit watches to use fsnotify instead of inotify
+HEAD is now at e2c63e0... Merge branch 'flexfiles'
+------------------------------------
+Previous HEAD position was 3749c51... PCI: Make current and maximum bus speeds part of the PCI core
+HEAD is now at c1ab9ca... Merge branch 'linus' into tracing/core
+------------------------------------
+Previous HEAD position was 099a19d... percpu: allow limited allocation before slab is online
+HEAD is now at c1ab9ca... Merge branch 'linus' into tracing/core
+------------------------------------
+Previous HEAD position was 4c16bd3... workqueue: implement NUMA affinity for unbound workqueues
+HEAD is now at c1ab9ca... Merge branch 'linus' into tracing/core
+------------------------------------
+Previous HEAD position was 4c16bd3... workqueue: implement NUMA affinity for unbound workqueues
+HEAD is now at c1ab9ca... Merge branch 'linus' into tracing/core
+------------------------------------
+Previous HEAD position was 27e289d... cpufreq: Introduce macros for cpufreq_frequency_table iteration
+HEAD is now at c1ab9ca... Merge branch 'linus' into tracing/core
+
+
+	One thing we want to use MCC for (actually, that is what it was
+	developed for), is to find the sub(sub...)systems that are more complex
+	than others
+
+split_pmccabe_by_subsys.py  subsys_mcc.R
+
+	This gives us a box
+
+
+18.08.:
+	Session @ Bullendorf
+
+	Mainly dicussing the MCC approach + some work on the certfarm subrack with
+	Georg.
+
+	Since we do have first outputs we should start writing publications, list of
+	topics we came up with:
+
+		-> LOPA/indepenece (paper already partially written in
+		   SIL2LinuxMP/doc/other/publications/papers/LOPA)
+
+		-> Random sort
+
+		-> MCC over versions / subsystems;  MCC of buggy functions
+
+		-> type inconsistencies
+
+		-> defensive structures in the Kernel source
+
+		-> kernel data mining
+			.) develoepr stats / scoring
+			.) kernel layering
+
+		-> gcc plugins (header usage, CFG, etc.)
+
+
+	The plan is to publish these topics into (safety) conferences and LWN
+	articles (wherever the topic fits best). for now the plan is
+	to do one paper and one LWN article:
+
+	-> Nicholas will write up the type inconsistencies checks and results
+	   for LWN
+	-> I will continure writing the LOPA/independence paper
+
+19.08.:
+
+Make split_pmccabe_by_subsys.py automatically call the R script, so all we got to do now, is to
+call the python script and get a wonderful boxplot for each sub-system, allowing us to compare
+the code complexity in the different subsystems.
+
+
+21.08:
+
+andi@SHARK:~/working_git/mcc_tmp_linux_stable/linux-stable$ time python3 mcc_bug_funcs.py > junk3
+...
+
+HEAD is now at 7dc19d5... drivers: convert shrinkers to new count/scan API
+Checking out files: 100% (7741/7741), done.
+Previous HEAD position was 7dc19d5... drivers: convert shrinkers to new count/scan API
+HEAD is now at cc33c537... lkdtm: add "EXEC_*" triggers
+
+real	5909m47.946s
+user	2503m12.928s
+sys	1124m57.501s
+andi@SHARK:~/working_git/mcc_tmp_linux_stable/linux-stable$ cat junk3 | grep BUGFUNMCC | cut -d " " -f2 | wc -l
+266322
+
+
+That was a first run, only the BUGFUNMCC was given ... There were 
+
+andi@SHARK:~/working_git/mcc_tmp_linux_stable/linux-stable$ sqlite3  commits.db 
+SQLite version 3.8.7.1 2014-10-29 13:59:56
+Enter ".help" for usage hints.
+sqlite> select count(*) from bugtimetofix where dtfix > 0;
+17788
+
+bugs considered (some misses, see reports above) which would mean that we got
+on average a whooping 14.9 functions that are fixed in each fix... that seems
+a bit much, so I'll print more info on the next run ...
+

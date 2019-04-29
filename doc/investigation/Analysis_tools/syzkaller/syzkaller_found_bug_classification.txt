@@ -1,0 +1,104 @@
+Classification of defect-type taken from ODC:
+
+- Function:
+A function defect is one that affects significant capability, end-user features, product application programming interface (API), interface with hardware architecture, or global structure(s). It would require a formal design change.
+
+- Assignment:
+Conversely, an assignment defect indicates a few lines of code, such as the initialization of control blocks or data structure.
+
+- Interface:
+Corresponds to errors in interacting with other components, modules, device drivers via macros, call statements, control blocks, or parameter lists.
+
+- Checking:
+Addresses program logic that has failed to properly validate data and values before they are used, loop conditions, etc.
+
+- Timing/serialization:
+Timing/serialization errors are those that are corrected by improved management of shared and real-time resources.
+
+- Build/package/merge:
+These terms describe errors that occur due to mistakes in library systems, management of changes, or version control.
+
+- Documentation:
+Errors can affect both publications and maintenance notes.
+
+- Algorithm:
+Errors include efficiency or correctness problems that affect the task and can be fixed by (re)implementing an algorithm or local data structure without the need for requesting a design change.
+
+
+
+
+Bugs:
+
+https://groups.google.com/forum/#!topic/syzkaller-bugs/jX1-RVvsacQ
+https://patchwork.kernel.org/patch/10288299/
+
+-> negative value caused some crash
+
+=> would classify as Defect-Type: Assignment (?)
+
+
+
+https://groups.google.com/forum/#!searchin/syzkaller-bugs/PATCH|sort:date/syzkaller-bugs/gODBA7-pwRU/KH3M4v7NBQAJ
+https://patchwork.ozlabs.org/patch/889989/
+
+-> IPv6 Packet bigger than MTU caused crash
+-> Violation of RFC 7112 section 5:
+   When a host fragments an IPv6 datagram, it MUST include the entire
+   IPv6 Header Chain in the First Fragment.
+
+=> would classify as Defect-Type: Interface or Algorithm (?)
+
+
+
+https://patchwork.ozlabs.org/patch/899609/
+
+-> Use-after-free
+
+=> would classify as Defect-Type: Function
+
+
+
+https://patchwork.kernel.org/patch/10408895/
+
+-> Uninit data
+
+=> would classify as Defect-Type: Checking or Assignment (?)
+
+
+
+https://patchwork.ozlabs.org/patch/884883/
+
+-> Missing lock for mutual exclusion
+-> Actually reported as 'use-after-free'...
+
+=> would classify as Defect-Type: Timing/serialization or Function
+
+
+
+*** good one ***
+https://www.spinics.net/lists/netdev/msg501104.html
+
+-> Uninit data
+-> Access to Uninit data detected, KMSAN crashes the kernel
+
+=> would classify as Defect-Type: Assignment
+
+
+
+*** good one ***
+https://www.spinics.net/lists/netdev/msg500651.html
+
+-> Missing check for underflow
+
+=> would classify as Defect-Type: Checking
+
+
+
+*** good one ***
+https://groups.google.com/forum/#!msg/syzkaller-bugs/iGBUm-FDhkM/chl05uEgBAAJ
+https://patchwork.ozlabs.org/patch/910198/
+
+-> Uninit value
+-> Missing check for initialization
+
+=> would classify as Defect-Type: Checking

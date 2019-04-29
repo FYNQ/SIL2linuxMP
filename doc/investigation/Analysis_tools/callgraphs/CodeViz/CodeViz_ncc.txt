@@ -1,0 +1,166 @@
+This is an extension to CodeViz_ncc_investigation_note.txt 
+
+While CodeViz_ncc_investigation_note.txt requires a patched version of gcc that
+is tricky to install (on Debian jessie) and is not able to traverse function
+pointers, this alternative method of using codeviz mitigates both of these
+problems.
+
+In theory, ncc can be installed using apt, but since a quick test with that
+version resulted in a problem (no binary called ncc!???) I used the code
+version. I will invesitage this problem later, but since the installation of
+ncc was not problematic, this will do for now.
+
+Update: Since ncc-2.7, ncc in debian has been renamed to nccgen to prevent
+naming conflicts, everything else is just vanilla ncc stuff.
+
+-------------------------
+
+1. Installation:
+
+1.1. installation of ncc
+
+   wget -v http://students.ceid.upatras.gr/~sxanth/ncc/ncc-2.8.tar.gz
+   tar -xzf ncc-2.8.tar.gz
+   cd ncc-2.8
+   patch -p1 --dry-run <SIL2LinuxMP/doc/investigation/Analysis_tools/callgraphs/CodeViz/ncc-2.8-experimental.patch
+   patch -p1 <SIL2LinuxMP/doc/investigation/Analysis_tools/callgraphs/CodeViz/ncc-2.8-experimental.patch
+   make
+
+and as root:
+
+   make install
+
+Concerning ncc-2.8-experimental.patch: vanilla ncc cannot cope with asm
+volatile and goto things, and there is a hardcoded buffersize which is too
+small for analizing the linux kernel. Using this patch alot of ncc segfaults
+and strange ncc errors go away.
+
+1.2 installation of CodeViz
+
+   wget -v http://www.csn.ul.ie/~mel/projects/codeviz/codeviz-1.0.12.tar.gz
+   cd codeviz-1.0.12
+   ./configure
+
+and as root:
+
+   make install-codeviz
+
+-------------------------
+
+2. Usage on the Linux Kernel
+
+First download kernel and rt patch and prepare as usual:
+
+   wget -v https://cdn.kernel.org/pub/linux/kernel/v4.x/linux-4.1.15.tar.xz
+   wget -v https://www.kernel.org/pub/linux/kernel/projects/rt/4.1/patch-4.1.15-rt17.patch.xz
+   xz -d patch-4.1.15-rt17.patch.xz
+   xz -d linux-4.1.15.tar.xz
+   tar -xf linux-4.1.15.tar 
+   cd linux-4.1.15/
+   patch -p1 --dry-run < ../patch-4.1.15-rt17.patch 
+   patch -p1 < ../patch-4.1.15-rt17.patch 
+
+next we need a small patch that MUST ONLY BE USED FOR CALLGRAPH GENERATION.
+This patch clears out some pre-processor macros that caused some trouble with
+the ncc code analysis tool. All occasions where a problem arose are "leaf
+functions" in the callgraph (e.g. they don't call any other functions),
+therefore I don't see it critical. The patch needs some more review, if that
+is actually true. Furthermore I should note, that this patch covers everything
+in x86_64_defconfig -- if you want to add other stuff to your configuration,
+it might happen that you get more things to take care of -- i will add a note
+on how to check this in Section 3. of this file.
+
+   patch -p1 --dry-run < SIL2LinuxMP/doc/investigation/Analysis_tools/callgraphs/CodeViz/linux-4.1.17-ncc.patch
+   patch -p1 < SIL2LinuxMP/doc/investigation/Analysis_tools/callgraphs/CodeViz/linux-4.1.17-ncc.patch
+
+For this example I use the i7_minimal_config as it compiles a lot faster than
+x86_64_defconfig -- but that one works as well.
+
+   cp SIL2LinuxMP/src/investigation/kernel/configs/i7_minimal_config .config
+   make oldconfig
+
+Next, just build the kernel with ncc instead of gcc - yeay! 
+
+   make -j16 -i CC='ncc -ncgcc -ncspp -ncoo -ncfabs -ncld' bzImage > std.out 2> std.err
+   make -j16 -i CC='ncc -ncgcc -ncspp -ncoo -ncfabs -ncld' modules > std.out 2> std.err
+
+If you didnt run "make install" of ncc before, you need to specify your
+absolute path to the ncc binary here.
+
+NOTE: if you are low on disk-space, remove the -ncspp option in the above, as
+it results in keeping all preprocessed files on the hard-disk. But then you
+must not use parallel make -j16, because they would use the very same NCC.i.
+
+If the build ran trough, we got a .o.nccout file for every source file that was
+part of the build process, next just merge those into one big file that contains
+the info for the whole kernel:
+
+   find . -name '*.nccout' | xargs cat > code.map.nccout
+
+If you encounter problems with ncc, it might be better to also keep track from
+where the nccout data is coming from, by adding a comment with the filename:
+
+   find -name '*.nccout' -not -name code.map.nccout | LC_ALL=C sort \
+   | xargs -I '{}' sed --expression='1i ### {}' '{}' >code.map.nccout
+
+this may now be used as an input for codeviz, to build a full.graph with genfull
+and then generate images of the callgraph for different depth (i made a couple
+of sizes just to see it grow.):
+
+   genfull -g cncc -f code.map.nccout 
+   gengraph -d 2 -f vfs_read -g full.graph --output-type png
+   mv vfs_read.png vfs_read_d2.png
+   gengraph -d 3 -f vfs_read -g full.graph --output-type png
+   mv vfs_read.png vfs_read_d3.png
+   gengraph -d 4 -f vfs_read -g full.graph --output-type png
+   mv vfs_read.png vfs_read_d4.png
+   gengraph -d 5 -f vfs_read -g full.graph --output-type png
+   mv vfs_read.png vfs_read_d5.png
+   gengraph -d 6 -f vfs_read -g full.graph --output-type png
+   mv vfs_read.png vfs_read_d6.png
+   gengraph -f vfs_read -g full.graph --output-type png
+
+-------------------------
+
+3. Trouble Shooting
+
+If there is an error in the ncc run, your calltree will miss some parts. This is
+the main reason why in the above commandline I redirected the stdout and stderr
+into files std.out and std.err .
+
+To make sure, that there are no problems that lead to a part of the CFG missing
+(which could go undiscovered if you don't take care!), just look at the std.err
+file. 
+
+linux-4.1.15$ cat std.err | egrep "syntax error"
+
+An example for an output of ncc that shows such an error (that is already handled
+in the ncc_cleanout.patch) is here:
+
+ncc-error :  Improper cast 
+/home/andi/codeviz_ncc/linux-4.1.15/include/linux/math64.h (141): syntax error:"} static u64 mul_u64_u32_shr ( u64 a , u32 mul , unsigned int shift ) { return ( u64 ) ( ( ( unsigned __int128 ) a * mul ) >> shift ) ; } static unsigned long native_save_fl ( void ) { unsigned long flags ; __asm__ ( "# __raw_save_flags\n\tpushf ; pop %0" "
+make[3]: [drivers/input/mouse/focaltech.o] Error 1 (ignored)
+
+of course it would be possible to just remove the cast that upsets ncc, but since
+there is a number of casts and it does not make a difference for the callgraph
+I just removed the whole line, here ist the corresponding part in the patch:
+
+---<snip>---
+diff --git a/include/linux/math64.h b/include/linux/math64.h
+index c45c089..bb369f3 100644
+--- a/include/linux/math64.h
++++ b/include/linux/math64.h
+@@ -138,7 +138,7 @@ __iter_div_u64_rem(u64 dividend, u32 divisor, u64 *remainder)
+ #ifndef mul_u64_u32_shr
+ static inline u64 mul_u64_u32_shr(u64 a, u32 mul, unsigned int shift)
+ {
+-       return (u64)(((unsigned __int128)a * mul) >> shift);
++       return 0;
+ }
+ #endif /* mul_u64_u32_shr */
+---<snip>---
+
+The proper solution of course would be to make ncc properly handle the expression,
+since that would require an extensive amount of work, this workaround to get the
+callgraph is taken.
+

@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+"http://www.w3.org/TR/html4/strict.dtd">
+
+<HTML>
+<HEAD><TITLE>BUG-Lifetime based on "Fixes:" tag</TITLE></HEAD>
+<BODY>
+[<A HREF="../index.html">Parent Directory</A>]<BR>
+
+The following images contain an evaluation of the lifetime of bugs, were the
+bug-fix contains a "Fixes:" tag with a valid commit-hash. The images
+show the distribution of the lifetime of the bugs (in days). <BR>
+
+Below is the list of images, and in parentheses you find the git parameters used to produce the data used in the build_commit_db.py tool.</P>
+
+To get the bug-fixes data out of the database, I ran the following commands (e.g. for v4.4):</P>
+
+sqlite3 -csv -noheader commits_v4.4_v4.4.13_nomerges.db "select dtfix from bugtimetofix WHERE dtfix &gt; 0;" &gt; commits_v4.4_v4.4.13_nomerges_dtfix.txt
+
+and text file was then fed into an RScript that produced the image:</P
+
+<CENTER>./bugfixtime.R commits_v4.4_v4.4.13_nomerges_dtfix.txt</CENTER>
+
+<UL>
+<LI> <A HREF="linux-stable.eps"> linux-stable</A> (--all)
+<LI> <A HREF="v3.2_dtfix.txt.eps">v3.2</A> (--no-merges v3.2..v3.2.81)
+<LI> <A HREF="v3.4_dtfix.txt.eps">v3.4</A> (--no-merges v3.4..v3.4.112)
+<LI> <A HREF="v3.10_dtfix.txt.eps">v3.10</A> (--no-merges v3.10..v3.10.102)
+<LI> <A HREF="v3.12_dtfix.txt.eps">v3.12</A> (--no-merges v3.12..v3.12.62)
+<LI> <A HREF="v3.14_dtfix.txt.eps">v3.14</A> (--no-merges v3.14..v3.14.74)
+<LI> <A HREF="v3.18_dtfix.txt.eps">v3.18</A> (--no-merges v3.18..v.18.38)
+<LI> <A HREF="v4.1_dtfix.txt.eps">v4.1</A> (--no-merges v4.1..v4.1.29)
+<LI> <A HREF="v4.4_dtfix.txt.eps">v4.4</A> (--no-merges v4.4..v4.4.16)
+</UL>
+
+In addition to the histograms, the Mean and Median for each dataset were evalutated:
+
+<table border=1>
+<th>
+<td>Mean</td>
+<td>Median</td>
+</th>
+
+<tr>
+<td>v3.2</td>
+<td>1598d 7H 48M 28.829545468092S</td>
+<td>1725d 4H 57M 26.5S</td>
+</tr>
+
+<tr>
+<td>v3.4</td>
+<td>1616d 7H 36M 31.0981595218182S</td>
+<td>1674d 7H 10M 10S</td>
+</tr>
+
+<tr>
+<td>v3.10</td>
+<td>1178d 0H 0M 47.5344070345163S</td>
+<td>1042d 5H 23M 25S</td>
+</tr>
+
+<tr>
+<td>v3.12</td>
+<td>1035d 13H 10M 14.0892156809568S</td>
+<td>855d 4H 18M 39.5S</td>
+</tr>
+
+<tr>
+<td>v3.14</td>
+<td>948d 20H 35M 54.6383177638054S</td>
+<td>748d 20H 12M 40.5S</td>
+</tr>
+
+<tr>
+<td>v3.18</td>
+<td>889d 13H 30M 22.5945121943951S</td>
+<td>663d 16H 38M 20.5S</td>
+</tr>
+
+<tr>
+<td>v4.1</td>
+<td>748d 21H 20M 56.5490394309163S</td>
+<td>510d 5H 44M 18S</td>
+</tr>
+
+<tr>
+<td>v4.4</td>
+<td>646d 23H 4M 23.7027818411589S</td>
+<td>379d 21H 30M 51S</td>
+</tr>
+
+</table>
+</BODY>
+</HTML>
+
+
+
+
+
+
+
+
+

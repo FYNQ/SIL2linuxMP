@@ -1,0 +1,42 @@
+61508 Ed 2
+
+Table A-3 tools
+
+                  Technique/Measure *                   Ref.  SIL 1 SIL 2 SIL 3 SIL 4
+1  Suitable programming language                        C.4.5  HR    HR    HR    HR
+2  Strongly typed programming language                  C.4.1  HR    HR    HR    HR
+3  Language subset                                      C.4.2  ---   ---   HR    HR
+4a Certified tools and certified translators            C.4.3   R    HR    HR    HR
+4b Tools and translators: increased confidence from use C.4.4  HR    HR    HR    HR
+
+SIL2 -> language subset -> de-scope
+
+1  --> C can be argued for OS and basic SW
+2  --> sparse and recent gcc 4.8/4.9 features could be pulled in as well as 
+       static code checkers like coccinelle.
+4b --> GCC clealy falls into thie category
+       others need to be checked.
+
+
+Rigour of method to be used (61508-3 C 1.2)
+SIL    Rigour R
+1/2    R1
+
+Definition of rigour (61508-3 C 1.1)
+R1 without objective acceptance criteria, or with limited objective acceptance
+   criteria. E.g., black-box testing based on judgement, field trials.
+R2 with objective acceptance criteria that can give a high level of confidence
+   that the required property is achieved (exceptions to be identified & 
+   justified); e.g., test or analysis techniques with coverage metrics, coverage 
+   of checklists.
+R3 with objective, systematic reasoning that the required property is achieved.
+   E.g. formal proof, demonstrated adherence to architectural constraints that
+   guarantee the property.
+_  this technique is not relevant to this property.
+
+Tool qualification conclusions:
+ So for SIL2LinuxMP we could in principle apply R1 *always* BUT if the goal is
+ ASIL B(C) or ASIL B(D) then we need to be careful ! and
+ where resonably doable go for R2 (SIL3 ==> ASILD)
+
+26262 TCL1 ==> no qualification is braindead

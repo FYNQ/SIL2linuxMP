@@ -1,0 +1,134 @@
+\section{System Configuration}
+
+ This is the Hitachi Use-Case specific extension requirements set.
+ Basically, all SIL2LinuxMP reference systems need to provide
+ an equivalent extension set expanding the generic cases
+ to the actual platform configuration.
+
+ As an initial test-system we are defining an dual-core R-Car V2H platform
+ from Renesas.
+ \footnote{the device itself is expected to be qualified to ASIL B according to ISO 26262}
+
+\subsection{Specific configuration needs}
+
+ Some of these may be in the generic setup, never the less they are listed
+here to ensure that changes in the generic setup would not drop any Use-Case
+specific need.
+
+\begin{itemize}
+ \item Specific peripherals
+  \begin{itemize}
+   \item I2C support
+   \item SPI (high-speed and low-speed)
+  \end{itemize}
+ \item Mass storage filesystem support
+   \begin{itemize}
+   \item TBD (root filesystem and Flash)
+   \item ext3/ext4 TBD (SD Card for logging)
+  \end{itemize}
+ \item Mass storage device support
+  \begin{itemize}
+    \item USB flash during development
+    \item SD card for logging
+    \item Final setup TBD
+  \end{itemize}
+ \item Ethernet
+  \begin{itemize}
+  \item 10/100/1000 Mbit support
+  \item Ethernet AVB/TSN support
+  \end{itemize}
+ \item Serial
+  \begin{itemize}
+   \item RS232 compatible serial port
+   \item suitable as system console (debuging)
+  \end{itemize}
+\item CAN
+  \begin{itemize}
+  \item CAN support
+  \item CAN software stack
+  \end{itemize}
+ \item Network Filtering
+  \begin{itemize}
+  \item Packet filtering
+  \item Bandwidth limiting and shaping
+  \end{itemize}
+\item Failure Recovery
+  \begin{itemize}
+  \item Reboot from user process
+  \end{itemize}
+\end{itemize}
+
+\subsection{SIL2LinuxMP Configuration}
+
+ In this section we outline the SIL2LinuxMP base platform setup that is
+ to be used for the ADECU Use-Case evaluation.
+
+\begin{center}
+\includegraphics[width=6cm]{images/arch2.png} 
+\end{center}
+
+
+\begin{itemize}
+ \item SIL2 Containers
+  \begin{itemize}
+   \item minimal busybox based shell environment
+   \item I2C communication from rt-threads
+   \item SPI communication from rt-threads
+   \item logging to host-system
+   \item Minimum environment testing:
+    \begin{itemize}
+     \item lmbench - full set operational
+     \item posix test-suit PSE 51 subset - complete
+     \item rt-tests operational
+     \item crashme available
+    \end{itemize}
+  \end{itemize}
+ \item SIL0 Container
+  \begin{itemize}
+   \item Debian 7.8 support (8.1 TBD)
+   \item Minimum environment testing:
+    \begin{itemize}
+     \item lmbench - full set operational
+     \item posix test-suite
+     \item crashme available
+     \item stress available
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsection{General performance Criteria}
+\begin{itemize}
+ \item Tasks:
+  \begin{itemize}
+   \item SIL2: more than 3 RT threads (SCHED\_FIFO) active and up to 10 supporting
+               threads (SCHED\_OTHER) active
+   \item SIL0: overload permitted
+  \end{itemize}
+ \item Real-Time
+  \begin{itemize}
+  \item Schedule jitter: $\leq$ 100us for highest priority thread while overall 3
+    rt threads are active.
+  \end{itemize}
+\item API
+ \begin{itemize}
+  \item SIL2: PSE 51 subset (TBD)
+  \item SIL0: set of untrusted/not-permitted subset (TBD)
+ \end{itemize}
+\item SPI
+  \begin{itemize}
+  \item up to 40Mbps (TBD)
+  \end{itemize}
+ \item CAN
+   \begin{itemize}
+   \item 500kbps
+  \end{itemize}
+ \item Ethernet
+   \begin{itemize}
+   \item up to 50Mbps (TBD)
+  \end{itemize}
+ \item Serial
+  \begin{itemize}
+   \item 38400 - 115200 baud rate
+  \end{itemize}
+\end{itemize}
+

@@ -1,0 +1,85 @@
+TODO needs cleanup
+
+http://www.armbian.com/cubietruck/
+http://docs.cubieboard.org/downloads
+armbian cubietruck nand
+http://forum.armbian.com/index.php/topic/566-cubietruck-boot-to-sata-via-nand/
+https://github.com/igorpecovnik/lib/blob/master/scripts/nand-sata-install/usr/lib/nand-sata-install/nand-sata-install.sh
+http://linux-sunxi.org/Installing_to_NAND
+http://archlinuxarm.org/forum/viewtopic.php?f=33&t=8343
+cubietruck nand-part
+cubietruck Dev Sunxi softw311 nand magic does not match for
+http://linux-sunxi.org/Installing_to_NAND
+cubietruck android nand
+https://github.com/siemens/jailhouse
+https://pythonhosted.org/pyserial/shortintro.html
+http://electronics.stackexchange.com/questions/984/best-serial-monitor
+https://github.com/pyserial/pyserial/tree/master/examples
+
+
+georg@tunix:~/projects.osadl.org/cubietruck$ cd
+georg@tunix:~$ date
+Wed Feb 17 09:18:46 CET 2016
+georg@tunix:~$ "
+> nand-sata-install to NAND
+> README
+> cat /proc/sys/fs/binfmt_misc/qemu-arm
+> interpreter /usr/bin/qemu-arm-static
+
+
+georg@tunix:~/projects.osadl.org/gitolite-admin-opentech/keydir$ cd
+georg@tunix:~$ date
+Wed Feb 17 12:38:22 CET 2016
+georg@tunix:~$ "
+> DB4SIL2 posixtestsuite ncc
+>
+> Wed Feb 17 17:43:59 CET 2016
+> georg@tunix:~$
+> TODO vwm session notes
+> timing requirements
+> python-serial
+> https://pythonhosted.org/pyserial/shortintro.html
+> http://electronics.stackexchange.com/questions/984/best-serial-monitor
+> CRLF ?
+
+
+         │                                                          │
+         │  Creating rootfs on /dev/nand2 (1070 Mb). Please wait!   │
+         │                                                          │
+         │  ┌────────────────────────────────────────────────────┐  │
+         │  │                         34%                        │  │
+         │  └────────────────────────────────────────────────────┘  │
+              ──────────────────────────────────────────────────────┘
+root@cubietruck:~# dmesg | tail
+[47147.504628]  nand: nand1 nand2
+[47147.524135] Dev Sunxi softw311 nand magic does not match for MBR 1: softw411
+[47147.530145] Dev Sunxi softw311 nand magic does not match for MBR 2: \xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff
+[47147.536226] Dev Sunxi softw311 nand magic does not match for MBR 3: \xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff
+[47147.542236] Dev Sunxi softw311 nand magic does not match for MBR 4: \xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff
+[47147.550001] Dev Sunxi softw311 nand header bad for all MBR copies, MBR corrupted or not present.
+[47147.568083] Dev Sunxi softw411 nand: part 1, start 65536, size 65536
+[47147.573841] Dev Sunxi softw411 nand: part 2, start 131072, size 14909440
+[47147.576228]  nand: nand1 nand2
+[47191.471911] EXT4-fs (nand2): mounted filesystem with ordered data mode. Opts: (null)
+root@cubietruck:~# sync
+date
+root@cubietruck:~# date
+Wed Feb 17 17:02:46 CET 2016
+root@cubietruck:~#  ^C
+root@cubietruck:~# nand-sata-install 2>&1 | tee logfile
+root@cubietruck:~# dmesg -T | tail
+[Wed Feb 17 09:36:25 2016]  nand: nand1 nand2
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw311 nand magic does not match for MBR 1: softw411
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw311 nand magic does not match for MBR 2: \xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw311 nand magic does not match for MBR 3: \xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw311 nand magic does not match for MBR 4: \xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff\xffffffff
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw311 nand header bad for all MBR copies, MBR corrupted or not present.
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw411 nand: part 1, start 65536, size 65536
+[Wed Feb 17 09:36:25 2016] Dev Sunxi softw411 nand: part 2, start 131072, size 14909440
+[Wed Feb 17 09:36:25 2016]  nand: nand1 nand2
+[Wed Feb 17 09:37:09 2016] EXT4-fs (nand2): mounted filesystem with ordered data mode. Opts: (null)
+root@cubietruck:~#
+
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features/serial communication/requirements$ vi intro.txt

@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=ab584ffc694205cc6ad6c3deaf90f8f40b64d8f2
+Bug-fix commit:      https://patchwork.kernel.org/patch/10385729/
+
+Assessment: Missing check reached sanity check giving a WARNING
+Defect-type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: This was not a real bug and would not have caused a crash as stated in the commit message, but it was still a missing check that was only caught because of later sanity checks. Soit's a defect of type 'Checking'.
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions

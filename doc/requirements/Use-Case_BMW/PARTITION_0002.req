@@ -1,0 +1,19 @@
+Synopsis:       SIL2LinuxMP shall provide fixed time based scheduling for
+                partitions.
+Description:    Fixed time based scheduling for partitions shall be provided to
+                ensure the temporal partitioning on a single core CPU.
+Rationale:      Temporal partitioning ensures that the activities in one
+                partition do not affect the timing of the activities in any
+                other partition. Hence partitions are scheduled on a fixed,
+                cyclic basis.  To assist this cyclic activation, the O/S
+                maintains a major time frame of fixed duration, which is
+                periodically repeated throughout the module's runtime operation.
+Depends on:     SRS/EM/EM_0001
+Status:         Proposed
+Type:           requirement
+Created by:     Mandar Pitale
+Created on:     2015-07-17
+Topic:          SRS
+ASIL Level:     ASIL-B
+Assumption:     This requirement is relevant only for SOCs with single core
+                computing unit.

@@ -1,0 +1,22 @@
+
+script: msecs_to_jiffies.cocci
+
+config: x86_64_defconfig + CONFIG_IRDA=m
+
+file:
+ 0001-net-use-msecs_to_jiffies-for-conversion-to-jiffies.patch
+ finding: 0001-net-irda-use-msecs_to_jiffies-for-conversion-to-jiff.patch
+
+mail: net:
+ --to="Samuel Ortiz <samuel@sortiz.org>" --cc="David S. Miller <davem@davemloft.net>" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ 23 May 2015
+ V2 25 May 2015 (fixed subject line)
+
+findings:
+ checking the constants -> include/net/irda/timer.h
+ should be using msecs_to_jiffies as well.
+ this only can be applied once the builtin_constant_p pach is in !
+TODO: 0001-net-irda-use-msecs_to_jiffies-for-conversion-to-jiff.patch
+

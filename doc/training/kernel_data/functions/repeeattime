@@ -1,0 +1,8 @@
+repeattime <- function(d) {
+    # space between the repetition = average distance
+    distance <- (max(d)-min(d))/(length(d)-1)
+    res <- d
+    # add the same sequence at max+distance at the end of dataset
+    res <- append(res, res - min(d) + max(d) + distance, after = length(d))
+    return(res)
+}

@@ -1,0 +1,105 @@
+
+\section{Introduction}
+
+ The functional prototyping of the platform based on high-level requirements 
+ for an abstract use-case (demo-case) is the basis for the acceptance of the 
+ operational baseboard and the final acceptance with achieving full operation
+ of all peripherals defined for the platform.
+
+ The constraints for this early functional prototype are outlined in detail 
+ in the general requirements as well as the kernel and OS requirements. A 
+ high-level overview is as follows:
+
+\begin{itemize}
+ \item Generic open-source Tool-chain available 
+ \item Open-source boot-loader perferably u-boot
+%andi: typo: preferably
+ \item Mainline (linux-stable/LTS) kernel 4.1 or 4.3 booting
+  \begin{itemize}
+   \item PREEMT\_RT patch set available for selected kernel
+%andi: typo: PREEMPT\_RT
+   \item PALLOC patch set available for selected kernel
+  \end{itemize}
+ \item busybox booting including at least basic container management
+       services
+ \item Debian GNU/Linux booting (within a container) including at least basic 
+       services
+%andi: SIL0 container?
+ \item Network up and running:
+  \begin{itemize}
+   \item Ethernet with modbus support (e.g. modbus library as found in Debian) 
+         \textbf{(TBD)}
+   \item CAN with CANopen (Master) support (e.g. CANFestival library)
+  \end{itemize}
+ \item All on-board peripherals connected via the intended interconnects
+       (e.g. FPGA via PCIe)
+ \item All on-board peripherals accessible via standard interfaces (typical
+       Linux interfaces, need not be standardized in all cases e.g. GPIO via
+       sysfs)
+\end{itemize}
+
+ To achieve these goals a systematic and traceable though light-weight software
+ development life-cycle shall be used.
+
+\section{Scope}
+
+ The module under development is the YPC1 Platform based on the Freescale
+ i.MX6 (Cortex A9) quad-core processor from STW.
+
+ \textbf{Referenced Documents}
+ \begin{itemize}
+  \item STW:doors/lisa2/SIL2LinuxMP\_Requirements
+  \item \textbf{(TBD)}
+ \end{itemize}
+
+\section{References}
+
+ The following, publicly available (except for ISO 9001 Ed 4), reference 
+ documents are listed and will be referenced in project specific documents. 
+ It is not necessary to review the entirety of listed documents, they are 
+ listed as they may serve in answering principle questions related to project 
+ flow and lifecycle decisions.
+
+\begin{itemize}
+ \item ISO 9001 Quality management systems - Requirements, Ed 4, 2008
+ \item ESA PSS-05 
+ \item ESA BSSC 96-2 Issue 1
+\end{itemize}
+
+Note: Documents expiring will be replaced (if appropriate) by new revisions and 
+CA will be notified of such changes and any impact this may have.
+
+\section{Definitions and Acronyms}
+
+ See the appendix of this document
+
+\section{Audience}
+
+ This document is to be brought to the attention of all engineers participating
+ in the overall YPC1 development. 
+ This document may be submitted to any external audits.
+
+ This document is provided to the general public as reference document in
+ the context of SIL2LinuxMP under the Common Criteria license.
+
+\section{Responsibilities}
+
+ The software development lifecycle model is according to BCCS 962 issue 1 for
+ small SW projects. The phase requirements are not formally covered, rather
+ a selected subset of requirements is in use as this is an iterative process
+ with a dedicated early integration (functional prototyping).
+
+ Responsibilities for phases are marked - note that 
+
+\begin{itemize}
+ \item Definition of the relevant subset of user requirements (STW)
+ \item Definition of partial core software requirements (STW)
+ \item Definition of the architectural design (SIL2LinuxMP)
+ \item Detailed design/selection/integration of the code (STW)
+ \item Transfer of the software to prototype operations (STW)
+\end{itemize}
+
+ With the transfer to prototype operations a selected set of system tests 
+ are used for establishing the acceptance criteria (generic module and
+ integration tests).
+

@@ -1,0 +1,38 @@
+Function Name: pthread_gettr_np()
+API Summary ID: API_6
+Status: Incomplete
+LTP tests:
+	testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/2-1.c
+	testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstacksize/2-1.c
+
+Expected Tests:
+	1> pthread_attr_getaffinity_np() returns the expected affinity for
+	   the thread.
+	2> pthread_attr_getdetachstate() returns the expected detach size for
+	   the thread.
+	3> pthread_attr_getguardsize() returns the expected guard size for the
+	   thread.
+	4> pthread_attr_getinheritsched() --- " ---
+	5> pthread_attr_getschedparam() --- " ---
+	6> pthread_attr_getschedpolicy() --- " ---
+       	7> pthread_attr_getscope() --- " ---
+	8> pthread_attr_getstack() --- " ---
+	9> pthread_attr_getstackaddr() --- " ---
+	10> pthread_attr_getstacksize() --- " ---
+	11> Expected error, if /proc/self/maps is not accessible.
+
+
+Use-Case Relevant Tests:
+	testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstack/2-1.c:
+		(8)
+	testcases/open_posix_testsuite/conformance/interfaces/pthread_attr_setstacksize/2-1.c:
+		(8)
+
+Identified shortcomings:
+	SAC required, that thread parameter must always refer to a valid
+	thread, since the function does not check this parameter.
+
+	SAC required, that attr argument refers to a valid pthread_attr_t.
+
+	Missing test cases for (1), (2), (3), (4), (5), (6), (7), (9), (10),
+	(11).

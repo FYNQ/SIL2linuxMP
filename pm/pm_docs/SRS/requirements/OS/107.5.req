@@ -1,0 +1,16 @@
+Name: Support for IP protocol families TCP, UDP and ICMP shall be provided.
+Type: requirement
+Invented on: 2015-11-04
+Invented by: Nicholas Mc Guire
+Owner: FUR
+Description: The SIL2LinuxMP platform requires at least UDP and ICMP for
+ communication, the kernel thus shall support at least UDP and ICMP. Due to
+ UDP and TCP being strongly coupled (code wise) TCP shall also be supported.
+Rationale: UDP conceptually for RT network. Disabling TCP and allowing UDP
+ (even if it might be doable) would not be advisable because all
+ Distribution kernels enable both TCP and UDP.
+Status: not done
+Checking: module test
+Topic: OSRequirements
+Reviewed by: Mandar Pitale, Matthias Auchmann, Georg Waibel, Quirin Gylstorff
+Argued by: TBD

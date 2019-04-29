@@ -1,0 +1,136 @@
+> MI session nico andi 1400
+> markus kreidl key
+> LATEX fig problem
+
+JHS/pm/weekreports/georg/2016-02-28
+
+georg@tunix:~$ date
+Mon Feb 29 14:42:19 CET 2016
+georg@tunix:~$ "
+> sil repo merging
+> wr update and cleanup
+
+TODO
+TODO cant merge binary pdf, maybe we should finally remove them all, seperate builder (carsten)
+hofrat: rebuild pm/pm_docs/ATC_Kernel/
+kh: acronyms script, pull master (@all members?)
+dhart: MAIL
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ find -iname index.html | xargs -rn1 sed '/^<BODY>$/ a [<A HREF="../index.html">Parent Directory</A>]' -i
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ for i in $(find -name index.html); do grep -q 'Parent Directory' $i || echo $i; done ## just ./index.html
+andi:
+symlink Makefile
+syzkaller index
+why rebuild ATC.pdf and CMP.pdf ?
+todo check 16-03-08 symlinks and tex.mk stuff
+Removing pm/pm_docs/CMP/CMP.pdf
+
+ANDI: carsten baut pdfs
+incomple git log (merges, walk ordering)
+https://lwn.net/Articles/290957/
+git://git.lwn.net/gitdm.git
+
+ssh -p2200 user@sil2linuxmp.osadl.org
+/usr/local/src/SIL2LinuxMP
+/usr/local/src/SIL2LinuxMP/SIL2LinuxMP-all-2015-12-20.pdf.tgz
+https://osadl.org/SIL2LinuxMP-all-latest.pdf.tgz
+## make >>/var/log/sil2linuxmp/makepdfs-$today.log 2>>/var/log/sil2linuxmp/makepdfs-$today.err
+user@debian:/usr/local/src/SIL2LinuxMP$ vi /var/log/sil2linuxmp/makepdfs-2016-02-11.log
+user@debian:/usr/local/src/SIL2LinuxMP$ vi /var/log/sil2linuxmp/makepdfs-2016-02-11.err
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ find -name Makefile -ls | grep -v ' -> share/Makefile'
+19416713    4 -rw-r--r--   1 georg    georg          26 Feb  1 18:55 ./pm/meeting_minutes/team_meetings/HAZOPSessions/2016-01-22_testsession1/result/Makefile
+19137080    4 -rw-r--r--   1 georg    georg        2202 Jan  5 17:24 ./pm/pm_docs/SRS/Makefile
+19267710    4 -rw-r--r--   1 georg    georg         415 Sep 15 13:13 ./src/investigation/kernel/netlink/standalone/Makefile
+19267705    4 -rw-r--r--   1 georg    georg         513 Sep  2  2015 ./src/investigation/kernel/netlink/libnl-example/Makefile
+19139797    4 -rw-r--r--   1 georg    georg        1536 Feb 29 15:48 ./share/Makefile
+19277056    4 -rw-r--r--   1 georg    georg        1883 Dec  2 23:41 ./doc/investigation/TIP_Task5/Tools/ogsn_requirements/Makefile
+19278827    4 -rwxr-xr-x   1 georg    georg         573 Feb 15 23:55 ./doc/investigation/TIP_Task5/Tools/gcov/boot_opt_gcov_paper/Makefile
+19278844    4 -rwxr-xr-x   1 georg    georg        1217 Aug 25  2015 ./doc/investigation/TIP_Task5/Tools/gcov/boot_opt_gcov_paper/latex/Makefile
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$
+
+TODO: check default netlink Makefile targets, dont test, just build
+
+user@debian:/usr/local/src/SIL2LinuxMP$ sudo id
+uid=0(root) gid=0(root) groups=0(root)
+user@debian:/usr/local/src/SIL2LinuxMP$
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ find -type l -ls | grep -v -e 'Makefile -> share/Makefile$' -e 'share -> \(\.\.\/\)*share$' -e 'images -> share/images$' -e src/tools/live-dvd/config
+19144675    0 lrwxrwxrwx   1 georg    georg           9 Aug 25  2015 ./src/investigation/git-hooks/commit-msg -> common.sh
+24255353    0 lrwxrwxrwx   1 georg    georg          52 Sep 21 11:53 ./doc/other/2015-09-09_BMW/Intro_ogsn/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+24255355    0 lrwxrwxrwx   1 georg    georg          45 Sep 21 11:53 ./doc/other/2015-09-09_BMW/Intro_ogsn/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+24510890    0 lrwxrwxrwx   1 georg    georg          52 Sep 21 11:53 ./doc/other/2015-09-09_BMW/T1_T2_Tools/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+24510948    0 lrwxrwxrwx   1 georg    georg          45 Sep 21 11:53 ./doc/other/2015-09-09_BMW/T1_T2_Tools/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+20465089    0 lrwxrwxrwx   1 georg    georg          52 Dec  9 18:10 ./doc/other/2015-12-08_TUEV/threat_analysis/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+20465090    0 lrwxrwxrwx   1 georg    georg          45 Dec  9 18:10 ./doc/other/2015-12-08_TUEV/threat_analysis/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+20340261    0 lrwxrwxrwx   1 georg    georg          52 Dec  9 18:10 ./doc/other/2015-12-08_TUEV/Requirements_Management/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+20340264    0 lrwxrwxrwx   1 georg    georg          45 Dec  9 18:10 ./doc/other/2015-12-08_TUEV/Requirements_Management/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+20340250    0 lrwxrwxrwx   1 georg    georg          52 Dec  9 18:10 ./doc/other/2015-12-08_TUEV/Organisational/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+20340251    0 lrwxrwxrwx   1 georg    georg          45 Dec  9 18:10 ./doc/other/2015-12-08_TUEV/Organisational/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+23596114    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/mapping/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23339001    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/61508/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23730665    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/terminology/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23596119    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/principles/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23464261    0 lrwxrwxrwx   1 georg    georg          52 Feb 15 23:24 ./doc/other/2015-08-11_ARTECH/Intro_IEC62443/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+23464263    0 lrwxrwxrwx   1 georg    georg          45 Feb 15 23:24 ./doc/other/2015-08-11_ARTECH/Intro_IEC62443/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+24645739    0 lrwxrwxrwx   1 georg    georg          52 Sep 21 11:53 ./doc/other/2015-09-23_OSADL/Intro_ogsn/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+24645757    0 lrwxrwxrwx   1 georg    georg          45 Sep 21 11:53 ./doc/other/2015-09-23_OSADL/Intro_ogsn/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+8523565    0 lrwxrwxrwx   1 georg    georg          52 Sep 24 18:47 ./doc/other/2015-09-23_OSADL/T1_T2_Tools/images/OSADL-Logo-with-text.eps -> ../../../../../share/images/OSADL-Logo-with-text.eps
+8523568    0 lrwxrwxrwx   1 georg    georg          45 Sep 24 18:47 ./doc/other/2015-09-23_OSADL/T1_T2_Tools/images/opentech_logo.eps -> ../../../../../share/images/opentech_logo.eps
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ find -type l -ls | grep -v -e 'Makefile -> share/Makefile$' -e 'share -> \(\.\.\/\)*share$' -e 'images -> share/images$' -e src/tools/live-dvd/config -e OSADL-Logo-with-text.eps -e opentech_logo.eps
+19144675    0 lrwxrwxrwx   1 georg    georg           9 Aug 25  2015 ./src/investigation/git-hooks/commit-msg -> common.sh
+23596114    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/mapping/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23339001    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/61508/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23730665    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/terminology/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+23596119    0 lrwxrwxrwx   1 georg    georg          40 Sep 21 11:53 ./doc/other/2015-08-11_ARTECH/principles/beamercolorthemeot.sty -> ../../../../share/beamercolorthemeot.sty
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ sha1sum $(find -name '*.sty') | sort
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ git log -1 --stat --patch 6955021d
+-\usecolortheme{ot}
++\usepackage{share/beamercolorthemeot}
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ ## TODO: why tex without Makefile ?
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ for i in $(find -name '*.tex'); do test -e $(dirname $i)/Makefile || echo $i; done
+./pm/pm_docs/TIR
+./doc/training/safety2
+...
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/pm_docs/TIR$ ## just testing TIR tex
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/pm_docs/TIR$ ## share Makefile images TIP_Task5/findings.tex
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/pm_docs/TIR$ cat TIR.tex
+\documentclass{article}
+\usepackage{graphicx}
+\title{TIR}
+\begin{document}
+\include{Concepts}
+\include{Core_Tech}
+\include{Findings}
+\include{Introduction}
+\include{Management}
+\include{Workflow}
+\end{document}
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/pm/pm_docs/TIR$
+
+
+\usepackage[right]{share/beamerouterthemeopentech}
+\usepackage{share/beamercolorthemeopentech}
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/share/images$ ## find | cut -c 3- | rev | cut -c 5- | rev | sort | uniq -c | sort -n | tail
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/share/images$ ## flow kernel_dates Linux_DLC parts sac safety_workflow struct
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/share/images$ ## either fig+jpg or eps+png
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/share/images$ ## TODO we should really get rid of all jpg junk
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/doc/other/2015-09-23_OSADL/FIT$ diff arch3_derate.fig images/arch3_derate.fig
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$ find -name '*bak'
+./doc/other/2015-09-09_BMW/Use-Case/slides.tex.bak
+./doc/other/2015-09-09_BMW/DLC_intro/slides.tex.bak
+./doc/other/2015-09-09_BMW/Route/slides.tex.bak
+./doc/other/2015-12-08_TUEV/threat_analysis/content.tex.bak
+./doc/other/review_Heidelberg_Sep23/agenda.bak
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master$
+
+
+\epsffile{arch4_div.png}
+\includegraphics[width=10cm]{share/images/arch4_div_hard.png}
+gitignore *-eps-converted-to.pdf

@@ -1,0 +1,94 @@
+Use-case control concept
+
+Author: Lucas Boehm
+Review:
+Date: 28.08.2017
+Expires:
+Keywords: use case control concept
+Status: initial draft
+Phase: investigation
+Ref: Coliminder prototype, Coliminder design documentation, 
+	doc/investigation/Use_case_HW_selection
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+
+--------------------------------------------------------------------------------
+V1:
+In this version the SPI_1 is a full daisy chain concept. From the datasheets its proven and accepted.
+This needs further tests if the port expander ic daisy chain are compatible with the stepper control module. 
+On SPI_2 is only one Device (normal SPI operation), therefor no further test or investigation needed.
+
+			SPI_1
+			   |
+		Stepper control module_1->Fill_pump
+			   |
+		Stepper control module_2->Sub_dosage_pump
+			   |
+		Stepper control module_2->Buff_dosage_pump
+			   |
+		SPI_Port Expander->High_Side_Driver->Valves
+		
+		
+			
+		       SPI_2
+			 |
+			ADC<-Operation_AMP<-Levelsensor_Photodiode
+
+--------------------------------------------------------------------------------
+
+V2:
+In this version the SPI_1 is a full daisy chain concept. The stepper control module 
+have its own SPI. From the datasheet its proven and accepted.
+On SPI_2 is only one Device (normal SPI operation), therefor no further test or investigation needed.
+In this concept, the valves will be controlled via GPIO.
+
+			SPI_1
+			   |
+		Stepper control module_1->Fill_pump
+			   |
+		Stepper control module_2->Sub_dosage_pump
+			   |
+		Stepper control module_2->Buff_dosage_pump
+			   		
+		
+			
+			SPI_2
+			 |
+			ADC<-Operation_AMP<-Levelsensor_Photodiode
+
+
+			GPIO_0-7
+			 |
+		        High_Side_Driver->Valves
+--------------------------------------------------------------------------------
+
+V3: 
+In this version the SPI_1 is a shared concept. The stepper control module 
+in daisy chain configuration handle like one device with its own chip select pin(CS1).
+Additional to the CS1 a CS2 will be needed for controlling the port expander.
+The stepper control modules and the port expander are in parallel topology, where the 
+stepper control modules are seen as one device (one CS).
+On SPI_2 is only one Device (normal SPI operation), therefor no further test or investigation needed.
+In this concept, the valves will be controlled via GPIO.
+
+			SPI_1_CS1
+			   |
+		Stepper control module_1->Fill_pump
+			   |
+		Stepper control module_2->Sub_dosage_pump
+			   |
+		Stepper control module_2->Buff_dosage_pump
+			   
+			SPI_1_CS2
+			   |
+		SPI_Port Expander->High_Side_Driver->Valves
+		
+		
+			
+		       SPI_2
+			 |
+			ADC<-Operation_AMP<-Levelsensor_Photodiode
+
+		

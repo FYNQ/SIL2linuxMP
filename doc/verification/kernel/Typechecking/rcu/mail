@@ -1,0 +1,36 @@
+
+script: check_for_signature_return_match2.cocci
+
+config: x86_64_defconfig
+
+file:
+ 0001-rcu-change-function-declaration-to-bool.patch
+ V2_0001-rcu-change-function-declaration-to-bool.patch
+ V3_0001-rcu-change-function-declaration-to-bool.patch
+ V4_0001-rcu-change-function-declaration-to-bool.patch
+ -> finding - missing prototype
+  0001-rcu-fix-missing-prototype-build-warning.patch
+  sent to Paul for a first review
+
+mail: rcu:
+ --to="Paul E. McKenney <paulmck@linux.vnet.ibm.com>" --cc="Josh Triplett <josh@joshtriplett.org>" --cc="Steven Rostedt <rostedt@goodmis.org>" --cc="Mathieu Desnoyers <mathieu.desnoyers@efficios.com>" --cc="Lai Jiangshan <laijs@cn.fujitsu.com>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 11 2015
+ V2 May 11 2015 (change of commit message)
+ V3 May 11 Josh is ok Steven still fussing
+ V4 May 11 ..
+
+finding:
+
+hofrat@debian:~/git/linux-next$ LANG=en_US make W=1 kernel/rcu/tree.o
+  CHK     include/config/kernel.release
+  CHK     include/generated/uapi/linux/version.h
+  CHK     include/generated/utsrelease.h
+  CHK     include/generated/bounds.h
+  CHK     include/generated/asm-offsets.h
+  CALL    scripts/checksyscalls.sh
+  CC      kernel/rcu/tree.o
+kernel/rcu/tree.c:223:15: warning: no previous prototype for
+'rcu_rnp_online_cpus' [-Wmissing-prototypes]
+

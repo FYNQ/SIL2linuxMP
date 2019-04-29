@@ -1,0 +1,512 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+ pdftitle={Linux Qualification - Overview},
+ pdfauthor={Nicholas Mc Guire},%
+ pdfsubject={SIL2LinuxMP},%
+ pdfkeywords={FLOSS, Safety, Security}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Addressing Security Aspects in Safety Related Systems}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Motivation}
+
+\begin{itemize}
+ \item traditional safety ignored security
+ \item isolated systems -$>$ safety only
+ \item functional safety well in sync with respect to principles
+ \item safety and security community quite ignorant of each other
+ \item little overlap in standards
+\end{itemize}
+
+ Security issues in safety related systems are not fundamentally new - what
+is new is the directly connected EUC control system.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Legal framework}
+\begin{center}
+ \includegraphics[width=6cm]{law_reg.eps}
+\end{center}
+\begin{itemize}
+ \item The exact transition from legal to normative is no 1:1 mapping
+ \item There is considerable interpretation space regarding correspondence
+here
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Legal demand: "State-of-the-(local)-Art"}
+\begin{itemize}
+  \item (a) voluntary national standards transposing relevant European
+         standards other than those referred to in paragraph 2;
+  \item (b) the standards drawn up in the Member State in which the
+         product is marketed;
+  \item (c) Commission recommendations setting guidelines on
+         product safety assessment;
+  \item (d) product safety codes of good practice in force in the sector
+         concerned;
+  \item (e) the state of the art and technology;
+  \item f) reasonable consumer expectations concerning safety.
+\end{itemize}
+    [ EC DIRECTIVE 2001/95/EC Article 1(3)]
+\end{frame}
+
+\begin{frame}
+\frametitle{Non-government Organization involved}
+\begin{center}
+ \includegraphics[width=6cm]{org.eps}
+\end{center}
+\begin{itemize}
+ \item The interpretation of the legal framework is in a national scope
+ \item There are considerable differences in who/how things are handled.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Standard Definition}
+
+\begin{itemize}
+ \item DIN 820 Part 1:\\
+    \emph{Normung ist die planmaessige, durch die interessierten Kreise 
+     gemeinschaftlich durchgefuehrte Vereinheitlichung von materiellen 
+     und immateriellen Gegenst"anden zum a Nutzen der Allgemeinheit.}
+
+ \item RTCA DO 178C Annex B:\\
+    \emph{ Standard: A rule or basis of comparison used to provide both guidance 
+     in and assessment of the performance of a given activity or the 
+     content of a specified data item.}
+   
+ \item IEC 61508-1 Ed 2 Introduction:\\
+    \emph{ This International Standard\\
+     ...}
+    \begin{itemize}
+     \item \emph{has been conceived with a rapidly developing technology in mind; the 
+       framework is sufficiently robust and comprehensive to cater for
+       future developments;}
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\section{Uncertainty}
+
+\begin{frame}
+\frametitle{non-alignment of safety and security standards}
+\begin{center}
+ \includegraphics[width=6cm]{share/images/standards_rel.png}
+\end{center}
+While safety standards are a hierarchy - they do not include a common root
+with security, nor a generic connection point.
+\end{frame}
+
+\begin{frame}
+\frametitle{Uncertainty in standards them selves}
+\begin{itemize}
+ \item EN 50128:\\
+      \emph{open source software\\
+      source code available to the general public with relaxed or non-existent
+      copyright restrictions} $[$ EN 50128 Ed 2 3.1.18 $]$
+
+ \item IEC 62304:\\
+      \emph{If the HAZARD could arise from a failure of the SOFTWARE SYSTEM to
+      behave as specified, the probability of such failure shall be
+      assumed to be 100 percent.} $[$ IEC 62304 4.3 $]$
+
+ \item IEC 61508 Vagueness of terms:\\
+  \begin{itemize}
+   \item 5.2.1 The documentation shall contain sufficient information,...
+   \item 7.16.1 ... to ensure that the functional safety for the E/E/PE
+      safety-related systems is appropriate, both during and after the
+      modification ...
+   \item 8.2.4 ... judge whether adequate functional safety has been achieved...
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Scope issues}
+\begin{itemize}
+ \item  measures depend on scope
+ \item  hazard analysis sensitive to scope change
+ \item  undocumented assumptions - notably when re-using "well known" elements
+ \item  safety culture issues - awareness (TPMS)
+ \item  blunt know-how deficits in the safety engineering community
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{State-of-the-Art and Innovation}
+\begin{itemize}
+ \item what is the state of the art ?
+ \item how to integrate new/novel technologies vs state-of-the-art ?
+ \item when is the state-of-the-arg (e.g. UP) no longer justified ?
+ \item "never change a running system" fails miserably if the environment
+       changes - and that is precisely what is happening now.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Mitigation}
+\begin{itemize}
+ \item develop set of definitions
+ \item justify selection of standards and technologies
+ \item mapping interpretation on a per clause basis
+ \item limit of claims to mid integrity levels initially
+\end{itemize}
+     I personally do not see GNU/Linux suitable for more than SIL2 in a
+     1oo1D architecture. Security wise we are limited to EAL 4+ anyway
+     (independent of the PP in use!)
+\end{frame}
+
+\begin{frame}
+\frametitle{Mitigation assurance}
+\begin{itemize}
+ \item Provide your interpretation
+ \item Get it reviewed by independent authority
+ \item Apply the interpretation in a consistent manner
+\end{itemize}
+
+\emph{ The objective of the certification liaison process is to establish
+     communication and understanding between the applicant and the certifi-
+     cation authority throughout the software life cycle to assist the
+     certification process.}\\
+     $[$ RTCA DO 178B Claus 9.0 $]$
+
+\end{frame}
+ 
+\begin{frame}
+\frametitle{Basic definitions}
+\begin{itemize}
+   \item tolerable risk:\\
+         \emph{risk which is accepted in a given context based on the current 
+         values of society}\\
+         $[$ ISO/IEC Guide 51:1999, definition 3.7 $]$
+   \item safety:\\
+         \emph{freedom from unacceptable risk}\\
+         $[$ ISO/IEC Guide 51:1999, definition 3.7 $]$
+   \item System safety:\\
+         \emph{The application of engineering and management principles,
+         criteria, and techniques to achieve acceptable mishap risk, within 
+         the constraints of operational effectiveness and suitability, time, 
+         and cost, throughout all phases of the system life cycle.}\\
+         $[$ DOD MIL-STD 882D Clause 3.2.13 $]$
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security issues in 61508}
+   
+   Security has traditionally been excluded from functional safety
+   considerations - this is (finally) changing. The two cases to be
+   distinguished are:
+  \begin{itemize}
+   \item safety function fails dangerously
+   \item safety function is not available
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security impacting Safety Related Systems}
+\begin{center}
+ \includegraphics[width=4cm]{zombie_in_area.eps}
+ \includegraphics[width=4cm]{zombies_ahead.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Availability in Safety Related Systems}
+\begin{center}
+ \includegraphics[width=6cm]{unfallhaufigkeit.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Constraints on fault relevance}
+
+   While security limits it self to responding to failures due to systematic
+   software faults it is not concerned with the class of stochastic faults.
+   Safety is strongly focussed on this class of faults.
+
+   The underlying assumption is:
+  \begin{itemize}
+  \item Security:\\
+     repeatable failures - thus based on systematic faults - are dangerous
+     failures
+  \item Safety:\\
+     Any fault - including stochastic faults - is potentially dangerous and
+     must be detected.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security in IEC 61508-1 Ed 2}
+\begin{itemize}
+ \item \emph{requires malevolent and unauthorized actions to be considered
+     during hazard and risk analysis and provides informative guidance on
+     the security required for the achievement of functional safety.}
+     $[$ IEC 61508-1 Rev 2 1.2 l) $]$
+ \item 6.2 n) (third item) might need reinterpretation in the security
+     context - \emph{the procedures for preventing unauthorized items from
+     entering service} $[$ IEC 61508-1 Ed 2 6.2 n) $]$
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security in IEC 61508-1 Ed 2 cont.}
+\begin{itemize}
+ \item \emph{The first objective of the requirements of this sub-clause is to
+     determine the hazards, and hazardous events and hazardous
+     situations relating to of the EUC and the EUC control system (in all
+     modes of operation) for all reasonably foreseeable circumstances,
+     including fault conditions and misuse.} $[$ IEC 61508-1 Ed 2 7.4.1.1 $]$
+ \item \emph{The hazards, and hazardous events and hazardous situations of the
+     EUC and the EUC control system shall be determined under all
+     reasonably foreseeable circumstances (including fault conditions, and
+     reasonably foreseeable misuse and malevolent or unauthorized
+     action).} $[$ IEC 61508-1 Ed 2 7.4.2.3 $]$
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Scope of security considerations}
+
+Security is to be considered for:
+ \begin{itemize}
+  \item operation
+  \item maintenance
+  \item repair
+ \end{itemize}
+    "...EUC control systems and E/E/PE safety-related systems operate in
+     one or more security environments that are physically and logically
+     protected and securely separated from the external environment " 
+     $[$ IEC 61508-1 Ed 2 \textbf{CD} Annex A $]$
+\end{frame}
+
+\begin{frame}
+\frametitle{Security policy 61508-1 Ed 2 \textbf{CD}}
+ \begin{itemize}
+  \item physical access control:
+      Any access to physical resources, including spare parts
+  \item logical access control:
+      enforcement of security policy on data exchange (firewall) between
+      components of the safety related system (EUC, EUC control, safety
+      related system).
+  \item management control:
+      A well defined authority for oversight of the security policy execution
+ \end{itemize}
+ It is interesting to note that this was dropped from the final 61508 Ed 2 !
+\end{frame}
+
+\begin{frame}
+\frametitle{
+}
+ * Technical "conflicts" safety vs security
+   - standards non-alignment
+   - determinism vs randomization
+   - single vs repeatable
+   - functional failure vs exploitability
+\end{frame}
+
+\begin{frame}
+\frametitle{Difference in focus}
+     There are some fundamental differences in approaching corruption of
+     data and code - intentional or not.
+ \begin{itemize}
+  \item Procedural safety focuses on fault avoidance by procedure
+  \item Evidence based safety focused on fault probability based on history
+  \item Security focuses on fault tolerance and failure detection/response.
+ \end{itemize}
+\end{frame}
+
+\section{Solution patterns}
+\begin{frame}
+\frametitle{Basis: commonalities}
+ \begin{itemize}
+  \item process based assurance
+  \item hazard assessment / threat analysis
+  \item logical isolation - avoidance of impact
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Protection by Separation}
+ \begin{itemize}
+  \item partitioning/LOPA
+  \item logical separation
+  \item physical separation
+ \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Joint technology}
+ \begin{itemize}
+  \item utilizing complexity -$>$ inherent diversity
+  \item re-using capabilities (encryption -$>$ integrity)
+  \item joining methods (e.g. adjusted HAZOP)
+ \end{itemize}
+ Alignment of requirements is a key issues to allow utilizing
+ synergies of safety and security technologies
+\end{frame}
+
+\begin{frame}
+\frametitle{Remote update (EN 50159) context}
+\begin{center}
+ \includegraphics[width=6cm]{50159_BildC7.png} 
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Example of crossmappable methods}
+\begin{center}
+ \includegraphics[width=6cm]{EN_50159_p27_table.png} 
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL2LinuxMP context}
+\begin{center}
+ \includegraphics[width=6cm]{share/images/context.png} 
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Abstract security arch (61508-1 Ed 2 \emph{CD})}
+      Security Model - separate security environments:
+\begin{center}
+ \includegraphics[width=6cm]{61508_ED2_CD_SecArch.png}
+\end{center}
+      $[$ IEC 61508-1 Ed 2 \textbf{CD} 2009 Annex B $]$
+\end{frame}
+
+\begin{frame}
+\frametitle{ARCH 4}
+\begin{center}
+ \includegraphics[width=6cm]{share/images/arch4.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Logical isolation at ABI level}
+\begin{center}
+ \includegraphics[width=6cm]{share/images/arch4_div_hard.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Solution arguments}
+ \begin{itemize}
+   \item IEC 61508-1: constraint 1.2 l,k, threat assessment 7.4.2.3
+   \item Safety/security are system properties -$>$ dependency
+   \item Abstract clarification of impact (corruption == tampering)
+   \item Joining methods (e.g. HAZOP keywords)
+ \end{itemize}
+   Joining of safety and security needs to be woven into the overall DLC
+\end{frame}
+
+\begin{frame}
+\frametitle{Maintainability of Argument}
+ Maintainability of argumentation will require additional monitoring
+ but this only is possible if:
+ \begin{itemize}
+   \item Information flow is improved
+   \item Know-how distribution occurs in the safety community \textbf{and}
+     security community
+   \item Capability of reporting are enhanced (e.g. CVEs)
+ \end{itemize}
+   Significant change of safety culture needed for connected systems
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+ \begin{itemize}
+  \item Safety and security in connected systems must be considered together
+  \item Separate treatment of safety and security must be justified 
+  \item Standard inconsistencies need to be resolved on a per-project basis
+     (until the committees finally figure it out...)
+  \item The next generation(s) of safety related systems are connected and no
+     longer can afford to neglect security without violating the basic 
+     expectations of products
+  \item The engineering community is yet to react at the know-how and training
+     level to these needs.
+ \end{itemize}
+   We are not claiming that SIL2LinuxMP is in fact considering all needs yet
+   but we are trying to manage it
+\end{frame}
+
+\end{document}

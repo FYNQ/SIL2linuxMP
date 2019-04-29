@@ -1,0 +1,43 @@
+Basic idea
+==========
+
+Coccinelle
+---------
+
+Provides start/end function line information.
+
+GCC Plugin
+----------
+
+gcc plugin provides information if a function has been called and which lines have 
+been compiled.
+The plugin also provide list of local and global variables.
+
+
+Analyse patch
+-------------
+
+Compare gcc plugin output with patch and mark affected lines. Can be done by python 
+package unidiff.
+
+
+sparse
+------
+
+Analyse statemet (code line) what symbols (variable, define) are used. And make follow
+defintion by using pyctags.
+
+
+pyctags
+-------
+
+A python ctags interface library. Create a ctag file based on compiled files. Based 
+on the sparse output name of variable lookup. ctags have a topic with global local 
+variables having the same name. Based on the ctags information the patch will be 
+checked if a change has happened 
+
+
+
+Note: 
+
+sparse is C program, which needs some adaptions, python binding would be nice but this takes more time. 

@@ -1,0 +1,104 @@
+16.10 10h
+	
+	ltp read testcase (14):
+	If a read() is interrupted by a signal after it has successfully
+	read some data, it shall return the number of bytes read.
+
+	need to sync 2 trheads -> andi mean maybe with barrier. I need to repeat
+	basics of pthreads and pthread_barrier....
+	read ltp tests for phtread_create and pthread_barrier_init.
+	
+	first test with barrier did not work proberly.
+	threads are running but read terminated succesfully and read all bytes before 
+	the second thread kill the read thread. 
+	i ve no solution at the moment...tomorrow will be the next turn. 
+
+17.10 NOP
+
+
+18.10 9h
+	Meeting in Bullendorf with Andi and nicholas about open Topics
+	Discussion with nicholas about ltp-extension
+		looking at safe_read:
+	ssize_t s_read(int desc, void *ptr, size_t len)
+{
+  ssize_t n_chars;
+
+  if (len <= 0)
+    return len;
+
+#ifdef EINTR
+  do
+    {
+      n_chars = read (desc, ptr, len);
+    }
+  while (n_chars < 0 && errno == EINTR);
+#else
+  n_chars = read (desc, ptr, len);
+#endif
+
+  return n_chars;
+}
+
+	Notes from Nicholas
+	restructure on pthread_attr_init:
+		must set the attr to non default value to test if pthread_attr_init sets to default.
+
+	read EINTR must be completel reworked.	
+
+19.10 7h
+	
+	3h rework on pthread_attr_init 1-2.c (input Nicholas notes)
+		scope of pthread cannot be set to process-> not allowed/ implementetd in linux
+			see manpage of pthread_attr_setscope()
+	2h HAZOP IRC on measure turbidity
+		setup irc problem identd was not installed...
+	1h repeat basics of c pointers 
+	1h need to know the safe_read function why we do this.	
+	review of lLukas bulwahn presentation of elec prague
+
+20.10 6h
+	HAZOP of measure temp 
+
+	open_posix_testsuite/pthread_attr_init restructure test 1-2
+		The first version of this test sets the pthread_ attr with phtread_attr_init,
+		but the it is not clear if the phtread_attr_init() sets the pthread_attr or if
+		it is initilized with default values. So the new test sets:
+		1) set pthread_attr not to default
+		2) check if the values are not default
+		3) pthread_attr_init()
+		4) check if pthread_attr_init had set the pthread_attr to default
+     		so add new functions of checking default pthread_attr and
+		set pthread_attr to non default.
+	
+	stupid error of my side:
+
+n file included from 1-2.c:45:0:
+/usr/include/pthread.h:351:12: note: expected ‘pthread_attr_t * {aka union pthread_attr_t *}’ but argument is of type ‘pthread_attr_t ** {aka union pthread_attr_t **}’
+ extern int pthread_attr_setscope (pthread_attr_t *__attr, int __scope)
+
+global : pthread_attr_t new_attr;	
+
+int set_attr (pthread_attr_t *pt_attr )
+{
+	struct sched_param sched_priority = {
+	.sched_priority = 10};
+
+false->	if (pthread_attr_setdetachstate(&pt_attr, PTHREAD_CREATE_DETACHED) != 0) {
+		perror("Error setting the detachstate of the attribute\n");
+		return PTS_UNRESOLVED;
+	}
+correct->(pthread_attr_setdetachstate(pt_attr, PTHREAD_CREATE_DETACHED) 
+.
+.
+.
+.
+.
+	
+21.10 too much ;)
+	RT SUMMIT Prag with Nicholas
+
+22.10 1h
+	some patch filtering in email client 
+	to sort out the emails in different dir 	
+

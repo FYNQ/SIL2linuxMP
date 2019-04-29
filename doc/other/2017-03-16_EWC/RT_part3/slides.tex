@@ -1,0 +1,555 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux RTOS},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={LinuxRTOS, System aspects}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux RTOS - System aspects}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Isolation technologies
+\item Monitoring and Tracing
+\item Conclusions
+\end{itemize}
+
+ ... and a few security rants inbetween
+
+}
+
+\begin{frame}[fragile]
+\frametitle{The mixed system reality}
+
+\begin{itemize}
+ \item Mixed  RT/non-RT workloads -$>$ isolation demands
+ \item You always have the base system processes
+ \item Security needs almost mandate some form of partitioning
+  \begin{itemize}
+   \item Multiple levels of privileges mandatory
+   \item Remote monitoring/supervision and automatic reporting
+   \item Updates in deployed systems mandatory
+  \end{itemize}
+ \item Systematic monitoring at system level a growing need
+ \item Maintenance needs minimum-impact update capability
+\end{itemize}
+
+ With large multi-core systems being available RT-systems are often
+consolidations of multiple previous MCUs + non-RT workload (e.g. GUI) 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Temporal separation}
+
+\begin{itemize}
+ \item Traditional approach: controlled time-multiplexing
+  \begin{itemize}
+   \item RT scheduling policies + priorities
+   \item Priority inheritance - bounded priority inversion
+  \end{itemize}
+ \item Multi-core approach: dedicated resources
+  \begin{itemize}
+   \item Affinity
+   \item CPU shielding
+   \item non-RT off-loading (e.g. Timers)
+   \item Topology considerations - SMP does not mean truly symmetric 
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Spatial separation}
+
+\begin{itemize}
+ \item Security methods
+ \item Containment technologies
+ \item Low-level separation: 
+  \begin{itemize}
+   \item PALLOC
+   \item irq affinity
+  \end{itemize}
+ \item Non-sharing of libraries (bind, KSM, replicated RTEs)
+ \item Static pre-faulted memory, cache coloring/partitioning (CAT)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Separation/isolation capabilities}
+
+  Affinity and pinning - dedicated resources
+\begin{itemize}
+ \item Container level -$>$ cgroup settings
+ \item Task level -$>$ set\_affinity, scheduling policies, migration control
+ \item Lock issues 
+  \begin{itemize}
+   \item explicit IPC within multi-threaded applications
+   \item virtual devices (veth + sockets)
+   \item lock-free methods with unidirectionally shared resources
+  \end{itemize}
+ \item temporary pinning
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{limits to isolation - hidden channels}
+
+\scriptsize{
+\begin{verbatim}
+[61100.517851] CPU1: Core temperature above threshold, cpu 
+               clock throttled (total events = 790934)
+[61100.517852] CPU5: Core temperature above threshold, cpu 
+               clock throttled (total events = 790934)
+[61100.517871] mce: [Hardware Error]: Machine check events logged
+[61100.518850] CPU1: Core temperature/speed normal
+[61100.518851] CPU5: Core temperature/speed normal
+[61100.518859] mce: [Hardware Error]: Machine check events logged
+[61103.478069] CPU4: Core temperature/speed normal   <<  ??
+[61103.478070] CPU0: Core temperature/speed normal   <<  ??
+[61400.531611] CPU1: Core temperature/speed normal
+[61400.531611] CPU5: Core temperature/speed normal
+\end{verbatim}}
+
+   Roughly for 1 millisecond throttling was on - this is a highly
+  random event ! the coupling between CPU1 and 5 is topology induced
+  an an implicit "interface" between conceptually independent 
+  resources.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Managed migration}
+
+\begin{itemize}
+ \item Task migration: 
+  \begin{itemize}
+   \item Locks/PI would be impacted by cross-core calls
+   \item Highest priority is a CPU local property
+   \item Rescheduling is a CPU local decision
+   \item Kernel code: migrate disable/enable explicitly
+  \end{itemize}
+ \item NUMA system:
+  \begin{itemize}
+   \item get\_mempolicy(), migratepages(), mbind() 
+   \item migrate\_pages() linux specific system call (not portable)
+  \end{itemize}
+\end{itemize}
+
+  The two aspects (tasks/memory) are actually quite unrelated - task
+  migration is an issue on any multi-core, memory migration is NUMA only
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Shielding}
+
+\begin{itemize}
+ \item light-weight dedicated resources
+ \item early binding of .so (LD\_BIND\_NOW)
+ \item disabling KSM/tuning KSM scans -$>$ /sys/kernel/mm/ksm/
+ \item off-loading device interrupts/system interrupts
+ \item performance can be close to bare-metal performance
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Grouping}
+
+\begin{itemize}
+ \item Improving 
+  \begin{itemize}
+   \item Physical locality
+   \item Manageability (modularity)
+   \item Debugging and updating
+  \end{itemize}
+ \item Minimizing fault propagation/impact propagation
+ \item Localizing system resources (device interrupts)
+ \item Topology issues in NUMA systems
+ \item Continuous memory: PALLOC/CAT
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example}
+
+Example of running RT tasks in a cgroup container with
+exclusive CPU.
+
+\begin{itemize}
+ \item Configure a cgroup
+ \item Assign it an exclusive CPU or set of CPUs
+ \item Start a shell 
+ \item move that shell into your dedicated cgroup
+ \item launch your RT-tasks from that shell
+ \item Limitations:
+  \begin{itemize}
+   \item Tasks could have been on that CPU before
+   \item Interrupts could be assigned to that CPU
+  \end{itemize}
+\end{itemize}
+   
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example: Setup CPUs}
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:# cd /sys/fs/cgroup/cpuset
+root@debian01:/sys/fs/cgroup/cpuset# mkdir RTset
+root@debian01:/sys/fs/cgroup/cpuset# cd RTset
+root@debian01:/sys/fs/cgroup/cpuset/RTset# ls
+cgroup.clone_children             cpuset.effective_mems  
+cpuset.memory_spread_page         notify_on_release      
+cgroup.procs                      cpuset.mem_exclusive    
+cpuset.memory_spread_slab         tasks
+cpuset.cpu_exclusive              cpuset.mem_hardwall     
+cpuset.mems                       cpuset.cpus               
+cpuset.memory_migrate             cpuset.sched_load_balance
+cpuset.effective_cpus             cpuset.memory_pressure 
+cpuset.sched_relax_domain_level
+root@debian01:/sys/fs/cgroup/cpuset/RTset# /bin/echo 
+   1 > cpuset.cpu_exclusive
+root@debian01:/sys/fs/cgroup/cpuset/RTset# /bin/echo 5 > cpuset.cpus
+root@debian01:/sys/fs/cgroup/cpuset/RTset# /bin/echo 0 > cpuset.mems
+root@debian01:/sys/fs/cgroup/cpuset/RTset# cat tasks
+\end{verbatim}}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Prepare for Tasks}
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:/sys/fs/cgroup/cpuset/RTset# /bin/echo $$ > tasks
+root@debian01:/sys/fs/cgroup/cpuset/RTset# cat tasks
+\end{verbatim}}
+\pause
+{\scriptsize
+\begin{verbatim}
+6106
+14470
+\end{verbatim}}
+\pause
+{\scriptsize
+\begin{verbatim}
+root@debian01:# ps -eo psr | sort -n | uniq -c | sort -n
+      1 PSR
+     15   7
+     18   0
+     27   3
+     29   4
+     31   1
+     33   2
+     33   5
+     36   6
+root@debian01:# exit
+root@debian01:/sys/fs/cgroup/cpuset# rmdir RTset/
+\end{verbatim}}
+
+So while we have our task on CPU 5 now - we also have a bunch of other tasks
+on CPU 5 so the effect may be quite limited -$>$ system design (later).
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Resource constraints}
+
+\begin{itemize}
+ \item Overcommitting
+  \begin{itemize}
+   \item /proc/sys/vm/overcommit\_ratio: physical ram portion
+   \item /proc/sys/vm/overcommit\_memory 
+   \item 0: guess reasonable overcommitment
+   \item 1: unlimited overcommitment (no bounds on malloc())
+   \item 2: limit to physical memory/overcommit\_ratio + swap
+  \end{itemize}
+ \item Limits
+  \begin{itemize}
+   \item limiting stack system level: ulimit -s
+   \item controlling stack application level: pthread\_attr\_getstacksize()
+  \end{itemize}
+ \item Application resources: mallopt()
+\end{itemize}
+      
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Security}
+
+\begin{itemize}
+ \item Security is a system property like RT is
+ \item RT has direct impact on security due to the elevated/managed privileges
+       needed
+ \item A misconfigured system can allow trivial attacks (while(1){;} at prio 99)
+ \item DoS in RT systems can be easier -$>$ overload 
+ \item IPC issues (non-secure channels, non-secured data)
+\end{itemize}
+
+ This session is not on security - so we do not go into any details but
+really any industrial system should have a controlled security policy in
+place.  
+ 
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Managing security}
+
+ Security is a system property that \textbf{must} be considered 
+
+\begin{itemize}
+ \item System design level.
+ \item Managed RT privileges and resources
+ \item Priority inversion issues -$>$ device impact on RT
+ \item Exploitability of RT-tasks with elevated privileges
+ \item Linux has the necessary infrastructure (mostly) in place - use it
+ \item Resource partitioning for RT and for security really are well aligned in many way -$>$ resolution at the system architecture level.
+\end{itemize}
+   
+ Naive migration looking at functionality only in \textbf{mixed RT/non-RT
+systems connected to the network} is an excellent recipe to make a security
+mess. 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Monitoring}
+
+ Statistical monitoring is available. The kernel has a number of built-in
+lightweight tools:
+
+\begin{itemize}
+ \item timer statistics
+ \item missed timer wakeup
+ \item scheduling statistics
+\end{itemize}
+  
+ Careful not all tracers are light-weight some can quite seriously
+impact your RT-capabilities ! But you probably always want to balance
+squeezing the best response time with continuous monitoring.
+
+ 
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Tracing}
+
+   What is it good for ?
+\begin{itemize}
+ \item assessment of system real-time properties
+ \item analysis of problems/debugging 
+ \item detection of changes/regressions after update
+  \begin{itemize}
+   \item kernel or just config updates
+   \item new library/applications
+   \item change of tools (!)
+  \end{itemize}
+ \item finding of optimization potential
+ \item ...understanding what the system is doing
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Tracing paradox}
+
+\begin{itemize}
+ \item load can isolate
+ \item load can fit into cache
+ \item just because you can do 100kHz does NOT mean you can do 10 KHz 
+ \item alignment of tasks can "warmup" cache
+ \item Idle can be worse than overload - power-management
+ \item Deterministic rare events might not show up -$>$ sweep needed
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example - i7 920 load diff}
+
+\begin{center}
+\includegraphics[width=5cm]{4_9_13-rt12-v3_load4_log.png}
+\includegraphics[width=5cm]{4_9_13-rt12-v4_load8_log.png}
+\end{center}
+\begin{itemize}
+ \item switching CPUs probably induced the maxima
+ \item Higher load can result in less migrations !
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{System assessment}
+\begin{itemize}
+ \item reference benchmarks - cyclictest
+ \item defined load
+  \begin{itemize}
+   \item Use-Case load including specific devices
+   \item microbenchmarks (lmbench)
+   \item hackbench and friends
+   \item system overload
+  \end{itemize}
+ \item defined configuratoin
+  \begin{itemize}
+   \item kernel configuration impact can be large
+   \item "the smaller the better" ... not necessarily
+   \item Not always easy to understand 
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example - i7 920 config diff}
+
+\begin{center}
+\includegraphics[width=5cm]{4_9_13-rt12-v1_idle_log.png}
+\includegraphics[width=5cm]{4_9_13-rt12-v3_idle_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=5cm]{4_9_13-rt12-v4_idle_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example - i7 920 config diff}
+
+\begin{center}
+\includegraphics[width=10cm]{4_9_13-rt12_config_cmp.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example - i7 920 vs i3 2640}
+
+\begin{center}
+\includegraphics[width=5cm]{4_9_13-rt12-v3_idle_log.png}
+\includegraphics[width=5cm]{4_9_13-rt12-v3_load4_log.png}
+\end{center}
+\begin{center}
+\includegraphics[width=5cm]{4_4_3-palloc_NA_idle_log.png}
+\includegraphics[width=5cm]{4_4_3-palloc_NA_load4_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Design note}
+
+quote Steven Rostedt (RT stable maintainer) from Kernel Recipes 2016:
+
+\begin{center}
+\textbf{"Real-Time Linux is a Hard Real-Time Designed System"}
+\end{center}
+
+So basically  -- despite the fact that there is (and can not be)
+mathematical proof that PREEMPT\_RT does not produce outliers, every design decision taken is to make sure outliers won't happen.  Everything that produces outliers is a bug and will be fixed.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item Robust systems can be robust when they were designed to be robust
+ \item LinuxRTOS is deployed on complex hardware in most cases - testing
+       will tell you very little about dependability
+ \item LinuxRTOS is much more a system design and software architecture
+       problem than it is a configuration and coding problem.
+ \item Complex systems must be monitored - you simply do not know all of
+       their behavioral nuances (aka bugs)
+\end{itemize}
+
+\end{frame}
+
+\end{document}

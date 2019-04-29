@@ -1,0 +1,135 @@
+
+\section{Introduction}
+
+ This assessment report is the per-tool check against a set of
+ criteria (acceptance and test-criteria) which are a first level of
+ filtering for any T1 tool that is to be used in SIL2LinuxMP.
+
+ The basic process is to
+ \begin{itemize}
+  \item Fill out the data items defined in this report
+  \item Fill out any additional information found relevant
+  \item Provide a pro/con trade-off view
+  \item Include a qualitative risk estimation 
+  \item Run all of the mandatory tests
+  \item Run any tool specific tests
+  \item Give a conclusion regarding use/non-use in SIL2LInuxMP
+ \end{itemize}
+
+\textbf{Definition T1 off-line tool}
+
+\emph{software off-line support tool software tool that supports a phase of the
+      software development life-cycle and that cannot directly influence the
+      safety-related system during its run time. Software off-line tools may be
+      divided into the following classes:}
+
+\begin{itemize}
+ \item \emph{T1\\
+       generates no outputs which can directly or indirectly contribute to
+       the executable code (including data) of the safety related system;}
+\end{itemize}
+$[$ \acrshort{iec}~61508-4~Ed2~3.2.11$]$
+
+\noindent
+% Debian
+\textbf{Information Locating Effort 6h}\\
+\textbf{Information Evaluation Effort 10h}\\
+\textbf{Preliminary testing - xh}\\
+
+ This effort recording is primarily intended for monitoring effort and
+update effort estimation/planing - if unsure about the numbers then leave
+them out or give them in a suitably wide range - exact numbers only if you
+have them !
+
+\subsection{Summary}
+
+\subsection{Major parts of assessment}
+
+\emph{Software off-line support tools shall be selected as a coherent part
+of the software development activities.} $[$ 61508-3 7.4.4.2 $]$
+
+  Which is to cover tools for transformation and translation, verification and
+ validation, diagnostics and monitoring, development infrastructure as well
+ as configuration management and control. Thus the selection of 
+ any tool involved in the overall process shall be justified in the context
+ of the reference development system (see DebianAR-SIL2-\acrshort{osadl})
+
+ Tools categories:
+
+\begin{itemize}
+ \item T1 off-line:\\
+  \begin{itemize}
+   \item Compiler (kernel.org croos-tools): cross-build toolchain based on gcc
+  \end{itemize}
+ \item T2 off-line:\\
+  \begin{itemize}
+   \item Analysis Tools: coccinelle, sparse, etc.
+  \end{itemize}
+ \item T3 off-line:\\
+  \begin{itemize}
+   \item Debian: Mainline GNU/Linux distribution
+   \item Infrastructure tools: mail, web, local search tools
+   \item \acrshort{cms}/\acrshort{qa} related tools: \gls{git}, \gls{rmtoo}, ogsn \footnote{\acrshort{osadl} \gls{gsn} editor is
+         a project in the context of SIL2LinuxMP}, etc.
+   \item Diagnostics and monitoring: bugzilla, herodotos, etc.
+  \end{itemize}
+\end{itemize}
+
+ Any selection and assessment is to be done against the Debian reference
+ platform (8.1 June 6 2015). If tests are done on other platforms and
+ failures/issues are found they should be reported \textbf{and} checked for
+ reproducibility on the reference system.
+
+\subsection{Overall Impression}
+
+ Reasonable completeness and coherence of information given.
+
+ Tool Home-Page: http://rmtoo.florath.net/
+
+ General Comment: resonably complete, evaluation of documents and code
+                  \textbf{testsing}
+
+\subsection{System Architecture}
+
+ \gls{rmtoo} is written in python and does not have any architecture specific
+ constraints.
+
+\section{Scope}
+
+ The scope of this assessment report is the SIL2LinuxMP context of rmtoo
+
+\section{References}
+
+\begin{itemize}
+ \item \acrshort{iso}~9001~Ed4~2008~7.5.1
+ \item \acrshort{iec}~61508~Ed2~part~3~(specifically 7.4.4)
+\end{itemize}
+
+\section{Definitions and Acronyms}
+
+ see appendix
+
+\section{Audience}
+
+ This assessment report should be brought to the attention of all those 
+ with strategic decision authority. Selection of core technologies, and 
+ with that, associated know-how demands, efforts and risks is a key 
+ factor contributing to project success and timeliness. We request that
+ acceptance or rejecting the strategy proposed shall be based on a 
+ complete review of the document and not just the Conclusions (its a 
+ few pages only...)
+
+ feedback or questions to $<$safety@osadl.org$>$.
+
+\section{Responsibilities}
+
+\begin{itemize}
+ \item Report:\\
+ This report was compiled by Nicholas Mc Guire, he thus is responsible 
+ for the content and conclusions presented.
+ \item Acceptance:\\
+ The acceptance is in the responsibility of Carsten Emde (PM, \acrshort{osadl}) and Georg
+ Schiesser (CM, OpenTech), and shall be documented by formally 
+ accepting/rejecting this report in the documents Authorization section.
+\end{itemize}
+

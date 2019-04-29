@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=2b7834e342d5dccda4dce2164a4cdd18eaaeb41d
+Bug-fix commit:      http://patchwork.ozlabs.org/patch/905535/
+
+Assessment: strlcpy read beyond the end of a non-null-terminated buffer causing a bad memory access.
+Defect-type: Interface
+Confidence: medium
+Locality: interprocedural
+Rationale: When having a user controlled buffer that does not necessarily end with a nullbyte, strlcpy is unsuited, because it may read after the buffer. So the correct function to use is strscpy, with a check. This means the string 'interface' / set of cpy functions was used incorrectly and the defect type is interface.
+
+CWE-676: Use of Potentially Dangerous Function
+CWE-126: Buffer Over-read

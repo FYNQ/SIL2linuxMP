@@ -1,0 +1,158 @@
+Apr 08 18:25:12 <hofrat>	andi do you have a empty form prepared ?
+Apr 08 18:25:31 <andi>	nope. just a second...
+Apr 08 18:27:37 <andi>	ok. so i got a form -- not empty yet, but I can do that during the session.
+Apr 08 18:27:55 <andi>	Should I even mention the tasks from last meeting (october 14th!??)
+Apr 08 18:28:28 <hofrat>	no - drop that - start at a new form with no tasks at this point - actually that is the first thing we need to decide on.
+Apr 08 18:28:55 <andi>	ok, so even the scope cahnges!?
+Apr 08 18:29:03 <hofrat>	My plans all are nullified - no Use-case (Kuka is working on it though) no hardware, no requirements.... 
+Apr 08 18:29:50 <hofrat>	yes - basically the decision at the heidelberg meeting was no Use-Case/DRM - they told me thats not what they want they want to give us the requiremnets directly
+Apr 08 18:30:04 <hofrat>	BUT - now it seems that we are going for Use-Cases - I really do not know 
+Apr 08 18:30:05 <andi>	ok. form is empty.
+Apr 08 18:30:37 <hofrat>	good - then I would say we simply start at what we are actually doing at this point and record the effective tasks even if it fits no plan at this point
+Apr 08 18:30:41 <hofrat>	.
+Apr 08 18:30:54 <hofrat>	Who would like to start ?
+Apr 08 18:31:22 <andi>	ok. I can do that.
+Apr 08 18:31:38 <hofrat>	ok - so lets sort it by team members today.
+Apr 08 18:32:53 <andi>	DB4SIL2 -- currently I do a re-design of the post-processing. The old version was done based on the algorithm designed by the sil4linxudb students, the problem being that it got really ugly when I started to cut out more of the async. events.
+Apr 08 18:34:44 <andi>	For that reason I wrote a tokenizer in ply-python (lex/yacc module) that tokenizes the ftrace output. That is done -- it will need some extensions to completeness, but that will involve only adding to the regex expressions in the lexer module.
+Apr 08 18:35:37 <andi>	I now started to parse the tokenized output that is not done yet, should be completed by next week.
+Apr 08 18:37:18 <andi>	LOPA -- As the software LOPA is one of our main arguements for SIL2LinuxMP, I started to write a paper on that topic to get more input from the community. That just started, only got an abstract, a bit of intro and the images from the session @TÜV in february 
+Apr 08 18:38:21 <hofrat>	is that checked in anywhere so one can start ranting ?
+Apr 08 18:39:17 <andi>	it is checked in but not in SIL2LinuxMP -- its in my diss repo. BUT I decided to move it to SIL2LinuxMP, probably doing that sometime during the weekend or early next week.
+Apr 08 18:39:45 <hofrat>	ok - that should do - thanks
+Apr 08 18:41:40 <andi>	cert-farm -- in preparation for the cert-farm (what do we need (to order)), how to put everything together, etc. I started to fill one sub-rack. Still waiting for some sm
+Apr 08 18:41:40 <andi>	aller parts (relais card, ttl-serial-to-usb cable), etc. but I got the first boards (2xRPi3 and a HiKey) in the sub-rack -- even if we are not sure if those boards will b
+Apr 08 18:41:40 <andi>	e used, i learned a few things that wee need to take care of. (And there are fewer boards flying around on my desk :-) ).
+Apr 08 18:42:25 <hofrat>	...the delivery actually came today - atleast the USB-serial and the relay-cards
+Apr 08 18:42:51 <andi>	misc. -- I also need to finish up on the central abbreviations register -- I already transitioned a number of documents, but there are some left.
+Apr 08 18:42:59 <andi>	oh! great!
+Apr 08 18:44:07 <andi>	Ok, I guess thats it from my side.
+Apr 08 18:44:20 <hofrat>	no - drop that - start at a new form with no tasks at this point - actually that is the first thing we need to decide on.
+Apr 08 18:44:52 <hofrat>	sorry - went back in the history unintentionally...
+Apr 08 18:45:08 <hofrat>	I´ll dump my tasks next then.
+Apr 08 18:45:09 <hofrat>	.
+Apr 08 18:45:19 <hofrat>	IEC 61508 - compliance route
+Apr 08 18:45:20 <hofrat>	Mapping IEC 61508:
+Apr 08 18:45:20 <hofrat>	 * Continue detailed mapping of 61508-3 Annex-A
+Apr 08 18:45:20 <hofrat>	 * Next step - comlete table A.2
+Apr 08 18:45:53 <hofrat>	a bit unsure about it - given the change with Use-Case/DRM that could massively impact the whole compliance route - lets see what the meeting ont the 5 may actually brings
+Apr 08 18:46:08 <hofrat>	2) Kernel structure analysis:
+Apr 08 18:46:12 <hofrat>	 * python script for "coupling/cohesion" based on classifier (cocci)
+Apr 08 18:46:12 <hofrat>	   to come up with kernel SW map.
+Apr 08 18:46:12 <hofrat>	 * Next step - refinment into subdirectories/per-file
+Apr 08 18:46:38 <hofrat>	Some progress - and Im quite sure the principle works - but the automation is crappy (my python is crappy)
+Apr 08 18:46:56 <hofrat>	so working more on python than on the problem - but thas ok - python is a must anyway.
+Apr 08 18:47:11 <hofrat>	3) Diversification options - Compiler diversity, automated diversity
+Apr 08 18:47:18 <hofrat>	 * cleanup and first summary based on simple exampes
+Apr 08 18:47:18 <hofrat>	   with/without coccinelle
+Apr 08 18:47:18 <hofrat>	   32 vs 64bit
+Apr 08 18:47:18 <hofrat>	   compiler options
+Apr 08 18:47:18 <hofrat>	   compiler option tree -> python script
+Apr 08 18:47:30 <hofrat>	 first slideset checked in (I think atleast that I did)
+Apr 08 18:47:34 <hofrat>	 * Next step 
+Apr 08 18:47:35 <hofrat>	   - cleanup python test-scripting
+Apr 08 18:47:35 <hofrat>	   - compiler plugins
+Apr 08 18:47:42 <hofrat>	4) Paper on Sched_Replica
+Apr 08 18:47:50 <hofrat>	 * Test runs on 8 core x86 for now (4.4-rt)
+Apr 08 18:47:50 <hofrat>	 * new test-script set iteration of tasks sets and
+Apr 08 18:47:50 <hofrat>	   system loads
+Apr 08 18:48:14 <hofrat>	 * Next step - cyclic_rep3.c needs some cleanup - strange behavior in
+Apr 08 18:48:14 <hofrat>	   mid priority levesl I do not understand                                    
+Apr 08 18:48:24 <hofrat>	5) Background work;
+Apr 08 18:48:36 <hofrat>	  * Virtual-duplex systems (thesis) cont.
+Apr 08 18:48:46 <hofrat>	  * software metrics
+Apr 08 18:49:03 <hofrat>	  * PRA (NASA 3421 - rerun)
+Apr 08 18:49:19 <hofrat>	  * statistics 
+Apr 08 18:49:21 <hofrat>	.
+Apr 08 18:49:53 <hofrat>	thats it from my side - though last week I did more or less nothing (BMW stuff was the main focus - not SIL2LinuxMP)
+Apr 08 18:50:11 <hofrat>	.
+Apr 08 18:50:17 <hofrat>	ok - georg its yours
+Apr 08 18:50:19 <hofrat>	.
+Apr 08 18:50:25 <root>	I'm mainly working on VWM stuff right now: we already implemented some
+Apr 08 18:50:27 <root>	features, on monday we intend to finish the modbus tcp communication.
+Apr 08 18:50:29 <root>	Also, documentation must be improved, which i am working on.
+Apr 08 18:50:32 <root>	last status concerning JHS: qemu-example not working yet, need to write
+Apr 08 18:50:34 <root>	a proper bug-report to the mailing list, and get it working. I can do that
+Apr 08 18:50:36 <root>	until the end of next week.
+Apr 08 18:51:32 <hofrat>	ok the bug-report would really be good to get out!
+Apr 08 18:52:08 <hofrat>	VWM seems to be progressing well - and as soon as there is a suitable prototype status we will jump back into a HAZOP as basis for Use-Case/DRM
+Apr 08 18:53:05 <hofrat>	The only request I would have is syncinc on the HiKey - if you have anything working there - notably a RT patch - then let andi know.
+Apr 08 18:53:28 <andi>	we just talked about that before you joined the channel.
+Apr 08 18:53:32 <root>	for sure -- but i thought we leave them for now?
+Apr 08 18:54:17 <hofrat>	yes - as long as you are in sync - leave it for now - just thought if you had something running then I would have seen it differently - but Im afraid this will end up being quite some effort.
+Apr 08 18:54:39 <hofrat>	ok - so then I´ll drop the HiKey comletely from my wish-list for now
+Apr 08 18:55:14 <andi>	I am almost sure that it is some really small problem , but without any output from the bootloader ...
+Apr 08 18:56:11 <andi>	oh, and I also tried to compile a 64-bit u-boot for rpi3 ... with emphasis on "tried" :-)
+Apr 08 18:57:00 <hofrat>	ok - stupid question - would the bootloader need to be 64bnit to boot a 64bit kernel ? I do not think that is necessary - but I might be compeltely wrong...
+Apr 08 18:57:10 <andi>	everything worked so well when they released the first boards ... I did not expect them to deliver a board without OS.
+Apr 08 18:57:41 <andi>	ok. I could probably use the 32bit bootloader.... 
+Apr 08 18:57:45 <andi>	will try that :-)
+Apr 08 18:58:02 <hofrat>	that would be worth a shot - let me know if that does it.
+Apr 08 18:58:21 <root>	hm, I'm not sure whether the arm64/arm32 situation is similar to x64..
+Apr 08 18:58:31 <hofrat>	georg: one little rant - 61508-1 ring a bell
+Apr 08 18:59:05 <andi>	the rpi3 *should* as far as I understand be able to boot the 32bit image... but it does not :-) 
+Apr 08 18:59:23 <andi>	I did however not try if the bootloader works..
+Apr 08 18:59:46 <hofrat>	georg: Im actually quite sure that this is very similar
+Apr 08 19:00:01 <root>	sure, Nico. can we schedule a session for the end of next week?
+Apr 08 19:00:13 <root>	ok (concerning arm64)
+Apr 08 19:00:21 <hofrat>	andi: leave the pi3 then as side-show for recreation ... its not really important but woudl be good to have at some point
+Apr 08 19:00:50 <hofrat>	georg: yup - if you look through things and send me notes/questions by thursday - sure.
+Apr 08 19:01:08 <andi>	ok. I only played with it for an hour or so...
+Apr 08 19:01:38 <root>	nico: ok
+Apr 08 19:01:53 <hofrat>	so next irc next friday same time ? I´ll ask markus to join in as well
+Apr 08 19:02:01 <root>	ok
+Apr 08 19:02:25 <root>	shall i add raw meeting minutes to the sil repo?
+Apr 08 19:02:37 <andi>	ok. april 15th, 18:00, #sil
+Apr 08 19:02:42 <hofrat>	georg - yes pleas do 
+Apr 08 19:02:58 <hofrat>	yup and if Im not there do check #sil2 :)
+Apr 08 19:02:58 <root>	andi, you'll add the form?
+Apr 08 19:03:01 <andi>	hmmm. in this case I really just copied everything from IRC into the .txt form.
+Apr 08 19:03:27 <hofrat>	thats fine - I´ll prepare it for next week based on that then
+Apr 08 19:03:27 <andi>	not sure if we need the raw log.
+Apr 08 19:03:34 <root>	ok, thhen thanks andi..
+Apr 08 19:03:51 <hofrat>	yes - for consistency we do or we will be thinkinb about hwat was in the raw log that was lost...
+Apr 08 19:04:01 <hofrat>	so just dump it - the 10k really make no difference.
+Apr 08 19:04:07 <andi>	ok.
+Apr 08 19:04:12 <root>	ok
+Apr 08 19:04:18 <hofrat>	goddie - thanks !
+Apr 08 19:04:57 <root>	one more question:
+Apr 08 19:05:06 <hofrat>	yup
+Apr 08 19:05:13 <root>	do you guys have a physical session planned for next week?
+Apr 08 19:05:19 <andi>	report added and pushed.
+Apr 08 19:05:38 <andi>	nope, not yet, but i would like to fetch the relais boards and serial cables...
+Apr 08 19:05:39 <andi>	:-)
+Apr 08 19:05:50 <hofrat>	georg - well if you plan on hopping by drenched with IEC 61508 - sure 
+Apr 08 19:06:06 <hofrat>	and we could give the rack a first shot if andi joins in
+Apr 08 19:06:08 <root>	@nico: yes, besides 61508: I'd like to get updates concerning the cert farm, ....
+Apr 08 19:06:23 <hofrat>	ok - then andi really should be around.
+Apr 08 19:06:36 <hofrat>	andi ? friday in St. Bullendorf ?
+Apr 08 19:07:10 <andi>	nope, friday is not possible (except if I can bring Anika along :-) )
+Apr 08 19:07:17 <andi>	thursday?
+Apr 08 19:07:39 <hofrat>	...if the weather is good that might be an option - will check and let you know
+Apr 08 19:08:08 <hofrat>	thursday would be fine from my side (I probably will no be in .de due to the Xilinx telco collision on the 13th)
+Apr 08 19:08:15 <andi>	but then we will not get any work done :-)
+Apr 08 19:08:22 <andi>	13th is on wednesday.
+Apr 08 19:08:43 <hofrat>	yes - but if Im in heidelberg on the 13th then the 14 is a NOP
+Apr 08 19:08:59 <andi>	what is happening in heidelberg?
+Apr 08 19:09:09 <hofrat>	Board-meeting
+Apr 08 19:09:19 <andi>	again!??? are they getting nervous?
+Apr 08 19:09:23 <hofrat>	... the hot stuff...
+Apr 08 19:09:41 <hofrat>	nervous ? never - they go streigt into panic mode :)
+Apr 08 19:09:47 <root>	:-)
+Apr 08 19:10:05 <andi>	ok.. thats a way to do it.
+Apr 08 19:10:20 <andi>	so: meeting in Bullendorf on Thursday?
+Apr 08 19:10:23 <hofrat>	...the *only* way (keeps the state-machine simple...)
+Apr 08 19:10:30 <root>	ok -- but andi, if you plan to do some cert farm stuff at nico, let me know, I'll join you..
+Apr 08 19:10:51 <hofrat>	if !Hedelberg
+Apr 08 19:11:02 <andi>	@hofrat: ok.
+Apr 08 19:11:05 <hofrat>	will drop you a note
+Apr 08 19:11:07 <root>	thanks
+Apr 08 19:11:39 <andi>	@georg: no, I won't drag that stuff tho Nicho unless everything is set up and I don't have to take it back home again :-)
+Apr 08 19:11:39 <hofrat>	ok - thanks - and I´m off to coffeee then 
+Apr 08 19:12:18 *	hofrat has quit (Quit: caffeen level to low for operations)
+Apr 08 19:13:00 <andi>	bye!
+Apr 08 19:13:01 <andi>	\q
+Apr 08 19:13:06 Tcl interface unloaded
+Apr 08 19:13:06 Python interface unloaded
+**** ENDING LOGGING AT Fri Apr  8 19:13:06 2016
+

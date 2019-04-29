@@ -1,0 +1,52 @@
+19.12.:
+
+	Looked into caching django with redis, see:
+	https://realpython.com/blog/python/caching-in-django-with-redis/
+
+	... it did however not work (at least I did not notice a difference
+	downloading the same csv file multiple times) -- anyhow this would
+	be a good option to optimize things a bit, need to look at this
+	later again.
+
+	Reading Django unleashed Chapter 18 / GCBVs
+
+20.12.:
+
+	Allow .csv download for a time-range and per-month
+	
+	Reading Django unleashed Chapter 18 / GCBVs
+
+21.12.:
+
+	First shot at rewriting csv streaming views into a GCBV. This includes the
+	introduction of "additional_operations" which allow us to run an additional
+	operation on a filtered filed -- the current use-case is count() but could
+	also be sum() or any other operation that can be done djanog objects
+	querysets.
+
+	Restrict timedeltas to days in output -- with all the different timezones
+	and a range fromm 0 to a few thousand days it does not make sense to include
+	a time unit less than days into the output. Thus the outputs are restircted
+	to hours.
+
+22.12.:
+
+	Improve Pagination by writing a Mixin that is used by all paginated views.
+
+	Extend the additional_operations field, so it could also be another layer
+	of fields (instead of an additional operation!!!!)
+
+	It seems sufficient for the csv output of the Fixes Tag to just ouput
+	those Fixes that could be resolved to a commit in the Commit objects in the
+	DB.
+
+23.12.:
+
+	fix some smaller bugs in dlcdm.
+
+	again reading in chapter18 (GCBVs)
+
+	trying to use Django's internalg GCBVs (DetailView, ListView) -- still
+	having some issues to modify them to my needs...
+
+	Afternoon Session@Bullendorf	

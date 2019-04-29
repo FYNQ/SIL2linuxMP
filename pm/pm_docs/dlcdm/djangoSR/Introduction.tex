@@ -1,0 +1,71 @@
+\section{Introduction}
+% context of this technology/package/method
+% why is it being used in THIS project ?
+
+Within the SIL2LinuxMP project a significant amount of data is being 
+generated. Communicating this data to the consortium solely by means
+of the repository is not reasonable due to its size and not practicable due
+
+%andi: IMNHO data that is generated automatically should never be checked in
+%   anyways -- maybe small examples but not the full set.
+
+to the quite specific access method. Thus encapsulating these methods 
+and providing access to the data sets via web-interface seems like a
+reasonable approach given that all members have access to standard internet
+ports anyway.
+
+%andi: for me this interface would be just to give everyone easy access,
+%   allowing us to quickly get a first impression on how the data looks
+%   like / what is available. but not for the actual processing.
+%   *MAYBE* in a sense that images are generated in the background by
+%    R/Python scripts and the resulting image is the displayed, but other
+%    than that. I really don't see this a being a critical component.
+%    just an additional tool that can be used to display the data in a
+%    more comfortable way. 
+
+The initial ad-hoc implementation of interfaces was using web2py. While this
+package also is quite good, there were some triggers that motivated looking
+into alternatives:
+\begin{itemize}
+ \item patchwork uses Django and allowing to coordinate SIL2LinuxMP data
+       with patch data would be simpler with a common interface.
+ \item web2py is limited to python 2 while all the current SIL2LinuxMP
+       python work is python 3.
+ \item A first glance at the capabilities of Django suggests that it would
+       be suitable for the tasks at hand.
+\end{itemize}
+
+Thus we decided that it would be advantageous to give Django a serious look.
+The first step of which is to summarize the technology in a preliminary
+assessment report. This will be completed along the way until we take the
+final decision to adopt Django or stick to web2py.
+
+%effort estimation
+%categories might need to be changed - e.g. maybe one has
+%noticable integration efforts if its alibrary or the like
+%this is *not* a complete listing
+\textbf{Efforts}
+\textbf{Locating Effort 3 h}\\
+\textbf{Evaluation Effort 3 h}\\
+\textbf{Preliminary testing h}\\
+
+\section{Summary (from home-page)}
+%short summary of project home-page or central project documentation
+%focus is on explaining the capabilities of the project
+
+Django's goal is to provide high-level Python Web framework that is simple
+to use, secure and scalable while still efficient (fast). The initial 
+target was fast moving content like newsrooms which is why one focus was
+on integration of "standard" communication infrastructure interfaces like
+RSS feed handling, site-maps (for organization, navigation, and labeling),
+standard security infrastructure for user authentication and password
+handling. Details on the security issues addressed can be found in the
+security section of {\tt https://docs.Djangoproject.com/en/1.10/}
+ Regarding the scalability and efficiency the home-page repeats
+claims but does not actually say much on how this is achieved, rather it
+notes a number of reference sites using Django which quite obviously have
+scalability demands (like Instagram). 
+
+The main focus of the home-page really is to explain the usage and guide
+users to their first applications rather than elaborate much on the
+technological basis.

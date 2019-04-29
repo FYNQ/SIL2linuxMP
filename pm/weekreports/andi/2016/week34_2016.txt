@@ -1,0 +1,206 @@
+22.08.:
+
+	Add more prints to mcc_bug_funcs.py, so we also get info on fixing functions (before only
+	introducing functions were considered. I also add the hashs of the commit to every output,
+	this allows us to e.g. compare The number of fixed functions for each MCC:
+
+andi@SHARK:~/working_git/mcc_tmp_linux_stable/linux-stable$ egrep "NR of fixed Functions" junk5 | cut -d ":" -f2 | sort -n | uniq -c
+     97  0
+    813  1
+    214  2
+     72  3
+     47  4
+     18  5
+     20  6
+      7  7
+      5  8
+      3  9
+      1  10
+      1  13
+      1  19
+      5  23
+
+and the same, but with unique hashes (so every function that was ever fixed is only considered once,
+even if it was fixed multiple times:
+
+andi@SHARK:~/working_git/mcc_tmp_linux_stable/linux-stable$ egrep "NR of fixed Functions" junk5 | sort | uniq | cut -d ":" -f2 | sort -n | uniq -c
+     96  0
+    795  1
+    196  2
+     69  3
+     43  4
+     17  5
+     20  6
+      7  7
+      4  8
+      2  9
+      1  10
+      1  13
+      1  19
+      5  23
+
+In addition, I also print the names of the functions (not only the number) that are int he patch. This
+way we can also find out how many times a bug was found in a function (we'll need a tool for that,
+but the data is there ...)
+
+	Noticed some problems with pmccabe in debain:
+
+	andi@SHARK:/otbackup/minimized_kernels/allyesconfig/v4.7$ pmccabe drivers/block/xen-blkfront.c
+        fatal error file cparse.c line 73
+
+	Hunted the problem down to one line in xen-blkfront.c:
+
+        #define NO_ASSOCIATED_ID ~0UL
+
+	I tried to find out whether there are newer version of pmccabe available ... not sure
+	if it is still the original author (website in debian files is not accesible
+	any more), but there is a git repo on github:
+
+	https://github.com/datacom-teracom/pmccabe
+
+	The above problem is fixed in this version, but there is another problem:
+
+andi@SHARK:/otbackup/minimized_kernels/allyesconfig/v4.7$ find . | grep "\.c$" | xargs /home/andi/working_git/pmccabe/./pmccabe > test.pmccabe.out
+"./drivers/net/ethernet/dec/tulip/de4x5.c", line 709: too many }'s
+"./drivers/net/ethernet/dec/tulip/de4x5.c", line 5301: unexpected EOF
+"./drivers/tty/serial/kgdb_nmi.c", line 381: unexpected EOF
+"./drivers/input/mouse/byd.c", line 512: unexpected EOF
+"./drivers/infiniband/hw/mthca/mthca_eq.c", line 892: unexpected EOF
+"./drivers/infiniband/hw/mthca/mthca_eq.c", line 892: unexpected EOF
+xargs: /home/andi/working_git/pmccabe/./pmccabe: terminated by signal 11
+
+	... so this version of pmccabe segfaults even before coming to the point of the original
+	problem.
+
+23.08.:
+
+	fixed a minor problem in libMicro (dump an error message that arises only if a
+	non-debian distor is used) -- hopefully it will now be merged.
+
+	Since the new problem was not in the debian version, and there were only few
+	changes, I trie dto find out, which change caused that segfault, turns out it
+	was a feature that introduced enum support to pmccabe, I reported a workaround and
+	bug-report:
+
+	Filed a bug-report on the pmccabe problem I found yesterday -- it took me a
+	while to figure out a workaround, but it is running now. The bug report is
+	here:
+	 	https://github.com/datacom-teracom/pmccabe/issues/2
+
+	For completeness all the text once more:
+--<snip>--
+After having a parsing problem with the debian stable version of pmccabe I used master of this repostiroy (which fixes my original problem), but results in a pmccabe: "terminated by signal 11".
+
+What I do is, to run pmccabe on a minimized (https://github.com/Hitachi-India-Pvt-Ltd-RD/minimization/) v4.7 linux kernel with allyesconfig. The minimization removes most of the
+pre-processor macros that pmccabe has problems with (notable unbalanced open/close braces
+inside of #ifdef ). The run on this minimzed tree looks like this:
+
+andi@SHARK:~/minimized_kernels/allyesconfig/v4.7$ find . | grep ".c$" | xargs /home/andi/working_git/pmccabe/./pmccabe > test.pmccabe.out
+"./drivers/net/ethernet/dec/tulip/de4x5.c", line 709: too many }'s
+"./drivers/net/ethernet/dec/tulip/de4x5.c", line 5301: unexpected EOF
+"./drivers/tty/serial/kgdb_nmi.c", line 381: unexpected EOF
+"./drivers/input/mouse/byd.c", line 512: unexpected EOF
+"./drivers/infiniband/hw/mthca/mthca_eq.c", line 892: unexpected EOF
+"./drivers/infiniband/hw/mthca/mthca_eq.c", line 892: unexpected EOF
+xargs: /home/andi/working_git/pmccabe/./pmccabe: terminated by signal 11
+
+Since the segfault happens before the problem I had with the original (debian) version, I assumed the segfault happens somewhere in the newly added features, and after removing all the enum related stuff, it seems to work. Here is the git diff of my workaround:
+
+diff --git a/cparse.c b/cparse.c
+index 3399816..c7ca668 100644
+--- a/cparse.c
++++ b/cparse.c
+@@ -158,16 +158,6 @@ toplevelstatement(stats_t *stats)
+ 	    /* end of statement */
+ 	    endofstatement = TRUE;
+ 	    break;
+-	case T_ENUM:
+-        c = fancygettoken(buf, stats->type == STATS_CLASS, &line, &nLine);
+-        if (c == T_CLASS || c == T_STRUCT) {
+-    		endofstatement = TRUE;
+-            break;
+-        }
+-        else {
+-            ungettoken(c, buf);
+-        }
+-        break;
+ 
+ 	default:
+ 	    break;
+diff --git a/gettoken.c b/gettoken.c
+index fce89ff..0873d9c 100644
+--- a/gettoken.c
++++ b/gettoken.c
+@@ -154,9 +154,7 @@ identify(const char *ident)
+ 	    r = T_ATTRIBUTE;
+ 	break;
+     case 'e':
+-        if (STREQUAL(ident, "enum"))
+-	    r = T_ENUM;
+-        else if (STREQUAL(ident, "extern"))
++        if (STREQUAL(ident, "extern"))
+             r = T_EXTERN;
+ 	break;
+     }
+diff --git a/pmccabe.h b/pmccabe.h
+index bdb1e22..9fcf0a1 100644
+--- a/pmccabe.h
++++ b/pmccabe.h
+@@ -28,9 +28,8 @@
+ #define T_ATTRIBUTE (T_WORDS + 14)
+ #define T_FINAL (T_WORDS + 15)
+ #define T_OVERRIDE (T_WORDS + 16)
+-#define T_ENUM (T_WORDS + 17)
+-#define T_NOEXCEPT (T_WORDS + 18)
+-#define T_EXTERN (T_WORDS + 19)
++#define T_NOEXCEPT (T_WORDS + 17)
++#define T_EXTERN (T_WORDS + 18)
+ 
+ #define STREQUAL(a, b)	(strcmp((a),(b)) == 0)
+ #define ZERO(x)	memset(&x, 0, sizeof x)
+--<snip>--
+
+This is just a workaround though, not a real fix...
+
+NOTE: pmccabe development seems to be abandonded by the orignial authors!??
+      at least the webpage given in the source package of debian does no longer
+      exist. I found the above mentioned import in github as well as a second one,
+      the difference being, that his one fixed my original problem, the other
+      one does not.
+
+
+24.08.:
+
+	rewrite mcc_bug_funs.py -- all the outputs are now in a csv format so it becomes
+	easier to parse; the output contains 4 different datasets, identified by a keyword
+	in the first column:
+
+	BUGFUNMCCINTROHASH -- Information on a function that was patched in a commit that
+		introduced the bug, the other columns are as follows:
+
+		BUGFUNMCCINTROHASH; <HASH>; <PATH>/<FILE>(<LINENUMBER>); <FUNCTIONNAME>; <MCC>; <FUNCTION LENGTH>
+
+        BUGFUNMCCFIXHASH -- Information on a function that was patched in a comit that
+		fixes a bug, the other columns the same as with BUGFUNMCCINTROHASH.
+
+	INTRO -- Information on a commit that introduced a bug:
+
+		INTRO; <HASH>; <NUMBER OF PATCHED FILES>; <NUMBER OF PATCHED FUNCS>; <NAMES OF PATCHED FUNCS>
+
+	FIX -- Information on a commit that fixed a bug; same format as INTRO.
+
+25.08.:
+
+	Some work on new certfarm subracks  ... (cutting out covers for
+	USB-connectors used to power embedded boards, etc.)
+
+	added a timeout to subprocess.call() in mcc_bug_funcs.py, hopefully this will mitigate the problem
+	were the script locks up. Even if we loose a few data points by this mitigation, this should not
+	be that problematic considering the number of data points.
+
+26.08.:	
+
+	first experiments with bug data 
+		-> bug_duration.py
+		-> bug_fix_stats.py
+

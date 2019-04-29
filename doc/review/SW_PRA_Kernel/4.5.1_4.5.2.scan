@@ -1,0 +1,323 @@
+  Statistic analysis of kernel devlopemnt 4.5.1 to 4.5.2
+    git diff --stat --stat-width=120 v4.5.1...v4.5.2 | cut -f 1 -d "/" \
+      | grep -v -e Makefile | sort | uniq -c | sort -n
+      1  147 files changed, 1259 insertions(+), 557 deletions(-)
+      1  crypto
+      1  kernel
+      1  mm
+      2  Documentation
+      5  sound
+      9  include
+     12  fs
+     23  arch
+     24  net
+     68  drivers
+    git diff --stat v4.5.1...v4.5.2 kernel
+      kernel/bpf/helpers.c |    2 +-
+    git log -p v4.5.1...v4.5.2 kernel/bpf/helpers.c
+    1) bpf: avoid copying junk bytes in bpf_get_current_comm()
+     Commit: 6e39dbc40013
+     Date: Mar 9 2016/1461134710
+     Stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+     Source: Patchwork (net-next, stable review patch)
+     Consequence: spurous hash errors 
+     Severity: minor
+     Safety-related: No 
+     Note: the spurious hash errors could lead to denying 
+           access that should not be denied which is ok.
+     Testcase: memmory leak found with ply: github.com/wkz/ply
+     Root-Cause: wrong API used memcpy() rather than strlcpy() was in use
+     Reported: LKML direcly 
+     Reported by: Tobias Waldekranz <tobias@waldekranz.com>
+     Introduced: ffeedafbf023 ("bpf: introduce current->pid, tgid, uid, 
+                 gid, comm accessors")
+           Date: Jun 12 2015/1434408830
+           Stat: 9 files changed, 178 insertions(+), 14 deletions(-)
+           From: v4.2-rc1~130^2~67^2~2
+           Offset: 130
+           Age: 26725880s/309days
+           Rank: TODO
+     Action: mail sent to Tobias Waldekranz <tobias@waldekranz.com>
+     git diff --stat v4.5.1...v4.5.2 mm
+       mm/page_isolation.c |    8 ++++----
+       1 file changed, 4 insertions(+), 4 deletions(-)
+    git log -p v4.5.1...v4.5.2 mm/page_isolation.c
+     1) mm: fix invalid node in alloc_migrate_target()
+     Commit: 16808319c000
+     Date: Apr 1 2016/1461134707
+     Stat: 1 file changed, 4 insertions(+), 4 deletions(-)
+     Source: Patchwork (stable patch review)
+     Consequence: crash in buddy system can happen
+     Severity: major
+     Safety-related: No
+     Note: This should not affect SIL2LinuxMP systems as we are no intending
+           to change mm settings of the booted system, however that has not
+           yet been agreed.
+           "will likely affect only people that tune down MAX_NUMNODES to 
+           match their machine" ref https://lkml.org/lkml/2016/3/29/277
+     Testcase: critical execution path documented in
+               https://lkml.org/lkml/2016/3/26/7
+               detected by code-review
+               Test-case (by email)
+<snip>
+test-case:
+first open HugeTLB config, and make sure someone use the HugeTLB from
+the last node, then offline the last node, so it will call
+alloc_migrate_target()
+
+Thanks,
+Xishi Qiu
+<snip>
+     Root-Cause: incorrect use of API next_node() rather than 
+                 next_online_node() + MAX_NUMNODES check.
+     Reported: LKML only (confirmed)
+     Reported by: Xishi Qiu <qiuxishi@huawei.com>
+     Introduced: c8721bbbdd36 ("mm: memory-hotplug: enable memory hotplug to
+                 handle hugepage")
+           Date: Sep 11 2013/1378940268
+           Stat: 5 files changed, 135 insertions(+), 9 deletions(-)
+           From: v3.12-rc1~52^2~204
+           Offset: 52
+           Age: 82194439s/951days
+           Rank: TODO
+     Action: Mail sent to Xishi Qiu <qiuxishi@huawei.com>
+             Add a SAC that prohibits tuning of mm settings - tBD
+     TODO: verify that this actually can happen with pinned tasks !
+           if at all it seems unlikely to happen if all tasks are
+           pinned - which is currently the plan
+    git diff --stat v4.5.1...v4.5.2 fs
+    12 files changed, 263 insertions(+), 31 deletions(-)
+    -> only dcache,ext4 relevant, overlayfs under consideration
+      fs/dcache.c           |    5 +++-
+      fs/ext4/crypto.c      |   12 +++++---
+      fs/ext4/ext4.h        |   23 ++++++++++++++
+      fs/ext4/file.c        |   12 +++++---
+      fs/ext4/move_extent.c |   11 +++++--
+      fs/ext4/super.c       |   47 +++++++++++++++++++++--------
+      fs/overlayfs/super.c  |   33 ++++++++++++++++++++
+    git log -p v4.5.1...v4.5.2 fs/dcache.c
+     1) fs: add file_dentry()
+     Commit: 0a20aeaa907f
+     Date: Mar 26 2016/1461134723
+     Stat: 4 files changed, 57 insertions(+), 1 deletion(-)
+     Source: Patchwork (fsdevel)
+     Consequence: Regular files opened on overlayfs will result in the file
+                  being opened on the underlying filesystem
+     Severity: ?? not sure ??
+     Safety-related: Yes
+     Note: atleast until the consequence is clarified its on Yes
+     Testcase: none ?
+     Root-Cause: design fault in overlayfs 
+     Reported: 
+     Reported by: Miklos Szeredi <miklos@szeredi.hu>
+     Introduced: 4bacc9c9234c "overlayfs: Make f_path always point to the 
+                 overlay and f_inode to the underlay"
+           Date: Jun 18 2015
+           Stat: 8 files changed, 41 insertions(+), 34 deletions(-)
+           From: v4.2-rc1~2^2~27
+           Offset: 2 (?)
+           Age: 1434698372s/305days
+           Rank: TODO
+     Action: * mail sent to Miklos Szeredi <miklos@szeredi.hu>
+             * mail sent to Goldwyn Rodrigues <rgoldwyn@suse.com> who
+               signed it off with a Tested-by:
+    git log -p v4.5.1...v4.5.2 fs/ext4/crypto.c
+     1) ext4 crypto: use dget_parent() in ext4_d_revalidate()
+     Commit: 022cb9388d1c
+     Date: Mar 26 2016/1461134724
+     Stat: 1 file changed, 8 insertions(+), 4 deletions(-)
+     Source: Patchwork (fscrypto, 4.5-stable review patch)
+     Consequence: potential corruption of encrypted fs (?) in
+                  ext4_d_revalidate() (which assums protection by
+                  dir = dget_parent()/dput(dir)
+     Severity: major (possible filesystem corruption)
+     Safety-related: No
+     Note: No cryptfs used for SIL2 container or core-system
+     Testcase: none (?)
+     Root-Cause: race-condition (one-sided missing get()/put())
+     Reported: LKML ?
+     Reported by: Theodore Ts'o <tytso@mit.edu>
+     Introduced: 28b4c263961c4 ("ext4 crypto: revalidate dentry after adding 
+                 or removing the key")
+           Date: Feb 7 2016/1454891705
+           Stat: 4 files changed, 81 insertions(+)
+           From: v4.5-rc5~8^2~10
+           Offset: 8 
+           Age: 6243019s/72days
+           Rank: TODO
+     Action: mail sent to Theodore Ts'o <tytso@mit.edu>
+    git log -p v4.5.1...v4.5.2 fs/ext4/ext4.h
+    1) ext4: add lockdep annotations for i_data_sem
+     Commit: 0f1aafe30007
+     Date: Apr 1 2016/1461134725
+     Stat: 3 files changed, 55 insertions(+), 4 deletions(-)
+     Source: Patchwork (stable review patch)
+     Consequence: verification of locking correctness could caus lockup
+     Severity: minor
+     Safety-related: No
+     Note: lockdep is a planed verification tool in SIL2LinuxMP so
+           tools bugs are relevant but not safety-related.
+     Testcase: none ?
+     Root-Cause: not yet implemented - procedural issues (code
+                 functionality accepted before V&V infrastructure
+                 avaialble)
+     Reported: Google-Bug-Id: 27907753
+     Reported by: ?
+     Introduced: (cant access Google-Bug-Id: 27907753)
+           Date: 
+           Stat: 
+           From:
+           Offset:
+           Age:
+           Rank: 
+     Action: Association of such bugs with a relevant use-case
+             e.g. the introduction of dqio_mutex or i_data_sem
+             e.g.
+         linux-stable$ grep -nre "s_dquot.dqio_mutex" fs/
+         fs/super.c:237: mutex_init(&s->s_dquot.dqio_mutex);
+         git blame -L 230,240 fs/super.c         
+         7eb5e882 (Al Viro  2013-10-01 237) mutex_init(&s->s_dquot.dqio_mutex);
+         -> assign Introduced to 7eb5e88 ?
+     or
+         /linux-stable$ grep -nre "ei->i_data_sem" fs/
+         fs/udf/super.c:151:     init_rwsem(&ei->i_data_sem);
+         fs/ext4/extents.c:576:  down_read(&ei->i_data_sem);
+         fs/ext4/extents.c:582:          up_read(&ei->i_data_sem);
+         fs/ext4/extents.c:621:  up_read(&ei->i_data_sem);
+         fs/ext4/super.c:990:    init_rwsem(&ei->i_data_sem);
+         fs/ext4/super.c:5035:   lockdep_set_subclass(&ei->i_data_sem, subclass);
+         fs/ext4/inode.c:3974:   up_write(&ei->i_data_sem);
+         hofrat@debian:~/git/linux-stable$ git blame -L 576,577 fs/ext4/extents.c
+         7869a4a6 (Theodore Ts'o 2013-08-16 22:05:14 -0400 576) down_read(&ei->i_data_sem);
+      if dates are so close it probably makes no big difference bugt f 
+      dates are very different it could be bad to grab the "wrong"
+      representative of the problem source.
+TODO: discuss on monday if this is resonable
+    git log -p v4.5.1...v4.5.2 fs/ext4/file.c
+    1) ext4: use file_dentry()
+     Commit: 846b2696a9ac
+     Date: Mar 26 2016/1461134724
+     Stat: 1 file changed, 1 insertion(+), 1 deletion(-)
+     Source: Patchwork (probably fscrypto)
+     Consequence: can lead to a crash
+     Severity: major
+     Safety-related: No 
+     Note: provided its a crash-stop wht no corruption sideffect
+     Testcase: problem flow description in
+               https://lkml.org/lkml/2016/3/21/98
+               test-case reported in de17e793b104d (but did not find it) 
+               probably for brtfs.
+     Root-Cause: wrong API use - direct access rather than
+                 file_dentry() - problem constraint to overlayfs 
+     Reported: bugzilla (not sure which bugzilla though see
+               de17e793b104d - report is for brtfs but it also
+               affects ext4.
+     Reported by: Daniel Axtens <dja@axtens.net>
+     Introduced: 4bacc9c9234c ("overlayfs: Make f_path always point to the
+                 overlay and f_inode to the underlay")
+           Date: Jun 18 2015/1434698372
+           Stat: 8 files changed, 41 insertions(+), 34 deletions(-)
+           From: v4.2-rc1~2^2~27
+           Offset: 2 (2)
+           Age: 26436352s/305d
+           Rank: TODO
+     Introduced: ff978b09f973 ("ext4 crypto: move context consistency check to
+                 ext4_file_open()")
+           Date: Feb 8 2016/1454910866 
+           Stat: 2 files changed, 15 insertions(+), 2 deletions(-)
+           From: 4.5-rc5~8^2~9
+           Offset: 8
+           Age: 6223858s/72days
+           Rank: TODO
+     Action: 
+   git diff --stat v4.5.1...v4.5.2 fs
+    12 files changed, 263 insertions(+), 31 deletions(-)
+    -> only dcache,ext4 relevant, overlayfs under consideration
+      fs/dcache.c           |    5 +++-
+      fs/ext4/crypto.c      |   12 +++++---
+      fs/ext4/ext4.h        |   23 ++++++++++++++
+      fs/ext4/file.c        |   12 +++++---
+      fs/ext4/move_extent.c |   11 +++++--
+      fs/ext4/super.c       |   47 +++++++++++++++++++++--------
+      fs/overlayfs/super.c  |   33 ++++++++++++++++++++
+    git log -p v4.5.1...v4.5.2 fs/ext4/move_extent.c
+     1) ext4: add lockdep annotations for i_data_sem
+     Commit: 0f1aafe30007
+     Date: Apr 1 2016/1461134725
+     Stat: 3 files changed, 55 insertions(+), 4 deletions(-)
+     Source: Patchwork (stable review patch)
+     Consequence: false positive from lockdep
+     Severity: minor
+     Safety-related: No 
+     Note: does not impact runtime - but V&V may deliver false positive
+     Testcase: none ?
+     Root-Cause: change of semantics in quota changed locking context
+                 but subclass (used by lockdep) had not been updated
+                 inconsistent use of locking API
+     Reported: Google-Bug-Id: 27907753
+     Reported by: Theodore Ts'o <tytso@mit.edu> ?
+     Introduced: 4bacc9c9234c ("overlayfs: Make f_path always point to the
+                 overlay and f_inode to the underlay")
+           Date: Jun 18 2015/1434698372
+           Stat: 8 files changed, 41 insertions(+), 34 deletions(-)
+           From: v4.2-rc1~2^2~27
+           Offset: 2 (2)
+           Age: 26436353s/305d
+           Rank: TODO
+     Action: 
+    git log -p v4.5.1...v4.5.2 fs/ext4/super.c
+     1) ext4: ignore quota mount options if the quota feature is enabled
+     Commit: 9b77d0df7362
+     Date: Apr 3 2016/1461134725
+     Stat: 1 file changed, 11 insertions(+), 11 deletions(-)
+     Source: Patchwork
+     Consequence: an info message is generated if the journaled quota
+                  options is in use and QUOTA feature is enabled
+     Severity: minor (actually no impact on ext4)
+     Safety-related: No
+     Note: aside from quota not being in use on SIL2LInuxMP it has
+           no actual effect and this fix is to prevent tests-cases
+           which are actually for xfs, from generatign false-positives
+           in ext4 test.
+     Testcase: none - but obviously passing ournaled quota options
+               to mount with user-quota:
+               mount -o loop,rw,usrquota /tmp/disk.img /mnt
+               see http://ubuntuforums.org/archive/index.php/t-1014051.html
+     Root-Cause: overly restrictive check in ext4
+     Reported: 
+     Reported by: Theodore Ts'o <tytso@mit.edu>
+     Introduced: 56c50f11f4d11 ("ext4: trivial quota cleanup")
+           Date: Mar 1 2010/1267504121
+           Stat: 1 file changed, 69 insertions(+), 54 deletions(-)
+           From: linux-stable$ git describe --contains  56c50f11f4d11
+                 fatal: cannot describe '56c50f11f4d11cb14d78fe52330efb69d219c62f'
+           Offset: ??
+           Age: 193630604s/2241
+           Rank: TODO
+     Action: 
+TODO: clarify what it means when git diescribe fails...
+    git log -p v4.5.1...v4.5.2 fs/overlayfs/super.c
+     1) fs: add file_dentry()
+     Commit: 0a20aeaa907f
+     Date: Mar 26 2016/1461134723
+     Stat: 4 files changed, 57 insertions(+), 1 deletion(-)
+     Source: Patchwork (fsdevel)
+     Consequence: Regular files opened on overlayfs will result in the file
+                  being opened on the underlying filesystem
+     Severity: ?? not sure ??
+     Safety-related: Yes
+     Note: atleast until the consequence is clarified its on Yes
+     Testcase: none ?
+     Root-Cause: design fault in overlayfs 
+     Reported: ? 
+     Reported by: Miklos Szeredi <miklos@szeredi.hu>
+     Introduced: 4bacc9c9234c "overlayfs: Make f_path always point to the 
+                 overlay and f_inode to the underlay"
+           Date: Jun 18 2015/1434698372
+           Stat: 8 files changed, 41 insertions(+), 34 deletions(-)
+           From: v4.2-rc1~2^2~27
+           Offset: 2 (?)
+           Age: 26436351s/305days
+           Rank: TODO
+     Action: see fs/dcache.c above
+

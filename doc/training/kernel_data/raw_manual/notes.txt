@@ -1,0 +1,44 @@
+
+# initial data frame for simple poisson distribution
+> beta0 <- 5.279
+> beta1 <- -1.726e-04
+> n <- seq(39)
+> x <- n
+> mu <- exp(beta0 + beta1 * x)
+> y <- rpois(n = n, lambda = mu)
+> d <- data.frame(x = x, y = y)
+
+
+# from real data v4.4.log
+> d <- read.table("/home/hofrat/git/linux-stable/v4.4.log", header=TRUE)
+> d <- data.frame(x=d$lv, y=d$bugs)
+
+#split it into 2 data frames odd and even
+> d_o <- data.frame(x=d$lv[d["lv"]%%2 != 0], y=d$bugs[d["lv"]%%2 != 0])
+> d_e <- data.frame(x=d$lv[d["lv"]%%2 != 1], y=d$bugs[d["lv"]%%2 != 1])
+
+#create the models
+> po <- glm(y~x, d_o, family=poisson)
+> pe <- glm(y~x, d_e, family=poisson)
+> p <- glm(y~x, d, family=poisson)
+
+#bootstrap it all
+> pf <- data.frame(x = seq(0,78))
+> b95 <- bootstrap_pm(p,pf,10000,0.95)
+> pfo <- data.frame(x = seq(1,78,2))
+> pfo <- data.frame(x = seq(0,78,2))
+> bo95 <- bootstrap_pm(po,pfo,10000,0.95)
+> be95 <- bootstrap_pm(pe,pfe,10000,0.95)
+
+#half the response same number of points
+> d_e2 <- d_e/2
+> d_e2$y = round(d_e2$y)
+> pe2 <- glm(y~x, d_e2, family=poisson)
+> pe2 <- glm(y~x, d_e2, family=poisson)
+> be295 <- bootstrap_pm(pe2,pfe,10000,0.95)
+
+so halving the response basically simply halves the confidence interval
+so nither the sample size nore the response scaling can explain that
+the sum of the submodels != model
+
+

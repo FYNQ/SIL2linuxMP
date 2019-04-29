@@ -1,0 +1,69 @@
+28.8 4h V
+	1h prep of HAZOP Sync setup
+	2h working through open patches on mailinglist (andis report)
+	1h sip client config on pc -> not working, i cant hear andis voice but he
+	  can hear me. no idea at the moment how to fix this
+
+29.8 5h
+	2h working on miniplan for prototyp development -- open discussion with nicholas
+		
+	3h searching for concepts of control SPI with rpi
+
+30.8 4h V
+	2h short review of Sync setup and HAZOP 
+		Fill measurment keywords interrupted and terminated.
+		discussion of introducing the new keywords will follow on mailinglsit
+	2h concept development of use case prototyping
+	doc/design/coliminder/peripherals/UC_peripherals_concept
+
+31.8 9h
+	Concept development of use case prototype:
+	UC_peripherals_concept V2 will be used for uc prototype
+	first embedded system will be raspberry 3. 
+	spi must be enabled in device tree overlay
+	 ref: http://elinux.org/RPi_SPI
+	enable spi0:
+	Run this command: sudo nano /boot/config.txt
+			  Add this at the end of the file: dtparam=spi=on
+	enable spi1:	
+	This is only available to devices with the 40-pin header
+	Enabling SPI1 is done like spi0 enabling by editing the /boot/config.txt file 
+	and adding a dtoverlay=xxxxxxx line.
+	SPI1 peripheral has 3 chip select lines, but so the overlay 
+	to be loaded depends on how many chip select lines you want.  
+	SPI1 with 1CS-> dtoverlay=spi1-1cs
+	SPI1 with 2CS->	dtoverlay=spi1-2cs and so on
+	Its possible to reroute the cs gpiuo pin->
+		spi1-1cs overlay from GPIO18 to GPIO23  
+				-> dtoverlay=spi1-1cs,cs0_pin=23
+	ref: http://terminal28.blogspot.co.at/2016/05/enabling-spi1-on-raspberry-pi-bzero23.html
+
+	update rpi to lastest raspian jessie based and enabled spi. it works without any
+	problems. ls/dev
+
+pi@raspberrypi:~ $ ls /dev/
+autofs           cuse       hwrng         loop2   memory_bandwidth    null   ram12  ram6     shm        stdin   tty13  tty20  tty28  tty35  tty42  tty5   tty57  tty7       vc-cma  vcs4   vcsa4      xconsole
+block            disk       initctl       loop3   mmcblk0             ppp    ram13  ram7     snd        stdout  tty14  tty21  tty29  tty36  tty43  tty50  tty58  tty8       vc-mem  vcs5   vcsa5      zero
+btrfs-control    fb0        input         loop4   mmcblk0p1           ptmx   ram14  ram8     spidev0.0  tty     tty15  tty22  tty3   tty37  tty44  tty51  tty59  tty9       vchiq   vcs6   vcsa6
+bus              fd         kmsg          loop5   mmcblk0p2           pts    ram15  ram9     spidev0.1  tty0    tty16  tty23  tty30  tty38  tty45  tty52  tty6   ttyAMA0    vcio    vcs7   vcsa7
+cachefiles       full       log           loop6   mqueue              ram0   ram2   random   spidev1.0  tty1    tty17  tty24  tty31  tty39  tty46  tty53  tty60  ttyprintk  vcs     vcsa   vcsm
+char             fuse       loop-control  loop7   net                 ram1   ram3   raw      spidev1.1  tty10   tty18  tty25  tty32  tty4   tty47  tty54  tty61  uhid       vcs1    vcsa1  vhci
+console          gpiochip0  loop0         mapper  network_latency     ram10  ram4   rfkill   spidev1.2  tty11   tty19  tty26  tty33  tty40  tty48  tty55  tty62  uinput     vcs2    vcsa2  watchdog
+cpu_dma_latency  gpiomem    loop1         mem     network_throughput  ram11  ram5   serial0  stderr     tty12   tty2   tty27  tty34  tty41  tty49  tty56  tty63  urandom    vcs3    vcsa3  watchdog0
+
+see new spidev devices
+
+1.9 4h
+	consolidation of 
+		rpi schematics/ drawings for adapter pcb
+		stepper l6470 eval board drwaings and connectors.
+
+3.9 5h
+	2h review patches on mailinglist
+	3h first shot on adapter pcb....size (length, width..),right place of the 
+	connector, mounting holes
+	
+	
+
+
+

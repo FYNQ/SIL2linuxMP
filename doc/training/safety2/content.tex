@@ -1,0 +1,661 @@
+\section{System Engineering}
+
+\subsection{Introduction}
+
+ SP 6501 Rev 1 2007, cites three major changes that impacted systems
+engineering view: ISO 9000,CMMI and mission failures !  [SP 6501 Rev 1 2007]
+
+ Note that the ISO 9000 series of standards are though not safety standards
+in any way, they are quality management standards. The impact of quality
+management on safety is not obvious in the sense that good quality
+management will not ensure safety, conversely the absence of quality
+management, respectively bad (inconsistent) quality management will give you
+a very high probability of un-safe software and systems. So quality
+management is a pre-requisite for any safety related development but in it
+self not sufficient.
+ This statement also applies to CMMI, maybe with the slight difference that there are some methods proposed by CMMI that do have a very direct relation to the demands placed on an effective safety culture. But CMMI also, like ISO 900X standards, is used by many companies that have nothing to do with safety at all.
+
+% Maybe you should add that ISO9000 is not a safety standard, and that it is widely used in all industry - at least afaik there are many (even smaller) producing realtively simple things who are ISO9000 certified.
+% In Example, I know one company that is producing swimming pools made of fiber-glass which is ISO 9000 certified. as a reference you may want to add the following link, that contains a full list of all ISO9000 certified companies in China:
+% http://www.cbw.com/business/iso9000/listindex.htm
+% I guess the situation is similar for CMMI?
+%% Ack - and added
+
+\subsubsection{CMMI}
+
+ CMMI, of which the latest version 1.3 was released in November 2010,
+addresses three areas:
+
+\begin{itemize}
+ \item Product and service development -- CMMI for Development (CMMI-DEV),
+ \item Service establishment, management, and delivery -- CMMI for Services
+      (CMMI-SVC), and
+ \item Product and service acquisition -- CMMI for Acquisition (CMMI-ACQ).
+\end{itemize} [ www.wikipedia.org/wiki/CMMI ]
+
+ The CMMI model mostly deals with what processes should be implemented, and
+not so much with how they can be implemented. It focuses on prioritizing
+process importance, risks and in what area efforts are needed to effectively
+improve the organizational aspects of the companies activities.
+ CMMI is about a continuous improvement process (just like ISO 9001 Ed 4
+2008) and what core characteristics of development and management are needed
+to ensure this (i.e. communication and documentation needs) it is not a set
+of rules or a fixed set of methods that are to be applied to achieve some
+goals though. CMMI has shown to be effective in many cases in larger
+organizations where informal methods are generally less effective and more
+error prone than in small groups/companies (less than 10 employees).
+A discussion of CMMI (referenced in IEC 61508-7) in the context of software
+quality can also be found in \cite{MaM} though refereing to CMMI version
+1.1. 
+
+\subsubsection{ISO 9000}
+
+ ISO 9000 is a family of standards (originally together with ISO 14000). ISO
+9000 focusses on the fundamentals of quality management systems. It is based
+on 8 principles, which are:
+
+\begin{itemize}
+\item Customer focused organisation
+\item Leadership
+\item Involvement of people
+\item Process approach
+\item System approach to management
+\item Continual improvement
+\item Factual approach to decision making
+\item Mutually beneficial supplier relationships
+\end{itemize}
+
+ It is interesting to note that there is a large overlap of the principles
+of ISO9000 and the key measures for an effective safety culture mentioned in
+HSE RR 367 \cite{rr367}. That is not to say that ISO 9000 compliance
+"induces" safety culture, but arguably there is a relation, and that might
+be part of the motivation for some standars (i.e. EN 50128) to mandate ISO
+9001 certification not as highly-recommended but as mandatory.
+
+ The key problem of ISO 9000 is not simply the establishment of quality
+management (which can be significant effort) but notably the maintenance of
+the same. Keeping quality high continuously is generally the harder problem.
+This is expressed in the document sets that need to be maintained:
+
+\begin{itemize}
+ \item Control of Documents 
+ \item Control of Records 
+ \item Internal Audits
+ \item Control of Non-conforming Product / Service 
+ \item Corrective Action 
+ \item Preventive Action 
+\end{itemize}
+
+ Demonstration of compliance to ISO 9000 is covered in ISO 9001, focused
+though on companies that actually perform a full development life-cycle. ISO
+9001 "Model for quality assurance in design, development, production,
+installation, and servicing" thus was simply to fat for many companies that
+focussed only on a subset of the full life-cycle issues (i.e. production or
+services only) and for these cases ISO 9002 "Model for quality assurance in
+production, installation, and servicing" removed the development phase and
+ISO 9003 "Model for quality assurance in final inspection and test" reduces
+this even further to mere inspection irrespective of how development and
+production occurred. ISO 9002 and 9003 were then dropped in the edition 4 of
+ISO 9000.  
+
+ In the more or less rewrite of ISO 9001 (Ed 4 2008) this was again unified
+and streamlined to focus on the aspects of continuous improvement (the
+Plan-Do-Check-Act cycle). This concept of internal monitoring and and
+continuous improvement is then fully developed in ISO 9004 "Managing for the
+sustained success of an organization - A quality management approach (ISO
+9004:2009).
+
+ If you still did not read ISO 9001 Ed 4 (note that there are some updates 
+available issued in 2009) then pleas do read it now.
+
+\subsubsection{Lessons Learned}
+
+ Essentially we learn from failures not from success - there in fact is very
+little to learn from looking at success cases unless you systematically
+contrast them with failure cases. This learning can be systematically
+supported within an organization by formal communication about failures of
+project - this not only helps sharing experience (one of the things we are
+very very bad at) but it also helps remove the blame-games in companies. If
+failures are not utilized for learning then they are truly only a waste of
+resources, if they are utilized for learning they can actually be quite
+effective.
+
+ This is why analyzing accidents or any other divergence from intended
+behavior, is so crucial for the safety industry, and why huge efforts are
+made to add recording devices e.g. flight data recorder ("black-box") in
+airplanes, trains and more recently cars. These help to analyze what exactly
+has happened inside of the system during the accident - in the case of the
+black-box recording inside of the planes cockpit - and ultimately find outh
+\emph{why} it happened.
+
+ A good example is NASA, that spends considerable efforts in post-mission
+data analysis. This does not only mean scientific data analysis but also
+analysis of procedural issues, identification of defects in the processes
+them selves and development of improvement strategies. Given that space
+systems regularly operate with 0 margin of safety due to physical
+constraints it is quite impressive how little missions really go wrong (and
+how few people actually got killed in spac emissions given the hazard
+potential of the systems.
+
+ A somewhat simplistic summary of the first 3 sections could be:
+
+ \begin{itemize}
+  \item ISO 9000 describes what it takes to achieve a systematic quality 
+        management 
+  \item CMMI/ISO 9001 (Ed 4) tells you how to improve - not what to do
+  \item And the lessons learned tell you where the above two processes 
+        still have problems that need to be addressed.
+ \end{itemize}
+  
+  It's the combination not the one or the other. (Note formally lessons
+learned are integrated in the CMMI processes but they play a special role
+never the less). For those that want to see good examples of lessons learned
+visit NASAs \texttt{http://llis.nasa.gov}.
+
+\subsection{Concepts of System Engineering}
+%hofrat
+\textbf{Definition:} \emph{System Engineering (SE) is a methodical, disciplined approach for the design, realization , technical management, operations and retirement of a system.}\\
+ $[$ NASA SP 6105 Rev1 2007 $]$
+
+\textbf{Goal:} It is a way of achieving stakeholder functional, physical and operational performance requirements in the intended use environment over the planned life of the systems.
+
+ There are many definitions as shown in the first manual, for this manual we will use the following definition of system. More on this in the session on systems.
+
+% the first part of this manual? or the manual preceding this manual?
+%% the first manual - safety 1
+
+\textbf{Definition:}\emph{A \textbf{System} is a construct or collection of different elements that together produce results not obtainable by the elements alone.}\\
+ $[$ NASA SP 6105 Rev1 2007 $]$
+
+ Systems are complex, well what is complex?
+
+ This definition already implies, that a system that constructed of multiple elements is a lot more complex than the elements used to construct it. So what is complexity, and how can we handle high(er) levels of complexity? 
+%% Ack - and added
+
+%% might put this into a separate subsection - not sure yet.
+
+\textbf{Complex:} Latin word complexus, which means "entwined" or "twisted together".
+
+\textbf{Oxford Dictionary:} defines something as "complex" if it is "made of (usually several) closely connected parts."
+
+In computer science complexity is used a bit differently. Algorithmic complexity primarily focussed on computability and the related resource demands (temporal/spacial) - CS complexity does not considered variance but worst-case and thus is not directly usable for our purposes.
+
+In "Complexity: the emerging science at the edge of order and chaos" M. Waldrop, defines complexity as:
+
+\begin{verbatim}
+  "The  aspects of distinction  and connection  determine two dimensions
+   characterizing  complexity. Distinction  corresponds  to  variety, to
+   heterogeneity, to the fact that different parts of the complex behave
+   differently. Connection  corresponds to constraint, to redundancy, to
+   the  fact  that  different  parts are  not  independent, but that the
+   knowledge of one  part  allows the determination  of features  of the
+   other parts."
+\end{verbatim}
+
+So knowledge limitations is a source of indetermination with respect to "knowing in what state we are". With other words the state transitions are deterministic - but at the engineering level (or application level) we no longer have access to the information regarding the state transition actually taken (the decision your colleague made implicitly without communicating it). In this sense we end up with multiple states being superpositioned or indistinguishable at the application level, which is nothing else but the system exhibiting randomness in the sense of Shannon:
+
+\begin{verbatim}
+  "In  information  theory,  entropy  is  a  measure  of  the uncertainty
+   associated  with a random variable. The term by itself in this context
+   usually  refers to the Shannon entropy, which quantifies, in the sense
+   of  an expected value, the information contained in a message, usually
+   in  units such as bits. Equivalently, the Shannon entropy is a measure
+   of  the  average  information content one is missing when one does not
+   know  the  value of the random variable. The concept was introduced by
+   Claude  E.  Shannon  in  his  1948  paper  "A  Mathematical  Theory of
+   Communication". 
+\end{verbatim}
+ $[$ Wikipedia "Information Entropy" $]$
+
+in "Complexity a Guided Tour" Melanie Mitchel offers different definitions of complexity, which we will not cover here, the common properties she describes for complex systems are (\cite{Mitchel} 
+):
+
+\begin{itemize}
+ \item Complex collective behavior
+ \item Signaling and information processing
+ \item Adaptation
+\end{itemize}
+
+ Communication, notably in "noisy" systems need not necessarily be signaling or information processing, in fact the claim here is that precisely the "out of band" or sometimes random component of communication that lie outside of signaling and information processing are a characteristic property of complex systems.
+
+ The goal of all planing, requirements, documentation, formal review and informal discussions about project content are about making as much of the communication explicit and eliminating as much implicit information as possible so the complexity of the engineering system is reduced. 
+
+ We manage this complexity by Abstraction, but we must be aware that abstraction also has the inherent danger that the disregarded - unimportant - properties at one level might well emerge as not so unimportant with respect to a particular property. Typically this is when we look at hazards that often arise in corner cases only - so we need to rethink our abstractions from time to time and make sure that the abstract models we are applying are actually valid ! 
+
+ \textbf{Definition}\emph{Abstraction a process that separates categories and concepts from instances of implementation}. This allows us now to make decisions based on the conceptual aspects rather than based on implementation (hardware,software) details. Decisions that we find to be valid at the abstract level, must be "translated" back though to ensure that the final implementation and the abstract model actually exhibit the same behaviors (at least for those behaviors that we consider to be the critical ones).
+
+ Now if we have a set of (valid) abstraction established, which are typically layered to represent different levels of detail of the system we are looking at - how to work with these? 
+
+ The first step is to map the processes we use to this layered model. That is, we use procedures that we can repeat at different levels of the model. As an example when you start with a project you collect information about what needs to be done - ideally in formal requirements. Then you begin to de-compose the system , breaking it down into modules, and for each of these modules you again in some way ask yourself "what needs to be done here?". This continues down until you are at the level of individual functions or electric components and can actually place these entities in your code or on your breed-board. So engineering is a recursive process and system engineering is taking this recursion all the way to the top of the product.
+
+ There is a second process related to abstraction though and that is how we deal with problems. If we start to work at any of the layers and run into a problem we sometimes need to go "back up" and introduce some additional demand or constraint or resource... So we are iterating over the layered model of the engineering project as well.
+ 
+\textbf{Definition:} \emph{\textbf{iterative} is the application of a process to the same product or set of products to correct a discovered discrepancy or other variation from requirements.}\\ 
+$[$ NASA NPR 7123.1 $]$
+
+\textbf{Definition:} \emph{\textbf{recursive} is defined as adding value to the system by repeated application of processes to design the next lower layer system products or realize next upper layer end product within the system structure.}\\ 
+$[$ NASA NPR 7123.1 $]$
+
+ Even if models don't explicitly show this iterative nature it is well established and accepted...aside from simply being a necessity any way.
+
+\begin{verbatim}
+  The overall, E/E/PE system and software  safety life-cycle figures 
+  (Figures 2 to 4) are  simplified  views  of reality and as such do 
+  not show all the iterations relating to specific phases or between
+  phases.  Iteration,  however, is  an essential  and vital  part of 
+  development through the overall, E/E/PE system and software safety 
+  life-cycles.  
+\end{verbatim}
+ $[$ IEC 61508-1 Ed 2 Clause 7.1.1.4 $]$
+
+ even going so far to explicitly mandate it in other clauses:
+
+\begin{verbatim}
+  Each  overall  safety  function, with its associated  overall  safety
+  integrity requirement developed according to 7.5, shall be  allocated
+  to one or more of the designated E/E/PE safety-related systems and/or
+  other risk  reduction  measures, so  that the  tolerable risk for the 
+  safety function is achieved. This  allocation is iterative, and if it 
+  is  found  that  the  tolerable  risk  cannot  be  achieved, then the 
+  specifications  for the  EUC control  system, the  designated  E/E/PE 
+  safety-related  systems  and the other  risk reduction measures shall 
+  be modified and the allocation repeated.  
+\end{verbatim}
+ $[$ IEC 61508-1 Ed 2 Clause 7.6.2.3 $]$
+
+What is important to understand is that is that your starting point is always wrong (in the sense of incomplete) and that refinement is a necessity. If an iteration at any step shows you that nothing changed (with other words you reached a fixed-point) then you have confirmed that (from your perspective) the step is in fact complete and consistent. The key point is iteration can't be avoided - even more - it is actually the intended process:
+
+\begin{verbatim}
+ brainstorm -> formalize -+--> review --+--> finalize
+                           \            |
+                            '-< refine--'
+\end{verbatim}
+% maybe redo the arrow as follows, i think it is better to understand the iterative part.
+%                          \^           |
+%                           '-----------'
+%% fixed and amended
+
+ Iteration may also be necessary due to dependencies between individual steps of a process as expressed in DO 178B Clause 2.1:
+
+\begin{verbatim}
+  Information  Flow  Between  System and Software Life Cycle Processes 
+  Figure 2-1 is an overview of the safety  aspects of the  information 
+  flow between system life cycle processes and the software life cycle
+  processes. Due to interdependence of the  system  safety  assessment 
+  process  and  the system  design  process,  the flow  of information 
+  described in these sections is iterative.  
+\end{verbatim}
+ $[$ DO 178B Clause 2.1 $]$
+
+ As you recurse down through the development process ensuring consistency between the different aspects of development is simply not possible without iterative methods. So as a simple rule ... iterate if necessary !
+
+\subsection{Process Model}
+
+ Formulating the methodology for recursion and iteration as well as the principle project level layering and its relation to the product components is what system engineering guidelines/standards/handbooks are providing for different domains. These processes break down into two big chunks:
+
+\begin{itemize}
+ \item Systems Engineering Processes - Technical and technology management
+ \item Project Management - planing, directing and oversight
+\end{itemize}
+ 
+ These two field are not independent - they are intertwined at all levels. In fact they don't have sharp borders in the sense that they rely on the engineering staff being aware of core processes and procedures and supporting the activities of both system engineering and project management. Without the support from the individual engineers, project managers and system engineers simply run against walls - (void *)NULL effect. 
+
+% Without the support from the individual engineers - project managers and system engineers - projects simply run against walls - (void *)NULL effect. 
+%% missing comma - should do
+
+  The encoding of the activities of System Engineering and Project
+Management is in the form of process models.  There are many process models
+starting from waterfall model, V-model, spiral-model, etc. The key point of
+using these models, and thus of engineers \emph{knowing} their model, is
+that we need a systematic method in making decisions related to
+interdependency. If we all use a good model, but not the same, we will not
+achieve a consistent product. Things will get lost or misunderstandings
+arise. The development life cycle model - representing the high-level system
+engineering approach and the project management are there to ensure that
+every engineer in the project has a gut-feeling of what she must communicate
+to ensure consistency of the overall team-effort. So it's not about adding
+rules and regulations and dumping paper work on you as an engineer - it's
+about relieving you from needing to worry about consistency of the project
+by globally (at the team level) sharing the process and thus \emph{knowing}
+what the others in the team are up to.
+
+ In any project, you become part of the system, and each part of the system must strive to interact with all other parts in a systematic way. If a common model is established this can eliminate most of the communication problems and misunderstandings - it will never eliminate all - but thats as good as we humans can do ! 
+% TheAvionicsHandbook_Cap_24.pdf
+% as you mentioned how we learn from mistakes, a good reference for people on the same project not communicating efficiently with each other could be: Feynman, Richard P., What Do You Care What Other People Think?, 1988, W W Norton, ISBN 0-393-02659-0, 2001 paperback: ISBN 0-393-32092-8
+%% could you order that ? will add the ref once I read it.
+
+
+ A final warning:
+
+\begin{verbatim} 
+  "Historically  many  projects  have  underestimated  the  resources 
+   required to perform proper planing activities and have been forced
+   into a position of continuous crisis management  in order  to keep
+   up with changes in the project" 
+\end{verbatim} 
+ $[$ NASA SP 6501 Rev 1 2007 Chapter 6 $]$
+
+\section{Interpretation of standards}
+
+ When standards are created it is not uncommon to have discussions about individual words of clauses. Sometimes this is reflected in the notes added to the clauses, where the consortium found no way to integrate all of the details in the ideally brief and unambiguous text of the clause  but then others again though the clarifying notes are necessary to ensure that the intent and objective behind the wording would emerge clearly for the reader. So when reading standards it means that one needs to take the time and the care to rethink the intend and objective and, ideally derive the same concept as the authors had in mind. Reading standards takes time !
+
+ But we as individuals have the tendency to  create concepts and then re-use them. If you read IEC 61508 you will get one concept of system safety, if you later read DO 178 and try to apply the same system safety concept , does that fit? It's not easy to answer this question in general, and impossible to answer it for an individual. The mitigation is embedded in one of the key notions of safety culture - bidirectional communication (at all levels)  that means that you need to clarify, refine and adjust your concepts along the way by communicating. This communication is at an informal (though documented) level with co-workers, at a more formal level by participating in activities of the safety community be it conferences or standards committees and finally at a relatively formal level by communicating with your regulatory/certification authority from the very start of the project. You might think that this is a weak mitigation for the problem - it is - but it's the best we have !
+
+% This communication is at an informal (though documented) level with co-workers, ...
+%% Ack - and fixed
+
+ \subsection{Fundamental problem of interpretation}
+
+ One of the fundamental problems of all standards is that they must cover a whole set of systems, and this set can be very large, like all avionics software, or all machine tools. Thus safety standards are always generic to some extent leading to them never really fitting 100\% ! They must be interpreted to fit your situation. 
+
+ This interpretation is where things can go badly wrong, and unfortunately just trying to follow the standard word for word also makes things go badly wrong more often than not. So how can we fix this ? The first step is that you get to the point where you think you understand what the standard is requiring, and then you need to verify that before applying these thoughts. Where can you verify them ? Well discussion in-house is an important starting point - find agreement within the team, within the local safety community and then;
+
+ \textbf{Mitigation:} talk with your certification authority !
+
+ \subsection{Compliance}
+ Ultimately it's them you must convince. This is often done in the form of developing a safety concept - an early form of the safety case (if you are using a standard like IEC 61508 or one of it's derived standards) or it may take the form of a first verification plan. With this you need to start a dialog with your certification authority and this dialog will be a continuous process. In fact standards like RTCA DO 178 defines a "Certification Liaison Process".
+
+\begin{verbatim}
+  The objective of the  certification  liaison  process is to  establish 
+  communication and understanding between the applicant and the certifi-
+  cation  authority  throughout  the  software life cycle  to assist the 
+  certification process.
+\end{verbatim}
+ $[$ RTCA DO 178B Claus 9.0 $]$
+
+ The staring point of this process is that "The applicant proposes a means of compliance that defines how the development of the airborne system or equipment will satisfy the certification basis." and the certification authority will agree with this initial plan or demand additional measures or changes - there is no point in continuing before you at least got a "thumbs-up" for the first proposal. 
+
+So the key in mitigating the uncertainties related to certification and standards compliance is "simply" to remove the uncertainties through open communication channels from the outset of the project until the product leaves the market place.
+
+ We often speak about certification of software or hardware components - but basically we never get a component certified as such. At best we can get an accepted authority to certify the compliance of the processes we used and \emph{if} the component fits the target application/system well enough, \emph{then} the certification authority will most likely, \emph{after} checking that the component fits the requirements, accept the certification as evidence for the suitability of the component. In most cases though its not a perfect fit and the evidence needs to be amended in the one or other form. The certification of the procedural compliance is still helpful as evidence base but it is in it self not sufficient.
+
+ \subsection{intent and objectives}
+
+ Compliance is not about following rules it's about achieving the objectives and the intent. Notably the intent can be quite hard to determine. There have been lively discussion on what the intent of MC/DC in DO 178 is \cite{emsoft11}. So again if uncertain - talk to your certification authority, to the safety community, get involved in the standards process and improve... 
+
+
+ What do the standards say about conformance ?
+
+"To conform to this standard it shall be demonstrated that the requirements have been satisfied to the required criteria specified (for example safety integrity level) and therefore, for each \textbf{clause or sub-clause, all the objectives have been met.}" [IEC 61508-1 Ed 1 Clause 4.1]
+
+
+Conformance/Certification ?
+
+\begin{verbatim}
+  Certification  Legal  recognition  by the certification authority  that a 
+  product, service, organization, or person complies with the requirements. 
+  Such certification comprises  the activity  of  technically  checking the 
+  product, service, organization, or person  and  the formal recognition of 
+  compliance with the applicable  requirements  by issue  of a certificate, 
+  license, approval, or other  documents  as required  by national laws and 
+  procedures. In particular, certification  of a product  involves: (a) the 
+  process of assessing the design of a product  to ensure  that it complies 
+  with  a set  of requirements applicable to hat  type of  product so as to 
+  demonstrate an acceptable level of safety; (b) the process of assessing an 
+  individual  product  to ensure  that it conforms  with the certified type 
+  design; (c) the issuance  of a certificate  required by  national laws to 
+  declare that compliance  or conformity  has been found  with requirements 
+  in accordance with items (a) or (b) above.
+\end{verbatim} 
+ $[$ RTCA DO 178C Annex B $]$
+
+ Other standards will define it somewhat differently , but they do share a lot.
+
+\begin{verbatim}
+  Certification:
+  Procedure by which a third-party gives written assurance that a product, 
+  process  or service  conforms to specified requirements (EN 45020:1993).
+\end{verbatim} 
+ $[$ ECSS-P-001A Rev 1 1997 $]$
+
+ Note that other standards don't say anything about certification at all i.e IEC 61508 does not provide any certification at all but "accepted" private companies to certify compliance with IEC standards. IEC 61508 says about compliance
+
+\begin{verbatim}
+  To conform to this standard  it shall be demonstrated that all the 
+  relevant requirements have been satisfied to the required criteria 
+  specified (for example  safety integrity level) and therefore, for 
+  each clause or sub-clause, all the objectives have been met.  
+\end{verbatim}
+ $[$ IEC 61508 Ed 2 Clause 4.1 $]$
+
+ Note that what the "relevant requirements" are is in part defined in the standard, in part left for you to select and agree with your certification authority. This is not to say that the standard does not say what you need to accomplish - but it can't tell you how to do it, it only can put bounds on the methods and add recommendations. Why ? because they can't know the details of your system ! In fact all standards have clauses in them that would make no sense to satisfy for any particular system - a fail safe system of high-integrity uses different methods than a fail-safe system or a system of lower safety integrity (even if we did not define what safety integrity is yet - the intuitive notion should be fine at this point). 
+
+ With other words you must engineer the compliance into the system - thats the creative and sometimes quite surprising part of work on safety related systems. 
+
+\section{working with standards}
+
+ As noted during the previous session, standards are embedded in a system of standards with often companion guidelines, handbooks, etc along side. This system of documents is sometimes top-down constructed, like in the case of the ECSS standards, or it is grown over time, like in many IEC standards or in the DO series of avionics standards. Both methods have advantages and disadvantages. A top down approach might have advantages with respect to consistency (might because the set is still written by many people that may or may not have the same concepts in mind , even if they use a homogeneous set of definitions and terminology) on the other hand it is hard to maintain this set and keep it up to date without replicating work. The grown standard has the advantage of being up-to-date as it is a "local" decision to update a standard when there is a technical need, but at the risk of introducing inconsistencies as shown in the last session. The essential point is that one does not select standards one actually always is selecting a system of standards. If a development is required to use DO 178C then that implies that a system level hazard analysis is available - which standard did you use for that ? Maybe MIL-STD 882D? And if you did a initial HAZOP to gain a first set of actionable hazards, what procedure did you use? Maybe MOD-00-58 ? So before you actually can get to work on DO 178C compliance you will, in the one form or other, actually have been using the system of standards surrounding DO 178C. Finally when you start developing your plans and selecting your methods you will probably refer to some of the supplements (i.e. DO 333 for formal methods) and guidance like ARP 4754 - so again embedding your DO 178C compliant efforts in a set of standards and guidelines. 
+
+% is grown over time -> has grown over time
+
+  Being aware of the system you are operating in and \emph{using it} is the key to achieving the goals of standardization - improving reliability, cost savings, system safety,... If standards are used as cookbooks they are hardly more than a pain in the butt - and do little to achieve any of the goals they were initially developed for.
+
+The process of working with standard roughly can be broken down in:
+% broken down into the following activities
+
+\begin{itemize}
+ \item selecting the standards framework, the set you will work with
+ \item mapping your project into the standards (you never use all methods and satisfy every clause !)
+ \item tailoring the compliance process to fit your resources
+ \item disseminating the information to the team
+\end{itemize}
+
+ We now review the individual steps
+
+ \subsection{selecting standards}
+
+ Basically engineers are free to select standards, methods and procedures to satisfy regulatory demands - there basically is no regulation (related to software) that explicitly states "use only this standard and nothing else"
+
+\begin{verbatim}
+  "Advisory  Circular  AC 20-115B specifies DO-178B as an acceptable means, 
+   but not the only means, for receiving  regulatory approval  for software 
+   in systems or equipment being certified under a Technical Standard Order
+   (TSO)   Authorization, Type  Certificate  (TC),   or  Supplemental  Type 
+   Certificate (STC).    Most  applicants  use  DO-178B  to avoid  the work 
+   involved  in showing  that other means  are equivalent  to DO-178B. Even 
+   though DO-178B  was written as a guideline, it has  become  the standard 
+   practice within  the industry. DO-178B  is officially recognized as a de 
+   facto international  standard  by  the  International  Organization  for 
+   Standardization (ISO). " 
+\end{verbatim}
+[TheAvionicsHandbook\_Cap\_27.pdf]
+
+ AC 20-115 is the formal announcment of the suitability of RTCA/DO 178, but gives little insight on why this is accepted.  Advisory Circular AC 25.1309-A1 Clause 7 sub-clause i, from 1988, explains this role of DO 178 as follows:
+
+\begin{verbatim}
+  i. In general, the means of complience described in this AC are not directly
+  applicable  to software assessments  because it is not feasable to asses the
+  number  or  kinds  of software  errors, if any,  that  may remain  after the
+  completion of system design, development  and test. Advisory Circular 20-115
+  dated  Autust  12   1986, "Radio Technical Commision for Aeronautic Documnet 
+  RTCA/DO 178A", or later revisions thereto,  provides  acceptable  means  for 
+  assessing  and controling  the software used  to programm  digital computer-
+  based systems.
+\end{verbatim}
+
+ This skeptizism towards software is still prevailant in more or less all functional safety and system safety standards. The underlying assumption is stil that hardware components have well defined statistic properties of failure wheras software fails due to systematic faults. We will come back to this topic in later sessions.
+
+ \subsection{mapping standards}
+
+\begin{itemize}
+ \item Select your compliance route
+ \item Select techniques and measures
+ \item Detailing your strategy
+ \item Developing requirements for evidence
+\end{itemize}
+
+\textbf{Compliance Route}
+
+ Some standards make it relatively easy to locate potential compliance routes by simply listing them - the details of actually using them of course need not be simple... Other standards will list alternative methods or supplements
+
+7.4.2.12 Where a pre-existing software element is reused to implement all
+or part of a safety function, the element shall meet both requirements a) 
+and b) below for systematic safety integrity:
+
+\begin{itemize}
+\item a) meet the requirements of one of the following compliance routes:
+  \begin{itemize}
+  \item Route 1 S : compliant development. Compliance with the requirements of this standard for the avoidance and control of systematic faults in software;
+  \item Route 2 S : proven in use. Provide evidence that the element is proven in use. See 7.4.10 of IEC 61508-2;
+  \item Route 3 S :assessment of non-compliant development. Compliance with 7.4.2.13.
+  \end{itemize}
+\item b) provide a safety manual (see Annex D of IEC 61508-2 and Annex D of this standard) that gives a sufficiently precise and complete description of the element to make possible an assessment of the integrity of a specific safety function that depends wholly or partly on the pre-existing software element
+\end{itemize}
+$[$ IEC 61508-3 Ed 2 Clause 7.4.2.12 $]$
+
+\textbf{Selecting Techniques}
+
+ Selection of technical means and processes/procedures can again be in the form of tables or recommendations or it can be in supplements (like in the case of RTCA DO 178C).
+
+ This table (from the German version of DIN EN 50159) covers methods that can be selected to achieve certain safety/security targets. 
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[scale=0.4]{images/En_50519_p27_table.png}
+\caption{Table 1 - threats/counter-measures}
+\label{pict:50159}
+\end{center}
+\end{figure}
+ $[$ DIN EN 50159 Ed 2 Clause 7.4.2 $]$
+
+ Note that while it is helpful, to note in your safety-case that you selected a recommended combination of measures, this is, in it self, not sufficient. If the only argument you have for a set of methods is "because Table 1 said so" then you probably will need to schedule a further meeting with your certification authority.
+
+% first sentence is strange - check it.
+%% not -> note was the bug, cleaned it up a bit - better ?
+
+ \subsection{Tailoring standards}
+
+ Tailoring of standards can be roughly split into two topics that need to be managed properly:
+ \begin{itemize}
+  \item Non-compliance
+  \item Selection of specific methods
+ \end{itemize}
+
+ Non-compliance does not mean do anything and hope the certification authority will be nice to you - they will not (and that is their job!). Tailoring of standards means adjusting things that don't fit \textbf{and justifying it}.
+
+ This is what ECSS standard (used by ESA) has to say about tailoring ...
+\begin{verbatim}
+"a controlled method for tailoring the standards such that they can be
+applied selectively depending on the type, or phase of the project for 
+which they are being used."
+\end{verbatim}
+$[$ ECSS-S-00A 2005 $]$
+ 
+ Further, it should be noted that many standards leave it open \emph{how} you achieve the goal, but they may give accepted examples.
+
+\begin{verbatim}
+" Recommendations conveying that, among several possible solutions, one is
+  identified as particularly suitable, but does not exclude other suitable
+  alternative solutions."
+\end{verbatim}
+$[$ ECSS-S-00A 2005 $]$
+
+ Other standards like IEC 61508 will list tables of methods marking them as not-recommended, recommended or highly recommended as well as listing what combinations are to be selected for a specific safety integrity level. 
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[scale=0.4]{images/IEC61508_table_A7.png}
+\caption{Table A.7  Software aspects of system safety validation}
+\label{pict:61508A7}
+\end{center}
+\end{figure}
+
+ Note though that the methods are highly recommended but not mandated - thus if you do not use a highly-recommended method, justify it, if you use a method that is not listed at all, justify it, if you use a combination not suggested, justify it. Justification might only be a line or two in the mapping, but if its missing it will cause problems. Notably if you do not make these notes immediately when you made the decision, you will often have a hard time later remembering the rational for your decision - but the \emph{why} is all that the certification authority cares about.
+
+ In some sense you can reduce standards to a set of processes,inputs,outputs - in theory we can argue away all of IEC 61508 and still claim complience, it just would not be easy to do ! Let's briefly look at what non-compliance in the context of IEC 61508 would be based on:
+
+\begin{verbatim}
+  The information to be documented shall be as stated in the various clauses
+  of this standard  unless justified or shall be as specified in the product
+  or application sector international standard  relevant to the application 
+\end{verbatim}
+$[$ IEC 61508-3 Ed 2 Clause 5.2.4 $]$
+
+
+ Just to give a better picture of the relation here is the "clause-tree" that one could determin during the mapping process to argue the detected non-compliance:
+
+\begin{verbatim}
+  7 Overall safety lifecycle requirements
+  7.1 General
+  7.1.4 Requirements
+  7.1.4.3 Unless justified, each phase of the overall safety lifecycle shall 
+  be applied and the requirements met.  
+
+  7.1.4.5 The scope and inputs for each overall safety lifecycle phase shall 
+  be as specified in Table 1  unless justified  as part of the management of 
+  functional safety activities (see Clause 6) or specified in the product or 
+  application sector international standard.  
+
+  7.1.4.6 The outputs from each phase  of the overall safety lifecycle shall
+  be those  specified in Table 1  unless justified as part of the management
+  of  functional  safety  activities  (see Clause 6)  or  specified  in  the 
+  product or application sector international standard.  
+\end{verbatim}
+$[$ IEC 61508-3 Ed 2 $]$
+
+ The intention of these clauses though is NOT for you to argue away all of IEC 61508 but rather I interpret it in the context of what the introduction states:
+
+\begin{verbatim}
+ "This International Standard
+  ...
+  has been conceived  with a rapidly developing technology in mind;  the 
+  framework is sufficiently robust and comprehensive to cater for future 
+  developments; "
+\end{verbatim}
+
+ To ensure that this standard does not pose a prohibitive barier for some new technologies that can demostrate convincingly that they can achieve resonable safety properties of the system. You will find these "catch all" vindication options all over the standards. But - and this is the key point - this does not allow you to argue away the intent of IEC 61508 it only would allow you to argue away a specific measure or some requirement of a specific clause that might make application of this new technology impossible in a purely formal sense. It can also be used to justify diverging DLC details.
+
+\section{Conclusion and Homework}
+
+ Even though the introduction to system engineering was very brief it should give you a first idea of what it's about (more to follow in later sessions), the essence of system engineering is to help reach a high level of consistency in all aspects of development and management - it is not about just imposing another set of rules. Over time I hope that the value of system engineering will become more clear and that all in the team need to participate in the system engineering and project management efforts - its not enough that someone calls himself the responsible system engineer and another one claims to be the project manager - they can coordinate efforts but neither project management nor system engineering is a one-man show. 
+
+ Effective project management begins by having plans to follow - the level of detail will depend on the project size and complexity as well as other factors like novelty of technology - essentially these plans must be created together with the engineers working on the project. Your input needs to cover the technical aspects, estimates of effort, estimates of times, selection of suitable processes to base these estimates on and finally generation of the necessary evidence to actually allow for a continuous verification and validation of the work (more on V\&V once we have the basics done - will take some time to get there).
+
+ Working with standards is not a matter of just following some rules, it's about using creativity and ingenuity to solve problems in an accepted technological and procedural framework. The way you map the problem to the standards, the methods, the processes and how you record this effort is going to decide about the economic success of the project and the acceptance of the product by the certification authority as well as ultimately by your customers.
+
+ To finish this little intro with some real fun - try this :)
+
+\subsection{homework}
+
+\textbf{Interpretation:}
+
+ Section 2.2 of RTCA/DO 178C states \emph{...the flow of information described in these sections is iterative.}. What does that mean in the context ? Describe an example where this iteration could be needed and how it could be handled. The description should be clear enough for someone that does not know RTCA/DO 178C to understand it (so pleas no two word answers like "document everything").
+
+\noindent
+\textbf{Mapping:}
+ 
+ Read IEC 61508-1  7.6 (specifically 7.6.2.7) and IEC 61508-2 Ed 2 7.4.3
+(specifically the note in 7.4.3.4), then, using what ever you find usefull
+for the problem stated below, try your best at a mapping (it is ok to search
+for diversity, CCF, indepdenence in the standard rather than reading the 
+whole thing now - the point is to get a first cold-water dive into the
+problem of mapping - more on this in session 6).
+
+ \begin{itemize}
+ \item Assumptions:
+ \begin{itemize}
+  \item assume we only have a simple safety function: two digital outputs 
+        that must agree or the system should enter a safe state of shut-down
+  \item assume that the two output pins are monitored by a "safe" relay
+        logiac that is fault-free and never fails.
+ \end{itemize}
+\item Proposal: 
+ \begin{itemize}
+  \item I propose using two systems whereby both must agree so that the
+        output is valid (2oo2 system): one is a PowerPC running Linux
+        and the other is a X86 with Windows 7 on it.
+  \item the safety function that is actually setting the output pins on
+        each of the two systems is developed according to standard and
+        is also considered to be sufficiently safe.
+ \end{itemize}
+\end{itemize}
+
+ Try to draft a mapping and an argument based on IEC 61508-1/2/3 for such 
+a system software approach (atleast partially)
+
+ Please send me your proposed selection of methods, mapping to the standard
+and a very rough outline of a safety argument for this system. Pleas send it 
+to me by email at der.herr@hofr.at. This is not going to be easy but that 
+ok - we will eventually find the answer together, just try it ! If you have 
+questions ask - if you don't ask don't tell me you did not understand the 
+problem...

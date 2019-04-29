@@ -1,0 +1,15 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=34122092087544972a5aa5ea064e5d1c9700f873
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/905899/
+
+Assessment: Call to is_broadcast_ether_addr is invalid when EBT_DESTMAC flag is not set causes uninit-data crash.
+Defect-type: Checking 
+Confidence: high
+Locality: interprocedural
+Rationale: The check was changed from first checking the is_broadcast_ether_addr and then the EBT_DESTMAC flag, to first checking the flag and then making the call. This makes sure the method is only called when the flag is set. So this is a defect of type checking.
+
+
+Notes: 
+This bug is similar to 0a89809cfb507334688e897217c834793d2e30c8
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions
+CWE-457: Use of Unitialized Variable

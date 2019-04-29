@@ -1,0 +1,70 @@
+
+Team work meeting
+
+Location/Date
+  Bullendorf
+  9:00-17:00
+
+Participants: 
+  Andreas Platschek
+  Georg Schiesser
+  Nicholas Mc Guire
+
+Agenda:
+  state of ogsn/alternatives
+  ALARP-article
+  utilizing security methods to argue 7.4.2.13 f (context 7.4.7.2/7.4.8.3)
+  articles
+  callendar
+  live-DVD cleanup/release (once georg is there)
+  * gcov
+  * rt
+
+Meeting:
+     ogsn discussion:
+      ogsn -> assessment of alternatives
+           -> use scew sample for asessment reports
+      transition of ogsn into managed DLC
+           src/tools/investigation -> doc/PHASE/ogsn
+      GUI independent of ogsn core
+      consistency checker also could be implemented independently
+     articles
+      3-4 articles - first stho
+       printicple of ALARP (part 5 interprtation)
+       simple exmaple industry/public -> 10E-4/10E-5 -> 10E-6 - hofrat
+       summary of ALARP in the specific context e.g Annex C
+      anyway we need to start getting ifnromation consolidated and
+        published/accessible
+     7.4.2.13 f) 
+       -> security methods (CVEs etc.)
+       -> IEC 62443 mapping
+     Calendar - not sure if this makes sense.
+       ICS file in git as option - andi
+       send date proposal out by e-mail 8 weeks ahead and hope...
+       ICS file for conferences/papers - andi will check
+     life-DVD 
+       quick review of review notes from weekreport
+       apt-cache-ng issue ? jessie build ok, wheezy still some issues
+       basically resolved
+       todo - checkout overlayfs options
+            - cleanup and release
+     git hooks
+       some server side hooks might make sense
+       georg thinks that most of his scripts are not suitable
+         for git hooks
+       client side hooks might be helpfula s advisory
+     gcov
+       gcov issues with multicore are the main cause
+         of the sil4db problems -> investigate if gcove
+         could be resonably adopted for a per-cpu aproach
+         basic steps:
+           - check gcc source how/where gcov counters are inserted
+           - do a "hack" for proof-of-concept
+           - analyze how to pass the necessary build-time infos for
+             a per-cpu gcov counter block
+     rt 4.1.X 
+       short info on the current problems and some of the
+         experimental results from Thomas (tglx)
+   
+TODO: this needs a bit better planing next time - was not that effective in
+      this form

@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=5ab4efd91a96dcea9b68104f159adf4af2a6dfc1
+Bug-fix commit:      https://patchwork.kernel.org/patch/10397113/
+
+Assessment: debugfs_remove(bdi->debug_dir) is called twice, causing use-after-free
+Defect-type: Assignment
+Confidence: medium
+Locality: interprocedural
+Rationale: Not setting bdi->debug_dir to NULL after removing it causes the IS_ERR_OR_NULL(bdi->debug_dir) check to be false, thus removing bdi->debug_dir again. This is a use after free, but the actual defect is not updating the value. If it was set correctly, no use after free would've happened, so it's defect type Assignment.
+
+CWE-415: Double Free
+CWE-416: Use After Free

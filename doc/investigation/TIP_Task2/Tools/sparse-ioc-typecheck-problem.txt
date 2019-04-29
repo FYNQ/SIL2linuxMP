@@ -1,0 +1,30 @@
+Wed Jul  1 16:57:34 CEST 2015
+Ref: 61508 7.4.4.2 tools shall be selected as a coherent set.
+
+While preparing the sparse tool for the live-dvd, I found a problem with the
+builtin self test. Env was live dvd v1, including libxml2 and
+libxml2-dev. The problem can be reproduced with:
+
+$ git clone git://git.kernel.org/pub/scm/devel/sparse/sparse.git
+$ cd sparse
+$ make
+$ make check >logfile 2>&1
+...
+     TEST     inline compound literals (inline_compound_literals.c)
+     TEST     Integer promotions (integer-promotions.c)
+     TEST     correct handling of _IOC_TYPECHECK (ioc-typecheck.c)
+error: actual error text does not match expected error text.
+error: see ioc-typecheck.c.error.* for further investigation.
+--- ioc-typecheck.c.error.expected	2015-07-01 17:05:40.795437466 +0200
++++ ioc-typecheck.c.error.got	2015-07-01 17:05:40.799437486 +0200
+@@ -0,0 +1 @@
++ioc-typecheck.c:10:21: error: bad integer constant expression
+     TEST     Label followed by __asm__ (label-asm.c)
+     TEST     Label attribute (label-attr.c)
+     TEST     __label__ scope (label-scope.c)
+...
+     TEST     -Wtypesign (typesign.c)
+     TEST     Varargs bogus warning regression test #1 (varargs1.c)
+     TEST     wide character constants (wide.c)
+Out of 130 tests, 129 passed, 1 failed (0 of them are known to fail)
+21 tests were disabled

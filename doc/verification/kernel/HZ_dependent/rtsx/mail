@@ -1,0 +1,17 @@
+
+script: check_HZ_dependent_ignore_1.cocci
+
+config: x86_64_defconfig +
+CONFIG_STAGING=y
+CONFIG_RTS5208=m
+
+file:
+ 0001-staging-rts5208-pass-timeout-as-HZ-independent-value.patch
+
+mail: staging: rts5208:
+ --to="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="Tapasweni Pathak <tapaswenipathak@gmail.com>" --cc="Jingoo Han <jg1.han@samsung.com>" --cc="iel Baluta <daniel.baluta@intel.com>" --cc="Hannes Reinecke <hare@suse.de>" --cc="Vaishali Thakkar <vthakkar1994@gmail.com>" --cc="Fabio Falzoi <fabio.falzoi84@gmail.com>" --cc="Haneen Mohammed <hamohammed.sa@gmail.com>" --cc="Joe Perches <joe@perches.com>" --cc="devel@driverdev.osuosl.org" --cc="linux-kernel@vger.kernel.org" 
+sent:
+ May 27 2015
+
+finding:
+ none

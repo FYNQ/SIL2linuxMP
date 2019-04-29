@@ -1,0 +1,182 @@
+\section{Some Guiding Principles}
+
+ To claim that this section would contain all or even the majority of the
+principles that are at the foundations of IEC 61508 would be foolish. We
+will point out some of the principles that we noticed to cause problems
+during lectures, so this is a highly subjective collection. Nevertheless
+we think that this list is useful and can help understand a principle when
+working your way into functional safety standards - digesting a standard
+often means deriving a principle and applying it in your organisations
+safety culture - its not about "following rules".
+
+\subsection{Generic}
+
+State the goals not the methods. Stating generic goals helps getting away
+from specific solutions that may be valid at this point in the technology
+cycle but may be invalidated only a year or two later - at which nobody
+bothers to review the details as they were successful in the past.
+
+Generic goals are things like "completeness" or "correctness" - you will
+generally not achieve them 100\% and that is not really expected either.
+
+So lets look at the difference between stating a method and a goal.
+One could simply mandate the method of code-coverage. So every engineer
+runs with coverage tools turned on and we are good? This might be the case --
+or it might not. If we state the goal of 100\% code coverage (e.g. 61508-3 Annex B
+B.2 7b), then we will always fail - and this failure will trigger the failure
+treatment/mitigation cycle which is precisely what we want to happen, and 
+the standard notes in B.2:\\
+
+ \emph{Structural test coverage (statements) 100
+\%... Where 100 \% coverage cannot be achieved (e.g. statement coverage of
+defensive code), an appropriate explanation should be given}.\\
+
+Stating the goal and not a set of methods helps putting the focus on the
+specific context every time.
+
+\subsection{Monolithic Safety Concept}
+
+ IEC 61508 Ed 2 is a monolithic safety approach. Even if we know that we in
+practice work with subsystems and modules, might be re-using pre-existing
+software, re-use tools that have been successful in previous projects, at the
+end of the safety life-cycle you want to have one monolithic claim argument
+evidence bundle for \textbf{this} system. The aspect of monolithic safety
+case concept is expressed in the interdependencies of the parts and clauses
+as well as in the context it is being developed in (technical and
+nontechnical context that is).
+
+ System safety actually mandates a monolithic approach of treating the
+resulting system as one big blob integrated into a defined environment. In
+this sense each system is a one-of-its-kind system. We do not build a system
+with the identical constraints and requirements as previous systems - even
+if its just a modification of a previous system, once we are done it is a
+new system in its own rights and that is what the monolithic approach of IEC
+is expressing. For this system we want a complete and consistent argument why
+it is acceptably safe from entering operations to disposal.
+
+\subsection{Mitigation is your Plan B only}
+
+ The goal of functional safety is not to mitigate each and every possible
+risk by adding some sort of protection. Your plan A is always removal
+before adding mitigation. Which is one of the reasons why system safety is
+not reasonably "added on later". IEC 61508 Ed 2 expresses this nicely in a very
+practical case:\\
+
+\emph{NOTE 2 Diagnostic tests can provide significant benefits in the
+achievement of functional safety of an E/E/PE safety-related system.
+However, care must be exercised not to unnecessarily increase the complexity
+which, for example, may lead to increased difficulties in verification,
+validation, functional safety assessment, and maintenance and modification
+activities. Increased complexity may also make it more difficult to maintain
+the long-term functional safety of the E/E/PE safety-related system.}
+[61508-2 C.2]
+\bigskip
+
+ It is not uncommon that trivial re-design can eliminate a risk which is
+always better than mitigating it. Non-flammable floors are safer than
+wood-floors with fire extinguishers on the wall (which have a horribly high
+failure rate).
+
+ So system safety starts with the system definition and a hazard analysis
+before actually entering the design phase (of course iterating as needed) if
+done properly a significant number of identified hazards can be eliminated
+at the system design level rather than adding protection later. 
+
+\subsection{Tolerable risk}
+
+\begin{verbatim}
+tolerable risk
+  risk which is accepted in a given context based on the 
+  current values of society
+\end{verbatim}
+\vspace{-0.2cm} [IEC 61508-4 Ed 2 3.1.7] [ISO/IEC Guide 51:1999, definition 3.7]
+\bigskip
+
+ Note, that this means that tolerable risk is not a static value. For systems
+operating 20 or more years the societal acceptance level may change significantly
+"driving a system out of the tolerated range". Your argument structure 
+needs to be prepared to re-open the case 10 years on -- without reverse
+engineering the whole thing just to change one aspect.
+
+ Tolerated risk depends on a number of factors that are in no way
+technical. We generally are much less risk tolerant if we do not have
+perceived control over the hazardous situation - e.g. a train wreck that
+kills a single person in Europe will make it to the head-lines, the daily 
+blood-bath on the road is not worth more than a 2 liner in most cases -- 
+tolerable risk is subjective. It is bound to the societies constellation.
+
+ Two brief examples: in 1947 the USAF (United States Air Force) lost
+airplanes on a daily basis - with no on-going military conflict. It is
+unimaginable these losses would be tolerated without public outcry now. In
+Austria (roughly 8 million inhabitants) at least 2.948 people were killed in
+traffic in 1972, in 2013 it was down to 453 even though the mileage had
+dramatically increased in those 40 years. Losses in the order of 10 people
+per day would be intolerable now.
+
+\subsection{ALARP}
+
+ The ALARP principle takes into account the tendency of society to
+continuously reduce the tolerated risk level. Thus it is not simply focused
+on achieving some level of residual risk but views stated boundaries as
+thresholds only. Somewhat simplified this can be listed as:
+
+\begin{itemize}
+ \item Reduce to at least the specified safety target (thats what the SIL
+       level expresses)
+ \item Reduce below the specified safety targets as far as economically
+       feasible.
+ \item Continuously strive to improve the systems safety and the
+       organisational safety capabilities.
+\end{itemize}
+ 
+TODO: ALARP FIGURE
+
+IEC 61508 sets hard lower bounds on what is technically considered to be feasible
+-- any system that would mandate even lower dangerous failure rates is
+outside of the tolerable ALARP region and therefor must be rejected.
+
+\begin{itemize}
+ \item In low demand mode of operation, the lower limit is set at an average
+       probability of a dangerous failure on demand of $10^{-5}$
+ \item In high demand or continuous mode of operation, the lower limit is
+       set at an average frequency of a dangerous failure of $10^{-9}/h$
+\end{itemize}
+
+\ldots so one wonders how a nuclear power-plant still can get a safety
+certification?
+
+ ALARP is not something that is applied to the target failure rates and then
+done -- it is a principle that should be applied throughout the entire safety
+life-cycle of the system. If IEC 61508 mandates measure X to a rigour of Y
+and you can achieve a higher rigour with little effort -- do it. If method Z
+%andi: should the "do it" above actually be a "you are required to do it" ?
+can be applied with little effort even if it is not mandated -- do it.
+
+\subsection{Mitigation of systematic faults by procedures}
+
+ The prime defence in IEC 61508 against systematic faults are well defined
+procedures. Even though we know, that one cannot quantify systematic faults
+the idea is simply to build on best-practice at the method level
+\textbf{and} continuous monitoring (e.g. periodic safety audits of the
+system) to allow detection of discrepancies between the assumed effectiveness
+of a measure and the actual achieved effectiveness (measured in the
+failure/incident rates achieved in the field).
+
+ The big problem with procedural mitigation though is, that procedural
+mitigation depends heavily on the involved people -- human beings have quite
+a high failure rate -- this is why IEC 61508 is not just looking at technical
+aspects but focussing on the system that includes the human engineer:
+
+\begin{itemize}
+ \item Safety Management
+ \item Technical Requirements
+ \item Competence of those involved
+\end{itemize}
+
+ When defining/selecting procedures they need to fit the technical needs
+just as much as they need to integrate into the safety management and be
+executed by people that have the competence to do so. One might add that
+competence in safety related systems probably should include (normatively)
+being humble. The well known Therac-25 desaster (amongst many others)
+is a testimony to what lack of self-critical reflection can do in safety
+engineering.

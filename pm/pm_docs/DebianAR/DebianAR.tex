@@ -1,0 +1,100 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+% for figures
+\usepackage{graphicx}
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 UCS \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/\pageref{LastPage}}{}}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}SIL2 Debian Assessment Report - \textbf{SIL2 DebianAR}\\\end{center}\Large \textbf{CI: DebiaAR-SIL2-OSADL}}
+
+\title{SIL2 Debian Assessment Report\\\Large SIL2 DebianAR}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Open Source Automation Development Lab \\
+Department:       & Safety Critical Linux Working Group \\
+Project:          & SIL2 \\
+Author:           & Nicholas Mc Guire \\[.5cm]
+Release:          & 1 \\
+Revision:         & 1 \\
+Revision Number:  & 1.1 \\
+Date:             & August 31 2015 \\
+Expires:          & --- \\
+Ref:              & ISO 9001 Ed 4 2008 7.4.1, 61508-3 Ed 2 7.4.4 \\
+Status:           & \textbf{unreviewed Draft} \\
+Format:           & \LaTeX\\
+QA:               & review\\
+Tracking:         & git\\
+License:          & Creative Commons\\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\begin{center}\textbf{SIL2 DebianAR}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+%\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{Introduction}
+\include{Assessment}
+\include{Debian}
+\include{testing}
+\include{Conclusion}
+
+\addcontentsline{toc}{section}{Acronyms}
+\printglossary[type=\acronymtype]
+
+\label{LastPage}~
+\end{document}

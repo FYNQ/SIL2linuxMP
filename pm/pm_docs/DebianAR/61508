@@ -1,0 +1,153 @@
+
+IEC 61508-4 Ed 2 3.2.11
+software off-line support tool software tool that supports a phase of the software development lifecycle and that cannot directly influence the safety-related system during its run time. Software off-line tools may be divided into the following classes:
+
+ \item T1
+       generates no outputs which can directly or indirectly contribute to the executable code (including data) of the safety related system;
+
+7.4.4.1 on-line tools -> does not apply to development system -> de-scope
+
+7.4.4.2 Software off-line support tools shall be selected as a coherent part
+of the software development activities.
+
+NOTE 2 d) infrastructure tools such as development support systems;
+
+7.4.4.3 The selection of the off-line support tools shall be justified.
+
+7.4.4.4 T2/T3 only -> de-scope
+
+7.4.4.5 T2/T3 only -> de-scope
+
+7.4.4.6 T3 only -> de-scope
+
+
+7.4.4.7   The results of tool validation shall be documented covering the
+following results:
+a) a chronological record of the validation activities;
+b) the version of the tool product manual being used;
+c) the tool functions being validated;
+d) tools and equipment used;
+e) the results of the validation activity; the documented results of
+validation shall state either
+    that the software has passed the validation or the reasons for its
+failure;
+f)  test cases and their results for subsequent analysis;
+g) discrepancies between expected and actual results.
+ 
+ 7.4.4.7 technically only applies to T3 tools but it is a rsonable set of
+data to review for any tool not only for safety-related risk reduction
+(ARLARP) but also to busines-risk reduction. As far as duable 7.4.4.7 thus
+is applied to the Debian assessment as well.
+
+7.4.4.8 -> 7.4.4.6 T3 only -> de-scope
+
+7.4.4.9 The compatibility of the tools of an integrated toolset shall be
+verified.
+
+7.4.4.10 not applicable to the development system -> de-scope
+
+7.4.4.11 mitigation of 7.4.4.10 non-compliance -> not applicable -> de-scope
+
+7.4.4.12 pertains to programming language of the safety-related system -> not
+         applicable to development system -> de-scope
+
+7.4.4.13 coding style for selected programming language -> not applicable to
+         development system -> de-scope
+
+7.4.4.14 code generators -> not applicable to development system -> de-scope
+
+\subsubsection{7.4.4.15 
+
+\textbf{Interpretation:}\\
+
+ As this is mandated for T2/T3 only -$>$ formally de-scope
+ Never the less ALARP mandates that it be considered if duable with
+ tollerable effort.
+
+\textbf{Mitigation:}\\
+
+ This could be read as pertaining to generic tools (e.g. pdflatex versions)
+ while we wil not record the tools versions in each and every output
+ we mitigate this for T1 tools by providing a reference system that ensures
+ a consistent set.
+
+ The development system is though managed under CM via the appropriate build
+ scripts and instructions ensuring that identical systems are in use. Any
+ update of the build-system scripts is managed under CM and the live-DVD
+ (reference system) is formally released \footnote{Not yet the case at time
+ of writing - it has been introduced to the participants in the September 9
+ 2015 status workshop in Munich}
+
+\subsubsection{7.4.4.16 Version assurance}
+
+\textbf{Interpretation:}\\
+
+ As this is mandated for T2/T3 only -$>$ formally de-scope. 
+ Given the heterogenity of the team and the distributed nature it is though
+ a relevant risk that varying tools versions are in use (which can't be
+ prevented by any resonable means) thus the correctness of versions
+ is a need beyond safety-related risk mitigation.
+
+\textbf{Mitigation:}\\
+
+ A defined reference system containing all tools by defining a package list
+(placed under CM) is the prime mitigation of preventing outputs of
+potentially incompatible tools versions interacting in an unintended manner.
+The current reference system is Debian 8.1 on x86 64bit and the instalation
+consistency is provided through the package versioning system (Debian
+package versions of formal point releases).
+
+\textbf{TODO: need an explicit policy to treat security updates here!}
+
+\subsubsection{7.4.4.17 CM Managed}
+
+\emph{Configuration management shall ensure that only tools compatible with
+      each other and with the safety-related system are used.}
+
+\textbf{Applies as is}
+
+\subsubsection{7.4.4.18 tool upgrade policy}
+
+\emph{Each new version of off-line support tool shall be qualified.  This
+      qualification may rely on evidence provided for an earlier version if
+      sufficient evidence is provided that:
+\begin{itemize}
+ \item \emph{a) the functional differences (if any) will not affect tool
+             compatibility with the rest of the toolset; and}
+ \item \emph{b) the new version is unlikely to contain significant new,
+             unknown faults.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+ Note compatibility can be assessed as well as any functional changes with
+adequate selection criteria compatiblity can be assured to a resonable
+level (covering a), the likelyhood of new unknown faults is read as a
+complicated way of asking for "high level of maturity in the tools
+development} \footnote{This is one of my faforite - what technical
+measures are available to assess new unknown faults ?}.
+
+\textbf{Proposed interpretation of b) needs an Ack by CA}
+
+\textbf{Mitigation:}\\
+
+ Development system upgrades are done in two steps
+
+\begin{itemize}
+ \item Rerun of ATC_Distribution on the proposed version
+ \item Re-issuing of the live-DVD build build-system (scripts and
+       configuration)
+\end{itemize}
+
+\subsubsection{7.4.4.19 Responsibility}
+    \emph{Depending on the nature of the software development,
+          responsibility for conformance with 7.4.4 can rest with multiple 
+          parties. The division of responsibility shall be documented during 
+          safety planning (see Clause 6 of IEC 61508-1).}  
+
+\textbf{Applies as is}
+
+\textbf{Mitigation:}\\
+
+ Tools are the responsibility of SM and are all to be covered under CM
+ as distribution compliant pacakges.

@@ -1,0 +1,145 @@
+
+Environment Setup for kernel test code and tools
+
+Author: Nicholas Mc Guire
+Review: 
+Date: May 9, 2015
+Expires: ---
+Keywords: Setup guide for kernel module and kernel test code
+Status: initial draft
+Phase: DLC phase investigation, implementation, testing
+Ref: 
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+This document outlines the system setup for test sustems used to
+develop, test or verify kernel modules and kernel level tests.
+This manual covers 
+ * basic setup
+ * tools setup
+ * kernel package build procedure
+
+Base-instalation:
+ Debian 7.8 amd64 default instalation for desktop
+
+Additional packages:
+ apt-get install apt-file
+ apt-file update (needed to resolve dependencies for non .deb tools)
+ apt-get install build-essential (basic tools)
+ apt-get install kernel-package (to build kernel debian package)
+ apt-get install git
+
+Additional tools:
+
+ sparse:
+  git clone git://git.kernel.org/pub/scm/devel/sparse/sparse.git
+  if make fails
+   -> fix libxml dependency 
+    -> apt-get install libxml++2.6-dev
+  make 
+  make install
+  export PATH=/root/bin:$PATH and add it to ~/.bashrc
+
+ coccinelle from source:
+  git clone https://github.com/coccinelle/coccinelle
+  git tag 
+   -> git checkout -b build coccinelle-1.0.0
+      (pleas no -rc releases !!)
+  cocci dependencies:
+  apt-get install python2.6-dev libpycaml-ocaml-dev \
+          libmenhir-ocaml-dev menhir ocaml-native-compilers \
+          ocamlduce camlp4-extra ocaml-findlib pkg-config \
+          texlive-fonts-extra
+
+  Note: ocamlduce not available in Debian 8.X - but it seems
+        that coccinelle builds just fine anyway.
+
+  ./configure --with-python --with-menhir
+  make all
+  if coccinelle from the Debian repo is installed do:
+    apt-get remove coccinelle (prevent conflict)
+  make install
+  export PATH=/usr/local/bin:$PATH (it goes int /usr/local/bin/ by default)
+  add path to ~/.bashrc
+  (Does not seem to be ncecessary on Debian 8.1)
+ 
+Kernel sources:
+ Clone linux-stable:
+  git clone git://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git
+ Checkout stable release 4.0:
+  git checkout -b SIL2 v4.0
+
+Build kernel as .deb package
+  building your own config:
+    make defconfig -> amd64_defconfig
+    make menuconfig
+    ... 
+    store .config in src/kernel/configs/some_test_config 
+    edit /etc/kernel-pkg.conf (name,email and release)
+    CONCURRENCY_LEVEL=4  make-kpkg --initrd --revision 4.0 \
+      --append-to-version=-some-test kernel-image kernel-source
+    (note that you *can't* put _ in the version extension)
+  building with existing config:
+    cp src/kernel/configs/some_test_config .config
+    make oldconfig
+    edit /etc/kernel-pkg.conf (name,email and release)
+    CONCURRENCY_LEVEL=4  make-kpkg --initrd --revision 4.0 \
+      --append-to-version=-some-test kernel-image kernel-source
+  Note: CONCURRENCY_LEVEL replaces the -j # in make-kpkg - typically
+        the concurrency level can be about 2xNR_CPUs
+
+Install new kernel
+  dpkg -i linux-image-4.0-some-test-4.0_amd64.deb
+
+Reboot to new kernel
+  verify by uname -a
+
+Traceability
+  put your configuration file into src/kernel/configs/ with a suitable name
+  add references to any related documentation, add it to the index.html with
+  a line or two of description what this config is good for.
+  put references to the kernel modules that this config relates to
+    into the respective index.html
+  put the debian package of the kernel AND the source package of the
+    kernel on a backup host (but pleas no intermediate 20MB .deb in git)
+  put the debian packages onto the SIL2LinuxMP debian repo (use reprepro 
+    for that) so that it can be shared if needed.
+
+  ** DO NOT CHECK IN THE .deb into GIT pleas **
+
+
+Instructions for building the live-dvd
+======================================
+
+we need apt-cacher-ng, make sure it is installed. furthermore, tell apt to
+use your local http proxy.
+
+$ sudo apt-get install apt-cacher-ng
+
+## stolen from: /usr/share/doc/apt-cacher-ng/examples/000apt-cacher-ng-proxy
+$ sudo tee /etc/apt/apt.conf.d/000apt-cacher-ng-proxy <<EOF
+# This configuration snipped is intended to be stored in /etc/apt/apt.conf.d/
+# on the client system in order to change a regular setup to use apt-cacher-ng.
+#
+Acquire::http::Proxy "http://127.0.0.1:3142/";
+
+# Little optimization. A value of 10 has been used in earlier version of
+# apt-get but was disabled in the beginning of the second decade because of
+# incompatibilities with certain HTTP proxies. However, it still beneficial
+# with proxy servers that support it good enough (like apt-cacher-ng).
+#
+Acquire::http::Pipeline-Depth "23";
+EOF
+
+then we can start the build
+NOTE: we need root permissions, sudo will ask for a password
+WARNING: the build process is pretty intense:
+1) we need a copy of linux-stable.git, and other repositories
+2) the live-dvd includes a huge number of packages
+
+$ cd SIL2LinuxMP/src/tools/live-dvd
+$ ./build.sh >logfile 2>&1
+
+## finally, use the qemu script to test the ISO
+$ ./qemu.sh

@@ -1,0 +1,352 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+"http://www.w3.org/TR/html4/strict.dtd">
+
+<HTML>
+<HEAD><TITLE>SIL2LinuxMP Documents</TITLE></HEAD>
+<BODY>
+<CENTER> Document Review Notes </CENTER>
+Title: Guide to applying the ESA software engineering standards to small software projects <BR>
+Author: ESA Board for Software Standardisation and Control <BR>
+Date: 1996  <BR>
+Keywords: <BR>
+Summary:
+<P>
+Preface:<BR>
+based on PSS-05 which is for large project -> "PPS-05 light"
+<p>
+Introdction:<BR>
+General guidance to PSS-05 in "ESA PSS-05-01, Guide to the Software Engineering Standards'
+<p>
+BSSC 962 should not be applied to critical software (loss of life, or loss of property, or major inconvenience to users) or when ESA PSS-01-21 `Software Product Assurance Requirements for ESA Space Systems'applies.
+<p>
+Overview:<BR>
+<UL>
+ <LI>Chapter 2 - what is meant by "small software project"</LI>
+ <LI>Chapter 3 - addressing mandatory practices from PSS-05</LI>
+ <LI>Appendix A - terms</LI>
+ <LI>Appendix B - refs</LI>
+ <LI>Appendix C - Appendix C contains simplified document templates</LI>
+</UL>
+<p>
+2 Small Software Projects:<BR>
+size:
+<UL>
+ <LI> project development cost </LI>
+ <LI> number of people required to develop the software </LI>
+ <LI> amount of software to be produced </LI>
+</UL>
+quantified this is:
+<UL>
+ <LI> less than two man years of development effort is needed</LI>
+ <LI> a single development team of five people or less is required</LI>
+ <LI> the amount of source code is less than 10000 lines, excluding comments.</LI>
+</UL>
+SIL2LinuxMP does not qualifies as small by these metrics. As the
+core of SIL2LinuxMP is not implementation but selection BSSC 96-2 never the
+less seems like a usefull guide for the defining a software engineering
+process for smaller subprojects (e.g. some wrappers or safety bags)
+<p>
+Possible DLC simplifications:
+<UL>
+ <LI> combine the software requirements and architectural design phases</LI>
+ <LI> simplify documentation </LI>
+ <LI> simplify plans </LI>
+ <LI> reduce the reliability requirements </LI>
+ <LI> use the system test specification for acceptance testing. </LI>
+</UL>
+2.2 combining software req and arch phase:<BR>
+these phases end with formal review of Software Requirements Document (SRD)
+respectively Architectural Design Document (ADD), this review can last 2-4 weeks !<BR>
+Simplification:
+<UL>
+ <LI> combine the SR and AD phases into a single SR/AD phase</LI>
+ <LI> combine the SR/R and AD/R into single formal review at the end of the SR/AD phase</LI>
+</UL>
+2.3 simplified documentation:<BR>
+ PSS-05-0 is based on ANSI/IEEE (therefor unecessarily long...) -> Appendix C
+when combining SR/AD (SRD/ADD) - use a Software Specification Document (SSD).
+<p>
+<TT>"Developers should document the detailed design by putting most
+     detailed design information into the source code and extending 
+     the SSD to contain any detailed design information that cannot 
+     be located in the source code (e.g. information about the software 
+     structure)."</TT>
+<p>
+Sounds like a usable general strategy for Jailhouse and BSSC 962 as argument.
+<p>
+TODO: look into formal "Project History Document" as supportive doc - ref ??
+<p>
+2.4 Simplify Plans:<BR>
+writing the
+<TT>"Project Management Plan, Software Configuration Management Plan 
+     and Software Verification and Validation Plans are combined.</TT>" 
+<p>
+Basically thats what Im doing - having a ref here helps.
+TODO: cite in PP!
+<p>
+"<TT> The purpose of the software quality assurance function in a 
+      project is to check that the project is adhering to standards 
+      and plans. In a small software project this is normally done 
+      informally by the project manager. The practice of producing 
+      a Software Quality Assurance Plan may be waived.</TT>"
+<p>
+Single Document approach ?
+"<TT>Developers may find it convenient to combine the technical
+     process section of the Software Project Management Plan, the
+     Software Configuration Management Plan, the Software 
+     Verification and Validation Plan and the Software Quality 
+     Assurance Plan into a single document (called a`Quality Plan' 
+     ISO 9000 terminology).</TT>"
+<p>
+CMP should stay out or nobody will read it :)
+<p>
+2.5 Reduction of reliability requirements:<BR>
+"<TT> Reliability is built into software by:
+  <UL>
+   <LI> designing the software to be reliable </LI>
+   <LI> reviewing documents and code </LI>
+   <LI> testing the code </LI>
+  </UL></TT>"
+TODO: Cite in reliability requirements section.
+<p>
+statement coverage > 90% as argument - see
+"<TT>Achieving Software Quality with Testing Coverage Measures, J.Horgan,
+     S.London and M.Lyu, Computer, IEEE, September 1994.</TT>" - Horgan_London_Lyu_ieeec94.ps
+<p>
+Coverag:
+"<TT>Developers should:
+<UL>
+ <LI> set a statement testing target (e.g. 80% coverage) </LI>
+ <LI> review every statement not covered in testing. </LI>
+</UL>
+add to VV Requirements in SAMP - this should be doable for 
+drivers and kernel code that is not covered by use (e.g. kernel/sched)
+This needs to be discussed with CA and target values agreed.
+<p>
+2.6 system tests as ATC:<BR>
+Rather than repeating system tests in the ATC
+"<TT>indicate in the system test specification which
+<UL>
+ <LI>test cases</LI>
+ <LI>procedures</LI>
+</UL>
+ should be used in acceptance testing
+<p>
+3 Practice for Small Software Projects:<BR>
+3.1 Introduction:<BR>
+Simplified DLC:
+<UL>
+ <LI>a) the software requirements and architectural design phases have 
+        been combined</LI>
+ <LI>b) the simplified document templates described in Appendix C are 
+        used</LI>
+ <LI>c) detailed design information has been included in the source 
+        code</LI>
+ <LI>d) plans have been combined - partially only</LI>
+ <LI>e) reliability requirements have been reduced - none reduced
+        all shall comply with SIL2 according to IEC 61508 Ed 2</LI>
+ <LI>f) no test design documentation is produced - TBD with CA might
+        need to be considered during the selection of existing test
+        suits !</LI>
+ <LI>g) selected system tests are used for acceptance testing</LI>
+ <LI>h) all SQA practices are not applicable - review needed - see 
+        SAMP</LI>
+ <LI>i) the Project History Document is not a required deliverable - 
+        TBD with CA - some form of history will probably be needed
+        and this should be covered in the selection criteria</LI>
+</UL>
+<p>
+3.2 SW DLC:<BR>
+<UL>
+ <LI>SLC01 The products of a software development project shall be 
+     delivered in a timely manner and be fit for their purpose.</LI>
+ <LI>SLC02 Software development activities shall be systematically
+     planned and carried out.</LI>
+ <LI>SLC03 All software projects shall have a life cycle approach which
+     includes the basic phases UR,SR/AD,DD,TR,OM</LI>
+</UL>
+<p>
+3.3 UR Phase:<BR>
+ Reordered and split into general and user requiremnts
+ as well as minor adaptations.
+General:
+<UL>
+ <LI> GR00 Requirements shall be developed according to recognized and
+      referenced methods (or documented and justified).</LI>
+ <LI> GR01 Each requirement shall include an identifier.</LI>
+ <LI> GR02 Each requirement shall be verifiable.</LI>
+ <LI> GR03 Each requirement shall contain a description.</LI>
+ <LI> GR04 Each requirement shall be traceable to its origin.</LI>
+ <LI> GR05 de-scoped requirements shall be listed in the respective 
+      output.</LI>
+ <LI> GR06 Requirements output documents shall be formally reviewed and
+      placed under CM.</LI>
+ <LI> GR07  ref.61508-3 7.2 general requirements</LI>
+ <LI> Output documents shall be compiled according to the table of contents
+      provided in Appendix C.</LI>
+</UL>
+see also "Writing Requirements" in the working_instructions.
+<p>
+User Requirements
+<UL>
+ <LI> UR01 The definition of the user requirements shall be based on
+      user-information and/or interviews/queries of users.</LI>
+ <LI> UR02 Non-essential user requirements shall be marked as NTH
+      (nice to have)</LI>
+ <LI> UR03 The source of each user requirement shall be stated.</LI>
+ <LI> UR04 The Description shall describe the consequences of losses of 
+      availability, or breaches of security, so that developers can 
+      fully appreciate the criticality of each function.</LI>
+ <LI> UR05 An output of the UR phase shall be the User Requirements
+      Document (URD).</LI>
+ <LI> UR06 The URD shall always be produced before a software project is
+      started.</LI>
+ <LI> UR07 The URD shall provide a general description of what the user
+      expects the software to do.</LI>
+ <LI> UR08 The URD shall describe the operations the user wants to perform
+      with the software system as a use-case szenario.</LI>
+ <LI> UR09 The URD shall define all the constraints that the user wishes to
+      impose upon any solution as general constraint requirements.</LI>
+ <LI> UR10 The URD shall describe the external interfaces to the software
+      system or reference them in ICDs that exist or are to be written.</LI>
+ <LI> UR11 The URD shall describe or reference the plan(s) for the 
+      software requirements and architecture requirements phase.</LI>
+</UL>
+<p>
+3.4 SR/AD Phase:<BR>
+ Some pushed up to the generic requirements and some minor inconsistncies
+ removed - no need of a formal SRD/ADD if its part of the SSD.
+ streamlined wording a bit. These document requirements only
+ apply to components being developed from scratch probably but can
+ also help during definition of the assessment criteria for route S_3
+ (61508-3 Ed 2 7.4.2.13)
+<UL>
+ <LI> SR01 SR phase activities shall be carried out according to the 
+      plans defined in the UR phase.</LI>
+ <LI> SR02 The developer shall construct an implementation-independent
+      model of what is needed by the user.</LI>
+ <LI> SR03 A recognised method for software requirements analysis shall 
+      be adopted and applied consistently in the SR phase. This practice 
+      applies to the SR/AD phase.
+ <LI> SR04 An output of the SR phase shall be the Software Requirements
+      Document as part of the Software Specification Document (SSD).
+ <LI> SR05 A table showing how user requirements correspond to software
+      requirements shall be placed in the SSD
+ <LI> SR06 The SSD shall not include implementation details or terminology, 
+      unless it has to be present as a constraint.
+ <LI> SR07 Descriptions of functions ... shall say what the software is to
+      do, and must avoid saying how it is to be done.
+ <LI> SR08 The SSD shall avoid specifying the hardware or equipment, unless 
+      it is a constraint placed by the user.
+</UL>
+<UL>
+ <LI> AD01 AD phase activities shall be carried out according to the plans
+      defined in the UR phase.
+ <LI> AD02 A recognised method for software design shall be adopted and
+      applied consistently in the AD phase.
+ <LI> AD03 The developer shall construct a 'physical model'which ,
+      describes the design of the software using implementation
+      terminology.
+TODO: clarify in SSP-050
+ <LI> AD04 The method used to decompose the software into its component
+      parts shall permit a top-down approach.
+ <LI> AD05 Only the selected design approach shall be reflected in the ADD.
+      This practice applies to the SSD.
+      For each component the following information shall be detailed in
+      the ADD:
+ <LI> AD06 *  data input;
+ <LI> AD07 *  functions to be performed;
+ <LI> AD08 *  data output.
+      AD06, 7, 8 apply to the SSD.
+ <LI> AD09 Data structures that interface components shall be defined in the
+      SSD.
+      Data structure definitions shall include the:
+ <LI> AD10 * description of each element (e.g. name, type, dimension);
+ <LI> AD11 * relationships between the elements (i.e. the structure);
+ <LI> AD12 * range of possible values of each element;
+ <LI> AD13 * initial values of each element.
+      AD10, 11, 12, 13 apply to the SSD.
+ <LI> AD14 The control flow between the components shall be defined in the
+      SSD.
+ <LI> AD15 The computer resources (e.g. CPU speed, memory, storage,
+      system software) needed in the development environment and
+      the operational environment shall be estimated in the AD phase
+      and defined in the SSD.
+ <LI> AD16 The SSD shall define the major components of the software and
+      the interfaces between them.
+ <LI> AD17 The SSD shall define or reference all external interfaces.
+ <LI> AD18 The SSD shall be an output from the SR/AD phase.
+ <LI> AD19 A table cross-referencing software requirements to parts of the
+      architectural design shall be placed in the SSD.
+ <LI> AD20 The SSD shall be sufficiently detailed to allow the project leader
+      to draw up a detailed implementation plan and to control the
+      overall project during the remaining development phases.
+</UL>
+<p>
+3.5 DD Phase:<BR>
+
+ some of the DD requirements are actually test requirements...
+ this might need some re-organisation.
+
+<UL>
+ <LI> DD01 DD phase activities shall be carried out according to the plans
+      defined in the URD and updated in the SSD. 
+      The detailed design and production of SW shall be:
+ <UL>
+  <LI> DD02 * a top-down decomposition;</LI>
+  <LI> DD03 * based on structured programming;</LI>
+  <LI> DD04 * employ concurrent production and documentation.</LI>
+ </UL>
+TODO: relax this based on permissible methods from IEC 61508-3 
+</LI>
+ <LI> DD05 The integration process shall be controlled by the software
+      configuration management procedures defined in the CMP.<BR>
+TODO: not sure where to define this process...</LI>
+ <LI> DD06 Module acceptance should include
+  <UL>
+   <LI> code coverage (or review if coverage not feasible)</LI>
+   <LI> have been unit tested</LI>
+   <LI> acceptance is TBD</LI>
+  </UL></LI>
+ <LI> DD07 Software projects should:
+  <UL>
+   <LI> set a statement testing target (e.g. 80% coverage)</LI>
+   <LI> review every statement not covered in testing.</LI>
+  </UL>
+      Software tools are available for measuring test coverage. They should be
+      used whenever possible.</LI>
+ <LI> DD08 Integration testing shall check that all the data exchanged across
+      an interface agrees with the data structure specifications in the
+      SSD.</LI>
+ <LI> DD09 Integration testing shall confirm that the control flows defined in
+      the SSD have been implemented.</LI>
+ <LI> DD10 System testing shall verify compliance with system objectives, as
+      stated in the SSD.</LI>
+ <LI> DD11 When the design of a major component is finished, a CDR shall be 
+      conducted prior to implementation.</LI>
+ <LI> DD12 After production, the DD Review (DD/R) shall consider the results
+      of the verification activities and decide whether to transfer the
+      software.</LI>
+ <LI> DD13 All deliverable code shall be identified in a configuration item 
+      list.</LI>
+ <LI> DD14 The DDD shall be complete with respect to all the software
+      requirements in the SSD.</LI>
+ <LI> DD15 A table cross-referencing software requirements to the detailed
+      design components shall be included in the SSD.</LI>
+ <LI> DD16 A Software User Manual (SUM) shall be an output of the DD
+      phase. Use IEC 61508-3 Annex D as guidance.</LI>
+</UL>
+<p>
+3.6 TR Phase:<BR>
+<UL>
+ <LI> TR01 Representatives of users and operations personnel shall
+      participate in acceptance tests - users -> CA</LI>
+ <LI> TR02 The Software Review Board (SRB) shall review the software'   s
+      performance in the acceptance tests and recommend, to the
+      initiator, whether the software can be provisionally accepted or
+      not.<BR>
+TODO: formally define Software Review Board for SIL2LinuxMP ? - SAMP</LI>
+ <LI> TR03 TR phase activities shall be carried out according to the plans
+      defined in the DD phase.
+</BODY>
+</HTML>

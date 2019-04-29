@@ -1,0 +1,64 @@
+From 882b15332625a56bf995b369de9a013e95ae9405 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Sat, 23 May 2015 15:31:12 +0200
+Subject: [PATCH] net: irda: use msecs_to_jiffies for conversion to jiffies
+
+Converting milliseconds to jiffies by "val * HZ / 1000" is technically
+not a clean solution as it does not handle all corner cases correctly.
+By changing the conversion to use msecs_to_jiffies(val) conversion is
+correct in all cases and implicitly documents that the value is 
+milliseconds so comments that only noted the time value were removed. 
+
+TODO: check this once the /timers paches are in.
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+ include/net/irda/timer.h |   12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/include/net/irda/timer.h b/include/net/irda/timer.h
+index cb2615c..729c58b 100644
+--- a/include/net/irda/timer.h
++++ b/include/net/irda/timer.h
+@@ -43,8 +43,8 @@ struct lap_cb;
+ /* 
+  *  Timeout definitions, some defined in IrLAP 6.13.5 - p. 92
+  */
+-#define POLL_TIMEOUT        (450*HZ/1000)    /* Must never exceed 500 ms */
+-#define FINAL_TIMEOUT       (500*HZ/1000)    /* Must never exceed 500 ms */
++#define POLL_TIMEOUT	msecs_to_jiffies(450) /* Must never exceed 500 ms */
++#define FINAL_TIMEOUT	msecs_to_jiffies(500) /* Must never exceed 500 ms */
+ 
+ /* 
+  *  Normally twice of p-timer. Note 3, IrLAP 6.3.11.2 - p. 60 suggests
+@@ -52,8 +52,8 @@ struct lap_cb;
+  */
+ #define WD_TIMEOUT          (POLL_TIMEOUT*2)
+ 
+-#define MEDIABUSY_TIMEOUT   (500*HZ/1000)    /* 500 msec */
+-#define SMALLBUSY_TIMEOUT   (100*HZ/1000)    /* 100 msec - IrLAP 6.13.4 */
++#define MEDIABUSY_TIMEOUT   msecs_to_jiffies(500) /* 500 msec */
++#define SMALLBUSY_TIMEOUT   msecs_to_jiffies(100) /* 100 msec - IrLAP 6.13.4 */
+ 
+ /*
+  *  Slot timer must never exceed 85 ms, and must always be at least 25 ms, 
+@@ -61,14 +61,14 @@ struct lap_cb;
+  *  devices, and other stackes uses a lot more, so it's best we do it as well
+  *  (Note : this is the default value and sysctl overides it - Jean II)
+  */
+-#define SLOT_TIMEOUT            (90*HZ/1000)
++#define SLOT_TIMEOUT        msecs_to_jiffies(90)
+ 
+ /* 
+  *  The latest discovery frame (XID) is longer due to the extra discovery
+  *  information (hints, device name...). This is its extra length.
+  *  We use that when setting the query timeout. Jean II
+  */
+-#define XIDEXTRA_TIMEOUT        (34*HZ/1000)  /* 34 msec */
++#define XIDEXTRA_TIMEOUT        msecs_to_jiffies(34) 
+ 
+ #define WATCHDOG_TIMEOUT        (20*HZ)       /* 20 sec */
+ 
+-- 
+1.7.10.4
+

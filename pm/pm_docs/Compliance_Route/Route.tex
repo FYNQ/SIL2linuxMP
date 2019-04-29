@@ -1,0 +1,101 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+% for figures
+\usepackage{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 Compliance Route \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/\pageref{LastPage}}{}}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}SIL2 Compliance Route - \textbf{SIL2 Route}\\\end{center}\Large \textbf{CI: none}}
+
+\title{SIL2 61508 Ed 2 Compliance Route\\\Large SIL2 Route}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organization:     & Open Source Automation Development Lab \\
+Department:       & Safety Critical Linux Working Group \\
+Project:          & SIL2 \\
+Author:           & Nicholas Mc Guire \\[.5cm]
+Release:          & 1 \\
+Revision:         & 1 \\
+Revision Number:  & 1.1 \\
+Date:             & February 6, 2016 \\
+Expires:          & --- \\
+Ref:              & 61508 Ed 2 all parts \\
+Status:           & \textbf{reviewed Draft} \\
+Format:           & \LaTeX\\
+QA:               & review\\
+Tracking:         & git\\
+License:          & Creative Commons\\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\begin{center}\textbf{SIL2 Route}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+%\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{Introduction}
+\include{DLC}
+\include{7.4.2_interpreation_mapping}
+\include{Interpretation_Mapping}
+\include{Part3_Annex_Hitachi_Interpretation}
+
+\cleardoublepage
+\addcontentsline{toc}{section}{Acronyms}
+\printglossary[type=\acronymtype]
+
+\label{LastPage}~
+\end{document}

@@ -1,0 +1,1918 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"> <html xmlns="http://www.w3.org/1999/xhtml" dir="ltr" lang="en" id="vbulletin_html"> <head>
+<base href="http://fixunix.com/" /><!--[if IE]></base><![endif]--> <link rel="canonical" href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html" /> <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1" /> <meta id="e_vb_meta_bburl" name="vb_meta_bburl" content="http://fixunix.com" /> <meta name="generator" content="vBulletin 4.1.3" /> <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/yui/2.9.0/build/yuiloader-dom-event/yuiloader-dom-event.js?v=413"></script> <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/yui/2.9.0/build/connection/connection-min.js?v=413"></script> <script type="text/javascript"> <!--
+	var SESSIONURL = "s=a3a21c93cbc0e90f79918a5fcef9227c&";
+	var SECURITYTOKEN = "guest";
+	var IMGDIR_MISC = "images/misc";
+	var IMGDIR_BUTTON = "images/buttons";
+	var vb_disable_ajax = parseInt("1", 10);
+	var SIMPLEVERSION = "413";
+	var BBURL = "http://fixunix.com";
+	var LOGGEDIN = 0 > 0 ? true : false;
+	var THIS_SCRIPT = "showthread";
+        var RELPATH = "showthread.php?t=249519";
+        var PATHS = {forum : ""}
+// --> </script> <script type="text/javascript" src="http://c.fixunix.com/bv413/fixunixcs/vbulletin-core.js?v=413"></script> <link rel="alternate" type="application/rss+xml" title="Unix Linux Forum - Fixunix.com RSS Feed" href="http://fixunix.com/external.php?type=RSS2" /> <link rel="alternate" type="application/rss+xml" title="Unix Linux Forum - Fixunix.com - Kernel - RSS Feed" href="http://fixunix.com/external.php?type=RSS2&amp;forumids=81" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/main-rollup.css?d=1325078639" /> <!--[if lt IE 8]> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/popupmenu-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/vbulletin-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/vbulletin-chrome-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/vbulletin-formcontrols-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/editor-ie.css?d=1325078639" /> <![endif]--> <script type='text/javascript' src='http://partner.googleadservices.com/gampad/google_service.js'> </script> <script type='text/javascript'>
+GS_googleAddAdSenseService("ca-pub-0903475642738804");
+GS_googleEnableAllServices();
+</script> <script type='text/javascript'>
+GA_googleAddSlot("ca-pub-0903475642738804", "FixUnix-Bottom");
+GA_googleAddSlot("ca-pub-0903475642738804", "FixUnix-Content");
+GA_googleAddSlot("ca-pub-0903475642738804", "FixUnix-Leaderboard");
+</script> <script type='text/javascript'>
+GA_googleFetchAds();
+</script> <meta name="description" content="Provide new implementation infrastructure that platforms may choose to use when implementing the GPIO programming interface. Platforms can update" /> <title> [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support</title> <link rel="canonical" href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/showthread-rollup.css?d=1325078639" /> <!--[if lt IE 8]><link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/toolsmenu-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/postlist-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/showthread-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/postbit-ie.css?d=1325078639" /> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/poll-ie.css?d=1325078639" /><![endif]--> <link rel="stylesheet" type="text/css" href="http://c.fixunix.com/bv413/fixunixcs/vbulletin_css/style00011l/additional.css?d=1325078639" /> <script type="text/javascript" src="https://apis.google.com/js/plusone.js"></script> 
+<script type="text/javascript"><!--
+window.google_analytics_uacct = 'UA-243917-10'; window.google_analytics_domain_name='.fixunix.com'; var _gaq = _gaq || []; _gaq.push(['_setDomainName', '.fixunix.com'], ['_setAccount', 'UA-243917-10'], ['_setVar', 'usergroup-1-Unregistered / Not Logged In'], ['_trackPageview'], ['_trackPageLoadTime']); (function() { var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true; ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js'; var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);  })();
+//--></script>
+</head> <body> <div class="above_body">  <div id="header" class="floatcontainer doc_header"> <div><a name="top" href="/" class="logo-image"><img src="http://idn.infnx.com/fixunix/fixunix-logo.png" alt="Unix Linux Forum - Fixunix.com" /></a></div> <div id="toplinks" class="toplinks"> <ul class="nouser"> <li><a rel="help" href="http://fixunix.com/faq.php">Help</a></li> <li> <script type="text/javascript" src="http://c.fixunix.com/bv413/fixunixcs/vbulletin_md5.js?v=413"></script> <form id="navbar_loginform" action="http://fixunix.com/login.php?do=login" method="post" onsubmit="md5hash(vb_login_password, vb_login_md5password, vb_login_md5password_utf, 0)"> <fieldset id="logindetails" class="logindetails"> <div> <div> <input type="text" class="textbox default-value" name="vb_login_username" id="navbar_username" size="10" accesskey="u" tabindex="101" value="User Name" /> <input type="password" class="textbox" tabindex="102" name="vb_login_password" id="navbar_password" size="10" /> <input type="text" class="textbox default-value" tabindex="102" name="vb_login_password_hint" id="navbar_password_hint" size="10" value="Password" style="display:none;" /> <input type="submit" class="loginbutton" tabindex="104" value="Log in" title="Enter your username and password in the boxes provided to login, or click the 'register' button to create a profile for yourself." accesskey="s" /> </div> </div> </fieldset> <div id="remember" class="remember"> <label for="cb_cookieuser_navbar"><input type="checkbox" name="cookieuser" value="1" id="cb_cookieuser_navbar" class="cb_cookieuser_navbar" accesskey="c" tabindex="103" /> Remember Me?</label> </div> <input type="hidden" name="s" value="a3a21c93cbc0e90f79918a5fcef9227c" /> <input type="hidden" name="securitytoken" value="guest" /> <input type="hidden" name="do" value="login" /> <input type="hidden" name="vb_login_md5password" /> <input type="hidden" name="vb_login_md5password_utf" /> </form> <script type="text/javascript">
+			YAHOO.util.Dom.setStyle('navbar_password_hint', "display", "inline");
+			YAHOO.util.Dom.setStyle('navbar_password', "display", "none");
+			vB_XHTML_Ready.subscribe(function()
+			{
+			//
+				YAHOO.util.Event.on('navbar_username', "focus", navbar_username_focus);
+				YAHOO.util.Event.on('navbar_username', "blur", navbar_username_blur);
+				YAHOO.util.Event.on('navbar_password_hint', "focus", navbar_password_hint);
+				YAHOO.util.Event.on('navbar_password', "blur", navbar_password);
+			});
+			
+			function navbar_username_focus(e)
+			{
+			//
+				var textbox = YAHOO.util.Event.getTarget(e);
+				if (textbox.value == 'User Name')
+				{
+				//
+					textbox.value='';
+					textbox.style.color='#303030';
+				}
+			}
+
+			function navbar_username_blur(e)
+			{
+			//
+				var textbox = YAHOO.util.Event.getTarget(e);
+				if (textbox.value == '')
+				{
+				//
+					textbox.value='User Name';
+					textbox.style.color='#828282';
+				}
+			}
+			
+			function navbar_password_hint(e)
+			{
+			//
+				var textbox = YAHOO.util.Event.getTarget(e);
+				
+				YAHOO.util.Dom.setStyle('navbar_password_hint', "display", "none");
+				YAHOO.util.Dom.setStyle('navbar_password', "display", "inline");
+				YAHOO.util.Dom.get('navbar_password').focus();
+			}
+
+			function navbar_password(e)
+			{
+			//
+				var textbox = YAHOO.util.Event.getTarget(e);
+				
+				if (textbox.value == '')
+				{
+					YAHOO.util.Dom.setStyle('navbar_password_hint', "display", "inline");
+					YAHOO.util.Dom.setStyle('navbar_password', "display", "none");
+				}
+			}
+			</script> </li> </ul> </div> <div class="ad_global_header"> </div> <hr /> </div> <div id="navbar" class="navbar"> <ul id="navtabs" class="navtabs floatcontainer"> <li class="selected"><a class="navtab" href="http://fixunix.com/forum.php">Forum</a> <ul class="floatcontainer"> <li><a href="http://fixunix.com/search.php?do=getdaily&amp;contenttype=vBForum_Post">Today's Posts</a></li> <li class="popupmenu"> <a href="javascript://" class="popupctrl" accesskey="6">Community</a> <ul class="popupbody popuphover"> <li><a href="http://fixunix.com/groups/">Groups</a></li> <li><a href="http://fixunix.com/members/albums.html">Albums</a></li> <li><a href="http://fixunix.com/members/list/">Member List</a></li> </ul> </li> <li class="popupmenu"> <a href="javascript://" class="popupctrl">Forum Actions</a> <ul class="popupbody popuphover"> <li> <a rel="nofollow" href="http://fixunix.com/forumdisplay.php?do=markread&amp;markreadhash=guest" onclick="return confirm('Are you sure you want to mark all forums as being read? This cannot be undone.')">Mark Forums Read</a> </li> </ul> </li> <li class="popupmenu"> <a href="javascript://" class="popupctrl" accesskey="3">Quick Links</a> <ul class="popupbody popuphover"> </ul> </li> </ul> </li> <li><a class="navtab" href="http://fixunix.com/search.php?do=getdaily&amp;contenttype=vBForum_Post" accesskey="2">What's New?</a></li> </ul> <div id="globalsearch" class="globalsearch"> <form action="http://fixunix.com/google-cse.php" id="cse-search-box"> <input type="hidden" name="cx" value="partner-pub-0903475642738804:vwif04piz9f" /> <input type="hidden" name="cof" value="FORID:10" /> <input type="hidden" name="ie" value="ISO-8859-1" /> <span class="textboxcontainer"><span><input type="text" value="" name="q" class="textbox" /></span></span> <span class="buttoncontainer"><span><input type="image" class="searchbutton" src="images/buttons/search.png" name="sa" onclick="document.getElementById('navbar_search').submit;" tabindex="100"/></span></span> </form> <script type="text/javascript" src="http://www.google.com/cse/brand?form=cse-search-box&amp;lang=en"></script> <ul class="navbar_advanced_search"> <li><a href="http://fixunix.com/search.php" accesskey="4">Advanced Search</a></li> </ul> </div> </div> </div> <div class="body_wrapper"> <div id="seotitle"><!-- google_ad_section_start --><h1>[patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support - Kernel </h1><p id="relevant_replacement">This is a discussion on <em>[patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support - Kernel</em> ; Provide new implementation infrastructure that platforms may choose to use 
+when implementing the GPIO programming interface.  Platforms can update their 
+GPIO support to use this.  In many cases the incremental cost to access a 
+non-inlined GPIO should be on the ...</p><!-- google_ad_section_end --></div> <div id="ad_global_below_navbar"> <div align="center">  <script type='text/javascript'>
+GA_googleFillSlot("FixUnix-Leaderboard");
+</script> </div> </div> <div id="breadcrumb" class="breadcrumb"> <ul class="floatcontainer"> <li class="navbithome"><a href="http://fixunix.com/index.php" accesskey="1"><img src="http://fixunix.com/images/misc/navbit-home.png" alt="Home" /></a></li> <li class="navbit"><a href="http://fixunix.com/forum.php">Forum</a></li> <li class="navbit"><a href="http://fixunix.com/os-forums/">OS Forums</a></li> <li class="navbit"><a href="http://fixunix.com/linux/">Linux</a></li> <li class="navbit"><a href="http://fixunix.com/help/">Help</a></li> <li class="navbit"><a href="http://fixunix.com/kernel/">Kernel</a></li> <li class="navbit lastnavbit"><span> [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support</span></li> </ul> <hr /> </div> <div id="ad_navbar_below"> <script type="text/javascript"><!--
+google_ad_client = "ca-pub-0903475642738804";
+/* Fixunix-Above Fold-Links */
+google_ad_slot = "5204175355";
+google_ad_width = 728;
+google_ad_height = 15;
+//--> </script> <script type="text/javascript"
+src="http://pagead2.googlesyndication.com/pagead/show_ads.js"> </script> </div> <form action="http://fixunix.com/profile.php?do=dismissnotice" method="post" id="notices" class="notices"> <input type="hidden" name="do" value="dismissnotice" /> <input type="hidden" name="s" value="s=a3a21c93cbc0e90f79918a5fcef9227c&amp;" /> <input type="hidden" name="securitytoken" value="guest" /> <input type="hidden" id="dismiss_notice_hidden" name="dismiss_noticeid" value="" /> <input type="hidden" name="url" value="" /> <div id="vbseo_vhtml_0"></div> </form> <div id="above_postlist" class="above_postlist"> <a rel="nofollow" href="http://fixunix.com/newreply.php?p=672315&amp;noquote=1" 
+class="newcontent_textcontrol" id="newreplylink_top"><span>+</span> Reply to Thread</a> <img style="display:none" id="progress_newreplylink_top" src="http://fixunix.com/images/misc/progress.gif"  alt="" /> <div id="pagination_top" class="pagination_top"> <form action="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" method="get" class="pagination popupmenu nohovermenu"> <input type="hidden" name="t" value="249519" /><input type="hidden" name="s" value="a3a21c93cbc0e90f79918a5fcef9227c" /> <span><a href="javascript://" class="popupctrl">Page 1 of 2</a></span> <span class="selected"><a href="javascript://" title="Results 1 to 20 of 33">1</a></span> <span><a href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" title="Show results 21 to 33 of 33">2</a></span> <span class="prev_next"><a rel="next" href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" title="Next Page - Results 21 to 33 of 33"><img src="http://fixunix.com/images/pagination/next-right.png" alt="Next" /></a></span> <span class="first_last"><a href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" title="Last Page - Results 21 to 33 of 33">Last<img src="http://fixunix.com/images/pagination/last-right.png" alt="Last" /></a></span> <ul class="popupbody popuphover"> <li class="formsubmit jumptopage"><label>Jump to page: <input type="text" name="page" size="4" /></label> <input type="submit" class="button" value="Go" /></li> </ul> </form> <div id="postpagestats_above" class="postpagestats">
+				Results 1 to 20 of 33
+			</div> </div> </div> <div id="pagetitle" class="pagetitle"> <h1>
+		Thread: <span class="threadtitle"><a href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html" title="Reload this Page">[patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support</a></span> <g:plusone size="small"></g:plusone> </h1> </div> <div id="thread_controls" class="thread_controls toolsmenu"> <div> <ul id="postlist_popups" class="postlist_popups popupgroup"> <li class="popupmenu" id="linkbacktools"> <h6><a class="popupctrl" href="javascript://">LinkBack</a><a name="goto_linkback"></a></h6> <ul class="popupbody popuphover"> <li><a href="http://fixunix.com/" onclick="prompt('Use the following URL when referencing this thread from another forum or blog.','');return false;"> LinkBack URL</a></li> <li><a rel="nofollow" href="http://fixunix.com/misc.php?do=linkbacks">About LinkBacks</a></li> <li>&nbsp;</li> <li>Bookmark &amp; Share</li> <li><a rel="nofollow" href="http://digg.com/submit?phase=2&amp;url=http%3A%2F%2Ffixunix.com%2Fkernel%2F249519-%255Bpatch-2-6-24-rc2-1-3%255D-generic-gpio-gpio_chip-support.html&amp;title=%5Bpatch+2.6.24-rc2+1%2F3%5D+generic+gpio+--+gpio_chip+support" target="_blank">Digg this Thread!</a></li><li><a rel="nofollow" href="http://del.icio.us/post?url=http%3A%2F%2Ffixunix.com%2Fkernel%2F249519-%255Bpatch-2-6-24-rc2-1-3%255D-generic-gpio-gpio_chip-support.html&amp;title=%5Bpatch+2.6.24-rc2+1%2F3%5D+generic+gpio+--+gpio_chip+support" target="_blank">Add Thread to del.icio.us</a></li><li><a rel="nofollow" href="http://technorati.com/faves/?add=http%3A%2F%2Ffixunix.com%2Fkernel%2F249519-%255Bpatch-2-6-24-rc2-1-3%255D-generic-gpio-gpio_chip-support.html" target="_blank">Bookmark in Technorati</a></li><li><a rel="nofollow" href="http://twitter.com/home?status=%5Bpatch+2.6.24-rc2+1%2F3%5D+generic+gpio+--+gpio_chip+support http%3A%2F%2Ffixunix.com%2Fkernel%2F249519-%255Bpatch-2-6-24-rc2-1-3%255D-generic-gpio-gpio_chip-support.html" target="_blank">Tweet this thread</a></li> </ul> </li> <li class="popupmenu" id="threadtools"> <h6><a class="popupctrl" href="javascript://">Tools</a></h6> <ul class="popupbody popuphover"> <li><a href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-print.html" accesskey="3" 
+						rel="nofollow">Show Printable Version</a></li> <li><a href="http://fixunix.com/sendmessage.php?do=sendtofriend&amp;t=249519"
+						rel="nofollow">Email this Page&hellip;</a></li> <li> <a href="http://fixunix.com/subscription.php?do=addsubscription&amp;t=249519" 
+								rel="nofollow">Subscribe to this Thread&hellip;</a> </li> </ul> </li> </ul> </div> </div> <div id="postlist" class="postlist restrain"> <ol id="posts" class="posts" start="1"> <li class="postbitlegacy postbitim postcontainer" id="post_663862">  <div class="posthead"> <div id="vbseo_vhtml_1"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->[patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div id="ad_showthread_firstpost_start"> <div style="float:left; margin-top:5px ; margin-left:5px ; margin-right:10px ; margin-bottom:5px ;">  <script type='text/javascript'>
+GA_googleFillSlot("FixUnix-Content");
+</script> </div> </div> <div class="content hasad"> <div id="post_message_663862"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->Provide new implementation infrastructure that platforms may choose to use<br />
+when implementing the GPIO programming interface.  Platforms can update their<br />
+GPIO support to use this.  In many cases the incremental cost to access a<br />
+non-inlined GPIO should be on the order of a dozen instructions, so it won't<br />
+normally be a problem.  The upside is:<br /> <br />
+* Providing two features which were "want to have (but OK to defer)" when<br />
+GPIO interfaces were first discussed in November 2006:<br /> <br />
+-	A "struct gpio_chip" to plug in GPIOs that aren't directly supported<br />
+by SOC platforms, but come from FPGAs or other multifunction devices<br />
+using conventional device registers (like UCB-1x00 or SM501 GPIOs,<br />
+and southbridges in PCs with more open specs than usual).<br /> <br />
+-	Full support for message-based GPIO expanders, where registers are<br />
+accessed through sleeping I/O calls.  Previous support for these<br />
+"cansleep" calls was just stubs.  (One example: the widely used<br />
+pcf8574 I2C chips, with 8 GPIOs each.)<br /> <br />
+* Including a non-stub implementation of the gpio_{request,free}() calls,<br />
+making those calls much more useful.  The diagnostic labels are also<br />
+recorded given DEBUG_FS, so /sys/kernel/debug/gpio can show a snapshot<br />
+of all GPIOs known to this infrastructure.<br /> <br />
+The driver programming interfaces introduced in 2.6.21 do not change at all;<br />
+this infrastructure is entirely below those covers.<br /> <br />
+This opens the door to an augmented programming interface, addressing GPIOs<br />
+by chip and index.  That could be used as a performance tweak (lookup once<br />
+then cache, avoiding locking and lookup overheads) or to support transient<br />
+GPIOs not registered in the integer GPIO namespace (maybe a USB-to-GPIO<br />
+adapter, or GPIOs coupled to some other type of add-on card).<br /> <br />
+Signed-off-by: David Brownell <dbrownell@users.sourceforge.net><br />
+---<br />
+Documentation/gpio.txt     |   15 -<br />
+include/asm-generic/gpio.h |  127 ++++++++++<br />
+lib/Kconfig                |    6<br />
+lib/Kconfig.debug          |    9<br />
+lib/Makefile               |    2<br />
+lib/gpiolib.c              |  538 +++++++++++++++++++++++++++++++++++++++++++++<br />
+6 files changed, 693 insertions(+), 4 deletions(-)<br /> <br />
+--- a/Documentation/gpio.txt	2007-11-05 19:44:55.000000000 -0800<br />
++++ b/Documentation/gpio.txt	2007-11-05 19:44:57.000000000 -0800<br />
+@@ -63,7 +63,9 @@ and that can be critical for glue logic.<br />
+Plus, this doesn't define an implementation framework, just an interface.<br />
+One platform might implement it as simple inline functions accessing chip<br />
+registers; another might implement it by delegating through abstractions<br />
+-used for several very different kinds of GPIO controller.<br />
++used for several very different kinds of GPIO controller.  (There is some<br />
++library code supporting such an implementation strategy, but drivers acting<br />
++as clients to the GPIO interface should not care how it's implemented.)<br /> <br />
+That said, if the convention is supported on their platform, drivers should<br />
+use it when possible.  Platforms should declare GENERIC_GPIO support in<br />
+@@ -133,6 +135,7 @@ Spinlock-Safe GPIO access<br />
+-------------------------<br />
+Most GPIO controllers can be accessed with memory read/write instructions.<br />
+That doesn't need to sleep, and can safely be done from inside IRQ handlers.<br />
++(That includes hardirq contexts on RT kernels.)<br /> <br />
+Use these calls to access such GPIOs:<br /> <br />
+@@ -223,6 +226,9 @@ Note that requesting a GPIO does NOT cau<br />
+way; it just marks that GPIO as in use.  Separate code must handle any<br />
+pin setup (e.g. controlling which pin the GPIO uses, pullup/pulldown).<br /> <br />
++Also note that it's your responsibility to have stopped using a GPIO<br />
++before you free it.<br />
++<br /> <br />
+GPIOs mapped to IRQs<br />
+--------------------<br />
+@@ -238,7 +244,7 @@ map between them using calls like:<br /> <br />
+Those return either the corresponding number in the other namespace, or<br />
+else a negative errno code if the mapping can't be done.  (For example,<br />
+-some GPIOs can't used as IRQs.)  It is an unchecked error to use a GPIO<br />
++some GPIOs can't be used as IRQs.)  It is an unchecked error to use a GPIO<br />
+number that wasn't set up as an input using gpio_direction_input(), or<br />
+to use an IRQ number that didn't originally come from gpio_to_irq().<br /> <br />
+@@ -299,6 +305,7 @@ Related to multiplexing is configuration<br />
+pulldowns integrated on some platforms.  Not all platforms support them,<br />
+or support them in the same way; and any given board might use external<br />
+pullups (or pulldowns) so that the on-chip ones should not be used.<br />
++(When a circuit needs 5 kOhm, on-chip 100 kOhm resistors won't do.)<br /> <br />
+There are other system-specific mechanisms that are not specified here,<br />
+like the aforementioned options for input de-glitching and wire-OR output.<br />
+@@ -308,8 +315,8 @@ commonly grouped in banks of 16 or 32, w<br />
+banks.)  Some systems can trigger IRQs from output GPIOs.  Code relying on<br />
+such mechanisms will necessarily be nonportable.<br /> <br />
+-Dynamic definition of GPIOs is not currently supported; for example, as<br />
++Dynamic definition of GPIOs is not currently standard; for example, as<br />
+a side effect of configuring an add-on board with some GPIO expanders.<br /> <br />
+These calls are purely for kernel space, but a userspace API could be built<br />
+-on top of it.<br />
++on top of them.<br />
+--- a/include/asm-generic/gpio.h	2007-11-05 19:44:55.000000000 -0800<br />
++++ b/include/asm-generic/gpio.h	2007-11-05 19:44:57.000000000 -0800<br />
+@@ -1,6 +1,131 @@<br />
+#ifndef _ASM_GENERIC_GPIO_H<br />
+#define _ASM_GENERIC_GPIO_H<br /> <br />
++#ifdef CONFIG_GPIO_LIB<br />
++<br />
++/* Platforms may implement their GPIO interface with library code,<br />
++ * at a small performance cost for non-inlined operations.<br />
++ *<br />
++ * While the GPIO programming interface defines valid GPIO numbers<br />
++ * to be in the range 0..MAX_INT, this library restricts them to the<br />
++ * smaller range 0..ARCH_NR_GPIOS and allocates them in groups of<br />
++ * ARCH_GPIOS_PER_CHIP (which will usually be the word size used for<br />
++ * each bank of a SOC processor's integrated GPIO modules).<br />
++ */<br />
++<br />
++#ifndef ARCH_NR_GPIOS<br />
++#define ARCH_NR_GPIOS		512<br />
++#endif<br />
++<br />
++#ifndef ARCH_GPIOS_PER_CHIP<br />
++#define ARCH_GPIOS_PER_CHIP	BITS_PER_LONG<br />
++#endif<br />
++<br />
++struct seq_file;<br />
++<br />
++/**<br />
++ * struct gpio_chip - abstract a GPIO controller<br />
++ * @label: for diagnostics<br />
++ * @direction_input: configures signal "offset" as input, or returns error<br />
++ * @get: returns value for signal "offset"; for output signals this<br />
++ *	returns either the value actually sensed, or zero<br />
++ * @direction_output: configures signal "offset" as output, or returns error<br />
++ * @set: assigns output value for signal "offset"<br />
++ * @dbg_show: optional routine to show contents in debugfs; default code<br />
++ *	will be used when this is omitted, but custom code can show extra<br />
++ *	state (such as pullup/pulldown configuration).<br />
++ * @base: identifies the first GPIO number handled by this chip; or, if<br />
++ *	negative during registration, requests dynamic ID allocation.<br />
++ * @ngpio: the number of GPIOs handled by this controller; the value must<br />
++ *	be at most ARCH_GPIOS_PER_CHIP, so the last GPIO handled is<br />
++ *	(base + ngpio - 1).<br />
++ * @can_sleep: flag must be set iff get()/set() methods sleep, as they<br />
++ *	must while accessing GPIO expander chips over I2C or SPI<br />
++ * @is_out: bit array where bit N is true iff GPIO with offset N has been<br />
++ *	 called successfully to configure this as an output<br />
++ *<br />
++ * A gpio_chip can help platforms abstract various sources of GPIOs so<br />
++ * they can all be accessed through a common programing interface.<br />
++ * Example sources would be SOC controllers, FPGAs, multifunction<br />
++ * chips, dedicated GPIO expanders, and so on.<br />
++ *<br />
++ * Each chip controls a number of signals, numbered 0..@ngpio, which are<br />
++ * identified in method calls by an "offset" value.  When those signals<br />
++ * are referenced through calls like gpio_get_value(gpio), the offset<br />
++ * is calculated by subtracting @base from the gpio number.<br />
++ */<br />
++struct gpio_chip {<br />
++	char			*label;<br />
++<br />
++	int			(*direction_input)(struct gpio_chip *chip,<br />
++						unsigned offset);<br />
++	int			(*get)(struct gpio_chip *chip,<br />
++						unsigned offset);<br />
++	int			(*direction_output)(struct gpio_chip *chip,<br />
++						unsigned offset, int value);<br />
++	void			(*set)(struct gpio_chip *chip,<br />
++						unsigned offset, int value);<br />
++	void			(*dbg_show)(struct seq_file *s,<br />
++						struct gpio_chip *chip);<br />
++	int			base;<br />
++	u16			ngpio;<br />
++	unsigned		can_sleep:1;<br />
++<br />
++	/* other fields are modified by the gpio library only */<br />
++	DECLARE_BITMAP(is_out, ARCH_GPIOS_PER_CHIP);<br />
++<br />
++#ifdef CONFIG_DEBUG_FS<br />
++	/* fat bits */<br />
++	const char		*requested[ARCH_GPIOS_PER_CHIP];<br />
++#else<br />
++	/* thin bits */<br />
++	DECLARE_BITMAP(requested, ARCH_GPIOS_PER_CHIP);<br />
++#endif<br />
++};<br />
++<br />
++/* returns true iff a given gpio signal has been requested;<br />
++ * primarily for code dumping gpio_chip state.<br />
++ */<br />
++static inline int<br />
++gpiochip_is_requested(struct gpio_chip *chip, unsigned offset)<br />
++{<br />
++#ifdef CONFIG_DEBUG_FS<br />
++	return chip->requested[offset] != NULL;<br />
++#else<br />
++	return test_bit(offset, chip->requested);<br />
++#endif<br />
++}<br />
++<br />
++/* add/remove chips */<br />
++extern int gpiochip_add(struct gpio_chip *chip);<br />
++extern int __must_check gpiochip_remove(struct gpio_chip *chip);<br />
++<br />
++<br />
++/* Always use the library code for GPIO management calls,<br />
++ * or when sleeping may be involved.<br />
++ */<br />
++extern int gpio_request(unsigned gpio, const char *label);<br />
++extern void gpio_free(unsigned gpio);<br />
++<br />
++extern int gpio_direction_input(unsigned gpio);<br />
++extern int gpio_direction_output(unsigned gpio, int value);<br />
++<br />
++extern int gpio_get_value_cansleep(unsigned gpio);<br />
++extern void gpio_set_value_cansleep(unsigned gpio, int value);<br />
++<br />
++<br />
++/* A platform's <asm/gpio.h> code may want to inline the I/O calls when<br />
++ * the GPIO is constant and refers to some always-present controller,<br />
++ * giving direct access to chip registers and tight bitbanging loops.<br />
++ */<br />
++extern int __gpio_get_value(unsigned gpio);<br />
++extern void __gpio_set_value(unsigned gpio, int value);<br />
++<br />
++extern int __gpio_cansleep(unsigned gpio);<br />
++<br />
++<br />
++#else<br />
++<br />
+/* platforms that don't directly support access to GPIOs through I2C, SPI,<br />
+* or other blocking infrastructure can use these wrappers.<br />
+*/<br />
+@@ -22,4 +147,6 @@ static inline void gpio_set_value_cansle<br />
+gpio_set_value(gpio, value);<br />
+}<br /> <br />
++#endif<br />
++<br />
+#endif /* _ASM_GENERIC_GPIO_H */<br />
+--- a/lib/Kconfig	2007-11-05 19:44:55.000000000 -0800<br />
++++ b/lib/Kconfig	2007-11-05 19:44:57.000000000 -0800<br />
+@@ -141,4 +141,10 @@ config HAS_DMA<br />
+config CHECK_SIGNATURE<br />
+bool<br /> <br />
++#<br />
++# gpiolib is selected if needed<br />
++#<br />
++config GPIO_LIB<br />
++	boolean<br />
++<br />
+endmenu<br />
+--- a/lib/Kconfig.debug	2007-11-05 19:44:55.000000000 -0800<br />
++++ b/lib/Kconfig.debug	2007-11-05 19:44:57.000000000 -0800<br />
+@@ -156,6 +156,15 @@ config DEBUG_SLAB<br />
+allocation as well as poisoning memory on free to catch use of freed<br />
+memory. This can make kmalloc/kfree-intensive workloads much slower.<br /> <br />
++config DEBUG_GPIO<br />
++	bool "Debug GPIO calls"<br />
++	depends on DEBUG_KERNEL &amp;&amp; GPIO_LIB<br />
++	help<br />
++	  Say Y here to add some extra checks to GPIO calls, ensuring that<br />
++	  GPIOs have been properly initialized before they are used and<br />
++	  that sleeping calls aren't made from nonsleeping contexts.  This<br />
++	  can make bitbanged serial protocols slower.<br />
++<br />
+config DEBUG_SLAB_LEAK<br />
+bool "Memory leak debugging"<br />
+depends on DEBUG_SLAB<br />
+--- a/lib/Makefile	2007-11-05 19:44:55.000000000 -0800<br />
++++ b/lib/Makefile	2007-11-05 19:44:57.000000000 -0800<br />
+@@ -68,6 +68,8 @@ obj-$(CONFIG_FAULT_INJECTION) += fault-i<br /> <br />
+lib-$(CONFIG_GENERIC_BUG) += bug.o<br /> <br />
++lib-$(CONFIG_GPIO_LIB) += gpiolib.o<br />
++<br />
+hostprogs-y	:= gen_crc32table<br />
+clean-files	:= crc32table.h<br /> <br />
+--- /dev/null	1970-01-01 00:00:00.000000000 +0000<br />
++++ b/lib/gpiolib.c	2007-11-05 19:44:57.000000000 -0800<br />
+@@ -0,0 +1,538 @@<br />
++#include <linux/kernel.h><br />
++#include <linux/module.h><br />
++#include <linux/irq.h><br />
++#include <linux/spinlock.h><br />
++<br />
++#include <asm/gpio.h><br />
++<br />
++<br />
++/* Optional implementation infrastructure for GPIO interfaces.<br />
++ *<br />
++ * Platforms may want to use this if they tend to use very many GPIOs<br />
++ * that aren't part of a System-On-Chip core; or across I2C/SPI/etc.<br />
++ *<br />
++ * When kernel footprint or instruction count is an issue, simpler<br />
++ * implementations may be preferred.  The GPIO programming interface<br />
++ * allows for inlining speed-critical get/set operations for common<br />
++ * cases, so that access to SOC-integrated GPIOs can sometimes cost<br />
++ * only an instruction or two per bit.<br />
++ */<br />
++<br />
++<br />
++/* When debugging, extend minimal trust to callers and platform code.<br />
++ * Otherwise, minimize overhead in what may be bitbanging codepaths.<br />
++ */<br />
++#ifdef	CONFIG_DEBUG_GPIO<br />
++#define	extra_checks	1<br />
++#else<br />
++#define	extra_checks	0<br />
++#endif<br />
++<br />
++/* gpio_lock protects the table of chips and to gpio_chip->requested.<br />
++ * While any gpio is requested, its gpio_chip is not removable.  It's<br />
++ * a raw spinlock to ensure safe access from hardirq contexts, and to<br />
++ * shrink bitbang overhead:  per-bit preemption would be very wrong.<br />
++ */<br />
++static raw_spinlock_t gpio_lock = __RAW_SPIN_LOCK_UNLOCKED;<br />
++static struct gpio_chip *chips[DIV_ROUND_UP(ARCH_NR_GPIOS,<br />
++					ARCH_GPIOS_PER_CHIP)];<br />
++<br />
++<br />
++/* Warn when drivers omit gpio_request() calls -- legal but<br />
++ * ill-advised when setting direction, and otherwise illegal.<br />
++ */<br />
++static void gpio_ensure_requested(struct gpio_chip *chip, unsigned offset)<br />
++{<br />
++	int		requested;<br />
++<br />
++#ifdef CONFIG_DEBUG_FS<br />
++	requested = (int) chip->requested[offset];<br />
++	if (!requested)<br />
++		chip->requested[offset] = "[auto]";<br />
++#else<br />
++	requested = test_and_set_bit(offset, chip->requested);<br />
++#endif<br />
++<br />
++	if (!requested)<br />
++		printk(KERN_DEBUG "GPIO-%d autorequested\n",<br />
++				chip->base + offset);<br />
++}<br />
++<br />
++/* caller holds gpio_lock */<br />
++static inline struct gpio_chip *gpio_to_chip(unsigned gpio)<br />
++{<br />
++	return chips[gpio / ARCH_GPIOS_PER_CHIP];<br />
++}<br />
++<br />
++/**<br />
++ * gpiochip_add() - register a gpio_chip<br />
++ * @chip: the chip to register, with chip->base initialized<br />
++ * Context: potentially before irqs or kmalloc will work<br />
++ *<br />
++ * Returns a negative errno if the chip can't be registered, such as<br />
++ * because the chip->base is invalid or already associated with a<br />
++ * different chip.  Otherwise it returns zero as a success code.<br />
++ */<br />
++int gpiochip_add(struct gpio_chip *chip)<br />
++{<br />
++	unsigned long	flags;<br />
++	int		status = 0;<br />
++	unsigned	id;<br />
++<br />
++	if (chip->base < 0 || (chip->base % ARCH_GPIOS_PER_CHIP) != 0)<br />
++		return -EINVAL;<br />
++	if ((chip->base + chip->ngpio) >= ARCH_NR_GPIOS)<br />
++		return -EINVAL;<br />
++	if (chip->ngpio > ARCH_GPIOS_PER_CHIP)<br />
++		return -EINVAL;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	id = chip->base / ARCH_GPIOS_PER_CHIP;<br />
++	if (chips[id] == NULL)<br />
++		chips[id] = chip;<br />
++	else<br />
++		status = -EBUSY;<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++	return status;<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpiochip_add);<br />
++<br />
++/**<br />
++ * gpiochip_remove() - unregister a gpio_chip<br />
++ * @chip: the chip to unregister<br />
++ *<br />
++ * A gpio_chip with any GPIOs still requested may not be removed.<br />
++ */<br />
++int gpiochip_remove(struct gpio_chip *chip)<br />
++{<br />
++	unsigned long	flags;<br />
++	int		status = 0;<br />
++	int		offset;<br />
++	unsigned	id = chip->base / ARCH_GPIOS_PER_CHIP;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	for (offset = 0; offset < chip->ngpio; offset++) {<br />
++		if (gpiochip_is_requested(chip, offset)) {<br />
++			status = -EBUSY;<br />
++			break;<br />
++		}<br />
++	}<br />
++<br />
++	if (status == 0) {<br />
++		if (chips[id] == chip)<br />
++			chips[id] = NULL;<br />
++		else<br />
++			status = -EINVAL;<br />
++	}<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++	return status;<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpiochip_remove);<br />
++<br />
++<br />
++/* These "optional" allocation calls help prevent drivers from stomping<br />
++ * on each other, and help provide better diagnostics in debugfs.<br />
++ * They're called even less than the "set direction" calls.<br />
++ */<br />
++int gpio_request(unsigned gpio, const char *label)<br />
++{<br />
++	struct gpio_chip	*chip;<br />
++	int			status = -EINVAL;<br />
++	unsigned long		flags;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (!chip)<br />
++		goto done;<br />
++	gpio -= chip->base;<br />
++	if (gpio >= chip->ngpio)<br />
++		goto done;<br />
++<br />
++	/* NOTE:  gpio_request() can be called in early boot,<br />
++	 * before IRQs are enabled.<br />
++	 */<br />
++<br />
++	status = 0;<br />
++#ifdef CONFIG_DEBUG_FS<br />
++	if (!label)<br />
++		label = "?";<br />
++	if (chip->requested[gpio])<br />
++		status = -EBUSY;<br />
++	else<br />
++		chip->requested[gpio] = label;<br />
++#else<br />
++	if (test_and_set_bit(gpio, chip->requested))<br />
++		status = -EBUSY;<br />
++#endif<br />
++<br />
++done:<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++	return status;<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpio_request);<br />
++<br />
++void gpio_free(unsigned gpio)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (!chip)<br />
++		goto done;<br />
++	gpio -= chip->base;<br />
++	if (gpio >= chip->ngpio)<br />
++		goto done;<br />
++<br />
++#ifdef CONFIG_DEBUG_FS<br />
++	if (chip->requested[gpio])<br />
++		chip->requested[gpio] = NULL;<br />
++	else<br />
++		chip = NULL;<br />
++#else<br />
++	if (!test_and_clear_bit(gpio, chip->requested))<br />
++		chip = NULL;<br />
++#endif<br />
++	WARN_ON(extra_checks &amp;&amp; chip == NULL);<br />
++done:<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpio_free);<br />
++<br />
++<br />
++<br />
++/* Drivers MUST make configuration calls before get/set calls<br />
++ *<br />
++ * As a rule these aren't called more than once (except for drivers<br />
++ * using the open-drain emulation idiom) so these are natural places<br />
++ * to accumulate extra debugging checks.  Note that we can't rely on<br />
++ * gpio_request() having been called beforehand.<br />
++ */<br />
++<br />
++int gpio_direction_input(unsigned gpio)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++	int			status = -EINVAL;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (!chip || !chip->get || !chip->direction_input)<br />
++		goto fail;<br />
++	gpio -= chip->base;<br />
++	if (gpio >= chip->ngpio)<br />
++		goto fail;<br />
++	gpio_ensure_requested(chip, gpio);<br />
++<br />
++	/* now we know the gpio is valid and chip won't vanish */<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	might_sleep_if(extra_checks &amp;&amp; chip->can_sleep);<br />
++<br />
++	status = chip->direction_input(chip, gpio);<br />
++	if (status == 0)<br />
++		clear_bit(gpio, chip->is_out);<br />
++	return status;<br />
++fail:<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++	return status;<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpio_direction_input);<br />
++<br />
++int gpio_direction_output(unsigned gpio, int value)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++	int			status = -EINVAL;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (!chip || !chip->set || !chip->direction_output)<br />
++		goto fail;<br />
++	gpio -= chip->base;<br />
++	if (gpio >= chip->ngpio)<br />
++		goto fail;<br />
++	gpio_ensure_requested(chip, gpio);<br />
++<br />
++	/* now we know the gpio is valid and chip won't vanish */<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	might_sleep_if(extra_checks &amp;&amp; chip->can_sleep);<br />
++<br />
++	status = chip->direction_output(chip, gpio, value);<br />
++	if (status == 0)<br />
++		set_bit(gpio, chip->is_out);<br />
++	return status;<br />
++fail:<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++	return status;<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpio_direction_output);<br />
++<br />
++<br />
++/* I/O calls are only valid after configuration completed; the relevant<br />
++ * "is this a valid GPIO" error checks should already have been done.<br />
++ *<br />
++ * "Get" operations are often inlinable as reading a pin value register,<br />
++ * and masking the relevant bit in that register.<br />
++ *<br />
++ * When "set" operations are inlinable, they involve writing that mask to<br />
++ * one register to set a low value, or a different register to set it high.<br />
++ * Otherwise locking is needed, so there may be little value to inlining.<br />
++ */<br />
++int __gpio_get_value(unsigned gpio)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (extra_checks)<br />
++		gpio_ensure_requested(chip, gpio - chip->base);<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	WARN_ON(extra_checks &amp;&amp; chip->can_sleep);<br />
++	return chip->get(chip, gpio - chip->base);<br />
++}<br />
++EXPORT_SYMBOL_GPL(__gpio_get_value);<br />
++<br />
++void __gpio_set_value(unsigned gpio, int value)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (extra_checks)<br />
++		gpio_ensure_requested(chip, gpio - chip->base);<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	WARN_ON(extra_checks &amp;&amp; chip->can_sleep);<br />
++	chip->set(chip, gpio - chip->base, value);<br />
++}<br />
++EXPORT_SYMBOL_GPL(__gpio_set_value);<br />
++<br />
++int __gpio_cansleep(unsigned gpio)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (extra_checks)<br />
++		gpio_ensure_requested(chip, gpio - chip->base);<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	return chip->can_sleep;<br />
++}<br />
++EXPORT_SYMBOL_GPL(__gpio_cansleep);<br />
++<br />
++<br />
++<br />
++/* There's no value in inlining GPIO calls that may sleep.<br />
++ * Common examples include ones connected to I2C or SPI chips.<br />
++ */<br />
++<br />
++int gpio_get_value_cansleep(unsigned gpio)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++<br />
++	might_sleep_if(extra_checks);<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (extra_checks)<br />
++		gpio_ensure_requested(chip, gpio - chip->base);<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	return chip->get(chip, gpio - chip->base);<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpio_get_value_cansleep);<br />
++<br />
++void gpio_set_value_cansleep(unsigned gpio, int value)<br />
++{<br />
++	unsigned long		flags;<br />
++	struct gpio_chip	*chip;<br />
++<br />
++	might_sleep_if(extra_checks);<br />
++<br />
++	local_irq_save(flags);<br />
++	__raw_spin_lock(&amp;gpio_lock);<br />
++<br />
++	chip = gpio_to_chip(gpio);<br />
++	if (extra_checks)<br />
++		gpio_ensure_requested(chip, gpio - chip->base);<br />
++<br />
++	__raw_spin_unlock(&amp;gpio_lock);<br />
++	local_irq_restore(flags);<br />
++<br />
++	chip->set(chip, gpio - chip->base, value);<br />
++}<br />
++EXPORT_SYMBOL_GPL(gpio_set_value_cansleep);<br />
++<br />
++<br />
++#ifdef CONFIG_DEBUG_FS<br />
++<br />
++#include <linux/debugfs.h><br />
++#include <linux/seq_file.h><br />
++<br />
++<br />
++static void gpiolib_dbg_show(struct seq_file *s, struct gpio_chip *chip)<br />
++{<br />
++	unsigned	i;<br />
++<br />
++	for (i = 0; i < chip->ngpio; i++) {<br />
++		unsigned	gpio;<br />
++		int		is_out;<br />
++<br />
++		if (!chip->requested[i])<br />
++			continue;<br />
++<br />
++		gpio = chip->base + i;<br />
++		is_out = test_bit(i, chip->is_out);<br />
++<br />
++		seq_printf(s, " gpio-%-3d (%-12s) %s %s",<br />
++			gpio, chip->requested[i],<br />
++			is_out ? "out" : "in ",<br />
++			chip->get<br />
++				? (chip->get(chip, i) ? "hi" : "lo")<br />
++				: "?  ");<br />
++<br />
++		if (!is_out) {<br />
++			int		irq = gpio_to_irq(gpio);<br />
++			struct irq_desc	*desc = irq_desc + irq;<br />
++<br />
++			/* This races with request_irq(), set_irq_type(),<br />
++			 * and set_irq_wake() ... but those are "rare".<br />
++			 *<br />
++			 * More significantly, trigger type flags aren't<br />
++			 * currently maintained by genirq.<br />
++			 */<br />
++			if (irq >= 0 &amp;&amp; desc->action) {<br />
++				char *trigger;<br />
++<br />
++				switch (desc->status &amp; IRQ_TYPE_SENSE_MASK) {<br />
++				case IRQ_TYPE_NONE:<br />
++					trigger = "(default)";<br />
++					break;<br />
++				case IRQ_TYPE_EDGE_FALLING:<br />
++					trigger = "edge-falling";<br />
++					break;<br />
++				case IRQ_TYPE_EDGE_RISING:<br />
++					trigger = "edge-rising";<br />
++					break;<br />
++				case IRQ_TYPE_EDGE_BOTH:<br />
++					trigger = "edge-both";<br />
++					break;<br />
++				case IRQ_TYPE_LEVEL_HIGH:<br />
++					trigger = "level-high";<br />
++					break;<br />
++				case IRQ_TYPE_LEVEL_LOW:<br />
++					trigger = "level-low";<br />
++					break;<br />
++				default:<br />
++					trigger = "?trigger?";<br />
++					break;<br />
++				}<br />
++<br />
++				seq_printf(s, " irq-%d %s%s",<br />
++					irq, trigger,<br />
++					(desc->status &amp; IRQ_WAKEUP)<br />
++						? " wakeup" : "");<br />
++			}<br />
++		}<br />
++<br />
++		seq_printf(s, "\n");<br />
++	}<br />
++}<br />
++<br />
++static int gpiolib_show(struct seq_file *s, void *unused)<br />
++{<br />
++	struct gpio_chip	*chip;<br />
++	unsigned		id;<br />
++	int			started = 0;<br />
++<br />
++	/* REVISIT this isn't locked against gpio_chip removal ... */<br />
++<br />
++	for (id = 0; id < ARRAY_SIZE(chips); id++) {<br />
++		chip = chips[id];<br />
++		if (!chip)<br />
++			continue;<br />
++<br />
++		seq_printf(s, "%sGPIOs %d-%d, %s%s:\n",<br />
++				started ? "\n" : "",<br />
++				chip->base, chip->base + chip->ngpio - 1,<br />
++				chip->label ? : "generic",<br />
++				chip->can_sleep ? ", can sleep" : "");<br />
++		started = 1;<br />
++		if (chip->dbg_show)<br />
++			chip->dbg_show(s, chip);<br />
++		else<br />
++			gpiolib_dbg_show(s, chip);<br />
++	}<br />
++	return 0;<br />
++}<br />
++<br />
++static int gpiolib_open(struct inode *inode, struct file *file)<br />
++{<br />
++	return single_open(file, gpiolib_show, NULL);<br />
++}<br />
++<br />
++static struct file_operations gpiolib_operations = {<br />
++	.open		= gpiolib_open,<br />
++	.read		= seq_read,<br />
++	.llseek		= seq_lseek,<br />
++	.release	= single_release,<br />
++};<br />
++<br />
++static int __init gpiolib_debugfs_init(void)<br />
++{<br />
++	/* /sys/kernel/debug/gpio */<br />
++	(void) debugfs_create_file("gpio", S_IFREG | S_IRUGO,<br />
++				NULL, NULL, &amp;gpiolib_operations);<br />
++	return 0;<br />
++}<br />
++postcore_initcall(gpiolib_debugfs_init);<br />
++<br />
++#endif	/* DEBUG_FS */<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_3"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_667958">  <div class="posthead"> <div id="vbseo_vhtml_4"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_667958"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Fri, 9 Nov 2007 11:36:19 -0800 David Brownell <david-b@pacbell.net> wrote:<br /> <font color="blue"><br />
+> Provide new implementation infrastructure that platforms may choose to use<br />
+> when implementing the GPIO programming interface.  Platforms can update their<br />
+> GPIO support to use this.  In many cases the incremental cost to access a<br />
+> non-inlined GPIO should be on the order of a dozen instructions, so it won't<br />
+> normally be a problem.  The upside is:<br />
+><br />
+>   * Providing two features which were "want to have (but OK to defer)" when<br />
+>     GPIO interfaces were first discussed in November 2006:<br />
+><br />
+>     -	A "struct gpio_chip" to plug in GPIOs that aren't directly supported<br />
+> 	by SOC platforms, but come from FPGAs or other multifunction devices<br />
+> 	using conventional device registers (like UCB-1x00 or SM501 GPIOs,<br />
+> 	and southbridges in PCs with more open specs than usual).<br />
+><br />
+>     -	Full support for message-based GPIO expanders, where registers are<br />
+> 	accessed through sleeping I/O calls.  Previous support for these<br />
+> 	"cansleep" calls was just stubs.  (One example: the widely used<br />
+> 	pcf8574 I2C chips, with 8 GPIOs each.)<br />
+><br />
+>   * Including a non-stub implementation of the gpio_{request,free}() calls,<br />
+>     making those calls much more useful.  The diagnostic labels are also<br />
+>     recorded given DEBUG_FS, so /sys/kernel/debug/gpio can show a snapshot<br />
+>     of all GPIOs known to this infrastructure.<br />
+><br />
+> The driver programming interfaces introduced in 2.6.21 do not change at all;<br />
+> this infrastructure is entirely below those covers.<br />
+><br />
+> This opens the door to an augmented programming interface, addressing GPIOs<br />
+> by chip and index.  That could be used as a performance tweak (lookup once<br />
+> then cache, avoiding locking and lookup overheads) or to support transient<br />
+> GPIOs not registered in the integer GPIO namespace (maybe a USB-to-GPIO<br />
+> adapter, or GPIOs coupled to some other type of add-on card).<br />
+><br />
+> ...<br />
+><br />
+> +<br />
+> +/* gpio_lock protects the table of chips and to gpio_chip->requested.<br />
+> + * While any gpio is requested, its gpio_chip is not removable.  It's<br />
+> + * a raw spinlock to ensure safe access from hardirq contexts, and to<br />
+> + * shrink bitbang overhead:  per-bit preemption would be very wrong.<br />
+> + */<br />
+> +static raw_spinlock_t gpio_lock = __RAW_SPIN_LOCK_UNLOCKED;</font><br /> <br />
+Well that's weird.<br /> <br />
+For starters, this initialisation will confound lockdep: it should use<br />
+DEFINE_SPINLOCK.<br /> <br />
+And the rationale seems dubious.  All you're saving here is a couple of<br />
+accesses to task_struct at spin_unlock()-time.  If the current task has a<br />
+preemption pending then yes, we'll schedule away but that's a very rare<br />
+thing and that's just what we're supposed to do.<br /> <br />
+So please tell us more about this.  Perhaps there are performance problems<br />
+with the current core preemption machinery.<br /> <font color="blue"><br />
+> +	local_irq_save(flags);<br />
+> +	__raw_spin_lock(&amp;gpio_lock);<br />
+><br />
+> ...<br />
+> +	__raw_spin_unlock(&amp;gpio_lock);<br />
+> +	local_irq_restore(flags);<br />
+> +	return status;<br />
+> +}</font><br /> <br />
+And of course if this code is converted to conventional locking, the above<br />
+becomes spin_lock_irqsave()/spin_lock_irqrestore() in many places.<br /> <font color="blue"><br />
+> +/* There's no value in inlining GPIO calls that may sleep.</font><br /> <br />
+There's no value in inlining anything, hardly <img src="http://fixunix.com/images/smilies/wink.png" border="0" alt="" title="Wink" class="inlineimg" /><br /> <font color="blue"><br />
+> +postcore_initcall(gpiolib_debugfs_init);</font><br /> <br />
+postcore_initcall() is unusual, hence a comment describing why it was<br />
+employed would be a good thing to have.<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_6"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_667973">  <div class="posthead"> <div id="vbseo_vhtml_7"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_667973"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Monday 12 November 2007, Andrew Morton wrote:<font color="blue"><br />
+> On Fri, 9 Nov 2007 11:36:19 -0800 David Brownell <david-b@pacbell.net> wrote:<br />
+><font color="green"><br />
+> > Provide new implementation infrastructure that platforms may choose to use<br />
+> > when implementing the GPIO programming interface.  ...<br />
+> ><br />
+> > ...<br />
+> ><br />
+> > +/* gpio_lock protects the table of chips and to gpio_chip->requested.<br />
+> > + * While any gpio is requested, its gpio_chip is not removable.  It's<br />
+> > + * a raw spinlock to ensure safe access from hardirq contexts, and to<br />
+> > + * shrink bitbang overhead:  per-bit preemption would be very wrong.<br />
+> > + */<br />
+> > +static raw_spinlock_t gpio_lock = __RAW_SPIN_LOCK_UNLOCKED;</font><br />
+><br />
+> Well that's weird.<br />
+><br />
+> For starters, this initialisation will confound lockdep: it should use<br />
+> DEFINE_SPINLOCK.</font><br /> <br />
+Then it wouldn't be "raw"!  It seems info on raw spinlocks is out<br />
+of sync with current code.  Allegedly it should be possible to just<br />
+pass a raw_spinlock_t pointer to spin_lock_irqsave() and friends<br />
+and have GCC sort out the right stuff ... but that didn't work.<br /> <br />
+I speculate that either the design has changed (without fanfare),<br />
+or else that stuff is in RT kernels and has not yet gone upstream.<br /> <br /> <font color="blue"><br />
+> And the rationale seems dubious.  All you're saving here is a couple of<br />
+> accesses to task_struct at spin_unlock()-time.  If the current task has a<br />
+> preemption pending then yes, we'll schedule away but that's a very rare<br />
+> thing and that's just what we're supposed to do.</font><br /> <br />
+Unfortunately, that's not what I observed/measured.<br /> <br /> <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'marc.info', '/?l=linux-kernel&amp;m=119429680220361&amp;w=2']);" rel="nofollow" href="http://marc.info/?l=linux-kernel&amp;m=119429680220361&amp;w=2" target="_blank">http://marc.info/?l=linux-kernel&amp;m=119429680220361&amp;w=2</a><br /> <br />
+Plus, note the comment about hardirq context and RT environments.<br />
+When that spinlock is really a mutex, and the non-hardirq contexts<br />
+are tasks, non-raw spinlocks would wrongly prevent access to GPIOs<br />
+from true hardirq contexts.<br /> <br /> <font color="blue"><br />
+> So please tell us more about this.  Perhaps there are performance problems<br />
+> with the current core preemption machinery.</font><br /> <br />
+The above email summarizes significant slowdown I observed using<br />
+just i2c-gpio, which happened to be easy to measure down to the<br />
+microsecond level.<br /> <br /> <font color="blue"><font color="green"><br />
+> > +	local_irq_save(flags);<br />
+> > +	__raw_spin_lock(&amp;gpio_lock);<br />
+> ><br />
+> > ...<br />
+> > +	__raw_spin_unlock(&amp;gpio_lock);<br />
+> > +	local_irq_restore(flags);<br />
+> > +	return status;<br />
+> > +}</font><br />
+><br />
+> And of course if this code is converted to conventional locking, the above<br />
+> becomes spin_lock_irqsave()/spin_lock_irqrestore() in many places.</font><br /> <br />
+See above.  Allegedly we ought to be able to use those calls even<br />
+with raw spinlocks ... but that didn't work when I tried it. I'd<br />
+certainly prefer if it did work.<br /> <br /> <font color="blue"><font color="green"><br />
+> > +/* There's no value in inlining GPIO calls that may sleep.</font><br />
+><br />
+> There's no value in inlining anything, hardly <img src="http://fixunix.com/images/smilies/wink.png" border="0" alt="" title="Wink" class="inlineimg" /></font><br /> <br />
+Remember that GPIOs do get used for bitbanging, and there's lots<br />
+of kernel code to make bit ops stay fast!<br /> <br />
+The canonical reason to inline GPIO operations is so that when<br />
+you bitbang some serial protocol, you're closer to one instruction<br />
+per bit toggle than fifty ... at one point I measured a factor of<br />
+nearly three speedup for byte-level bitbanging for SPI (ca. 70 Kbit<br />
+with quick function calls, vs about 2 Mbits inlined, ISTR) ... with<br />
+most of the overhead being to pass the next byte down to the bitbang<br />
+loop.  Using a bigger wordsize saw even more improvement.<br /> <br /> <font color="blue"><font color="green"><br />
+> > +postcore_initcall(gpiolib_debugfs_init);</font><br />
+><br />
+> postcore_initcall() is unusual, hence a comment describing why it was<br />
+> employed would be a good thing to have.</font><br /> <br />
+Actually that one could easily be later, fs_initcall or whatnot.<br />
+I think that's debris from other versions.<br /> <br />
+- Dave<br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_9"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_668174">  <div class="posthead"> <div id="vbseo_vhtml_10"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_668174"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Mon, 12 Nov 2007 14:32:53 -0800 David Brownell <david-b@pacbell.net> wrote:<br /> <font color="blue"><br />
+> On Monday 12 November 2007, Andrew Morton wrote:<font color="green"><br />
+> > On Fri, 9 Nov 2007 11:36:19 -0800 David Brownell <david-b@pacbell.net> wrote:<br />
+> ><font color="darkred"><br />
+> > > Provide new implementation infrastructure that platforms may choose to use<br />
+> > > when implementing the GPIO programming interface.  ...<br />
+> > ><br />
+> > > ...<br />
+> > ><br />
+> > > +/* gpio_lock protects the table of chips and to gpio_chip->requested.<br />
+> > > + * While any gpio is requested, its gpio_chip is not removable.  It's<br />
+> > > + * a raw spinlock to ensure safe access from hardirq contexts, and to<br />
+> > > + * shrink bitbang overhead:  per-bit preemption would be very wrong.<br />
+> > > + */<br />
+> > > +static raw_spinlock_t gpio_lock = __RAW_SPIN_LOCK_UNLOCKED;</font><br />
+> ><br />
+> > Well that's weird.<br />
+> ><br />
+> > For starters, this initialisation will confound lockdep: it should use<br />
+> > DEFINE_SPINLOCK.</font><br />
+><br />
+> Then it wouldn't be "raw"!  It seems info on raw spinlocks is out<br />
+> of sync with current code.  Allegedly it should be possible to just<br />
+> pass a raw_spinlock_t pointer to spin_lock_irqsave() and friends<br />
+> and have GCC sort out the right stuff ... but that didn't work.<br />
+><br />
+> I speculate that either the design has changed (without fanfare),<br />
+> or else that stuff is in RT kernels and has not yet gone upstream.</font><br /> <br />
+Well whatever.  We shouldn't have to resort to caller-side party tricks<br />
+like this to get acceptable performance.<br /> <font color="blue"><br />
+><font color="green"><br />
+> > And the rationale seems dubious.  All you're saving here is a couple of<br />
+> > accesses to task_struct at spin_unlock()-time.  If the current task has a<br />
+> > preemption pending then yes, we'll schedule away but that's a very rare<br />
+> > thing and that's just what we're supposed to do.</font><br />
+><br />
+> Unfortunately, that's not what I observed/measured.<br />
+><br />
+> <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'marc.info', '/?l=linux-kernel&amp;m=119429680220361&amp;w=2']);" rel="nofollow" href="http://marc.info/?l=linux-kernel&amp;m=119429680220361&amp;w=2" target="_blank">http://marc.info/?l=linux-kernel&amp;m=119429680220361&amp;w=2</a></font><br /> <br />
+There's something missing here.  It went from 6.4 usec/bit up to 11.2<br />
+usec/bit.  You seem to be saying that enabling preemption accounts for 1<br />
+usec.  What caused the rest of the slowdown?<br /> <font color="blue"><br />
+> Plus, note the comment about hardirq context and RT environments.<br />
+> When that spinlock is really a mutex, and the non-hardirq contexts<br />
+> are tasks, non-raw spinlocks would wrongly prevent access to GPIOs<br />
+> from true hardirq contexts.</font><br /> <br />
+I don't understand all this about raw spinlocks and hardirq context.<br />
+We use plain old spin_lock()/spin_unlock() in hardirq context all the time?<br /> <br />
+I'm still trying to understand what you've observed here.  Is it the case<br />
+that a single gpio operation went from 6.4 up to 11.2 usecs?  And that this<br />
+operation does a single spin_lock/spin_unlock?  If so, something would have<br />
+had to have gone seriously wrong for a spin_lock/unlock time to increase by<br />
+4.8 microseconds.<br /> <br />
+I assume these timings are from a reasonably fast machine?<br /> <font color="blue"><br />
+><font color="green"><br />
+> > So please tell us more about this.  Perhaps there are performance problems<br />
+> > with the current core preemption machinery.</font><br />
+><br />
+> The above email summarizes significant slowdown I observed using<br />
+> just i2c-gpio, which happened to be easy to measure down to the<br />
+> microsecond level.<br />
+><br />
+><font color="green"><font color="darkred"><br />
+> > > +	local_irq_save(flags);<br />
+> > > +	__raw_spin_lock(&amp;gpio_lock);<br />
+> > ><br />
+> > > ...<br />
+> > > +	__raw_spin_unlock(&amp;gpio_lock);<br />
+> > > +	local_irq_restore(flags);<br />
+> > > +	return status;<br />
+> > > +}</font><br />
+> ><br />
+> > And of course if this code is converted to conventional locking, the above<br />
+> > becomes spin_lock_irqsave()/spin_lock_irqrestore() in many places.</font><br />
+><br />
+> See above.  Allegedly we ought to be able to use those calls even<br />
+> with raw spinlocks ... but that didn't work when I tried it. I'd<br />
+> certainly prefer if it did work.</font><br /> <br />
+It would of course be better to not use raw spinlocks at all.  It's an<br />
+internal implementation detail and drivers shouldn't go poking at it:<br /> <br />
+box:/usr/src/linux-2.6.24-rc2> grep -rl raw_spinlock_t .<br />
+../arch/x86/kernel/traps_32.c<br />
+../arch/x86/kernel/traps_64.c<br />
+../arch/x86/kernel/tsc_sync.c<br />
+../arch/mips/kernel/gdb-stub.c<br />
+../arch/parisc/lib/bitops.c<br />
+../arch/powerpc/lib/locks.c<br />
+../arch/s390/lib/spinlock.c<br />
+../include/asm-alpha/spinlock.h<br />
+../include/asm-alpha/spinlock_types.h<br />
+../include/asm-arm/spinlock.h<br />
+../include/asm-arm/spinlock_types.h<br />
+../include/asm-generic/bitops/atomic.h<br />
+../include/asm-x86/spinlock_32.h<br />
+../include/asm-x86/spinlock_64.h<br />
+../include/asm-x86/spinlock_types.h<br />
+../include/asm-ia64/spinlock.h<br />
+../include/asm-ia64/spinlock_types.h<br />
+../include/asm-m32r/spinlock.h<br />
+../include/asm-m32r/spinlock_types.h<br />
+../include/asm-mips/spinlock.h<br />
+../include/asm-mips/spinlock_types.h<br />
+../include/asm-parisc/atomic.h<br />
+../include/asm-parisc/spinlock.h<br />
+../include/asm-parisc/spinlock_types.h<br />
+../include/asm-powerpc/spinlock.h<br />
+../include/asm-powerpc/spinlock_types.h<br />
+../include/asm-ppc/spinlock.h<br />
+../include/asm-s390/spinlock.h<br />
+../include/asm-s390/spinlock_types.h<br />
+../include/asm-sh/spinlock.h<br />
+../include/asm-sh/spinlock_types.h<br />
+../include/asm-sparc/spinlock.h<br />
+../include/asm-sparc/spinlock_types.h<br />
+../include/asm-sparc64/spinlock.h<br />
+../include/asm-sparc64/spinlock_types.h<br />
+../include/linux/spinlock.h<br />
+../include/linux/spinlock_types.h<br />
+../include/linux/spinlock_types_up.h<br />
+../include/linux/spinlock_up.h<br />
+../kernel/lockdep.c<br />
+../lib/spinlock_debug.c<br /> <br /> <br />
+So can we please drill down and work out what went wrong and see if we can<br />
+fix it all up properly?<br /> <font color="blue"><br />
+><font color="green"><font color="darkred"><br />
+> > > +/* There's no value in inlining GPIO calls that may sleep.</font><br />
+> ><br />
+> > There's no value in inlining anything, hardly <img src="http://fixunix.com/images/smilies/wink.png" border="0" alt="" title="Wink" class="inlineimg" /></font><br />
+><br />
+> Remember that GPIOs do get used for bitbanging, and there's lots<br />
+> of kernel code to make bit ops stay fast!<br />
+><br />
+> The canonical reason to inline GPIO operations is so that when<br />
+> you bitbang some serial protocol, you're closer to one instruction<br />
+> per bit toggle than fifty ... at one point I measured a factor of<br />
+> nearly three speedup for byte-level bitbanging for SPI (ca. 70 Kbit<br />
+> with quick function calls, vs about 2 Mbits inlined, ISTR) ... with<br />
+> most of the overhead being to pass the next byte down to the bitbang<br />
+> loop.  Using a bigger wordsize saw even more improvement.<br />
+><br />
+><font color="green"><font color="darkred"><br />
+> > > +postcore_initcall(gpiolib_debugfs_init);</font><br />
+> ><br />
+> > postcore_initcall() is unusual, hence a comment describing why it was<br />
+> > employed would be a good thing to have.</font><br />
+><br />
+> Actually that one could easily be later, fs_initcall or whatnot.<br />
+> I think that's debris from other versions.<br />
+><br />
+> - Dave</font><br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_12"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_668212">  <div class="posthead"> <div id="vbseo_vhtml_13"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_668212"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->> >	 It seems info on raw spinlocks is out<font color="blue"><font color="green"><br />
+> > of sync with current code.  Allegedly it should be possible to just<br />
+> > pass a raw_spinlock_t pointer to spin_lock_irqsave() and friends<br />
+> > and have GCC sort out the right stuff ... but that didn't work.<br />
+> ><br />
+> > I speculate that either the design has changed (without fanfare),<br />
+> > or else that stuff is in RT kernels and has not yet gone upstream.</font><br />
+><br />
+> Well whatever.  We shouldn't have to resort to caller-side party tricks<br />
+> like this to get acceptable performance.</font><br /> <br />
+I'd be happy if, as originally presented, it were possible to just<br />
+pass a raw_spinlock_t to spin_lock_irqsave() and friends.<br /> <br /> <font color="blue"><font color="green"><font color="darkred"><br />
+> > > And the rationale seems dubious.  All you're saving here is a couple of<br />
+> > > accesses to task_struct at spin_unlock()-time.  If the current task has a<br />
+> > > preemption pending then yes, we'll schedule away but that's a very rare<br />
+> > > thing and that's just what we're supposed to do.</font></font></font><br /> <br />
+I don't think we really want to be scheduling on bit ops;<br />
+that seems a bit more fundamental.<br /> <br /> <font color="blue"><font color="green"><br />
+> ><br />
+> > Unfortunately, that's not what I observed/measured.<br />
+> ><br />
+> > <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'marc.info', '/?l=linux-kernel&amp;m=119429680220361&amp;w=2']);" rel="nofollow" href="http://marc.info/?l=linux-kernel&amp;m=119429680220361&amp;w=2" target="_blank">http://marc.info/?l=linux-kernel&amp;m=119429680220361&amp;w=2</a></font><br />
+><br />
+> There's something missing here.  It went from 6.4 usec/bit up to 11.2<br />
+> usec/bit.  You seem to be saying that enabling preemption accounts for 1<br />
+> usec.  What caused the rest of the slowdown?</font><br /> <br />
+It was caused by some debug options I run with all the time,<br />
+which don't otherwise have easily observed performance effects.<br /> <br />
+DEBUG_PREEMPT, DEBUG_SPINLOCK, and DEBUG_SPINLOCK_SLEEP, but not<br />
+LOCKDEP (which I run with all the time, on platforms where it's<br />
+available).  There were other options too, which didn't matter.<br />
+This was with a basically idle system, note ... there was no<br />
+preemption happening.<br /> <br /> <font color="blue"><font color="green"><br />
+> > Plus, note the comment about hardirq context and RT environments.<br />
+> > When that spinlock is really a mutex, and the non-hardirq contexts<br />
+> > are tasks, non-raw spinlocks would wrongly prevent access to GPIOs<br />
+> > from true hardirq contexts.</font><br />
+><br />
+> I don't understand all this about raw spinlocks and hardirq context.<br />
+> We use plain old spin_lock()/spin_unlock() in hardirq context all the time?</font><br /> <br />
+Think RT kernels, with threaded IRQs and spinlocks morphed to mutexes.<br /> <br />
+Only irq handlers marked IRQF_NODELAY|IRQF_DISABLED will always be<br />
+"hard irqs" [1] which run the way you describe ... i.e. the way the<br />
+current mainstream kernel always works for IRQ handlers.<br /> <br /> <font color="blue"><br />
+> I'm still trying to understand what you've observed here.  Is it the case<br />
+> that a single gpio operation went from 6.4 up to 11.2 usecs?</font><br /> <br />
+That was a single bitbanged I2C bit transfer, with embedded udelay()s.<br />
+I believe that was four gpio operations, as summarized at the end of<br />
+that email above.  Enabling preempt + debug increased the cost of<br />
+each GPIO call from whatever it was (reasonable) by 1.2 usecs.<br /> <br /> <font color="blue"><br />
+> And that this<br />
+> operation does a single spin_lock/spin_unlock?  If so, something would have<br />
+> had to have gone seriously wrong for a spin_lock/unlock time to increase by<br />
+> 4.8 microseconds.</font><br /> <br />
+See above; that was probably four lock/unlocks; 1.2 usec a pair.<br /> <br />
+But per-bit preemption for GPIOs would in any case be Just Wrong;<br />
+much like making test_bit(), set_bit(), and clear_bit() become<br />
+preemption points would be wrong.<br /> <br /> <font color="blue"><br />
+> I assume these timings are from a reasonably fast machine?</font><br /> <br />
+They were from a relatively normal speed embedded processor; exactly<br />
+the kind which tends to both use these operations, and not uncommonly<br />
+also involve bitbanging.  In this case it was an AVR32 devel board,<br />
+BogoMips about 250 (comparable to ARM5 ones with BogoMips around 90).<br /> <br /> <font color="blue"><font color="green"><font color="darkred"><br />
+> > > > +	local_irq_save(flags);<br />
+> > > > +	__raw_spin_lock(&amp;gpio_lock);<br />
+> > > ><br />
+> > > > ...<br />
+> > > > +	__raw_spin_unlock(&amp;gpio_lock);<br />
+> > > > +	local_irq_restore(flags);<br />
+> > > > +	return status;<br />
+> > > > +}<br />
+> > ><br />
+> > > And of course if this code is converted to conventional locking, the above<br />
+> > > becomes spin_lock_irqsave()/spin_lock_irqrestore() in many places.</font><br />
+> ><br />
+> > See above.  Allegedly we ought to be able to use those calls even<br />
+> > with raw spinlocks ... but that didn't work when I tried it. I'd<br />
+> > certainly prefer if it did work.</font><br />
+><br />
+> It would of course be better to not use raw spinlocks at all.  It's an<br />
+> internal implementation detail and drivers shouldn't go poking at it:</font><br /> <br />
+They weren't originally supposed to be like that.  They were to be<br />
+reserved for cases where their behavior was necessary ... like, to<br />
+synch with IRQF_NODELAY ("hard irq") handlers, and in other cases<br />
+where preemption would be wrong.<br /> <br /> <font color="blue"><br />
+> So can we please drill down and work out what went wrong and see if we can<br />
+> fix it all up properly?</font><br /> <br />
+That's what I thought I did.  As I summarized it in the message<br />
+with the URL given above:<br /> <font color="blue"><font color="green"><font color="darkred"><br />
+>>> Fortuntely it turns out those problems all go away if the gpiolib<br />
+>>> code uses a *raw* spinlock to guard its table lookups...<br />
+>>><br />
+>>> That's as it should be, since the only substantive changes were to<br />
+>>> grab and release a lock, do one table lookup a bit differently, and<br />
+>>> add one indirect function call ... changes which should not have<br />
+>>> any visible performance impact on per-bit codepaths, and one might<br />
+>>> expect to cost on the order of one dozen instructions.</font></font></font><br /> <br />
+At most, I think one counter-argument would be that the costs of that<br />
+preempt (and debug) code aren't "enough" to merit using raw spinlocks;<br />
+a judgement call.<br /> <br />
+But that would have ignored the fact that such bit operations shouldn't<br />
+really be preemption points.  Only the "cansleep" versions should be;<br />
+they need to work through e.g. an I2C or SPI gpio expanders.<br /> <br />
+- Dave<br /> <br />
+[1] <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'rt.wiki.kernel.org', '/index.php/RT_PREEMPT_HOWTO']);" rel="nofollow" href="http://rt.wiki.kernel.org/index.php/RT_PREEMPT_HOWTO" target="_blank">http://rt.wiki.kernel.org/index.php/RT_PREEMPT_HOWTO</a><br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_15"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_668621">  <div class="posthead"> <div id="vbseo_vhtml_16"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_668621"> <blockquote class="postcontent restore "> <!-- google_ad_section_start --><br />
+* David Brownell <david-b@pacbell.net> wrote:<br /> <font color="blue"><font color="green"><font color="darkred"><br />
+> > > I speculate that either the design has changed (without fanfare),<br />
+> > > or else that stuff is in RT kernels and has not yet gone upstream.</font><br />
+> ><br />
+> > Well whatever.  We shouldn't have to resort to caller-side party<br />
+> > tricks like this to get acceptable performance.</font><br />
+><br />
+> I'd be happy if, as originally presented, it were possible to just<br />
+> pass a raw_spinlock_t to spin_lock_irqsave() and friends.</font><br /> <br />
+that's a spinlock type abstraction of PREEMPT_RT, not of mainline. In<br />
+mainline there's basically almost never any valid reason to use a raw<br />
+spinlock - please use spinlock_t instead. Why do you want to use<br />
+raw_spinlock_t?<br /> <br />
+Ingo<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_18"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_669369">  <div class="posthead"> <div id="vbseo_vhtml_19"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_669369"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tuesday 13 November 2007, Ingo Molnar wrote:<font color="blue"><br />
+><br />
+> * David Brownell <david-b@pacbell.net> wrote:<br />
+><font color="green"><font color="darkred"><br />
+> > > > I speculate that either the design has changed (without fanfare),<br />
+> > > > or else that stuff is in RT kernels and has not yet gone upstream.<br />
+> > ><br />
+> > > Well whatever.  We shouldn't have to resort to caller-side party<br />
+> > > tricks like this to get acceptable performance.</font><br />
+> ><br />
+> > I'd be happy if, as originally presented, it were possible to just<br />
+> > pass a raw_spinlock_t to spin_lock_irqsave() and friends.</font><br />
+><br />
+> that's a spinlock type abstraction of PREEMPT_RT, not of mainline.</font><br /> <br />
+Any reason that stuff shouldn't move into mainline?<br /> <br /> <font color="blue"><br />
+> 	 Why do you want to use raw_spinlock_t?</font><br /> <br />
+Already answered elsewhere in this thread ... I'll highlight the<br />
+point that such bitops shouldn't be preemption points.<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_21"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_669631">  <div class="posthead"> <div id="vbseo_vhtml_22"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_669631"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tue, 13 Nov 2007 11:22:45 -0800 David Brownell <david-b@pacbell.net> wrote:<br /> <font color="blue"><br />
+> On Tuesday 13 November 2007, Ingo Molnar wrote:<font color="green"><br />
+> ><br />
+> > * David Brownell <david-b@pacbell.net> wrote:<br />
+> ><font color="darkred"><br />
+> > > > > I speculate that either the design has changed (without fanfare),<br />
+> > > > > or else that stuff is in RT kernels and has not yet gone upstream.<br />
+> > > ><br />
+> > > > Well whatever.  We shouldn't have to resort to caller-side party<br />
+> > > > tricks like this to get acceptable performance.<br />
+> > ><br />
+> > > I'd be happy if, as originally presented, it were possible to just<br />
+> > > pass a raw_spinlock_t to spin_lock_irqsave() and friends.</font><br />
+> ><br />
+> > that's a spinlock type abstraction of PREEMPT_RT, not of mainline.</font><br />
+><br />
+> Any reason that stuff shouldn't move into mainline?<br />
+><br />
+><font color="green"><br />
+> > 	 Why do you want to use raw_spinlock_t?</font><br />
+><br />
+> Already answered elsewhere in this thread ...</font><br /> <br />
+Can't say I really understood the answer.  I don't think we actually know<br />
+where all of this extra time is being spent?<br /> <font color="blue"><br />
+> I'll highlight the<br />
+> point that such bitops shouldn't be preemption points.</font><br /> <br />
+Disagree.  *everything* should be a preemption point.  For<br />
+internal-implementation details we do need to disable preemtion sometimes<br />
+(to prevent deadlocks and to protect per-cpu resources).  But those<br />
+preemption-off periods should be minimised.<br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_24"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_669932">  <div class="posthead"> <div id="vbseo_vhtml_25"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_669932"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Wednesday 14 November 2007 06:22, David Brownell wrote:<font color="blue"><br />
+> On Tuesday 13 November 2007, Ingo Molnar wrote:<font color="green"><br />
+> > * David Brownell <david-b@pacbell.net> wrote:<font color="darkred"><br />
+> > > > > I speculate that either the design has changed (without fanfare),<br />
+> > > > > or else that stuff is in RT kernels and has not yet gone upstream.<br />
+> > > ><br />
+> > > > Well whatever.  We shouldn't have to resort to caller-side party<br />
+> > > > tricks like this to get acceptable performance.<br />
+> > ><br />
+> > > I'd be happy if, as originally presented, it were possible to just<br />
+> > > pass a raw_spinlock_t to spin_lock_irqsave() and friends.</font><br />
+> ><br />
+> > that's a spinlock type abstraction of PREEMPT_RT, not of mainline.</font></font><br /> <br />
+Even when you're talking about the -rt tree, I suspect you really<br />
+shouldn't be using raw spinlocks, right? I mean, if you have a<br />
+timing critical operation, then you should ensure you have priorities<br />
+set correctly so that you simply don't get preempted.<br /> <br />
+By using a raw_spinlock_t, you're saying that you're more important<br />
+than anyone else (for the period of the critical section) including<br />
+processes which the user has explicitly set to a higher priority.<br /> <br />
+If you get preempted, then you should be happy, because <standard<br />
+RTOS nuclear power plant scenario> didn't occur.<br /> <br /> <font color="blue"><br />
+> Any reason that stuff shouldn't move into mainline?</font><br /> <br />
+This sort of raw_spinlock_t arms race throughout drivers/ would be<br />
+a huge reason not to move it into mainline.<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_27"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670300">  <div class="posthead"> <div id="vbseo_vhtml_28"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670300"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tuesday 13 November 2007, Andrew Morton wrote:<font color="blue"><br />
+><font color="green"><font color="darkred"><br />
+> > > **** Why do you want to use raw_spinlock_t?</font><br />
+> ><br />
+> > Already answered elsewhere in this thread ...</font><br />
+><br />
+> Can't say I really understood the answer. *I don't think we<br />
+> actually know where all of this extra time is being spent?</font><br /> <br />
+Reading that, one could think performance was the only factor.<br />
+But it isn't, and wasn't the one which really persuaded me.<br /> <br />
+And yes we do where that time went.  Although it seems that<br />
+repeating that info once again won't help...<br /> <br /> <font color="blue"><font color="green"><br />
+> > I'll highlight the<br />
+> > point that such bitops shouldn't be preemption points.</font><br />
+><br />
+> Disagree. **everything* should be a preemption point.</font><br /> <br />
+So it's wrong that <asm-generic/bitops/atomic.h> uses the<br />
+same calls to prevent *those* bitops from being prempted?<br /> <br />
+Thus, that code should switch over to normal spinlocks...<br /> <br />
+I believe that if I submitted patches to do that, there'd<br />
+be a not-so-small riot.  And the arguments would all boil<br />
+down to much the same ones applying to *these* bitops...<br /> <br /> <font color="blue"><br />
+> For internal-implementation<br />
+> details we do need to disable preemtion sometimes<br />
+> (to prevent deadlocks and to protect per-cpu resources).</font><br /> <br />
+You're certainly talking about "internal-implementation<br />
+details" in this case.  It's not like the lock is used<br />
+outside of those routines.  Or as if other implementations<br />
+would even *need* such a lock.  (Just like the IRQ table,<br />
+if the entries can't be removed and are all set up very<br />
+early, locking would be pointless.)<br /> <br /> <font color="blue"><br />
+> But those<br />
+> preemption-off periods should be minimised.</font><br /> <br />
+Like the three instructions in the "hot paths" for getting<br />
+and setting GPIO values, when using raw spinlocks ... check.<br /> <br />
+- Dave<br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_30"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670311">  <div class="posthead"> <div id="vbseo_vhtml_31"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670311"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Wednesday 14 November 2007 17:52, David Brownell wrote:<font color="blue"><br />
+> On Tuesday 13 November 2007, Andrew Morton wrote:</font><br /> <font color="blue"><font color="green"><font color="darkred"><br />
+> > > I'll highlight the<br />
+> > > point that such bitops shouldn't be preemption points.</font><br />
+> ><br />
+> > Disagree. **everything* should be a preemption point.</font><br />
+><br />
+> So it's wrong that <asm-generic/bitops/atomic.h> uses the<br />
+> same calls to prevent *those* bitops from being prempted?</font><br /> <br />
+Upstream, all spinlocks prevent preemption. But these ones<br />
+are raw locks rather than normal locks probably because that<br />
+they are trivially an innermost and correct lock. It's not<br />
+going to be very helpful to bloat it and slow it down when<br />
+debugging is turned on (atomic operations are _very_ frequent).<br /> <br />
+For -rt, who knows. They probably don't even run on parisc<br />
+or sparc so don't really care at this point.<br /> <br /> <font color="blue"><br />
+> Thus, that code should switch over to normal spinlocks...</font><br /> <br />
+For upstream, there is little reason to switch them over, and<br />
+some reasons not to.<br /> <br /> <font color="blue"><br />
+> I believe that if I submitted patches to do that, there'd<br />
+> be a not-so-small riot.  And the arguments would all boil<br />
+> down to much the same ones applying to *these* bitops...</font><br /> <br />
+I don't think you have valid reasons. Also, core/arch code has<br />
+some different considerations to driver code.<br /> <br /> <font color="blue"><font color="green"><br />
+> > For internal-implementation<br />
+> > details we do need to disable preemtion sometimes<br />
+> > (to prevent deadlocks and to protect per-cpu resources).</font><br />
+><br />
+> You're certainly talking about "internal-implementation<br />
+> details" in this case.  It's not like the lock is used<br />
+> outside of those routines.  Or as if other implementations<br />
+> would even *need* such a lock.  (Just like the IRQ table,<br />
+> if the entries can't be removed and are all set up very<br />
+> early, locking would be pointless.)</font><br /> <br />
+Internal implementation details, as in: spin lock code has to<br />
+disable preemption otherwise they deadlock; get_cpu_var() has<br />
+to disable preemption to give coherent access to the variable<br />
+etc.<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_33"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670470">  <div class="posthead"> <div id="vbseo_vhtml_34"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670470"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tuesday 13 November 2007, Nick Piggin wrote:<font color="blue"><font color="green"><font color="darkred"><br />
+> > > > I'd be happy if, as originally presented, it were possible to just<br />
+> > > > pass a raw_spinlock_t to spin_lock_irqsave() and friends.<br />
+> > ><br />
+> > > that's a spinlock type abstraction of PREEMPT_RT, not of mainline.</font></font><br />
+><br />
+> Even when you're talking about the -rt tree, I suspect you really<br />
+> shouldn't be using raw spinlocks, right?</font><br /> <br />
+That's one subject of discussion here.  I got the expected<br />
+knee-jerk responses (saying just that) -- right, ignore those<br />
+and aim for ones that look at the actual issues.<br /> <br /> <font color="blue"><br />
+> I mean, if you have a<br />
+> timing critical operation, then you should ensure you have priorities<br />
+> set correctly so that you simply don't get preempted.</font><br /> <br />
+Which is why bitops like <asm-generic/bitops/atomic.h> use<br />
+normal spinlocks.  Oh, wait, no they don't ...<br /> <br /> <br />
+Today, platform GPIO logic has no preemption points.<br /> <br />
+There are a few dozen implementations in the tree, not all<br />
+using the generic calls (yet!), none radically different.<br /> <br />
+Certainly when gpio_set_value() is inlined, it works very<br />
+much like set_bit()/clear_bit() on hardware with atomic ops.<br />
+Not a preemption point<br /> <br />
+But it often turns into a function call that needs to map<br />
+from GPIO number to GPIO bank, and then to a bitslice through<br />
+that bank's registers.  I know of only one platform which<br />
+even has any locking on those code paths(*) ... so again<br />
+those calls aren't preemption points.<br /> <br /> <font color="blue"><br />
+> By using a raw_spinlock_t, you're saying that you're more important<br />
+> than anyone else (for the period of the critical section) including<br />
+> processes which the user has explicitly set to a higher priority.</font><br /> <br />
+Nope.  Just saying that the relevant instructions (three, in the<br />
+hot path I looked at, and not a case where priority inversion<br />
+scenarios should be a concern) shouldn't be forcibly morphed into<br />
+preemption points.  Any more than other bitops were (not).<br /> <br />
+If a higher priority task needs that CPU, nothing prevents it<br />
+from being immediately descheduled.  Ditto handling a hardirq.<br /> <br />
+All this does is prevent constant and needless checking for<br />
+"do you want to preempt me now?" "now?" "now?" in "now?" the<br />
+middle "now?" of "now?" i/o "now?" loops.<br /> <br /> <font color="blue"><font color="green"><br />
+> > Any reason that stuff shouldn't move into mainline?</font><br />
+><br />
+> This sort of raw_spinlock_t arms race throughout drivers/ would be<br />
+> a huge reason not to move it into mainline.</font><br /> <br />
+This isn't driver code...<br /> <br />
+I think you've just presented an argument why that stuff<br />
+shouldn't really exist in -rt either... <img src="http://fixunix.com/images/smilies/smile.png" border="0" alt="" title="Smile" class="inlineimg" /><br /> <br />
+- Dave<br /> <br />
+(*)  Exception, arch/arm/plat-omap/gpio.c uses spinlocks.<br />
+Maybe I should say "misuses"; ISTR getting various<br />
+lockdep complaints about the same spinlock being used<br />
+both from IRQ and non-IRQ contexts.  In some common<br />
+cases that lock could probably be eliminated, but<br />
+if you look at the code you'll know why nobody's much<br />
+wanted to clean it up.<br /> <br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_36"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670471">  <div class="posthead"> <div id="vbseo_vhtml_37"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670471"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tuesday 13 November 2007, Nick Piggin wrote:<font color="blue"><br />
+> On Wednesday 14 November 2007 17:52, David Brownell wrote:<font color="green"><br />
+> > On Tuesday 13 November 2007, Andrew Morton wrote:</font><br />
+><font color="green"><font color="darkred"><br />
+> > > > I'll highlight the<br />
+> > > > point that such bitops shouldn't be preemption points.<br />
+> > ><br />
+> > > Disagree. **everything* should be a preemption point.</font><br />
+> ><br />
+> > So it's wrong that <asm-generic/bitops/atomic.h> uses the<br />
+> > same calls to prevent *those* bitops from being prempted?</font><br />
+><br />
+> Upstream, all spinlocks prevent preemption.</font><br /> <br />
+I chose my wording carefully though.  A preemption point is<br />
+more than just a small region where preemption isn't allowed.<br /> <br />
+It's one of those where preemption is *INVITED* ...<br /> <br />
+Now, in the RT case, I believe the rationale for inviting<br />
+preemption when dropping a lock is largely related to the<br />
+way priority inversion is handled.  When lock contention can<br />
+block higher priority activities, dropping the lock must<br />
+be able to trigger the relevant activity switch.<br /> <br />
+.... and the raw spinlocks don't support that machinery,<br />
+while "normal" spinlocks become inversion-aware mutexes.<br /> <br /> <font color="blue"><br />
+> But these ones<br />
+> are raw locks rather than normal locks probably because that<br />
+> they are trivially an innermost and correct lock.</font><br /> <br />
+As in the $SUBJECT case, I'd say.<br /> <br />
+Although another point is related to "trivial":  the data<br />
+is being protected through an operation too trivial to be<br />
+worth paying for any of that priority logic.<br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_39"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670480">  <div class="posthead"> <div id="vbseo_vhtml_40"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670480"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Wednesday 14 November 2007 19:37, David Brownell wrote:<font color="blue"><br />
+> On Tuesday 13 November 2007, Nick Piggin wrote:</font><br /> <font color="blue"><font color="green"><br />
+> > Upstream, all spinlocks prevent preemption.</font><br />
+><br />
+> I chose my wording carefully though.  A preemption point is<br />
+> more than just a small region where preemption isn't allowed.<br />
+><br />
+> It's one of those where preemption is *INVITED* ...</font><br /> <br />
+With CONFIG_PREEMPT upstream, that's exactly the same (unless<br />
+you're considering preempt breaking points, which you don't<br />
+seem t obe).<br /> <br /> <font color="blue"><br />
+> Now, in the RT case, I believe the rationale for inviting<br />
+> preemption when dropping a lock is largely related to the<br />
+> way priority inversion is handled.  When lock contention can<br />
+> block higher priority activities, dropping the lock must<br />
+> be able to trigger the relevant activity switch.</font><br /> <br />
+There is no specific inviting of preemption. The locks are<br />
+preemptible -- they can be preempted even while being *held*<br /> <br /> <font color="blue"><br />
+> ... and the raw spinlocks don't support that machinery,<br />
+> while "normal" spinlocks become inversion-aware mutexes.<br />
+><font color="green"><br />
+> > But these ones<br />
+> > are raw locks rather than normal locks probably because that<br />
+> > they are trivially an innermost and correct lock.</font><br />
+><br />
+> As in the $SUBJECT case, I'd say.<br />
+><br />
+> Although another point is related to "trivial":  the data<br />
+> is being protected through an operation too trivial to be<br />
+> worth paying for any of that priority logic.</font><br /> <br />
+A driver shouldn't get to decide that, IMO. And if there is<br />
+some policy in the -rt tree allowing these decisions, then<br />
+it's exactly the kind of thing we don't want upsream.<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_42"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670484">  <div class="posthead"> <div id="vbseo_vhtml_43"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670484"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Wednesday 14 November 2007 19:20, David Brownell wrote:<font color="blue"><br />
+> On Tuesday 13 November 2007, Nick Piggin wrote:</font><br /> <font color="blue"><font color="green"><br />
+> > I mean, if you have a<br />
+> > timing critical operation, then you should ensure you have priorities<br />
+> > set correctly so that you simply don't get preempted.</font><br />
+><br />
+> Which is why bitops like <asm-generic/bitops/atomic.h> use<br />
+> normal spinlocks.  Oh, wait, no they don't ...</font><br /> <br />
+No it isn't. It's nothing to do with that because upstream raw<br />
+spinlocks disable preemption as well; the reason for using raw<br />
+spinlocks in atomic.h is completely different.<br /> <br />
+Anyway, this whole line of argument is flawed. Even if the atomic.h<br />
+code is crap, that doesn't give any license to introduce more bad<br />
+code.<br /> <br /> <font color="blue"><font color="green"><br />
+> > By using a raw_spinlock_t, you're saying that you're more important<br />
+> > than anyone else (for the period of the critical section) including<br />
+> > processes which the user has explicitly set to a higher priority.</font><br />
+><br />
+> Nope.  Just saying that the relevant instructions (three, in the<br />
+> hot path I looked at, and not a case where priority inversion<br />
+> scenarios should be a concern) shouldn't be forcibly morphed into<br />
+> preemption points.  Any more than other bitops were (not).</font><br /> <br />
+Don't raw_spinlock_t's quite explictly disallow preemption in the<br />
+critical section? Eg. as opposed to spinlock_t, which does not, in<br />
+-rt.<br /> <br /> <font color="blue"><br />
+> If a higher priority task needs that CPU, nothing prevents it<br />
+> from being immediately descheduled.  Ditto handling a hardirq.<br />
+><br />
+> All this does is prevent constant and needless checking for<br />
+> "do you want to preempt me now?" "now?" "now?" in "now?" the<br />
+> middle "now?" of "now?" i/o "now?" loops.</font><br /> <br />
+Actually that's wrong. By disabling preemption, you have to<br />
+explicitly check whether you should be preempted when you enable<br />
+it again. If you don't disable preemption then you don't have to<br />
+check anything -- you'll simply be preempted by asynchronous<br />
+events.<br /> <font color="blue"><font color="green"><font color="darkred"><br />
+> > > Any reason that stuff shouldn't move into mainline?</font><br />
+> ><br />
+> > This sort of raw_spinlock_t arms race throughout drivers/ would be<br />
+> > a huge reason not to move it into mainline.</font><br />
+><br />
+> This isn't driver code...</font><br /> <br />
+Semantics. It's not something like the scheduler or interrupt handler<br />
+or something that might have real reasons to use raw locks.<br /> <br /> <font color="blue"><br />
+> I think you've just presented an argument why that stuff<br />
+> shouldn't really exist in -rt either... <img src="http://fixunix.com/images/smilies/smile.png" border="0" alt="" title="Smile" class="inlineimg" /></font><br /> <br />
+Anyway, I'm not going to argue about -rt specific stuff any longer.<br />
+Whatever. It shouldn't go upstream like this though.<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_45"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670491">  <div class="posthead"> <div id="vbseo_vhtml_46"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670491"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Wed, 14 Nov 2007 00:37:57 -0800<br />
+David Brownell <david-b@pacbell.net> wrote:<br /> <font color="blue"><br />
+> Although another point is related to "trivial":  the data<br />
+> is being protected through an operation too trivial to be<br />
+> worth paying for any of that priority logic.</font><br /> <br />
+But isn't there any way we can remove the lock from the fast path<br />
+altogether? What is it really protecting?<br /> <br />
+Since this is the code that runs under the lock (excluding the "extra<br />
+checks" case):<br /> <br />
++static inline struct gpio_chip *gpio_to_chip(unsigned gpio)<br />
++{<br />
++	return chips[gpio / ARCH_GPIOS_PER_CHIP];<br />
++}<br /> <br />
+I'd say it protects against chips being removed in the middle of the<br />
+operation. However, this comment says that chips cannot be removed<br />
+while any gpio on it is requested:<br /> <br />
++/* gpio_lock protects the table of chips and to gpio_chip->requested.<br />
++ * While any gpio is requested, its gpio_chip is not removable.  It's<br />
++ * a raw spinlock to ensure safe access from hardirq contexts, and to<br />
++ * shrink bitbang overhead:  per-bit preemption would be very wrong.<br />
++ */<br /> <br />
+And since we drop the lock before calling the actual get/set bit<br />
+operation, we would be screwed anyway if the chip was removed during<br />
+the call to __gpio_set_value(). So what does the lock really buy us?<br /> <br />
+Håvard<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_48"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670496">  <div class="posthead"> <div id="vbseo_vhtml_49"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670496"> <blockquote class="postcontent restore "> <!-- google_ad_section_start --><br />
+* David Brownell <david-b@pacbell.net> wrote:<br /> <font color="blue"><font color="green"><br />
+> > 	 Why do you want to use raw_spinlock_t?</font><br />
+><br />
+> Already answered elsewhere in this thread ... I'll highlight the point<br />
+> that such bitops shouldn't be preemption points.</font><br /> <br />
+raw_spinlock_t is a spinlock-internal implementation detail in the<br />
+upstream kernel. You should _not_ be using it. The PREEMPT_RT<br />
+raw_spinlock_t markings will move upstream in the future together with<br />
+that feature, not piecemail wise with other patches. In other words:<br />
+raw_spinlock_t in PREEMPT_RT != raw_spinlock_t in the upstream kernel.<br />
+(and dont be worried, any necessary raw_spinlock_t annotations _will_<br />
+move upstream together with PREEMPT_RT, once that feature is being<br />
+merged, so your code is not missing out on anything.)<br /> <br />
+The only code that should use raw_spinlock_t in the upstream kernel is<br />
+the spinlock code and occasionally some debugging code. (If you still<br />
+see any other strong reasons for it then please state it in simple,<br />
+standalone terms without depending on context - your reasons were not<br />
+clear to me so far so either me or you are confused about something and<br />
+this is probably just a matter of communication.)<br /> <br />
+Ingo<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_51"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_670740">  <div class="posthead"> <div id="vbseo_vhtml_52"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_670740"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Mon, 12 Nov 2007, David Brownell wrote:<font color="blue"><font color="green"><br />
+> > I'm still trying to understand what you've observed here.  Is it the case<br />
+> > that a single gpio operation went from 6.4 up to 11.2 usecs?</font><br />
+><br />
+> That was a single bitbanged I2C bit transfer, with embedded udelay()s.<br />
+> I believe that was four gpio operations, as summarized at the end of<br />
+> that email above.  Enabling preempt + debug increased the cost of<br />
+> each GPIO call from whatever it was (reasonable) by 1.2 usecs.</font><br /> <br />
+This raw lock change is just pampering over the design problem of the<br />
+gpio lib:<br /> <br />
+There is no need to check for every single access to a GPIO pin,<br />
+whether the pin has a valid number and the chip, which provides access<br />
+to the pin, is still registered.<br /> <br />
+Each driver, which wants to access a pin, needs to make sure that<br /> <br />
+- the pin is available<br />
+- the pin is associated to this driver<br />
+- the chip reference count is incremented<br /> <br />
+_before_ it starts to do anything with the pin. Once this is done the<br />
+access to the pin is completely lock free except for the protection of<br />
+the chip hardware itself.<br /> <br />
+What you really need is a different API to request and free the access<br />
+to a particular pin like:<br /> <br />
+struct gpio_desc {<br />
+struct gpio_chip *chip;<br />
+int pinoffset;<br />
+};<br /> <br />
+int gpio_request_pin(int nr, struct gpio_desc *desc);<br />
+void gpio_release_pin(struct gpio_desc *desc);<br /> <br />
+where the description structure is caller provided to avoid static<br />
+allocation overhead for a large number of unused gpios.<br /> <br />
+The modification functions just use the description to access the pin<br />
+instead of the number and the per access lookup/locking.<br /> <br />
+The protection of the chip list can be converted to a mutex and<br />
+does not need to be a spinlock at all.<br /> <br />
+Thanks,<br /> <br />
+tglx<br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_54"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_672312">  <div class="posthead"> <div id="vbseo_vhtml_55"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_672312"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tuesday 13 November 2007, Nick Piggin wrote:<font color="blue"><font color="green"><font color="darkred"><br />
+> > > But these ones<br />
+> > > are raw locks rather than normal locks probably because that<br />
+> > > they are trivially an innermost and correct lock.</font><br />
+> ><br />
+> > As in the $SUBJECT case, I'd say.<br />
+> ><br />
+> > Although another point is related to "trivial": *the data<br />
+> > is being protected through an operation too trivial to be<br />
+> > worth paying for any of that priority logic.</font><br />
+><br />
+> A driver shouldn't get to decide that, IMO.</font><br /> <br />
+Not that I was talking about driver code...<br /> <br /> <font color="blue"><br />
+> And if there is<br />
+> some policy in the -rt tree allowing these decisions, then<br />
+> it's exactly the kind of thing we don't want upsream.</font><br /> <br />
+Making raw spinlocks available allows those decisions...<br /> <br />
+On the other hand, I can't see things working sanely<br />
+without them being available.  The problem seems to be<br />
+the usual one that crops up whenever anyone tries to<br />
+create a "bright line" decision algorithm in areas that<br />
+need flexibility.  Any "bright line" rule will lead to<br />
+wrong results.<br /> <br />
+- Dave<br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_57"></div> </div> <hr /> </li> <li class="postbitlegacy postbitim postcontainer" id="post_672315">  <div class="posthead"> <div id="vbseo_vhtml_58"></div> </div> <div class="postdetails"> <div class="userinfo"> <div id="vbseo_vhtml_2"></div> </div> <div class="postbody"> <div class="postrow"> <h2 class="title icon"> <!-- google_ad_section_start -->Re: [patch 2.6.24-rc2 1/3] generic gpio -- gpio_chip support<!-- google_ad_section_end --> </h2> <div class="content"> <div id="post_message_672315"> <blockquote class="postcontent restore "> <!-- google_ad_section_start -->On Tuesday 13 November 2007, Nick Piggin wrote:<font color="blue"><font color="green"><br />
+> > All this does is prevent constant and needless checking for<br />
+> > "do you want to preempt me now?" "now?" "now?" in "now?" the<br />
+> > middle "now?" of "now?" i/o "now?" loops.</font><br />
+><br />
+> Actually that's wrong.</font><br /> <br />
+Certainly it's right for the mainstream kernel.  Dropping a<br />
+lock (other than a raw spinlock) does that checking; when a<br />
+loop needs to acquire then drop such a lock, that's exactly<br />
+what's going on.<br /> <br />
+And in the RT kernel, it's got to do the same thing ...<br />
+because dropping that lock may mean that a higher priority<br />
+task should immediately run and grab the lock.<br /> <br />
+-<br />
+To unsubscribe from this list: send the line "unsubscribe linux-kernel" in<br />
+the body of a message to <a href="mailto:majordomo@vger.kernel.org">majordomo@vger.kernel.org</a><br />
+More majordomo info at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'vger.kernel.org', '/majordomo-info.html']);" rel="nofollow" href="http://vger.kernel.org/majordomo-info.html" target="_blank">http://vger.kernel.org/majordomo-info.html</a><br />
+Please read the FAQ at  <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.tux.org', '/lkml/']);" rel="nofollow" href="http://www.tux.org/lkml/" target="_blank">http://www.tux.org/lkml/</a><br /> <!-- google_ad_section_end --> </blockquote> </div> </div> </div> <div class="cleardiv"></div> </div> </div> <div class="postfoot"> <div id="vbseo_vhtml_60"></div> </div> <hr /> </li> </ol> <div class="separator"></div> <div class="postlistfoot"> </div> </div> <div id="below_postlist" class="noinlinemod below_postlist"> <a rel="nofollow" href="http://fixunix.com/newreply.php?p=672315&amp;noquote=1" 
+			class="newcontent_textcontrol" id="newreplylink_bottom"
+			><span>+</span> Reply to Thread</a> <div id="pagination_bottom" class="pagination_bottom"> <form action="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" method="get" class="pagination popupmenu nohovermenu"> <input type="hidden" name="t" value="249519" /><input type="hidden" name="s" value="a3a21c93cbc0e90f79918a5fcef9227c" /> <span><a href="javascript://" class="popupctrl">Page 1 of 2</a></span> <span class="selected"><a href="javascript://" title="Results 1 to 20 of 33">1</a></span> <span><a href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" title="Show results 21 to 33 of 33">2</a></span> <span class="prev_next"><a rel="next" href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" title="Next Page - Results 21 to 33 of 33"><img src="http://fixunix.com/images/pagination/next-right.png" alt="Next" /></a></span> <span class="first_last"><a href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support-2.html" title="Last Page - Results 21 to 33 of 33">Last<img src="http://fixunix.com/images/pagination/last-right.png" alt="Last" /></a></span> <ul class="popupbody popuphover"> <li class="formsubmit jumptopage"><label>Jump to page: <input type="text" name="page" size="4" /></label> <input type="submit" class="button" value="Go" /></li> </ul> </form> </div> </div>  <div class="navlinks"> <strong>&laquo;</strong> <a href="http://fixunix.com/kernel/251632-%5Bpatch-00-16%5D-2-6-23-stable-review-network-driver-changes.html" >[patch 00/16] 2.6.23-stable review, network driver changes</a>
+	|
+	<a href="http://fixunix.com/kernel/251852-%5Bgit-pull%5D-i2c-fixes-2-6-24-a.html" >[GIT PULL] i2c fixes for 2.6.24</a> <strong>&raquo;</strong> </div>  <div id="thread_info" class="thread_info block"> </div> <div id="ad_global_above_footer"> <div align="center">  <script type='text/javascript'>
+GA_googleFillSlot("FixUnix-Bottom");
+</script> </div> </div> <div id="footer" class="floatcontainer footer"> <form action="http://fixunix.com/forum.php" method="get" id="footer_select" class="footer_select"> </form> <ul id="footer_links" class="footer_links"> <li><a href="mailto:webmaster@fixunix.com" rel="nofollow" accesskey="9">Contact Us</a></li> <li><a rel="nofollow" href="http://fixunix.com/">Unix Linux Forum</a></li> <li><a rel="nofollow" href="http://fixunix.com/privacy_policy.php">Privacy Statement</a></li> <li><a rel="nofollow" href="http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#top" onclick="document.location.hash='top'; return false;">Top</a></li> </ul> <script type="text/javascript"> <!--
+		// Main vBulletin Javascript Initialization
+		vBulletin_init();
+	//--> </script> </div> </div>  <div class="below_body"> <div id="footer_time" class="shade footer_time">All times are GMT. The time now is <span class="time">08:11 AM</span>.</div> <div id="footer_copyright" class="shade footer_copyright"> 
+	Powered by <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'www.vbulletin.com', '']);" rel="nofollow" href="http://www.vbulletin.com" id="vbulletinlink">vBulletin&trade;</a> Version 4.1.3 <br />Copyright &copy; 2015 vBulletin Solutions, Inc. All rights reserved. 
+	
+<br /><!-- google_ad_section_start(weight=ignore) -->Content Relevant URLs by vBSEO 3.6.0 &copy;2011, Crawlability, Inc.<!-- google_ad_section_end --> </div> <div id="footer_morecopyright" class="shade footer_morecopyright">  
+	Maintained by <a onclick="_gaq.push(['_trackEvent', 'Outgoing', 'infnx.com', '']);" href="http://infnx.com">Infnx</a> </div> </div> 
+<script type="text/javascript">
+//<![CDATA[
+
+var vbseo_jshtml = new Array();
+vbseo_jshtml[0] = "<ol> </ol>";
+vbseo_jshtml[1] = " <span class=\"postdate old\"> <span class=\"date\">11-09-2007&nbsp;<span class=\"time\">08:00 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post663862\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post663862\" class=\"postcounter\">#1</a><a id=\"postcount663862\" name=\"1\"></a> </span> ";
+vbseo_jshtml[2] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[3] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_663862\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_663862\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=663862\" rel=\"nofollow\"><img id=\"quoteimg_663862\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[4] = " <span class=\"postdate old\"> <span class=\"date\">11-12-2007&nbsp;<span class=\"time\">09:40 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post667958\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post667958\" class=\"postcounter\">#2</a><a id=\"postcount667958\" name=\"2\"></a> </span> ";
+vbseo_jshtml[5] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[6] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_667958\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_667958\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=667958\" rel=\"nofollow\"><img id=\"quoteimg_667958\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[7] = " <span class=\"postdate old\"> <span class=\"date\">11-12-2007&nbsp;<span class=\"time\">10:40 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post667973\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post667973\" class=\"postcounter\">#3</a><a id=\"postcount667973\" name=\"3\"></a> </span> ";
+vbseo_jshtml[8] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[9] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_667973\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_667973\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=667973\" rel=\"nofollow\"><img id=\"quoteimg_667973\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[10] = " <span class=\"postdate old\"> <span class=\"date\">11-12-2007&nbsp;<span class=\"time\">11:30 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post668174\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post668174\" class=\"postcounter\">#4</a><a id=\"postcount668174\" name=\"4\"></a> </span> ";
+vbseo_jshtml[11] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[12] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_668174\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_668174\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=668174\" rel=\"nofollow\"><img id=\"quoteimg_668174\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[13] = " <span class=\"postdate old\"> <span class=\"date\">11-13-2007&nbsp;<span class=\"time\">01:30 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post668212\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post668212\" class=\"postcounter\">#5</a><a id=\"postcount668212\" name=\"5\"></a> </span> ";
+vbseo_jshtml[14] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[15] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_668212\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_668212\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=668212\" rel=\"nofollow\"><img id=\"quoteimg_668212\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[16] = " <span class=\"postdate old\"> <span class=\"date\">11-13-2007&nbsp;<span class=\"time\">09:40 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post668621\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post668621\" class=\"postcounter\">#6</a><a id=\"postcount668621\" name=\"6\"></a> </span> ";
+vbseo_jshtml[17] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[18] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_668621\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_668621\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=668621\" rel=\"nofollow\"><img id=\"quoteimg_668621\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[19] = " <span class=\"postdate old\"> <span class=\"date\">11-13-2007&nbsp;<span class=\"time\">07:30 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post669369\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post669369\" class=\"postcounter\">#7</a><a id=\"postcount669369\" name=\"7\"></a> </span> ";
+vbseo_jshtml[20] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[21] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_669369\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_669369\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=669369\" rel=\"nofollow\"><img id=\"quoteimg_669369\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[22] = " <span class=\"postdate old\"> <span class=\"date\">11-13-2007&nbsp;<span class=\"time\">08:50 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post669631\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post669631\" class=\"postcounter\">#8</a><a id=\"postcount669631\" name=\"8\"></a> </span> ";
+vbseo_jshtml[23] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[24] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_669631\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_669631\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=669631\" rel=\"nofollow\"><img id=\"quoteimg_669631\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[25] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">12:30 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post669932\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post669932\" class=\"postcounter\">#9</a><a id=\"postcount669932\" name=\"9\"></a> </span> ";
+vbseo_jshtml[26] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[27] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_669932\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_669932\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=669932\" rel=\"nofollow\"><img id=\"quoteimg_669932\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[28] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">07:10 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670300\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670300\" class=\"postcounter\">#10</a><a id=\"postcount670300\" name=\"10\"></a> </span> ";
+vbseo_jshtml[29] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[30] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670300\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670300\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670300\" rel=\"nofollow\"><img id=\"quoteimg_670300\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[31] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">07:50 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670311\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670311\" class=\"postcounter\">#11</a><a id=\"postcount670311\" name=\"11\"></a> </span> ";
+vbseo_jshtml[32] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[33] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670311\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670311\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670311\" rel=\"nofollow\"><img id=\"quoteimg_670311\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[34] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">08:40 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670470\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670470\" class=\"postcounter\">#12</a><a id=\"postcount670470\" name=\"12\"></a> </span> ";
+vbseo_jshtml[35] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[36] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670470\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670470\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670470\" rel=\"nofollow\"><img id=\"quoteimg_670470\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[37] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">08:40 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670471\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670471\" class=\"postcounter\">#13</a><a id=\"postcount670471\" name=\"13\"></a> </span> ";
+vbseo_jshtml[38] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[39] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670471\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670471\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670471\" rel=\"nofollow\"><img id=\"quoteimg_670471\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[40] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">09:20 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670480\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670480\" class=\"postcounter\">#14</a><a id=\"postcount670480\" name=\"14\"></a> </span> ";
+vbseo_jshtml[41] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[42] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670480\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670480\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670480\" rel=\"nofollow\"><img id=\"quoteimg_670480\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[43] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">09:30 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670484\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670484\" class=\"postcounter\">#15</a><a id=\"postcount670484\" name=\"15\"></a> </span> ";
+vbseo_jshtml[44] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[45] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670484\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670484\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670484\" rel=\"nofollow\"><img id=\"quoteimg_670484\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[46] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">10:00 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670491\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670491\" class=\"postcounter\">#16</a><a id=\"postcount670491\" name=\"16\"></a> </span> ";
+vbseo_jshtml[47] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[48] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670491\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670491\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670491\" rel=\"nofollow\"><img id=\"quoteimg_670491\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[49] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">10:10 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670496\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670496\" class=\"postcounter\">#17</a><a id=\"postcount670496\" name=\"17\"></a> </span> ";
+vbseo_jshtml[50] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[51] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670496\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670496\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670496\" rel=\"nofollow\"><img id=\"quoteimg_670496\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[52] = " <span class=\"postdate old\"> <span class=\"date\">11-14-2007&nbsp;<span class=\"time\">12:20 PM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post670740\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post670740\" class=\"postcounter\">#18</a><a id=\"postcount670740\" name=\"18\"></a> </span> ";
+vbseo_jshtml[53] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[54] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_670740\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_670740\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=670740\" rel=\"nofollow\"><img id=\"quoteimg_670740\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[55] = " <span class=\"postdate old\"> <span class=\"date\">11-15-2007&nbsp;<span class=\"time\">07:20 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post672312\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post672312\" class=\"postcounter\">#19</a><a id=\"postcount672312\" name=\"19\"></a> </span> ";
+vbseo_jshtml[56] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[57] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_672312\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_672312\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=672312\" rel=\"nofollow\"><img id=\"quoteimg_672312\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+vbseo_jshtml[58] = " <span class=\"postdate old\"> <span class=\"date\">11-15-2007&nbsp;<span class=\"time\">07:20 AM</span></span> </span> <span class=\"nodecontrols\"> <a name=\"post672315\" href=\"http://fixunix.com/kernel/249519-%5Bpatch-2-6-24-rc2-1-3%5D-generic-gpio-gpio_chip-support.html#post672315\" class=\"postcounter\">#20</a><a id=\"postcount672315\" name=\"20\"></a> </span> ";
+vbseo_jshtml[59] = " <div class=\"username_container\"> <div class=\"popupmenu memberaction\"> <a rel=\"nofollow\" class=\"username offline \" href=\"http://fixunix.com/members/unix.html\" title=\"unix is offline\"><strong><!-- google_ad_section_start(weight=ignore) -->unix<!-- google_ad_section_end --></strong></a> </div> <img class=\"inlineimg onlinestatus\" src=\"http://fixunix.com/images/statusicon/user-offline.png\" alt=\"unix is offline\" border=\"0\" /> </div> <span class=\"usertitle\">				Junior Member			</span> <hr /> <dl class=\"userinfo_extra\"> <dt>Join Date</dt> <dd>Sep 2009</dd> <dt>Posts</dt> <dd>0</dd> </dl> <div class=\"imlinks\"> </div> ";
+vbseo_jshtml[60] = "  <div class=\"textcontrols floatcontainer\"> <span class=\"postcontrols\"> <img style=\"display:none\" id=\"progress_672315\" src=\"http://fixunix.com/images/misc/progress.gif\" alt=\"\" /> <a id=\"qrwq_672315\" class=\"newreply\" href=\"http://fixunix.com/newreply.php?do=newreply&amp;p=672315\" rel=\"nofollow\"><img id=\"quoteimg_672315\" src=\"http://fixunix.com/clear.gif\" alt=\"Reply With Quote\" />  Reply With Quote</a> </span> <span class=\"postlinking\"> </span>  </div> ";
+
+for(var vi=0;vi<vbseo_jshtml.length;vi++)
+if(fetch_object("vbseo_vhtml_"+vi))fetch_object("vbseo_vhtml_"+vi).innerHTML = vbseo_jshtml[vi];
+
+window.orig_onload = window.onload;
+window.onload = function() {
+var cpost=document.location.hash.substring(1);var cpost2='';if(cpost){ var ispost=cpost.substring(0,4)=='post';if(ispost)cpost2='post_'+cpost.substring(4);if((cobj = fetch_object(cpost))||(cobj = fetch_object(cpost2))){cobj.scrollIntoView(true);}else if(ispost){cpostno = cpost.substring(4,cpost.length);if(parseInt(cpostno)>0){location.replace('http://fixunix.com/showthread.php?p='+cpostno);};} }
+
+if(typeof window.orig_onload == "function") window.orig_onload();
+}
+
+//]]>
+</script>
+</body> </html> 

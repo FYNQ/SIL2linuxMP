@@ -1,0 +1,87 @@
+
+Part 1 DLC tailoring impact on part 1 General requirements - Overview
+
+Author: Nicholas Mc Guire
+Review: 
+Date: February 6 2016
+Expires: 000
+Keywords: process design, impact analysis
+Status: initial draft
+Phase: investigation
+Ref: 61508-1
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+This is a very course grain assessment of impact that the route 3S approach
+is having on -1. The information here is more planing information than
+relevant for users of SIL2LinuxMP - it is thus left in an informal
+note file
+
+Route change level mapping of part 1 focussed on the objectives.
+
+High 7.2 Concept 
+         * Use-Case - resources and configuration constraints
+         * DRMs - dynamic/behavioral constraints
+Low  7.3 Scope 
+         * Boundary -> Use-Case -> generic element subset
+           => SRS
+         * Scope of hazard analysis on gneric element subset with 
+           Use-Case/DRM as inputs
+Low  7.4 [Generic] Hazard and risk analysis
+         * Define set of generic hazards/hazardous events being addressed
+         * Generic hazard cause analysis
+         * Qualitative risk assessment on determined hazards based on the
+           predetermined target SIL Level \footnote{This will by definition by
+           incomplete and will need to be addressed in the context of any 
+           specific deplyment of SIL2LinuxMP}
+low  7.5 Overall safety requirements
+         * Generic safety functional requirements specification
+         * Globally bounded SIL/SC by SIL2/SC2
+High 7.6 Overall safety requirements allocation
+         * Per element allocation of safety functional requirements bounded
+           by SIL2/SC2
+         * Per element pre-specified upper SIL/SC bondary of SIL2/SC2
+High 7.7 Overall operation and maintenance planning
+         * Maintenance requirements for generic elements/services in a
+           specified agregation.
+           - monitoring demands (see also SRS COTS requirements)
+           - upgrade strategy/element replacement procedures (largely open!)
+         * Incident response 
+TODO: Maintenance really needs to go onto the agenda on March 8/9 !
+High 7.8 Overall safety validation planning     
+         * Validation planing for specific agregation of generic elemens 
+           with respect to the Use-Case/DRM
+         * Validation planing requirements (as far as they are known) for
+           the generic deployment of element (assurance of pre-existing
+           element procedures) -> ATCE 
+         * Validation planing of SIL2LinuxMP r
+High 7.9 Overall installation and commissioning planning
+         * Deployment of agregated generic elements
+         * Validation and isntalation constraints for agregated generic
+           elements
+Mid   7.10 E/E/PE system safety requirements specification
+         * Specification of generic safety functional requirements based on 
+           Use-Case/DRM and the defined agregate of generic elements.
+         * {re-specified upper SIL/SC bondary of SIL2/SC2
+High 7.11 E/E/PE safety-related systems - realisation
+         * Route $3_S$ assessment of non-conformant development per element
+         * T1/T2/T3 Tools qualification complying to 61508-3 7.4.4
+Drop 7.12 Other risk reduction measures - specification and realisation
+Drop 7.13 Overall installation and commissioning
+         * Addressed partially by consideration in the safety manual 
+           but essentially not in scope
+         * The information for this phase though must be available so that
+           SIL2LinuxMP based systems actually can be deployed !
+           -> element safety manual
+Mid  7.14 Overall safety validation
+         * Validation of conformance to element specifiations
+         * Validation of conformance to agregated element specifications 
+High 7.15 Overall operation, maintenance and repair 
+         * Monitoring of generic components under consideration of specific
+           dependencies
+         * At a formal level maintenance and repair is de-scoped as software
+           is never maintained but always a modification.
+Drop 7.16 Overall modification and retrofit (not in scope)
+Drop 7.17 Decommissioning or disposal (NA)
+         

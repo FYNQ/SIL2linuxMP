@@ -1,0 +1,37 @@
+SPI_daisy_chain_potential
+
+Author: Lucas Boehm
+Review: 
+Date: 26.06.2017
+Expires: 
+Keywords: spi, topology, daisy chain, potential
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 7
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+#One central device (Master) which controls all slave devices
+	No communication without the Master possible
+
+
+#SPI has different datalines for sending and receiving information of the slaves.
+	MOSI and MISO-> Master generates information on MOSI and Slave sends back 
+	the Information on MISO.
+
+	No conflicts on datalines.
+	Line breaks of one line can be detected. 
+	SPI master could detect whether a slave exists
+
+#NO address decoding -> all depends on H/L Level of GPIO pins
+
+
+#NO ack mechanism to confirm receipt of data and no flow control
+
+
+#NO defined protocol each device can differ from dataword length LSB MSB.
+	Maybe we can use them as some "independence" 
+
+
+

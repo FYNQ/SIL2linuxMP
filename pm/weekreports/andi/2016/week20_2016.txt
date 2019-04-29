@@ -1,0 +1,44 @@
+16.05.: Buidling up sub-rack for certfarm 
+
+17.05.:
+	remove pdfs from repository and add a rule that assures that pdfs can
+        only be added in very specific places (literature, datasheets, etc.).
+
+	Buidling up sub-rack for certfarm 
+
+
+18.05.: Session @Bullendorf
+
+19.05.:
+	Build up certfarm sub-rack -- Summary of what was achieved this week:
+		- only one power-supply for the whole subrack
+		  (+ a row of USB-connectors for power supply)
+		- Relais card for reboot of boards + first shot at management util
+		- setting up the server (NFS, munin, etc.)
+		- get DB4SIL2 running on all boards and see if everything fits
+		  together.
+
+20.05.:
+	Developed a strategy for how data from different DB4SIL2 sources can
+	be merged:
+
+	1> Use the hash as file name for unique traces (instead of timestamp)
+	2> Add the hash of the unique trace to the end of the meta-data files
+	3> Add the hostname as prefix to each meta-data file
+	4> No longer build-up unique-lists (this is replaced by 2> as now the
+	   hash of the unique trace is in the meta-data)
+
+	This way merging is trivial -- its basically just an rsync from each
+	source.
+	The only downside I currently see is that the unique-lists need to
+	be built-up later. But that is simple and should be necessary very
+	rarely.
+
+	Already started to implement the necessary changes for this merge
+	strategy and did a few simple examples.
+
+21.05.:
+
+	Started a first round of code-cleanups using pylint to check the
+	coding-style.
+

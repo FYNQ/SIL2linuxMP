@@ -1,0 +1,128 @@
+
+7.X E/E/PE safety-related software element selection
+
+7.X.1 Objectives
+
+7.X.1.1
+The first objective of the requirements of this subclause is to ensure that
+elements selected to satisfy the E/E/PE system requirements 
+(comprising the specification for the E/E/PE system safety functions 
+requirements and the specification for the bounded E/E/PE system safety 
+integrity requirements) conform to system safety requirements.
+
+7.X.1.2
+The second objective of the requirements of this subclause is to ensure
+that software element selection results in a coherent set.
+
+NOTE: coherent refering here to all forms of compatibility including
+      tools compatibility.
+
+
+7.X.2 Requirements 
+
+7.X.2.1 The E/E/PE element requirements specification shall be
+derived from the allocation of safety requirements specified in 7.6 together
+with all relevant information related to the intended application. 
+This information shall be made available to the E/E/PE safety-related system
+developer.
+
+7.X.2.2 The E/E/PE element selection shall form a consistent set with
+respect to their dependencies.
+
+NOTE: dependencies refere to both direct technical dependencies (e.g.
+      libraries/library versions) as well as indirect dependencies (language
+      tools, design assuptions)
+
+7.X.2.2 The E/E/PE element requirements specification shall contain
+requirements for the supported safety functions and the bounds on their 
+associated safety integrity levels.
+
+7.X.2.3 The E/E/PE element requirements specification, along with any 
+assumptions, known constraints and element dependencies, shall be made
+available to the developer of the E/E/PE safety-related system.
+
+7.X.2.4 The E/E/PE element requirements specification shall be expressed 
+and structured in such a way that it
+
+a) is clear, precise, unambiguous, verifiable, testable, maintainable and
+   feasible;
+b) is written, or provides references, to aid comprehension by those who 
+   are likely to utilise the information at any stage of the E/E/PE system 
+   safety lifecycle;
+c) is expressed in natural or formal language and/or logic, sequence or
+   cause and effect diagrams that define the included overall functions.
+d) additionally explicitly designates any safety functions with each safety
+   function being individually defined including specific
+   limitations/constraints or the absences of these.
+
+NOTE: e.g. if the specification for fun() is referenced but constraint in
+      the case of fun() being used to support a safet-related function are
+      being assumed.
+
+7.X.2.5 The specification of the E/E/PE element shall contain the 
+E/E/PE system safety function requirements and the E/E/PE system safety 
+function integrity addressed.
+
+ a) those functions designated for non-safe use only shall explicitly
+    and prominently give notice of being limited SIL0 functionally
+ b) with respect to non-interference all functions are to be treated as 
+    having the highest safety integrity level/systematic capability level
+    assigned to the element.
+
+7.X.2.6 The E/E/PE element functions requirements specification shall
+contain:
+
+a) a description of all constraints necessary to achieve the
+   required functional safety,
+   which shall, for each safety function,
+   - provide comprehensive detailed requirements sufficient for the 
+     design and development of the dependent safety-related function,
+   - include the manner in which the element safety-related function are
+     intended to achieve or maintain a safe state for the dependent 
+     safety-related function,
+   - specify whether or not continuous control is required, and for what
+     periods, to achieve or maintaining a safe state of the dependent
+     safety-related functio, and
+   - specify whether the dependent safety-related functio is applicable 
+     to E/E/PE safety-related systems operating in low demand, high 
+     demand or continuous modes of operation;
+b) response time performance (i.e. the time within which it is necessary for
+   the elements function is to be completed to ensure the conformance of 
+   the dependent safety-related functio;
+c) E/E/PE safety-related system constraints and interfaces that are necessary
+   to achieve the required functional safety of the dependent safety-related
+   function;
+d) all information relevant to functional safety that may have an influence
+   on the dependent safety-related function and safety-related system design;
+
+
+7.X.2.7 The E/E/PE element requirements specification shall contain:
+
+a) the upper bounds on the safety integrity level/systematic capability that
+   can be claimed for each dependent safety-related function and, when 
+   required, a specified value for the target failure measure;
+
+b) the mode of operation (low demand, high demand or continuous) of each
+   dependent safety-related function;
+
+c) the required duty cycle and lifetime of each
+   dependent safety-related function;
+
+d) limiting and constraint conditions for the realisation of E/E/PE
+   safety-related systems due to the possibility of common cause 
+   failures within the generic elements.
+
+e) limiting and constraint conditions for the realisation of E/E/PE
+   dependent safety-related function due to the possibility of common cause 
+   between the element and dependent safety-related function;
+
+7.X.2.8 The E/E/PE element selection shall be justified for:
+
+a) requirements allocated to the selected elemens
+
+b) known discrepencies and limitations of the selected element
+
+c) assurance criteria and sources of evidence relied on.
+
+7.X.2.9 The E/E/PE element selection shall be documented.
+

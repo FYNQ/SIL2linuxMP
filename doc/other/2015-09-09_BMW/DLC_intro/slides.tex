@@ -1,0 +1,202 @@
+\begin{frame}
+\frametitle{General 61508 DLC notes}
+
+\begin{itemize}
+ \item recursive descending 
+  \begin{itemize}
+   \item system -$>$ subsystem -$>$ element
+  \end{itemize}
+ \item 61508-2/3 are the first levels of 61508-1 recursion formally encoded 
+ \item The generic phase model for lower-hierarchy levels does not fit 1:1
+  \begin{itemize}
+   \item some sub-phases degenerate to inputs based on higher levels
+   \item the focus moves to consistency and compatibility
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 SW DLC - Context}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/61508_3_figure5.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 SW DLC concept}
+
+\begin{itemize}
+ \item recursive decent 61508-1/2/3
+ \item multilevel checks (7.9.2.4/7.9.2.6)
+ \item phase encapsulation by verification
+ \item process goal: 
+  \begin{itemize}
+   \item management of complexity while;
+   \item minimizing information loss;
+   \item minimizing inconsistency
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{DLC Requirements 61508-3 7.1}
+
+\begin{itemize}
+ \item safety life-cycle for the development of software shall be selected
+       and specified during safety planning in accordance with Clause 6 of IEC
+       61508-1. $[$ 61508-3 Ed 2 7.1.2.1 $]$
+ \item Any software life-cycle model may be used provided all the objectives
+       and requirements of this clause are met. $[$ 61508-3 Ed 2 7.1.2.2 $]$
+ \item Any customization of the software safety life-cycle shall be
+       justified on the basis of functional safety. $[$ 61508-3 Ed 2 7.1.2.5 $]$
+\end{itemize}
+\pause
+\begin{itemize}
+ \item Customization is permissible
+ \item Any tailoring needs to be justified against the objectives of 61508
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.9 Verification}
+
+\begin{itemize}
+ \item Generic part 7.9.2.1-7
+ \item Phase related 7.9.2.8-14
+\end{itemize}
+\pause
+\begin{itemize}
+ \item Adjustments primarily in the phase related clauses
+ \item The DLC is not a pure recursion but ends up being a branching process at
+       the lower levels.
+\end{itemize}
+\pause
+\begin{itemize}
+ \item The DLC structure is essential for the reuse of SIL2LinuxMP efforts
+ \item If the DLC is built around the V\&V gates/checks we expect this to
+       simplify re-use.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{7.9 generic clauses - overview}
+
+\begin{itemize}
+ \item 7.9.2.1 - planing of verification
+ \item 7.9.2.2 - planing includes criteria,techniques and tools
+ \item 7.9.2.3 - do it as planed
+ \item 7.9.2.4 - document evidence of successful phase completion
+ \item 7.9.2.5 - documentation requirements (item and evidence)
+ \item 7.9.2.6 - consistency check with phase $N_{-1}$,N, $N_{+1}$
+ \item 7.9.2.7 - phases to be verified - conditioned on tailoring
+\end{itemize}
+
+ This is \textbf{very much} simplified - never the less the generic nature
+of 7.9.2.1-7 becomes clear. The Verification tailoring mostly happens in 
+7.9.2.7 and the corresponding specific phase requirements.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 SW DLC V-model}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/61508_3_figure6.png}
+\end{center}
+
+ V-model formally not mandated but with a non-V-model  7.3,7.9 would need a
+ rewrite and phase dependencies would significantly need to be adjusted.
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 SW DLC details}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/61508_DLC_partial.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{DLC adjustments}
+
+ pre-existing software strategy change
+\begin{center}
+\epsfxsize=8cm
+%\epsffile{DLC_Tailoring.png}%% TODO MISSING
+\end{center}
+\pause
+\begin{itemize}
+ \item Design/Implementation requirements -$>$ Selection criteria
+ \item Design/Implementation evidence -$>$ gap analysis
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Tailored pre-existing SW DLC}
+
+\begin{center}
+\epsfxsize=7cm
+\epsffile{DLC_split.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Selection}
+
+\begin{itemize}
+ \item non-functional suitability (tools,language)
+ \item functional compliance (unused vs missing)
+ \item configuration space 
+ \item accessibility to development records
+ \item available evidence
+\end{itemize}
+\pause
+  --$>$ Acceptance and Test Criteria (ATCs)
+
+\end{frame}
+
+\begin{frame}
+\frametitle{ATC Concept}
+
+\begin{itemize}
+ \item Goal: Manage asynchronous development
+ \item Partition along independently developing elements
+ \item Encode consistency criteria to allow for mitigating asynchronous
+       development
+ \item Provide a per-element entry point to the compliance argument
+ \item Ease element change management
+\end{itemize}
+
+ The ATCs are then embedded in an overall argument of the top layers
+ system design -$>$ system/software architecture
+ ... the details of ATCs next time (I hope).
+\end{frame}
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item DLC changes for pre-existing SW needed
+ \item 61508 Ed 2 7.1 provides a reasonable basis for DLC adjustments
+ \item Embedding the tailored DLC in a consistent view of 61508 Ed 2 (all
+       clauses) is possible
+ \item At the process level the prime "tool" for partitioning and management
+       of the element assessment of non-compliant development are the ATCs.
+ \item A well adjusted DLC is the framework for a generic Route $3_S$
+       process.
+\end{itemize}
+
+ \textbf{Status:} We are experimenting with the first practical ATCs - until
+now it looks like a sufficiently flexible and manageable approach.
+
+
+\end{frame}

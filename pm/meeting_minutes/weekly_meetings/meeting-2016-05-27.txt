@@ -1,0 +1,171 @@
+**** BEGIN LOGGING AT Fri May 27 09:07:54 2016
+
+May 27 09:07:54 *	Now talking on #sil
+May 27 13:58:25 *	root (root@i.love.debian.org) has joined #sil
+May 27 13:58:36 <root>	Hi.
+May 27 13:59:09 <root>	Sorry, I'm a bit late. Do we have an IRC session today?
+May 27 14:00:22 <andi>	nope. not too late.
+May 27 14:00:32 <andi>	the session is schedulerd for 14:00...
+May 27 14:00:37 <andi>	so right on time :-)
+May 27 14:01:04 <root>	Andi, do you have both HiKey boards at your place?
+May 27 14:01:17 <root>	are you using them?
+May 27 14:01:47 <andi>	yes, I have them but I don't use them.
+May 27 14:02:03 <andi>	hofrat gave me the 2nd one so they are both in one place :-)
+May 27 14:03:38 <root>	I was thinking about giving AArch64 another try with jailhouse - maybe, if you come along next time you could drop one of them at my place..
+May 27 14:04:36 <andi>	jup. no problem.
+May 27 14:17:22 <andi>	hmmmm. tried to call hofrat, but he did not pick up...
+May 27 14:27:24 <root>	Just remembered that you are using 2xRPi3 in DB4SIL2. They are 64bit ARM-v8 A53 similar to the HiKey, arent they? Do we have more of them? What's your experience using them, do you use u-boot-rpi3?
+May 27 14:28:42 <root>	I mean, u-boot and kernel from mainline or debian or some custom rpi3 repository?
+May 27 14:31:24 <andi>	they are 64 bit, but only 4 cores (hikey has 8)
+May 27 14:32:22 <andi>	its also a broadcom chip -- hikey is a 
+May 27 14:32:25 <andi>	HiSilicon Kirin 620 
+May 27 14:32:45 <andi>	so i am not exactly sure about the differences in peripherials
+May 27 14:33:33 <andi>	on the rpi3 I had some problems with the kernel from rpi3 repo ... but it was a few weeks back that I looked at it, so that might have changed...
+May 27 14:35:46 <andi>	on the 2nd try I reached hofrat ... He has half of the server-rooms floor done and can't stop now, so he suggested we did this without h im.
+May 27 14:35:58 <andi>	I'll quickly open up last weeks log ...
+May 27 14:37:10 <root>	True, there are surely significant differences between the Broadcom SOC and HiSilicon, but good to know that we have multiple ARMv8 boards, also the Pine64 looks interesting.
+May 27 14:37:37 <root>	Sorry, didnt merge your tree yet..
+May 27 14:37:46 <andi>	no problem.
+May 27 14:38:19 <andi>	yeah, that's the reason why we tried to by different boards... even if raspberry does no work at the moment, the chance that it works in a few weeks is quite good.
+May 27 14:38:41 <andi>	So here is the notes on DB4SIL2 from last week:
+May 27 14:39:02 <andi>	DB4SIL2:
+May 27 14:39:02 <andi>	- 4 embedded board operationsal - 19" subrack 80% done
+May 27 14:39:02 <andi>	- server currently atom board - needs to be replaced
+May 27 14:39:02 <andi>	- some simple tools for controlling relayboards (test_client.py)
+May 27 14:39:02 <andi>	- next steps:
+May 27 14:39:02 <andi>	         o solve munin problem (systemd issue ?) (andi)
+May 27 14:39:02 <andi>	         o data merge concept (proposal sent by mail) (andi)
+May 27 14:39:02 <andi>	         o get RT kernels on all of the boards (currently non-RT distro
+May 27 14:39:02 <andi>	           kernels in use) (andi)     
+May 27 14:39:02 <andi>	         o crossbuild posixtestsuit for ARM (andi)
+May 27 14:39:02 <andi>	         o start using other test-cases as well (andi)
+May 27 14:39:02 <andi>	         o replace atom test-server with actual server (i7) (andi)
+May 27 14:39:02 <andi>	         o setup server and rack space in server room (hofrat)
+May 27 14:39:31 <andi>	I did not do any further work on the hardware this week, but I got some of the next steps done.
+May 27 14:39:55 <andi>	munin is up and running and I wrote an additional plugin that monitors the number of unique traces for each system call
+May 27 14:40:19 <andi>	so we are getting continuous data on the DB4SIL2 findings now.
+May 27 14:40:29 <root>	nice :-)
+May 27 14:40:57 <andi>	the data merge concept is implemented, I still need more in depth verification that it actually works.
+May 27 14:41:35 <andi>	The merge basically is just an rsync from multiple directories (one for each board) into a "master" directory were data from all the boards is merged.
+May 27 14:41:58 <andi>	To make that possible all meta data files have unique names (hostname + timestamp instead of just timestamp)
+May 27 14:42:32 <andi>	and thefilename of the unique traces is now the MD5 hash of the data
+May 27 14:43:23 <andi>	I removed the unique_lists altogether and instead put the MD5 hash of the tracing data into the meta data, this way it is easy to build the list, and no merging of the lists is necessary
+May 27 14:43:35 <root>	sounds good. so no NFS -- instead, all data collection happens over RSYNC, right?
+May 27 14:43:50 <andi>	I still use NFS for the embedded boards
+May 27 14:43:56 <root>	rootfs?
+May 27 14:44:12 <andi>	no only for data storage (at least at the moment)
+May 27 14:44:19 <andi>	so we need to distinguish two cases:
+May 27 14:45:02 <andi>	-- if the nodes are embedded boards, then the embedded board stores the raw traces on the NFS and the server does the post processen. in that case the rsync is only local on the server.
+May 27 14:45:58 <andi>	-- if the nodes are the i7s then the storage is as well as post processing is done at the, nodes and then the rsync of the post-processed data is done over the network.
+May 27 14:46:55 <andi>	I did not do any work on getting the RT kernel running on the embedded boards this week.
+May 27 14:47:58 <andi>	but I got posixtestsuite as well as LTP up and running -- some tests are making problems (as was already known before) but most of them run through. I am in the process of building up test lists for the different targets.
+May 27 14:48:35 <andi>	and the integration into the OT Server rack is of course missing, so hopefully next week all construction work will be done.
+May 27 14:48:42 <root>	do you use my posixtestsuite repo at opentech?
+May 27 14:48:56 <andi>	nope -- that would probably be good :-)
+May 27 14:49:34 <root>	some time ago I did some minor fixes and stuff, maybe you want to check it out and put your arm fixes there.. just an idea
+May 27 14:49:46 <andi>	ok, already cloning it.
+May 27 14:50:01 <andi>	I also looked into how we could decrease the used disk space.
+May 27 14:50:13 <andi>	There is actually two problems:
+May 27 14:50:26 <root>	8TB not enough? ;-)
+May 27 14:51:26 <andi>	1. my current "server" (atom based) is rather slow, so the raw traces keep accumulating. I only have a 100G partition for this, and it filled it up to 65% in a few hours :-)
+May 27 14:52:05 <root>	uh... that's a lot
+May 27 14:52:12 <andi>	so I added a "flow-control" into the test_client -- before I start new tests I wait until a lower limit of raw_traces is post-processed.
+May 27 14:52:24 <andi>	post-processed data needs a lot less space :-)
+May 27 14:52:47 <andi>	so after I was up at 65% I waited until it all was handled and it came down to like 1.8GB
+May 27 14:53:08 <andi>	the 2nd part of the problem is the size of the data actually stored:
+May 27 14:53:43 <andi>	this can be split into tracing data and meta data, where the majority is meta data, e.g. after a few test iterations:
+May 27 14:53:53 <andi>	        rpi3-1:
+May 27 14:53:53 <andi>	                trace data:   2.8M
+May 27 14:53:53 <andi>	                meta data:  377.0M
+May 27 14:53:53 <andi>	        rp3-2:
+May 27 14:53:53 <andi>	                trace data:   1.1M
+May 27 14:53:53 <andi>	                meta data:  392.0M
+May 27 14:54:42 <andi>	So the first attempt to reduce this was to abbreviate the strings I write into tracing data (S --> Callstart; E --> Callend; etc.)
+May 27 14:54:59 <andi>	but the impact of that was rather small (~0.6% less used disk space).
+May 27 14:55:39 <andi>	but it seems that meta data can be compressed really nicely -- about 290MB of  meta data compressed into 1.6MB
+May 27 14:56:21 <andi>	so that might be a good idea -- at least for long-term storage.
+May 27 14:56:55 <root>	definately, sounds good.
+May 27 14:59:12 <andi>	oh, and the tool for controlling the relaybaord (reset the other boards) works, it needs a cleanup though.
+May 27 14:59:25 <root>	concerning the OT Server rack, do you have any physical session planned for next week at Nico's place?
+May 27 14:59:37 <andi>	no, not yet.
+May 27 14:59:52 <andi>	I guess he is waiting until he nows that the room is done to schedule that.
+May 27 15:00:30 <root>	makes sense. just drop me a note when you have, and I'll join you.
+May 27 15:00:35 <andi>	ok.
+May 27 15:00:45 <andi>	so my new summary looks like this:
+May 27 15:00:52 <andi>	DB4SIL2:
+May 27 15:00:52 <andi>	- 4 embedded board operationsal - 19" subrack 80% done
+May 27 15:00:52 <andi>	- Munin running + extra plugin to monitor progress
+May 27 15:00:52 <andi>	- data merge concept implement (but needs verification)
+May 27 15:00:52 <andi>	- test suites running on ARM
+May 27 15:00:52 <andi>	- server currently atom board - needs to be replaced
+May 27 15:00:52 <andi>	- tools for controlling relayboards (board_management.py) is availbale
+May 27 15:00:52 <andi>	  in first version -- needs a cleanup.
+May 27 15:00:52 <andi>	- next steps:
+May 27 15:00:52 <andi>	         o get RT kernels on all of the boards (currently non-RT distro
+May 27 15:00:52 <andi>	           kernels in use) (andi)
+May 27 15:00:52 <andi>	         o verify that the data merge concept works (andi)
+May 27 15:00:52 <andi>	         o look at posixtestsuite from Georgs repository (andi)
+May 27 15:00:52 <andi>	         o replace atom test-server with actual server (i7) (andi)
+May 27 15:00:52 <andi>	         o cleanup board_management.py
+May 27 15:00:52 <andi>	         o write workinstructions on how to write munin plugins
+May 27 15:00:52 <andi>	         o setup server and rack space in server room (hofrat)
+May 27 15:01:18 <andi>	I did not do anything other than work on DB4SIL2 this week...
+May 27 15:02:17 <andi>	So Nicho told me, that you are developing the Coliminder as use-case for SIL2LinuxMP. He asked us to document the current status/process on that and make plans on how to proceed.
+May 27 15:03:00 <root>	I've written up my progress since our last session, I'll post my progress below:
+May 27 15:03:28 <root>	VWM: we did more testing with the autosampler device, some of implementation is
+May 27 15:03:30 <root>	already done, I'm about to finish my part and write up more user documentation.
+May 27 15:03:32 <root>	Still serious troubles with the newly replaced Faytech boards and SSDs.
+May 27 15:03:36 <root>	JHS: Lots of stuff with the BananaPi board: Jailhouse + arm-gic-demo is up and
+May 27 15:03:38 <root>	running, code is checked in JHS/src/investigation/bananapi, some documentation
+May 27 15:03:40 <root>	I've already posted upstream, should be merged soon. Cubietruck jailhouse +
+May 27 15:03:42 <root>	arm-gic-demo up and running too, results + quick howto at jailhouse-dev.
+May 27 15:03:46 <root>	SIL: I've been reading my qemu namespace scripts again, and thinking my task of
+May 27 15:03:48 <root>	running it on baremetal. The problem is that my busybox init scripts are already
+May 27 15:03:50 <root>	long and extensive, we need to load several modules, configure bits and pieces,
+May 27 15:03:52 <root>	etc. We want to keep it generic, probably the best thing would be to use the
+May 27 15:03:54 <root>	host kernel and modules, and build a custom initrd from that.
+May 27 15:03:56 <root>	The problem is: It should run with a bunch of hardware, we must be able to
+May 27 15:03:58 <root>	access the debian ext4 root filesystem, but I dont have any module loading
+May 27 15:04:00 <root>	logic for that. At the moment I'm thinking about using initramfs-tools with
+May 27 15:04:02 <root>	hooks. That is, instead of building an initrd with busybox init from scratch,
+May 27 15:04:04 <root>	reuse most of the initramfs logic, and take over control before the switch
+May 27 15:04:06 <root>	into ext4 rootfs.
+May 27 15:05:28 <andi>	concerning VWM -- for developing it as a use-case we will need design documents is there any work on that going on?
+May 27 15:07:24 <andi>	I've been taling with Lucas about doing another HAZOP session, but I think this really won't make any sense until the design of v2 is available and somewhat stable
+May 27 15:09:23 <root>	Yes, makes sense, but right now we are finishing the little projects we've been working on, I'm sure this should be done ASAP, probably as soon as Lucas is back from Australia.
+May 27 15:11:34 <andi>	maybe we should schedule a session with Nicho and Lukas to discuss how to proceed on this?
+May 27 15:12:49 <root>	Jup, we should do that. I'll talk with Lucas, and schedule a session.
+May 27 15:14:21 <andi>	concerning hardware for JHS -- last week I was shopping some things and saw that there is already an 8-core banana pi available:
+May 27 15:14:36 <andi>	http://www.banggood.com/BPI-M3-8-Core-Banana-PI-BPI-M3-Module-with-WIFI-Bluetooth-SATA-Wntenna-p-1030478.html
+May 27 15:16:54 <root>	Looks nice, but I'm not 100% sure whether I should really dig into ARM64 stuff. Clearly, it would be interesting, but chances are that we'll concentrate purely on Intel x86_64 anyway, so I need to discuss it with Nico first..
+May 27 15:17:27 <root>	so my next steps are:
+May 27 15:17:50 <root>	* finish VWM autosampler code and docs
+May 27 15:18:31 <root>	* schedule session with Lukas, Nico and me for design v2
+May 27 15:18:45 <root>	* JHS: more code reading
+May 27 15:18:59 <root>	* SIL: more initramfs investigation
+May 27 15:19:19 <root>	* decision initramfs vs busybox init
+May 27 15:19:31 <andi>	ok, that makes sense.
+May 27 15:19:32 <root>	* port qemu stuff to baremetal
+May 27 15:19:50 <andi>	oh, yes that would be good ...
+May 27 15:20:15 <root>	AH, and my TODO list:
+May 27 15:20:23 <root>	merge SIL stuff, little bit more PDF cleanup, add week reports, next CM
+May 27 15:20:25 <root>	report with info about PDFs and keys.
+May 27 15:23:03 <andi>	if you have nothing else, I guess we are done.
+May 27 15:23:34 <root>	do you want to add the logfile?
+May 27 15:23:36 <andi>	I already added the hikey board to the box I will take to Bullendorf next time, and I'll let you know as soon as we scheduled a meeting.
+May 27 15:23:42 <andi>	yes, I'll do that.
+May 27 15:24:19 <root>	thanks, perfect. Else, next IRC at FRI 14:00, right?
+May 27 15:24:39 <andi>	yes.
+May 27 15:25:15 <root>	Ok, then thanks, Andi.
+May 27 15:25:17 <andi>	and now I need to grep my laptop and get outside before I light up in flames :-)
+May 27 15:25:38 <root>	:-)
+May 27 15:25:41 <root>	bb
+May 27 15:25:43 <andi>	later!
+May 27 16:50:57 *	root has quit (Remote host closed the connection)
+May 27 16:50:57 *	root (root@i.love.debian.org) has joined #sil
+May 27 17:29:30 *	root has quit (Remote host closed the connection)
+May 27 17:29:31 *	root (root@i.love.debian.org) has joined #sil
+May 27 20:16:01 Tcl interface unloaded
+May 27 20:16:01 Python interface unloaded
+**** ENDING LOGGING AT Fri May 27 20:16:01 2016
+

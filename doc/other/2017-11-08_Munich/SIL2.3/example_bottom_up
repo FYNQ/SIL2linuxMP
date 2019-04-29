@@ -1,0 +1,41 @@
+More detailed plan for bottom-up model:
+ 1) DLCDM update (my last data set was on 4.12-rc2)
+ 2) scripts cleanup (I´m not a python junky and the scripts
+    are in a state of "normally don´t explode" - so if anyone
+    with a militant attitude towards clean python code happens
+    to be avaialble...I would have some grimm .py samples for
+    him/her.
+ 3) main term discussion - I think all of them are reasonable
+    and that can be justified by relatively trivial ANOVA
+    but probably that needs to be automated to ensure soundness
+    (e.g. bootstraping overy 1000 samples or so would be good)
+    a check with a statisticians would be good here.
+ 4) modeling cleanup based on causal networks (atleast thats
+    my preference at this point - but I have no statisticians
+    to discuss this with - which would be maybe the most
+    important input for me before I run off in the wrong
+    direction happily.
+ 5) heuristics - they need a review - I guess they can be
+    argued at this point (file-impact and comlexity) but that
+    argument needs a review (as noted above)
+ 6) transformations and handling of outliers - some are
+    trivial to argue (e.g. message length taken as log) others
+    are not that trivial to argue due to heteroscedasticity
+    as well as hidden uncertainties - e.g. reviewed-by tags
+    of the same company as the author show a slightly positive
+    correlation with bugs !)
+ 7) interaction terms - thats the funny-bunny of this job and
+    the only solution that I really have at this point is
+    developing causal networks - but again maybe someone else
+    has a better idea.
+ 8) parameter verification - can be trivial confidence
+    interval checks for sign-reversal or anova based analysis
+    in any case it will be needed as a seperate step to ensure
+    that the models are sound and justified
+ 9) planing the monitoring of the kernel source based on models
+    (after automating it as much as technically possible) so
+    that the models breaking can be detected without manual work
+10) move it all into glibc (which I frankly have not reeally
+    looked at much yet - mainly due to the lack of a fixes-tag
+    equivalent option for bug-commit identification).
+11) ...what ever I forgot ....

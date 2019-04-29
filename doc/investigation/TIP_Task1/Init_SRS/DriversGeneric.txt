@@ -1,0 +1,427 @@
+\subsubsection{Generic Driver Support Requirement}
+
+ Networking is not covered here (see above) due to its particularity in the 
+ UNIX environment of being included in the kernel core. This is technically
+ slightly inconsistent but yields a better structure we believe.
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124 \\
+\hline Origin      &  \\
+\hline Synopsis    & Drivers for peripherals shall be provided by the
+         platform kernel \\
+\hline Description & In GNU/Linux drivers are most often kernel space 
+         drivers or atleast rely on kernel support (e.g. user-sapce USB)
+         All kernel level support facilities for the minimum set drivers
+         are to be supported by the platform kernel.\\
+\hline Comment     & Effectively this is again a hardware selection
+         requirement more than a kernel requirement and the specific
+         will be use case dependent.\\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.1 \\
+\hline Origin      & 124 \\
+\hline Synopsis    & Serial port (RS232) shall be supported \\
+\hline Description & To allow the kernel to produce diagnostic information
+         that does not depend on user-space correctness a
+         serial port shall be supported. \\
+\hline Comment     & This also makes some people very happy if they find a 
+         RS232 on a device \\
+\hline Note        & probably not for the deployed system (TBD) \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+  
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.2 \\
+\hline Origin      & 124 \\
+\hline Synopsis    & Ethernet device support \\
+\hline Description & All SIL2LinuxMP systems currently being considered are
+         assumed to be networked systems utilizing standard IEEE 802.3 
+         Ethernet, thus Ethernet shall be supported.\\
+\hline Comment     & \\
+\hline Note        & Safe or non-safe ?\\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+  
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.3  \\
+\hline Origin      & 124 \\
+\hline Synopsis    & Mass storage shall be supported \\
+\hline Description & Mass storage devices for booting as well as maintaining
+         persistent runtime generated data shall be provided.\\
+\hline Comment     & Power-fail safe ?\\
+\hline Note        & Note CONFIG_BLK_DEV_INTEGRITY hooks might be usable
+         for safety related data.\\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+  
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.3.1 \\
+\hline Origin      & 124.3 \\
+\hline Synopsis    & Block storage support. \\
+\hline Description & The SIL2LinuxMP shall support block device
+         access for mass storage protocols and devices.\\
+\hline Comment     &  \\
+\hline Note        & Some filesystems also depend on block layer support (e.g. ext3). \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.3.2 \\
+\hline Origin      & 124.3 \\
+\hline Synopsis    & SCSI protocol support \\
+\hline Description & As man mass storage devices use the SCSI protocol for 
+         block storage management the SIL2LinuxMP platform shall support
+         the SCSI protocol.\\
+\hline Comment     & Typically USB, serial ATA.\\
+\hline Note        & Depending on the final target systems this might be 
+         dropped for the qualificaiont - during development it probably
+         is good to have around.\\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.3.3 \\
+\hline Origin      & 124.3 \\
+\hline Synopsis    & SCSI disk\\
+\hline Description & Host side management (init,release,scan, etc.) of mass
+         storage devices utilizing the SCSI protocol shall be provided by
+         the SCSI disk layer.\\
+\hline Comment     & Intended use is for the container only at this point \\
+\hline Note        & Not for the rootf \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+Mass storage filesystem support
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.3.4 \\
+\hline Origin      & 124.3 \\
+\hline Synopsis    & Mass storage filesystem shall be supported\\
+\hline Description & The abstraction of low-level (block-level) entities
+         shall be provided by "standard' filesystems.
+\hline Comment     & \\
+\hline Note        & \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+ 
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 124.3.4.1 \\
+\hline Origin      & 124.3.4 \\
+\hline Synopsis    & extended 3 filesystem support\\
+\hline Description & As one of the wiedely used filesystems, the exteneded
+         3 filesystem (ext3) shall be supported by the SIL2LinuxMP platform.\\
+\hline Comment     & Target for the container probably.\\
+\hline Note        & Not for the rootf \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & A commanline interface shall be supported.\\
+\hline Description & A text-based interface to the system console for 
+         interactive use as well as receiving of low level kernel/system
+         messages shall be provided as commandline interface. \\
+\hline Comment     & Any standrd ?? \\
+\hline Note        & Might actually not be relevant for production systems but atleast for the development phase.\\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & Serial console supported.\\
+\hline Description & A serial (RS232) console shall be provided
+         for receiving of low level kernel/system messages. \\
+\hline Comment     &  \\
+\hline Note        & TBD \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & 125 \\
+\hline Origin      &  \\
+\hline Synopsis    & Basic subsystems shall be provided by the platform 
+         kernel \\
+\hline Description & In GNU/Linux subsystem like the VFS are imlemented 
+         at kernel level. The basic set of kernel subsystems shall be provided.
+\hline Comment     & This will be somewhat use case dependent.\\
+\hline Type        & FUR \\
+\hline Checking    & module test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & Initial ramdisk support\\
+\hline Description & \\
+\hline Comment     &  \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & Initial ramdsisk compression support\\
+\hline Description & \\
+\hline Comment     & \\
+\hline Note        & atleast .gz format \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & \\
+\hline Origin      &  \\
+\hline Synopsis    & compressed ram-filesystem support\\
+\hline Description & To support fast booting of the rootfs as well as to
+         allow some level of inherent integrity checking during the early
+         boot operations through the decomression (which is highly sensitive
+         to corruption) the compressed ramfs (cramfs) shall be supported by
+         the SIL2LinuxMP platfrom.\\
+\hline Comment     & Target for the rootfs.\\
+\hline Note        &  \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & \\
+\hline Origin      &  \\
+\hline Synopsis    & Management pseudofilesystem shall be supported.\
+\hline Description & As a lot of core management functions in GNU/Linux utilize
+         standard filesystem interfaces for management, the relevant 
+         pseudofilesystems need to be supported.\\
+\hline Comment     & To be utilized both in the safety and non-safety related 
+         domain.\\
+\hline Note        &  \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & \\
+\hline Origin      &  \\
+\hline Synopsis    & The sysfs shall be supported.\
+\hline Description & Sysfs is a virtual filesystem used to export internal
+         kernel objects/attributes and the relations of the same. The
+         SIL2LinuxMP shall provide sysfs for sytem management and monitoring.\\
+\hline Comment     & To be utilized in the host system (safety-related).\\
+\hline Note        & Not sure if one can remove it entirely in a container. \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         & \\
+\hline Origin      &  \\
+\hline Synopsis    & profs shall be supported.\
+\hline Description & The profs is a virtual filesystem used for 
+         system status monitoring information mainly as well as some
+         basic configuration capabilities. The SIL2LinuxMP shall provide 
+         profs for sytem management and monitoring.\\
+\hline Comment     & To be utilized both in the host system (safety-related)
+         and non-safety-related containers.\\
+\hline Note        &  \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & Control groups shall be supported \\
+\hline Description & Control groups are a core mechanism in GNU/Linux
+         to allow management of a hierarchy of processes (identification,
+         monitoring and controlling). It can be used to enhance isolation
+         and provide fault-containment. \\
+\hline Comment     & Second line of defence after the MMU \\
+\hline Type        & FUR \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    &  \\
+\hline Synopsis    & The memory control group shall be supported \\
+\hline Description & The memory control group allows enforcing memory usage 
+         limits for groups via res\_counter which store the current usage, 
+         hard and soft limit of the resource and high watermark as well as
+         failure (resource denied) counts.
+\hline Comment     & Allows not only containment but also runtime diagnostics
+         before failure occurs\\
+\hline Type        & FUR \\
+\hline Checking    & system-tests \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The cpuset control group shall be supported \\
+\hline Description & The cpuset control group allos resource configuration of
+         CPU and NUMA nodes (processors and memory nodes).\\
+\hline Comment     & Runtime changes may mandate nontrivial/expensive migration and thus probably should not be permitted TBD\\
+\hline Type        & FUR \\
+\hline Checking    & system-test \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The dev control group shall be supported \\
+\hline Description & As incorrect/mallicous access to devices may directly
+         impact the system access to devices needs to be constraint, the dev
+         control group allows whitelist/blacklist of devices to restrict
+         access. \\
+\hline Comment     & This also may be suitable to enhance security
+         as it is basically MAC for devices. \\
+\hline Type        & SAR ? \\
+\hline Checking    & system-tests \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The namespace subsystem shall be supported \\
+\hline Description & 
+\hline Comment     &  \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+   
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The PID namespace shall be supported \\
+\hline Description & 
+\hline Comment     &  \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The mount namespace shall be supported \\
+\hline Description & 
+\hline Comment     &  \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The IPC namespace shall be supported \\
+\hline Description & 
+\hline Comment     &  \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{|p{2,0cm}|p{13,8cm}|}
+\hline Req         &  \\
+\hline Origin      &  \\
+\hline Synopsis    & The net namespace shall be supported \\
+\hline Description & 
+\hline Comment     &  \\
+\hline Type        &  \\
+\hline Checking    &  \\
+\hline
+\end{tabular*}
+\end{table}

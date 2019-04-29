@@ -1,0 +1,732 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[pdftex]{graphicx}
+\usepackage{amsmath}
+\usepackage{float}
+
+% correct bad hyphenation here
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\expandafter\def\expandafter\normalsize\expandafter{%
+    \normalsize
+    \setlength\abovedisplayskip{1pt}
+    \setlength\belowdisplayskip{1pt}
+    \setlength\abovedisplayshortskip{1pt}
+    \setlength\belowdisplayshortskip{1pt}
+}
+
+\begin{document}
+%\title{An Approach to Performing a Layers of Protection Analysis for Complex Software}
+\title{Independence Analysis of Protection Layers in Complex Software}
+
+% author names and affiliations
+% use a multiple column layout for up to three different
+% affiliations
+\author{
+%\IEEEauthorblockN{Andreas Platschek}
+
+%\and
+\IEEEauthorblockN{Andreas Platschek, Nicholas Mc Guire}
+\IEEEauthorblockA{OpenTech EDV Research GmbH\\
+Augasse 21\\ 
+2193 Bullendorf, AUSTRIA\\
+Email: andreas.platschek@opentech.at, der.herr@hofr.at}
+}
+
+% make the title area
+\maketitle
+
+\begin{abstract}
+As the usage of pre-existing software in safety critical systems becomes
+more attractive, new approaches to
+create sufficient protections as well as sound argumentations for these
+protections need to be developed.
+
+Especially the re-use of protection layers that were originally developed for
+security reasons provide functionality that shows high potential as mitigation
+for hazards in the safety domain. With the recent emergence in security
+awareness in industrial systems, (a subset of) these security protection
+layers are used in industrial systems anyway and thus potentially offer a
+protection against threats as well as hazards.
+
+The SIL2LinuxMP project targets to use a variant of Layers of Protection
+Analysis (LOPA) on those security mechanisms
+as one of the key mitigations against interference and maintenance
+dependencies between applications (safety as well as non-safety). Assigning
+multiple layers to each hazard during the LOPA in the traditional sense means
+that multiple physically independent mechanisms are available. The software
+LOPA proposed in the following, pursues
+the same approach, but since the used software layers that are claimed to
+be independent are part of the same operating system, their logical independence
+has to be shown. Of course it has to be expected that those layers use some
+common infrastructure (e.g. locking primitives). For those shared
+infrastructure, further argumentation for their safety has to be provided.
+
+This work proposes a software LOPA and a shows how the independence between
+the protection layers can be done. With that a LOPA can be done, where --
+although a physical isolation is not given -- a strong logical isolation
+can be achieved.
+\end{abstract}
+
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+
+From the very beginning of the SIL2LinuxMP project \cite{sil2linuxmp} it was
+clear, that the safety argumentation for the resulting platform will have to be
+different from any existing safety critical project. While traditional
+projects have been using pre-existing software (open source as well a
+proprietary) for some time now, this usually only involved
+pieces of the platform like mathematical libraries. In contrast, every
+element of the SIL2LinuxMP platform except for the specific applications
+and a few smaller tools is pre-existing open source software.
+
+One of the proposed new approaches is the idea of arguing independent 
+security mechanisms available in GNU/Linux as independent layers of protection.
+These security mechanisms are widely used and it makes sense to assume that
+these (or at least a subset of them) are used on any current or future 
+industrial platform that is based on GNU/Linux. Specifically, the shortlist
+for isolation-mechanisms used in SIL2LinuxMP currently contains
+namespaces \cite{nsaction}, seccomp \cite{seccomp, seccomp2}, cgroups
+\cite{cgroupseries}, CPU shielding and RAMbank partitioning \cite{PALLOC}.
+
+To argue the use of these security mechanisms, a layer of protection analysis
+(LOPA) is necessary. While the LOPA principle itself is expected to be 
+similar to a traditional LOPA (\cite[Part3,~Annex~F]{61511}), where the
+protection layers are e.g. a human operator, an electronic monitoring system
+and a mechanical system, the approach is to analyse the logical isolation of
+multiple software layers rather than physical isolation. To the authors
+knowledge such an approach has not been documented to be in use yet.
+
+  For that reason, it is necessary to take a step
+back and see whether or not a LOPA is the right tool. It makes only sense
+to use a LOPA, if all the basic properties of independent protection layers
+(IPL) (see \cite[Section 1.3]{LOPA}) are satisfied:
+
+\begin{itemize}
+\item \textbf{Independence:} a LOPA only makes sense, if the layers that are used
+to protect from a hazard are independent from each other. If physical isolation
+is the target, then this might be problematic with software, therefore the
+focus is shifted towards logical isolation.
+Showing that this logical independence is given for the chosen layers of
+protection is the main topic of this paper.
+% showing ? quantifying the independence I think it the key issue
+
+\item \textbf{Effectiveness:} It needs to be assured that the functionality of the
+layer protects or mitigates from the studied consequences and works even if the
+% from the studied -> the assumed
+hazard happens. Each layer of protection shall provide sufficient protection or
+mitigation on its own, the use of multiple layers is meant to add an additional
+safety net for weaknesses in the argumentation or analysis of the individual 
+layers. This does not mean, that it allows the developers to just not do an
+analysis, but only refers to situations were the numbers are simply not
+available or have too high of an uncertainty attached.
+% a further key argument for multiple layers is that there may
+% be circumstances that disable one layer but not necessarilty the
+% other - the operators heart attack is disabling only one layer
+% provided automatic monitoring of the system is in place and
+% covers the same hazard - albait at a different level (shutdown
+% on time versus blow-out valve)
+\item \textbf{Auditability:} It shall be possible to inspect the design and
+development of the IPLs as well as the IPLs themselves to assure the safety of
+the individual IPLs. Since the SIL2LinuxMP project uses only free/libre
+open-source software (FLOSS) the source code of the IPLs themselves is
+available for analysis, as is a plethora of documentation, and the development
+history (revision control system, mailing lists, bug reports, etc.). The issue
+of having enough and usable information available to perform audits
+of the IPLs is not a center part of this paper, but a number of examples for
+the available data will become visible in later chapters. The information
+available for each phase in the development lifecycle (DLC) will also be
+discussed.
+\end{itemize}
+
+% you are missing runtime monitoring here !
+% a key issue in LOPA is that failures of IPLs are detectable. 
+
+As stated above, this work focusses on the independence of the software layers
+of protection. Of course it can be expected that the layers are using common
+infrastructure (e.g. locking sub-system), and \cite{LOPA} also acknowledges that
+a complete independence can rarely be expected:
+
+{\it ``Independence is an important concept, although absolute independence is
+generally not achievable. ... However, IPLs should be sufficiently independent
+such that the degree of interdependence is not statistically significant.``}
+\cite[Section 3.2]{LOPA}
+
+To show that the IPLs that the SIL2LinuxMP project intends to use are
+independent, the approach as described in Section
+\ref{sec:swlopa} was developed. Before this approach is introduced, the
+SIL2LinuxMP context is established with a short summary of the relevant aspects
+of the SIL2LinuxMP project in Section \ref{sec:sil2intro}.
+
+The following discusses the general possibility of a software LOPA and performs
+an analysis of independence for two software layers. The analysis of
+effectiveness is omitted for space reasons.
+
+\section{SIL2LinuxMP Introduction}\label{sec:sil2intro}
+
+The following gives a short introduction to parts of the SIL2LinuxMP project
+that are a pre-requisite to understanding what the software LOPA approach is
+about. This includes two main parts, the SIL2LinuxMP architecture in Section
+\ref{sec:sil2arch} explaining the technical part of the LOPA approach by
+introducing the IPLs that are intended to be used.
+
+Section \ref{sec:sil2dlc} on the other hand introduces the adapted development
+life-cycle used for the assessment of non-compliant development according to
+route 3$_S$ as defined in IEC61508-3.
+
+\subsection{SIL2LinuxMP Architecture}\label{sec:sil2arch}
+
+The SIL2LinuxMP project defines multiple possible architectures. Which one
+is used depends on an number of factors, amongst others:
+
+\begin{itemize}
+\item The needed mitigations to achieve the safety goal.
+\item How well the specific mitigations work on the application.
+\item The faults / fault classes which are handled in the application rather than the platform.
+\end{itemize}
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=8cm]{share/images/arch4_full.eps}
+        \caption{SIL2LinuxMP Architecture} \label{fig:sil2arch}
+ \end{center}
+\end{figure}
+
+Figure \ref{fig:sil2arch} shows the most elaborate version of the SIL2LinuxMP
+architecture which provides two safety containers for applications up to safety
+capability 2 (SC2), one container for non-safety applications as well as
+a core dedicated to monitoring and system management. 
+
+
+Implementation of such a system without independent hardware channels can only be
+done, if the independence between the safety containers, the non-safety
+containers as well as the monitoring and system management can be established.
+
+Since the aim of the SIL2LinuxMP project is not to design and implement a new
+safety OS, the approach can only be to select appropriate mechanisms readily
+available in the Linux kernel. Fortunately, a number of such mechanisms that
+try to establish independence of applications are available, examples are:
+namespaces \cite{nsaction}, seccomp \cite{seccomp, seccomp2}, cgroups
+\cite{cgroupseries}, CPU shielding and RAMbank partitioning \cite{PALLOC}.
+Also, these mechanisms can be assumed to be used for industrial applications as
+they are reasonable protection layers to achieve an appropriate level of
+security.
+
+The protection of the individual containers by these mechanisms is depicted in
+Figure \ref{fig:sil2arch} by the dashed lines that wrap the applications, the
+boxes labeled \textit{seccomp} used to filter the access to the system call
+interfaces as well as the RAM-bank partitioning which assigns different
+RAM-banks to the containers, thus assuring that each container only reads from/
+writes to the RAM-bank(s) it got assigned.
+
+%\epsin{share/images/arch4_full_decomposed}{8cm}{fig:sil2arch_IPLs}{SIL2LinuxMP Independent Protection Layers (IPLs)}
+\subsection{SIL2LinuxMP Development Live-Cycle}\label{sec:sil2dlc}
+
+The SIL2LinuxMP project uses a different approach than traditional
+safety critical projects, as it does not develop a lot of software but instead
+re-uses existing code-bases, the development life-cycle (DLC) had to be
+adapted, in order to accommodate the differences in the projects nature.
+
+Figure \ref{fig:SIL2_DLC} shows how this tailor made DLC used for the
+SIL2LinuxMP platform looks like. It still
+is derived from the V-model as used in IEC 61508-3, Figure 6 \cite{IEC615083},
+but with quite a few changes. First of all the adapted V-model is split into a
+top and a bottom part, depicted by the dashed box that is drawn around the
+top part. While the traditional V-model assumes that all software is developed
+from scratch (IEC 61508-3, route 1$_S$). This is not the case in the SIL2LinuxMP
+project.
+
+For the SIL2LinuxMP platform, the \textit{Software Requirements Specification}
+as well as the \textit{Software Architecture} are developed to route 1$_S$,
+as these are not pre-existing and specifically developed for this project
+(a summary on this was given in Section
+\ref{sec:sil2arch}). In contrast to that, the bottom part describes the process
+used to argue the pre-existing software according to route 3$_S$
+(\textit{assessment of non-compliant development}). It is also important to
+note that as the top part is newly developed all the system specific input (in
+this case the use-cases as well as design reference missions (DRMs)) go into
+this top part of the DLC where they are analyzed to get to the safety (as well
+as non-safety) requirements. On the other hand, the bottom part emits a number
+of safety application conditions (SACs) -- these are conditions that have to be
+met by the application in order for the safety argumentation of the platform
+to be valid.
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=8cm]{images/adapted_DLC.eps}
+        \caption{V-Model for pre-existing Software.} \label{fig:SIL2_DLC}
+ \end{center}
+\end{figure}
+
+
+\section{Software LOPA}\label{sec:swlopa} 
+
+Traditional LOPA as found in IEC 61511 exhibits a strong hardware
+centricity, that is - physical independent units. In traditional safety
+approaches there is a certain scepticism regarding LOPA for software
+intensive systems (SIS) that are not fully independent or
+"nearly completely" independent. In 
+software centric approaches this physical independence is transformed
+to a logical independence in the sense of independent modes of failure
+and independent diagnostics.
+
+Software independence has been often questioned for simple software - e.g.
+the well known Knight and Leveson \cite{LEVESON} studies on implementation diversity
+come to mind. Thus the proposed use of LOPA at the level of logical
+independence crucially builds on the relative complexity of the layers
+and the structural/conceptual as well as organizational independence.
+
+A software LOPA thus focusses on logical independence taking both aspects
+of functional/failure independence and diagnostic/defensive independence
+into account. The analysis of software independence can not thus simply
+start at the code level, even extending it to the design level will not
+be satisfactory as we generally have quite limited means to formally 
+assess/quantify design level independence in case of any physical sharing.
+A crucial point in a software LOPA thus becomes the procedural independence
+as well as organizational independence. 
+
+Logical independence refers to the property of common cause failures (CCFs)
+exhibiting a difference
+in the manifestation. Thus for any self-monitoring capabilities a CCF would
+be logically dependent iff the functionality A and B provides protection
+for the same fault and the diagnostic capabilities also have dependencies
+that allow a false positive of (A and B) with a significant probability.
+
+Showing that logical independence is given, is done by gathering evidence
+for every phase in the DLC. That means that for each phase in the V-model
+data is available that indicates how (in)dependent IPLs
+are. For the right hand side of the V-model this is depicted in Figure
+\ref{fig:LOPA_vmodel}. The SIL2LinuxMP project is still in an early stage,
+the following discusses which data is seen fit to show independence
+at each step of the V-model at the time of this writing, this may however
+be subject to change.
+
+\begin{itemize}
+\item \textbf{Allocation to pre-existing SW modules:} This phase in the DLC contains
+   the selection of appropriate SW modules. This selection shall also consider
+   that selected IPLs shall either have independence designers or at the very
+   least have been reviewed by persons independent to the designers.
+
+   In open-source projects -- and especially in the GNU/Linux kernel -- design
+   documents are not always available, but it is safe to assume that the
+   developer of a piece of code is also the designer. The independence
+   of designers can thus be shown by analyzing the development meta-data,
+   an example of such a comparison that shows independence is given in
+   Section \ref{sec:devdata}.
+\item \textbf{Module Subset and SAC specification:}
+   In the LOPA, this development phase of the DLC is viewed last. If a dependence
+   was discovered in any of the other phases, it may turn out, that it either
+   does not matter because a SAC is emitted to the application developer, or
+   a new SAC may be necessary to counteract the dependence.
+
+   Note though, that this is not something seen as a main strategy, but merely
+   as a last resort to mitigate minor dependence issues. It should however
+   always be the preferred solution to select IPLs where as few SACs as
+   possible are emitted to the application developer.
+\item \textbf{Module Configuration:} The module configuration determines, which part
+   of the source code will actually be part of the executable. Based on this
+   configuration it may well be the case, that a dependence between IPLs is
+   irrelevant, as the conflicting parts will not be compiled into the
+   executable and thus not be used.
+
+   Using the exact module configuration of the platform, the source code may
+   be analyzed. The analysis methods seen suitable are:
+   \begin{itemize}
+   \item Overlap of functions analysis -- function callgraphs are used to find
+         commonly used functions between IPLs, this analysis explained in more
+         detail and shown by example in Section \ref{sec:codeanalysis}.
+   \item Code metrics analysis -- A variety of code metrics are analyzed, e.g.
+         number of parameters passed to functions and usage of defensive
+         structures. These common shortcomings in the compared code metrics are
+         used to expose possible CCFs.
+   \end{itemize}
+
+\item \textbf{Module Testing:} At the module level, the independence  is shown by
+   by exposure of common errors in test suites and build-tests as well as
+   code analysis tools.
+
+   That means that test-suites (e.g. POSIX test-suite, linux test project (LTP),
+   libMicro) are run and common errors are analyzed. The same can be done using
+   formal and semi-formal code analysis tools -- the development process of the
+   Linux kernel requires developers to check their source with a number of tools
+   (e.g. checkpatch.pl, sparse, lockdep) and others are not required but still
+   checked regularly (e.g. coccinelle, smatch, kmemleak). If common errors are
+   found between IPLs this may also indicate a CCF between the analyzed IPLs
+   and further code analysis can be performed.
+\item \textbf{Integration Testing (Module):} If a dependence between IPLs exists,
+   these dependencies would regularly create merge conflicts during integration.
+   Thus the absence of such merge conflicts is another strong indicator for
+   the independence of IPLs.
+\end{itemize}
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=8cm]{images/LOPA_vmodel.eps}
+        \caption{Investigating CCFs on every level of the DLC.} \label{fig:LOPA_vmodel}
+ \end{center}
+\end{figure}
+
+In the following Section, the some of the above mentioned analysis for
+gathering evidence are introduced by example.
+
+\section{Independence Analysis}
+
+Now, that an analysis method was assigned to each phase of the DLC, some of
+those methods are further investigated and shown by example. The example used
+in the following is an analysis of independence between seccomp and cgroups.
+Above, 7 different analysis were allocated to the various phases in the DLC: 
+
+\begin{itemize}
+\item Function level overlap
+\item Compare DLC meta-data
+\item Code metrics comparison
+\item Compare tool errors in IPLs
+\item Test suites
+\item Build failures
+\item Build collisions
+\end{itemize}
+
+of these 7, only the first two will be discussed in more detail in the
+remainder of this section. All numbers given apply to Linux v4.9.18.
+
+\subsection{Function Level Overlap}\label{sec:codeanalysis}
+
+The first step in the source code analysis was to find a minimal Linux kernel
+configuration,
+from which seccomp as well as cgroups can be configured without
+modifying the configuration in any other way. In the following, this
+configuration is called \textit{base-config}. Now the function callgraphs for
+the following configurations were generated:
+
+\begin{itemize}
+\item base-config
+\item base-config with seccomp enabled
+\item base-config with cgroups enabled
+\end{itemize}
+
+For the static analysis of the source code, the ncc \cite{nccweb} compiler was
+used to generate a control-flow graph of respective subsystems. The output of
+ncc is in nicely structured form that can be used for further processing, in
+example the following snippet shows the first two call levels of the llseek
+system call:
+
+\begin{verbatim}
+D: SyS_llseek()
+F: SYSC_llseek()
+
+D: SYSC_llseek()
+F: fdget_pos()
+F: vfs_llseek()
+F: copy_to_user()
+F: fdput_pos()
+\end{verbatim}
+
+In the ncc format, a block consists for each function were the calling function
+is marked with a
+"D" in the first column, and the called functions are listed afterwards marked
+with a "F" in the first column (Note, that ncc provides more information, e.g. on
+global variables. This data is omitted here since it is not relevant to this
+analysis.). In this way, a function callgraph of the whole
+Linux kernel can be generated, the resulting file can easily be read and parsed. 
+
+Using these 3 function callgraphs (one for each configuration), can be used to
+determine the set of functions that are used in the
+three configurations. Now basic set-theory can be used to analyze the
+dependency between the subsystems. Figure \ref{fig:baseseccomp} shows the relation of
+the function sets of the base config and base config with seccomp enabled. This way the
+functions that are in the base config with seccomp configuration and not in the base config
+can be calculated, and thus the functions that are in seccomp but not in the base config
+are found. 
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=5.5cm]{images/base_plus_seccomp.eps}
+        \caption{Venn Diagram of base config and seccomp} \label{fig:baseseccomp}
+ \end{center}
+\end{figure}
+
+In Figure \ref{fig:overlap_seccomp_cgroups}, the same approach is taken for cgroups. The result allows us, to find out
+if there are any functions that are not in the base config but are used by seccomp and
+cgroups. As it turns out, there are no such functions, so there is no CCF outside
+of the base config, as there are no functions called by both that are not part of the
+base config.
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=5.5cm]{images/overlap_seccomp_cgroups.eps}
+        \caption{Overlap of seccomp and cgroups.} \label{fig:overlap_seccomp_cgroups}
+ \end{center}
+\end{figure}
+
+
+So the next question is, if there are any CCFs inside of the base config. To
+find those CCFs, again basic set theory is used to get all functions in the
+base config that are called by both, seccomp and cgroups.
+
+This set constitutes the direct dependence between seccomp and cgroups so this
+set shall be analysed in more detail. This more detailed analysis is depicted
+in Figure \ref{fig:funcsinbase}, where more subsets were created, one for
+all functions part of the RCU and atomic subsets of the Linux kernel. For these
+two subsets additional assurances for their correctness can be provided. In
+example there is an extensive test-suite for the RCU subsystem, as well as
+formal verifying the algorithm against a spin model.
+
+After the subsetting done in Figure \ref{fig:funcsinbase}, only 185 functions
+remain that are used by seccomp as well as cgroups that are not part of RCU
+or atomic. At this point, either further subsetting can be done or the remaining
+functions can be further analysed manually.
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=5.5cm]{images/intersection_in_base.eps}
+        \caption{Intersection with Base Config.} \label{fig:baseintersections}
+ \end{center}
+\end{figure}
+
+\begin{figure}
+ \begin{center}
+        \includegraphics[width=5.5cm]{images/funcs_base_subsystems.eps}
+        \caption{Common Functions in Base Config.} \label{fig:funcsinbase}
+ \end{center}
+\end{figure}
+
+\subsection{Comparison of Meta-Data}\label{sec:devdata}
+
+The development data of the IPLs can be used to analyze the dependence between
+designers/coders. In the following, this is done in two different ways, one
+way is to look at historic data (development over time), the other one are the
+contributions to the current version.
+
+\subsubsection{Historic data}
+
+Historic data can reveal dependencies between designers and developers even
+during earlier implementation phases the commits of which may have been
+completely replaced.
+
+The results below show the number of commits per developer for seccomp,
+and cgroups respectively. The list was reduced to the top 10 developers, as
+the list would just be too long, but the full commandline used is given so
+the full list can be reproduced easily:
+
+{\scriptsize
+%NOTE: DATA in verbatims below is for v4.9.18!
+\begin{verbatim}
+linux-stable$ find . -name *seccomp*\.[ch] | \
+ xargs git log --no-merges --format="%an" | sort | \
+ uniq -c | sort -nr 
+     27 Kees Cook
+      7 Will Drewry
+      7 Andy Lutomirski
+      7 Alexei Starovoitov
+      5 Daniel Borkmann
+      4 Mickaël Salaün
+      4 Matt Redfearn
+      3 Ralf Baechle
+      3 David Howells
+      3 Andrea Arcangeli
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+linux-stable$ find . -name *cgroup*\.[ch] | \
+  xargs git log --no-merges --format="%an" | sort | \
+  uniq -c | sort -nr
+    641 Tejun Heo
+    137 Li Zefan
+     42 Paul Menage
+     29 Vivek Goyal
+     22 Al Viro
+     18 Aristeu Rozanski
+     15 Ben Blum
+     13 Lai Jiangshan
+     12 Daniel Wagner
+     11 Johannes Weiner
+\end{verbatim}
+}
+
+Now, this already shows us that there is no overlap between top 10 developers
+involved in the development of seccomp and cgroups. Looking at the whole list,
+of course there are overlaps, those will be summarized later in Table
+\ref{tab:overlap}, but first we want to look at the developers of the current
+version of seccomp and cgroups -- after all it could be the case that many
+of the above counted commits are not relevant to the current version any more.
+
+\subsubsection{Current Data}
+
+The approach is similar as with the historic data above, but the numbers given
+are not the number of commits, but the lines of code contributed by each
+developer:
+
+{\scriptsize
+\begin{verbatim}
+linux-stable$ for FILE in $(find . -name *seccomp*\.[ch]); do \
+  git blame --line-porcelain $FILE | egrep "^author "; done | \
+  cut -d " " -f 2- | sort | uniq -c | sort -nr
+   2740 Kees Cook
+    241 Will Drewry
+    100 Andy Lutomirski
+     89 Tycho Andersen
+     69 Matt Redfearn
+     61 Daniel Borkmann
+     55 AKASHI Takahiro
+     50 Arnaldo Carvalho de Melo
+     48 David Howells
+     44 Linus Torvalds
+\end{verbatim}
+}
+
+{\scriptsize
+\begin{verbatim}
+linux-stable$ for FILE in $(find . -name *cgroup*\.[ch]); do \
+  git blame --line-porcelain $FILE | egrep "^author "; done | \
+  cut -d " " -f 2- | sort | uniq -c | sort -nr
+   8772 Tejun Heo
+    907 Paul Menage
+    492 Aristeu Rozanski
+    407 Aneesh Kumar K.V
+    366 Aleksa Sarai
+    318 Serge E. Hallyn
+    288 Li Zefan
+    211 Sargun Dhillon
+    204 Daniel Borkmann
+    192 Aditya Kali
+\end{verbatim}
+}
+
+The output of these 4 git queries can now be used to analyze the overlap between
+developers in the two analyzed layers. The result for our example of
+seccomp and cgroups is shown in Table \ref{tab:overlap}.
+
+The first review of Table \ref{tab:overlap} already reveals that the overlap
+is not very big. Some Developers contributed minor changes to both layers --
+probably bugs detected by code-checkers or something along those lines.
+
+For the developers with more contribution a more detailed analysis is done,
+e.g. many of the lines contributed to Linus Torvalds in these two
+layers are:
+
+\begin{itemize}
+	\item Comments / Boiler Plates
+	\item Header guards
+	\item Pre-processor macros for the building system
+\end{itemize}
+
+Others, like Kees Cook contributed much more in one layer than the other,
+which may be an indication for a minimal dependence in the worst case.
+
+It would be problematic if major parts of both layers were
+written by the same author, with insufficient review by others. After
+looking at all authors in Table \ref{tab:overlap} this is not the case,
+thus independent development can be assumed for seccomp and cgroups.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{|l||l|l||l|l|}
+\hline
+ & \multicolumn{2}{|c||}{seccomp} & \multicolumn{2}{|c|}{cgroups} \\
+\hline
+Author & cur & hist & cur & hist \\
+\hline
+Kees Cook & 2740 & 26  & 4 & 2\\
+\hline
+Arnaldo Carvalho de Melo & 50 & 2  & 18 & 6 \\
+\hline
+Linus Torvalds & 44 & 15 & 1 & 139 \\
+\hline
+Daniel Borkmann & 61 & 5 & 201 & 6 \\
+\hline
+Paul Mundt & 10 & 1 &  1 & 1\\
+\hline
+Al Viro & X & 1 &  X & 10\\
+\hline
+Andrew Morton & X & 1 &  X & 2\\
+\hline
+Fabian Frederick & X & 1 &  X & 2\\
+\hline
+James Morris & X & 2 &  X & 6\\
+\hline
+Stephen Rothwell & X & 2 &  X & 2\\
+\hline
+David Howells & X & 3 &  X & 5\\
+\hline
+\end{tabular}
+\end{center}
+\caption{Developer Overlap seccomp/cgroups.}
+\label{tab:overlap}
+\end{table}
+
+\section{Conclusion}
+
+In this work, the concept of a Software LOPA was established, and a first
+attempt at assuring the basic properties of a LOPA was done.
+
+It has to be clearly stated, that there is no intention to use this
+software LOPA approach as the only safety argument in the SIL2LinuxMP
+project, but rather use this as an one additional assurance to fault
+containment at application level -- no matter whether the application is
+safety critical or a QM application. This fault containments works in
+several directions:
+
+\begin{itemize}
+	\item It is assured that system calls not cleared for safety
+		applications can not be used.
+	\item Safety application conditions (SACs) put on system calls
+		cleared for safety applications are enforced.
+	\item Enforce that QM applications do not use
+		system calls that may have an impact on safety applications.
+\end{itemize}
+
+But, it can only be used as an argument if not only the effectiveness of the
+individual protection layers, but
+also the independence of the used software layers is given. This independence
+analysis is the main topic of the above work, which shows how such an
+analysis could look like and what kind of data is available to do analysis
+for each phase in the development life-cycle, as was shown in Figure
+\ref{fig:LOPA_vmodel}.
+
+The work also shows that all data to show the independence is available in the
+concrete example of the GNU/Linux kernel, thus the basic property of
+auditability is given as well.
+
+This leaves the analysis of the last basic property for future work. The
+effectiveness of the individual protection layers are by design though, as they
+were
+designed to enhance the protection of and independence between applications,
+albeit for security reasons. For safety applications it will of course still be
+necessary to show the effectiveness, but the authors think that this is doable
+with the available data and reasonable effort.
+
+%\newpage
+\begin{thebibliography}{1}
+
+\bibitem{sil2linuxmp}{SIL2LinuxMP Webpage}, {OSADL}, {https://www.osadl.org/SIL2LinuxMP.sil2-linux-project.0.html}, 2016
+
+\bibitem{61511}{Functional safety – Safety instrumented systems for the process industry sector – Part 3: Guidance for the determination of the required safety integrity level}, {IEC}, 2007
+
+\bibitem{LOPA}{\it Guidelines for Initiating Events and Independent Protection Layers in Layer of Protection Analysis}, {Center for Chemical Process Safety (CCPS)}, 2015, {Published by Wiley\&Sons}
+
+\bibitem{seccomp}{\it Seccomp filters for multi-threaded programs}, {Jonathan Corbet}, 2014, {https://lwn.net/Articles/600250/}
+
+\bibitem{seccomp2}{\it A library for seccomp filters}, {Jake Edge}, 2012, {https://lwn.net/Articles/494252/}
+
+\bibitem{nccweb}{\it ncc - The new generation C compiler}, {Stelios Xanthakis}, 2015, {http://students.ceid.upatras.gr/~sxanth/ncc/}
+
+\bibitem{LEVESON}{\it An experimental evaluation of the assumption of independence in multiversion programming}, {J.C. Knight, N.G. Leveson}, {IEEE Transactions on Software Engineering archive Volume 12 Issue 1}, 1986
+
+\bibitem{cgroupseries}{\it Control groups series}{Neil Brown}{https://lwn.net/Articles/604609/}, 2014
+
+\bibitem{nsaction}{\it Namespaces in operation}{Michael Kerrisk}{https://lwn.net/Articles/531114/}, 2013
+
+\bibitem{PALLOC}{\it PALLOC: DRAM Bank-Aware Memory Allocator for Performance Isolation on Multicore Platforms}{Heechul Yun, Renato Mancuso, Zheng-Pei Wu and Rodolfo Pellizzoni}{www.ittc.ku.edu/~heechul/papers/palloc-rtas2014.pdf}, 2013
+
+\bibitem{IEC615083}{\it IEC 61508 Functional safety of electrical/electronic/programmable electronic safety-related
+systems -- Part 3: Software requirements }{IEC}, 2010
+
+
+\end{thebibliography}
+
+
+% that's all folks
+\end{document}

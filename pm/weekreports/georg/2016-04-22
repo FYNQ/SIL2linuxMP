@@ -1,0 +1,53 @@
+2016-04-22 6h
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ montag 1400 vwm "
+> lukas openvpn phytec brettl, GPIOs
+> verkabelung ist noch nicht fix, also ob und wie die pins rausgeführt werden
+> session montag 1400
+> ^C
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ date
+Fri Apr 22 14:22:42 CEST 2016
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$
+
+
+status:
+
+mainly vwm, some jhs:
+
+
+vwm: we mostly finished autocopy, serial and modbus features. also,
+documentation looks good, we have installation guides, and i've been
+working on end user instructions this week.
+
+at present we a working on a interface to the autosampler device for one of the
+customers. yesterday session at vwm we able to test and discuss both rs232 and
+gpio mechanisms. we initially planned to use rs232 communication, but it turned
+out that rs232 cannot be used in combination with the user-interface on the
+device. so we decided to use gpio for triggering the autosampler, since the
+customers are already familiar with the interface, and we dont want to develop
+a custom graphical user interface at the moment.
+still, we need to figure out the details for controlling the device, including
+some smart logic for triggering the autosampler at useful events, which is
+scheduled for the session on monday at vwm.
+
+i've also made progress with JHS: i reported the problem to the mailing list,
+and got some useful feedback. jan suggested that it may be due to the qemu
+version i'm using, so my next step is testing with the latest upstream qemu,
+and investigating the qemu vm cell configuration.
+
+
+
+
+georg@tunix:~/projects.osadl.org/cubietruck/stash/features$ cd
+georg@tunix:~$ date
+Fri Apr 22 20:21:24 CEST 2016
+georg@tunix:~$ #apt-get install openvpn
+georg@tunix:~$ "config -> .conf
+> -> /etc/openvpn
+>
+> openvpn -config
+> gnome network manager
+> passwort
+>  MORGEN ABEND testen, bescheid geben
+

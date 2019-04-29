@@ -1,0 +1,358 @@
+
+
+\section{7.4.2 General requirements}
+
+ While 7.4.2 is titled general requirements the main focus is a set of 
+ design constraints and architectural requirements. It is not formally
+ reachable from 7.4.2.13 and is thus treated as a separate section.
+
+ Practically the handling of 7.4.2 is treated in the architectural layout of
+ the overall software elements and the specific demands on the individual
+ elements from a system perspective (e.g. contribution to independence).
+
+\subsection{Mapping interpretation}
+
+ This mapping interpretation pertains to the element selection process in
+the sense of route $3_S$ assessment of non-compliant process. 7.4.2 also
+plays a second role and that is in the context of the overall software
+architecture -- during composition of selected elements and their
+configuration. This aspect of 7.4.2 is not covered here but will be covered
+in the context of the software architecture documentation.
+
+\subsubsection{7.4.2.1 Allocation of responsibilities}
+
+\emph{Depending on the nature of the software development, responsibility
+      for conformance with 7.4 can rest with the supplier of a safety-related
+      programming environment (e.g. PLC supplier) alone, or with the user of 
+      that environment (e.g. the application software developer) alone, or 
+      with both. The division of responsibility shall be determined during 
+      safety planning (see Clause 6).}
+
+\textbf{Interpretation:}\\
+ Given the generic nature of SIL2LinuxMP responsibility for the assessment
+of software development lies with the Safety Critical Linux Working Group as
+supplier of the SIL2LinuxMP \gls{cdp} but mandates a specific assessment of the
+\gls{cdp} and any element properties in the context of the specific deployment,
+taking the applications into account and thus also lies with the user of 
+the SIL2LinuxMP environment.
+
+ The technical interface for this shared responsibility is the safety manual
+(Annex D of -2 and -3) as well as the \gls{cdp} it self.
+
+ The division of responsibilities is roughly
+\begin{itemize}
+ \item Generic elements:
+  \begin{itemize}
+   \item Assumptions made documented
+   \item Constraints imposed (\glspl{sac}) based on generic risks identified
+   \item V\&V demands on user deploying the SIL2LinuxMP platform.
+  \end{itemize}
+ \item Specific application:
+  \begin{itemize}
+   \item Verification of assumptions being valid in specific context
+   \item All \glspl{sac} applied or divergence justified.
+   \item Integration of SIL2LinuxMP platform treatment in a consistent way
+         within the deployments V\&V procedures.
+  \end{itemize}
+\end{itemize}
+
+ The specific roles/responsibilities for the Safety Critical Linux Working
+Group of OSADL, conducting the SIL2LInuxMP project, are outlined in the
+Safety Assurance Management Plan (\gls{ci}: \gls{samp}-SIL2-OSADL). Specifics of the
+change control are outlined in Configuration management plan (\gls{ci}:
+\gls{cmp}-SIL2-OSADL) noted here as change control will effectively need to be a
+joint effort of suppliers and users.
+
+\subsubsection{7.4.2.2 Properties of elements}
+
+\emph{In accordance with the required safety integrity level and the
+      specific technical requirements of the safety function, the design method
+      chosen shall possess features that facilitate:}
+\begin{itemize}
+ \item \emph{a) abstraction, modularity and other features which control
+             complexity;}
+ \item \emph{b) the expression of:}
+  \begin{itemize}
+   \item \emph{1) functionality;}
+   \item \emph{2) information flow between elements;}
+   \item \emph{3) sequencing and time-related information;}
+   \item \emph{4) timing constraints;}
+   \item \emph{5) concurrency and synchronized access to shared resources;}
+   \item \emph{6) data structures and their properties;}
+   \item \emph{7) design assumptions and their dependencies;}
+   \item \emph{8) exception handling;}
+   \item \emph{9) design assumptions (pre-conditions, post-conditions,
+               invariants);}
+   \item \emph{10) comments.}
+  \end{itemize}
+ \item \emph{c) ability to represent several views of the design including
+             structural and behavioural views;}
+ \item \emph{d) comprehension by developers and others who need to
+             understand the design;}
+ \item \emph{e) verification and validation.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+ For a pre-existing element the design method chosen can not be influenced,
+rather these criteria become selection criteria for the element in question.
+For each element candidate the design requirements of 7.4.2.2 are to be 
+assessed against and gaps/shortcomings recorded. 
+
+ Where shortcomings are found these are to be argued/justified (in the
+context of the assumptions) and/or mitigated by additional measures of
+analysis and testing.
+
+\textbf{TODO: The respective information is to be made available in the
+              element safety manual.}
+
+%\textbf{This needs an approval by \gls{ca}}
+%heinenr: Approved, however this information needs to be available.
+%% a statement to this end was added above - 
+
+\subsubsection{7.4.2.3 Design level: safe modification and testing}
+
+\emph{Testability and the capacity for safe modification shall be considered
+      during the design activities in order to facilitate implementation of 
+      these properties in the final safety-related system.}
+ 
+\textbf{Interpretation:}\\
+
+ Primarily this is to be considered as a selection criteria for candidate
+elements by assessing the change process and change management stability.
+Testability is a element candidate selection criteria by looking at built-in
+tests, test-suits, active test processes (e.g. automated test-farms) as well
+as implicit testing by usage (field testing). 
+
+ Modifiability is \textbf{not} a criteria in the sense of allowing or
+encouraging modification of selected elements, any modification of elements
+in SIL2LinuxMP are re-selection by re-entering the selection process. Any
+change requests that may be placed on selected elements shall go through the
+upstream process (see \gls{srs}, \gls{ci}: \gls{srs}-SIL2-OSADL specifically the \gls{cots} 
+requirements).
+
+ Limitation: Modification of elements in the context of SIL2LinuxMP is limited 
+compared to deployed element cadidates and is not at the source code level but 
+limited to configuration level modification.
+
+\subsubsection{7.4.2.4 Manageable design}
+
+\emph{The design method chosen shall possess features that facilitate
+      software modification. Such features include modularity, information 
+      hiding and encapsulation.} 
+
+\textbf{Interpretation:}\\
+
+ Design features that facilitate modification are not directly relevant for
+SIL2LinuxMP elements as there is no intention to modify elements, updates
+would be processed through a re-selection. Nevertheless, design features
+for modification are a selection criterion as the dynamics in all relevant
+\gls{floss} element candidates is high, and thus the stability of the code base
+crucially depends on the design level support and a robust software modification
+process.
+
+ For SIL2LinuxMP the properties noted: modularity, information hiding and 
+encapsulation are extended by in-source documentation, built-in tooling
+and recording of dynamics (e.g. add/mod/remove logs at the code line level)
+as selection criteria. Further the change/modification process itself is
+a selection criteria (tracking, state and process for changes).
+
+ For SIL2LinuxMP the element history and the change dynamics development is
+a key selection criteria in conjunction with the level of deployment
+\footnote{If a version does not change because it is not in wide use, low
+dynamics is no useful criterion}.
+
+\subsubsection{7.4.2.5 Qualities of design representation}
+
+\emph{The design representations shall be based on a notation which is
+      unambiguously defined or restricted to unambiguously defined features.}
+
+\textbf{Interpretation:}\\
+
+ The design representation of any pre-existing element shall be evaluated
+with respect to ambiguity of representation.
+
+ Many \gls{floss} project do not have a formal design representation; rather they
+have used an evolutionary model of development, and design is relatively 
+informal. At the same time the elements of interest are based in the one
+or other form on standards (POSIX, SusV3, LSB, etc.), and thus an assessment
+with respect to compliance of implementation can be done.
+
+ In SIL2LinuxMP we thus have to first look at the availability of design
+information, and as far as this is available the design representation can be
+evaluated.
+
+\textbf{This is a general and significant diversion of \gls{floss} from bespoke
+        software elements, and treatment needs to be discussed with \gls{ca}.}
+
+\subsubsection{7.4.2.6 Minimized role of SW at design level}
+
+\emph{As far as practicable the design shall keep the safety-related part of
+      the software simple.}  
+
+ Note that we are refering to the element level here only -- at the software
+architecture level 7.4.2.6 plays a central role -- see software architecture
+design.
+
+\textbf{Interpretation:}
+
+ For each element selected the configuration space shall be inspected in
+relation to the SIL/SC assigned to the element/dependent element functions
+and as far as resonable the element cofiguration minimized.
+
+ Note that the radical minimization is \textbf{not} the goal, rather a
+compromize between operation in well-tested configuration space vs. small
+configuration is the target (e.g. all distribution deployed glibc binary
+packages have crypto configured in, it thus will be left configured even for
+those \glspl{fcu}/containers that do not need it).
+
+%%\textbf{This needs an ack by \gls{ca}}
+%heinenr: Acknowledge
+
+\subsubsection{7.4.2.7 -- self-monitoring of elements}
+
+\emph{The software design shall include, commensurate with the required
+      safety integrity level, self-monitoring of control flow and data flow. On
+      failure detection, appropriate actions shall be taken.}  
+
+\textbf{Interpretation:}\\
+ 
+ For all pre-existing elements selected, their self-monitoring capabilities
+shall be part of the element selection criteria. As far as specific
+self-monitoring requirements arise in the use of the element to mitigate any
+potential fault/error/failures, the self-monitoring capabilities shall be
+included in analysis and testing.
+%busao: To be discussed.
+
+%%\textbf{This needs an ack by \gls{ca}}
+%heinenr: Acknowledge
+
+\subsubsection{7.4.2.8 -- colocation of safe/non-safe functions}
+
+\emph{Where the software is to implement both safety and non-safety functions,
+      then all of the software shall be treated as safety-related, unless adequate
+      design measures ensure that the failures of non-safety functions cannot
+      adversely affect safety functions.}
+
+\textbf{Interpretation:}\\
+
+ As far as generic components are providing bottom-half services to both
+safety related and non-safety related dependent functions, the generic element
+is to be treated as safety related unless:
+
+\begin{itemize}
+ \item Any faults induced by the non-safety related dependent function can
+       be shown to have no impact on the shared software element and all 
+       safety related dependent functions;
+ \item or adequate fault containment is demonstrated for all dependent functions
+       (be it by properties of the element under consideration or by
+       additional measures including constraints)
+
+\end{itemize}
+
+Note that this might sound like the same statement repeated -- the essence is
+that the first is relying on properties of the dependent
+applications/functions while the latter is relying on the generic element only.
+
+Where logical separation cannot be achieved for generic elements,
+replication shall be the preferred means of eliminating \glspl{ccf} (between 
+safety-related and not safety-related functions).
+
+\textbf{The second statement needs an ack by \gls{ca}}
+%heinenr: To be discussed
+%% added to agenda for 02 11 -- an example of this is replicated glbic in 
+%% the containers -- which is conditioned on the treatement of isolation
+%% properties at the OS level.
+
+\subsubsection{7.4.2.9 Colocation of different SIL level functions}
+
+\emph{Where the software is to implement safety functions of different
+      safety integrity levels, then all of the software shall be treated as
+      belonging to the highest safety integrity level, unless adequate
+      \textbf{independence between the safety functions} of the different
+      safety integrity levels \textbf{can be shown in the design}. It shall 
+      be demonstrated either (1) that independence is achieved by both in 
+      the spatial and temporal domains, or (2) that any violation of 
+      independence is controlled. The justification for independence shall 
+      be documented.}
+
+Note that SIL2LinuxMP is not intending to provide colocation of safety 
+functons of different integrity level, rather all safety functions within the
+SIL2 containers are assumed to be at SIL2 without exceptions.
+
+\textbf{Interpretation:}\\
+ The goal of (2) is interpreted as logical isolation, that is a
+non-interference with respect to the correctness of a safety function
+\textbf{or} detectability of the incorrectness of the safety function.
+
+\subsubsection{7.4.2.10 -- SC decomposition}
+
+\emph{Where the systematic capability of a software element is lower than
+      the safety integrity level of the safety function which the software 
+      element supports, the element shall be used in combination with other 
+      elements such that the systematic capability of the combination equals 
+      the safety integrity level of the safety function.}  
+
+Note: While there is no intent to leverage 7.4.2.10 for specific safety 
+functions in SIL2LinuxMP, the decomposition of critical components providing 
+independent but related functionality is anticipated (e.g. safety functions 
+and monitoring of the same). 
+
+\textbf{Interpretation:}\\
+ This is a SIL/SC decomposition statement implying though that the "other
+elements" provide assured non-interference properties with respect to
+(at least) the aggregated safety function. This decomposition is though
+limited to N+1 (see IEC 61508-2 Ed 2 7.4.3.2 \footnote{Kind of a IEC bug not
+to have referenced part 2 7.4.3.2 here} as well as the notes to 7.4.2.11.
+
+\subsubsection{7.4.2.11 Functional limits on SC decomposition}
+
+\emph{Where a safety function is implemented using a combination of software
+      elements of known systematic capability, the systematic capability
+      requirements of 7.4.3 of IEC 61508-2, shall apply to the combination of
+      elements.}
+
+\textbf{Interpretation:}\\
+ same as for 7.4.2.10 - 7.4.2.11 is effectively a constraint on 7.4.2.10 and
+not an additional requirement.
+
+\subsubsection{7.4.2.12 Handling of pre-existing software elements}
+
+\emph{Where a pre-existing software element is reused to implement all or
+      part of a safety function, the element shall meet both requirements a) and
+      b) below for systematic safety integrity:}
+\begin{itemize}
+ \item \emph{a) meet the requirements of one of the following compliance
+             routes:}
+   \begin{itemize}
+    \item \emph{Route $1_S$: compliant development. Compliance with the
+                requirements of this standard for the avoidance and control 
+                of systematic faults in software;}
+    \item \emph{Route $2_S$: proven in use. Provide evidence that the element
+                is proven in use. See 7.4.10 of IEC 61508-2;}
+    \item \emph{Route $3_S$:assessment of non-compliant development.
+                Compliance with 7.4.2.13.}
+   \end{itemize}
+ \item \emph{b) provide a safety manual (see Annex D of IEC 61508-2 and 
+             Annex D of this standard) that gives a sufficiently precise 
+             and complete description of the element to make possible an 
+             assessment of the integrity of a specific safety function 
+             that depends wholly or partly on the pre-existing software
+             element.}
+\end{itemize}
+
+ The primary compliance route for pre-existing software elements in
+SIL2LinuxMP is route $3_S$. For particular properties route $2_S$ may be
+employed, if suitable data can be established, but this is not the primary
+target notably due to the impact that invalidation of data would have
+(hard/impossible to re-establish data in resonable time). Route $1_S$ noted
+here is only suitable for "importing" certified pre-existing elements by
+demonstrating compliance of \gls{dlc} (e.g. a DO 178C compliant element) and is
+not applied in SIL2LinuxMP (note that any bespoke elements developed
+according to $1_S$ are not entering through -3 7.4.2.12 but via -1 Clause
+10).
+
+\textbf{Interpretation:}\\
+ see treatement of 7.4.2.13 a though i below. Route $2_S$ is not yet
+developed.
+
+\textbf{TODO: develop handling of route $2_S$ for generic RT properties}

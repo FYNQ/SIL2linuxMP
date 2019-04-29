@@ -1,0 +1,66 @@
+{% extends parent_template|default:"commitdm/base_commitdm.html" %}
+{% load project_filter %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h2>Commit List</h2>
+
+<a href="{% url 'commitdm_developer_csv_export' prjname %}">Download Developer data as .csv</a> <br/>
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ developer_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+
+<table class="ftable">
+	<th>
+		Author Name
+	</th>
+	<th>
+		Nr. of Commits
+	</th>
+	<th>
+		Nr. of Signed-Off-By
+	</th>
+	<th>
+		Nr. of Reviewed-By
+	</th>
+	<th>
+		Nr. of Acked-By
+	</th>
+	<th>
+		Nr. of Tested-By
+	</th>
+	<th>
+		Nr. of Reported-By
+	</th>
+	{% for developer in developer_list %}
+	  <tr>
+		  <td><a href ="{% url 'commitdm_developer_detail' prjname developer.slug %}"> {{ developer.name }}</a></td>
+		  <td> {{ developer.commits|prjcount:prjname }}</td>
+		  <td> {{ developer.signed_commits|prjcount:prjname }}</td>
+		  <td> {{ developer.reviewed_commits|prjcount:prjname }}</td>
+		  <td> {{ developer.acked_commits|prjcount:prjname }}</td>
+		  <td> {{ developer.tested_commits|prjcount:prjname }}</td>
+		  <td> {{ developer.reported_commits|prjcount:prjname }}</td>
+	  </tr>
+	{% empty %}
+	  <li> <em>There are currently no Commits available </em></li>
+	{% endfor %}
+</table>
+
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ developer_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+{% endblock %}

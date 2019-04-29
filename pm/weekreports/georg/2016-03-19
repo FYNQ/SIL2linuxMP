@@ -1,0 +1,73 @@
+2016-03-19 3h
+
+problems with our opentech server, especially docker
+
+> andi
+> OTorg
+> root@mail:/etc# reboot
+>
+> aliases and iptables/rules changed
+> just mkreidl added
+> problem: iptables-upgrade -> changed rules
+>
+> ok, think i found one (the?) problem: during package upgrade, iptables
+> got saved to /etc/iptables/rules.v4, including docker rules. Those must
+> not be saved, they are dynamic rules, and docker is responsible for them
+> not the system. especially, we dont want any special nat forwarding
+> after the next reboot, those containers may not even be present, ...
+>
+> but this doesnt explain, why andi had problems with gitolite earlier this
+> day. maybe iptables rules got messed up during the upgrade process, like
+> assigning more than one route to a virtual docker container.
+>
+> shall i disable auto apt upgrades completely?
+> shall i integrate docker into rc.local?
+>
+> jup, netfilter-persistent got upgraded, Fri Mar 18 01:24:09 2016 +0000
+> Setting up netfilter-persistent (1.0.3+deb8u1) ...^M
+> update-rc.d: warning: start and stop actions are no longer supported; falling back to defaults^M
+> Setting up iptables-persistent (1.0.3+deb8u1) ...^M
+> Setting up sudo (1.8.10p3-1+deb8u3) ...^M
+> root@mail:/var/log/apt# vi term.log.1.gz
+> root@mail:/var/log/unattended-upgrades# vi unattended-upgrades.log
+>
+> TODO: do we auto-upgrade security only?
+> TODO: when/why does nf-pers service save rules?
+> TODO: docker rc.local?
+
+root@mail:/etc/default# cat netfilter-persistent
+FLUSH_ON_STOP=0
+
+root@mail:/etc# vi ./init.d/netfilter-persistent
+root@mail:/etc# vi /usr/sbin/netfilter-persistent
+root@mail:/etc# vi /usr/share/netfilter-persistent/plugins.d/15-ip4tables
+
+just explicit save should modify rules, NOT start/stop/flush, STRANGE
+
+/var/log/unattended-upgrades/unattended-upgrades.log
+INFO Allowed origins are: ['origin=Debian,codename=jessie,label=Debian-Security']
+
+root@mail:/etc# vi ./apt/apt.conf.d/50unattended-upgrades
+just security, all others disabled
+maybe adept Unattended-Upgrade::Package-Blacklist
+
+> otorg pm weekreport
+> cert farm
+>
+> arm64
+> arm-mp?
+> jhs, cert farm
+> jhs artech april xilinx board, juni q a53
+>
+> cert farm
+>
+> server + 2x rasp pi
+> andi is investigating the infrastucture and ordering components
+> one ATX power supply for them all, switching via relais board
+> NFSROOT (+tftp), because kernels may fail during boot
+> munin, maybe nagios too
+>
+> TODO ot server doc, into OTorg repo (incl 2 weekreports)
+> especially, iptables + docker start/stop
+> cert: maybe ust-to-eth, usb-ttl adapter
+> TODO docker scripts into OTorg?

@@ -1,0 +1,126 @@
+1./4. 8h/4h
+
+    - Integrade dump_node_gneric
+    - Start to split up files (~5000 lines in one file)
+
+
+5.  3h
+    - Travel
+    7h
+    - Workshop MUC BMW
+6.  8h
+    - Workshop MUC BMW
+7.  7h
+    - Workshop MUC BMW
+    3h
+    - Travel
+
+10. 3h
+    - Cleanup Workshop, Administration
+
+11. 9h
+    - Callgraph cleanup (unused vars) added process_var
+
+12. 10h
+    - Callgraph create_cfg script -> print direct calls with networkx lib
+    -
+
+
+13. 2h
+    - Fix docker, add dependencies libiberty, dpath
+    7h
+    - add create_report.py script
+
+
+    * gcc ouput: from fs/open.c.stmt
+
+    do_dentry_open:[A]:[T: file_operations]D.45708 = [T: file]f>[T:file_operations]f_op;
+
+	do_dentry_open:[A]:open = [T: file_operations]D.45708->open;
+
+	do_dentry_open:error = [CI]:open (inode, f);
+
+	* gcc output: from fs/ext4/dir.c.var_decl
+
+	NAME-START:ext4_dir_operations:file_operations
+
+	llseek::F:ext4_dir_llseek
+	read::F:generic_read_dir
+	iterate_shared::F:ext4_readdir
+	unlocked_ioctl::F:ext4_ioctl
+	open::F:ext4_dir_open
+	release::F:ext4_release_dir
+	fsync::F:ext4_sync_file
+
+	NAME-END
+
+14. 3h
+    - Disk ran full, add disk, start process again!
+    6h
+    - callgraph working on create_cfg.py
+
+15. 7h
+    - extend create_cfg.py script to find field for a certain structure
+      and its member.
+    1h
+    - PIT2: report bug fix, compile unit counts
+    - PIT2: report add series result files for all processed versions
+    1h
+    - sync with Andi, moving PIT2 to a module, create new git repo
+      for the call graph project
+
+18. 8h
+    - Working callgraph, resolve more function pointer. started to
+      traverse over all files. need to check all pointers (in case of
+      pointer to pointer to pointer and so on).
+      from 1900 indirect calls, 950 are type A. 940 are undefined so far
+      type A: initialized structure
+    30min
+    - Meeting call
+    1h
+    - coordination with andi
+
+19. 6h call graph
+    - statement traversing
+    2h pit
+    - create reports json
+
+
+
+20. 6h
+    - Callgraph
+        indirect calls: 1800
+        resolved via file ops like structs: 950
+        resolved via stmt traversing: 268
+        open calls: 682!!
+    2h
+    - create csv report from pit2 serias result
+
+
+21. 2h
+    -patch review (flavio)
+    4h
+    - callgraph
+    2h
+    - pit2
+
+22. 8h
+    - callgraph clean up
+
+27. 2h
+    - analysis of double counted values in PIT2
+    6h
+    - fix double counted values in PIT2
+
+28. 2h
+    - start to validate PIT2
+    6h
+      found an error un checking modified function. when twice the same line
+      is added to an function the PIT2 generates wrong results!
+
+29. 4h
+    - adapt create_csv.py to new output data structure
+    6h
+    - Generate series for Nico, adapt number format, add statistics
+
+

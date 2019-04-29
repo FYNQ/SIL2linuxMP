@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=db963523b337185cef4999f87cd398de6ab6da6e
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/907586/
+
+Assessment: smc_poll code assumed that it is following a connect call and crashes without previous connect.
+Defect-type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: The check if the socket is connected (smc->clcsock->sk->sk_state != TCP_CLOSE) was missing, also the order of the checks was slightly changed. Since the missing check was the main problem here, it was a defect of type Checking.
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions

@@ -1,0 +1,143 @@
+\begin{frame}
+\frametitle{Security}
+
+{\bf IEC 62443: Security for Industrial Automation and Control Systems}
+\bigskip
+
+The SIL2LinuxMP project is about safety -- why bother and look at a security standard?
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Security Analysis}
+
+{\it ``The hazards, hazardous events and hazardous situations of the EUC and the EUC
+control system shall be determined under all reasonably foreseeable circumstances (including
+fault conditions, reasonably foreseeable misuse and {\color{green}\bf malevolent or unauthorised action}). This
+shall include all relevant human factor issues, and shall give particular attention to abnormal or
+infrequent modes of operation of the EUC. If the hazard analysis identifies that malevolent or
+unauthorised action, constituting a security threat, as being reasonably foreseeable, then a
+{\color{green}\bf security threats analysis should be carried out.}``}
+
+\hspace*{6cm} $[$IEC 61508-1, 7.4.2.3$]$
+\end{frame}
+
+\begin{frame}
+\frametitle{Security}
+
+\ldots and some notes of the notes on that clause:
+\bigskip
+
+\scriptsize
+{\it
+NOTE 1 For {\color{green}\bf reasonably foreseeable misuse} see 3.1.14 of IEC 61508-4.
+\vspace*{.25cm}
+
+NOTE 3 For guidance on security risks analysis, see {\color{green}\bf IEC 62443 series}.
+\vspace*{.25cm}
+
+NOTE 4 Malevolent or unauthorised action covers security threats.
+\vspace*{.25cm}
+``}
+\hspace*{6cm} $[$IEC 61508-1, 7.4.2.3$]$
+\bigskip
+
+\scriptsize
+{\it
+\textbf{reasonably foreseeable misuse}
+use of a product, process or service in a way not intended by the supplier, but which may result
+from readily predictable human behaviour
+}
+\hspace*{4.65cm} $[$IEC 61508-4, 3.1.14$]$
+\end{frame}
+
+\begin{frame}
+\frametitle{Security Requirements}
+
+{\it ``If security threats have been identified, then a vulnerability analysis should be
+undertaken in order to {\color{green}\bf specify security requirements.}
+\vspace*{.25cm}
+
+NOTE Guidance is given in {\color{green}\bf IEC 62443 series.}``}
+
+  \hspace*{6cm} $[$IEC 61508-1, 7.5.2.2$]$
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Overview}
+\framesubtitle{ ISA 99 / IEC 62443 {\tiny (Image Source: isa99.isa.org)}}
+\begin{center}
+\includegraphics[width=8.5cm]{images/ISA-62443_with_status_741x600.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security Levels (SL)}
+
+IEC 62443 distinguishes between 4 Security Levels. The level depends on the kind of attacker that shall be mitigated: \\
+
+\begin{description}
+\item [SL1] Protect against casual or coincidental attacks, by unskilled attackers with low motivation and low effort.
+\item [SL2] Protect against attackers with generic skills, using simple means and having a low motivation.
+\item [SL3] Protect against attackers with skills specific to ICS systems, putting in moderate effort and having moderate motivation.
+\item [SL4] Protect against attackers with high skills specific to ICS systems, with a high motivation and and extended resources.
+\end{description}
+\end{frame}
+
+\begin{frame}
+\frametitle{Foundational\\ Requirements (FRs)}
+
+\begin{description}
+\item [a)] Identification and authentication control (IAC)
+\item [b)] Use control (UC)
+\item [c)] System integrity (SI)
+\item [d)] Data confidentiality (DC)
+\item [e)] Restricted data flow (RDF)
+\item [f)] Timely response to events (TRE)
+\item [g)] Resource availability (RA)
+\end{description}
+\end{frame}
+
+\begin{frame}
+\frametitle{Elements of a CSMS}
+\framesubtitle{\tiny CSMS \ldots Cyber Security Management System}
+\begin{center}
+\includegraphics[width=5cm]{images/Elements_of_CSMS.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Security Lifecycle}
+\framesubtitle{{\tiny Image Source: Figure ?, ISA 62443-3-2 Draft 5 Edit 0}}
+\begin{center}
+\includegraphics[width=7.5cm]{images/Sec_Lifecycle.png}
+\end{center}
+
+{\tiny 
+FAT \ldots Factory Acceptance Tests \hspace{1.7cm} IDS \ldots Intrusion Detection System\\
+SAT \ldots Site Acceptance Tests  \hspace{2cm} SIEM \ldots Security Information and Event Management\\
+SVA \ldots Security Vulnerability Assessment \hspace{.92cm} A/V \ldots Anti-Virus (??)\\
+}
+\end{frame}
+
+\begin{frame}
+\frametitle{Workflow}
+\framesubtitle{{\tiny Image Source: Figure 1, ISA 62443-3-2 Draft 5 Edit 0}}
+\begin{center}
+\includegraphics[width=5cm]{images/62443_workflow.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Risk Assessment}
+\framesubtitle{{\tiny Image Source: Figure 2, ISA 62443-3-2 Draft 5 Edit 0}}
+\begin{center}
+\includegraphics[width=6.5cm]{images/62443_riskassessment.png}
+\end{center}
+
+{\bf \color{green} Security:} \hspace{.8cm} Risk = Consequence x Likelihood\\
+{\bf \color{green} Safety:}  \hspace{1.12cm} Risk = Severity x Occurrence\\
+\end{frame}
+
+

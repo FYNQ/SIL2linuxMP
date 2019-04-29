@@ -1,0 +1,7 @@
+consttimes <- function(d,len) {
+    res <- vector()
+    # from min(d) extended my len euqally spaced time-stamps 
+    extent <- (max(d)-min(d))
+    res <- seq(min(d), length = len, by = extent/(length(d)-1)) 
+    return(res)
+}

@@ -1,0 +1,281 @@
+2./3 8h/8h:
+
+ Start to work on callgraph project created by with help of GCC C plugins.
+
+ - check what pass gives me what kind of data
+ - check when is each pass called
+ - setup ncc for kernel 4.1.17 and check output
+
+7/8 10h/11h
+
+ - After studies of the gcc int and various sample. I can resolve initialized structures
+   Problem was that a lot changed, examples are not up to date and gcc function and
+   structures changed frequently.
+ - Now the callgraph plugin gets calls, initialized structs and struct defs
+ - Next steps will be to create output file with correct statements to create
+   callgraphs from.
+
+9: 7h
+
+ - Last approach was too complex, hard to understand in a certain point. I started over
+   to investigate gimple elements occuring in fs/open.c
+
+   2h
+
+ - Create ssh server and user for pit docker login ->  testing
+   ==> took me a while :/ seems easy at the beginning
+
+   0,5/0,5h
+
+ - sync with Andi and Nico
+
+
+13: 12h
+
+ - Review the learned read cross with https://gcc.gnu.org/onlinedocs/gccint.pdf
+ - Analyse fs/open.c -> do_dentry_open function to handle indirect functions
+   -> as there are many ways in the kernel who functions are called solutions
+      are developed from case to case and -> rewrite to keep things simple.
+
+
+
+14: 10h
+ - Develop and implement output format to resolve datatypes of indirect functions calls:
+
+ --------------------------------------
+ D.44093 = f->f_op;
+ A:do_dentry_open:D.44093 = T: file_operations
+
+ --------------------------------------
+ open = D.44093->open;
+ A:do_dentry_open:open = D.44093
+
+ --------------------------------------
+ error = open (inode, f);
+ CI:do_dentry_open:open
+
+
+
+15: 10h
+
+ - print direct call graph
+ - try to resolve issue from the day before to resolve open
+   -> seems to work on make fs/open.c -> start to create scripts to test
+      more files and check if the ouput is okay!
+
+16: 11h
+
+from fs/binfmt_elf.c:
+
+    function: fill_thread_core_info line: 1648
+
+    (void) view->regsets[0].get(t->task, &view->regsets[0], 0, regset_size,
+                                                    &t->prstatus.pr_reg, NULL);
+
+    What we (or/and the compiler) are setting up here?
+
+    ~~~~ : Are the intersting parts !
+
+ <component_ref >><<0x7f7133ce4540
+    type <pointer_type >><<0x7f7133c95540
+        type <function_type >><<0x7f7133c90540 -A1user_regset_get_fn -B1type <integer_type  0x7f7135ea67e02!  int>
+
+            size <integer_cst >><<0x7f7135ea2d98 constant 8>
+            unit size <integer_cst >><<0x7f7135ea2db0 constant 1>
+            align 8 symtab 0 alias set -1 canonical type 0x7f7133c90498
+            arg-types <tree_list >><<0x7f7133c8f2f8 -B1value <pointer_type 0x7f7135374e70>
+                chain <tree_list >><<0x7f7133c8f2d0 -B1value <pointer_type 0x7f7133c902a0>
+                    chain <tree_list >><<0x7f7133c8f2a8 -B1value <integer_type              0x7f7135ea68882!  unsigned int>
+                        chain <tree_list >><<0x7f7133c8f280 -B1value <integer_type          0x7f7135ea68882!  unsigned int> -B1chain <tree_list 0x7f7133c8f258>>>>> -B1context          <translation_unit_decl 0x7f7133cb4438 &&& :D.32794>
+            -B1pointer_to_this <pointer_type 0x7f7133c90888>>
+        readonly public unsigned
+        size <integer_cst >><<0x7f7135ea2ca8 constant 64>
+        unit size <integer_cst >><<0x7f7135ea2cc0 constant 8>
+        align 64 symtab 0 alias set -1 canonical type 0x7f7133c955e8>
+    readonly
+    arg 0 <mem_ref >><<0x7f7133ceb910
+        -_MMtype <record_type >><<0x7f7133c901f8 -A1user_regset readonly
+            size <integer_cst >><<0x7f7135379e28 constant 448>
+            unit size <integer_cst >><<0x7f7135081438 constant 56>
+            align 64 symtab 0 alias set -1 canonical type 0x7f7133c901f8 -B1fields          <field_decl 0x7f713407b850 get> -B1context <translation_unit_decl 0x7f7133cb4438 &&& :D.    32794>
+            -B1pointer_to_this <pointer_type 0x7f7133c902a0>>
+
+        arg 0 <var_decl >><<0x7f7133c8df30~~~~ =regset= -B1type <pointer_type               0x7f7133c902a0>
+            used unsigned file fs/binfmt_elf.c line 1664 col 29
+            size <integer_cst >><<0x7f7135ea2ca8 constant 64>
+            unit size <integer_cst >><<0x7f7135ea2cc0 constant 8>
+            align 64 -B1context <function_decl 0x7f7133c9c380 fill_thread_core_info>>
+        arg 1 <integer_cst >><<0x7f7133ce23f0 constant 0>
+        fs/binfmt_elf.c:1666:39 start: fs/binfmt_elf.c:1666:39 finish: fs/binfmt_elf.c:1666:40>
+    arg 1 <field_decl >><<0x7f713407b850~~~~ =get=
+        type <pointer_type >><<0x7f7133c90888 -B1type <function_type 0x7f7133c905402!       user_regset_get_fn>
+            unsigned
+            size <integer_cst >><<0x7f7135ea2ca8 constant 64>
+            unit size <integer_cst >><<0x7f7135ea2cc0 constant 8>
+            align 64 symtab 0 alias set -1 canonical type 0x7f7133c90930>
+        unsigned file ./include/linux/regset.h line 155 col 23
+        size <integer_cst >><<0x7f7135ea2ca8 constant 64>
+        unit size <integer_cst >><<0x7f7135ea2cc0 constant 8>
+        align 64 offset_align 128
+        offset <integer_cst >><<0x7f7135ea2cd8 constant 0>
+        bit offset <integer_cst >><<0x7f7135ea2d20 constant 0> -B1context <record_type      0x7f7133c901501! user_regset>
+        chain <field_decl >><<0x7f713407b8e8~~~~ =set= -B1type <pointer_type 0x7f7133c909d8>
+            unsigned file ./include/linux/regset.h line 156 col 23
+            size <integer_cst >><<0x7f7135ea2ca8 constant 64>
+            unit size <integer_cst >><<0x7f7135ea2cc0 constant 8>
+            align 64 offset_align 128
+            offset <integer_cst >><<0x7f7135ea2cd8 constant 0>
+            bit offset <integer_cst >><<0x7f7135ea2ca8 constant 64> -B1context <record_type 0x7f7133c901501! user_regset> -B1chain <field_decl 0x7f713407b980 active>>>
+    fs/binfmt_elf.c:1666:39 start: fs/binfmt_elf.c:1666:33 finish: fs/binfmt_elf.c:1666:43>
+
+
+ --> Analyze: print_generic_expr how things are done.
+
+
+17. 8h
+
+    At the moment I use a gcc debug function to get initialized structures
+
+        print_generic_expr (stderr, DECL_INITIAL(var), dump_flags);
+
+    The format is NOT parsable, so I decided ot discover this corner of gcc data structures. There are many type of trees
+    and the data layout is hard to understand. I try to avoid to program /CO
+
+    We still try to resolve all pre initialized structures.
+
+    In fs/select.c line 186 problems with Macro: DECLARE_WAITQUEUE
+
+    #define __WAITQUEUE_INITIALIZER(name, tsk) {                \
+        .private    = tsk,                      \
+        .func       = default_wake_function,            \
+        .task_list  = { NULL, NULL } }
+
+    #define DECLARE_WAITQUEUE(name, tsk)                    \
+        wait_queue_t name = __WAITQUEUE_INITIALIZER(name, tsk)
+
+
+    As the Waitqueue executes functions we need this information.
+
+    Open expressions:
+
+        1. CALL_EXPR,
+        2. TARGET_EXPR
+        3. CONSTRUCTOR
+        4. COMPONENT_REF
+
+    Those expression can be nested to describe certain data types
+    Todo: Verify what data do I need? Implement recursive function to handle
+          open expression.
+
+
+20/21: 8h/8h
+    - Clean up code, removed old functions, merged functions
+    - Investigation of GCC call graph
+    - Fix vcg-plugin  https://github.com/rcoscali/gcc-vcg-plugin.git
+      -> things to learn from: GDB setup, generate call graphs, visited tree
+         mechansim, check why indirect trees are not considered.
+
+
+22: 8h
+
+    - Meeting prep
+    - 10:00 to 12:00 Meeting call with all partners
+    - cleanup code, added json var to track indirect calls as needs UID to dump
+
+23: 10h
+    - analysis of function print_generic_expr -> resolves netsted struct defs
+      but is part of gcc
+    - start with integration of print_generic_expr call graph
+
+24: 10h
+    - Integration print_generic_expr, compiler clean, there is also a output, but
+      not formated and needs to brought in a proper output format
+
+
+27: 8h
+    - Try to get right order of structs and format output.
+    - Run code on whole kernel, add cases to avoid segfault! Some intstructions
+      are not needed though they need to be handled.
+
+28: 10h
+29:  9h
+
+    - Handle more structure types:
+
+	Example: Enumerate/Arrays. This example is used for cpu hotplug.
+
+	source: cpu_hotplug kernel/cpu.c:1343
+
+    <snip>
+	/* Application processor state steps */
+	static struct cpuhp_step cpuhp_ap_states[] = {
+	   #ifdef CONFIG_SMP
+		/* Final state before CPU kills itself */
+		[CPUHP_AP_IDLE_DEAD] = {
+			.name           = "idle:dead",
+		},
+		/*
+		 * Last state before CPU enters the idle loop to die. Transient state
+		 * for synchronization.
+		 */
+		[CPUHP_AP_OFFLINE] = {
+			.name           = "ap:offline",
+			.cant_stop      = true,
+		},
+		/* First state is scheduler control. Interrupts are disabled */
+		[CPUHP_AP_SCHED_STARTING] = {
+			.name           = "sched:starting",
+			.startup.single     = sched_cpu_starting,
+			.teardown.single    = sched_cpu_dying,
+		},
+		[CPUHP_AP_RCUTREE_DYING] = {
+			.name           = "RCU/tree:dying",
+			.startup.single     = NULL,
+			.teardown.single    = rcutree_dying_cpu,
+		},
+
+		 cpu_hotplug = {
+			.active_writer = NULL,
+			.wq = __WAIT_QUEUE_HEAD_INITIALIZER(cpu_hotplug.wq),
+			.lock = __MUTEX_INITIALIZER(cpu_hotplug.lock),
+		#ifdef CONFIG_DEBUG_LOCK_ALLOC
+			.dep_map = STATIC_LOCKDEP_MAP_INIT("cpu_hotplug.dep_map",
+			&cpu_hotplug. dep_map),
+
+	<snap>
+
+	Looks in our declaration dump:
+
+	[] -> is array or enumerate
+	:: means a key character is comming -> ::F:  -> referece to function
+
+	[49]name:idle:dead
+
+	[50]name:ap:offline
+	[50]cant_stop:1
+
+	[51]name:sched:starting
+	[51]startup:single::F:sched_cpu_starting
+
+	[51]teardown:single::F:sched_cpu_dying
+
+
+	[52]name:RCU/tree:dying
+	[52]startup:single:0
+
+	[52]teardown:single::F:rcutree_dying_cpu
+
+
+	[96]name:ap:online
+
+	[99]name:smpboot/threads:online
+	[99]startup:single::F:smpboot_unpark_threads
+
+	[99]teardown:single:0
+
+
+30: 8h
+
+   - working on dumping structures checking more files and structures
+   - prepare workshop in munich
+

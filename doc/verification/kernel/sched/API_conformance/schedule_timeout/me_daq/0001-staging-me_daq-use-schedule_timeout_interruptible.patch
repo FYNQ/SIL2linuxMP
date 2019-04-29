@@ -1,0 +1,39 @@
+From fff1cd73a83a0bcf32aa0870205151dfbe76b699 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Fri, 29 May 2015 17:55:51 +0200
+Subject: [PATCH] staging: me_daq: use schedule_timeout_interruptible()
+
+API consolidation with coccinelle found:
+./drivers/staging/comedi/drivers/me_daq.c:177:1-17:
+        consolidation with schedule_timeout_*() recommended
+
+This is a 1:1 conversion of the current calls to an available helper
+only - so only an API consolidation to improve readability.
+
+Patch was compile tested with x86_64_defconfig + CONFIG_STAGING=y,
+CONFIG_COMEDI=y, CONFIG_COMEDI_PCI_DRIVERS=y CONFIG_COMEDI_ME_DAQ=m
+
+Patch is against 4.1-rc5 (localversion-next is -next-20150529)
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+ drivers/staging/comedi/drivers/me_daq.c |    3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/drivers/staging/comedi/drivers/me_daq.c b/drivers/staging/comedi/drivers/me_daq.c
+index d78e919..9ea1ba4 100644
+--- a/drivers/staging/comedi/drivers/me_daq.c
++++ b/drivers/staging/comedi/drivers/me_daq.c
+@@ -173,8 +173,7 @@ struct me_private_data {
+ 
+ static inline void sleep(unsigned sec)
+ {
+-	__set_current_state(TASK_INTERRUPTIBLE);
+-	schedule_timeout(sec * HZ);
++	schedule_timeout_interruptible(sec * HZ);
+ }
+ 
+ static int me_dio_insn_config(struct comedi_device *dev,
+-- 
+1.7.10.4
+

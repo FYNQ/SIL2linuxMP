@@ -1,0 +1,34 @@
+Initialization:
+-> crashs (mostly) with uninit-data
+- struct initialization (e.g. missing value assignment)
+- declaration of variables (e.g. with wrong data types)
+- setting up data structures for later usage
+
+
+Checking:
+- Making sure that inherent assumptions hold
+- Making sure that function calls, memory accesses, etc. are allowed in the current state
+- e.g. when having an int foo; and assuming that foo is always non-negative one should have an "if(foo < 0) { error; }" control block
+
+
+Bad Access (Read):
+- Accessing memory that is not initialized
+- Accessing memory that was freed
+
+
+Assignment:
+- Assigning a wrong value to a variable, struct member, etc.
+- Difference to "Bad Access" is, that no uninitialized or wrong memory is accessed in assignment
+- Missing an assignment/update of a value
+
+
+Ressource Management / Usage:
+-> deadlocks
+- Everything that has to do with locks, mutexes, etc.
+- Violating critical-section regulations
+- e.g. performing an non-allowed action while being in a critical section
+
+
+Interface:
+- Using a function wrongly (e.g. for tasks it was not designed for)
+- Using the wrong function from a set of similar functions (e.g. strlcpy vs strncpy)

@@ -1,0 +1,499 @@
+
+\section{Introduction}
+
+\subsection{References}
+
+\begin{enumerate}
+ \item IEEE 830-1998 (all of it)
+ \item IEC 61508-1 (mainly Clause 5 and 6)
+ \item IEC 61508-3 (notably Clause 7.2)
+\end{enumerate}
+
+\subsection{Definitions}
+
+ See IEC 61508-4 TODO: clarify 26262-1 - may the consistency nightmare begin !
+
+ \textbf{FLOSS:} Free/Libre Open Source Software - this is equated with 
+ COTS respectively open-source and technically considered pre-existing
+ software. \footnote{see also EN 50128 3.1.17 "pre-existing software"...and ignore the nonsense in 3.1.18}
+
+\subsection{Scope}
+
+This SRS the specification of the GNU Linux RTOS based core software platform
+in the context of the SIL2LinuxMP project. Addressed issues include
+
+\begin{itemize}
+ \item Functionality. What is the software supposed to provide?
+ \item External interfaces. How does the software interact with the application
+       component "on-top", the systems hardware, and external entities 
+       connected.
+ \item Performance. What is the speed, availability, response time, recovery
+       time of various software units.
+ \item Attributes. What are the portability, correctness, maintainability, 
+       safety and security, considerations (dependability for short) ?
+ \item Design constraints imposed on an implementation as well as any 
+       components intended to interact with or execute on the SIL2LinuxMP 
+       platform. What are there any required standards in effect, 
+       implementation language, resource limits, operating environment(s) etc.?
+%andi: the above sentence needs fixing ... I am not sure what you want to say exactly.
+\end{itemize}
+
+This SRS serves two main purposes
+
+\begin{enumerate}
+ \item Aid selection of suitable pre-existing components
+ \item Allow to enter a regular DLC for application developers at the 
+       requirements level, utilizing the SRS as a major input.
+\end{enumerate}
+
+ The SRS takes safety into account at all requirements and may impose
+ constraints on functionality and/or design freedom, where possible
+ references to the appropriate clauses of IEC 61508 Ed 2 (and derived
+ standards) are provided.
+
+ While the SRS should address the software product, not the process of
+ producing the software product, this can sometimes not be completely
+ avoided - e.g. the COTS requirements defacto put constraints on the
+ process not the product. This is though kept to a minimum.
+
+ Note on system requirements specifications - as we do not have a system
+ we can not ensure consistency with any system requirement specification
+ that would naturally be "above" this document. To resolve this we simply
+ merge the assumed system properties into this document and combine the
+ generic properties of the core components and the assumed SRS. The rational
+ for this approach is largely in the way the components will be in use -
+ basically following the SEooC concept FOOTNOTE(26262 10 Clause 10 ?) which
+ uses the status of requirements (either assumed or accepted) to match
+ the actual system/item under development.
+
+ For the application of this SRS to any particular project ALL requirements
+ have status "assumed" until verified to retain the necessary safety integrity
+ level of the specific system, when applied to the same, in which case they
+ may be changed to "accepted" \footnote{But this is out of scope for
+ SIL2LinuxMP.}.
+
+ This SRS is input to the verification and validation of core components and
+ the integrated core platform (that is without the applications).
+
+\subsection{Properties}
+
+SRS Properties addressed are:
+
+\begin{enumerate}
+\item Correctness - is to be achieved by review
+\item Ambiguity - provide appropriate commenting to make the rational
+                clear and notes/references where suitable
+                terminology shall be compliant with guiding
+                standards (e.g. 61508 Ed 2 Part 4)
+\item Completeness - To ensure that all significant requirements are included
+                  the requirements are mapped against the use-cases of the
+                  full participants.
+\item Consistent - Internal consistency is achieved by a hierarchical
+                 decomposition of requirements and mandating "single point
+                 of information" (lets see if we can do that :).
+                 Further the SRS is subjected to review by both full and
+                 reviewing participants.
+\item Stability - as metric for the stability of the SRS the changes after
+                release of the initial version in state final, reviewed and
+                authorized, shall be used FOOTNOTE(once final any change
+                goes through the CCB - see CMP CCB table)
+\item Verifiable - If all requirements are tagged as "success" or "failed"
+                 during the respective module and system validation and
+                 verification activity we consider the SRS to be verifiable.
+                 Any failure to attach a tag to a SRS requirement is a
+                 SRS bug and is to go through the CCB for repair.
+\item Modifiable - Achieving modifiability is mainly addressed by the
+                 hierarchical nature of the SRS - leaving deliberate numeric
+                 gaps in requirements numbering to be able to fit in later
+                 requirements is not done as this caries the danger of
+                 inconsistency (simply because the numbering does not
+                 allow trivial consistency checking).
+\item Traceability - Is achieved by placing this SRS under CMS from the early
+                   investigation/draft state.
+
+\end{enumerate}
+
+\textbf{SRS evolution}
+
+ This SRS is permitted to evolve without the intervention of the CCB until it
+ reaches the state final, reviewed and authorized, which at the latest is at
+ the end of TIP.
+
+\subsection{Technical SRS Scope}
+
+ The SIL2LinuxMP platform is an intermediate layer connecting the specific
+ hardware through a generic platform to the specific safe and non-safe
+ application. The facilities that the core platform needs to provide for
+ the operation of the user-space task-set/applications constitute the scope
+ of this SRS.
+
+\begin{figure}[!h]
+ \begin{center} 
+  \includegraphics[height=8cm,width=12cm]{share/images/sil2_min_map.png}
+  \caption[Technical Scope SIL2LinuxMP]{Technical Scope of SIL2LinuxMP\label{sil2_map}}
+ \end{center} 
+\end{figure}
+
+ The current assumption is, that the application level (both safety related
+ and non-safety related) will be encapsulated in a form allowing to keep
+ the core platform "clean" of use-case specifics.
+
+
+\section{Document Acceptance Criteria}
+
+ This document can only be accepted once all requirements have, as a minimum,
+ an Id, Name, Description, Invented By, Invented On, Owner, Argued by and
+ Checking.
+
+ It is also necessary that the requirement was reviewed. The reviews are
+ documented on a per-requirement basis by using the \textit{Reviewed by} tag.
+
+ Explicitly open issues noted in a \textbf{Note} section as TODO or TBD are
+ permitted for an initial version.
+
+ As RMTOO is used to maintain the requirements, the check of completeness of the
+ most important properties can be done automatically, as they are set to
+ mandatory in RMTOO. As soon as the initial version shall be finalized, the TBD
+ will be removed from the configuration file as an acceptable entry and thus
+ result in RMTOO failing to build the document upon finding a TBD.
+
+ Once finalized in the initial version and further changes are to go through 
+ the CCB - see CI: CMP-SIL2-OSADL section CCB for details on requirements
+ handling. \footnote{SRS availability is a transition criteria for TIP}
+
+\section{Requirements Structure}
+
+\subsection{Wording Conventions}
+
+\begin{description}
+\item [Shall] - it must be so
+\item [Should] - nice to have and if not give me a reason
+\end{description}
+
+ Imprecise wording in the description or rational like, \textit{ maybe, as 
+ appropriate, might be, as fast as possible, high performance, good
+ as} are \textbf{not} permitted.
+
+\subsection{use of TBD and TODO}
+
+%andi: this citation can not be left like this... we need to fix this to make
+%	it better visible that this is a citation!
+\emph{Any SRS that uses the phrase To Be Determined (TBD) is not a complete 
+      SRS. The TBD is, however, occasionally necessary and should be 
+      accompanied by}
+
+\begin{enumerate}
+   \item \emph{A description of the conditions causing the TBD (e.g., why an 
+         answer is not known) so that the situation can be resolved;}
+   \item \emph{A description of what must be done to eliminate the TBD, who is
+         responsible for its elimination, and by when it must be eliminated."}
+\end{enumerate}
+[IEEE 830-1998 4.3.3.1 "Use of TBDs" unmodified]
+\bigskip
+
+ If work is known but simply outstanding then it may be marked with TODO.
+ This will generally mean that it is allocated to a later phase or that it
+ is scheduled but not yet completed - a TODO tag assumes that it is known
+ how to achieve the missing item.
+
+ During the draft state (reviewed and unreviewed) TODO tags may be present.
+ For any final/release version all TODO tags must have been cleared.
+
+\subsection{Requirement fields}
+
+ A requirement is defined by the sections listed in Table \ref{tab:reqfields},
+ and implemented as textfile. The name of the textfile also is (part of) the
+ unique Id of the requirement, a detailed description of how this works is given
+ in Section \ref{sec:id}.
+ 
+ In addition to a short description,
+Table \ref{tab:reqfields} also has two additional columns. The \textit{Mandatory}
+column indicates whether this field is mandatory for all requirements in the
+SIL2LinuxMP project. The \textit{Check} column indicates whether or not RMTOO
+provides checks for this field.
+
+The details of the fields are explained in the following Subsections
+\ref{sec:name}-\ref{sec:arguedby}.
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|c|c|l|}
+\hline Tag         & Mandatory & Check & Description \\
+\hline 
+\hline Name    & Yes & Yes & A one-line summary "what is this about" \\
+\hline Description & Yes & Yes & A detailed description, what is this and why \\
+\hline Rationale     & Yes & No & Explaining rationale or relation \\
+\hline Note        & No & No & Additional related information \\
+\hline Solved by & No & No & A list of Ids of the requirements that solve \\
+& & & this requirement.\\
+\hline Id         & Yes & Yes & Requirements Identifier \\
+\hline Owner        & Yes & Yes & What type of requirement is it?\\
+\hline Checking    & Yes & Yes & How to check the requirement. \\
+\hline Invented On & Yes & Yes & The date on which this requirement was\\
+& & & written. \\
+\hline Invented By & Yes & Yes & The person who wrote this requirement. \\
+\hline Status & Yes & Yes & What state is this requirement in? \\
+%\hline Type & Yes & Yes & Is this a requirement or a constraint?\\
+\hline Reviewed By & Yes & Yes & List of Reviewers who actually reviewed\\
+& & & this requirement\\
+\hline Argued By & Yes & Yes & Where in the GSN safety argumentation can\\
+& & & the argumentation for this safety requirement\\
+& & & be found? \\
+\hline
+\end{tabular}
+\caption{The fields that are required for every requirement.}
+\label{tab:reqfields}
+\end{center}
+\end{table}
+
+
+\subsubsection{Name}\label{sec:name}
+
+ A short, one line summary of the requirement that should be no
+ longer than 60 characters. The main intent of the name is to ease
+ navigation and allow quick location of relevant requirements. This
+ is also the reason, why RMTOO uses it to generate the subsection
+ for the requirement.
+
+ The goal of the name is not to summarize the requirement as
+ starting point for any work - only the description represents the
+ formal requirement. The name should ease locating relevant requirements.
+
+\subsubsection{Description}\label{sec:description}
+
+ As short as possible, as long as necessary - no sacrifice to
+ precision or clarity for shortness is made. No assumptions about
+ terms are made thus where terms are used that are not clearly defined
+ in suitable standards they will be defined. Abbreviations, even if 
+ assumed to be "common" they shall be defined in the "Acronyms" section at
+ the end of this document.
+
+\subsubsection{Rationale}\label{sec:rationale}
+
+\subsubsection{Note}\label{sec:note}
+
+ Optionally, a Note section may be included for anything that
+ did not fit above but notes are kept short or if there is a need for
+ detailed or lengthy text then a reference to a suitable document will
+ be provided (for final releases these reference documents may be
+ compiled into an Annex for convenience).
+
+\subsubsection{Id}\label{sec:id}
+ If the requirement file is directly in the base
+ path used by RMTOO then the Id equals the filename, if it is in a subdirectory
+ then the full path starting from the requirement directory is part of the Id.
+
+ In example, if the following file/directory structure is present:
+
+ \begin{verbatim}
+requirements
+   |   +->REQ1.req
+   |   +->REQ2.req
+   |   +->REQ3.req
+   |
+   +---> SAFETY
+   |        +->SR1.req
+   |        +->SR2.req
+   |        +->SR3.req
+   `---> FUNC
+            +->FR1.req
+            +->FR2.req
+            +->FR3.req
+ \end{verbatim}
+
+ Then the unique Ids of the 9 requirements are REQ1, REQ2 and REQ3 for those
+ that are directly located in the requirements directory. For those in the
+ SAFETY directory, the requirements are SAFETY/SR1, SAFETY/SR2 and SAFETY/SR3
+ and for the last three in the FUNC directory, the Ids are FUNC/FR1 FUNC/FR2
+ and FUNC/FR3.
+
+ The content of the files are the requirement definitions where each line starts
+ with the tag name followed by a colon and the content. All the requirements
+ that included in this document are in the SRS/requirements directory.
+
+\subsubsection{Solved By}\label{sec:solvedby}
+
+
+\subsubsection{Owner}\label{sec:owner}
+
+ The Owner here does not present a single person, but a type of requirements
+ that are part of (owned by) a group of requirements.
+
+ Each requirement is assigned to a specific owner to allow grouping of
+ responsibilities, improvement of traceability and also for statistical
+ purposes.
+
+\begin{enumerate}
+\item \textbf{GCR General Constraint Requirement}
+      unspecific constraints could be anything that limits the freedom
+      of design or implementation like "a 32 bit NAND shall be used".
+\item \textbf{MCR Management Constraint Requirement}
+      any constraint related to management of the project, this introduces
+      limitations to make things manageable e.g. "The repository must be 
+      accessible by available tools".
+\item \textbf{GIR Generic Investigation Requirements}
+      general investigation related constraints like 
+      "trade-off studies on compilers shall be conducted""
+\item \textbf{TVR Test and Validation Requirements}
+      general testing and validation related constraints like 
+      "test-facilities shall be available in-house"
+\item \textbf{DOR Documentation Requirement}
+      anything related to documentation it self not the specific content 
+      like "documents must be in a diff-able format"
+      %bertossi: I don't understand this sentence "...it self...", you probably
+      %mean document reqs, that do not relate to the content itself? please 
+      % clarify.
+\item \textbf{FUR Functional Requirement}
+      raw functionality like "Ethernet shall be provided", "UCR shall
+      be logged" (with a reference to what UCR is)
+      %andi: please add UCR to Acronyms! :-)
+\item \textbf{SAR Safety Requirements}
+      safety and/or dependability requirements like "No single fault shall
+      lead to a system failure" or "system shall not reboot if
+      faulting address is in user-context"
+\item \textbf{IFR InterFace Requirement}
+      constraints on interfaces like "A POSIX compliant libc shall be used"
+      note that a IFR need not contain the word interface but if we are not
+      going to develop component X, like here libc, then we only see it as 
+      an interface.
+\item \textbf{TIR Technical Interface Requirements}
+      specific interface related constraints like 
+      "complies with POSIX fork" or "compliant with Linux syscalls kernel 
+      v4.0"
+\end{enumerate}
+
+\subsubsection{Checking}\label{sec:checking}
+
+ Every requirement is assigned a checking to allow verifying the
+ requirement during testing and integration phases of the development
+ life-cycle. 
+
+ The permitted entries for Checking are as follows:
+
+\begin{enumerate}
+\item \textbf{module test}\\ 
+ Applicable to hardware/software units (or groups of units) with the
+ test covering the specific functionality of that unit. E.g. sys\_open 
+ implementation could be a development module and a module test
+ checking the functionality of sys\_open can be implemented so a
+ requirement like "sys\_open shall be provided" could be checked by a
+ module test.
+\item \textbf{system test}\\
+ System tests apply to integration of development items into the
+ system scope which need not mean everything is integrated but the
+ item is exposed to the system level environment and interface.
+\item \textbf{performance test}\\
+ Performance tests generally are conducted in system scope (if not
+ this should be noted) as testing in some limited/isolated/reduced
+ scope generally makes little sense for performance testing.
+\item \textbf{report}\\
+  basically this is just a statement of "it
+ happened" or "was done" so \textbf{report} only is applied to
+ non critical issues (e.g. some development/monitoring statistics or
+ documentation of selection). 
+\item \textbf{review}\\
+ Informal and formal review by inspection. Informal reviews use no
+ formal traceability of the review and only provide general remarks or
+ result, formal reviews need to comply to relevant standards like
+ IEC 61160 Ed 1.
+\item \textbf{assessment}\\
+ Contrary to a review that focusses on the overall work item an
+ assessment is an examination of a characteristic of an item or 
+ element (e.g. its fault behavior or its dependability properties)
+\item \textbf{audit}\\
+ examination of the item implemented process it self rather that the
+ result of the process (the item). Audits will be applied to the CM and
+ QA processes.
+\item \textbf{external}\\
+ A special case of "checking" where we simply can't do it because
+ we do not have the necessary information so we only can provide a
+ best effort item - this is really a tag for "we can't check it"
+\item \textbf{validation}\\
+ Formal validation is not used in the SIL2LinuxMP project
+\end{enumerate}
+
+ Note, that testing, review, report, validation, verification and audit may 
+also include a descriptive attribute like "selection report" or "acceptance 
+testing".
+
+ Review will be limited to a minimum as they are limited with respect
+to reproducibility and objectivity as far as possible quantitative
+checking will be preferred over qualitative checkings and in case that
+the general QA/CM process mandates routine checkings (e.g. coding
+style conformance) it is not mentioned here but only the specific
+checking for the final entity being specified.
+
+\subsubsection{Invented On}\label{sec:inventedon}
+
+The date on which this requirement was first introduced to the document.\\
+
+$[$NOTE:$]$ For requirements that were written before the RTMOO requirements
+management tool was introduced, this date may be set to the day were
+the requirement was moved into RMTOO.
+
+\subsubsection{Invented By}\label{sec:inventedby}
+
+The name of the person who first introduced this requirement.
+
+\subsubsection{Status}\label{sec:status}
+
+The status field gives an indication of how far the requirement is done. The
+field may take one of three values: \textit{not done, assigned} or
+\textit{finished}.\\
+
+These are the values that are defined in the RMTOO requirements document
+\cite[Section 1.5.17]{RMTOOREQS}.
+
+%\subsubsection{Type}\label{sec:type}
+
+\subsubsection{Reviewed By}\label{sec:reviewedby}
+
+This field is used to allow a documented per-requirement review. Everyone who
+reviews a requirement should approve the requirement afterwards.\\
+
+To do so, go into the definition file of the reviewed requirement and add your name
+to the comma separated list after the Reviewed By tag.
+
+If you are doing a review for the very first time, you also need to add your name
+to the list of reviewers. To do so open the Config.json configuration file,
+search for the entry \textit{reviewers} and add your name to the list.
+
+\subsubsection{Argued By}\label{sec:arguedby}
+
+In order to show for every requirement that it has a reason to be in this
+document, it is possible to trace it back into the safety argumentation of
+the SIL2LinuxMP project.
+
+This safety argumentation is given in Section \ref{sec:safetycase} in
+goal-structuring notation (GSN).
+
+\subsubsection{Requirements hierarchy}
+
+ The requirements hierarchy is encoded by defining classes of
+requirements that are given a number range and within this range
+determining detailed requirements as sub-requirements.
+
+ The detailed requirements in part will only emerge during the
+investigation phase or design phase - but the top level requirements
+should not change (if this does occur it will be processed through
+the CCB rules see CI:CMP-SIL2LinuxMP-DSLab and customer will be notified).
+
+\begin{table}[ht]
+\begin{center}
+\begin{tabular*}{10.7cm}{|p{2,6cm}|p{7,3cm}|}
+\hline Numeric Range & Category \\
+\hline 1-50          & Generic COTS Requirements\\
+\hline 51-99         & Generic Functional Requirements\\
+\hline 100-149       & Generic Kernel Requirements\\
+\hline 150-199       & Kernel Configuration Requirements\\
+\hline
+\end{tabular*}
+\end{center}
+\end{table}
+
+ This hierarchy to some extent represents the dependencies that are
+present in the SIL2LinuxMP R\&D project. Development of the detailed
+requirements will be an iterative process with the majority of the
+requirements specified by the end of the technology investigation
+phase.
+

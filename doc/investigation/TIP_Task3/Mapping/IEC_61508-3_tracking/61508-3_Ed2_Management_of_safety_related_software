@@ -1,0 +1,154 @@
+
+SIL2Linux 61508-3 Mapping.
+
+61508-3 Additional requirements for management of safety-related software
+
+ Note: see 61508-1_tracking
+       61508-1_Ed2_Management_of_Functional_Safety
+
+6.2.2 "The functional safety planing shall define the strategy for software
+       procurement, development, integration, verification, validation and
+	   modification to the extent required by the safety integrirty level of
+	   the safety functions implemented by the E/E/PE safety related system"
+
+ Interpretation1: procurement -> including selection of FLOSS components
+ Interpretation2: modification -> includes configuration of FLOSS components
+
+ REQ: SM_61508-3.6.1
+      For all FLOSS SW coponents a selection guide shall be defined 
+	  including: selection criteria
+                 documentation neeeds
+                 conclusions of the selection process
+                 rational for the selected component
+                 not on change or upgrade of the selected component
+
+ Justification for SM_61508-3.6.2.2.1 and Interpreation1/2:
+  "Note The philosophz of this approach is to use the functional safety
+   planing as an opportunity to customiye this standard to take account of
+   the required safety integrity for each safety function implemented by
+   the E/E/PE safety-related system."
+
+6.2.3 "Software configuration management shall: [ref -1 6.2.10]
+     a) apply administrative and technical controls throughout the software
+	    safety lifecycle, in order to manage software changes and thus 
+		ensure that the specified requirements for safety-related software
+		continue to be satisfied."
+
+ Interpretation: for configuable software components (e.g. Linux kernel)
+		         control of the configuration data shall be applied (i.e.
+                 .config file in the case of the Linux kernle)
+
+ REQ: SM_61508-3.6.2
+      A Configuration Management Plan shall be defined including:
+       a) The tools and tools versions shall be defined (git, bugzilla)
+       b) the phase from which on the configuration management is to be 
+	      applied shall be defined
+       c) the reporting (commit messages, CCB meetings, etc.) shall be 
+	      defined
+	   d) The workflow shall be specified.
+	   e) Where procedures need to be adjusted to ensure the safety 
+	      properties of software (notably -1 6.2.10 c)) the procedures 
+		  shall be specified in a working instruction document.
+
+    "b) guarantee that all necessary operartions have been carried out to
+	    demonstrate that the required software systematic capability has
+		been achieved"
+
+ Interpretation: the term guarantee is not appropriate here - replacing it
+                 with "ensure" - see NASA NPR 7150.2 for definition
+
+ REQ: SM_61508-3.6.3
+      a) Procedures related to CMS are to be detailed in the working 
+	     instructions which are to be provided to all participating 
+		 partners
+      b) A CM audit is to be performed periodically (e.g. every 6 month - 
+         to be agreed with CA !) and a written report issued for each such 
+	     audit
+
+    "c) Maintaining accurately and with uniq identification all 
+	    configuration itmes which are necessary to meet the safety 
+		integrity requirements of the E/E/PE safety-related system.
+		Configuration items include at least the following: safety 
+		analysis and requirements, software specification and esign
+		documents, software source code modules, test plans and results,
+		verification documents, pre-existing software elements and 
+		packages which are to be incorportated into the E/E/PE 
+		safety-realted system, all tools and development environments 
+		which are use to create or test, or carry out any action on, 
+		the sofware of the E/E/PE safety-related sysmte"
+
+ Note it is a bug in 61508-4 that configuration item is not defined 
+      properly for the sake of SIL2LinuxMP we will employ the definition
+	  from RTCA DO 178C Annex B for CIs.
+
+ Interpretation: accurately meaning traceable to the 
+                 - originating source (version, data, organisation/person)
+                 - to the preson introducing the component into SIL2Linux
+                 - a unique identfication token (e.g. SHA1 hash) to ensure
+                   the components originality (ref -1 6.2.10 c)!)
+
+ REQ: SM_61508-3.6.4
+      a) An initial list of CIs is to be defined and placed under CM
+      b) Criteria and procedure for introducing a new CI is to be detailed
+	     in the CMP.
+
+    "d) apply change control procedures
+	    - to prevent unauthorized modification, to document modification 
+		  requests (CRs)
+        - to analyze the impact of propsed modifications, and to approve
+          or reject the request (-> CCB)
+        - to document the details of, and the authorization for, all 
+          approved modifications (-> CCB process)
+        - to establish configuration baselines at appropriate points in the 
+          software development and to document the partial integration 
+          testing of the baseline.
+        - to guarantee the composition of, and the building of, all 
+		  software baselines (including the rebuild of early baselines)
+
+ Note: this really is out of place - baselines are a serpate topic and 
+       should be handled seperately from general change control, the 4/5th
+	   point ither needs to be detailed (but is not) or removed and placed
+	   in a seperate clause (TODO: add to 61508 Ed2 bug-list)
+ 
+ REQ: SM_61508-3.6.5
+      Change control shall be implemented through a CCB detailed in the
+	  configuration management plan.
+
+    "e) ensure that appropriate methods are implemented to load valid 
+	    software elements and data correctly into the run-time system
+
+ Note: this is off-topic here - this is NOT the duty of software 
+       configuration amanagement. 
+
+ Strategy: request de-scopeing from CM and place deployment verification 
+           into a deployment procedure that is independent of CM (though
+           to be placed under CM)
+
+ REQ: SM_61508-3.6.6
+      A software load control process shall be defined based on RTCA DO 
+	  178C 7.4 with consideration of RTCA DO 178C 2.5.5, the sofware load
+	  control procedure shall be under CM.
+    
+	"f) document the following information to permit a subsequent 
+	    functional safety audit. configuration status, release status, the
+		justification (taking account of the impact analysis) for an
+		approval of all modifications, and the details of the modification"
+
+ Note: covered by CMP and work procedurs.
+	
+    "g) formally document the release of safety-related software. Master
+	 copies of the software and all associated documentation and version of
+	 data in service shall be kept to permit maintenance and modification
+	 throughout the operational of the released software"
+
+ Note: This needs some discussion with participating partners how far there
+       product level deployments need to be fed back in some form!
+
+ REQ: U_61508-3.6.1
+      Participating partners shall satisfy the requirements of 6.2.3 g) 
+	  for all deployed systems based on SIL2Linux. Appropriate 
+	  neutraliyation of data is permissible as far as traceability is
+	  retained in house.
+
+
+ This is a bit of a mess, and really needs some serious cleanup in 61508-3

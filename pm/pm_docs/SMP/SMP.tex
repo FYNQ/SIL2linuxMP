@@ -1,0 +1,110 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+\usepackage{share/common}
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\defaultfontfeatures{Mapping=tex-text}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+\usepackage{float}
+
+\usepackage{supertabular}
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\titleformat*{\subsubsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+
+\newpagestyle{bodypage}{\sethead{}{SIL2 SMP}{}
+                        \setfoot{}{\pagemark/\pageref{LastPage}}{}}
+
+\newenvironment{preventpagebreak}
+  {\par\nobreak\vfil\penalty0\vfilneg
+   \vtop\bgroup}
+  {\par\xdef\tpd{\the\prevdepth}\egroup
+   \prevdepth=\tpd}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}SIL2 Safety Management Plan - \textbf{SIL2 SMP}\\\end{center}\Large \textbf{CI: SMP-SIL2-OSADL}}
+
+\title{SIL2 Safety Management Plan\\\Large SIL2 SMP}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organization:     & Open Source Automation Development Lab \\ 
+Working Group:    & Safety Critical Linux Working Group \\ 
+Author:           & Nicholas Mc Guire \\[.5cm]
+Release:          & 0 \\
+Revision:         & 1 \\
+Revision Number:  & 0.1 \\
+Date:             & January 6, 2015 \\
+Expires:          & July 5, 2016 \\
+%busao: Is this related to the draft or a general definition?
+Ref:              & IEC 61508 Ed 2 \\
+Status:           & \textbf{draft} \\
+Reviews:          & \textbf{unreviewed} \\
+Authorization:    & \textbf{unauthorized} \\
+Format:           & \LaTeX \\
+Tracking          & GIT \\
+QA:               & Initial review and formal approval \\
+License:          & Creative Commons \\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{4.5cm}
+%
+\textline
+\begin{center}
+\begin{center}\textbf{SIL2 SMP}\\\end{center}
+\end{center}
+\textline
+
+\newpage
+\tableofcontents
+%\newpage
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{Introduction}
+\include{Interpretation_Mapping}
+\include{7.X_Selection_of_pre-existing_element}
+
+\cleardoublepage
+\addcontentsline{toc}{section}{Acronyms}
+\printglossary[type=\acronymtype]
+
+\label{LastPage}~
+\end{document}

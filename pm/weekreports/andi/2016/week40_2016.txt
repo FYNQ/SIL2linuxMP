@@ -1,0 +1,71 @@
+03.10. 
+
+	LOPA paper -- added bash commands used to retrieve development data.
+
+	This took a while, but it was now possible to verify the numbers I used
+	in the slides für TÜV and Go/No-Go meeting, in addition I added the
+	distinction between historic and current development data.
+
+	Visualitzaion of unique traces (trying different graph styles heatmap,
+	cleveland dotplots, ... )
+
+04.10. & 05.10.  
+	add async events in Linux and add them to DB4SIL2.
+
+	Visualitzaion of unique traces -- bringing data gathereed by DB4SIL2
+	into the right representation (examples/dotplot/gather_trace_distributions.sh)
+	the resulting data can then be plotted using singlecomp.py (comp2.py
+	if suiteiter as well as testiter data are available!).
+
+	A first attempt at correlating the runs was done in corr.py.
+
+06.10.
+	add async based on code analysis instead of trace analysis -- analyse
+	which functions are  used as softirq entry, in work queues, etc.
+
+	This improved the situation very much, BUT it still a lot of work, and
+	may change at some point which may require rework. Thus it may be better
+	to find some way to get the irq info directly from the tracer, there
+	are other tracers that provide it, so somehow it should be possible
+	to either display it in the function_graph tracer or add that
+	functionality.
+
+07.10
+
+	Spent the day reading ftrace Documentation + code -- it became clear
+	from the code very quickly that irq-info in function graph tracer
+	should be doable, (see function print_lat_header() in
+	kernel/trace/trace_functions_graph.c) -- but for some reason setting
+	/sys/kernel/debug/tracing/options/irq-info did not do anything.
+
+	As it turns out, the irq-info can only be turned on when latency-format
+	is enabled. In Documentation/trace/ftrace.txt I did miss this, because
+	in the documentation for irq-info it does not say so:
+
+---<snip>---
+  irq-info - Shows the interrupt, preempt count, need resched data.
+             When disabled, the trace looks like:
+
+# tracer: function
+#
+# entries-in-buffer/entries-written: 144405/9452052   #P:4
+#
+#           TASK-PID   CPU#      TIMESTAMP  FUNCTION
+#              | |       |          |         |
+          <idle>-0     [002]  23636.756054: ttwu_do_activate.constprop.89 <-try_to_wake_up
+          <idle>-0     [002]  23636.756054: activate_task <-ttwu_do_activate.constprop.89
+          <idle>-0     [002]  23636.756055: enqueue_task <-activate_task
+---<snip>---
+
+
+ BUT in the latency format documentation it says:
+
+---<snip>---
+  latency-format - This option changes the trace. When
+                   it is enabled, the trace displays
+                   additional information about the
+                   latencies, as described in "Latency
+                   trace format".
+---<snip>---
+
+	since i did not care for latency-format, i missed that hint..

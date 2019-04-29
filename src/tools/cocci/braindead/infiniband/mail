@@ -1,0 +1,16 @@
+
+script: simple_buffer_overflow2.cocci
+
+config: ppc64_defconfig (implies CONFIG_INFINIBAND_EHCA=m)
+
+file:
+ 0001-IB-ehca-use-correct-destination-for-memcpy.patch
+
+mail: IB/ehca:
+ --to="Hoang-Nam Nguyen <hnguyen@de.ibm.com>" --cc="Christoph Raisch <raisch@de.ibm.com>" --cc="Doug Ledford <dledford@redhat.com>" --cc="Sean Hefty <sean.hefty@intel.com>" --cc="Hal Rosenstock <hal.rosenstock@gmail.com>" --cc="Dan Carpenter <dan.carpenter@oracle.com>" --cc="linux-rdma@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+
+sent:
+
+will not compile with gcc 4.3.6 from kernel org upgrading
+to gcc 4.8.0

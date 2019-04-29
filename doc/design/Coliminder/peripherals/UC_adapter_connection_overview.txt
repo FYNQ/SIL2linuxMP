@@ -1,0 +1,80 @@
+UC adapter connection overview:
+
+Author: Lucas Boehm
+Review:
+Date: 22.11.2017
+Expires:
+Keywords: wiring diagramm, adapter module
+Status: initial draft
+Phase: investigation
+Ref: coliminder design documentation, raspberry pi design documentation
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+RPI GPIO (BCM) Nr| Board Nr.	Connected to UC-Device |	Eagle net name
+GPIO4			7	Valve 1				V1
+GPIO27			13	Valve 2				V2
+GPIO22			15	Valve 3				V3
+GPIO5			29	Valve 4				V4
+GPIO6			31	Valve 5				V5
+GPIO13			33	Valve 6				V6
+GPIO26			37	Valve 7				V7
+GPIO23			16	Valve 8				V8
+
+MOSI0			19	MOSI stepper driver		MOSI_STEPPER
+MISO0			21	MISO stepper driver		MISO_STEPPER
+SCK0			23	SCK  stepper driver		SCK_STEPPER
+CS0_0			24	CS stepper driver		CS_STEPPER
+
+MOSI1			38	MOSI				MOSI_ADC_PE
+MISO1			35	MISO				MISO_ADC_PE
+SCK1			40	SCK				SCK_ADC_PE
+CS1_0			12	CS_ADC				CS_ADC
+CS1_1			11	CS ADC F/T/R			CS_ADC_SENS
+
+GPIO14			8	LED_OE exitation light driver	LEDOE
+GPIO15			10	LED_LE exitation light driver	LEDLE
+
+GPIO24			18	3 to 8 decoder A		DECOD_A
+GPIO25			22	3 to 8 decoder B		DECOD_B
+GPIO12			32	3 to 8 decoder C		DECOD_C
+
+
+--------------------------------------------------------------------------------
+Overview SPI
+
+			SPI_0 (daisy chain, CS0_0)
+			   |
+		Stepper control module_1->Fill_pump
+			   |
+		Stepper control module_2->Sub_dosage_pump
+			   |
+		Stepper control module_2->Buff_dosage_pump
+			   		
+		
+			
+			SPI_1
+			 |
+			 -CS1_0--ADC<-Operation_AMP<-Levelsensor_Photodiode
+			 |
+			 -CS1_1--ADC<-Flour, Ref, Turbidity
+			 |
+			 -CS1_2
+			    |	
+			     --DECO_Y1--Port Expander
+			     --LEDOE/LE--Exitation light
+			     --DECO_Y2--DAC-circulation pump control
+
+--------------------------------------------------------------------------------
+Port Expander: 
+
+GPA0	Levelsensor_LED
+GPA1	FAN
+GPA2	HEATER Sample
+GPA3	HEATER Enviroment
+GPA4	MAXON_Motor_Dir
+GPA5	Circulation_pump_old
+
+
+

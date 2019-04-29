@@ -1,0 +1,46 @@
+2016-03-18 5h
+
+mainly vwm, preparing for session next week,
+investigating autosampler requirements and specs
+
+> lukas vwm di 1400
+> nä woche req
+> neuseeland
+> no nicht cubie
+> pin high setzen
+> di weis ehr mehr
+> autosampler, mit gpio triggen, andere übers protokoll (kanadi)
+> 14:00
+>
+> georg@tunix:~/projects.osadl.org/cubietruck/stash/features/autosampler$ evince Datasheets/UP001DT7.pdf
+> Section 7 Remote Operation
+> georg@tunix:~/projects.osadl.org/cubietruck/stash/features/autosampler$ vi requirements/req1_communication\ with\ Autosampler.txt
+> do we need any special hardware? serial cable?
+> does vwm own such device? can i have remote access?
+> 19200 8n1 vt100
+> prompt ">" when the sampler is ready to accept commands
+> we may need sth like expect here
+>
+> concerning available commands and functionality:
+> i need more information about how this autosampler will be used, and
+> which of the commands we need. parsing this serial protocol should be kept
+> simple if we dont need all the functionality. it should be sufficient to
+> use expect scripts or sth similar for this task.
+>
+> needs clarification: besides serial communication, this has nothing to do
+> with the serial communication feature for reading vwm data.
+> furthermore, this isnt even on the same serial interface device, we must
+> use a seperate dedicated one for this autosampler feature.
+>
+> dont understand the "MENU" command yet -- is this just some help text,
+> or does this switch into a different parsing mode?
+>
+> one important thing concerning implementation: can we assume that the
+> coliminder system takes over full exclusive control over the autosampler?
+> that is, no other device or human being will operate and interfere with that
+> device while it's being used by our programs? hopefully thats the case,
+> else we might have problems, at least it would be way more difficult.
+>
+> specs are ok but incomplete. for example, "REPORT: The sampler controller
+> will send reports as configured." Thats not enougth information concerning
+> the response format.

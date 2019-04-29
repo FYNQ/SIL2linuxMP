@@ -1,0 +1,179 @@
+
+Two major parts in this overview
+
+\begin{itemize}
+ \item Safety Management Approach
+ \item Technical Safety Approach
+\end{itemize}
+
+ Safety Policy
+
+   organisational safety policy
+     independence
+     documentation and review
+     openness policy
+     management of missing competency -> external partners
+
+   ISO 9001
+     OSADL certification (completed)
+     Integration of safety activities in process landscape
+     Resource management/policies (including data retention/backups)
+
+ Description of roles and responsibilities 
+   Key roles
+     OSADL: 
+       PM - Carsten Emde
+       CM - Georg Schiesser
+       QM - Andreas Platschek
+       SM - Nicholas Mc Guire
+     Full partners (BMW,ARTech,STW,Kuka)
+       domain know-how
+       Use-Case inputs
+       DRMs
+     Reviewing partners
+       domain know-how
+
+ Safety related procedures
+   Tailored DLC/SLC (from 61508 Ed 2 Route 3\_S)
+   Mapping interpretation of standard
+   Development of procedures
+   Integration into ISO 9001 framework of OSADL
+   Training plans for procedures
+   V\&V of procedures 
+     1st level CM/QM $\rightarrow$ CCB (see CMP)
+     2nd level PIP
+     3ed level CA (and dissemination)
+
+ Safety management tasks
+   Knowledge management
+     Phase model (TIP/SEP/PIP)
+     traceability of intermediate information and sources
+     document management (outputs/deliverables)
+     training (for all participants)
+     dissemination of results at conferences
+   Continuous activities
+     Process recording (TIP informal/formalize during SEP/PIP)
+     Monitoring of components and tools (see SRS)
+     Long-term testing (QA-Farm,SIL4DB)
+     Periodic safety audits (TBD)
+     Continuous reporting of work eforts
+   Competence
+     Competency registry (no input from partners yet)
+     Documented allocation of roles <--> tasks
+   Safety Life-cycle management
+     
+     
+Technical Safety Approach
+
+ System
+   Overall System Description
+     System safety function
+       Based on Use-Case/DRMs (ATCs)
+       HAZOP $\rightarrow$ LOPA system context
+       Review by partners
+       Allocation to HW/SW
+       Element analysis (e.g. FMEA) $\rightarrow$ LOPA for elements in context
+     Target hardware constraints
+       Minimum resource requirements
+       Maximum resource assumptions
+       HW SoC FIT (random faults)
+       Software contributions (SACs)
+       FIT de-rating
+     Bottom-Half-Safety concept
+     Partitioning
+     API subsets
+       Mapping to standards (PSE5X)
+       Additional constraints (analysis results)
+       Testing/monitoring
+       Runtime enforcement (e.g. seccomp)
+   Operational Context
+     Mixed Criticality
+       SIL2 high-level constraints
+       SIL0 high-level constraints
+     System configuration assumptions
+     Environment assumptions
+   Operational Modes
+     Continuous mode/high-demand mode of operation
+     Constraints on low-demand mode (if any)
+     System startup transition
+     (Maintenance issues not yet started)
+
+ Targets
+   Acceptable risk - residual risk at system level
+     Treatment of systematic capabilities
+     Treatment of random faults -$>$ assumptions/contstraints
+   Maximum claimed risk reduction targets
+     Global maximum targets SIL2/SC2/ASILB
+     ALARP/GAMAB
+   General safety criteria
+     Compliance route
+     Tailored life-cycle model
+       Pre-existing software
+       FLOSS Safety life-cycle 
+
+ Hazard identification
+   Methods for hazard identification used
+     System HAZOP -$>$ PRA -$>$ LOPA
+     Element capability -$>$ PRA -$>$ LOPA
+     element level FMEAs
+     Use of expert judgement
+     Analysis of pre-existing component history
+   Identification of hazard scenarios (DRMs/Use-Case)
+   Major hazards identified
+   Foreseeable misuse
+
+ Analysis and assessment of risk 
+   Options for risk-reduction (high-level e.g. arch adjustments)
+   For each hazard: assessments of the likelihood of their occurrence
+   Identification of possible consequences and existing/possible mitigations
+   Description of ALARP criteria and their application
+   Deployment constraints (SEooC)
+
+ Overall Safety Architecture
+   Safety architecture
+   Layered protection approach
+     multiple layers of protection
+     Hardware
+       RAM Bank partitioning
+       Dedicated CPUs
+       CPU Shielding (IRQ<->CPU mapping)
+       Diagnostic capabilities of HW
+     Software
+       PALLOC allocator, phyical isolation,cache coloring
+       cgroup resource partitioning
+       disjoint namespaces 
+       replicated glibc (per container)
+       constraints on SIL2 container 
+       Linux process isolation (based on MMU)
+       ASR/SSP
+       virtualized devices (veth) or dedicated devices
+       Options
+         seccomp extension for safety related applications
+         user-space TCP stack (via netlink sockets)
+         cgroup device isolation
+       
+   Key software elements
+     Linux kernel v4.1 (LTS)
+       cgroups
+       seccomp
+       patches
+         PREEMPT_RT pach set
+           large patch set
+           very invasive
+           limited documentation
+           good test-data (including long-term data) 
+         PALLOC patch set 
+           small (-4/+485 lines in 3.15)
+           local patch to mm/
+           low invasive design
+           well documented (papers and patch it self)
+     glibc-2.19
+       widely deployed 
+       good traceability 
+       reliable bug-reporting
+     minimal busybox RTE (core os)
+     container launcher (Route 1_S)
+
+ Treatement of security 
+   Sil2 regions
+   SIL0 container 

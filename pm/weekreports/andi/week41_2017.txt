@@ -1,0 +1,65 @@
+09.10:
+	1h -- CM patch review + merging of patches
+
+10.10:
+
+	4h started to do a docker container that builds all the SIL2LinuxMP
+		documents. Such a container was asked for a couple of times,
+		let's see if it helps people with using the documents.
+		This is still very basic, resolving all the dependencies and
+		such is a slow tedious process, but at this point it already
+		works and can build all the documents (incuding rmtoo, ogsn
+		and hazoptool parts.
+
+	2h CM Tasks
+		-> add 2 Exida employees as subcontractors for BMW to the
+		   git repo
+		-> merge patches
+
+11.10:
+
+	4h setting up new dlcdm instance, since the old server (which was
+	   located at Juris place) had to be relocated and broke in the
+	   process. Now I took the opportunity to set it up in a docker
+	   container, which requested a little bit of work on the setup,
+	   but should make live a lot easier for everyone else to set it
+	   up.
+	   
+
+12.10: 
+	8h Session @Bullendorf
+		
+13.10:
+	2h finish up on setting up the dlcdm docker container.
+
+	A while ago, Nicholas detected a bug in dlcdm -- since I could not
+	find it, and I was sure this particular functionality worked before,
+	I alread assumed that it was due to some change in the django version
+	(originally I worked on jessie, but the install that did not work
+	was a stretch). So the docker container is not the perfect playground
+	to test these kind of things, and so I tested with jessie and the
+	download that did not work in the dlcdm install on stretch works
+	perfectly fine in the jessie docker container:
+
+andi@sunnyside:~$ wget -v http://192.168.2.67:888/commitdm/linux-stable/v4_4/v4_4_88/commit_data.csv
+--2017-10-15 16:32:03--  http://192.168.2.67:888/commitdm/linux-stable/v4_4/v4_4_88/commit_data.csv
+Connecting to 192.168.2.67:888... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: unspecified [text/csv]
+Saving to: ‘commit_data.csv.1’
+
+commit_data.csv.1                        [                                                          <=>        ] 421.75K  21.1KB/s    in 17s     
+
+2017-10-15 16:36:10 (24.2 KB/s) - ‘commit_data.csv.1’ saved [431872]
+
+andi@sunnyside:~$ cat commit_data.csv.1 | wc -l
+5413
+andi@sunnyside:~$ cd working_git/linux-stable/
+andi@sunnyside:~/working_git/linux-stable$ git log --oneline v4.4..v4.4.88 | wc -l
+5412
+
+works perfectly fine! so that is usable as well.
+
+	So this is a thing that we need to take into consideration when moving
+	over stretch.
+

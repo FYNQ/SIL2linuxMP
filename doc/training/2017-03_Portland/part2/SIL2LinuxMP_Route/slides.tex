@@ -1,0 +1,192 @@
+
+\begin{frame}
+\frametitle{Outline}
+
+\begin{itemize}
+ \item ...
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Introduction}
+
+\begin{itemize}
+ \item 61508 provides a route $3_S$ "assessment of non-compliant
+       development"
+ \item 61508 was \textbf{not} really intended for $3_S$ to be the main
+       strategy but it \textbf{does} allow this to be done.
+ \item 61508 is flexible enough to achieve the objectives fully and
+       provide
+       a tailored compliance route based on the overall requirements
+ \item Defining the DLC and compliance route is the key to SIL2LinuxMP
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{61508 simplified phase relation}
+
+\begin{center}
+\epsfxsize=9cm
+\epsffile{images/struct.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Main Goal}
+
+\begin{center}
+\epsfxsize=8cm
+\epsffile{images/DLC_Tailoring.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Process Overview}
+
+\begin{center}
+\epsfxsize=5cm                                                                  
+\epsffile{images/process2.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{$3_S$ in a nutshell}
+
+\begin{itemize}
+ \item Transform 61508 requirements -$>$ assessment criteria
+ \item Fix up DLC - not all parts of the DLC are $3_S$
+ \item Fix up Verification -$>$ phase-model did not quite fit
+ \item Roughly 61508-3 7.4.2.12 as entry point -$>$ 7.4.2.13 + Annex D
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Clause Treatment example 1 - define mitigation}
+
+\textbf{7.1.2.7 appropriate techniques and measure selection}
+
+\emph{For each life cycle phase, appropriate techniques and measures shall
+be used. Annexes A and B provide a guide to the selection of techniques and
+measures, and refs to IEC 61508-6 and IEC 61508-7.  Selecting techniques
+from these recommendations \textbf{does not guarantee} by itself that the
+required safety integrity will be achieved.}
+
+\textbf{Mitigation:}\\
+\begin{itemize}
+ \item Evaluate methods in 61508-7 per \emph{Aim:} 
+ \item Evaluate community methods against properties in -3 C.1.2 
+ \item Use simple property matrix to assess completeness/gaps
+ \item \textbf{TODO:} Assessment of specific competence needed
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Clause Treatment example 2 - provide interpretation}
+
+\textbf{7.2.2.11 Safety element configured by data}
+
+\emph{Where software safety requirements are expressed or implemented by
+      configuration data, the data shall be:}
+\begin{itemize}
+ \item \emph{a) consistent with the system safety requirements;}
+ \item \emph{b) expressed in terms of the permitted range and authorized
+             combinations of its operational parameters;}
+ \item \emph{c) defined in a manner which is compatible with the underlying
+             software (for example sequence of execution, run time, data
+             structures, etc.).}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{example 2 cont. - interpretation}
+
+None of the core elements are configured by data in the initial sense of
+this clause (which is focused on data configuration that determines the
+behavior -- e.g. a PLC). Nevertheless, we apply these requirements to the
+configuration of core components -- most notably to the kernel
+configuration.
+
+\textbf{Interpretation:}\\
+
+\emph{Where software safety requirements are expressed or implemented by
+      configuration data, the data shall be:}
+\begin{itemize}
+ \item \emph{a) consistent with the system safety and functional
+             requirements;}
+ \item \emph{b) expressed in terms of a defined and authorized set of 
+             permitted combinations of parameters;}
+ \item \emph{c) defined in a manner which is compatible with the underlying
+             software and hardware.}
+ \item \emph{d) the configuration/selection shall be documented so that it
+             can be understood by those deploying the component.}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Treatment of Tables}
+
+\begin{itemize}
+ \item First attempt: Generic treatment failed
+  \begin{itemize}
+   \item too big differences (kernel vs. busybox)
+   \item inability to automate at a generic level
+   \item changes would impact all elements
+  \end{itemize}
+ \item Second attempt: Mapping methods per element
+  \begin{itemize}
+   \item Too many methods not applicable
+   \item No clean solution even for those that did map
+  \end{itemize}
+ \item Third attempt: Property mapping per element
+  \begin{itemize}
+   \item Go through -3 Annex C -$>$ generate property matrix
+   \item Evaluate method set against property matrix for completeness
+   \item Mitigate detected weaknesses
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Whats still missing}
+
+\begin{itemize}
+ \item Maintenance
+ \item Modification
+ \item Assessment
+ \item Finalizing the treatment of the tables (via ATC\_Element)
+ \item T3 Tools handling
+\end{itemize}
+
+ With the exception of T3 tools (GCC, binutils) we currently do not see
+ any show-stoppers and unmanageable issues - thats not saying though its
+ done and over with ...
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item IEC 61508 Ed 2 is flexible/generic enough to handle a $3_S$ system
+ \item Basic compliance route cleared
+ \item It is not simple but no show-stoppers popped-up
+ \item Requirements to Architecture -$>$ $1_S$
+ \item Element level -$>$ $3_S$
+ \item Some bespoke $1_S$ components (launcher)
+ \item FLOSS based tool-chain treated according to 61508-3 7.4.4
+\end{itemize}
+
+ An accepted compliance route that can be verified/validated by actual
+FLOSS based system certification would eliminate a significant part of 
+economic risks related to utilizing GNU/Linux for safety-related systems
+
+\end{frame}

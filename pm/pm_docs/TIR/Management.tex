@@ -1,0 +1,240 @@
+\section{Management of Technology Investigation}
+
+ The management during TIR is relatively light-weight and was not fully
+defined at the outset, the goal was to define management rules and
+procedures along the way as found needed given that the heterogenous and
+distributed team was unknown at the start of the project (and unfortunately
+some of the team members are still unknown to us due to no effective
+communication).
+
+ This management section is primarily input for the planing of the next
+phases as well as reference for change of procedures introduced in the 2nd
+phase.
+
+\subsection{Management Approach}
+
+ The management approach is simple
+
+\begin{enumerate}
+ \item Plan - partition into tasks and subtasks
+ \item Do - allocate and execute subtasks or part of the same.
+ \item Check - review (specific items) and meetings (general work progress)
+ \item Act - update plans and allocation of tasks
+\end{enumerate}
+
+ As the initial team was only one person this effectively was growing during
+the initial TIP phase and meetings only have been held since August 2015
+after Andreas Platschek joined in the team. Reviews by reviewing partners
+have been scarce so most of the review work was within the core team of:
+
+\begin{itemize} 
+ \item Andreas Platschek
+ \item Carsten Emde
+ \item Georg Schiesser
+ \item Nicholas Mc Guire
+\end{itemize} 
+
+\subsubsection{General planing method and approach}
+
+ Planing is done in formal CIs placed under pm/pm\_docs/ .
+Core planing documents have been reviewed by Carsten Emde
+(PP-SIL2-OSADl,TIP-SIL2-OSADL) and PP has been maintained
+by OSADL to reflect the changes in the consortium.
+
+ The Planing is basically hierarchically organized in a top level project
+plan (CI: PP-SIL2-OSADL) and phase plans of which TIP (CI: TIP-SIL2-OSADL) 
+was completed and formed the work basis for phase 1.
+
+ Core Plans were introduced to the team and reviewed by the same (including
+during the team meetings on IRC). Plan changes were treated in the
+management reporting of the team meetings and updates to plans done as
+needed.
+
+\subsubsection{Communication management}
+
+ The prime comunication elements are
+
+\begin{itemize}
+ \item Documents managed in git (under CM control and using templates)
+ \item email 
+  \begin{itemize}
+   \item project email in personal mails (no formal archiving in TIP phase)
+   \item project emails on the mailing list (list archive available)
+  \end{itemize}
+ \item IRC meetings (logs and reports)
+ \item Team meetings in Bullendorf (informal reporting in weekreports)
+ \item SIL2LinuxMP meetings at different partner locations and OSADL office
+       in Heidelberg (preperatory slides for presentations - no formal
+       recording)
+\end{itemize}
+
+ Communication in the TIP phase is largely informal and with limited
+traceability. Essential events are recorded in the respective work reports
+(weekreports)
+
+\subsubsection{Handling of infrastructure}
+
+ Management related infrastructure is primarily provided by OSADL in form of
+servers and services on these servers. The management of the servers is in
+the hands of (TODO: company), configuration of the servers and specific
+services is in the hands of Carsten Emde and Georg Schiesser mainly.
+Recording of server changes is in the respective changelogs on the servers.
+
+ Responsibility for the specific services used in SIL2LinuxMP is in the hands
+of the core team, generic infrastructure (server hardware and entwork
+access) is provided by (TODO: company).
+
+ Backups for git are not needed as git is it self a compete copy, backups of
+mailing lists and individual mails are not formally handled in TIP, though
+the servers hosting the mailing lists and mailing list archives are backuped
+periodically (TODO: who, when where ?).
+
+\subsection{Work-flow overview}
+
+ The workflow in the SIL2LinuxMP project is a managed work-flow. Each of the
+ phase targets - for phase 1 these are investigation targets - is
+ split into a set of tasks that are assigned to a team member as lead
+ and further de-composed into subtasks which then are allocated to 
+ individual team members or groups of team members. This allocation 
+ is relatively dynamic in the sense that they are assigned during the
+ roughly be-weekly meetings and may be re-assigned to other memebers if found
+ necessary , respectively assigned to a group of team member if
+ progress is problematic or complexity turns out to be higher than
+ expected.
+
+ Each of these subtaks is then managed by the participating team
+ mambers through the CM/QM system. Practically this means that
+ QM provides working instructions and templates as well as
+ review (if needed) and CM ensures through the git workflow that
+ violation of basic CM rules are cought before entering the
+ repository. 
+
+\begin{figure}[H]
+ \begin{center} 
+  \includegraphics[height=8cm,width=12cm]{share/images/workflow.png}
+  \caption[GIT Workflow]{GIT Workflow for SIL2LinuxMP\label{work_flow}}
+ \end{center} 
+\end{figure}
+\subsection{Management findings} 
+ 
+ This section list key management related findings, in part this
+pertains to the execution of processes employed and in part this
+pertains to the processes it self. This section addresses the
+basic PDCA (Plan Do Check Act) cycle as outlined in ISO 9001 
+\footnote{For a general model of process oriented QMS see ISO 9001
+Ed 4 2008 Figure 1} model:
+
+\begin{verbatim}
+            1 management activities (Plan)
+            2 provision of resources (Plan)
+                o personnel and means
+                o information (documents/records)
+            3 product realization and (Do/Check)
+            4 measurement (Act)
+                o actions necessary to achieve planned results
+                o actions aiming at their continual improvement.
+\end{verbatim}
+
+ For details of ISO 9001 related activities we refer you to the
+repsective ISO 9001 planing documents 
+
+\begin{itemize}
+ \item Quality Policy (CI: QP-OSADL)
+ \item Qulaity Objectives (CI: QO-OSADL) and
+ \item Quality Manual (CI: QM-OSADL).
+\end{itemize}
+ 
+\subsubsection{Quality Management Issues}
+
+ TODO
+
+\subsubsection{Configuration Management Issues}
+
+ Configuration management (CM) is a systems engineering process for establishing
+and maintaining consistency of a product's performance, functional and physical
+attributes with its requirements, design and operational information throughout
+its life\ref{cm_wiki}. The CM process is mandatory for any safety-related
+process.
+
+For the configuration management of SIL2LinuxMP our primary tool is git 
+\cite{git_official_web}. Git is a distributed revision control system,
+developed by Linus Torvalds in 2005 for the Linux Kernel development.
+It provides high speed, data integrity, support for distributed and 
+non-linear workflows (branching and merging/chery-picking).
+It is developing to the de-facto standard CM tool for open-source projects.
+
+Daily work of the CM is managed by a set of scripts being manually invoked
+by CM (see /pm/other/*.sh and src/investigation/git-hooks), transition to 
+git-hooks is under discussion.
+
+\subsubsection{CM Statistics}
+
+ TODO
+
+\subsubsection{Project Management Issues}
+
+ The workflow is planed by PM/CM/QM and may be adjusted along the way
+ by introduction of additional working instructions or modification of
+ exsiting working instructions.
+
+ The roles of CM/QM are assigned to the team members for the duration
+ of the SIL2LinuxMP project:
+\begin{itemize}
+ \item CM: Georg Schiesser
+ \item QM: Andreas Platschek
+\end{itemize}
+
+ As a general strategy we have all core team members involved
+ in CM/QM activities (via meetings) and CM/QM issues are made 
+ available to the participating partners through git as well as
+ CM reports sent out via mailing list.
+
+ Introduction of technical solutions/tools and/or modification of
+ working procedures related to tools are introduced to the team members
+ in the form of notification during team meetings (if simple changes)
+ or by formal presentations/training sessions if complex topics (e.g.
+ the introduction of ogsn is to be provided.
+
+ The effectiveness of procedures and methods is evaluated continuously
+ by including a configuration and quality management reoprt in the
+ team meetings as well as some basic statistics of the CM process. 
+ This allows a first order monitoring of the effectivness of working
+ instructions (reduction of CM/QM findings over time) as well as 
+ a general judgement of team members understanding of tools/methods
+ used by reviewing the commit/reject numbers on a monthly basis, which
+ should approach close to 0 rejects.
+ 
+ Planing as the umbrella risk mitigation for SIL2LinuxMP has worked
+ relatively stable for the phase 1 (investigation) efforts with 
+ respect to tasks and subtasks, \textbf{with respect to timeline there are
+ conciderable offsets}. Only a small number of tasks have been 
+ added/removed/canceled or marked postponed due to efforts going over board
+ or unexpected dependencies arising.
+
+ The overall de-composition of tasks was sufficient for direct
+ allocation to team members aswell as management.
+
+ Timing generally worked well - the main delays were introduced by 
+ PM not having enough time due to other (non-project) tasks
+ interferening.
+
+ Overall planing changes in phase 1 (TIP)
+included as they are in progress at time of writing:\\
+\textbf{ChangeLog}
+\begin{table}[ht]
+\begin{center}
+\begin{tabular*}{13.9cm}{|p{0,8cm}|p{3,8cm}|p{3,8cm}|p{3,8cm}|}
+\hline Task & Added Subtasks & Dropped Subtasks & Suspended \\
+\hline
+\end{tabular*}
+\end{center}
+\end{table}
+
+ Communication effectivness with IRC is high - logs are serachable.
+ The overhead of the IRC meetings compared to face-to-face meetings is
+ tollerable. Also using of electronic meeting forms is relatively
+ flexible compared to face-to-face meetings. 
+
+ Communication effectiveness of GIT based data exchange and the
+ management effforts of communication channels in general turned out to
+ be relatively low (mailing list maintenance and key handling).

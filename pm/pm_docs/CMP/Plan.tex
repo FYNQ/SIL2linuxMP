@@ -1,0 +1,327 @@
+\section{Plan}
+%heinenr: The SIL2linux Plan shall be a separate document, therefore we propose to move the previous sections into an informational annex.
+%Qgylstorff: will this be done - or is the comment rejected?
+ In this section we detail the \gls{cmp} for this project.
+
+\subsection{Addressing SM\_CM\_1.1}
+
+\begin{itemize}
+ \item Functions:
+  \begin{itemize}
+   \item Assignment of \glspl{ci}: \acrshort{cm} assigns \glspl{ci} and updates the Software Life 
+         Cycle Environment Configuration Index. The Software Life Cycle
+         Environment Configuration Index is it self one of the initial \glspl{ci}.
+   \item Initial \gls{ci} List: The initial \gls{ci} list is found in the section
+         SIL2 Configuration Index of this document and is the to be
+         approved initial list, extension of the \gls{ci} list goes through
+         \gls{ccb} with the exception noted in the section "\glspl{ci}" for
+         extending \glspl{ci} that are strict sub-elements.
+   \item Traceability: All documents and data is traced via the tooling 
+         of \gls{cm}, this is:
+   \begin{itemize}
+    \item \acrshort{git}: distributed revision management system 
+    \item bug-tracking: \gls{pr} tracking (TODO: what tool is currently in use ?)
+    \item rmtoo: Requirements Management Tool (to be considered) with 
+          data files managed in git
+    \item Provisions of templates (under \gls{cm}) that contain suitable
+          headers for traceability
+   \end{itemize}
+   The data collected by these tools is periodically processed into \gls{cm} 
+   reports as well as extracted on demand. Reports of \gls{cm} are to be 
+   released by \gls{cm} and reviewed by QA for release as authorized \gls{cm} report.
+  \end{itemize}
+ \item Responsibility: \gls{cm} is responsible to ensure
+  \begin{itemize}
+   \item Completeness of data: protection against loss,corruption or mix 
+         of revisions
+   \item Consistency of data: preserved relations, correctly mapped
+         traceability data, establish chain of authorization,
+         authoritative commits
+   \item Accessibility: including prior revisions of each element as
+         well as ensuring long-term readability of information 
+         (use of \gls{ascii} based formats)
+   \item Traceability: Who, When and Why did What and version 
+         history, The inspection of "Why" is by the work-flow model
+         that ensures that all commit messages are reviewed by \gls{cm} 
+         prior to entering the repository.
+   \item Availability of data: ensuring that the data needed by
+         engineering staff is accessible physically and logically
+         (that "they" can find it)
+  \end{itemize}
+ \item Authority: \gls{cm} has the authority to enforce \gls{cm} policies for 
+       this project including the authority to reject changes that 
+       engineers submit pull request for. There is no override
+       mechanism (main repository is read-write for \gls{cm} only).
+\end{itemize}
+
+ NOTE1: regarding pull requests we refer you to the "\acrshort{git} working instructions"
+
+ NOTE2: Regarding logical structure of the repository this is detailed
+        in the repository layout (see "Repository Layout" in
+        pm/pm\_docs/REP/Repo.pdf of the SIL2 repository)
+%QGylstorff: REP directory does not exist. Is it planned to be added?
+
+ TODO: A rational for \acrshort{git} and bug-tracking tool (which one) is to be 
+       presented in the Tools selection section of this document.
+
+\subsection{Addressing SM\_CM\_1.2}
+
+ Tracking is provided by technical means (\acrshort{git},etc. ) as well as by administrative means. The administrative means are:
+
+ \begin{itemize}
+  \item Information procedures documented:\\
+        To allow effective tracking and evaluation of changes an overall 
+        structure suitable for the complexity of the project is 
+	     initialized and documented. These documents are made available 
+	     to engineers participating in this project.
+   \begin{itemize}
+    \item "Repository Layout" documents the repository structure
+    \item "\acrshort{git} Workflow model" details the element work flow and how 
+	       it is managed with git
+    \item "PR Reporting and resolution" details the PR life-cycle from 
+	       initial submission to closing of bug reports.
+   \end{itemize}
+  \item Working Instructions:\\
+        To allow tracking and effective change management procedures are
+        put in place to ensure the necessary information is available and
+        the overall consistency of the \gls{cms} can be maintained
+   \begin{itemize}
+    \item "SIL2\_Workflow (git working instructions)":\\
+     \begin{itemize}
+      \item detailing the git usage for the selected work flow
+      \item detailing the rules and requirements for commit messages 
+      \item details the traceability related git configuration (git config)
+     \end{itemize}
+    \item "SIL2\_Adding\_Documents" rules and procedures
+     \begin{itemize}
+      \item What to add where
+      \item naming conventions
+      \item document header content specification (as templates)
+     \end{itemize}
+   \end{itemize}
+  \item Change Management:\\
+        Change management is at three levels:
+	\begin{itemize}
+    \item Engineering level: Each engineer that modifies an element 
+          (source or document) signs off the commit of this change 
+          submitting it to the local branch (no impact on the global 
+          state of the \gls{cms})
+    \item \gls{cm} pulls the engineering change on request and inspects the 
+	       change, if \gls{cm} agrees with the change and the trace-data 
+          submitted with the change the change is committed (with \gls{cm}
+          signoff) to the \gls{cms}
+    \item If a change has a significant impact, that is it is not merely 
+	       the implementation of a requirement (e.g. implementation of a
+          specified code level function) then its impact is considered
+          significant and it may need to be referred to the \gls{ccb}
+          for review and approval. For details on the \gls{ccb} see 
+          the section \gls{ccb} in this document.
+	\end{itemize}
+	To allow changes to evolve under engineering control without the 
+	overhead of the \gls{ccb} at every step local branches are to be used, once
+	deemed to be in a reviwable state a pull request is issued to \gls{cm}.
+ \end{itemize}
+
+\subsection{Addressing SM\_CM\_1.3}
+
+ For \gls{ci} handling we refer you to the section \gls{ci}s in this document
+%qgylstorff: clarify reference to section SIL2 Configuration index. 
+%If this is the wrong reference the section CIs is missing.
+\subsection{Addressing SM\_CM\_1.4}
+
+ Change control is conditioned on impact and initiating event of the change.
+
+ \begin{itemize}
+  \item Initial element development:\\
+		  During the initial element development the commits are local 
+        to the developer and may be pulled by \gls{cm} to a topic branch 
+        for shared development. For changes related to initial element 
+        development, that is prior to the first transition to any
+        \gls{vv} related activities (review, analysis and testing) the
+        \gls{cm} only provides limited checking regarding the suitability 
+        of commit messages, metrics (if applicable) and trace data
+        completeness - code/document inspection or patch inspection 
+        is not done. 
+  \item Minor element change:\\
+        An element that is placed under \gls{cm} after a first/initial 
+        element development has completed but whose change is minor 
+        may be approved by the \gls{cm} directly without invoking a 
+        formal change request - note that this is addressed in 
+        the skill set of the \gls{cm}. As a minor change we qualify:
+        \begin{itemize}
+         \item single line changes in a file where the rational
+               is provided in the commit message and fully explains 
+               the change. This is typically simple bugs like 
+               typos or omitted casts that are compile time 
+               detected and functionally clearly isolated from
+               the surrounding code (notably control flow)
+         \item In source documentation only changes, that enhance 
+               or clarify documentation of a single line or a tightly 
+               related set of code lines (less than an entire 
+               function e.g. the if branch of a code path).
+         \item Function header documentation update or 
+               clarifications that affect an existing documentation 
+               element only, that is no added parameter or added 
+               case for a parameter but an extension of description
+               for an existing documented element.
+         \item Formatting fixes and typographic fixes that do not 
+               have any functional or procedural impact (e.g.
+               spell-checking or gramatical corrections - common 
+               if hofrat wrote any of the code)
+    \end{itemize}
+   If an additional case shall be added to the list of minor element
+  changes then let the \gls{cm}/\gls{sm}/\gls{qmp} know. 
+  \item Major element change:\\
+        Simply everything else. Specifically key documents should 
+        always go through the \gls{ccb} if the content is changed. In the 
+        case of key documents this also shall apply to changing 
+        technical wordings (that is any word that is communicating 
+        technical concepts like validation, hazard, criticality). 
+        Major changes are to be submitted at "per idea" or "per 
+        concept" granular commits, that is a document may need 
+        multiple changes that are not directly related then they
+        should be submitted as separate changes to the \gls{ccb} (e.g. 
+        update of a plan to reflect a new compiler version and 
+        new working instructions not related to the compiler 
+        usage only constitute two concepts and should be submitted 
+        as two changes).
+ \end{itemize}
+
+\subsection{Addressing SM\_CM\_1.3}
+%qgylstorff: Which section adress SM_CM_1.3 this or the one above? 
+ Configuration status accounting is provided via git and bugzilla as
+ well as periodic \gls{cm} reports. For statistics and quality metrics 
+ automation (e.g. server-side \acrshort{git} hooks) shall be employed as far
+ as possible to minimize recurring/boring routine jobs of \gls{cm} that
+ will eventually result in omissions.
+
+ See section "\nameref{sec:cireviews}" as well as the introduction to \glspl{ci} in the 
+ section \gls{ci}s.
+%qgylstorff: reference to section CIs - clarification necessary which section is meant.
+ Periodic status reporting (bi-anual) shall, following \acrshort{nasa} STD 
+ 8739.8 6.7 include:
+
+\begin{itemize}
+ \item Highlights of organization and key personnel changes.
+ \item Assurance accomplishments and resulting software assurance
+       program metrics for activities such as inspection and 
+       test, reviews, and audits.
+ \item Significant problems, their status, solutions, and remedial
+       and preventive actions.
+ \item Trends in software quality metric data (e.g., defect types,
+       location, priority/criticality/rates).
+ \item Plans for upcoming software assurance activities. ("next
+       steps" outlook)
+ \item Recommendations and lessons learned.
+\end{itemize}
+
+ Note that informal CM Status will be presented at all periodic team
+meetings (see pm/templates/team\_meeting\_template.txt)
+
+\subsection{Addressing SM\_CM\_1.5}
+
+ Periodic and "on-demand" reports are to be available. On demand
+ reports imply that the status of \glspl{ci} is continuously maintained.
+
+ See section "\nameref{sec:cireviews}" 
+
+ Note that on demand reports will be largely be limited to
+ statistics and automateable records (e.g. via git-hooks or inspection
+ scripts).
+
+\subsection{Addressing SM\_CM\_1.6}
+
+ Audit requirements and plan are to be defined in the Safety Assurance
+ Management Plan \gls{ci}: \gls{samp}-SIL2-\acrshort{osadl}.
+
+\subsection{Addressing SM\_CM\_1.7}
+ 
+ Storage of data is on a reliable server system under control of \acrshort{osadl} 
+ (or delegated in a controlled manner). Periodic backups are to be provided 
+ under control of CM,  by cloning the repository to a secondary server 
+ system (could be in the premises of \acrshort{osadl}). 
+
+ Further a backup of the SIL2 repository will be provided by OpenTech
+ EDV Research GmbH in their Austrian facilities.
+
+\subsection{Addressing SM\_CM\_1.8}
+
+ Trending is done for:
+
+ \begin{itemize}
+  \item \acrshort{git} commits statistics (lines added/deleted/modified,
+        committers, commit sizes, etc.)
+  \item \acrshort{git} server side hooks success/warning/fail rates
+  \item overall CM findings during pull/merge cycles.
+  \item TODO: further automatic while meaningful metrics are
+        to be evaluated during the Technology Investigation phase
+        (see \gls{ci}: \gls{tip}-SIL2-\acrshort{osadl})
+ \end{itemize}
+
+ Results are to be included in periodic \gls{cms} Status reports.
+
+\subsection{Addressing SM\_CM\_1.9}
+
+ Merge criteria shall include minimum license checking:
+
+ \begin{itemize}
+  \item New files
+   \begin{itemize}
+    \item verify that a license is present and on the accepted list of
+          licenses.
+    \item verify that the copyright is present and is of reasonable
+          format (e.g. Name, Email, Organization, Data)
+   \end{itemize}
+  \item If changes to a file pertain to the license or copyright
+        section they shall be checked against the same criteria as for new
+        files.
+ \end{itemize}
+
+ Note: what licenses are on the list of accepted licenses is to e
+       determined by \acrshort{osadl} legal advisors not CM.
+
+\subsection{Addressing IEC 61508 Ed 2}
+
+\subsubsection{Addressing 61508-1 6.2.5}
+
+ Clause 6.2.5 is covered in the Change Control Board (\gls{ccb}) process - see
+section \gls{ccb}.
+
+\subsubsection{Addressing 61508-1 6.2.10}
+
+\begin{itemize}
+\item 6.2.10 a) Is defined at the beginning of this section (Investigation
+                phase - see also \gls{ci}: PP-SIL2-\acrshort{osadl})
+\item 6.2.10 b) For this purpose \acrshort{git} is used that relies on 160 bit
+                \acrshort{sha1} (a tools qualification/rational is to be found in
+                the respective tools qualification report not yet 
+                available TODO)
+\item 6.2.10 c) Objects (see SM\_CM\_1.3 above) respectively groups of 
+                objects of SIL2LinuxMP development are aggregated into 
+                formally tracked and versioned Configuration Items (see
+                section \gls{ci}). Any certificate issued by \gls{ca} pertains to 
+                a set of \glspl{ci} that is versioned. Deployment of a
+                consistent set is in the responsibility of those 
+                organizations deploying SIL2LinuxMP.
+\end{itemize}
+
+\subsubsection{Addressing 61508-2}
+
+ Detailed CM related requirements in \acrshort{iec}~61508-2~Ed2
+(Implementation (7.4.9.3 d)), System modification (7.8.2.1) and
+Appendix D (safety manual) D.2.1 b) are covered by compliance to IEC
+61508-1 Clause 6
+
+\subsubsection{Addressing 61508-3 6.2.3}
+
+Software configuration management includes:
+\begin{itemize}
+ \item a) Change Control Board and the procedures for the same
+ \item b) Ensured by traceability through use of \acrshort{git} and the
+          associated working instructions.
+ \item c) By the definition of formal configuration items and
+          management of the same through CM.
+ \item Mandatory Configuration items are covered by the SIL2 
+       Configuration Index of this document. Note that the actual list
+       of \glspl{ci} (under CM itself) may/will change until the final delivery.
+\end{itemize}

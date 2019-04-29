@@ -1,0 +1,66 @@
+24.7 4h 
+	preperation of mlockall() (refs on mailinglist)
+	Hazop of mlockall()
+	short  discussion about write/read context of mmap (discussion on mailinglist)
+	review some patches (see mailinglist)
+
+25.7 4h V
+	3h review some patches and Resolved TODOS (see mailinglist)
+	   Preperation HAZOP memset()
+	   HAZOP of memset()
+	
+	1h Again USV Problem. no connection to USV via USB. 
+	   apccups not working. 
+	   checked hw connection ->ok
+	   maybe reconfigure again.
+
+26.7 5h V
+	3h preparation of pthread_attr_setstack() 
+	   HAZOP of pthread_attr_setstack() 
+	   review some patches (see mailinglist)
+
+	2h USV Problem solved. due update of new version the configuration and init.d
+	   start up were lost. reconfigure whole usv and everything worked.
+	   Selftest->OK
+	   plug and out supply socket->OK
+
+27.7 6h
+	again:
+	3h preparation of pthread_attr_setstack() 
+	   HAZOP of pthread_attr_setstack()
+	 	see mailinglist discussion 
+	3h preparation of pthread_getattr_np() 
+	   HAZOP of pthread_getattr_np()
+	   review some patches (see mailinglist)
+
+from andi:Wed, 26 Jul 2017 11:26:48 +0200
+Hi,
+
+We just analyzed on this item, and it does not actually do a lot, it just
+updates a pthread_attr_t object, and we could just say that we read back
+if what we wanted to be set was set, and are done.
+
+BUT then we would have all the analysis for each and every such an attribute
+set in a pthread_attr_t object to be analysed in pthread_create which we
+would need to re-open and massage the new attribute into it.
+
+alternatively we propose to pretend that pthread_attr_setstack() actually
+does the setting of addr. and size and analyze the failure modes on that
+"pretend" functionality.
+
+thoughts?
+	
+
+28.7 NOP
+
+29.7 4h
+
+	2h Resolve TODO_1, 8 and 11. -> patches send out
+	1.5h   Levelsensor electrical characteristics description (levelsensor hw design spec not checked in)
+	0.5h first shot on Port expander requirements 
+	doc/investigation/Use_Case_HW_selection/
+	share/images/Coliminder_levelsensor_electrical_char.jpg
+	
+
+
+	

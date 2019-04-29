@@ -1,0 +1,56 @@
+\subsubsection{Status of Task 6}
+
+\begin{itemize}
+ \item High-level architecture definition:\\
+       The initial intent was to combining Use-case and safety case concept 
+       as the basis for the initial high-level architecture. This did not
+       work as expected due to the lack of use-case information available
+       and due to the strong coupling of hardware (notably FIT rates) and
+       software that makes it mandatory to consider architectural decisions
+       under consideration of hardware artifacts. The result thus is
+       currently not to have a single architecture at the software level but
+       rather a set of architectures as constraint arrangement variations 
+       of defined building blocks.
+        All proposed architectures are built around multiple levels of
+       protection utilizing cgroups, procesess capabilities and low-level 
+       resource seperation. From the available information we currently
+       assume that all use-cases can be satisfied by the proposed
+       architectures, though no confirmation by full partners is available.
+ 
+ \item Consolidated Use-case in the context of the safety concept:\\
+       Insufficient use-case information available for this subtask. This
+       will need to be postponed until appropriate information is
+       made available.
+
+ \item Initial proposal for major software components:\\
+       Mostly this seems clarified with some residual uncertainty due to the
+       use-case situation. The kernel, libc and the PREEMPT\_RT patch set is
+       out of question at this point. Most tools can be considered final
+       decisions. The open issue with respect to selection are
+       \begin{itemize}
+        \item busybox: confidence high
+        \item PALLOC: confidence high
+        \item launcher: confidence mid
+        \item Debian GPOS: confidence mid
+       \end{itemize}
+ \item Consolidated initial tool-set specification
+       This has mostly been achieved. Initial assessment reporting for 
+       the reference system distribution and RMTOO are available (Draft
+       state), the ATC process is defined (not confirmed by CA) and the
+       basic toolset known. Open issues pertain to:
+       \begin{itemize}   
+        \item Handling of rarely used tools (e.g. bc,lex)
+        \item Details of the tools assessment (acceptance of a final ATC
+              and process by CA).
+        \item T3 tool handling (gcc) - rough concepts available but not 
+              yet consolidated.
+       \end{itemize}   
+\end{itemize}
+
+\textbf{Note on prototyping:}
+
+ All major elements for the prototype including the bspoke components are
+available (the launcher and veth management funcitonaly - consider this a
+hack though). The prototyping effort will need to be continued and extended
+to integrate it as QEMU element in the reference distribution (including the
+live-DVD) if the concept and high-level architecture is accepted by CA.

@@ -1,0 +1,20 @@
+
+script: check_state_schedule_timeout.cocci
+./drivers/staging/unisys/visorbus/periodic_work.c:196:3-19:
+        consolidation with schedule_timeout_*() recommended
+
+config: x86_64_defconfig + CONFIG_STAGING=y,
+CONFIG_UNISYSSPAR=y, CONFIG_UNISYS_VISORBUS=m
+
+file:
+ 0001-staging-unisys-use-schedule_timeout_interruptible.patch
+
+mail: staging: unisys:
+ --to="Benjamin Romer <benjamin.romer@unisys.com>" --cc="David Kershner <david.kershner@unisys.com>" --cc="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="Erik Arfvidson <erik.arfvidson@unisys.com>" --cc="Prarit Bhargava <prarit@redhat.com>" --cc="sparmaintainer@unisys.com" --cc="devel@driverdev.osuosl.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 29 2015
+
+finding:
+ timeout was HZ dependent (hard coded 10)
+ fixed up to go through msecs_to_jiffies()

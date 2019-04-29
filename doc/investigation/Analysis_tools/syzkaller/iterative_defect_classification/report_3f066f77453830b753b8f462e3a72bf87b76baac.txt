@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=3f066f77453830b753b8f462e3a72bf87b76baac
+Bug-fix commit:      https://patchwork.kernel.org/patch/917772/
+
+Assessment: return value of rhltable_init was ignored
+Defect-Type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: rhltable_init returns an success code that can be EINVAL or ENOMEM if something fails. There should be checks whether the call to rhltable succeeded, otherwise it results in undefined behavior (notably possible crashes). This check was missing, thus this bug falls is defect-type checking.
+
+CWE-252: Unchecked Return Value
+CWE-391: Unchecked Error Condition

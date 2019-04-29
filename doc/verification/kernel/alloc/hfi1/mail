@@ -1,0 +1,30 @@
+script: 
+
+config: x86_64_defconfig
+ CONFIG_INFINIBAND=m
+ CONFIG_STAGING=y
+ CONFIG_STAGING_RDMA=m
+
+file:
+ 0001-staging-rdma-hfi1-consolidate-kmalloc_array-memset-i.patch
+ 0002-staging-rdma-hfi1-check-return-value-of-kcalloc.patch
+ finding: 0003-staging-rdma-hfi1-fix-build-warning.patch
+
+patch is plain wrong - memset was NOT to 0 in all cases - patch NAKed
+within an hour or so.
+
+mail: staging/rdma/hfi1:
+ --to="Mike Marciniszyn <infinipath@intel.com>" --cc="Doug Ledford <dledford@redhat.com>" --cc="Sean Hefty <sean.hefty@intel.com>" --cc="Hal Rosenstock <hal.rosenstock@gmail.com>" --cc="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="linux-rdma@vger.kernel.org" --cc="devel@driverdev.osuosl.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ December 14
+
+findings:
+drivers/staging/rdma/hfi1/chip.c: In function 'init_qos':
+drivers/staging/rdma/hfi1/chip.c:10110:6: warning: unused variable
+'rxcontext' [-Wunused-variable]
+
+rxcontext was only unused because of the memset removal :)
+
+perfect screwup on my side ... cocci script fixed to check if memset is
+actually requesting 0 !

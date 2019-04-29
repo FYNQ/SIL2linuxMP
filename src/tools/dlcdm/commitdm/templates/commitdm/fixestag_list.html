@@ -1,0 +1,70 @@
+{% extends parent_template|default:"commitdm/base_commitdm.html" %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h2>Fixes List</h2>
+
+<a href="{% url 'commitdm_fixes_csv_export' prjname %}">Download Fixes data as .csv</a> <br/>
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ fixes_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+
+<table class="ftable">
+	<th>
+		Bug Fixed in Commit
+	</th>
+	<th>
+		Info in Fixes Tag
+	</th>
+	<th>
+		Introduced in Commit
+	</th>
+	<th>
+		Time To Fix
+	</th>
+	{% for fix in fixes_list %}
+	  <tr>
+		  <td><a href ="{{ fix.fixed_commit.get_absolute_url}}">{{ fix.fixed_commit.chash }}</a></td>
+		  {% if fix.is_external_url %}
+			  <td><a href="{{fix.intro_hash}}" target="_blank">{{ fix.intro_hash }}</a></td>
+		  {% elif fix.is_cve %}
+			  <td><a href="https://www.cvedetails.com/cve/{{fix.intro_hash}}/" target="_blank">{{ fix.intro_hash }}</a></td>
+		  {% else %}
+			  <td> {{ fix.intro_hash }}</td>
+		  {% endif %}
+		  {% if fix.intro_commit %}
+		        <td><a href ="{{ fix.intro_commit.get_absolute_url}}">{{ fix.intro_commit.chash }}</a></td>
+		        <td> {{ fix.dtfix.days }} days</td>
+		  {% else %}
+		       {% if fix.is_external_url %}
+		        	<td> External URL</td>
+		       {% elif fix.is_cve %}
+		        	<td> CVE </td>
+		       {% else %}
+		        	<td> Not resolved. </td>
+		       {% endif %}
+			        <td> </td>
+		  {% endif %}
+	  </tr>
+	{% empty %}
+	  <li> <em>There are currently no Commits available </em></li>
+	{% endfor %}
+</table>
+
+
+	{% if previous_page_url %}
+	<a href="{{ previous_page_url }}">&lt; Previous</a> &nbsp;
+	{% endif %}
+	Page {{ fix_list.number }} of {{ paginator.num_pages }} &nbsp;
+	{% if next_page_url %}
+	<a href="{{ next_page_url }}">Next &gt;</a>
+	{% endif %}
+{% endblock %}

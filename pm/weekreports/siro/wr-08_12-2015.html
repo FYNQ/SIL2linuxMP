@@ -1,0 +1,175 @@
+<html>
+<body>
+<h2>April 08</h2>
+<ul>
+
+<li>
+Adding GIT <code>signoff</code> message as required by <code>pm/working_instructions/CM_Rules.txt</code><br>... and as politely reminded by CM Georg.
+<p>
+Using:<br>
+<code>
+	$ git commit -m MESSAGE --signoff
+</code>
+</p>
+
+<li>
+Attempts to acquire <code>linux.git</code> tree:
+<code> git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+</code>
+<p>
+<ul>
+<li>Attempting download of <code>linux.git</code> tree (1.7Gb). With current<br> cyber connection (average 20kbps), this will take 2-3 days!
+</li>
+<li>Attempting to work remotely with python-git from <code>opentech.meinserver.at</code>.<br>
+ Python installation requires
+<code>python-git</code> package.
+</li>
+</p>
+
+Conclusion: Will just have to endure an excruciating download of <code>linux.git</code> over next few days.
+
+</ul>
+</ul>
+
+<h2> April 09</h2>
+<h2><code>SIL2LinuxMP</code> GIT stuff Review </h2>
+
+Currently, relevant stuff is under <code>pm/pm_docs</code>
+and <code>src/</code>. The need for dealings with other files and directories <br>will "transpire" with time. 
+<p>
+<h3><code> pm/working_instructions:</code></h3>
+
+Describes general project management as well as workflow and conventions to be<br>
+followed by team engineers. Summary:
+<ul>
+<li> Each engineer is assigned a <code>SIL2LinuxMP</code> work tree which gets<br> merged into main <code>SIL2LinuxMP</code> tree by the <i>Configuration Manager (CM)</i>
+
+</li>
+<p></p>
+<li> Currently "relevant" directories are:
+<ul>
+<li><code>pm/working_instructions/weekreports</code>
+</li>
+<li>
+	<code>src/scripts/</code>:
+This directory will contain the <code>python-git</code> script filters
+
+</li>
+</ul>
+<p></p>
+<li> As required by <code>pm/working_instructions/git_workflow.txt</code>:
+<p><i>	
+		I hereby acknowledge the superior Content Management System (CMS) <br>capabilities of GIT (the stupid content tracker).
+</i></p>
+<li> Branches
+<p>
+	No immediate need for branching yet for current
+  task i.e. development of python-git filters.<br>
+  Will be working with master branch till a need
+	presents itself.
+</p>
+</li>
+
+<li> <code>pthon-git</code> script commits
+<p>
+	Commit instructions under <code>pm/working_instructions/adding_files_to_git.txt</code>.
+</p>
+<p>
+  Now, since a <i>2nd level</i> directory may have to be created, say, <br><code>src/python-git</code>, to contain the GIT filter scripts:
+<ul>
+<li>Does creation/installation of this <i>2nd level</i> directory first 
+		require CM approval?
+</li>
+<li>Will an entry for <code>src/python-git</code> need be 
+		added to <code>src/index.html</code>?
+</li>
+<li>Is a <code>src/python-git/index.html</code> also required? Will this file<br> contain:
+<ul>
+<li>		Direct links to the scripts - like <code>pm/working_instructions/index.html</code>? </li>
+<li>		Or rather a brief description of each script?
+</li>
+</ul>
+</li>
+<li> As the scripts advance in complexity, where does
+		their usage documentation go?<br>
+		Documents should have a header according to the
+		instructions in <code>adding_files_to_git.txt</code>.
+</li>
+</ul>
+</p>
+<p></p>
+<li> Comments on commit level quality i.e. <code>GOOD, OK, POOR</code> and <code>BAD</code> understood.
+</li>
+<p></p>
+<li> Pull requests:<br>
+ This translates to commits are 
+	maintained in the engineer's private <code>SIL2LinuxMP</code> 
+	tree until the CM<br> is requested to merge this work
+	into the main <code>SIL2LinuxMP</code> tree? Correct?
+</li>
+
+</ul>
+
+<h2>April 10</h2>
+<ul>
+<li>Pending: Need to include notes from <a href="http://www.tutorialspoint.com/python">python tutorial</a> in ??
+<p></p>
+<li>Regex Revision: 
+<p><p>
+<ul>
+<li>Including notes under ??. These are preliminary
+scribblings that are a result of refreshing<br>my regex skills. Maturity of this doc into a full blown tutorial will unfold as a background task.
+</li>
+<li> Python regex pdf extract from
+<a href=http://fossies.org/linux/misc/python-2.7.9-docs-pdf-a4.tar.gz/docs-pdf/library.pdf> Python 2.7.9 Library Reference </a> under ??
+</li>
+</ul>
+</li>
+<p></p>
+<li><code>linux.git</code> download status:
+Still downloading <code>linux.git</code> via:<br><br>
+<code>
+$ rsync -az --partial siro@opentech.meinserver.at:~/linux .
+[...]
+<ctrl+z>
+</code><br><br>
+So far:<br><br>
+<code>
+$ du -sh linux/<br>
+102M	linux/<br><br>
+$ ls -a linux/<br>
+.     COPYING        .git        Kconfig      Makefile<br>
+..    CREDITS        .gitignore  .mailmap     README<br>
+arch  Documentation  Kbuild      MAINTAINERS  REPORTING-BUGS<br><br>
+$ du -h linux/.git/objects/<br>
+4.0K	linux/.git/objects/info<br>
+94M	linux/.git/objects/pack<br>
+94M	linux/.git/objects/<br><br>
+</code>
+</li>
+</ul>
+<h2>APRIL 11</h2>
+<ul>
+<li>
+UNIX Text Processing Review: Including very good tutorial on everday usage of <code>ed(1), sed(1), awk(1)</code>, etc,<br> under ?? . This material requires background in regex.
+</li>
+<p></p>
+<li>Futher Reading for AWK from <i>The AWK Programming Language</i>, Alfred V. Aho, Brian W. Kernighan and<br> Peter J. Weinberger, 1988, Addison-Wesley Publishing Company (ISBN 0-201-07981-X).
+</li>
+<p></p>
+<li><code>linux.git</code> download status:
+Still downloading <code>linux.git</code> via:<br><br>
+<code>
+$ rsync -az --partial siro@opentech.meinserver.at:~/linux/.git/objects/pack/pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack --progress
+[...]
+<ctrl+z>
+</code><br><br>
+So far:<br><br>
+<code>
+$ du pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack<br>
+414876	pack-6a52f9eafadf174433e6d9dff6ba379be6d10910.pack
+</code>
+</li>
+</ul>
+</body>
+</html>

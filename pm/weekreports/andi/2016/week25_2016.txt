@@ -1,0 +1,149 @@
+20.06.:
+	Preparation for tomorrows meeting
+
+	Trying to map the PSE51 subset to syscalls that shall be handled by
+	DB4SIL2.
+
+	From Table 1-18 -- Units of Functionality Requirements in POSIX 1003.13-2004:
+
+           -> POSIX_C_LANG_JUMP: longjmp(), setjmp()
+
+           -> POSIX_C_LANG_MATH: -- not all of those use syscalls, need to check
+				    if/which.
+
+	   -> POSIX_C_LANG_SUPPORT -- not all of those use syscalls, need to check
+				    if/which.
+
+           -> POSIX_DEVICE_IO: clearerr(), close(), fclose(), fdopen(), feof(),
+			ferror(), fflush (), fgetc(), fgets(), fileno(),
+			fopen(), fprintf(), fputc(), fputs(), fread(), freopen(),
+			fscanf(), fwrite(), getc(), getchar(), gets(), open(),
+			perror(), printf(), putc(), putchar(), puts(), read(),
+			scanf(), setbuf(), setvbuf(), std err, std in , std out,
+			ungetc(), vfprintf(), vfscanf(), vprintf(), vscanf(),
+			write()
+
+	   -> POSIX_FILE_LOCKING: flockfile(), ftrylockfile(), funlockfile(),
+			getc_unlocked(), getchar_unlocked(), putc_unlocked(),
+			putchar_unlocked()
+
+	   -> POSIX_SINGLE_PROCESS: confstr(), en viron , errn o, getenv(),
+			setenv(), sysconf(), uname(), unsetenv()
+
+           -> POSIX_SIGNALS: abort(), alarm(), kill(), pause(), raise(),
+			sigaction(), sigaddset(), sigdelset(), sigemptyset(),
+			sigfillset(), sigismember(), signal(), sigpending(),
+			sigprocmask(), sigsuspend(), sigwait()
+
+           -> POSIX_THREADS_BASE: pthread_atfork(), pthread_attr_destroy(),
+			pthread_attr_getdetachstate(), pthread_attr_getschedparam(),
+			pthread_attr_init(), pthread_attr_setdetachstate(),
+			pthread_attr_setschedparam(), pthread_cancel(),
+			pthread_cleanup_pop(), pthread_cleanup_push(),
+			pthread_cond_broadcast(), pthread_cond_destroy(),
+			pthread_cond_init(), pthread_cond_signal(),
+			pthread_cond_timedwait(), pthread_cond_wait(),
+			pthread_condattr_destroy(), pthread_condattr_init(),
+			pthread_create(), pthread_detach(), pthread_equal(),
+			pthread_exit(), pthread_getspecific(), pthread_join(),
+			pthread_key_create(), pthread_key_delete(),
+			pthread_kill(), pthread_mutex_destroy(),
+			pthread_mutex_init(), pthread_mutex_lock(),
+			pthread_mutex_trylock(), pthread_mutex_unlock(),
+			pthread_mutexattr_destroy(),
+			pthread_mutexattr_init(), pthread_once(),
+			pthread_self(), pthread_setcalcelstate(),
+			pthread_setcanceltype(), pthread_setspecific(),
+			pthread_sigmask(), pthread_testcancel()
+
+             ->	XSI_THREAD_MUTEX_EXT: pthread_mutexattr_gettype(),
+			pthread_mutexattr_settype()
+
+             ->	XSI_THREADS_EXT: pthread_attr_getguardsize(),
+			pthread_attr_getstack(), pthread_attr_setguardsize(),
+			pthread_attr_setstack(), pthread_getconcurrency(),
+			pthread_setconcurrency()
+
+	NEXT -- these POSIX calls need to be mapped to systemcalls, to get the subset
+	of system calls that shall be considered in DB4SIL2.
+
+	The first question for me, was how a syscall looks like in glibc. There is
+	a lot of macro magic going on to abstract the architecture dependencies, but in
+	the end it seems that a call looks in example like this:
+
+		return SYSCALL_CANCEL (accept, fd, addr.__sockaddr__, len);
+
+	the call tree from here looks like this:
+	SYSCALL_CANCEL
+		-> __SYSCALL_CALL 
+			-> __SYSCALL_DISP
+				-> __SYSCALL_CONCAT
+					->  __SYSCALL_NARGS
+						-> __SYSCALL_NARGS_X
+
+		which is then resolved into 
+			__SYSCALL7 / __SYSCALL6 / __SYSCALL5 / ... /__SYSCALL0
+		depending on the number of arguments. When then calls INLINE_SYSCALL.
+
+	The second possility is, that INLINE_SYSCALL is called directly, in example:
+
+		INLINE_SYSCALL (utimensat, 4, fd, NULL, tvp ? &ts : NULL, 0);
+
+	INLINE_SYSCALL itself has architecture dependent impelementations, the x86_64
+	implementaiton is located here:
+		sysdeps/unix/sysv/linux/x86_64/sysdep.h
+
+	Which in turn uses some macro magic to the call the actual syscalls.
+
+	I tried to manually find the syscalls used by 2 of the calls in POSIX_SINGLE_PROCESS,
+	but doing this manually will take very long and also may not be complete:
+
+		confstr()	-- SYS_getpagesize
+		getenv()	-- SYS_gethostname
+
+	It  is better to do an analysis and construct CFG of all the PSE51 functions
+	and from those extract the syscalls...
+
+21.06.: session in Bullendorf:
+
+	--> It might be possible to use the number of Errors and Warnings
+	    reported by coccicheck/smatch/ubsan/... for analysis of
+	    efficient QA in the kernel
+
+	    to do this it would be good to setup herodotos and test
+	    suitability (andi), so false-positives can be tracked and left
+	    out of the analysis.
+
+	--> Cert Farm TODOs:
+		.) libMicro problem (malloc test) is known (hofrat recalls an
+			e-mail about that).
+		.) Next important step is to fix the list of syscalls that are
+		   considered during post-processing in DB4SIL2 -- these are the
+		   calls that are used from within the SIL2 container.
+		.) look into using gcc plugins to generate function call graphs
+		   instead of ncc; the advantages are:
+			-> should be able to correclty consider all inlines
+			-> the function call-graphs are generated during
+			   compiling. Both the callgraph and the binary are
+			   made in one step from the same configuration.
+
+		.) get a "longest uncovered calltree" out of DB4SIL2 as this
+		   might be a good metric for finding out were more tests
+		   are required.
+
+	--> Resume work on the developer classifcation / scoring approach
+
+	--> PRA
+		.) an approach that shall be investigated is to split up
+		   config items into multiple configuration categories
+		   (5-6 should be sufficient)
+
+		IDEA: CCF/Layering by definition of entry & exit points
+		for each subsystem. The CFGs between those entry&exit
+		points are then compared to detect CCFs.
+
+		First step: CCF analysis between CFGs of syscalls.
+
+		NOTE: needs to be done between syscalls allowed in SIL2
+		container and the syscalls not used in SIL2 ( SIL0 calls).
+		

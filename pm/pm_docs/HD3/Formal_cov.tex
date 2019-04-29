@@ -1,0 +1,148 @@
+
+\section{Formal coverage of Annex-R}
+
+ This section contains the formal coverage of the proposed Annex-R
+ addressing the introduction of new tools in the context of a system
+ safety life-cycle. For details see the Annex-QR proposal.
+
+\begin{itemize}
+ \item R.2.1:\\ Properties are as given in IEC 61508-3 Ed 2 Table C.1, the
+             primary focus is on the coverage of intrinsic design faults
+             of elements (dependent 
+ \item R.2.2:\\ $HD^3$ minimum specification is as follows:
+  \begin{itemize}
+   \item \textbf{Aim:} Provide a system-context methodology for generating a
+               complete and consistent safety-related system design.
+   \item \textbf{Description:}\\
+       $HD^3$ drives the system design from the initial system intent
+       through a decomposition process guided by exploratory hazard and 
+       operations analysis at all levels. The intent is to ensure that the 
+       potentials for hazard elimination and hazard severity reduction
+       and/or hazard probability reduction is fully exploited before hazard
+       mitigation is sought. 
+       $HD^3$ has two major element to it
+       \begin{enumerate}
+        \item Use of exploratory analysis iteratively applied to each design
+              layer with the starting point of the development process being
+              the "design free" initial system intent.
+        \item Continuous recording of context, dependencies (up/down)
+              and derivatives (SACs, selection criteria, derived 
+              requirements) ensuring that the hierarchy of the system stays
+              analyzable/verifiable under modification.
+       \end{enumerate}
+  \end{itemize}
+  $HD^3$ is intended for the software safety requirements specification as
+  well as to address software design and development - detailed design at 
+  recommendation level R (recommended).
+ \item R.2.3:\\
+  While $HD^3$ is not yet consolidated at this point the main rational for 
+  introduction is the need to keep complex software centric systems
+  maintainable in the context of addressed system hazards. This is seen
+  as critical due to the high rate-of-change introduced in connected systems
+  due to security impacts (see IEC 61508-1 Ed 2 7.4.2.3). If change
+  management were to be driven through a functional decomposition this would
+  mandate system-level re-evaluation of each and every hazard, hazard reduction
+  and mitigation, which we consider unrealistic. With systems including type-B
+  (high-complexity) elements \footnote{As IEC 61508-4 Ed 2 does not formally
+  define high-complexity - we refer you to IEC 62061 Ed 1 3.2.8} a system
+  design focussed on analysis and re-verification (see IEC 61508-3 Ed 2
+  7.4.1.4) to ensure safe modifiability.
+ \item R.2.4:\\
+  There is no known conflict with $HD^3$ (there is in fact a gardening tool
+  named $HD^3$ !) located with google search .
+ \item R.2.5:\\
+  See Section \ref{subsec:Short_spec} 
+ \item R.2.6:\\
+  Not yet addressed - both assessor and mandatory competence are not yet
+  determined.
+ \item R.2.7 and 8:\\
+ \begin{itemize}
+  \item Forward and backward traceability as well as semi-formal methods
+        are dependent methods thus need to be selected in coordination with
+        the $HD^3$ process.
+  \item Competency see Table \ref{RoleAndCompetence}
+  \item Integration into Tables of Annex A/B/C - see Table 
+        \ref{table:TableA1_Mod_HD3} and \ref{table:TableC1_mod} below
+ \end{itemize}
+\begin{table}[htb]
+\begin{center}
+\begin{tabular*}{16.6cm}{|p{0,4cm}|p{8,4cm}|p{2.0cm}|p{0.7cm}|p{0.7cm}|p{0.7cm}|p{0.7cm}|}
+\hline     & Technique/Measure                          & Ref.      & SIL1 & SIL2 & SIL3 & SIL4\\
+\hline 1a  & Semi-formal methods                        & Table B.7 & R & R & HR & HR \\
+\hline 1b  & formal methods                             & B.2.2, 
+                                                          C.2.4     & -- & R & R & HR\\
+\hline 2   & Forward traceability between the system 
+             safety requirements and the software 
+             safety requirements                        & C.2.11    & R & R & HR & HR\\
+\hline 3   & Backward traceability between the safety
+             requirements and the perceived safety 
+             needs                                      & C.2.11    & R & R & HR & HR\\
+\hline 4   & Computer-aided specification tools to 
+             support appropriate techniques/measures 
+             above                                      & B.2.4     & R & R & HR & HR\\
+\hline 5   & Hazard driven decomposition, design and
+             development                                &           & R & R & NC & NC \\
+\hline
+\end{tabular*}
+\caption{IEC 61508-3 Ed 2 Table A.1 - Modified}
+\label{table:TableA1_Mod_HD3}
+\end{center}
+\end{table}
+\begin{table}[htb]
+\begin{center}
+\begin{tabular*}{16.9cm}{|p{1.8cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,0cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+\hline 1a     & R1   & R1/2  & R1/2/3 & R1/2   & -    & R2   \\
+\hline 1b     & R1   & R1/2/3& R1/2/3 & -      & -    & R3   \\
+\hline 2      & R1   & -     & -      & -      & -    & -    \\
+\hline 3      & -    & R1    & -      & R1     & R1   & R1   \\
+\hline 4      & R1/2 & R1/2  & R2     & R1     & R1   & R1/2 \\
+\hline 5      & R1   & R1    & R1     & R1/2   & R1   & R1/2 \\
+\hline
+\end{tabular*}
+\caption{IEC 61508-3 Ed 2 Table C.1 modified - contribution by $HD^3$}
+\label{table:TableC1_mod}
+\end{center}
+\end{table}
+
+ Note: The properties claimed here are not reasonably achievable without
+       a minimum level of automation, The properties rely on correctness
+       and completeness of traceability which is not achievable by manual
+       process. 
+
+ Justifying R2:\
+  \begin{itemize}
+   \item Understandability: of safety requirements that are traceable
+         to the hazard analysis in a defined context allow for R2
+         with the objective acceptance criteria being completeness
+         of all items related to the safety requirement at hand
+   \item Basis for Verification: As $HD^3$ is effectively a recoding
+         of the overall analytical context at system level the criteria
+         for R2 claims is completeness of study (Study release see
+         Section \ref{HD3_process_specification} item \ref{phase:StudyRelease})
+  \end{itemize}
+ \item R.2.9:\\
+  To be assessed in the context of the specific method/project - not
+  generically addressable.
+ \item R.2.10:\\
+  It is currently assumed that $HD^3$ could provide the property coverage
+  outlined in Table \ref{table:TableC1_mod} at system level, provided that
+  all elements interacting within the system (safe or non-safe) have been
+  covered by the $HD^3$ process.
+ \item $.2.11:\\
+  To be covered by safety management in the context of the specific
+  project/team.
+ \item $.2.12:\\
+  To be covered by the safety life-cycle management and documentation process 
+  in the context of the specific project/organisation.
+\end{itemize}

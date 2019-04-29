@@ -1,0 +1,131 @@
+## TODO
+## /etc/skel PROBLEM
+## ./pm/working_instructions/Build_setup_guide.txt
+## boot problems: install, memtest ???
+## fakeroot mirror logo ssh-key linux-stable sil
+## etckeeper gitolite3 iptables-persistent ircd-hybrid apt-cacher-ng
+## xargs wget lynx w3m tar bc gawk lspci lsusb dmidecode firmware-linux-nonfree grub cpufreq-stuff
+## apt-file python-gnuplot mlocate SMTP?
+## RT PREEMPT ?
+## iw wireless-tools ## both already installed
+## dark gnome-terminal
+## test lb inside dvd, test hdd install
+## editor
+## git clone --shared --no-checkout linux-stable.git ## ca 650MB checkout ## 4.1-rc5
+## german keyboard ???
+## ssh -i config/includes.chroot/home/user/.ssh/id_rsa -p 2222 user@127.0.0.1
+## memtest86+
+##
+## cocci from src needs git, menhir, generic ???
+## sudo mk-build-deps --install --remove coccinelle
+## demo --no-show-ctl-text problem
+## ssh id problem
+## broken symlinks ??? config/bootloaders/isolinux/
+## sudo apt-file update
+## debian-installer debian-installer-launcher
+## manpages manpages-dev manpages-de
+## gnupg
+## http://live.debian.net/manual/git/html/live-manual/customizing-installer.en.html
+## hdt.c32 ??? grub-pc ??
+## georg@tunix:~/mylb$ sudo apt-get install syslinux-common
+## usermod groups sudo fuse
+## default editor, vimrc gitconfig ?
+
+> locate
+> apt-file
+> LOGO
+> apt-cacher-ng
+> 
+> 
+> updatedb
+> apt-file update
+> apt-get update
+> 
+> chown
+> root:staff
+> 
+> etc/skel
+> gcc PATH
+
+use bashrc, profile problmes
+.ssh key
+
+
+diff --git a/src/tools/live-dvd/config/package-lists/live.list.chroot b/src/tools/live-dvd/config/package-lists/live.list.chroot
+index 287190c..3fe4683 100644
+--- a/src/tools/live-dvd/config/package-lists/live.list.chroot
++++ b/src/tools/live-dvd/config/package-lists/live.list.chroot
+@@ -1,4 +1,5 @@
+ alien
++apt-cacher-ng
+ apt-file
+ autoconf
+ automake
+@@ -9,6 +10,7 @@ busybox-static
+ cpio
+ cryptsetup
+ cscope
++dctrl-tools
+ debian-installer-launcher
+ debootstrap
+ devscripts
+@@ -38,6 +40,7 @@ live-boot
+ live-build
+ live-config
+ live-config-systemd
++loadlin
+ maxima
+ menhir
+ minicom
+@@ -73,6 +76,8 @@ texlive-latex-extra
+ texlive-science
+ util-linux
+ vim
++win32-loader
+ xorriso
+ xul-ext-adblock-plus
+ xul-ext-noscript
++zsync
+
+
+## persistence-example.sh
+## NOTE: boot with 'persistence'
+cp --archive live-image-amd64.hybrid.iso usb-stick
+truncate --size=7G usb-stick
+/sbin/fdisk -l usb-stick
+echo n,p,2,,,w,q | tr , '\n' | /sbin/fdisk usb-stick
+/sbin/fdisk -l usb-stick
+sudo losetup --partscan /dev/loop0 usb-stick
+sudo mkfs.ext4 -L persistence /dev/loop0p2
+sudo mount -o loop /dev/loop0p2 /mnt
+sudo tee /mnt/persistence.conf <<EOF
+/ union
+EOF
+sudo umount /mnt
+sudo losetup --detach /dev/loop0
+exit 0
+
+
+## rtl8192ce.sh
+rmmod rtl8192ce
+sed -e 's/main$/main non-free/' -i /etc/apt/sources.list
+apt-get update
+apt-get install --assume-yes firmware-realtek
+modprobe rtl8192ce
+apt-get install --assume-yes rfkill bash-completion ## TODO
+apt-file update
+
+
+> maybe get rid of cacher completely, live-dvd does some caching
+> maybe ct path into bashrc instead of profile
+> maybe etc/skel/.ssh
+>
+> export LC_ALL=C TZ=UTC DEBIAN_FRONTEND=noninteractive
+> xargs apt-get install <config/package-lists/live.list.chroot ## --assume-yes
+
+mkdir --mode=0700 config/includes.chroot/etc/skel/.ssh
+ssh-keygen -t rsa -b 4096 -N '' -C live@osadl -f config/includes.chroot/etc/skel/.ssh/id_rsa
+cp --archive config/includes.chroot/etc/skel/.ssh/{id_rsa.pub,authorized_keys}
+
+## TODO root/.gitignore hidden-files PROBLEM with /etc/skel stuff
+## TODO strict ssh may cause problems, git doesnt care about mode 0700

@@ -1,0 +1,104 @@
+\section{Introduction}
+
+The \gls{smp} (SMP-SIL2-\acrshort{osadl}) provides the detailed foundation 
+for all SIL2 safety activities.  The Safety Management Plan outlines the 
+projects safety management process, including organizational structure, 
+the approval process interfaces, and the required criteria for analysis, 
+reporting, evaluation. This safety plan describes forms of analysis and 
+%busao: There is a general understanding of minimum information within a  product specific Safety Plan. e.g. Organization structure, Modification phase seems currently not considered. TUV created a template of a Safety Plan / V&V plan which could be considered as an input to evaluate whether the product specific phases have been considered.Please refer to Template_SafetyPlan-V&V-Plan_(E).doc
+%% roles were addressed in CMP - but needs consolidation, CMP probably
+%% should be merged into the VVP here, given the template.
+%% to be discussion on 11.
+provides conditions (triggers) for performing of component/subsystem/system
+level analysis based on a mapping interpretation of \acrshort{iec}~61508-1~Ed~2.
+
+The specifics of software elements are then treated in the compliance route
+mapping interpretation of IEC~61508-3~Ed~2, even though these parts must 
+play together tightly. This form was chosen so that the overall size of 
+this document does not get too far out of hand.
+
+\subsection{Safety management process}
+
+ Any safety related project has two major aspects to address:
+
+\begin{itemize}
+ \item Technical safety process
+ \item Safety management process
+\end{itemize}
+
+ These two processes are interrelated and in many ways dependent on each
+other be it through formal requirements, timelines or competence needs, thus
+they can not be treated independently and also are not independent of many
+of the non safety-related processes (QA, IT, etc.). In this section we will
+focus on the big picture of the overall safety process involved - where we
+will not bother to separate between management and technical processes -
+effectively all elements in the overview carry attributes of both technical
+safety and safety management.
+
+ In SIL2LinuxMP we have a slightly biased approach - our goal is to utilize
+\acrshort{gnu}/Linux \gls{rtos} for safety related systems - so we end up with three key
+inputs to the overall project flow:
+
+\begin{itemize}
+ \item Target System(s)
+ \item Development/Safety life-cycle
+ \item Pre-existing Elements
+\end{itemize}
+
+ These are naturally tightly related and this relation is expressed in a 
+somewhat inaccurate "big-picture" - don't take this too literally - the
+intent is to give an overview of how pieces fit together but this is not
+an actual specification.
+\newpage
+
+\begin{figure}[H]
+ \begin{center}
+  \includegraphics[width=12cm]{share/images/big_picture.eps}
+  \caption{Big Picture of the Overall Project Flow}
+  \label{fig:bigpicture}
+ \end{center}
+\end{figure}
+
+
+ The key elements, that need to play together to achieve this overall process
+will be now outlined further below.
+
+\subsection{Organizational Structure}
+
+ For the organizational structure of SIL2LinuxMP it self we refer you to
+the \gls{pp} (\acrshort{ci}: PP-SIL2-\acrshort{osadl}). Here we are covering the safety
+%busao: .\pm\pm_docs\PP\PP.pdf Information needs to be extended about roles and responsibilities, skills etc. Please consider Template_SafetyPlan-V&V-Plan_(E).doc 
+%Please consider to ammend the document with a dedicated section of applicable mandatory/informational document references
+related organizational issues only.
+
+% -> part 1 Clause 6 (informal)
+
+\subsection{Roles and responsibilities}
+
+\subsection{Approval of software architecture}
+
+\subsection{Approval of element selection}
+
+\subsection{Approval of tools selection}
+
+\subsection{Evaluation Reports}
+
+%busao: Is this an example structure? E.g. what's about safety requirements.
+%% no this is not complete - for the review of selection the intent was to
+%% provide the 7.2-7.6 mappings the rest of the document is incomplete
+%% but the sections here are method/strategy not requirements for the
+%% elementss. The safety requirements emerge from use-case/\gls{drm} primarily
+
+%\section{Methods}
+% SW \gls{lopa}
+% PRA
+% \gls{hazop}
+% Interface level \gls{fmea}
+%\section{Monitoring}
+% Generic community resources
+% \gls{ci}
+% SIL4DB
+% QA-Farm
+% functional testing
+% stress-testing
+% probabilistic testing

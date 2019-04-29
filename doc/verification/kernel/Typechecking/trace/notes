@@ -1,0 +1,37 @@
+
+int != ssize_t, ./kernel/trace/trace.c:988 WARNING: return of wrong type
+
+all returns are from get_user()
+
+arch/alpha/include/asm/uaccess.h:65,get_user() - returns long
+arch/arm/include/asm/uaccess.h:199,get_user() - returns int
+arch/arm/include/asm/uaccess.h:267,get_user() - returns long
+arch/arm64/include/asm/uaccess.h:288,get_user() - returns int
+arch/avr32/include/asm/uaccess.h:131,get_user() - returns int
+arch/blackfin/include/asm/uaccess.h:129,get_user() - returns int
+arch/cris/include/asm/uaccess.h:95,get_user() - returns long 
+  2 definitions but no ifdef inbetween ? huh ?
+arch/frv/include/asm/uaccess.h:319,get_user() - returns int
+arch/ia64/include/asm/uaccess.h:402,get_user() - returns long
+arch/m32r/include/asm/uaccess.h:693,get_user() - returns long
+arch/m68k/include/asm/uaccess_mm.h:393,get_user() - returns long
+arch/m68k/include/asm/uaccess_no.h:181,get_user() - returns int
+arch/metag/include/asm/uaccess.h:246,get_user() - returns long
+arch/microblaze/include/asm/uaccess.h:426,get_user() - returns int
+arch/mips/include/asm/uaccess.h:1445,get_user() - returns int
+arch/mn10300/include/asm/uaccess.h:495,get_user() - returns int
+arch/nios2/include/asm/uaccess.h:231,get_user() - returns long
+arch/openrisc/include/asm/uaccess.h:324,get_user() - returns long
+arch/parisc/include/asm/uaccess.h;260,get_user() - returns long
+arch/powerpc/include/asm/uaccess.h:454,get_user() - returns long
+arch/s390/include/asm/uaccess.h:377,get_user() - returns int
+arch/score/include/asm/uaccess.h:424,get_user() - returns long
+arch/sh/include/asm/uaccess.h:211,get_user() - returns long
+arch/sparc/include/asm/uaccess_32.h:377,get_user() - returns int
+arch/sparc/include/asm/uaccess_64.h:289,get_user() - returns int
+arch/tile/include/asm/uaccess.h:559,get_user() - returns int
+arch/um/include/asm/uaccess.h:178,get_user() - returns int
+arch/x86/include/asm/uaccess.h:744,get_user() - returns int
+arch/xtensa/include/asm/uaccess.h:510,get_user() - returns long
+include/asm-generic/uaccess.h:346,get_user() - returns int
+tools/virtio/linux/uaccess.h:50,get_user() - returns int

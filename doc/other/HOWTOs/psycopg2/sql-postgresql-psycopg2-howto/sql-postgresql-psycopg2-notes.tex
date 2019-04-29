@@ -1,0 +1,1684 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{url,verbatim,amsmath}
+%\usepackage{sans}
+\usepackage[english]{babel}
+%colored verbatim listings 
+\usepackage{listings,color}
+\definecolor{verbgray}{gray}{0.9}
+\lstnewenvironment{code}{%
+\lstset{backgroundcolor=\color{verbgray},
+        frame=single,
+        framerule=0pt,
+        basicstyle=\ttfamily,
+        columns=fullflexible}}{}
+
+\definecolor{shadecolor}{rgb}{.9,.9,.9}
+
+\usepackage{multicol}
+% paper format
+\setlength{\paperheight}{297mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\voffset}{-12mm}
+\setlength{\topmargin}{0mm}
+\setlength{\headsep}{8mm}
+\setlength{\headheight}{10mm}
+\setlength{\textheight}{235mm}
+\setlength{\hoffset}{-4mm}
+\setlength{\textwidth}{166mm}
+\setlength{\oddsidemargin}{0mm}
+\setlength{\evensidemargin}{0mm}
+\setlength{\marginparwidth}{0mm}
+\setlength{\marginparpush}{0mm}
+
+\setlength{\columnsep}{6mm}
+\setlength{\parskip}{3mm}
+% no paragraph indention
+\setlength{\parindent}{0in}
+%
+% headers and footers
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+% 
+% shadowbox and fancy verbatim
+\usepackage{fancybox,fancyvrb}
+%
+%links
+\usepackage[pdfborder={0 0 0},%
+            colorlinks=true,%
+            linkcolor=black,%
+            citecolor=red,%
+            urlcolor=blue]{hyperref}
+
+% ensure that the section headings are lower case
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancyhf{} % delete current setting for header and footer
+\fancyhead[LE,RO]{\bfseries\thepage}
+\fancyhead[LO]{\bfseries\rightmark}
+\fancyhead[RE]{\bfseries\leftmark}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+\addtolength{\headheight}{0.5pt} % make space for the rule
+\fancypagestyle{plain}{ %
+        \fancyhead{} % get rid of headers on plain pages
+        \renewcommand{\headrulewidth}{0pt} % and the line
+}
+
+%% insert eps pictures
+%% use as \epsin{epsfile}{width_in_mm}{label}{caption}
+\usepackage{epsfig}
+\newcounter{figcounter}
+\def\epsin #1#2#3#4{
+\refstepcounter{figcounter} \label{#3}
+\[
+\mbox{
+  \epsfxsize=#2mm
+  \epsffile{#1.eps}
+}
+\]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf FIGURE \arabic{figcounter}:}\quad {\it #4 } } \\
+\end{center}
+}
+%% insert table
+%% use as \tabin{size_in_mm}{label}{caption}{table_data}
+\newcounter{tabcounter}
+\def\tabin #1#2#3#4{
+\refstepcounter{tabcounter} \label{#2}
+\[ \makebox[#1mm][c]{#4} \]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf TABLE \arabic{tabcounter}:}\quad {\it #3 } } \\
+\end{center}
+}
+\title{
+\begin{flushleft}
+{\bf TITLE:} SQL for PostgreSQL RDBMS via Python/Psycopg2\\
+{\bf Author:} Siro Mugabi\\
+{\bf Date:} 01 June 2015\\
+{\bf Keywords:} sql/ansi, postgresql rdbms, python, psycopg2\\
+{\bf Summary:} how to use the sql/ansi standard with the postgresql rdbms via the python/psycopg2 module.
+\end{flushleft}
+\begin{center}
+\end{center}}
+\vspace{8mm}
+%\author{Siro Mugabi (siromugabi@gmail.com)} 
+\date{}
+\begin{document}
+\maketitle
+\tableofcontents
+\section{Objective}
+Acquire an understanding of the {\em Structured Query Language (SQL)} 
+ANSI standard and how to use it with the PostgreSQL {\em Relational Database Management System (RDBMS)} via the Python \texttt{psycopg2} module.
+
+\section{Overview}
+\subsection{What is SQL?}
+
+A language for storing, manipulating and retrieving data stored in a RDB.
+
+\subsection{SQL Process}
+
+When executing an SQL command for any RDBMS, the system determines the best
+way to carry out the request and the SQL engine figures out how to interpret
+the task.
+
+\subsection{Components of a RDBMS}
+\begin{itemize}
+\item Query language processor (Parser and Optmizer)
+\item  DBMS Engine (File manager and transaction manager)
+\item  Physical database
+\end{itemize}
+\subsection{SQL Commands}
+
+The standard SQL commands to interact with RDBMS are 
+\texttt{CREATE, SELECT, INSERT, UPDATE, DELETE} and {\tt	DROP}. 
+
+These commands can be classified into groups based
+on their nature:
+
+\begin{tabular}{ll}
+\hline
+\multicolumn{2}{l}{DDL - Data Definition Language}\\
+\hline
+	Command	 &			Description \\
+\hline
+	CREATE	 &			Creates a new table \\
+	ALTER			&		Modifies an existing data base object e.g. a table \\
+	DROP			&		Deletes an entire table or other object \\
+\hline
+\end{tabular}
+
+\begin{tabular}{ll}
+\hline
+\multicolumn{2}{l}{DML - Data Manipulation Language} \\
+\hline
+	Command	&			Description \\
+\hline
+	INSERT	&			Creates a record \\
+	UPDATE &				Modifies records \\
+	DELETE	&			Deletes records \\
+\hline
+\end{tabular}
+
+\begin{tabular}{ll}
+\hline
+\multicolumn{2}{l}{DQL - Data Query Language}\\
+\hline
+	Command &				Description \\
+\hline
+	SELECT	&			Retrieves certain records from one or more tables \\
+\hline
+\end{tabular}
+
+\begin{tabular}{ll}
+\hline
+\multicolumn{2}{l}{DCL - Data Control Language}\\
+\hline
+	Command &				Description \\
+		\hline
+	GRANT	&				Gives a privilege to user \\
+	REVOKE	&			Takes back privileges granted to user \\
+\hline
+\end{tabular}
+\subsubsection{Available SQL Commands for PostgreSQL RDBMS}
+Follow the instructions in 
+{\tt docs/other/HOWTO/psycopg2-postgres\_install\_and\_system\_config.tex}
+for information on installing postgres in Ubuntu and creating a database
+user account. 
+
+Viewing available SQL commands for PostgreSQL RDBMS:
+{\small
+	\begin{verbatim}
+$ psql -q -U user -h localhost -d tables
+tables=> HELP
+You are using psql, the command-line interface to PostgreSQL.
+Type:  \copyright for distribution terms
+       \h for help with SQL commands
+       \? for help with psql commands
+       \g or terminate with semicolon to execute query
+       \q to quit
+
+tables => \h
+Available help:
+  ABORT                            DECLARE
+  ALTER AGGREGATE                  DELETE
+  ALTER COLLATION                  DISCARD
+  ALTER CONVERSION                 DO
+	[...]
+  CREATE USER                      UPDATE
+  CREATE USER MAPPING              VACUUM
+  CREATE VIEW                      VALUES
+  DEALLOCATE                       WITH
+\end{verbatim}
+}
+\subsubsection{\texttt{psycopg2}: A PostgreSQL-Python Interface}
+
+\subsubsection*{Example \texttt{psycopg2} Session}
+\begin{enumerate}
+\item Create a database \texttt{tables}:
+\begin{verbatim}
+$ sudo -u postgres createdb tables -O user
+\end{verbatim}
+\item Operate on the \texttt{table} RDB via Python's \texttt{psycopg2} module. SQL commands are
+passed to the PostgreSQL RDBMS via the \texttt{psycopg2.execute()} method:
+{\small
+\begin{verbatim}
+
+$ PYTHONSTARTUP=~/.pystartup python
+>>> import psycopg2
+>>> con = psycopg2.connect("dbname='tables' host='localhost' user='user'")
+>>> customers = (
+... (1, 'Ramesh', 32, 'Ahmedabad', 2000.00),
+... (2, 'Khilan', 25, 'Delhi', 1500.00),
+... )
+>>> con = psycopg2.connect("dbname='tables' host='localhost' user='user'")
+>>> cur = con.cursor()
+>>> cur.execute("DROP TABLE IF EXISTS CUSTOMERS")
+>>> cur.execute("CREATE TABLE CUSTOMERS(ID INT PRIMARY KEY, NAME TEXT, AGE INT, ADDRESS TEXT, SALARY FLOAT)")
+>>> query = "INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY) VALUES (%s, %s, %s, %s, %s)"
+>>> cur.executemany(query, customers)
+>>> con.commit()
+\end{verbatim}
+}
+
+At this point, SQL data has been committed to the \texttt{tables} RDB. It can be viewed:
+\begin{itemize}
+\item Directly via RDBMS interface
+{\small
+\begin{verbatim}
+
+tables=> SELECT * FROM CUSTOMERS;
+id |  name  | age |  address  | salary 
+----+--------+-----+-----------+--------
+1 | Ramesh |  32 | Ahmedabad |   2000
+2 | Khilan |  25 | Delhi     |   1500
+(2 rows)
+
+tables=> [CTRL+D]
+\end{verbatim}
+}
+
+\item Or via the Python psycopg2 interface
+{\small
+\begin{verbatim}
+>>> cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = cur.fetchall()
+>>> for row in rows:
+...  print row
+... 
+(1, 'Ramesh', 32, 'Ahmedabad', 2000.0)
+(2, 'Khilan', 25, 'Delhi', 1500.0)
+\end{verbatim}
+}
+\end{itemize}
+\end{enumerate}
+
+\subsection*{Summary}
+The moral of this section is: Once the \texttt{psycopg2} module has connected
+with the PostgreSQL RDBMS, SQL commands are entered via the {\tt psycopg2.execute( )} method. Examples of testing SQL commands included in the rest of this guide assume this background knowledge.
+
+
+\section{SQL Concepts}
+
+An RDMBS is based on the relational model as introduced by E. F. Codd.
+Typical examples include PostgreSQL, MySQL, Oracle, SQLite, etc.
+
+The following session illustrates using SQL commands with the PostgreSQL 
+RDMS via Python's psycopg2 module.
+
+\subsection*{Tables}
+A table is a collection of related data entries and consists of columns and rows.
+
+\subsection*{Fields}
+A field is a column in a table that is designed to maintain specific information
+about every record in the table. 
+
+\subsection*{Records}
+A record is a row of data which is a an individual entry that exists in a table.
+
+\subsection*{Null Values}
+A \texttt{NULL} value is a field with no value. 
+\texttt{NULL} values is not to be confused with a zero value or a field that contains
+spaces. A field with a \texttt{NULL} value is one that has been left blank during
+record creation.
+
+A \texttt{NULL}	is not the same as no data, but rather it represents unkown data.
+
+\subsection*{SQL Constraints}
+These are rules that are used to
+limit the type of data that can go into a table. This ensures the accuracy
+are reliability of the data in the database.
+
+Constraints could be column level or table level. Commonly used constraints
+include:
+\begin{itemize}
+\item \texttt{NOT NULL} : Ensures that a column cannot have NULL value
+\item \texttt{DEFAULT}  : Provides a default value for a column
+\item {\tt	UNIQUE}   : Ensures that all values in a column are different
+\item \texttt{PRIMARY key}: Uniquely identifies each record/row in a table
+\item \texttt{FOREIGN key}: Uniquely identifies records/rows in any other database
+\item \texttt{CHECK}    : Ensures that all values in a column satisfy certain conditions
+\item \texttt{INDEX}	: used for fast creation and retrieval of data from the database
+\end{itemize}
+
+\subsection*{Details}
+
+\subsubsection*{\texttt{NOT NULL} Constraint}
+By default, a column can hold \texttt{NULL} values. Specify this constraint 
+to prevent this default feature e.g:
+\begin{verbatim}
+CREATE TABLE CUSTOMERS (
+		ID INT NOT NULL,
+		NAME VARCHAR (20) NOT NULL,
+		AGE INT NOT NULL,
+		ADDRESS CHAR (25),
+		SALARY DECIMAL (18, 2),
+		PRIMARY KEY (ID)
+		);
+\end{verbatim}
+
+\subsubsection*{\texttt{DEFAULT} Constraint}
+Provides a default value to a column when the \texttt{INSERT INTO} statement
+does not provide a specific value e.g:
+\begin{verbatim}
+CREATE TABLE CUSTOMERS (
+		ID INT NOT NULL,
+		NAME VARCHAR (20) NOT NULL,
+		AGE INT NOT NULL,
+		ADDRESS CHAR (25),
+		SALARY DECIMAL (18, 2) DEFAULT 5000.00,
+		PRIMARY KEY (ID)
+		);
+\end{verbatim}
+
+\subsubsection*{\texttt{UNIQUE} Constraint}
+
+Prevents two records from having identical values in a particular 
+column e.g:
+
+\begin{verbatim}
+CREATE TABLE CUSTOMERS (
+		ID INT NOT NULL,
+		NAME VARCHAR (20) NOT NULL,
+		AGE INT NOT NULL UNIQUE,
+		ADDRESS CHAR (25),
+		SALARY DECIMAL (18, 2),
+		PRIMARY KEY (ID)
+		);
+\end{verbatim}
+
+Here, no two records can have entries with the same \texttt{AGE} value.
+
+\subsubsection*{\texttt{PRIMARY KEY} Constraint}
+
+A primary key is a field in a table which uniquely identifies each 
+row/record in a database. Primary keys must contain unique values and
+cannot have \texttt{NULL} values. 
+
+A table can have only one primary key, which may consist of single or
+multiple fields. When multiple fields are used as a primary key,
+they are called a {\em composite key}.
+
+With \texttt{psycopg2}, the SQL syntax for specifying a composite key 
+(apparently) is:
+{\small
+\begin{verbatim}
+>>> cur.execute('''CREATE TABLE CUSTOMERS(ID INT, NAME TEXT, 
+									 AGE INT, ADDRESS TEXT, SALARY FLOAT, 
+									 PRIMARY KEY (ID, NAME, ADDRESS))''')
+\end{verbatim}
+}
+
+rather than:
+{\small
+\begin{verbatim}
+
+>>> cur.execute('''CREATE TABLE CUSTOMERS(ID INT PRIMARY KEY, 
+									 NAME TEXT PRIMARY KEY, AGE INT, 
+									 ADDRESS TEXT PRIMARY KEY, SALARY FLOAT)''')
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+psycopg2.ProgrammingError: multiple primary keys for table "customers" are not allowed
+LINE 1: ...ATE TABLE CUSTOMERS(ID INT PRIMARY KEY, NAME TEXT PRIMARY KE...
+\end{verbatim}
+}
+\subsubsection*{\texttt{FOREIGN KEY}}
+A foreign key (or a {\em reference key} is used to link two tables together. A foreign key is a column or a combination of columns whose values match
+	a Primary key in a different table. 
+
+{\em The relationship between 2 tables matches the Primary Key in one of
+the tables with a foreign key in the second table.}
+
+Example:
+{\small
+\begin{verbatim}
+CREATE TABLE CUSTOMERS(
+	ID
+	INT
+	NOT NULL,
+	NAME VARCHAR (20) NOT NULL,
+	AGE NOT NULL,
+	INT
+	ADDRESS CHAR (25) ,
+	SALARY DECIMAL (18, 2),
+	PRIMARY KEY (ID)
+);
+
+CREATE TABLE ORDERS (
+ID INT
+DATE 
+NOT NULL,
+DATETIME,
+CUSTOMER_ID INT references CUSTOMERS(ID),
+AMOUNT
+double,
+PRIMARY KEY (ID)
+);
+
+\end{verbatim}
+}
+
+\subsubsection*{\texttt{CHECK} Constraint}
+This constraint enables a condition to check the value being entered
+into a record. If the condition evaluates to false, the record violates
+the constraint and isn't entered into the table.
+
+For example, to restrict the age limit to greater than 16 in the 
+table below:
+{\small
+\begin{verbatim}
+CREATE TABLE CUSTOMERS(
+ID
+INT
+NOT NULL,
+NAME VARCHAR (20) NOT NULL,
+AGE NOT NULL CHECK (AGE >= 18),
+INT
+ADDRESS CHAR (25) ,
+SALARY DECIMAL (18, 2),
+PRIMARY KEY (ID)
+);
+\end{verbatim}
+}
+
+TODO: how to add a \texttt{CHECK} constraint for string/text values
+
+\subsubsection*{\texttt{INDEX} Constraint}
+
+This constraint is used to create and retrieve data from the database
+very quickly. An index can be created by using single or group of 
+columns in a table. When an index is created, is is assigned a \texttt{ROWID}
+for each row before it sorts out the data.
+
+Proper indexes are good for performance in large databases, but one
+needs to be careful while creating the index. Selection of fields
+depends on what one is using in the SQL queries.
+
+Example:
+{\small
+\begin{verbatim}
+CREATE TABLE CUSTOMERS(
+ID
+INT
+NOT NULL,
+NAME VARCHAR (20) NOT NULL,
+AGE NOT NULL,
+INT
+ADDRESS CHAR (25) ,
+SALARY DECIMAL (18, 2),
+PRIMARY KEY (ID)
+);
+\end{verbatim}
+}
+
+To create an \texttt{INDEX} on \texttt{AGE} column, to optimize the search on customers for a particular age, following is the SQL syntax:
+{\small
+\begin{verbatim}
+CREATE INDEX idx_age
+ON CUSTOMERS ( AGE );
+\end{verbatim}
+}
+
+\section{SQL Commands}
+
+\subsection{SQL Command Test Environments}
+\subsubsection{Python/\texttt{psycopg2} Interface}
+Prepare the following script:
+{\small
+\begin{verbatim}
+$ cat tables.py
+
+#!/usr/bin/env python
+
+import psycopg2
+
+customers = (
+	(1, 'Ramesh', 32, 'Ahmedabad', 2000.00),
+	(2, 'Khilan', 23, 'Delhi', 1500.00),
+	)
+
+con = psycopg2.connect("dbname='tables' host='localhost' user='user'")
+cur = con.cursor()
+cur.execute("DROP TABLE IF EXISTS CUSTOMERS")
+cur.execute(''' CREATE TABLE CUSTOMERS (
+							ID INT, NAME TEXT, AGE INT, ADDRESS TEXT, 
+							SALARY DECIMAL (18,2),
+							PRIMARY KEY (ID))
+					''')
+
+query = '''INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY)
+				 VALUES (%s, %s, %s, %s, %s)'''
+
+cur.executemany(query, customers)
+con.commit()
+print "Successfully imported tables.py script!"
+
+$ chmod u+x tables.py
+
+$ python
+>>> import tables
+Sucessfully imported tables.py script!
+>>>
+\end{verbatim}
+}
+\subsubsection{PostgreSQL Console}
+To enter the PostgreSQL terminal interface:
+{\small
+\begin{verbatim}
+$ psql -U user -h localhost -d tables
+\end{verbatim}
+}
+To quit, type the following command against the prompt:
+{\small
+	\begin{verbatim}
+tables=> \q
+	\end{verbatim}
+}
+or enter \texttt{CTRL+D}.
+
+\subsection{Viewing Records}
+\subsubsection{SQL SELECT Statement}
+{\small
+\begin{verbatim}
+SELECT col1, col2 ... colN FROM table_name;
+\end{verbatim}
+}
+Examples:
+\begin{itemize}
+\item \texttt{psycopg2} interface:
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(1, 'Ramesh', 32, 'Ahmedabad', Decimal('2000.00'))
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+>>> 
+>>> tables.cur.execute("SELECT NAME, AGE FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+('Ramesh', 32)
+('Khilan', 23)
+>>>
+\end{verbatim}
+}
+\item PostgreSQL console:
+{\small
+	\begin{verbatim}
+tables=> SELECT * FROM CUSTOMERS;
+ id |  name  | age |  address  | salary  
+----+--------+-----+-----------+---------
+  2 | Khilan |  23 | Delhi     | 1500.00
+  1 | Raj    |  32 | Ahmedabad | 2000.00
+(2 rows)
+\end{verbatim}
+}
+\end{itemize}
+\subsection{Adding and Modifying Records}
+
+\subsubsection{SQL INSERT INTO Statement}
+
+{\small
+\begin{verbatim}
+INSERT INTO table_name( column1, column2....columnN)
+VALUES ( value1, value2....valueN);
+\end{verbatim}
+}
+
+Example:
+{\small
+	\begin{verbatim}
+>>> tables.cur.execute('''INSERT INTO CUSTOMERS (ID, NAME, AGE, ADDRESS, SALARY)
+...  VALUES (3, 'Shamir', 36, 'Bombay', 6000.00)''')
+>>> tables.cur.commit()
+\end{verbatim}
+}
+{\em NOTE:} Apperently, single quotes should be used - not double quotes
+
+Alternatively, the columns need not be specified if values are being
+added for all the columns in the table - and in the corresponding order:
+{\small
+	\begin{verbatim}
+INSERT INTO TABLE_NAME VALUES (value1,value2,value3,...valueN);
+\end{verbatim}
+}
+\subsubsection*{Populate one table using another table}
+
+You can populate data into a table through select statement over another table provided another table has a set of
+fields, which are required to populate first table. Here is the syntax:
+{\small
+	\begin{verbatim}
+INSERT INTO first_table_name [(column1, column2, ... columnN)]
+SELECT column1, column2, ...columnN
+FROM second_table_name
+[WHERE condition];
+\end{verbatim}
+}
+
+\subsubsection{SQL UPDATE Statement}
+
+Used to modify the existing records in a table. Typically, used
+with the \texttt{WHERE} clause to update selected rows, 
+otherwise all the rows would be affected.
+
+{\small
+\begin{verbatim}
+UPDATE table_name
+SET column1 = value1, column2 = value2....columnN=valueN
+[ WHERE CONDITION ];
+\end{verbatim}
+}
+
+Example:
+
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(1, 'Ramesh', 32, 'Ahmedabad', Decimal('2000.00'))
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+>>> tables.cur.execute("UPDATE CUSTOMERS SET NAME = 'Raj' WHERE ID = 1")
+>>> tables.con.commit()
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+(1, 'Raj', 32, 'Ahmedabad', Decimal('2000.00'))	
+\end{verbatim}
+}
+
+\subsection{Removing Tables and Records}
+
+\subsubsection{SQL DROP TABLE Statement}
+
+Deletes an entire table including the table structure.
+
+{\small
+\begin{verbatim}
+DROP TABLE table_name;
+\end{verbatim}
+}
+Example:
+{\small
+\begin{verbatim}
+>>> table.cur.execute("DROP TABLE IF EXISTS CUSTOMERS")
+\end{verbatim}
+}
+
+\subsubsection{SQL DELETE Statement}
+
+Works like \texttt{DROP}.
+
+{\small
+\begin{verbatim}
+DELETE FROM table_name
+WHERE {CONDITION};
+\end{verbatim}
+}
+
+\subsubsection{SQL TRUNCATE TABLE Statement}
+
+Remvoes all records from table but does not delete the table 
+structure - unlike \texttt{DROP}.
+
+{\small
+\begin{verbatim}
+TRUNCATE TABLE table_name;
+\end{verbatim}
+}
+Example:
+
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("TRUNCATE TABLE CUSTOMERS")
+>>> tables.con.commit()
+\end{verbatim}
+}
+\subsection{Table Creation}
+\subsubsection{SQL CREATE TABLE Statement}
+
+{\small
+\begin{verbatim}
+CREATE TABLE table_name(
+column1 datatype,
+column2 datatype,
+column3 datatype,
+.....
+columnN datatype,
+PRIMARY KEY( one or more columns )
+);
+\end{verbatim}
+}
+
+Example:
+
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("DROP TABLE IF EXISTS CUSTOMERS")
+>>> tables.cur.execute(''' CREATE TABLE CUSTOMERS (
+							ID INT, NAME TEXT, AGE INT, ADDRESS TEXT, 
+							SALARY DECIMAL (18,2),
+							PRIMARY KEY (ID))
+					''')
+
+\end{verbatim}
+}
+
+Creating a table from an existing table is possible with a combination
+of \texttt{CREATE} and \texttt{SELECT}:
+
+{\small
+	\begin{verbatim}
+CREATE TABLE NEW_TABLE_NAME AS
+SELECT [ column1, column2...columnN ]
+FROM EXISTING_TABLE_NAME
+[ WHERE ]
+\end{verbatim}
+}
+
+Example:
+{\small
+	\begin{verbatim}
+>>> tables.con.commit()
+>>> tables.cur.execute("CREATE TABLE OLDCUSTOMERS AS SELECT * FROM CUSTOMERS")
+>>> tables.con.commit()
+\end{verbatim}
+}
+
+
+\subsection{SQL Transaction Control Statements}
+
+A {\em transaction} is a unit of work that is performed against a 
+database - the propagation of one or more changes to the database.
+Transactions are units or sequences of work accomplished in 
+a logical order. Typically, a set of SQL queries are executed together
+as part of a transaction.
+
+\subsubsection*{Properties of Transactions (ACID):}
+\begin{itemize}
+\item {\em Atomicity} ensures that all operations within the work unit
+are completed successfully; otherwise the transaction is aborted at the
+point of failure, and previous operations are rolled back to their
+former state.
+\item {\em Consistency} ensures that the database properly changes states
+upon a successfully committed transaction.
+\item {\em Isolation} enables transactions to operate independently of and
+transperent of each other.
+\item {\em Durability} ensures that the result or effect of a committed 
+transaction persists in case of a system failure.
+\end{itemize}
+\subsubsection*{Transaction Control:}
+\begin{itemize}
+\item \texttt{COMMIT} to save the changes since the last commit or rollback
+command.
+\item \texttt{ROLLBACK} to undo changes since the last commit or rollback
+command.
+\item \texttt{SAVEPOINT} creates points within groups of transactions in 
+which to rollback. (probably not supported via \texttt{psycopg2}?)
+\item \texttt{SET TRANSACTION} Places a name on a transaction. (probably not supported via \texttt{psycopg2}??)
+\end{itemize}
+\subsubsection{SQL COMMIT Statement}
+Save changes since the last \texttt{COMMIT} or \texttt{ROLLBACK} command issued.
+{\small
+\begin{verbatim}
+COMMIT;
+\end{verbatim}
+}
+
+Example
+
+{\small
+\begin{verbatim}
+>>> tables.con.commit()
+## or
+>>> tables.cur.execute("COMMIT")
+\end{verbatim}
+}
+
+\subsubsection{SQL ROLLBACK Statement}
+Undo transactions since the \texttt{COMMIT} or \texttt{ROLLBACK} commmand issued.
+
+{\small
+\begin{verbatim}
+ROLLBACK;
+\end{verbatim}
+}
+
+Example
+
+{\small
+\begin{verbatim}
+>>> tables.con.commit( ) ## or tables.cur.execute("COMMIT")
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+(1, 'Raj', 32, 'Ahmedabad', Decimal('2000.00'))
+(3, 'Kem', 43, 'Rio', Decimal('2323.00'))
+(4, 'Ram', 34, 'Rantan', Decimal('3000.00'))
+(5, 'Vankat', 34, 'Bangla', Decimal('4000.00'))
+>>> tables.cur.execute("INSERT INTO CUSTOMERS VALUES (6, 'Nankat', 34, 'Bangla', 4000.00)")
+>>> tables.con.rollback()       ## or tables.cur.execute("ROLLBACK")
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+(1, 'Raj', 32, 'Ahmedabad', Decimal('2000.00'))
+(3, 'Kem', 43, 'Rio', Decimal('2323.00'))
+(4, 'Ram', 34, 'Rantan', Decimal('3000.00'))
+(5, 'Vankat', 34, 'Bangla', Decimal('4000.00'))	
+\end{verbatim}
+}
+
+\subsection{SQL Clauses}
+
+Clauses are used in statements to specify a certain condition upon
+which the statement takes effect. 
+
+Conditions are specified using SQL comparison or logical operators.
+
+\subsubsection{SQL WHERE Clause}
+Used to specify a condition while fetching the data from single table or joining with multiple tables i.e. to filter and fetching only necessary records.
+
+Commonly used with \texttt{SELECT, UPDATE} and \texttt{DELETE} statements.
+
+{\small
+\begin{verbatim}
+SELECT col1, col2 ... colN FROM table_name WHERE CONDITION;
+\end{verbatim}
+}
+Example:
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS WHERE (AGE = 32)")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(1, 'Ramesh', 32, 'Ahmedabad', Decimal('2000.00'))
+\end{verbatim}
+}
+
+The \texttt{WHERE} clause is also used in conjuction with the 
+\texttt{AND} and \texttt{OR} operators  to provide a means of making 
+multiple comparisons with different operators in the same SQL statement.
+
+These \texttt{AND} and \texttt{OR} operators are called conjunctive operators.
+
+Example:
+
+{\small
+	\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS WHERE (AGE = 32) AND (ID = 2)")>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+>>>
+\end{verbatim}
+}
+To compare strings, use single quotes - not double quotes - around the text:
+{\small
+	\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS WHERE (AGE = 36) AND (NAME = 'Shamir')")
+
+\end{verbatim}
+}
+
+
+\subsubsection{SQL DISTINCT Clause}
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("SELECT DISTINCT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(1, 'Ramesh', 32, 'Ahmedabad', Decimal('2000.00'))
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+\end{verbatim}
+}
+
+
+\subsubsection{SQL IN Clause}
+{\small
+\begin{verbatim}
+SELECT column1, column2....columnN
+FROM
+table_name
+WHERE column_name IN (val-1, val-2,...val-N);
+\end{verbatim}
+}
+
+\subsubsection{SQL BETWEEN Clause}
+
+{\small
+\begin{verbatim}
+SELECT column1, column2....columnN
+FROM
+table_name
+WHERE column_name BETWEEN val-1 AND val-2;
+\end{verbatim}
+}
+
+\subsubsection{SQL LIKE Clause}
+
+{\small
+\begin{verbatim}
+SELECT column1, column2....columnN FROM table_name WHERE column_name LIKE { PATTERN };
+\end{verbatim}
+}
+
+\subsubsection{SQL ORDER BY Clause}
+Used to sort the data in ascending or descending order, based on one or
+more columns. Some database sorts query results in ascending order by default.
+
+{\small
+\begin{verbatim}
+SELECT column1, column2....columnN FROM table_name WHERE CONDITION
+ORDER BY column_name {ASC|DESC};
+\end{verbatim}
+}
+
+Example:
+{\small
+\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS ORDER BY AGE")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+(1, 'Raj', 32, 'Ahmedabad', Decimal('2000.00'))
+\end{verbatim}
+}
+\subsubsection{SQL GROUP BY Clause}
+
+{\small
+\begin{verbatim}
+SELECT SUM(column_name) FROM table_name WHERE CONDITION GROUP BY column_name;
+\end{verbatim}
+}
+
+\subsubsection{SQL COUNT Clause}
+
+{\small
+\begin{verbatim}
+SELECT COUNT(column_name) FROM table_name WHERE CONDITION;
+\end{verbatim}
+}
+
+\subsubsection{SQL HAVING Clause}
+The HAVING clause enables you to specify conditions that filter which group results appear in the final
+results.
+The WHERE clause places conditions on the selected columns, whereas the HAVING clause places conditions on
+groups created by the GROUP BY clause.
+
+\textbf{Syntax:} The HAVING clause must follow the GROUP BY clause in a query and must also precede the ORDER BY clause
+if used. The following is the syntax of the SELECT statement, including the HAVING clause:
+
+
+{\small
+\begin{verbatim}
+SELECT SUM(column_name) FROM table_name WHERE 
+CONDITION GROUP BY column_name
+HAVING (arithematic function condition);
+\end{verbatim}
+}
+
+Examples:
+\begin{itemize}
+\item PostgreSQL console
+
+{\small
+	\begin{verbatim}
+tables=> SELECT * FROM CUSTOMERS;
+ id |  name  | age |  address  | salary  
+----+--------+-----+-----------+---------
+  2 | Khilan |  23 | Delhi     | 1500.00
+  1 | Raj    |  32 | Ahmedabad | 2000.00
+  3 | Kem    |  43 | Rio       | 2323.00
+  4 | Ram    |  34 | Rantan    | 3000.00
+  5 | Vankat |  34 | Bangla    | 4000.00
+(5 rows)
+
+tables=> SELECT * FROM CUSTOMERS GROUP BY ID,AGE HAVING AGE = 23;
+ id |  name  | age | address | salary  
+----+--------+-----+---------+---------
+  2 | Khilan |  23 | Delhi   | 1500.00
+(1 row)
+\end{verbatim}
+}
+
+Note that inclusion of column \texttt{ID} was necessary in \texttt{GROUP BY} clause, otherwise:
+{\small
+	\begin{verbatim}
+tables=> SELECT * FROM CUSTOMERS GROUP BY AGE HAVING AGE = 23;
+ERROR:  column "customers.id" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT * FROM CUSTOMERS GROUP BY AGE HAVING AGE = 23;
+\end{verbatim}
+}
+
+\item \texttt{psycopg2} interface
+{\small
+	\begin{verbatim}
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS GROUP BY ID,AGE HAVING AGE = 23")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+\end{verbatim}
+}
+\end{itemize}
+\section{SQL Data Types}
+
+Each column, variable and expression has a related data type in SQL.
+Data types are used when creating tables. 
+
+TODO: Not sure whether all these data types are supported by PostgreSQL
+or by Python/\texttt{psycopg2}.
+
+\subsection*{Exact Numeric Data Types}
+\begin{tabular}{lll}
+\hline
+DATA TYPE & FROM & TO \\
+			 \hline
+\texttt{Bigint} & -9,223,372,036,854,775,808 & 9,223,372,036,854,775,807 \\
+\texttt{Int} & -2,147,483,648 & 2,147,483,647 \\
+\texttt{Smallint} & -32,768 & 32,767 \\
+\texttt{Tinyint} & 0  & 255 \\
+\texttt{Bit} & 0 & 1 \\
+\texttt{Decimal} & -$10^38$ +1 & $10^38$ -1 \\
+\texttt{Numeric} & -$10^38$ +1 & $10^38$ -1  \\
+\texttt{Money} & -922,337,203,685,477.5808 & +922,337,203,685,477.5807 \\
+\hline
+\end{tabular}
+
+\subsection*{Approximate Numeric Data Types}
+\begin{tabular}{lll}
+DATA TYPE & FROM & TO \\
+			\hline
+Float & -1.79E + 308 & 1.79E + 308 \\
+Real & -3.40E + 38 & 3.40E + 38 \\
+\hline
+\end{tabular}
+
+\subsection*{Date and Time Data Types}
+\begin{tabular}{lll}
+DATA TYPE & FROM & TO \\
+\hline
+Datetime & Jan 1, 1753 & Dec 31, 9999 \\
+Smalldatetime & Jan 1, 1900 & Jun 6, 2079 \\
+Date & 
+\multicolumn{2}{l}{Stores a date like June 30, 1991} \\
+Time &
+\multicolumn{2}{l}{Stores a time of day like 12:30 P.M.} \\
+\hline
+\end{tabular}
+
+Note: Here, datetime has 3.33 milliseconds accuracy where as smalldatetime has 1 minute accuracy.
+
+\subsection*{Character Strings Data Types}
+\begin{tabular}{llp{5in}}
+DATA TYPE & FROM & TO \\
+			 \hline
+Char& Char & Maximum length of 8,000 characters.( Fixed length non-Unicode
+         characters) \\
+Varchar & Varchar & Maximum of 8,000 characters.(Variable-length non-Unicode data).\\
+varchar(max) & varchar(max) & Maximum length of 231characters, Variable-length non-Unicode data \\
+Text & text & Variable-length non-Unicode data with a maximum length of
+         2,147,483,647 characters. \\
+\hline
+\end{tabular}
+
+\subsection*{Binary Data Types}
+\begin{tabular}{ll}
+DATA  TYPE & Description \\
+\hline
+Binary & Maximum length of 8,000 bytes(Fixed-length binary data ) \\
+Varbinary & Maximum length of 8,000 bytes.(Variable length binary data) \\
+\hline
+\end{tabular}
+	
+\subsection*{Misc Data Types}
+\begin{tabular}{lp{5in}}
+DATA TYPE & Description \\
+sql\_variant & Stores values of various SQL Server-supported data types, except text, ntext, and
+           timestamp. \\
+timestamp & Stores a database-wide unique number that gets updated every time a row gets
+         updated \\
+uniqueidentifier & Stores a globally unique identifier (GUID) \\
+xml & Stores XML data. You can store xml instances in a column or a variable (SQL Server   2005 only). \\
+cursor & Reference to a cursor object \\
+table & Stores a result set for later processing \\
+\hline
+\end{tabular}
+
+\section{SQL Wildcard Operators}
+
+TODO: Apparently, \texttt{LIKE} operator an issue with PostgreSQL?
+
+\section{Working with \texttt{psql(1)}}
+\texttt{psql(1)} is the PostgreSQL interactive terminal-based front end
+to PostgreSQL. Input/ouput can as well be from/to a file. 
+It supports a number of meta-commands and various shell-like features to
+facilitate writing scripts and automating a wide variety of tasks.
+
+General commandline:
+
+\begin{verbatim}
+psql [option] [dbname [username]]
+\end{verbatim}
+
+\subsection{A Few interesting \texttt{psql(1)} Commandline Options and Meta-Commands}
+\begin{itemize}
+\item {\tt -a, --echo-all}\\
+           Print all nonempty input lines to standard output as they are read.
+           (This does not apply to lines read interactively.) This is
+           equivalent to setting the variable \texttt{ECHO} to all.
+\item {\tt        -c command, --command=command}\\
+           Specifies that psql is to execute one command string, command, and
+           then exit. This is useful in shell scripts. Start-up files (psqlrc
+           and \texttt{\$\{HOME\}/.psqlrc}) are ignored with this option.
+
+\texttt{command}	must be either a command string that is completely parsable
+           by the server (i.e., it contains no psql-specific features), or a
+           single backslash command. Thus you cannot mix SQL and psql
+           meta-commands with this option. To achieve that, you could pipe the
+           string into psql, for example: 
+					 \begin{verbatim}
+	echo '\x \\ SELECT * FROM foo;' |   psql. 
+\end{verbatim} 
+{\em where} ($\backslash{}\backslash$ is the separator meta-command.)
+
+Putting more than one command in
+           the -c string often has unexpected results. It's better to feed
+           multiple commands to psql's standard input, either using echo as
+           illustrated above, or via a shell here-document, for example:
+\begin{verbatim}
+psql <<EOF
+\x
+SELECT * FROM foo;
+EOF
+\end{verbatim}
+\item {\tt       -d dbname, --dbname=dbname}\\
+           Specifies the name of the database to connect to. This is
+           equivalent to specifying dbname as the first non-option argument on
+           the command line.
+
+\item {\tt	-e, --echo-queries}\\
+           Copy all SQL commands sent to the server to standard output as
+           well. This is equivalent to setting the variable ECHO to queries.
+\item {\tt       -f filename, --file=filename}\\
+           Use the file filename as the source of commands instead of reading
+           commands interactively. After the file is processed, psql
+           terminates. This is in many ways equivalent to the internal command
+           $\backslash{}i$.
+
+           If filename is - (hyphen), then standard input is read.
+
+           Using this option is subtly different from writing 
+{\tt psql < filename}.
+           In general, both will do what you expect, but using 
+\texttt{-f} enables some
+           nice features such as error messages with line numbers. There is
+           also a slight chance that using this option will reduce the
+           start-up overhead. On the other hand, the variant using the shell's
+           input redirection is (in theory) guaranteed to yield exactly the
+           same output you would have received had you entered everything by
+           hand.
+
+\item {\tt        -h hostname, --host=hostname}\\
+           Specifies the host name of the machine on which the server is
+           running. If the value begins with a slash, it is used as the
+           directory for the Unix-domain socket.
+
+\item {\tt       -H, --html}\\
+           Turn on HTML tabular output. This is equivalent to 
+					 $\backslash{}pset$ format
+           html or the $\backslash{}H$ command.
+
+\item {\tt       -l, --list}\\
+           List all available databases, then exit. Other non-connection
+           options are ignored. This is similar to the internal command 
+					 $\backslash{}list$.
+
+\item {\tt      -L filename, --log-file=filename}\\
+           Write all query output into file filename, in addition to the
+           normal output destination.
+
+\item {\tt	-n, --no-readline}\\
+           Do not use Readline for line editing and do not use the command
+           history. This can be useful to turn off tab expansion when cutting
+           and pasting.
+
+\item {\tt      -o filename, --output=filename}\\
+           Put all query output into file filename. This is equivalent to the
+           command $\backslash{}o$.
+\item {\tt       -P assignment, --pset=assignment}\\
+           Specifies printing options, in the style of $\backslash{}pset$. Note that here
+           you have to separate name and value with an equal sign instead of a
+           space. For example, to set the output format to LaTeX, you could
+           write {\tt -P format=latex}.
+
+
+\item {\tt			 -q, --quiet}\\
+           Specifies that psql should do its work quietly. By default, it
+           prints welcome messages and various informational output. If this
+           option is used, none of this happens. This is useful with the 
+\texttt{-c}
+           option. This is equivalent to setting the variable QUIET to on.
+\item {\tt       -s, --single-step}\\
+           Run in single-step mode. That means the user is prompted before
+           each command is sent to the server, with the option to cancel
+           execution as well. Use this to debug scripts.
+\item {\tt      -T table\_options, --table-attr=table\_options}\\
+           Specifies options to be placed within the HTML table tag. See 
+					 $\backslash{}pset$
+           for details.
+
+\item {\tt       -U username, --username=username}\\
+           Connect to the database as the user username instead of the
+           default. (You must have permission to do so, of course.)
+
+\end{itemize}
+\subsubsection*{Meta-Commands}
+       Anything you enter in the \texttt{psql(1)} terminal that begins with an unquoted backslash is a
+       psql meta-command that is processed by psql itself. These commands make
+       psql more useful for administration or scripting. Meta-commands are
+       often called slash or backslash commands.
+
+\begin{itemize}
+\item   \texttt{$\backslash{}c$ or $\backslash{}connect$ [ dbname [ username ] [ host ] [ port ] ] | conninfo}\\
+           Establishes a new connection to a PostgreSQL server. The connection
+           parameters to use can be specified either using a positional
+           syntax, or using conninfo connection strings as detailed in Section
+{\em 31.1, “Database Connection Control Functions”}, in the
+           documentation.
+
+           When using positional parameters, if any of \texttt{dbname, username, host}
+           or \texttt{port} are omitted or specified as -, the value of that parameter
+           from the previous connection is used; if there is no previous
+           connection, the libpq default for the parameter's value is used.
+           When using \texttt{conninfo} strings, no values from the previous connection
+           are used for the new connection.
+
+           If the new connection is successfully made, the previous connection
+           is closed. If the connection attempt failed (wrong user name,
+           access denied, etc.), the previous connection will only be kept if
+           psql is in interactive mode. When executing a non-interactive
+           script, processing will immediately stop with an error. This
+           distinction was chosen as a user convenience against typos on the
+           one hand, and a safety mechanism that scripts are not accidentally
+           acting on the wrong database on the other hand.
+
+           Examples:
+\begin{verbatim}
+=> \c mydb myuser host.dom 6432
+=> \c service=foo
+=> \c "host=localhost port=5432 dbname=mydb connect_timeout=10 sslmode=disable"
+\end{verbatim}
+\item {\tt       $\backslash$cd [ directory ]}
+           Changes the current working directory to directory. Without
+           argument, changes to the current user's home directory.
+
+               Tip: To print your current working directory, use the
+							command, \texttt{$\backslash{}$!\ pwd}.
+
+\item {\tt       $\backslash$conninfo}
+           Outputs information about the current database connection.
+
+					 
+\item {\tt		$\backslash{}$h} or {\tt $\backslash$help [ command ]}\\
+           Gives syntax help on the specified SQL command. If command is not
+           specified, then psql will list all the commands for which syntax
+           help is available. If command is an asterisk (*), then syntax help
+           on all SQL commands is shown.
+
+               Note:        To simplify typing, commands that consists of several words do
+               not have to be quoted. Thus it is fine to type 
+\texttt{$\backslash$help} alter
+               table.
+
+\item {\tt $\backslash$pset option [ value ]}\\
+           This command sets options affecting the output of query result
+           tables.  option indicates which option is to be set. The semantics
+           of value vary depending on the selected option. For some options,
+           omitting value causes the option to be toggled or unset, as
+           described under the particular option. If no such behavior is
+           mentioned, then omitting value just results in the current setting
+           being displayed.
+
+           Adjustable printing options are:
+\begin{itemize}
+\item \texttt{          border}\\
+               The value must be a number. In general, the higher the number
+               the more borders and lines the tables will have, but this
+               depends on the particular format. In HTML format, this will
+               translate directly into the \texttt{border=...}  attribute; in the other
+               formats only values 0 (no border), 1 (internal dividing lines),
+               and 2 (table frame) make sense.
+\item \texttt{          columns}\\
+               Sets the target width for the wrapped format, and also the
+               width limit for determining whether output is wide enough to
+               require the pager. Zero (the default) causes the target width
+               to be controlled by the environment variable \texttt{COLUMNS}, or the
+               detected screen width if \texttt{COLUMNS} is not set. In addition, if
+               columns is zero then the wrapped format only affects screen
+               output. If columns is nonzero then file and pipe output is
+               wrapped to that width as well.
+\item \texttt{         footer}\\
+               If value is specified it must be either on or off which will
+               enable or disable display of the table footer (the (n rows)
+               count). If value is omitted the command toggles footer display
+               on or off.
+
+\item \texttt{          format}\\
+               Sets the output format to one of unaligned, aligned, wrapped,
+               html, latex, or troff-ms. Unique abbreviations are allowed.
+               (That would mean one letter is enough.)
+
+\texttt{unaligned} format writes all columns of a row on one line,
+               separated by the currently active field separator. This is
+               useful for creating output that might be intended to be read in
+               by other programs (for example, tab-separated or
+               comma-separated format).
+
+\texttt{aligned} format is the standard, human-readable, nicely
+               formatted text output; this is the default.
+               wrapped format is like aligned but wraps wide data values
+               across lines to make the output fit in the target column width.
+               The target width is determined as described under the columns
+               option. Note that psql will not attempt to wrap column header
+               titles; therefore, wrapped format behaves the same as aligned
+               if the total width needed for column headers exceeds the
+               target.
+
+               The html, latex, and troff-ms formats put out tables that are
+               intended to be included in documents using the respective
+               mark-up language. They are not complete documents! (This might
+               not be so dramatic in HTML, but in LaTeX you must have a
+               complete document wrapper.)
+
+\item \texttt{          linestyle}\\
+               Sets the border line drawing style to one of ascii, old-ascii
+               or unicode. Unique abbreviations are allowed. (That would mean
+               one letter is enough.) The default setting is ascii. This
+               option only affects the aligned and wrapped output formats.
+               ascii style uses plain ASCII characters. Newlines in data are
+               shown using a + symbol in the right-hand margin. When the
+               wrapped format wraps data from one line to the next without a
+               newline character, a dot (.) is shown in the right-hand margin
+               of the first line, and again in the left-hand margin of the
+               following line.
+
+               old-ascii style uses plain ASCII characters, using the
+               formatting style used in PostgreSQL 8.4 and earlier. Newlines
+               in data are shown using a : symbol in place of the left-hand
+               column separator. When the data is wrapped from one line to the
+               next without a newline character, a ; symbol is used in place
+               of the left-hand column separator.
+               unicode style uses Unicode box-drawing characters. Newlines in
+               data are shown using a carriage return symbol in the right-hand
+               margin. When the data is wrapped from one line to the next
+               without a newline character, an ellipsis symbol is shown in the
+               right-hand margin of the first line, and again in the left-hand
+               margin of the following line.
+
+               When the border setting is greater than zero, this option also
+               determines the characters with which the border lines are
+               drawn. Plain ASCII characters work everywhere, but Unicode
+               characters look nicer on displays that recognize them.
+
+\item \texttt{          null}\\
+               Sets the string to be printed in place of a null value. The
+               default is to print nothing, which can easily be mistaken for
+               an empty string. For example, one might prefer {\tt $\backslash$pset null}
+               '(null)'.
+\item \texttt{          numericlocale}\\
+               If value is specified it must be either on or off which will
+               enable or disable display of a locale-specific character to
+               separate groups of digits to the left of the decimal marker. If
+               value is omitted the command toggles between regular and
+               locale-specific numeric output.
+\item {\tt           tableattr (or T)}\\
+               Specifies attributes to be placed inside the HTML table tag in
+               html output format. This could for example be cellpadding or
+               bgcolor. Note that you probably don't want to specify border
+               here, as that is already taken care of by 
+{\tt $\backslash$pset border}. If no
+               value is given, the table attributes are unset.
+
+     \item \texttt{     title}\\
+               Sets the table title for any subsequently printed tables. This
+               can be used to give your output descriptive tags. If no value
+               is given, the title is unset.
+\item \texttt{         tuples\_only}	(or \texttt{t)}\\
+               If value is specified it must be either on or off which will
+               enable or disable tuples-only mode. If value is omitted the
+               command toggles between regular and tuples-only output. Regular
+               output includes extra information such as column headers,
+               titles, and various footers. In tuples-only mode, only actual
+               table data is shown.
+
+               Tip
+               There are various shortcut commands for \texttt{$\backslash$pset}. See \texttt{$\backslash$a}, \texttt{$\backslash$C}, \texttt{$\backslash$H},
+\texttt{$\backslash$t}, \texttt{$\backslash$T}, and \texttt{$\backslash$x}.
+
+               Note
+               It is an error to call \texttt{$\backslash$pset} without any arguments. 
+							 \end{itemize}
+
+\item {\tt							        $\backslash$t}\\
+           Toggles the display of output column name headings and row count
+           footer. This command is equivalent to 
+{\tt $\backslash$pset tuples\_only} and is
+           provided for convenience.
+
+\item {\tt       $\backslash$T table\_options}\\
+           Specifies attributes to be placed within the table tag in HTML
+           output format. This command is equivalent to 
+{\tt $\backslash$pset tableattr table\_options}.
+
+
+\item {\tt     $\backslash$w} or {\tt $\backslash$write filename}, 
+\texttt{$\backslash$w} or {\tt $\backslash$write |command}\\
+           Outputs the current query buffer to the file filename or pipes it
+           to the shell command command.
+\item {\tt       $\backslash$! [ command ]}\\
+           Escapes to a separate shell or executes the shell command command.
+           The arguments are not further interpreted; the shell will see them
+           as-is.
+
+\item {\tt      $\backslash$?}\\
+           Shows help information about the backslash commands.
+							 
+\end{itemize}
+\subsection{Example Usage}
+\subsubsection{Connecting to the PostgreSQL Server}
+
+Installation and system configuration for the PostgreSQL RDBMS under
+Ubuntu is documented in {\tt doc/other/HOWTOs/psycopg2/psycopg2-postgres\_install\_and\_system\_config.tex}.
+
+To connect the \texttt{psql(1)} client to the PostgreSQL server (assuming \texttt{tables} database already exists):
+{\small
+\begin{verbatim}
+$ psql -U user -h localhost -d tables
+\end{verbatim}
+}
+
+\subsubsection{Printing Database Records to a Disk file}
+\begin{itemize}
+\item Non-interactive write of a table to a file in plain text format:
+{\small
+\begin{verbatim}
+$ psql -q -U user -h localhost \
+>	-d tables -c "SELECT * FROM CUSTOMERS;" -o filename.txt \
+> -P title="CUSTOMER TABLE" -P footer=on -P numericlocale=on
+
+$ cat filename.txt 
+             CUSTOMER TABLE
+ id |  name  | age |  address  | salary  
+----+--------+-----+-----------+---------
+  2 | Khilan |  23 | Delhi     | 1500.00
+  1 | Raj    |  32 | Ahmedabad | 2000.00
+  3 | Kem    |  43 | Rio       | 2323.00
+  4 | Ram    |  34 | Rantan    | 3000.00
+  5 | Vankat |  34 | Bangla    | 4000.00
+(5 rows)
+
+\end{verbatim}
+}
+\item Non-interactive write of table to a file in HTML format (output file can be viewed directly with a web-browser):
+{\small
+	\begin{verbatim}
+$ psql -q -U user -h localhost \
+>	-d tables -c "SELECT * FROM CUSTOMERS;" -o filename.html \
+> [-H|-P format=html] -P title="CUSTOMER TABLE" \
+> -P footer=on -P numericlocale=on
+\end{verbatim}
+}
+Which yeilds:
+{\small
+	\begin{verbatim}
+$ cat filename.html
+<table border="1">
+  <tr>
+    <th align="center">id</th>
+    <th align="center">name</th>
+    <th align="center">age</th>
+    <th align="center">address</th>
+    <th align="center">salary</th>
+  </tr>
+  <tr valign="top">
+    <td align="right">2</td>
+    <td align="left">Khilan</td>
+    <td align="right">23</td>
+    <td align="left">Delhi</td>
+    <td align="right">1500.00</td>
+  </tr>
+  <tr valign="top">
+    <td align="right">1</td>
+    <td align="left">Raj</td>
+    <td align="right">32</td>
+    <td align="left">Ahmedabad</td>
+    <td align="right">2000.00</td>
+  </tr>
+  <tr valign="top">
+    <td align="right">3</td>
+    <td align="left">Kem</td>
+    <td align="right">43</td>
+    <td align="left">Rio</td>
+    <td align="right">2323.00</td>
+  </tr>
+  <tr valign="top">
+    <td align="right">4</td>
+    <td align="left">Ram</td>
+    <td align="right">34</td>
+    <td align="left">Rantan</td>
+    <td align="right">3000.00</td>
+  </tr>
+  <tr valign="top">
+    <td align="right">5</td>
+    <td align="left">Vankat</td>
+    <td align="right">34</td>
+    <td align="left">Bangla</td>
+    <td align="right">4000.00</td>
+  </tr>
+</table>
+<p>(5 rows)<br />
+</p>
+
+\end{verbatim}
+}
+\item Non-interactive write of table to a file in LaTeX format:
+{\small
+\begin{verbatim}
+$ psql -q -U user -h localhost -d tables \
+>	-c "SELECT * FROM CUSTOMERS;" -o filename.tex \
+> -P format=latex -P title="CUSTOMER TABLE" \
+> -P footer=on -P numericlocale=on
+
+$ cat filename.tex 
+\begin{center}
+CUSTOMER TABLE
+\end{center}
+
+\begin{tabular}{r | l | r | l | r}
+\textit{id} & \textit{name} & \textit{age} & \textit{address} & \textit{salary} \\
+\hline
+2 & Khilan & 23 & Delhi & 1500.00 \\
+1 & Raj & 32 & Ahmedabad & 2000.00 \\
+3 & Kem & 43 & Rio & 2323.00 \\
+4 & Ram & 34 & Rantan & 3000.00 \\
+5 & Vankat & 34 & Bangla & 4000.00 \\
+\end{tabular}
+
+\noindent (5 rows) \\
+\end{verbatim}
+}
+
+\end{itemize}
+\subsection{Interfacing \texttt{psql(1)} and \texttt{psycopg2}}
+\texttt{psql(1)}'s capability to store Database information in disk
+files of different formats (\texttt{.txt, .tex, .html}, etc) can be
+exploited by programs using \texttt{psycopg2}. For example, consider
+a case of \texttt{spatch(1)} storing function signature data in a database
+via \texttt{psycopg2}. The latter can then interface with \texttt{psql(1)}
+to produce human readable output in an ordinary disk file that can be
+viewed independently of the PostgreSQL server.
+
+\subsubsection{Examples}
+
+\subsubsection*{Simple Example}
+{\small
+	\begin{verbatim}
+>>> os.system('''psql -q -U user -h localhost \
+... -d tables''')
+tables=> \q
+0
+\end{verbatim}
+}
+Notes: The string in the \texttt{os.system()} command is passed to the
+\texttt{sh(1)} {\em as-is}. Therefore, while the triple single-quotes, ', 
+	are parsed by the python interpreter with the effect of allowing
+breaking a string argument into multiple lines, the $\backslash$ is 
+passed to the shell. Omitting it will result in something like:
+{\small
+\begin{verbatim}
+>>> os.system('''psql -q -U user -h localhost 
+... -d tables''')
+psql: FATAL:  database "user" does not exist
+sh: 2: -d: not found
+32512
+\end{verbatim}
+}
+\subsubsection*{Writing DB Table Records to a file in HTML format}
+
+{\small
+\begin{verbatim}
+
+>>> tables.cur.execute("SELECT * FROM CUSTOMERS")
+>>> rows = tables.cur.fetchall()
+>>> for row in rows:
+...   print row
+... 
+(2, 'Khilan', 23, 'Delhi', Decimal('1500.00'))
+(1, 'Raj', 32, 'Ahmedabad', Decimal('2000.00'))
+(3, 'Kem', 43, 'Rio', Decimal('2323.00'))
+(4, 'Ram', 34, 'Rantan', Decimal('3000.00'))
+(5, 'Vankat', 34, 'Bangla', Decimal('4000.00'))	
+
+>>> import os
+>>> os.getcwd()
+'/home/siro'
+>>> os.system('''psql -q -U user -h localhost \
+... -d tables -c "SELECT * FROM CUSTOMERS;" -o customers.html \
+... -P format=html -P title="CUSTOMERS TABLE" \
+... -P footer=on -P numericlocale=on''')
+0
+\end{verbatim}
+}
+
+At this point \texttt{customers.html} was present under \texttt{/home/siro}:
+
+\includegraphics[width=0.4\textwidth]{psycopg2-psql-output-file-html}
+
+\section{References}
+\begin{itemize}
+\item http://www.tutorialspoint.com/sql/sql\_tutorial.pdf
+\end{itemize}
+\end{document}

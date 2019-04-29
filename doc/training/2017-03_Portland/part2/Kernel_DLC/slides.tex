@@ -1,0 +1,667 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux DLC Metrics},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={FLOSS, Safety, Metrics}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux Qualification - Kernel DLC Metrics}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Qualification
+\begin{itemize}
+  \item Identifying issues
+  \item Mitigation
+  \item Prediction
+\end{itemize}
+\item Conclusions
+\end{itemize}
+
+}
+
+
+\section{Context}
+
+\begin{frame}[fragile]
+\frametitle{SIL2LinuxMP context}
+
+\begin{itemize}
+  \item Assessment of non-compliant development
+  \item Claim: propertiee are comparable to compliant development
+  \item Argument: it is a manged process
+  \item Evidence:
+  \begin{itemize}
+   \item Basis: treat (Design|Implement|Integrate) as blackbox and see how
+           many fault manage to get through all of the checks.
+   \item Probability: estimate how many faults will be found -$>$ residual
+                 faults
+   \item Severity: assess the severity of findings by analyzing a sufficiently
+              large \textbf{random} sample
+   \item $Risk = Probabilty * Severity$
+  \end{itemize}
+\end{itemize}
+
+ Even though this seems to be quantitative - read it as a qualitative
+ statement of "as good as a compliant development" (or maybe not...)
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Systematic Faults}
+
+Software faults are (generally) considered systematic faults - if you
+present the input that triggers the fault it will \textbf{always} trigger.
+
+Thus systematic software faults:
+\begin{itemize}
+  \item Have \textbf{no failure rate} at code level
+  \item Are mitigated by processes executed by humans
+  \item Have a failure rate at the human/process level
+   \begin{itemize}
+    \item Requirements
+    \item Design
+    \item Implementation
+    \item Test and integration
+    \item Deployment and maintenance
+   \end{itemize}
+\end{itemize}
+  
+ We are interested in assessing the process level "failure rate" to infere
+the expected probability of a yet undiscovered systematic fault being
+present.
+
+\end{frame}
+
+\frame{
+\frametitle{SIL2LinuxMP DLC/SLC overall flow}
+
+\begin{center}
+\includegraphics[width=6.3cm]{share/images/DLC_split2.png}
+\end{center}
+
+The top of the V-model is more or less unchanged - the bottom is
+\textbf{select and constrain} replacing design-implement-integrate
+at the software modul level.
+
+}
+
+\section{Qualification}
+
+\subsection{Identifying Issues}
+
+
+\begin{frame}[fragile]
+\frametitle{Linux kernel Procedures}
+
+\begin{itemize}
+ \item CodingStyle - simple and relatively short (40+ rules)
+ \item checkpatch.pl - exhaustive and fussy (400+ rules)
+ \item Amendment by tooling (sparse/coccinelle/checkpatch --strict) to cover
+       some aspects that are not sufficiently addressable by coding style
+ \item Amendment by procedures (SubmittingPatches,SubmitChecklist)
+ \item Patch review procedure
+ \item Multi-layer integration process
+ \item Systematic compile/boot testing (build-bots/kernelCI)
+\end{itemize}
+
+So how good do we do in the kernel ?
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Following rules ?}
+The distribution of fixes tags hash length for v4.4...v4.4.13
+for all those who love statistical evidence 17.6\% non-conformance ...bad ?
+\begin{verbatim}
+    count  hash-len
+      7    xxxxxxx
+     11    xxxxxxxx
+      8    xxxxxxxxx
+     14    xxxxxxxxxx
+      6    xxxxxxxxxxx
+    484    xxxxxxxxxxxx    <--- 12 the "proper" value
+     31    xxxxxxxxxxxxx
+      4    xxxxxxxxxxxxxx
+      4    xxxxxxxxxxxxxxx
+      5    xxxxxxxxxxxxxxxx
+      1    xxxxxxxxxxxxxxxxxxxx
+     19    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{reasonable conditions}
+drivers/media/dvb-frontends/dib7000m.c:926 bad conditional
+\begin{verbatim}
+  /* P_dintl_native, P_dintlv_inv, 
+     P_hrch, P_code_rate, P_select_hp */
+  value = 0; 
+  if (1 != 0) 
+          value |= (1 << 6); 
+  if (ch->hierarchy == 1) 
+          value |= (1 << 4); 
+  if (1 == 1) 
+          value |= 1; 
+  switch ((ch->hierarchy == 0 || 1 == 1) ? 
+          ch->code_rate_HP : ch->code_rate_LP) { 
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...and reasonable control flow}
+
+drivers/staging/rtl8723au/hal/rtl8723a\_bt-coexist.c:7264 else duplicates if
+\begin{verbatim}
+   ...
+   } else if (maxInterval == 2) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else if (maxInterval == 3) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   }
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...no conditions with side-effects}
+
+drivers/ide/cmd640.c:680 redundant logic expression with side-effect
+\begin{verbatim}
+  if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+       spin_unlock_irqrestore(&cmd640_lock, flags);
+       return 1;
+  }
+\end{verbatim}
+
+This has been in here since kernel 2.3.X (pre-dates git)
+The earlier 2.2.X kernels do not have this construct
+
+How did this get into the kernel ?
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{..and reasonable number of parameters}
+
+fs/ceph/caps.c:send\_cap\_msg,line 968 out of control parameter list
+{\tiny
+\begin{verbatim}
+static int send_cap_msg(struct ceph_mds_session *session,                       
+              u64 ino, u64 cid, int op,
+              int caps, int wanted, int dirty,
+              u32 seq, u64 flush_tid, u32 issue_seq, u32 mseq,
+              u64 size, u64 max_size,
+              struct timespec *mtime, struct timespec *atime,
+              u64 time_warp_seq,
+              kuid_t uid, kgid_t gid, umode_t mode,
+              u64 xattr_version,
+              struct ceph_buffer *xattrs_buf,
+              u64 follows, bool inline_data)
+{
+\end{verbatim}}
+
+Plain ugly - no excuse for this one - simply exclude ceph from the list of
+suitable fs.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Linux total parameter distribution}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/param_distribution.png}
+\includegraphics[width=5cm]{share/images/param_distribution_log.png}
+\end{center}
+
+There is a few hundred functions that are over the reasonable limit of 7-8
+parameters.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{identifying problem cases}
+
+In our selected minimum config there are two "bad" functions - both are in lockdep:
+
+\begin{verbatim}
+    <function(name='__lock_acquire',
+    source_file='kernel/locking/lockdep.c',
+    line='3068',
+    column='12',
+    parameter_number='9')>
+    <function(name='print_bad_irq_dependency',
+    source_file='kernel/locking/lockdep.c',
+    line='1492',
+    column='1',
+    parameter_number='10')>
+\end{verbatim}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - system components}
+
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{2,4cm}|p{2,4cm}|p{2,4cm}|p{0.7cm}|}
+\hline Component & Nr Functions & Inconsistent & \% \\
+\hline kernel    &  374600      & 10727        & 2.85 \\
+\hline glibc     &    9184      &   268        & 2.92 \\
+\hline busybox   &    3645      &    43        & 1.18 \\
+\hline
+\end{tabular*}
+\end{table} 
+versions: kernel 4.1-rc2, glibc-2.9, busybox-1.2.2.1 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - kernel core}
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{1,0cm}|p{0,6cm}|p{0,6cm}|p{0.6cm}|p{0,6cm}|p{0,6cm}|p{0.6cm}|p{0,6cm}|p{0,6cm}|}
+\hline             & kern & mm & ipc & init & net & lib &total &  \% \\
+\hline wrong       &   1  &   1&   0 &  0   &   1 &   1 &   4  & 0.5\\
+\hline \textbf{sign}        &  \textbf{97}  &  \textbf{65} &   \textbf{4} & \textbf{1}   & \textbf{218} &  \textbf{21} & \textbf{406}  & \textbf{47.4}\\
+\hline \textbf{down sized}  &   \textbf{4}  &   \textbf{5} &   0 &  0   & \textbf{21} &   \textbf{5} &  \textbf{35}  & \textbf{4.0}\\
+\hline up sized    &  66  &  34&   8 &  0   & 123 &   3 & 234  & 27.3\\
+\hline declar ation &   8  &   0&   0 &  0   &  15 &   2 &  25  & 2.9\\
+\hline false pos   &  31  &  17&   4 &  0   &  89 &  12 & 153  & 17.9\\
+\hline             & 207  & 122&  16 &  1   & 467 &  44 & 857  & \\
+\hline
+\end{tabular*}
+\end{table}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{API compliance - completion}
+
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{4,9cm}|p{1,1cm}|p{0,5cm}|p{1.5cm}|}
+\hline         semantic patch            & findings & files & confirmed \\
+\hline duplicate\_init\_completion.cocci &   2      &   2   &     2     \\ 
+\hline check\_for\_signal\_ignored.cocci &   6      &   4   &     6     \\
+\hline false\_declare\_completion.cocci  &   6      &   5   &     6     \\ 
+\hline false\_init\_compltion.cocci      &   9      &   6   &     9     \\ 
+\hline check\_unhandled\_return.cocci    &  10      &   8   &     4     \\ 
+\hline check\_for\_negativ\_ret.cocci    &  11      &   9   &     3     \\ 
+\hline check\_for\_return\_unused.cocci  &  62      &   42  &     2     \\ 
+\hline \textbf{check\_for\_signed\_return.cocci}  & \textbf{126}      &   81
+&     36    \\ 
+\hline check\_wrong\_context2.cocci      &   0 (!)  &   0   &     -     \\ 
+\hline
+\end{tabular*}
+\end{table} 
+
+Root-cause ?: The completion API was not documented 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{API compliance - useleep\_range }
+usleep\_range(min,max) in linux-stable 4.9.0: 1648 calls total
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{0,7cm}|p{0,5cm}|p{5,0cm}|p{0,6cm}|p{0,8cm}|}
+\hline Calls & Rel. & Issue & \%  &\% \\
+\hline 1488 &    & pass numeric values only &      & 90.29 \\
+\hline      & 27 & \sf{min below 10us}      & 1.81 & \\
+\hline      & 40 & \sf{min above 10ms}      & 2.68 & \\
+\hline      &    & \textbf{numeric min out of spec}& & \textbf{4.50} \\
+\hline   76 &    & preprocessor constants   &      & 4.61 \\
+\hline      &  1 & min below 10us           & 1.31 & \\
+\hline      &  8 & min above 10ms           & 10.52& \\
+\hline      &    & \textbf{preprocess min out of spec} & & \textbf{11.84} \\
+\hline   85 &    & expressions              & & 5.15 \\
+\hline      &  1 & min below 10us           & 1.50\textbf{x} & \\
+\hline      &6(2)& min above 10ms           & 7.50\textbf{x} & \\
+\hline      &    & \textbf{expression min out of spec} & & \textbf{9.0} \\
+\hline
+\end{tabular*}
+\end{table} 
+
+Root-cause: quirky behavior - the timer is set at max not min
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Build bot failures/warnings (ARM)}
+
+\begin{center}
+\epsfxsize=5cm
+\epsffile{share/images/bot_fail_May7_Dec3_2015.png}
+\epsfxsize=5cm
+\epsffile{share/images/bot_warnings_May7_Dec3_2015.png}
+\end{center}
+
+\begin{itemize}
+ \item Trending of linux-next ("input" to linux-stable)
+ \item This covers 4.0,4.1,4,2,4.3 -rc (release candidates)
+ \item Source: Build bot for Mark Brown $<$broonie@kernel.org$>$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Record and respond to findings}
+
+\begin{itemize}
+ \item The code development largely looks stable and can be mapped to SIL2
+requirements
+ \item There are some findings that need to be addressed
+  \begin{itemize}
+   \item Most can be handled by proper selection
+   \item Some - notably types - need to be addressed by analysis and cleanup
+  \end{itemize}
+ \item There is quite some work to do - no desaster yet
+ \item The kernel as a whole has some QA issues that need to be communicated
+       to the kernel community - and where possible addressed by automated
+methods.
+\end{itemize}
+
+ SIL2LinuxMP will not solve all (not even find all) kernel problems - but we
+do think we can \textbf{find -$>$ analyze -$>$ fix} issues for the SIL2LinuxMP core
+and while at it, contribute to improving the general kernel QA.
+\end{frame}
+
+\subsection{Mitigations}
+
+\begin{frame}[fragile]
+\frametitle{Handling of "bad"-code}
+
+Can we handle this ? 
+
+\begin{itemize}
+ \item Careful selection - review based configuration.
+ \item Tools - automate it - formal methods.
+ \item Fix those issues in the core code SIL2LinuxMP needs (aprox. 1k
+patches)
+ \item Build up interface to the community - "fix once" is the goal
+ \item Push the tools out to the developers (once they are clean)
+ \item Build awareness in the community - notably of types
+\end{itemize}
+
+Known problems can be addressed - open-source/open-processes and a
+responsive \textbf{stable} community is why we \textbf{can} address these issues in
+GNU/Linux 
+
+\end{frame}
+
+\subsection{Prediction}
+
+\begin{frame}[fragile]
+\frametitle{Predicting residual bugs - top down model}
+\begin{itemize}
+ \item evolution over releases - big picture
+  \begin{itemize}
+   \item Trending over PATCHLEVELs
+   \item Trending within PATCHLEVEL
+   \item Assessment of process stability
+   \item Assessment of data uncertainty
+  \end{itemize}
+ \item trees: -stable and -next 
+  \begin{itemize}
+   \item Develop model from literature
+   \item Assess model against actual data
+   \item Mitigate findings in data/model
+   \item Automation issues (not quite done yet)
+  \end{itemize}
+ \item Extracting a baseline/core -$>$ allnoconfig
+ \item Extracting a minimal config for target system
+\end{itemize}
+\end{frame}
+
+\frame{
+\frametitle{Linux DLC Qualities}
+\begin{center}
+\includegraphics[width=10cm]{share/images/LinuxDLC.eps}
+\end{center}
+}
+
+\begin{frame}[fragile]
+\frametitle{relating DLC to changes}
+
+4.4 life-cycle sequence
+\begin{verbatim}
+     files       lines      commits   lines added
+    changed   add     del              per commit
+rc1  9981  697599  460116    12226       57.0
+rc2   334    4149    5497      386       10.7
+rc3   245    3346    2342      277       12.0
+rc4   363    4968    1672      331       15.0
+rc5   256    1766    1304      260        6.7
+rc6   263    2272    1236      309        7.3
+rc7    91     977     429      109        8.9
+rc8    73     709     448       82        8.6
+4.4    88     518     280      102        5.0
+4.4.1  80     644     280      120        5.3
+4.4.2 112    1680     568      136       13.3
+4.4.3 140    1307     585      343        3.8
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{DLC process stability over Versions}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/lines_added_removed_next.png}
+\end{center}
+
+Source: http://neuling.org/linux-next
+
+\end{frame}
+
+\frame{
+\frametitle{4.X DLC timeline}
+\begin{center}
+\includegraphics[width=10cm]{share/images/4x_sublevel_release_time.png}
+\end{center}
+...continued...
+}
+
+
+
+\frame{
+\frametitle{Statistic argument: Stability of overal DLC}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/negbinom_v4_4_prediction.png}
+\end{center}
+
+}
+
+\begin{frame}[fragile]
+\frametitle{kernel DLC PATCHLEVELS coupling}                                    
+\begin{center}
+\includegraphics[width=8cm]{share/images/sublevel_coupling_v44_v49.png}
+\end{center}
+
+Strong coupling allows to re-enforce data sets by borrowing strength
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{kernel DLC Trend v3.2 - v4.4(9)}
+
+Trending bugs-fixed over sublevel for -stable kernels
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{0,6cm}|p{1,7cm}|p{1,7cm}|p{1.7cm}|p{0.5cm}|p{1.0cm}|}
+\hline ver  & intercept &    slope   &  p-value     & DoF &  AIC    \\
+\hline 3.2  & 4.207356  &  0.005910  & 0.06         & 83  &  904.76 \\
+\hline 3.4  & 3.953236  &  0.0001224 & \textbf{0.958} & 112 &  1117   \\
+\hline 3.10 & 4.254555  & -0.004909  & 0.0166       & 103 &  1006.9 \\
+\hline 3.12 & 4.733430  & -0.002298  & 0.451        & 69  &  750.78 \\
+\hline 3.14 & 4.656610  & -0.014073  & $6.26e-07$   & 78  &  770.44 \\
+\hline 3.18 & 4.853280  & -0.017135  & $0.0497$     & 46  &  513.64 \\
+\hline 4.1  & 4.78926   & -0.01404   & 0.184        & 36  &  417.13 \\
+\hline 4.4  & 5.060971  & -0.033806  & $2.71e-06$   & 46  &  475.75 \\
+\hline 4.9  & 4.88905   & -0.04180  & \textbf{0.573} & \textbf{5} & 78.148 \\
+\hline
+\end{tabular*}
+\end{table} 
+
+3.16 reappered as stable at 3.16.35 but is not considered here as there is
+no adequate data for 3.16.8...3.16.35.
+
+\end{frame}
+
+
+\frame{
+\frametitle{Statistic argument: Stability of subsystems}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/stable_mm_negbin_smooth.png}
+\end{center}
+
+Monitoring of GNU/Linux DLC: determine relevance and conditional impact analysis, 
+
+}
+
+\begin{frame}[fragile]
+\frametitle{i7\_min\_config\_4.4.42 (linux-stable)}
+
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{1,0cm}|p{0,6cm}|p{0,8cm}|p{1.3cm}|p{1.0cm}|p{1.2cm}|p{0.9cm}|}
+\hline Subsys   & files & blank  & comment &   code  &    full  & \%used \\
+\hline arch     &   480 &  16725 &  20728  &   76208 &  2040204 &  3.74  \\
+\hline block    &    52 &  3973  &  5619   &  16614  &   24753  & 67.12  \\
+\hline crypto   &    32 &  1950  &  1618   &   8626  &   76265  & 11.31  \\
+\hline drivers  &   357 & 32181  & 53023   & 128168  & 8587655  &  1.49  \\
+\hline fs       &   138 & 14157  & 23640   &  80227  &  827737  &  9.69  \\
+\hline include  &  1196 & 35986  & 64271   & 163952  &  449811  & 36.45  \\
+\hline init     &     8 &   354  &   391   &   1846  &    2712  & 68.07  \\
+\hline kernel   &   140 & 15662  & 28181   &  64968  &  161178  & 40.31  \\
+\hline lib      &    97 &  2932  &  6816   &  16522  &   81891  & 20.18  \\
+\hline mm       &    55 &  7521  & 15428   &  34409  &   70830  & 48.58  \\
+\hline net      &   151 & 21472  & 17714   & 103505  &  650973  & 15.90  \\
+\hline security &    3  &  230   &  612    &  1127   &  50929   &  2.21  \\
+\hline
+\end{tabular*}
+\end{table} 
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}
+\frametitle{Conclusion}
+\begin{itemize}
+ \item Most elements are there - selection and integration needed
+ \item Key elements look resonably stable - conditioned on careful selection
+ \item Linux for Safety related systems at SC2/SIL2 looks doable
+ \item Data availability and community response allows statistica
+       approaches.
+ \item The DLC allows a global assessment of processes, methods and tools
+ \item Prediction is possible and allows initiating a quantitative
+       monitoring program.
+ \item TODO: bottom up model starting at properties of individual patches.
+\end{itemize}
+ 
+Nobody claims this will be simple - and it turned out to be harder
+to organize than anticipated - technically I think we are doing 
+quite well though.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{The Goal}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+\begin{center}
+  Project launched by \textbf{OSADL}\\
+  Project hosted at \textbf{http://www.osadl.org/SIL2}\\
+  \vspace{0.3cc}
+  \textbf{Thanks !}
+\end{center}
+\end{frame}
+
+\end{document}

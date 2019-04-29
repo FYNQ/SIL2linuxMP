@@ -1,0 +1,29 @@
+> *  thread/process context must disable local interrupts before accessing a
+>    raw spin_lock.
+>    ??...would have expected this but it seems that it is not always
+>    done...??
+
+Where is it not done? Interrupts only need to be disabled if the lock
+itself can be taken from an interrupt context. But I need an example to
+see if it should have disable interrupts, or if not, why it did not.
+
+> *  raw_spin_locks are not necessarily a full barrier - they only garantee
+>    that:
+>        a STORE before the critical section can not be reordered with any
+>        LOAD/STORE inside the spinlock protected section.
+>    see Documentation/memory-barriers.txt for the full story
+It should be stated that in PREEMPT_RT that interrupts nor preemption
+is disabled in any of the spin_lock() functions, which include
+spin_lock_irqsave().
+
+>
+> Usage:
+> *  When protecting access in interrupt context cross cpu with a global
+> lock
+> *  Even for per_cpu locks, where raw_spin_lock would technically not be
+>    needed if it is assured that there is no grabing of foreign CPU locks,
+>    raw_spin_lock are used if ever locked in hard irq context
+>    ??...not sure if this is actually policy...??
+
+The above makes no sense to me.
+

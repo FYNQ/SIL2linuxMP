@@ -1,0 +1,287 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+ pdftitle={Linux Qualification - Overview},
+ pdfauthor={Nicholas Mc Guire},%
+ pdfsubject={SIL2LinuxMP},%
+ pdfkeywords={FLOSS, Safety, Statistics and Lies}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux for safety-related systems - SIL2LinuxMP}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{SIL2LinuxMP Context}
+
+\begin{center}
+ \includegraphics[width=6cm]{images/context.png}
+\end{center}
+
+\begin{itemize}
+ \item Generic qualification approach for multicore systems
+ \item Suitable for up to SIL2 (IEC 61508 Ed 2)
+\end{itemize}
+}
+
+\frame{
+\frametitle{The Goal}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+
+\begin{itemize}
+ \item Colocation of safe and non-safe applications
+ \item Standard POSIX subset for safety-related applications
+ \item Qualifiable generic components 
+\end{itemize}
+}
+
+\frame{
+\frametitle{Arch 4 - prototype architecture}
+
+\begin{center}
+\includegraphics[width=5.0cm]{share/images/arch4.png}
+\end{center}
+\pause
+\begin{center}
+\includegraphics[width=5.0cm]{share/images/arch4_div_hard.png}
+\end{center}
+Think of this as a "distributed system on one chip"
+}
+
+\frame{
+\frametitle{DLC Adjusted for software selection}
+
+\begin{center}
+\includegraphics[width=5.2cm]{images/61508_3_figure6.png} 
+\pause
+\includegraphics[width=5.2cm]{images/DLC_split2.png} 
+\end{center}
+
+Selection has been formalized in the context of 61508-1 Ed 2 as Clause 7.X
+"E/E/PE safety-related software element selection" - pending review by TueV
+Rheinland.
+
+}
+
+
+\frame{
+\frametitle{Big picture of DLC/SLC}
+
+\begin{center}
+\includegraphics[width=5.3cm]{images/big_picture.eps} 
+\end{center}
+}
+
+\frame{
+\frametitle{Bug introduction time (Fixes: tag)}
+
+\begin{center}
+\includegraphics[width=5.2cm]{kernel_bug_survival_time_in_days_4_4_scatterplot.png}
+\pause
+\includegraphics[width=5.2cm]{kernel_bug_survival_time_in_days_4_4_scatterplot_nooutliers2.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of bug survival in v4.4...v4.4.13}
+
+\begin{center}
+\includegraphics[width=7.2cm]{kernel_bug_age_4_4_density.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Development of bugs over SUBLEVELS}
+
+\begin{center}
+\includegraphics[width=5.2cm]{kernel_bugs_vs_sublevel_3_14_poison_fitted.png}
+\pause
+\includegraphics[width=5.2cm]{kernel_bugs_vs_sublevel_4_4_poison_fitted.png}
+\end{center}
+
+}
+
+\begin{frame}[fragile]
+\frametitle{"Improvement" Trend v3.2 - v4.4}
+
+bugs-fixed over sublevel for -stable kernels
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{0,6cm}|p{1,8cm}|p{1,8cm}|p{1.5cm}|p{0.5cm}|p{1.0cm}|}
+\hline ver  & intercept &    slope   &  p-value     & DoF &  AIC    \\
+\hline 3.2  & 4.2233783 &  0.0059133 & $<2^{-16}$   & 79  &  2714.8 \\
+\hline 3.4  & 3.9778258 & -0.0005657 & \textbf{0.164 *} & 110 &  4488   \\
+\hline 3.10 & 4.3841885 & -0.0085419 & $<2^{-16}$   & 98  &  2147.1 \\
+\hline 3.12 & 4.7146752 & -0.0014718 & 0.0413       & 58  &  1696.9 \\
+\hline 3.14 & 4.6159638 & -0.0131122 & $<2^{-16}$   & 70  &  2124.8 \\
+\hline 3.18 & 4.671178  & -0.006517  & $7.34^{-5}$  & 34  &  1881.2 \\
+\hline 4.1  & 4.649701  & -0.004211  & 0.09         & 25  &  1231.8 \\
+\hline 4.4  & 5.049331  & -0.039307  & $7.69^{-11}$ & 12  &  571.48 \\
+\hline
+\end{tabular*}
+\end{table} 
+
+3.16 reappered as stable at 3.16.35 but is not considered here as there is
+no adequate data for 3.16.8...3.16.35.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{v4.4.13 -stable release}
+
+\begin{table} 
+\begin{tabular*}{9.7cm}{|p{1,3cm}|p{1,2cm}|p{1,2cm}|p{1.2cm}|p{2.7cm}|}
+\hline subsys &fix-commits 1643 & with Fixes: 589 (35.8\%) & rel Fixes: & i7 min config LoC \\
+\hline kernel   & 3.89\%  &  4.75\%  &   43.7\%  &  60774  (37.9\%) \\
+\hline mm       & 1.82\%  &  2.17\%  &   53.3\%  &  33594  (47.4\%) \\
+\hline block    & 0.36\%  &  0.84\%  &   83.3\%! &  15749  (63.6\%) \\
+\hline fs       & 8.76\%  &  4.92\%* &   20.1\%* &  54795   (8.6\%) \\
+\hline net      & 9.31\%  & 12.56\%  &   48.3\%  &  98617  (15.1\%) \\
+\hline drivers  & 47.96\% & 49.23\%  &   36.8\%  &  124953 (1.4\%)  \\
+\hline include  & 6.87\%  & 19.18\%  &   28.3\%* &  141240 (31.4\%) \\
+\hline arch/x86 & 4.50\%  & 12.56\%  &   33.7\%  &  72942  (29.8\%) \\
+\hline
+\end{tabular*}
+\end{table} 
+
+Reduced to selected subsystems, a particular config and a 4.4.13
+patchlevel -$>$ 9\% of 103 expected bugs.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Limits of (current) data}
+
+\begin{itemize}
+ \item Some of the Assumptions
+  \begin{itemize}
+   \item Normal distributions of bugs is assumed (questionable)
+   \item We do not yet have a model to estimate the hidden bugs 
+   \item The severity analysis is based on the specifics of SIL2LinuxMP and
+         can not be generalized
+   \item Trigger conditions and thus probability of manifestation has not
+         yet been analyzed
+  \end{itemize}
+ \item Current state of data
+  \begin{itemize}
+   \item Of the 1643 fixed bugs 8.9\% would have affected our i7 config -$>$ 
+         for 4.4.13 we would estimate $9 +/- 6$ bugs
+   \item Of 25 manually analyzed bugs 1 was found to be potentially safety
+         related under the SIL2LinuxMP constraints 
+   \item The 1 of 25 is unfortunately not conclusive to now make a rough
+         estimation of how many safety critical bugs would have been in v4.4
+   \item Bug occurance rates may \textbf{not} be identified with failure
+         probabilities - these are systematic faults !
+  \end{itemize}
+\end{itemize}
+
+ So there is quite some work still to do.
+
+\end{frame}
+
+
+\frame{
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item If you want to utilize FLOSS -$>$ fix the processes first
+ \item IEC 61508 was not really conceived with selection as primary strategy in
+       mind - but it \textbf{is} doable.
+ \item IEC 61508 is robust enough to provide a solid foundation for
+       formalizing element selection (Route $3_S$) as primary strategy
+ \item The process adjustments are in review by TueV Rheinland and look feasible.
+ \item Process statistics are going to play a key role.
+ \item Applying this to GNU/Linux RTOS will not be trivial - but looks doable
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{}
+
+\begin{center}
+ \huge{Thanks !}
+\end{center}
+\vspace{2.0 cm}
+\begin{center}
+\includegraphics[width=3.0cm]{share/images/OSADL-small} 
+\end{center}
+\begin{center}
+\tt{http://www.osadl.org/SIL2}
+\end{center}
+}
+
+\end{document}

@@ -1,0 +1,28 @@
+
+Macro vs inline function
+
+Author: Nicholas Mc Guire
+Review: ----
+Date: April 6, 2015
+Expires: 
+Keywords: inline, macro, __builtin_constant_p
+Status: draft
+Phase: TIP
+Ref: info gcc sections 6.39, 6.54
+QA: ----
+Tracking: GIT
+Format: ascii text
+
+The discussion this issue can be found at
+  http://lkml.org/lkml/2015/4/5/25
+
+This is a much simplified setup that should mirro 
+ /kernel/time/time.c
+ /include/linux/jiffies.h
+ /include/generated/timeconst.h
+ <rest-of-the-kernel> as main in test.c
+to understand the details and pinpoint what might be going
+wrong.
+
+There is no gcc problem with the __builtin_constant_p - the
+problem is in my patch.

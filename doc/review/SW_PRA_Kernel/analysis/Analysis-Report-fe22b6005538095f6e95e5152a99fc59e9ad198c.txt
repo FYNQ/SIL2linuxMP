@@ -1,0 +1,102 @@
+Root Cause Analysis Report for commit fe22b6005538095f6e95e5152a99fc59e9ad198c
+===============================================================================
+Author: Geet Tapan Telang
+Review: Reviewer (if applicable else ----)
+Date: October 10, 2017
+Expires: Data it expires if not renewed (if applicable else 000)
+Keywords: Root cause analysis, kernel bugs 
+Status: initial draft
+Phase: Investigation phase
+Ref: NA
+QA: initial review to be done.
+Tracking: GIT
+Format: ascii text
+================================================================================
+Analysis Report
+===================
+
+
+Commit: fe22b6005538095f6e95e5152a99fc59e9ad198c  --> v4.4.71~32
+Date: 2017-06-07 12:05:58 +0200
+Stat: 1 files changed, 5 insertions, 2 deletions
+
+Source:
+=======
+Patchwork:
+https://patchwork.kernel.org/patch/9766515/ --> Patchwork [4.4,21/53] review patch; gregkh@linuxfoundation.org - June 5, 2017, 4:17 p.m.
+https://patchwork.kernel.org/patch/9766455/ --> Patchwork [3.18,15/33] tcp: avoid fastopen API to be used on AF_UNSPEC ; gregkh@linuxfoundation.org - June 5, 2017, 4:17 p.m.
+https://patchwork.kernel.org/patch/9766861/ --> Patchwork [4.11,035/115]    
+https://patchwork.kernel.org/patch/9766557/ --> Patchwork [4.9,31/94]
+https://patchwork.ozlabs.org/patch/766582/
+
+Some unrelated but important commit for understanding TFO API:
+http://kernel.suse.com/cgit/kernel/commit/?h=stable&id=19f6d3f3c8422d65b5e3d2162e30ef07c6e21ea2
+     
+Upstream: ba615f675281d76fd19aa03558777f81fb6b6084 --> v4.12-rc3~13^2~9
+
+Consequence: 
+============
+The fastopen data path is also prone to race conditions and bugs when using with AF_UNSPEC.
+
+An already enlisted consequence of this bug is available (https://patchwork.kernel.org/patch/9766455/):
+If the connection is reopened then we will send a brand new SYN packet
+after thread A has already queued a buffer. At this point I think the
+socket internal state (sequence numbers etc.) becomes messed up.
+
+When the new connection is closed, the FIN-ACK is rejected because the
+sequence number is outside the window. The other side tries to
+retransmit, but __tcp_retransmit_skb() calls tcp_trim_head() on an empty skb which
+corrupts the skb data length and hits a BUG() in copy_and_csum_bits().
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Hence, this patch adds a check for AF_UNSPEC in the fastopen data path
+and return EOPNOTSUPP to user if such case happens. 
+
+Fast open API is usually used to speed up the opening of successive TCP connections between two end points. (https://en.wikipedia.org/wiki/TCP_Fast_Open)
+AF_UNSPEC represents the unspecified address family. (http://alas.matf.bg.ac.rs/manuals/lspe/snode=30.html)
+
+Before applying the patch:
+===========================
+In line #1076 it is checked that if TFO (TCP fast open) is not enabled EOPNOTSUPP is returned, there is no check for unspecified socket address.
+The fast open API connects with unspecified socket address family to disconnect the socket. This is NOT an idle case as fast open API is used to speed up the opening of TCP connections however the case here is of disconnecting the socket. 
+
+After applying the patch:
+=========================
+In line #1077 checks size of socket address family and also unspecified socket address for NOT enabling fast open API 
+if (!(sysctl_tcp_fastopen & TFO_CLIENT_ENABLE) ||
+    (uaddr && msg->msg_namelen >= sizeof(uaddr->sa_family) &&
+    uaddr->sa_family == AF_UNSPEC))
+      return -EOPNOTSUPP;
+
+Consequence: There is no support for not using TFO API when case of UNSPECIFIED address family occur.
+
+Severity:
+===========
+Low (https://kernel.opensuse.org/cgit/kernel/commit/?h=stable-xen&id=7db92362d2fee5887f6b0c41653b8c9f8f5d6020) #Still needs to discuss
+Comment (guess): Since, the the FIN-ACK is rejected because the sequence number is outside the window, some of the important network messages may not be                   received by the user application.  
+Safety-related:
+===============
+NO --> uts-1008 in HAZOP sessions.pdf document in SIL2LinuxMP repo. according to UTS-1008 messages has to be acknowledged with response.
+
+
+Note: <TBD>
+ 
+
+Testcase: TBD
+
+
+Root-Cause: (needs to be discussed) If we look into commit 19f6d3f3c8422d65b5e3d2162e30ef07c6e21ea2, tcp_fastopen was added as an alternative way to perform FastOpen on the client side. However, a case has been illustrated in commit 7db92362d2fee5887f6b0c41653b8c9f8f5d6020 where TCP_FastOpen performs a disconnect of socket with AF_UNSPEC which is not an ideal case. 
+
+Reported: 
+==========
+Reported by: Vegard Nossum <vegard.nossum@oracle.com>
+Introduced: cf60af03ca4e7
+Date: 2012-07-19 11:02:03 -0700
+Stat: 1 files changed, 56 insertions, 5 deletions
+From: v3.6-rc1~125^2~63 
+Offset: 
+Age: v3.6-rc1~125^2~63 -- v4.4.71~32
+Rank:
+
+
+Action:  Send a mail to authors to conform the analysis.

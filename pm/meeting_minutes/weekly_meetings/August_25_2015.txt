@@ -1,0 +1,272 @@
+
+    Team Meeting Report - August 25 2015
+
+Date: August 25 2015 (update on PM issue (task-merge) added August 31)
+Time: 16:00-18:00
+Duration: 120 minutes
+Recorder: Nicholas MC Guire
+Tracking: GIT
+Format: ascii text
+Phase: Technology Investigation 
+
+Next meeting: Saturday August 15 16:00 on #sil
+
+Process Description:
+====================
+
+Two parts to the meeting:
+
+1) Engineering Status Report
+
+  For each Task and its subtask as defined in TIP the stauts and
+ achievements as well as the next steps are described/defined
+ and tracking measures (estimates) included.
+
+2) Management Report
+
+ Reporting by CM/QM/SM/PM on CMS, QA, Safety and overall project status.
+
+
+Meeting Report Terms:
+=====================
+
+Tasks:
+ As defined in the respective phase plan - if further
+
+Subtasks:
+ As defined in respective phase plan - but may vary depending
+ on needs of technology investigation - updates to subtasks 
+ should be submitted to QM/PM during weekly meetings. If
+ approved the phase plan may be updated.
+
+Status:
+ Status can be: not-stated/inactive/active/done/integrating
+  not-stated: it has not yet started, this may be because it is not yet
+              scheduled or it can't start due to some problem
+  inactive: the task was started but no work on it in the last week
+            for some listed reasons
+  active: task made progress last week, for each subtask the 
+          avhievements and any problems/dependencies are reported
+  done: the task is copmleted and all work products committed to
+        CMS.
+  integrating: the task is done and no new content is added but 
+               ajustments for integration (e.g. summarizing some
+               part or generating some images) are being done.
+
+Achievements: 
+ Achievementsshould describe in a one or two lines per subtask what
+ was accomplished in the past week, and if possible a percentage of
+ completness given.
+ Example:
+
+   Achievements in the last week:
+     Subtask: review of ECC error handling in MCA
+     lead: TEAM MEMBER
+     Achievements: review of major papers and Intel manual
+                   75% of literature reviews comleted and commited
+     ...
+   Subtasks for next week and assignment:
+     Subtask: review of ECC error handling in MCA
+     Assignment: TEAM MEMBER - complete Intel manual chapter 15
+     ...      
+
+with other words be specific enough that efforts actually can be
+estimated and level of completness roughly given.
+
+
+Engineering Status Reports:
+===========================
+
+ Task 1 - scope definition: 
+   Status of overall Task: active
+    1) Initial system requirement for the proposed use-cases: 
+       missing inputs from full partners - still a bit stuck.
+    2) Derived functional requirements: mostly done - review needed
+    3) Non-functional requirements: on-line tools
+    4) Gathering of possible evidence sources: partial
+  Note:
+   Achievements in the last week: 
+     1 minor updates of generic ref-system Use-Case
+       ./TIP_Task1/Init_SRS/OT_Use_Case.txt - (hofrat)
+     4 posix testsuit problems with RT-kernel analyzed
+       while(1){..sched_yield();) with prio max ! - (hofrat/tglx)
+     3 SRS cleanup of TODO tags and continue work on the missing/incomplete
+         requrements 
+         complete gcov - nop
+       lockdep - index/link background material - (andi)
+       /pm/pm_docs/SRS/Requirements.txt updated
+   Subtasks for next week and assignment:
+     3 SRS cleanup of TODO tags and continue work on the missing/incomplete
+         requirements complete gcov - hofrat
+       lockdep - review hofrat
+     1 complete OT_Use_Case.txt
+
+ Task 2 - overall safety requirements:
+   Status of overall Task: active
+    1) Tools requirements/evaluation for CM/QA: 
+    2) First set of high-level requirements - updated
+    3) Derived high-level safety requirements - updated
+    4) Preliminary allocation to hardware and software: partial
+   Note:
+   Achievements in the last week:
+    1 re-evaluate the scripting for CM checking and consider
+       moving it to git-hooks catching things in pre-commit hooks 
+       prep: proc/con + minimal examples - (georg)
+       src/investigation/git-hooks/README (where it does not belong)  
+    2 review of doc/investigation/TIP_Task2/System-Requirements - (nop)
+    3 high-level safety requirements summary in
+      TIP_Task5/SC/safety_concept/Overall_System_Description - (hofrat)
+   Subtasks for next week and assignment:
+    1  mv/reorg: src/investigation/git-hooks/README (where it does not belong)  
+       prep: proc/con + minimal examples - georg
+    1 initial set of req management ool requirements - georg
+    2 review of doc/investigation/TIP_Task2/System-Requirements - andi
+    2/3 consolidate high-level requiremetns into safety_concept (makes more
+        sense there) - hofrat
+    
+
+ Task 3 - evaluation of compliance routes:
+   Status of overall Task: active
+    1) Overall mapping/interpretation of 61508-1 Ed 2 (focus on part 1): part.
+    2) Detailed compliance route options evaluation/trade-offs: part.
+    3) Joined V\&V requirements for generic pre-existing software: none
+    4) Mapping of Annex D (IEC 61508-2 and -3): none
+   Note:
+   Achievements in the last week:
+     1 - mapping interpretation of CM requirements - (nop)
+     1 - give translation of mappings into GSN a shot - (andi)
+         started but mapping to TIP_Task3/Route not so simple
+         need to sit down and figure this out.
+         src/investigation/ogsn/examples/first_shots/compliance_routes.gsn
+     1/2 finisch up mapping details and compliance route - (hofrat)
+   Subtasks for next week and assignment:
+     1 - mapping interpretation of CM requirements - georg
+     1 - mappings in GSN of Route clanup - andi
+     1/2 consolidated mapping details and compliance route into
+         .tex file - hofrat
+     1 - fix 7.4.2.13 f) missing security ref - hofrat
+
+ Task 4 - Development environment selection and qualification routes:
+   Status of overall Task: active
+    1) Definition and selection of development system: done - draft
+    2) Compliance route options evaluation/trade-offs -3 7.4.4: part.
+    3) Mapping and definition of acceptance and test criteria: part.
+   Note:
+     compiler verification discussionso list
+   Achievements in the last week:
+     1 add notes to Build_setup_guide.txt - (nop)
+     1 check on adding overlay fs for persistent storage - (nop)
+     1 check new SRS and if we need additional packages - (hofrat)
+       should not be needed - all rebuilds worked - but we need
+       to check rmtoo/csmith and some of the other possible 
+       verification/tool packages - for now none.
+     1 test of live-DVD build scripts - done (andi)
+     2 comliance route for lockdep T2 tool - (andi)
+       src/investigation/ogsn/examples/first_shots/compliance_lockdep.gsn
+     3 check ATC_Distribution for jessie - done (hofrat)
+       update of some URLs needed - dates need fixing in
+       the DebianAR but no changes in the ATC
+   Subtasks for next week and assignment:
+     1 add notes to Build_setup_guide.txt - georg
+     1 check on adding overlay fs for persistent storage - georg
+     2 finalize lockdep comliance route and merge with notes - andi
+     3 merge live-DVD testing into ATC testing/acceptance criteria - hofrat
+     3 re-write DebianAR for Jessie - hofrat
+
+ Task 5 - initial safety case concept:
+   Status of overall Task: active
+    1) Overall approach to safety case: started 
+    2) Layering approach: none
+    3) Tools issues (e.g. GSN editor selection): started
+    4) First levels of safety case layer de-composition: started
+   Note:
+   Achievements in the last week:
+    3 evaluation of RMTOO - pro/con selection rational - (nop)
+    3 add notes on existing GSN editors - done (andi)
+      doc/investigation/TIP_Task5/Tools/gsn_editor.txt
+    3 requirements development and design notes for ogsn - (andi)
+    1 atleast a draft safety case concept - started (hofrat)
+      started doc/investigation/TIP_Task5/SC/safety_concept
+    4 use ogsn for first high-level safety-cae concept charting - too early (nop)
+   Subtasks for next week and assignment:
+    3 evaluation of RMTOO - pro/con selection rational - georg
+    3 review doc/investigation/TIP_Task5/Tools/gsn_editor.txt - hofrat
+    1 cont. draft safety case concept - hofrat
+    4 use ogsn for first high-level safety-cae concept charting - andi
+
+ Task 6 - architecture definition:
+   Status of overall Task: active
+    1) Combining Use-case/safety concept => HL arch def: none
+    2) Consolidated Use-case in the context of the safety concept: none
+    3) Initial proposal for major software components: mostly done - draft
+    4) Initial tool-set specification: part.
+   Note:
+   Achievements in the last week:
+    3 start looking into netlink - (nop)
+    2 draft Use-Case - atleast the first one - (hofrat)
+      not much - minor updates to 
+      TIP_Task1/Init_SRS/OT_Use_Case.txt
+      Some work on Colliminder Use-Case (VWM meeting was scheduled
+      for today though and its not yet written up)
+   Subtasks for next week and assignment:
+    3 start looking into netlink - georg
+    2 con draft Use-Case - hofrat
+ 
+ Task 7 - Preparation of workshops
+   Status of overall Task: active
+    1) Training material based on evolving needs (e.g. git details)
+    2) 1st Workshop - preliminary safety case concept review
+    3) 2nd Workshop - high level architecture and evaluation targets
+   Note:
+   Achievements in the last week:
+    1 complete IEC 61508 manual - some work not much (hofrat)
+    1 cleanup safety1  - done - (hofrat)
+    1 review IEC 61508 manual - not ready (nop)
+   Subtasks for next week and assignment:
+    1 complete IEC 61508 manual - hofrat
+    1 start review IEC 61508 manual - andi
+    1 read safety 6 - georg
+ 
+ Task 8 - Preparation of investigation report
+   Status of overall Task: started
+   Note:
+   Achievements in the last week:
+   Subtasks for next week and assignment:
+    start TIR outline - hofrat
+
+
+Management Report;
+==================
+
+Configuration Management Issues: Georg Schiesser
+ * HTTP stuff with Bosch - not yet resolved 
+ Report by CM on status of CMS: on track
+ Report by CM on work flow problems:
+   GIT HOWTO update - port 80 and 443 now available - done - (office)
+   discussion on resolving image issues.
+   TODO: come up with some cleaner solution on figures (no hurry on this) 
+ disclaimer: tar-balls are inherently evil
+
+Quality Issues:
+ Report by QM on status of QA: Andreas Platschek
+ Report by QM on QA problems discovered:
+   * reading the Quality Manual - notes on paper - nothin wild yet
+   * review of IEEE 730 - might be usable guidance here
+   * broken references in QM found - resolution - done - (hofrat)
+   Done: TODO update of CMP -> Andi as QA, goerg CM - done - (hofrat)
+
+Safety Issues: inactive in TIP
+ Report by SM on overall safety management:
+ Report by SM on any safety related changes:
+
+Project Planing: Carsten not present (My bad - forgot to invite him)
+ Report by PM on overall proejct status:
+ Report by PM on any planing changes:
+
+  merge TIP Task 2 subtask 2/3 into TIP Task 5 safety concept 
+  - update TIP - hofrat
+  - rechecked pm_docs/TIP/Plan.tex - actually this merege does not make
+    that much sense - it would just be moving the identical subtasks to
+    task 5 - even if the writeup witll be in task5 the investigation (which
+    mostly has been completed -e xcept for the allocation) can stay in task
+    2.

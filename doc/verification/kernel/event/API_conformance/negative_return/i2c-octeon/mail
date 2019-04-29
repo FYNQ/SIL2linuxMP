@@ -1,0 +1,22 @@
+
+script: check_for_negativ_ret.cocci
+./drivers/i2c/busses/i2c-octeon.c:207
+	incorrect check for negative return
+
+config: cavium_octeon_defconfig
+implies CONFIG_I2C_OCTEON=y
+
+file:
+ 0001-i2c-octeon-add-handling-of-signal-case.patch
+ V2: 0001-i2c-octeon-remove-unused-signal-handling.patch
+
+mail: i2c: octeon
+ --to="Wolfram Sang <wsa@the-dreams.de>" --cc="linux-i2c@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ June 11 2015
+ fix was completely wrong !
+ V2: 0001-i2c-octeon-remove-unused-signal-handling.patch
+
+findigns:
+ none

@@ -1,0 +1,22 @@
+
+Language notes.
+
+C.2.6.6 Limited use of pointers
+ this really only applies to 
+ * non-OS based systems
+ * non-MMU based systems
+ as the concerns noted are not appplicable otherwise
+ and the note on IPC makes it clear that this does not resonably apply to
+ a GPOS/RTOS based system utilizing address space seperation.
+
+
+61508-7 C.4.5 Suitable programing languag
+ 9 C                                         R  -  NR NR
+10 C with subset and coding standard, and 
+   use of static analysis tools              HR HR HR HR
+13 Assembler                                 R  R  -  -
+14 Assembler with subset and coding standard R  R  R  R
+
+While a C-coding style is present there is no explicit codign style
+for assembly but there are not lengthy assembly routines in the kernel
+or glibc - so this should be arguable.

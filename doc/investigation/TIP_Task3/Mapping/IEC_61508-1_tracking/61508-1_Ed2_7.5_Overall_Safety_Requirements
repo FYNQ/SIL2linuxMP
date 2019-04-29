@@ -1,0 +1,200 @@
+
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+7 Overall SLC requirements
+
+  TODO: border between 7.5 and 7.10 - bit confused....
+
+General notes:
+TODO: 7.5.2.3 implicit and explicit function level SIL
+
+7.5 Overall Safety Requiremtns
+
+7.5.1 Objective 1
+      - develop safety functional requirements
+	  - develop safety integrity requiremens
+  One role that application sector standards play is to provide this
+  information where valid generalized assumtpions about risks,likely
+  hazards and harmful events *AND* their consequences can be made.
+
+7.5.2 Requirements
+
+7.5.2.1 "A set of all necessary overall safety functions shall be 
+         developed based on the hazardouse events derived from hazard 
+		 and risk analysis. This shall constitute the specification for 
+		 the overall safety functional requirements."
+
+ * each hazardous event must map to atleast one safety function
+ * the safety function at this point should be technology agnostic (e.g.
+   prvent RPM>100)
+ SIL2LinuxMP:
+ * each hazardous event is associated with some funcitonal capability 
+  -> de-compose the functionality 
+   -> allocate subfunctions to generic and specific implementations
+    -> develop safety functional requiremnts for generic subfunctions
+	 -> derive constraints on "users" (caller side) of these generic funcs
+
+ (after allocation to technologies this may/will need revision !)
+ in case of one-sided allocation this can be expressed by constraints 
+  (SACs) e.g. software shall not enforce the limit -> ++ HW interlock
+
+"EXAMPLE Prevent temperature in vessel X rising above 250 degree C and prevent speed of drive Y exceeding 3 000 r/min are examples of overall safety functions." [IEC 61508-1 Ed 2 7.5.2.1]
+
+Flow:
+ preven vessel X rising above 250
+  -> decompoese  measure,compare,status/conditional-stop  
+   -> measure: open,read,store-in-memory
+      compare: access reference-val,numerical-int-operations
+      status: record in mass-storage, ensuring integrity (might have a lower 
+              SIL!)
+      conditional-stop: open,write,read-back/diverse-output/verification-loop
+    -> abstract interface: sys_open,sys_read,sys_mmap/sys_sbrk,CCITT-crc32,etc.
+     -> subject to FMEA: -> SACs
+
+
+7.5.2.2 "If security threats have been identified, then a vulnerability 
+         analysis should (!) be undertaken in order to specify security 
+		 requirements."
+
+ Note: how can this be "should" in a standard released in 2010 ??
+
+ Note: specifically where safety functions are inhibitory functions this
+       should be mandatory as there disfunctionality would not be detected
+	   before a demand is placed on them. Simply speaking
+	    - if unavailability increases risk -> threat analysis
+		- if unavailability decreases risk -> done
+
+7.5.2.3 "For each overall safety function, a target safety integrity 
+         requirement shall be determined that will result in the 
+	 tollerable risk being met. Each requirement may be determined 
+	 in a quantitative and/or qualitative manner. This shall 
+	 constitute the specifications for the overall safety integrity 
+	 requirements."
+
+
+ Note: "that will result in the tollerable risk being met." so IEC 61508 1
+       says - you must ensure that every hazard will eventually happen :)
+	   ..."shat will result in the risk being tollerable"
+
+ Interpretation "overall safety integrity requirements" -> system SIL
+
+ Note: The system SIL allocation needs to consider functional CCFs as well.
+
+ SIL2Linux:
+      specify the available functions (API/drivers/etc.)
+      qualify them *all* to SIL2
+	  provide them as building blocks for safety functions
+	  -> this mandates a review of the final system to 
+	     ensure that one does not end up with CCFs that would
+		 need *MORE* than SIL2 !
+		 TODO: define a "post allocation review" or the like
+
+ REQ: SM_61508-1.7.5.1
+      A function level CCF analysis shall be carried out. notably 
+	  with a focus on functional independence claims of safety functions.
+
+TODO: Detailed interpretation of Note
+ "Note 1 The specification of the overall safety integrity requirements is an interime stage towards the determination of the target failure measures and associated safety integrity levels for the safety functions to be implemented by the E/E/PE safety related systems. Some of the qualitative methods used to determin the safety integrity levels progress directly from the risk parameter to the safety integrity levels, In such cases, the safety integrity requirements are implicitly rather than explicitly stated because they are incorportated in the method it self."
+
+ Note: this is the *only* place in the normative IEC 61508 Ed 2 parts where the term risk parameter is used - it is not specified anywhere what this really means - Part 5 E Risk graph method gives an example.
+
+Risk reduction options (Note 2/3):
+ reduce concsequence of hazardous events (e.g. limit temperature of process rather than just the temperature of the outer survace)
+ reduce occurence of hazardouse events (e.g. additional inhibits/monitoring)
+ managed measures (e.g. limit exposure times, or specify SACs !)
+
+Note 4: Exposure scenarios for individuals need to consider multiple risks not only single system risks !
+
+Note 5:  7.5.2.3 may be satisfied by sector standards ...hmm...interesting. notably in conjunction with Note 4 !
+
+7.5.2.4 "The overall safety integrity requirements shall be specified in
+         terms of either:
+		 - the risk reduction requirements to achieve the tollerable risk,
+		 - the tollerable hazardouse event rate so as to meet the 
+		   tollerable risk."
+
+Overall SIL Specification
+ * Overall risk reduction demands
+ * Tollerable hazardouse event rate
+
+ Note: it would really help if IEC 61508 would make it clear when they
+       are refering to functions and when to systems !
+
+
+7.5.2.5 "If, in assessing the EUC risk the average frequency of dangorous 
+         failures of a single EUC control system is claimed as being tower
+		 than 10E-5 dangorous failures per hour then the EUC control 
+		 system shall be considered to be a safety related control system
+		 subject to the requirements of this standard.
+
+ Note: its actually a bug that it only refers to continuous mode here
+       and does not note demand mode - even if demand mode numbers 
+	   numerically (almost) match (1a == 10E5h),
+
+ Strategy: clasify failures that are "no effect" or "not safety related" 
+           where needed mitigate safety related failures (e.g. midleware_
+
+ Note: the key point is that the question of a failure being
+       safety related or not depends on the usage of the software element
+	   and not only on the sw element it self (see SIL_SC.notes)
+
+ Note: This is really the starting point of SIL2Linux.
+
+ Note: a key aspect in SIL2Linux is independence. What level of
+       independence can be claimed between an open used in a non-safety
+	   related application and a safety related function, what level of
+	   independence can be claimed for independent processes if one puts
+	   suitable constraints on it (no dynamic memory, static scheduling
+       RT performance + HW WDT (1oo1D minimum !)).
+
+7.5.2.6 "Where failures of the EUC control places a demand on one or more 
+         E/E/PE safety related systems and/or other risk reduction 
+		 measures, and where the intention is *not* to designate the 
+		 EUC control system as a safety related system, the following 
+		 requirements shall apply:
+ 
+  a) the rate of dangorous failures claimed for the EUC control system 
+     shall be supported by data aquired through one of the following:
+     - actual operating experience of the EUC control system in a similar 
+	   application
+     - a reliability anlysis carried out to a recognized procedure
+     - an industrial database of generic equipment
+  b) The rate of dangerous failures that can be claimed for the EUC 
+     control system shall be no lower than 10E-5 dangerous failures per hour
+  c) all resonably foreseeable dangerous failure modes of the EUC control 
+     system shall be taken into account in developing the specification 
+	 for the overall safety requirements
+  d) the EUC control system shall be independent from the E/E/PE safety 
+     related systems and other risk reduction measures"
+
+ Note: a complicated way of saying if the fault tree of the system conatins
+       a failure rate below 10E-5 in the EUC control system it also must
+	   be considered safety related. and SIL0 must be argued by evidence
+	   not just claims.
+
+ Note: thus a 1oo1D always places a SIL on the EUC control system
+
+ REQ: SM_61508-1.7.5._
+      SIL2Linux shall provide data on a-d as supportive argument.
+	  TODO: to inprecise...
+
+7.5.2.7 "If the requirements of 7.5.2.6 a) to d) inclusive can not be met,
+		 then the EUC control system shall be designated as a safety 
+		 related system. The safety integrity level of functions of the 
+		 EUC control system shall be determined by the rate of dangerous
+		 failure that is claimed for the EUC control system in accordance 
+		 with Table 3. In such cases, the requirements in this standard, 
+		 relevant to the allocated safety integrity level, shall apply to
+		 the EUC control system"
+
+   REQ: SM_61508-1.7.5._
+        SIL2Linux shall satisfy the requirements appropriate for a SIL 2
+		allocation as the overall safety requierment (system level).
+
+  Note: this may also be considered the formal entry point into IEC 61508
+        for the reverse approach.
+
+Summary: 7.5.2.1-7.5.2.3 function level assessment (as input to 7.5.2.4-7)
+         7.5.2.4-7.5.2.7 system level SIL allocation high-level guidlines

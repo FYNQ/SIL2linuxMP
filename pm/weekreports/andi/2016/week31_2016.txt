@@ -1,0 +1,315 @@
+01.08.:
+
+sqlite3 -csv -noheader commits_v4.4_v4.4.13_nomerges.db "select dtfix from bugtimetofix WHERE dtfix > 0;" > commits_v4.4_v4.4.13_nomerges_dtfix.txt
+
+handling timestamps (durations) in R:
+
+seconds_to_period(666666)
+fixdurations <- read.table("commits_v4.4_v4.4.13_nomerges_dtfix.txt", header=FALSE)
+dt <-lapply(fixdurations, seconds_to_period)
+days <-lapply(dt, day)
+> hist(days, 100)
+Error in hist.default(days, 100) : 'x' must be numeric
+> attach(days)
+The following object is masked from fixdurations:
+
+    V1
+
+> names(days)
+[1] "V1"
+> hist(V1, 100)
+> hist(V1, 100, xlab="Bug-Lifetime in Days")
+
+Some numbers on the data:
+
+> mean(V1)
+[1] 56083402
+> seconds_to_period(56083402)
+[1] "649d 2H 43M 22S"
+> median(V1)
+[1] 31436594
+> seconds_to_period(31436594)
+[1] "363d 20H 23M 14S"
+
+Number of bug-fixes (based on Fixes: tag) for specific versions (picked those with higher
+number of dot-releases:)
+
+andi@SHARK:~/working_git/linux-stable$ wc -l v*.txt
+    0 v3.0_dtfix.txt
+  683 v3.10_dtfix.txt
+ 1020 v3.12_dtfix.txt
+ 1070 v3.14_dtfix.txt
+  984 v3.18_dtfix.txt
+  440 v3.2_dtfix.txt
+  326 v3.4_dtfix.txt
+  989 v4.1_dtfix.txt
+  683 v4.4_dtfix.txt
+ 6195 total
+andi@SHARK:~/working_git/linux-stable$ 
+
+The total number is of course not very relevant, as it might include fixes more than once (fixed in
+one version and back-portet to an earlier version...).
+
+
+
+02.08.:
+	Since the --all run over the full linux-stable was done yesterday and is still writing
+	to the database, I thought about it might be necessary to use some other database
+	since sqlite is that slow. SO first I looked up if there some speed comparison
+	available between sqlite and some other databases (preferably mysql or postgresql).
+	I found this (very,very old document): https://sqlite.org/speed.html
+	and while the Numbers may be outdated, it shows, that it is not necessary to do a
+	commit after each execute (as I was doing) -- so I tried to find out what
+	the impact of this really is:
+
+andi@SHARK:~/working_git/linux-stable$ time python3 build_commit_db.py -g "--no-merges v4.4..v4.4.16" -d speedtest_nosync.db
+INFO: Table runconfig does not exist
+INFO: Table allcommits does not exist
+INFO: Table bugtimetofix does not exist
+INFO: Table runconfig exists
+INFO: Table runconfig exists
+INFO: No hash for Fixes: tag found
+ERROR: failed to get intro hash from '['This', 'fixes:']'
+Skipped 0 commits, that already were in the database!
+
+real	0m33.191s
+user	0m13.720s
+sys	0m14.570s
+andi@SHARK:~/working_git/linux-stable$ vim build_commit_db.py 
+andi@SHARK:~/working_git/linux-stable$ time python3 build_commit_db.py -g "--no-merges v4.4..v4.4.16" -d speedtest_sync.db
+INFO: Table runconfig does not exist
+INFO: Table allcommits does not exist
+INFO: Table bugtimetofix does not exist
+INFO: Table runconfig exists
+INFO: Table runconfig exists
+INFO: No hash for Fixes: tag found
+ERROR: failed to get intro hash from '['This', 'fixes:']'
+Skipped 0 commits, that already were in the database!
+
+real	7m49.612s
+user	0m15.184s
+sys	0m41.667s
+andi@SHARK:~/working_git/linux-stable$ time python3 build_commit_db.py -g "--no-merges v4.4..v4.4.16" -d speedtest_sync2.db
+INFO: Table runconfig does not exist
+INFO: Table allcommits does not exist
+INFO: Table bugtimetofix does not exist
+INFO: Table runconfig exists
+INFO: Table runconfig exists
+INFO: No hash for Fixes: tag found
+ERROR: failed to get intro hash from '['This', 'fixes:']'
+Skipped 0 commits, that already were in the database!
+
+real	7m15.948s
+user	0m14.975s
+sys	0m40.338s
+
+This won't help for the current run ... but at least less frustration in the future.
+
+Finally got the commits database. running a lot faster, but I already fixed the writeing back here:
+real	4m57.996s
+user	3m54.639s
+sys	1m5.585s
+
+that is more than ok. One of the next things I got to do, is to check for multiple variants of names, and
+merge those. because as it turns out... everyones got mutliple variants of their names floating around:
+
+sqlite> select * from developers where name LIKE "%Paul%Mc%Ken%";
+Paul E. McKenney"|0|0|0|0|0|0|1|0|0|0|0
+"Paul E. McKenney"|0|0|13|2|16|1|25|6|0|0|0
+Paul E. McKenney|1505|1474|2195|1531|137|30|339|66|69698|28000|0
+Paul E McKenney|0|0|0|0|1|0|0|0|0|0|0
+Paul McKenney|0|0|0|0|0|0|3|0|0|0|0
+
+sqlite> select * from developers where name LIKE "%Linus%torval%";
+Linus "snif" Torvalds|0|0|1|1|0|0|0|0|0|0|0
+Linus "I'm a moron" Torvalds|0|0|1|1|0|0|0|0|0|0|0
+Linus "OCD" Torvalds|0|0|1|0|0|0|0|0|0|0|0
+Linus "oopsie" Torvalds|0|0|1|0|0|0|0|0|0|0|0
+Linus Torvalds|21398|2172|52310|42877|1|52|223|245|7063440|761754|0
+Linus 'snif' Torvalds|0|0|1|1|0|0|0|0|0|0|0
+Linus "Grr.." Torvalds|0|0|1|0|0|0|0|0|0|0|0
+Linus torvalds|0|0|1|1|0|0|0|0|0|0|0
+
+sqlite> select * from developers where name LIKE "%Greg K%";
+Greg Kroah-Hartman)|0|0|0|0|0|0|0|1|0|0|0
+Greg Kurz|34|34|34|0|2|3|0|0|1187|288|0
+Greg KH|69|62|2|0|0|2|63|6|6624789|463|0
+Greg Kroah-Hartman gregkh@linuxfoundation.org|0|0|11|11|0|0|0|0|0|0|0
+Greg Kroah-Hartman|5166|4366|114809|107032|3|0|985|21|874857|1073973|0
+From: Greg Kroah-Hartman|1|1|0|0|0|0|0|0|12|8|0
+Greg K-H|1|1|0|0|0|0|0|0|6|6|0
+
+sqlite> select * from developers where name LIKE "%Thomas Gleixner%";
+Thomas Gleixner |0|0|1|0|0|0|0|0|0|0|0
+Thomas Gleixner|3873|3707|8927|5321|377|41|464|52|92505|82035|0
+
+sqlite> select * from developers where name LIKE "%Julia%Lawall%";
+Julia.Lawall|0|0|0|0|0|0|0|1|0|0|0
+Julia Lawall|1793|1793|1850|13|3|0|224|59|11772|10780|0
+
+sqlite> select * from developers where name LIKE "%Darren%Hart%";
+Darren Hart|134|133|563|320|43|16|104|14|4569|2331|0
+'Darren Hart'|0|0|0|0|0|0|6|0|0|0|0
+Signed-off-by: Darren Hart|3|3|0|0|0|0|0|0|7|5|0
+
+sqlite> select * from developers where name LIKE "%david%miller%";
+David Miller|315|315|5|0|1|9|102|65|6006|3721|0
+"David S. Miller"|0|0|5|0|0|0|58|0|0|0|0
+David S. Miller|8263|4447|62901|48621|3|3|910|24|197863|170270|0
+
+sqlite> select * from developers where name LIKE "%Alan%Cox%";
+Alan "I'm hiding" Cox|0|0|1|0|0|0|0|0|0|0|0
+Alan "minus lunch" Cox|0|0|1|0|0|0|0|0|0|0|0
+Alan Cox |0|0|0|0|0|0|1|0|0|0|0
+Alan "I must be out of my tree" Cox|0|0|1|0|0|0|0|0|0|0|0
+ALan Cox|0|0|1|0|0|0|0|0|0|0|0
+Alan 'pass the paper bags' Cox|0|0|1|0|0|0|0|0|0|0|0
+Alan Cox|2109|2109|2875|11|84|5|723|37|171572|112332|0
+
+EXCEPT:
+sqlite> select * from developers where name LIKE "%Nicholas%Mc%Gui%";
+Nicholas Mc Guire|195|195|196|0|0|0|0|2|1209|770|0
+AND
+sqlite> select * from developers where name LIKE "%emde%";
+Carsten Emde|27|27|27|0|1|9|0|4|1297|220|0
+
+
+It's also very easy to look at the most active for each column:
+
+sqlite> select * from developers WHERE commits == (select max(commits) from developers);
+Takashi Iwai|7583|6497|13772|8308|70|88|101|38|215232|203663|0
+sqlite> select * from developers WHERE allcommits == (select max(allcommits) from developers);
+Linus Torvalds|21398|2172|52310|42877|1|52|223|245|7063440|761754|0
+sqlite> select * from developers WHERE rb == (select max(rb) from developers);
+Ian Abbott|1466|1465|1492|0|3285|2|26|16|38009|28388|0
+sqlite> select * from developers WHERE ab == (select max(ab) from developers);
+Liam Girdwood|283|275|1027|660|4|0|2000|2|40061|20224|0
+sqlite> select * from developers WHERE ladd == (select max(ladd) from developers);
+Linus Torvalds|21398|2172|52310|42877|1|52|223|245|7063440|761754|0
+sqlite> select * from developers WHERE lrm == (select max(lrm) from developers);
+Greg Kroah-Hartman|5166|4366|114809|107032|3|0|985|21|874857|1073973|0
+sqlite> select * from developers WHERE sob == (select max(sob) from developers);
+Greg Kroah-Hartman|5166|4366|114809|107032|3|0|985|21|874857|1073973|0
+sqlite> select * from developers WHERE repb == (select max(repb) from developers);
+Dan Carpenter|3302|3302|3372|43|245|0|137|906|12569|11070|0
+sqlite> 
+
+and interesstingly:
+
+sqlite> select * from developers WHERE tb == (select max(tb) from developers);
+Aaron Brown|0|0|109|0|1|771|0|0|0|0|0
+sqlite> 
+
+It appears the most active tester has never commited anything!? and a quick check
+if he just posts under a different variant of his name:
+
+sqlite> select * from developers WHERE name like "%aaron%brown%";
+Aaron Brown aaron.f.brown@intel.com|0|0|0|0|0|6|0|0|0|0|0
+Aaron Brown "aaron.f.brown@intel.com"|0|0|0|0|0|1|0|0|0|0|0
+Aaron Brown |0|0|0|0|0|41|0|0|0|0|0
+Aaron Brown|0|0|109|0|1|771|0|0|0|0|0
+
+nope ...
+
+03.08.:
+
+	Started to work on the problem of merging entries from one developer with varying
+	names. The tool is checked in as merge_aliases.py. It works great on the SIL2LinuxMP
+	repo; note how in the following entries are merged into one:
+
+andi@SHARK:~/working_git/SIL2LinuxMP/src/investigation/gitdm$ sqlite3 commits.db 
+SQLite version 3.8.7.1 2014-10-29 13:59:56
+Enter ".help" for usage hints.
+sqlite> select * from developers;
+Carsten Emde|3|3|0|0|0|0|0|0|618|565|0
+markus.kreidl|1|1|0|0|0|0|0|0|2604|0|0
+Ursula Braun|2|2|0|0|0|0|0|0|21|16|0
+Georg Waibel|3|3|0|0|0|0|0|0|243|2|0
+siro|1|1|0|0|0|0|0|0|149|0|0
+Kotaro Hashimoto|37|32|0|0|0|0|0|0|1626|331|0
+Robert Bertossi|34|33|0|0|0|0|0|0|404|293|0
+Georg Schiesser|498|228|0|0|0|0|0|0|19679|59531|0
+Waibel Georg|6|6|0|0|0|0|0|0|1296|26|0
+Kazi Khaled Al-Zahid|2|1|0|0|0|0|0|0|351|0|0
+Andreas Platschek|386|325|0|0|0|0|0|0|108720|12788|0
+Astrid Spura|10|10|0|0|0|0|0|0|270|80|0
+Mandar Pitale|6|2|0|0|0|0|0|0|439|0|0
+Andrea Ruf|1|1|0|0|0|0|0|0|2|2|0
+Quirin Gylstorff|71|67|0|0|0|0|0|0|600|272|0
+Bernhard Mathias|4|4|0|0|0|0|0|0|86|86|0
+Siro Mugabi|29|25|0|0|0|0|0|0|27597|4518|0
+Nicholas Mc Guire|897|804|0|0|0|0|0|0|242192|5901|0
+Darren Hart|4|4|0|0|0|0|0|0|196|35|0
+Lukas Bulwahn|1|1|0|0|0|0|0|0|128|128|0
+Lucas Böhm|7|7|0|0|0|0|0|0|71|36|0
+Carsten Emde (Work)|3|3|0|0|0|0|0|0|414|355|0
+sqlite> .q
+andi@SHARK:~/working_git/SIL2LinuxMP/src/investigation/gitdm$ python3 merge_aliases.py -a SIL2LinuxMP_aliases
+defaultdict(<class 'list'>, {'Siro Mugabi': ['siro'], 'Carsten Emde': ['Carsten Emde (Work)'], 'Andreas Platschek': ['andi'], 'Georg Waibel': ['Waibel Georg']})
+Merging siro into Siro Mugabi
+('Siro Mugabi', 29, 25, 0, 0, 0, 0, 0, 0, 27597, 4518, 0)
+('siro', 1, 1, 0, 0, 0, 0, 0, 0, 149, 0, 0)
+Merging Carsten Emde (Work) into Carsten Emde
+('Carsten Emde', 3, 3, 0, 0, 0, 0, 0, 0, 618, 565, 0)
+('Carsten Emde (Work)', 3, 3, 0, 0, 0, 0, 0, 0, 414, 355, 0)
+Merging andi into Andreas Platschek
+('Andreas Platschek', 386, 325, 0, 0, 0, 0, 0, 0, 108720, 12788, 0)
+None
+Merging Waibel Georg into Georg Waibel
+('Georg Waibel', 3, 3, 0, 0, 0, 0, 0, 0, 243, 2, 0)
+('Waibel Georg', 6, 6, 0, 0, 0, 0, 0, 0, 1296, 26, 0)
+andi@SHARK:~/working_git/SIL2LinuxMP/src/investigation/gitdm$ sqlite3 commits.db 
+SQLite version 3.8.7.1 2014-10-29 13:59:56
+Enter ".help" for usage hints.
+sqlite> select * from developers;
+Carsten Emde|6|6|0|0|0|0|0|0|1032|920|0
+markus.kreidl|1|1|0|0|0|0|0|0|2604|0|0
+Ursula Braun|2|2|0|0|0|0|0|0|21|16|0
+Georg Waibel|9|9|0|0|0|0|0|0|1539|28|0
+Kotaro Hashimoto|37|32|0|0|0|0|0|0|1626|331|0
+Robert Bertossi|34|33|0|0|0|0|0|0|404|293|0
+Georg Schiesser|498|228|0|0|0|0|0|0|19679|59531|0
+Kazi Khaled Al-Zahid|2|1|0|0|0|0|0|0|351|0|0
+Andreas Platschek|386|325|0|0|0|0|0|0|108720|12788|0
+Astrid Spura|10|10|0|0|0|0|0|0|270|80|0
+Mandar Pitale|6|2|0|0|0|0|0|0|439|0|0
+Andrea Ruf|1|1|0|0|0|0|0|0|2|2|0
+Quirin Gylstorff|71|67|0|0|0|0|0|0|600|272|0
+Bernhard Mathias|4|4|0|0|0|0|0|0|86|86|0
+Siro Mugabi|30|26|0|0|0|0|0|0|27746|4518|0
+Nicholas Mc Guire|897|804|0|0|0|0|0|0|242192|5901|0
+Darren Hart|4|4|0|0|0|0|0|0|196|35|0
+Lukas Bulwahn|1|1|0|0|0|0|0|0|128|128|0
+Lucas Böhm|7|7|0|0|0|0|0|0|71|36|0
+
+	Still need to test this on the .db from the linux kernel...
+
+04.08.:
+
+In order to assing on affiliation (or multiple, including past affiliations)
+to every developer, we need a mapping of e-mail domains to companies. based on
+these, the developers can than be mapped to companies. As basis I used the
+domain-map file from the gitdm project (Jonathan Corbet, Greg
+Kroah-Hartman, et. al) and tried to fill in the missing data.
+
+The first version of the developer_company.py script only did the mapping for
+those domains it knew, and printed the domain of those it did not know.
+there were a little less than 320.000 commits were the domain of the authors
+e-mail was unkown, running this through sort and uniq -> these were about
+5300 (sub)domains.
+
+Now, we don't really care about the exact companies, but "only" about 
+grouping together (sub-)domains that belong together. Therefore I thought
+about running the sorted (unique) domains through an Levenshtein alogrithm
+and found those pairs with a small distance. This helped me to add more
+pairs to the mapping file, and get a rather good and fairly complete list.
+Examples for such pairs found by the levenshein algorithm were often blocks
+like:
+
+mit.edu alum.mit.edu
+mit.edu ll.mit.edu
+mit.edu mail.ustc.edu.cn
+mit.edu csail.mit.edu
+
+where it is kind of obvious that all of these belong to the MIT. both the
+domain map as well as the script are checked and.

@@ -1,0 +1,113 @@
+Filesystems:
+	Was fuzzed solely on Threadripper
+
+	syzkaller_version: commit 1a381291a38fbca36a7fd1ca142e4cee7794e3b1
+	syzkaller_config: filesystems/syzkaller_config_template
+
+	kernel_version: v4.4
+	kernel_config: filesystems/kernel_config
+
+	qemu_version: QEMU emulator version 2.1.2 (Debian 1:2.1+dfsg-12+deb8u6), Copyright (c) 2003-2008 Fabrice Bellard
+
+	notes: reproducer turned off to have more comparable fuzztimes
+
+	Experiments:
+		6h_4.4_norepro
+		20h_4.4_norepro
+
+	No detailed bug assessment (yet), since that would destory our calibration step and experiment in the whole
+
+
+
+xPAD:
+	Was fuzzed on Alpaca and Threadripper
+
+	kernel_version: intel-4.9.56-rt37 (with some patches)
+	kernel_config xpad/kernel_config
+
+	image: debian-wheezy (ext4)
+
+	Threadripper:
+
+		syzkaller_version: commit 1a381291a38fbca36a7fd1ca142e4cee7794e3b1
+		syzkaller_config: xpad/threadripper_syzkaller_config
+
+		qemu_version: QEMU emulator version 2.1.2 (Debian 1:2.1+dfsg-12+deb8u6), Copyright (c) 2003-2008 Fabrice Bellard
+
+		fuzz_time: unknown but > 5 days
+
+		notes: reproducer turned off, because it seemed to 'hang' for unreasonable time sometimes
+
+		findings:
+			- unregister_netdevice: waiting for DEV to become free
+				relevance: unknown
+				reproducable: unknown
+
+			- INFO: task hung in __rt_mutex_slowlock
+				relevance: unknown
+				reproducable: probably not (in reasonable time)
+
+			- lost connection to test machine
+				relevance: irrelevant
+				reproducable: unknown
+
+			- general protection fault in assoc_array_apply_edit
+				relevance: unknown
+				reproducable: no
+
+			- KASAN: stack-out-of-bounds Read in unwind_get_return_address
+				relevance: unknown
+				reproducable: reproducer found, but is not functional ???
+
+			- KASAN: use-after-free Read in disk_unblock_events
+				relevance: unknown
+				reproducable: unknown
+
+			- no output from test machine
+				relevance: irrelevant
+				reproducable: unknown
+
+			- WARNING in swake_up_all_locked
+				relevance: unknown
+				reproducable: yes
+				status: reported
+
+
+	Alpaca:
+		syzkaller_version: commit 7a88b14122b5b70ed04bcd75932f411256e1662b
+		syzkaller_config: xpad/alpaca_syzkaller_config
+
+		qemu_version: QEMU emulator version 2.11.1(Debian 1:2.11+dfsg-1ubuntu7.7), Copyright (c) 2003-2017 Fabrice Bellard and the QEMU Project developers
+
+		fuzz_time: unknown but > 7 days
+
+		findings:
+			- lost connection to test machine
+				relevance: irrelevant
+				reproducable: probably not
+
+			- INFO: task hung in __blkdev_put
+				relevance: unknown
+				reproducable: probably not
+
+			- WARNING in rt_mutex_slowlock_locked
+				relevance: unknown
+				reproducable: probably not
+
+			- no output from test machine
+				relevance: irrelevant
+				reproducable: probably not
+
+			- WARNING in swake_up_all_locked
+				relevance: unknown
+				status: reported
+				reproducable: yes
+
+			- KASAN: stack-out-of-bounds Read in xfrm_state_find
+				relevance: relevant
+				status: fixed
+				reproducable: yes
+
+			- INFO: task hung in __rt_mutex_slowlock
+				relevance: unknown
+				reproducable: syzkaller reproducer found, but doesn't work

@@ -1,0 +1,145 @@
+SPI technology specific initial stepper specific configuration config
+
+Author: Lucas Boehm
+Review: 
+Date: 28.06.2017
+Expires: 
+Keywords: HAZOP, input document, 
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 Ed 2 7.3 / 7.4
+QA: review
+Tracking: GIT
+Format: ascii text
+
+references: 
+ST AN4144 Application note: Voltage mode control operation and parameter optimization
+doc/literature/datasheets/ST_L6470_stepper_driver/Application_notes
+
+ST L6470 Datasheet
+doc/literature/datasheets/ST_L6470_stepper_driver/
+
+
+Initial specific stepper motor config of L6470H:
+This specific stepper motor configuration stepper motor specific and in context of 
+the Coliminder.
+
+
+--------------------------------------------------------------------------------
+Programmable speed profiles register:
+ACC, DEC, MAX_SPEED and MIN_SPEED
+
+Possible speed profile defining independently of acceleration, deceleration, 
+max and min speed values by the ACC, DEC, MAX_SPEED and MIN_SPEED registers.
+These function / registers are not safety related if the max delivery rate of the 
+peristaltic stepper pump are below the critical delivery rate threshold. The critical threshold
+is the delivery rate which could lead to an "bubble building event". Bubbles kill enzyme.
+
+
+--------------------------------------------------------------------------------
+STEP_MODE = Step width configuration register contains following functions:
+
+8bit register:
+
+   7		   6-4		3	  2-1
+SYNC_EN		SYNC_SEL	0	STEP_SEL
+
+	#STEP Selection->STEP_SEL
+		These bits selects the output steps width from full step to 1/128 microsteps
+
+	#SYNC_SEL and SYNC_EN
+		Possible to put a synchronization step-clock signal on GPIO pin when the 
+		SYNC_EN bit is set high. The output is according to a SYNC_SEL and STEP_SEL
+		parameter combination
+*Note: The Coliminder prototype does not use the SYNC function
+
+	*Note: SAC SPIS_2001 Configuration of pump motors restricted to full steps. 
+
+
+	
+--------------------------------------------------------------------------------
+FS_SPD = Full speed threshold register:
+This register contains the threshold, when the current motor speed exceeds this, 
+the step mode is automatically switched to full-step.
+
+*Note: Not considered due SAC SPIS_2001 Configuration of pump motors restricted to full steps.
+
+
+--------------------------------------------------------------------------------
+Programmable torque profiles register:
+KVAL_HOLD, KVAL_RUN, KVAL_ACC, KAV_DEC
+
+The L6470 controls the phase current applying a sinusoidal voltage to motor windings.
+The current of the phase is not directly controlled. The amplitude of the current depends on
+the used motor with its characteristics and with the characteristics of the loaded torgue and speed.
+The Sinewave amplitude is proportional to the motor supply voltage multiplied by a coefficient "KVAL" . 
+KVAL ranges from 0 to 100% -> Vout = Vs * KVAl
+
+Possible torque profile defining independently of acceleration, deceleration, 
+hold and continually speed values by the KVAL_HOLD, KVAL_RUN, KVAL_ACC, KAV_DEC registers.
+
+*Note: 
+
+
+
+--------------------------------------------------------------------------------
+BEMF compensation:
+FN_SLP_ACC, FN_SLP_DEC, INT_SPEED, ST_SLP, K_THERM
+
+Using the speed information, a compensation curve is added to the amplitude of the voltage
+waveform applied to the motor winding in order to compensate the BEMF variations during
+acceleration and deceleration.
+The BEMF is used for 
+	*low speed optimization 
+	*back electromotive force value 
+	*motor supply voltage variation
+	*windings resistance variation 
+
+*Note: 
+ 
+--------------------------------------------------------------------------------
+OCD_TH: Overcurrent detection threshold register:
+
+Through the OCD_TH register the overcurrent threshold value is set:
+
+4 bit register:
+
+0000 375mA
+1111 6A 
+
+
+--------------------------------------------------------------------------------
+STALL_TH: Stall detection threshold register
+
+Through the STALL_TH register the stall threshold value is set:
+
+6 bit register:
+
+0000 31.25mA
+1111 4A 
+
+
+
+--------------------------------------------------------------------------------
+MAX_SPEED: maximum speed limit
+
+ speed profile maximum speed expressed in step/tick (format unsigned fixed point 0.18).
+In order to convert it in step/s, the following formula can be used:
+
+step/s = MAX_SPEED * 2-¹⁸ / 250ns
+
+where MAX_SPEED is the integer number stored in the register and tick is 250 ns.
+Range is from 15.25 to 15610 step/s with a resolution of 15.25 step/s.
+
+--------------------------------------------------------------------------------
+MIN_SPEED: minimum speed limit
+
+ speed profile minimum speed expressed in step/tick (format unsigned fixed point 0.18).
+In order to convert it in step/s, the following formula can be used:
+
+step/s = MAX_SPEED * 2-²⁴ / 250ns
+
+where MAX_SPEED is the integer number stored in the register and tick is 250 ns.
+Range is from 0 to 976.3 step/s with a resolution of 0.238 step/s.
+
+

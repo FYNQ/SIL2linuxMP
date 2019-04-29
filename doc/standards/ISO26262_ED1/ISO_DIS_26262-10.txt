@@ -1,0 +1,129 @@
+ ISO 26262 safety requirements development (note part 10 is informative)
+  26262-10 Figure 9 and 10 are really nice a clear expressions of safety flow
+   and requirements development !
+TODO: amend requirements development session.
+ Section 8 of 26262-10 is a nice summary of the safety work flow AND a nice
+  description of where it seperates from the functional work flow - BUT for
+  a generic component this difference actually does NOT exist.
+TODO: add this non-difference as a key characteristic of a generic component
+      in combination with the BH-safety concept ! (see p13)
+ 8.1.3.1 General
+  Three types of confirmation measures are defined within ISO26262 to
+   corroborate the achievement of functional safety of the item. These are:
+   * The functional safety audit, which confirms the correct execution of 
+     the functional safety processes.
+   * The functional safety assessment, which confirms the steps taken to 
+     design, develop and execute a product design to ensure that the item 
+     achieves functional safety.
+   * Confirmation reviews, which confirm that key work products in the 
+     development cycle have achieved the goals for these work products 
+     (content, coverage, accuracy, completeness, correctness, etc.).
+ NOTE that terminology is not quite in sync with other definiiotns of Audit, 
+      Asessment and review.
+  8.2 Qualification and Authority
+   Table 1 on p14 - no more to say to this !
+  9 Understanding of Safety Case
+   9.1
+BUG(p16) the elements cant be requirements,argument,evidence but MUST be claim
+      argument evidence - the requirements them selves are a part of the objects
+      that is being argued by evidence thus they are a claim (suitability
+      completenes,etc.) and not a "given" reliable object to base work on.
+   Safety Case problems:
+   * It is possible to present many pages of supporting evidence without clearly explaining how this evidence relates to the safety objectives. 
+   * arguments without evidence are unfounded
+   * evidence with an argument connecting it to an objective is unrelated and therefor useless.
+ 9.2 Safety Case argument types
+  Product argument:
+  "A safety argument that argues safety through direct appeal to features 
+   of the implemented product (e.g. the behaviour of a timing watchdog) is
+   often termed a product argument."
+  Process argument:
+  "A safety argument that argues safety through appeal to features of the
+   development and assessment process (e.g. the design notation adopted) 
+   is often termed a process argument."
+BUG: 26262 does not list context arguments !
+  Context argument:
+   A safety argumetn that argues safety through the response capabilities of 
+   a specified context (e.g. fire-extinguishers and peoples ability to deploy 
+   them to delay fire)
+  9.3 Safety case development life-cycle
+   Iterative safety case - the outer V (p17)
+   "For example, 
+    * a preliminary safety case report can be produced after the definition and the review of the system requirements specification; 
+    * an interim safety case report can be produced after the initial system design and preliminary validation activities; 
+    * and a preoperational safety case report can be produced just prior to in-service use, including implementation-based evidence of the satisfaction of the system requirements."
+  9.4 Safety Case Maintenance
+  Operational issues:
+   * Monitoring fo field (performance) evidence
+   * assessment of the validity of assumptions (and evidence)
+   * szstem of response (part of CM Change management)
+BUG: no mention of layered safety case
+   a unlayered safety case is not maintainable !
+   * layering - high-level decomposition
+   * structuring - e.g. GSN - low-level decomposition
+  9.5 Safety case review and acceptance
+   * safety cases ARE subjective
+   * bz INDEPENDANT review and mutual agreement the impact of subjectivity can
+     be reduced (a bit...)
+   * safety case arguments that are inductive are weak
+   * pure proceduaral safety case arguments are generally also weak
+   * product safety arguments are generally seen as mandatory
+   NOTE: TueV Rheinlands "requirement" for extensive testing in SIL2LInux !
+         see e-mail from kemp 
+TODO: check date and drop mails into repository.
+   10 Safety elements out of context development (aka generic elements)
+    10.1 SEooC
+     Def: "A Safety Element out of Context (SEooC) is a safety element for 
+           which an item does not exist at the time of the development. A 
+           SEooC can either be a subsystem, a software component, or a 
+           hardware component."
+     Flow:
+      ASIL Capability (Claim)
+       -> functional safety concept
+          (based on assumed requirements -> Use-case !)
+        -> technical safety concept
+         -> system design (constraints ! SACs)
+          -> HW (safety) requirements/SW safety requirements
+     This is a highly iterative model with the goal of ultimately
+      reaching a consistent flow justifying the top level ASIL claim
+     NOTE on figure 12 - the idea that a SEooC does NOT have a hazard analysis
+          is wrong - it does not necessarily have a system hazard analysis (e.g
+          if its a specific function like a library) but it does have a hazard
+          analysis that generate
+          * functional safety requirements (including SACs)
+          * technical safety requirements (including constraints)
+          * imposes system level design requirements !
+TODO: Use-case argument - extended model as use-case concept
+TODO: add the concept of "status" of requirements to requirements development !
+      status: "assumed" to be changed to "accepted" in the concrete usage case
+      with other words NO VALIDATION on SEooC ! verification proceds as usual.
+   10.3 Use cases
+    shift of DLC/SLC phases possible
+   10.4 USe of SEooC in item development
+    "Requirements of the SEooC in the status "assumed" are confirmed during
+     item development. If a subsystem is the SEooC, with a lifecycle as 
+     depicted in Figure 12, the verification report at the system level, can
+     show that the technical safety concept formulated out of context is 
+     consistent with the functional safety concept and with the preliminary 
+     architectural design, respectively. Once this is done, the argument of 
+     using the SEooC in a specific item is fulfilled."
+    NOTE:that if the element design is aware of the SEooC from the very start
+         then this "suitable match" can be achieved with relative ease 
+TODO: merge into DRM/Use-Case model description !
+   Example - sliding door
+   Context adjustment:
+    The controlabilitz category might be lowered from C2 to C1 by including
+     an accustic alarm
+    The exposure could be reduced from E3 to E2 by an accustic indicator 
+     allerting the driver of the seat-belt of passangers not being closed
+    The severity of the event "falling out of vehicle" can not be changed
+     in this example.
+   As avoidance shall have higher precedence than tollerance, the strategy to
+    reduce exopsure and severity respectively increase controlability should
+    be the prefered strategie.
+   Structural adjustment (architecture)
+    Asil de-composition: ASIL C - ASIL(B)+ASIL(A)
+   This is essential for a generic component like an OS being treated as a
+    SEooC as this only makes sense if the ASIL can be adjusted to the SEooC
+    Claim level.
+   (part 10 first reading completed) 

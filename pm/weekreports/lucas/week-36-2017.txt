@@ -1,0 +1,74 @@
+4.9 5h
+	working adapter pcb....size (length, width..),
+	want to use vwm measurment cell pcb but only works with 5V logic IO
+	so level shifter is required.
+	The idea is to use MC74VHC1GT125 and supply with 5V
+	the logic io of that buffer ic are TTL and therefore 
+	min H-Level Input is 1.4V
+	max L-level input is 0.8V 
+	so it can be used for our purpose. Other buffer like 74LVC1G125DCK (which was my first choose one)
+	are not compatible because the levels are not for 3v3
+	min H-Level Input is 0.8V x 5V = 4V
+	max L-level input is 0.3V x 5V = 1.5V
+	The stepper driver are connected on spi0 on rpi and the adc for levelsensor are
+	on spi1. 
+
+5.9 10h
+	add port expander mcp23s17 on spi1 (same as adc) for further options...(heaterm circulation pump..)
+	need to check if the port expander can handle 5v signals with 3v3 supply.
+	high side driver ITS716 (on measurement cell module) can handle 3v3 logic
+		min H-Level Input is 2.5V
+		max L-level input is 1V 
+	levelsensor led sw is build up with FET BF170 need to check if can handle 3v3 input
+	mmbf170 has an on voltage Gate Threshold Voltage max 3V-> need level shift.
+	inet down a1 and drei.at......mess if you need datasheets..
+	Need workaround to get more spi cip select for "non-safe spi" 
+	idea to use 3 to 8 line decoder 74hc238.
+	led drier TLC5916 control possible with nly one cs ?? needs further investigation
+	looking on vwm source code of current uC Arduinos
+
+6.9 9h	
+	3h testing spi1 on raspberry with saleae logic analyzer. online are diffrent pin outs for
+	 rpi spi1 chipselect pins. correct is: 
+ 	 MOSI 	P1-38 	GPIO20 	SPI1_MOSI
+	 MISO 	P1-35 	GPIO19 	SPI1_MISO
+	 SCLK 	P1-40 	GPIO21 	SPI1_SCLK
+ 	 CE0 	P1-12 	GPIO18 	SPI1_CE0_N
+	 CE1 	P1-11 	GPIO17 	SPI1_CE1_N
+	 CE2 	P1-36 	GPIO16 	SPI1_CE2_N 
+	
+	python test spi1:
+	
+	import spidev
+	import time
+	spi = spidev.SpiDev()
+	spi.open(1, 2)
+	time.sleep(0.8)
+	resp = spi.xfer2([0xAA])
+	time.sleep(0.5)
+	resp = spi.xfer2([0xAB])
+	resp = spi.xfer2([0xAB])
+	spi.close()
+
+
+
+	adapter pcb schematics:
+	Add DAC AD5681R (Vlogic) fpr controlling circulation pump (maxon servo controller 36/3 EC)
+	change levelshifter/ divider from ic to r and zener.
+	working through erc (error checker) failure. 
+	No idea how TLC5916 can be controlled via spi. seems that this is not an "standard spi"
+	its an own bitbang stupid protocol/bus.....
+	rm planed uart and use gpios for led driver
+	create new device ad6581 in eagle lib
+	
+7.9 8h
+	1h review patches on mailinglist
+	7h adapter pcb schematics:
+		review and restructure sheets into connectors, supply and logic
+		tests with rpi gpio with python-dev lib and logic analyzer
+			need to add pinmapping
+	TODO description for markus kreidl to get info about interfaces to current vwm boards.
+		
+
+
+8.9 Holiday	

@@ -1,0 +1,79 @@
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp/n/ncc-2.8/doc$ cd
+georg@tunix:~$ date
+Thu Feb 11 13:58:58 CET 2016
+georg@tunix:~$ "
+> dont understand ncc fargs example yet
+> gestern: uname-example, more ncc investigation
+>
+> georg@tunix:~/projects.osadl.org/linux$
+> ## master -> 'origin/linux-4.1.y
+> make x86_64_defconfig
+> make -j9 vmlinux
+> bzImage
+> qemu-system-x86_64 -kernel arch/x86/boot/bzImage
+> https://github.com/aweeraman/debian-ncc
+>
+> georg@tunix:~/projects.osadl.org/linux$ git clean -f -d -x && git clean -n -d -x && make x86_64_defconfig && make CC='nccgen -ncfabs -ncgcc -ncld' init/
+>
+> http://www.yonch.com/tech/linux-kernel-3-x-call-graphs-with-ncc-2-8
+>
+> georg@tunix:~/projects.osadl.org/linux$ git clean -f -d -x && git clean -n -d -x && make x86_64_defconfig && make CC='/home/georg/projects.osadl.org/ncc-2.8/objdir/ncc -ncfabs -ncgcc -ncld' init/
+>
+> sed -e 's/CONFIG_ENABLE_MUST_CHECK=y/CONFIG_ENABLE_MUST_CHECK=n/' -i .config
+> -D__CHECKER__
+> -D__NCC__
+>
+>
+>
+> georg@tunix:~/projects.osadl.org/linux$ git clean -fdx && git clean -ndx && make x86_64_defconfig && make CC='/home/georg/projects.osadl.org/ncc/objdir/ncc -ncfabs -ncgcc -ncld' bzImage && find -name '*.nccout' -empty -delete
+>
+> root@SIL4DB6:/home/sil4# vi linux-4.1.5-DIFF
+>
+> Thu Feb 11 18:41:32 CET 2016 ## ncc doesnt like struct { int a[(123)]; }
+> same problem with const from enum
+> also, doenst like int A[123 + 1];
+> while true; do echo -ne '\x07'; sleep 1; done
+> RCU_INIT_POINTER(nf_nat_irc_hook, help);
+> -ncquiet
+> ln -s ncc nccld
+> hm, nccld code isnt very nice. afaict it's just a ld wrapper PLUS combining
+> corresponding nccout-files PLUS hardcoded nccstrip.py script
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ ./ncc-extract.py </home/georg/projects.osadl.org/linux/all.nccout | LC_ALL=C sort | uniq >/home/georg/projects.osadl.org/linux/NCCDB
+ERROR1 line 9587311: F: _bin2bcd()
+ERROR1 line 12460361: F: __fswab32()
+ERROR1 line 15409348: F: __fswab32()
+ERROR1 line 16002200: F: ____ilog2_NaN()
+ERROR1 line 16002201: F: __ilog2_u32()
+ERROR1 line 16002202: F: __ilog2_u64()
+ERROR1 line 16002203: F: __rounddown_pow_of_two()
+ERROR1 line 17085045: F: __fswab16()
+ERROR1 line 17103708: F: __fswab16()
+ERROR1 line 17125693: F: __fswab16()
+ERROR1 line 17623475: F: __fswab32()
+ERROR1 line 17623476: F: __fswab16()
+ERROR1 line 18535187: F: __fswab16()
+ERROR1 line 18614605: F: __fswab16()
+ERROR1 line 18918266: F: __fswab16()
+ERROR1 line 18998131: F: __fswab16()
+ERROR1 line 19383165: F: __fswab16()
+ERROR1 line 19677025: F: __fswab16()
+ERROR1 line 21944991: F: __fswab32()
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$
+
+
+Fri Feb 12 03:37:17 CET 2016
+was looking for ncc alternatives:
+http://www.gson.org/egypt/egypt.html
+http://www.gson.org/egypt/
+http://www.gnu.org/software/cflow/manual/cflow.html
+http://stackoverflow.com/questions/697817/how-to-make-gcc-spit-out-a-mapping-from-flow-graphs-to-source-code-line-numbers
+http://valgrind.org/docs/manual/cl-manual.html
+http://www.coverity.com/products/
+http://stackoverflow.com/questions/2873/choosing-a-static-code-analysis-tool
+https://en.wikipedia.org/wiki/Sparse
+https://en.wikipedia.org/wiki/List_of_tools_for_static_code_analysis
+http://clang-analyzer.llvm.org/
+http://git.kernel.org/cgit/devel/sparse/sparse.git
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/asdfasdfasdff$ ## gcc -fdump-rtl-expand, gcc -E

@@ -1,0 +1,201 @@
+Thu Sep  3 14:56:37 CEST 2015
+
+1 5/6 + auch vom teil 2 kap 6 + teil 3 kap 5+6, die dann sw betreffen
+teil 7 b11 b12 projekt management
+c 2 11 traceability
+c 5 24 configuration management
+zusaätzlich referenz auf iso9001
+siehe pm/docs/iso9001
+das sind die sachen, die mich betreffen
+daraus meine anforderungen ableiten, damit ich den CM machen kann.
+
+IDEA: am schluss reverse: cm rules, ... -> objective
+
+start 1 kap 5:
+primär objectives
+
+521 the docuemnt structure shall be adequate for the lifecycle phases
+the repo is organized in lifecycle phases
+
+ALARP prinzip (restrisiko des systems)
+aus mapping bekommt man den minimalen satz, dann zusätzliche sachen -> ALARP
+
+3 -> 7.3.2.3 -> warum wir diese skript schreiben
+RATIONALE: recurring efforts -> loss of rigour -> fehleranfällig
+
+522 -> periodic reporting
+weekly team meeting, monthly reports
+
+cm: info konsiszent, traceability
+mgmt: beitrag zur vermeidung von systematischen fehlern
+
+CM report -> das ist mein beitrag als CM dazu (zu 522)
+
+cm ist ein teil von functional safety
+welche docs vom cm prozess sind fuer das ueberprüfen
+=> periodic cm reporting
+=> cm report posten, oder einchecken
+
+cm report muss es geben!
+und sie muessen eingecheckt sein
+
+doku besteht aus plans+records
+CMP muss es geben, ist aber nicht meine verantworung
+record: zeigen, dass plan auch umgesetz wurde
+
+523 betrifft mich nicht, es gibt keine zusätzlichen req, die dadurch entstehen.
+
+524
+documentation managemant plan + bugzilla
+siehe teil 3 7.8
+weitgehenst im cmp abgebildet
+aus 7.4 ergibt sich die doku der T1 tools
+
+525 organization des repo, dass das auffinden der info vernünftig möglich ist.
+525 auch backup strategie
++ sha1 collision probability
+versionsnummern (ohne git) wären zb zu schwach -- mit git koennen wier es eindeutig zuordnen
+ausserdem: git enthält die komplette history: wir könnnen also auch alle alten version durchschauen
+deshalb ist auch der workflow so wichtig: das mit der git history ist ein hauptpunkt für 525
+
+
+526: inhalt der dokus betrifft mich nicht -> QA (ausser eben CM doks, zb CMP)
+
+suit the purpose for which it is intended;
+^-> inhalt macht andi, aber bzgl CM gibts die dokumenten structure
+
+be accessible and maintainable.
+
+accesability: betrifft life-time des produktes: zb in 10 jahren noch zugänglich -> git tool ist opensource, gute entwicklungsumgebung
+main: tooling von git -> tags, history, git features
+
+begriffe? "gehen halbwegs aus dem standard hervor"
+
+jedes mal, wenn ich was zu einem punkt was dazu schreibe, sollte es auch wieder bei den selection criteria vom git wieder auftauchen.
+
+
+527: html overlay, structure
+reqsonable names betrifft mich nicht, ist qa problem
+duplicate files?
+
+grenze zw qa und cm:
+CM dass header drinenn ist
+QA dasss der header passt
+
+muessen wir uns ausmachen, header aber eher CM
+
+TEMPLATES sind vorhanden, sind indiziert und im git
+
+528: kein requirement, sondern eher eine note
+
+529: erfüllt über die working instructions und CM prozess
+zb dok update ohne doc-ctrl update
+
+5.2.10: cm betrag: overlay + location of docs
+docs in src, und nicht binary
+und git verwenden
+binary png nicht durchsuchbar? 
+
+5.2.11 All relevant documents shall be revised, amended, reviewed and approved under an
+appropriate document control scheme
+
+viel QA
+CM: header, doc-ctrl table
+CM evt: angegebene status info überprüfen, ob es zb ein gültiger string ist
+script wäre evt machbar, ich finde aber eher schwierig
+ich stelle als CM mit git eine eindeutige SHA1 zur verfügung, die verwendet werden kann.
+
+note: evt von git was dazuschreiben, pdflatex ist irrelevant hier.
+
+Thu Sep  3 16:19:28 CEST 2015
+TODO gibts ein ähnliches dokument, damit ich weiss , wie mein maapping auszuschauen hat?
+
+623: ist klar, dass wir das mit git + gitolite + ssh regeln
+aber was genau soll ich zu dem punkt dazuschreiben.
+
+pre-existing sw components: betrifft hier nicht, nur die neuen komponenten
+für die neuen sachen
+
+punkt1) auch die ganze sw managen wir auf src ebene, nicht binaries
+somit git für src die gleichen punkte wie für doc, nur andere header
+finale binaries? werden wir hier sprizen
+
+wo kommt der workflow dazu? teil 1 punkt 6.2.irgenwas (2 od 3) 6.2.3
+teil-strategie: CM prozess, data integrity, 
+
+SSH: siehe -1 1.2 k+l (unauthorized, etc...)
+
+61508 geht nicht von malicious engineer aus, würde keinen sinn machen
+
+
+mapping ist eigentlich nur unser DING, fertigmachen und einchecken
+dann, ein review vom CMP
+
+siehe zb:
+guest@rt19:~/SIL2LinuxMP/doc/investigation/TIP_Task3/Mapping/IEC_61508-1_tracking$ vi 61508-1_Ed2_Management_of_Functional_Safety
+
+so, dass man dann die complience route hat
+zb was haben wir für 5.2.10 gemacht?
+
+kann cm rules referenziern
+
+MAPPING dient nur als evidence, dass ich mir die CM-sachen durchgedacht habe
+
+files: TIP_Task3/CM-Mapping + index.html
+
+This mapping document describes the interpretation of the 61508 standard from the perspective of the CM.
+That is, what is relevant for the CM? How do we handle it? What steps do we take to ensure this and that?
+Relevant documents are the standard itself, CM-Rules and CMP.
+Later, using this mapping, I shall provide a review of the CMP document.
+
+Thu Sep  3 17:00:53 CEST 2015
+rmtoo: siehe andi/osgn selection docs ??
+netlink: libnl? static vs standalone, fertigbasteln
+persistent vs debootstrap: eher ISO
+gfx
+logo? nur, obs was gleich schaut. koennten wir für docs und slides verwenden.
+bosch http? siehe carsten tarball
+bugtracker: mit carsten abreden, wo wir den am besten hingeben, fürs SIL selber
+muessen wir wo dazuschmeissen, evt mailman, oder www.osadl
+
+
+
+Thu Sep  3 17:48:53 CEST 2015
+
+rmtoo selection criteeria
+req, die man abdecken woll: teil 5 doc, cm req (unique identifieer, ...)
+was die req selber anbelangt: 7.2, 7.3, ..., 7.5
+teil 3 7.2 sw req
+req für req selber: teil 3, 7.2 und teil 1 7.3 7.4 ca, (eher 7.5 glaub ich)
+vlgl osgn: hier nicht selection, sondern selection criteria!
+
+hier: was muss rmtoo koennen, und wie testen wir das
+vgl: ATC distribution (nur bei rmtoo viel weniger)
+
+eigentlicher prozess: teil 3 7.4
+T1 tool offline tools, teil 4 3.2.11 +-1
+
+7.4.4 vom teil 3:
+19 clauses
+T1 tool: normativ nur ca 7 clauses gefordert
+
+bzgl ATC: siehe ATC tools
+
+guest@rt19:~/SIL2LinuxMP/src/investigation/ogsn/examples/first_shots$ vi T2tool_complicance.gsn 
+T1 tool würde da auch hineinpassen
+
+somit kann ich 7.4.2 für rmtoo ignorieren
+bleiben nur mehr 6 clauses
+
+TODO rmtoo auf die LIVEDVD schmeissen
+
+rmtoo debian6 packet nicht wirklich notwendig, ist nur .py
+
+wenn ich meine requirements hab, direkt mitn rmtoo umsetzten.
+und dann evt dann dem author vom rmtoo informieren
+
+eher lockdep compliance anschaun, bzw ATC tools
+
+guest@rt19:~/SIL2LinuxMP/pm/working_instructions$ vi cm_rules.tex 
+guest@rt19:~/SIL2LinuxMP$ vi MAPPING
+guest@rt19:~/SIL2LinuxMP/pm/pm_docs/ATC_Tools$ evince ATCT.pdf 

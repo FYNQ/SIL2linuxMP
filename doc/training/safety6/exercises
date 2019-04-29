@@ -1,0 +1,379 @@
+
+
+\subsection{Example 1: dealing with 7.4.2.13 f)}
+
+This is a somewhat lengthy example even if the clause at hand might seem
+simple - the point to observe is that the goal is a complete and consistent
+treatment so it is essential to integrate/colaps requirements that have a
+strong overlapping and this can be achieved by a systematic interpretation
+and mapping approach - as we will see in this example interpretaton/mapping
+can also result in a need to iterate - essentially we will finally merege
+7.5.2.13 f) back into related clauses of 7.4.2.13 - but in a structured 
+manner allowing to understand the rational behind the finall mapping.
+
+\emph{Where the software element provides functions which are are not
+      required in the safety related system, then evidence shall be provided
+      that the unwanted functions will not prevent the E/E/PE system from 
+      meeting its safety requirements.} [61508-3 7.4.2.13 f)]
+
+The process is basically:
+\begin{enumerate}
+ \item Interpretation
+ \item Strategy
+ \item Mapping 
+\end{enumerate}
+
+ As 61508-1 Ed  7.1.1.4 states \emph{... however, is an essential and vital
+part of development...}
+
+textbf{Interpretation:}\\
+
+ This refers to intended functions in the software element that are not used
+ in the specific system. This does not apply to dead code (e.g. defensive 
+ programing sections not reachable by testing or exception handling). All of
+ the unused code elemens were part of the initial
+ requirements/design/implementation for the element in quesiton
+
+\textbf{Strategy:}\\
+
+ Clause 7.4.2.13 f lists (as suggestion) the following methods:
+
+\begin{itemize}
+ \item removing the functions from the build;
+  \begin{itemize}
+   \item 1) removal by code modification - not suggested as this would then
+            invalidate available design and verification data.
+   \item 2) removal by change of available configuration parameter (e.g.
+            build time cofniguration switch) - suggested provided the build
+            /configuration switch is included in the usual testing
+            procedures of the element.
+  \end{itemize}
+ \item disabling the functions;
+  \begin{itemize}
+   \item 1) asame as 2) above
+   \item 2) disabling by interposing of aditional code at pre-defined
+            interfaces (e.g. LD_PRELOAD or LD_AUDIT see info ld.so
+  \end{itemize}
+ \item appropriate system architecture (e.g. 
+  \begin{itemize}
+   \item 1) partitioning: only effective if the entirety of a element is unused
+                       and is placed in a partition so that it can not 
+                       adversely affect other elements - e.g. the SIL0 
+                       container in SIL2LinuxMP.
+                       Not applicable to unused functions within a single
+                       library or software module.
+   \item 2) wrappers: effective if interfaces for interposing wrappers are
+                   designed into the element and the interface is 
+                   available/documented e.g.  LD_PRELOAD in glibc.
+                   see 61508-3 C.2 Fault detection
+   \item 3) diversity: Not clear how this is to cover unintended functions - a
+                    possible interpretation would be to have two elements
+                    that provide a common set of functions and some unused
+                    functions beyond those - if this 2oo2 software arch were
+                    now used for the common functions and the eements are
+                    diverse then it could be assumed that the unintended
+                    effects are not the same and the could provide protection
+                    against the same.
+   \item 4) checking the credibility of outputs: This would be some implicit
+                  form of diversity (?) combined with some interface
+                  wrappers. see 61508-3 C.2 Fault detection, C.3 3b
+  \end{itemize}
+ \item extensive testing: Unless statistically significant test-times or
+       number of demands could be achieved. This probably is only resonable
+       if pre-existing test-data is also avaialble or a large user base can
+       be shown with appropriate recording (probability of discovery)
+       e.g. Debian BTS with an conservative estimate of the user-base.
+\end{itemize}
+
+\textbf{Mapping:}\\
+
+ In this case the mapping is not so streight forward. Why not ?
+\begin{itemize}
+ \item 7.4.2.13 f) does not provide any direct references to methods or
+       clauses that need to be addresssed.
+ \item 7.4.2.13 f) NOTE lists a set of possible mitigations but none of
+       thsese are actually listed/described methods in 61508-7.
+ \item The wording ia problematic as it says evidence of not affecting the
+       safety functions - but evidence it self is not well defined even less
+       so with assessing that an element does not have some undesired
+       effect.
+\end{itemize}
+
+ The first thing to do here is to check what methods/mitigations listed here
+ are noted/listed in the references and which thus can be attributed some
+ specific properties in the context of Annex C. So evaluation of methods with 
+ respect to contributions they provide:
+
+
+\begin{itemize}
+ \item wrappers:\\
+  \begin{itemize}
+   \item "Good programming practice (7.4.4.13)" - from C.2.6.2 Coding standards
+   \item "Verifiability and testability" - from C.2.6.2 Coding standards
+  \end{itemize}
+\end{itemize}
+
+
+ This is quite obviously not a satisfactory solution to the needs mandated
+in 7.4.2.13 f) so additional methods need to be slected. Any such selection
+though should be built from the ground up on a rational and a first
+approximation of getting a resonable complete and ocnsitent mitigation is to 
+provide a mapping. Now the direct mapping (direct reference of clauses
+and/or methods) did not work too well here, so the broader topic needs to
+be approached. This broader topic here is non-interference - which points 
+to Annex F "Techniques for achieving non-interference between software
+elements on a single computer", specifically applied to unused fucntions.
+
+ Note that this is not directly the context that Annex F was targeting so its
+not a 1:1 use of Annex-F but its about the closest reference that we have
+available.
+
+\textbf{61508-3 Annex F}
+
+"This annex sets out some techniques which can be used to achieve
+non-interference (between elements of differing systematic capability,
+between elements which are designed to achieve or contribute to the same
+safety function, or between software contributing to a safety function and
+non-safety related software on the same computer)."
+
+ The problem at hand is "demonstration of non-interference of unused
+functions" - but this effectively is the same as demonstration of
+non-interference between safety and non-safety functions - so its about
+safety functions and non-safety functions co-located. 
+
+DEF: "independence of execution":\\
+ \emph{NOTE The term "independence of execution" means that elements will
+not adversely interfere with each other's execution behaviour such that a
+dangerous failure would occur. It is used to distinguish other aspects of
+independence which may be required between elements, in particular
+diversity, to meet other requirements of the standard.}
+
+DEF: spatial indepedence:\\
+\emph{Spatial: the data used by a one element shall not be changed by a
+another element. In particular, it shall not be changed by a non-safety
+related element.} $[$61508-3 Annex F.2$]$
+
+ As the elements are not in use the only way this can happen is that the
+element is activated unintentionally. So for spatial independence of data
+with respect to unused functions it "reduces" to "demonstration of no
+unintended activation". So how can a function be activated unintentionally ?
+
+\begin{itemize}
+ \item It is actually being called by a safety related element and this is
+       not expected (error in analysis, bug in code or bug in tools)
+ \item It is not actually called explicitly but due to some offset bug in
+       the code or the tools in use.
+\end{itemize}
+
+ Specifically the goal is though not to prevent unintended use of a
+non-safty function, but to ensure that any such unintended activation if it
+were to happen has not impact on the safety functions intended by the
+leement. So we can constraint this problem even further - the chain of
+events needed to be critical with respect to 7.4.2.13 f) is now
+
+\begin{enumerate}
+ \item The unused function must be present.
+ \item It must have an effect that can lead to a safety function not
+       operating correctly (data or time level).
+ \item There must be an activation path that leads to the function being
+       executed.
+ \item The unintended execution must stay undetected (that is undetected for
+       the time from activation until the next safety related and thus 
+       potentially errornouse output of the element).
+ \item The output resulting from an unintended activation must be a false
+       positive in the sense that the correct output must be the logical 
+       opposite of the actual output - e.g. producting a valid heartbeat
+       message even though the safety related application is no longer active.
+\end{itemize}
+
+ The change of viewpoint now allows to develop alternative sources of
+evidence based on the development of the hazard.
+
+\textbf{Assessment and Quantification}
+
+ The presence of unused functions in pre-existing software is more or less
+implied. To now quantify and detect any such unused functions code coverage
+data of the intended functional profiles can be used to determine the
+functions exercises by testing and covered by any analysis. For this 
+code coverage metrics which are suggested for "Dynamic analysis and testing"
+[IEC 61508-3 Table B.2] referenced by Table A.5/A.9 and referencing C.12 for
+the question of contribution to properties - so this can be emdedded in the
+respective methods of module testing and integration testing. Specifically
+B.2 references:
+
+\begin{verbtim}
+7a Structural test coverage (entry points) 100 %        C.5.8 HR HR
+7b Structural test coverage (statements) 100 %          C.5.8  R HR
+7c Structural test coverage (branches) 100 %            C.5.8  R  R
+7d Structural test coverage (conditions, MC/DC) 100 %   C.5.8  R  R
+\end{verbtim}
+
+and notes \emph{ Where 100\% coverage cannot be achieved (e.g. statement
+coverage of defensive code), an appropriate explanation should be given.}
+This note must be extended here to include unused functions. As SIL2/SC2 is
+our target level 7a) and 7b) would be oure primary targets and notably 7a)
+would be a direct mapping to the used functions in the case of C-based code.
+
+This now gives us a partial mapping of 7.4.2.13 f)
+
+\begin{verbatim}
+ A.5 -.
+ A.9 -+-> B.2 -+-> C.12
+               `-> 61508-7 C.5.8 
+\end{verbatim}
+
+ further a back-mapping of A.5/A.9 points us to Verification activites in
+7.9 respectively module testing in 7.4.7 and 7.4.8.
+
+\begin{verbatim}
+ 7.4.7 --.
+ 7.4.8 --+
+         `- A.5 -.
+ 7.9 ------ A.9 -+-> B.2 -+-> C.12
+                          `-> 61508-7 C.5.8 
+\end{verbatim}
+
+\textbf{Pulling in 7.4.7}
+
+ Now we pull in 7.4.7 in the context of 7.4.2.13 f) - the goal is to see
+what 7.4.7 can offer to address "unintended activation"./
+
+\emph{7.4.7.2 This verification shall show whether or not each software
+module performs its intended function and does not perform unintended
+functions.}
+
+ So at the formal level the back-mapping shows us that 7.4.2.13 f) is
+actually covered by 7.4.7.2 though the context is a bit different and the
+interpreation here must be that for pre-existing software the risk of
+unintended functions due to unused functionality being present is seen to be
+siginficantly higher than in bespoke software elements - thus the rigour
+to prevent this issue must be increased - the methods will largely overlap.
+The methods listed in the notes to 7.4.7.2 are:
+
+\emph{
+NOTE 1 This does not imply testing of all input combinations, nor of all
+     output combinations. Testing all equi-valence classes or structure
+     based testing may be sufficient. Boundary value analysis or control 
+     flow analysis may reduce the test cases to an acceptable number. 
+     Analysable programs make the requirements easier to fulfil. See
+     Annex C of IEC 61508-7 for these techniques.\\
+ 
+NOTE 2 Where the development uses formal methods, formal proofs or assertions, 
+     such tests may be reduced in scope. See Annex C of IEC 61508-7 for these
+     techniques.\\
+
+NOTE 3 Although systematic safety integrity is usually unquantified (see
+     3.5.6 of IEC 61508-4), quantified statistical evidence (e.g. statistical
+     testing, reliability growth) is acceptable if all the relevant conditions
+     for statistically valid evidence are satisfied e.g. see Annex D of IEC 
+     61508-7.\\
+
+NOTE 4 If the module is simple enough to make practicable an exhaustive test,
+     then this can be the most efficient way to demonstrate conformance.
+} 
+
+\emph{7.4.7.3 The results of the software module testing shall be
+      documented.}
+
+which is kind of a no-brainer in general - now needs to be a bit extended so
+as to take appropriate notice of the "unintended execution/activation" that 
+7.4.2.13 f) is concerned about.
+
+\textbf{Pulling in 7.4.8}
+
+ The subclauses of 7.4.8 that directly are related to 7.4.2.13 f) are
+
+\emph{7.4.8.2 The software system integration test specification shall state
+the following:}
+
+\begin{imemize}
+ \item \emph{b) test cases and test data;}
+ \item \emph{c) types of tests to be performed;}
+ \item \emph{d) test environment, tools, configuration and programs;}
+ \item \emph{e) test criteria on which the completion of the test will be 
+             judged;}
+\end{itemize}
+
+ The test-cases need to be reviewed with respect to their completness
+ regarding unintended code execution. This might mean that one adds some
+ cases of \emph{deliberate activation} and verifies that the tooling would
+ then detect this unintended activation. This would also affect b) here as
+ this could be seen as a seperate type of test. d) is affected by the need
+ to consider extended entry-point/instruction/branch coverage data, which
+ might then be suitable for statistical treatement (see 7.4.7.2 NOTE 3
+ above) and the test-criteria will need to be re-evaluated in the light 
+ of unintended function activation - this could mean adjusting the 
+ coverage criteria and/or including coverage testing of the unused fucntions
+ as well.
+
+\emph{7.4.8.3 The software shall be tested in accordance with the software
+integration tests specified in the software system integration test
+specification. These tests shall show that all software modules and software
+elements/subsystems interact correctly to perform their intended function
+and do not perform unintended functions.}
+
+ As 7.4.7.2 did 7.4.8.3 directly applies to the issues raised in 7.4.2.13 f)
+s this again points back to the treatment of 7.4.8.3 and that treatment now
+needs to be reviewed in the light of this increased risk of unintended
+functinn activation in the context of pre-existing software. The measures
+and documentation needs are largely the same as noted above for 7.4.7.2 so 
+they are not repeated here.
+
+\textbf{Pulling in 7.9}
+
+\textbf{Alternative methods}
+
+ Finally it always is an option to look at alterative methods and justify
+their use appropriately. The problem at hand is "unintended activation"
+
+The chain of events noted earlier can be simplified a bit:
+
+\begin{enumerate}
+ \item Unused function present.
+ \item There must be an activation path.
+ \item The unintended execution must stay undetected.
+\end{itemize}                                                                
+
+ and if one now replaces the present unused funtion by simply any present
+function - then this is nothing else but a basic model of a security
+exploit. So one of the possible alternatives to look into is security
+audits, security reviews, security related static code checking that can
+uncover such "unintended activation paths" and can server as argument for
+the safety properties requested in 7.4.2.13 f (respectively 7.4.7.2/7.4.8.3)
+
+
+
+7.4.2.3 - in the context of pre-existing software
+
+\emph{Testability and the capacity for safe modification shall be considered
+during the design activities in order to facilitate implementation of these
+properties in the final safety- related system.}  
+
+ Interpretation:
+ Strategies to treat 
+   * Testability 
+   * safe modification (=> 7.4.8)
+ Proposal: => mapping (part 7 C.5 methods)
+
+
+7.4.4.17 - assume a T1 tools (61508-3 7.4.4) 
+
+\emph{Configuration management shall ensure that only tools compatible with
+each other and with the safety-related system are used.}
+
+1) Develop CM requirements to cover this
+2) Draft a compatibility requirement
+2) Develop a outline work_instruction for initial handling
+3) Develop a outline work_instruction for handling during development
+ 
+
+7.9.2.14 - for pre-existing software
+
+\emph{Verification of timing performance: predictability of behaviour in the
+time domain shall be verified.''
+ NOTE Timing behaviour may include: performance, resources, response time,
+worst case execution time, thrashing, dead-lock free, run-time system.}
+
+ Interpretation:
+ Strategy:
+ Propose methods and how to justify them  

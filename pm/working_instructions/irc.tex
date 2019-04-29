@@ -1,0 +1,33 @@
+\section{OSADLs IRC server}
+
+\gls{osadl} hosts an \gls{irc} server that will be used to host online meetings, but can
+also be used for day to day discussions. To connect to the server, an ssh
+tunnel has to be established. To do this, a script is provided in 
+
+\begin{verbatim}
+SIL2LinuxMP/doc/other/server/tunnel.sh
+\end{verbatim}
+
+to establish the \gls{ssh} tunnel, all you need to do is to execute the bash script
+
+\begin{verbatim}
+andi@SHARK:~/working_git/SIL2LinuxMP/doc/other/server$ ./tunnel.sh 
+\end{verbatim}
+
+{\bf NOTE:} this does not produce any output!\\
+
+As soon as the tunnel is established, you can use your favorite \gls{irc} client and
+connect to \texttt{localhost:6667}.\\
+
+Usually, the channel {\tt \#sil} should be used, as this channel is logged,
+and the log files can then be used as documentation of the meeting. Of course
+other channels may be used, but only for {\tt \#sil} logging is configured.\\
+
+If you are among those, that can not connect through port 2200 from their
+workplace, you will need to use the command from inside the tunnel.sh script
+in a slightly different form, and adapt the used ports, instead of 2200, the
+ports 80 and 443 can be used. In example to use port 80, use:
+
+\begin{verbatim}
+ssh -N -T -L 6667:127.0.0.1:6667 -p 80 tunnel@projects.osadl.org
+\end{verbatim}

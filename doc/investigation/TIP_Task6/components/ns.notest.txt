@@ -1,0 +1,72 @@
+Document Review Notes 
+
+Title: 
+Author: Michael Kerrisk, Jake Edge, 
+Date: January 4-22 (7 parts), 2013
+Keywords: 
+URL: https://lwn.net/Articles/531114/
+Summary: 
+Namespaces in operation, part 1: namespaces overview
+ Author: Michael Kerrisk
+ Published on LWN January 4, 2013 
+ * first started in Linux 2.6.23
+ * complete as of 3.8
+ * not all fs are user-namespace aware
+TODO: this refers to 3.8 - still valid in 4.0 ?
+ * "starting with Linux 3.8, unprivileged processes can create user 
+    namespaces in which they have full privileges, which in turn allows 
+    any other type of namespace to be created inside a user namespace"
+ * Goal: each namespace wraps a global system resource to appear to processes
+         in the ns again as having a global (isolated) resource available
+ * Motivation: ns are to support containers or lightweight virtualization
+ * The namespaces (6 types):
+   - Mount ns (2002 2.4.19) - different VFS hierarchy views
+   - UTS ns (2.6.19) - isolates sethostname() and setdomainname()
+   - IPC ns - sysV (2.6.19) and mqueues (2.6.30), why ? -> no mapping to VFS 
+   - PID ns (2.6.24) - for container migration, separate init
+   - Network ns (2.6.29) - net (v)dev, IP addr, routing tables, port
+   - User ns (2.6.23-3.8) - privilege isolation - security blowup implied :)
+ * Conclusions:
+   - one decade of development
+   - complete lightweight virtualization system basics available
+
+Namespaces in operation, Part 2 the namespaces API
+Author: Michael Kerrisk
+Published on LWN January 8, 2013 
+ * DEF:
+     "A namespace wraps a global system resource in an abstraction 
+      that makes it appear to the processes within the namespace 
+      that they have their own isolated instance of the resource."
+ * System calls:
+   - clone()
+   - unshare()
+   - setns()
+ * demo_uts_namespace.c https://lwn.net/Articles/531245/
+   - key issue: clone system call
+   - CAP_SYS_ADMIN needed to execute uname(&uts);
+ * /proc/PID/ns - namespace management directory per process
+   - symbolic link to each of the possible ns
+   - e.g. ipc -> ipc:[4026531839] - giving the inode number of the ns
+   - lock: ns exists as long as the file descriptor remains open
+   - mount --bind /proc/27514/ns/uts ~/uts to keep uts available even
+     after the last process exited.
+   - int setns(int fd, int nstype); to join a specific ns
+   - int unshare(int flags); to leave a namespace
+
+Namespaces in operation, Part 3 PID namespaces
+Author: Michael Kerrisk
+Published on LWN January 16, 2013 
+ * Motivation: migrate-able containers 
+ * PID ns creation: by calling clone() with the CLONE_NEWPID  
+ * pidns_init_sleep.c: https://lwn.net/Articles/532741/
+ * explicit allocation of stack might be a supporting feature here.
+ * ns quirk: "Because the parent of the child created by clone() is in a 
+              different namespace, the child cannot "see" the parent; 
+              therefore, getppid() reports the parent PID as being zero."
+TODO: note in safety manual might be needed.
+ * some notes on mounting proc and mount namespaces (via NEWNS in clone())
+ * nested PID namespace (probably not relevant for us here)
+ 
+
+Comments: 
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>

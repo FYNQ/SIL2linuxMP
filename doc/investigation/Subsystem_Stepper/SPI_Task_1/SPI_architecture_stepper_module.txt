@@ -1,0 +1,35 @@
+High Level architecture subsystem Stepper
+
+Author: Lucas Boehm
+Review: 
+Date: 10.05.2017
+Expires: 
+Keywords: high level architecture
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 7
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+Note: 
+
+High level architecture:
+
+SIL2Platform -> "SPI_lines" -> 
+				SPI_STEPPER_CONTROLLER_1 -> fill_pump
+				SPI_STEPPER_CONTROLLER_2 -> substrate_pump
+				SPI_STEPPER_CONTROLLER_3 -> buffer_pump
+
+SPI connection architecture:
+
+Master (SIL2 platform):
+SCK and CS from MASTER -> each SPI_STEPPER_CONTROLLER in parallel (CS1, CS2, CS3, SCK1, SCK2, SCK3)
+MOSI -> SDI1-SDO1 -> SDI2-SDO2 -> SDI3-SDO3 -> MISO
+
+
+The SPI_STEPPER_CONTROLLER gets SPI_COMMAND from the SIL2Platform via SPI and sends, if required
+SPI_RESPOND back to the SIL2Platform 
+
+
+

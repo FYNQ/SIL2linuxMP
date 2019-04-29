@@ -1,0 +1,54 @@
+\documentclass[a4paper]{article}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
++\input{share/SIL2Linux_Glossar.tex}
+\renewcommand\glsgroupskip{}
+
+\begin{document}
+\title{SIL2LinuxMP\\
+Working Instructions}
+\maketitle
+
+\vfill\noindent\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Open Source Automation Development Lab\\
+Working Group:    & Safety Critical Linux Working Group\\
+Author:           & Nicholas Mc Guire, Andreas Platschek\\
+Release:          & 1 \\
+Revision:         & 2 \\
+Revision Number:  & 1.3 \\
+Date:             & 2016-08-30\\
+Expires:          & 2017-08-29\\
+Ref:              & \\% TODO
+Status:           & \textbf{unreviewed, unauthorized, Draft}\\
+Format:           & \LaTeX\\
+Tracking          & GIT\\
+QA:               & \\% TODO
+License:          & Creative Commons\\
+\end{tabular}
+
+\newpage
+\tableofcontents
+
+\include{doc-ctrl}
+%\include{Introduction}
+\include{getting_started}
+\include{workflow}
+\include{adding_content}
+\include{signoff}
+\include{cm_rules}
+\include{document_states}
+\include{irc}
+
+\addcontentsline{toc}{section}{Acronyms}
+\printglossary[type=\acronymtype]
+
+\addcontentsline{toc}{section}{Glossary}
+\printglossary
+
+\label{LastPage}~
+\end{document}

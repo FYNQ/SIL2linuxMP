@@ -1,0 +1,61 @@
+georg@tunix:~$ "
+> uname example -> read()
+> understang R stuff and FPTR/FARG from NCC
+> see also:
+> /usr/share/doc/ncc/scripts/gengraph.py.gz
+> Fri Feb 12 14:09:47 CET 2016
+> call with andi, discussing status and issues
+> TODO: prepare new HOWTO, andi REVIEW and TESTING, update existing docs
+> TODO: have a look at andis tuev slides, ncc seccomp vs cgroups
+> /home/georg/projects.osadl.org/linux/linux-4.1.17-ncc.patch
+> /home/georg/projects.osadl.org/ncc/ncc-2.8-experimental.patch
+>
+> georg@tunix:~/projects.osadl.org/linux$ dpkg -L ncc
+> georg@tunix:~/projects.osadl.org/linux$ vi /usr/share/doc/ncc/scripts/gengraph.py.gz
+>
+> georg@tunix:~/projects.osadl.org/SIL2LinuxMP-master/doc/investigation/Analysis_tools/callgraphs/CodeViz$ vi CodeViz_ncc.txt
+>
+> andi uses make -i
+> patch-4.1.15-rt17.patch.xz
+> ^^ TODO RT PATCH
+
+georg@tunix:~/projects.osadl.org/linux/r$ date
+Fri Feb 12 16:26:44 CET 2016
+georg@tunix:~/projects.osadl.org/linux/r$ "
+> moving from 4.1.17 to 4.1.15-rt
+> straight-forward, without problems :-)
+> FORGOT make oldconfig
+> /home/georg/projects.osadl.org/SIL2LinuxMP-master/src/investigation/kernel/configs/i7_minimal_config
+> i3_min_net_disk_config:CONFIG_PREEMPT_NONE=y
+> i7_minimal_config:CONFIG_PREEMPT_NONE=y
+> ncc: '-E'. Won't do it...
+> scripts/Makefile.build:258: recipe for target 'kernel/locking/rt.o' failed
+> kernel/locking/rtmutex_common.h #if0 pi_waiters
+> ## ... with RT FULL, should work now, but need to check it once again
+> i7 with preempt none without problems
+> i7 with preempt full needs #if0 pi_waiters in rtmutex_common.h
+> still sth wrong, huge amount of unresolved syms in vmlinux
+> strange... but not a ncc issue...
+
+georg@tunix:~$ evince /home/georg/projects.osadl.org/SIL2LinuxMP-master/doc/other/2016-02-11-TUEV/LOPA/slides.pdf
+
+http://students.ceid.upatras.gr/~sxanth/ncc/
+https://packages.debian.org/jessie/ncc
+http://stackoverflow.com/questions/5574702/how-to-print-to-stderr-in-python
+
+http://unix.stackexchange.com/questions/153788/linux-cannot-compile-without-gcc-optimizations-implications
+https://www.kernel.org/doc/local/inline.html
+http://stackoverflow.com/questions/1474030/how-can-i-tell-gcc-not-to-inline-a-function
+http://stackoverflow.com/questions/14256880/can-we-disable-in-line-support-in-gcc-4-3-3-for-linux-kernel-debugging
+http://elinux.org/Extern_Vs_Static_Inline
+http://www.csn.ul.ie/~mel/projects/codeviz/
+http://www.yonch.com/tech/linux-kernel-3-x-call-graphs-with-ncc-2-8
+
+/home/georg/projects.osadl.org/cubietruck/URLS-from-FIREFOX
+
+notes cleanup, firefox/iceweasel, weekreports
+TODO sil repo ncc howto update
+TODO DB repo cleanup
+
+2016-02-13 session at nico: i7, db, vwm, mkreidl elektronics
+2016-02-16 TUE or 2016-02-17 WED session at vwm, TODO mail

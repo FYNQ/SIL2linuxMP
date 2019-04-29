@@ -1,0 +1,1107 @@
+
+%System Safety
+% Management of Safety related activities
+% Apply measures against systematic faults
+% Apply measures against random faults
+% Activities to judge the state of functional safety
+%
+%Procedural Safety/Safety Management
+% Achive adequate assurance of functional safety properties 
+% Maintain adequate level of assurance of functional safety properties
+% Continuous monitoring and assessment 
+% Embed in organisations safety culture
+
+%Functional Safety/Technical Management
+% - How ?
+% 61508: Define -> Implement -> Verify -> Justify -> Monitor
+
+\section{Working with 61508}
+
+ This section is not going to repeat the tabular summary examples of IEC
+61508-6 Annex E (informative) where a complete set of tables for SIL2 and
+SIL3 is available. The intent of this section is to outline the work-flow,
+the steps needed to arrive at a consolidated and consistent interpretation
+in the context of your specific system. This said this does not replace the
+informative sections in 61508-6, we would strongly recommend to review
+61508-6 -- our intent is to give a different perspective of largely the same
+problem but rather than showing an example we focus on describing the
+process here.
+
+Finally, we added some concrete examples to the Annex of this manual starting
+%andi: ähmm this manual does not have an Annex!?
+with a simple one and going to a more detailed mapping/interpretation for
+pre-existing software.
+ 
+ Standards are often perceived as something rigorous. At best they prevent
+something from going wrong but they only constraint freedom of engineering.
+That is true \textbf{if} applied after developing a system or component and
+then \textbf{adding} safety in a messy way. Safety engineering is a creative
+process if it is launched in the early design phases of a project and the
+standards give all the freedom necessary to make this an effective and
+efficient process. Effective also in the sense that the overall product is
+improved and problems (costly problems often) are eliminated before they can
+even strike.
+
+ So what does a standard like IEC 61508 Ed 2 say about tailoring ?
+
+\begin{itemize}
+\item \emph{"Unless justified, each phase of the overall safety life-cycle
+             shall be applied and the requirements met"} [61508-1 Ed 2 7.1.4.3]
+
+ \item \emph{The functional safety planning shall define the strategy for 
+             software procurement, development, integration, verification, 
+             validation and modification to the extent required by the safety
+             integrity level of the safety functions implemented by the 
+             E/E/PE safety-related system} [61508-3 Ed 2 6.2.2]
+
+ \item \emph{NOTE The philosophy of this approach is to use the functional 
+             safety planning as an opportunity to customize this standard to
+             take account of the required safety integrity for each safety
+             function implemented by the E/E/PE safety-related system} 
+             [61508-3 Ed 2 6.2.2 Note]
+
+ \item \emph{The information to be documented shall be as stated in
+             the various clauses of this
+             standard unless justified or shall be as specified in the product
+             or application sector international standard relevant to the 
+             application} [61508-1 Ed 2 5.2.4]
+
+ \item \emph{Unless justified, each phase of the overall safety lifecycle
+             shall be applied and the requirements met.}[IEC 61508-1 
+             Ed 2 7.1.4.3]
+%andi: nice trick to make it seem more, but the above is a duplicate with
+%	the very first one.
+
+ \item \emph{The scope and inputs for each overall safety lifecycle
+             phase shall be as specified in Table 1 unless justified as 
+             part of the management of functional safety activities (see 
+             Clause 6) or specified in the product or application sector
+             international standard.} [IEC 61508-1 Ed 2 7.1.4.5]
+
+ \item ...and quite a few more places...
+\end{itemize}
+
+ In essence this describes the process of tailoring. The goal is achievement 
+of the objectives, if you can come up with completely different methods, 
+technologies, life-cycle model and processes that achieve the same ultimate
+goal - all fine - just make sure that your justification is sound and 
+verifiable. 
+
+ The motivation for tailoring from the perspective of the standard is clear:
+\begin{itemize}
+ \item It is better to re-use well entrenched methods than to switch to some
+       new method that would lead to a higher probability of missing something.
+       If a team of highly skilled C programmers were forced to switch to Ada 
+       because "it is safer" I personally doubt the result would be more 
+       reliable than if these C programmers are given an additional safety
+       training highlighting the potential weaknesses of C and then implement
+       the safety functions in C. A concrete example noted is: 
+
+	\emph{The 
+       documentation structure may take account of company procedures and
+       the working practices of specific product or application sectors.}
+       [61508-1 Ed 2 5.2.8]  
+ \item Given the myriads of analysis methods, if one is acquainted with a 
+       method that is not listed in the standard then tailoring is worth 
+       looking into - given that there is evidence that the method is 
+       comparably reliable the experience of the team with the method would
+       weigh in in favor of using an alternative method - IEC 61508 does
+       not prohibit this - it will just ask for the evidence.
+ \item This can go all the way to the development life-cycle, in a company 
+       with a strongly established CMMI process it would make a lot more 
+       sense to analyze that process/work-flow, map it to IEC 61508, 
+       identify any possible short comings and amend the process e.g. by 
+       looking at +SAFE (a CMMI-DEV extension) or FAA-iCMMI. That might 
+       require some additional training and awareness building but not the
+       introduction of a completely new work-flow. Switching a work-flow is
+       highly likely to introduce some systematic problems at the beginning 
+       because too much attention is going to formal adherence to the new 
+       method rather to the intended goals of the method - IEC 61508 does 
+       not mandate any particular life-cycle model - again it will just 
+       ask you for the evidence that it is capable of achieving the stated
+       objectives.
+\end{itemize}
+
+ In the remainder of this section we will outline some of the methods we use
+when working with IEC 61508.
+
+\begin{itemize}
+ \item Tailoring:
+  \begin{itemize}
+   \item Endorse unmodified - document/notify
+   \item Select one of the provided alternatives (e.g. in the tables of
+         Annex A/B)
+   \item Endorse with modification - document/notify/justify modifications
+   \item Drop a clause/sub-clause - document/notify/justify why it does not
+         apply
+   \item Use alternative - document alternative, provide evidence that it
+         achieve the objectives, notify the engineering team of this change
+         and justify why this path was chosen
+  \end{itemize}
+
+  Note, that it is not enough to document changes to something as fundamental
+  as the guiding safety standard, one also, at the safety management level,
+  needs to ensure that the message arrived in the engineering team - this is
+  what the "notify" here is about.
+
+ \item Mapping:
+  \begin{itemize}
+   \item Down-mapping: for the given system select all applicable clauses 
+         and sub-clauses. 
+   \item Up-mapping: for every clause and sub-clause as well as derived 
+         requirements, selected to satisfy the objectives of the standard,
+         provide evidence of compliance.
+   \item For those clauses/methods de-scoped provide a rational and a 
+         justification. 
+   \item Document the mapping and get this accepted/reviewed by your CA as 
+         your system specific compliance route.
+  \end{itemize}
+
+ \item Interpretation  
+  \begin{itemize}
+   \item Transform vague terminology into context specific statements. 
+   \item Provide rational where needed of the interpretation - e.g. stating
+         that a technology is "not novel" and justifying some step that
+         method or level of rigour that depends on the "novelty of
+         technology", needs a rational for your interpretation of
+         "novelty" so that your assessor can follow your justification.
+  \end{itemize}
+\end{itemize}
+
+ The essence is that the processes are documented in a clear way so as to
+allow the CA to follow your path and assess the consistency and completeness
+of your strategy in relation to the specific safety related system.
+
+\subsection{Interpretation}
+
+ IEC 61508 is a generic standard (or basic safety standard) it is therefor
+often using wording that, in the context of a specific system, needs
+interpretation. Terms like \emph{sufficient, adequate, as necessary} or
+\emph{depending on size} would all be rejected in a requirements document
+for a specific system. Thus these requirements must be interpreted in the
+context of the specific system and then restated to ensure that all involved
+parties have a consistent view of the requirements.
+
+ One of the high-level risks of any complex system development is that basic
+terms and concepts are differently understood by the involved engineers. A
+study at NASA on the failures discovered after integration of all qualified
+components of the voyager spacecraft showed that about 80\% of the faults
+were due to communication problems - primarily between hardware and software
+people \cite{NASAvoyager}. It is not a trivial task to ensure that all
+%andi: missing reference -- Richard Feynman: "What do you care what other
+%	people think?" (??)
+members of a team working on a complex problem actually share the same
+mental concepts and models - terminology is one part of this concept and
+model building process that we can synchronize if we are careful.
+
+ The key hazard in this respect is the assumption "everyone knows X" - often
+this is simply not the case and all that is needed is to put it down on
+paper so that "someone does not know X" can actually be detected.
+
+ As an example of this clarification need, here is a clause from IEC
+61508-1, give it to 3 different people in your team - what is the
+probability that the terms \emph{policy} and \emph{strategy} actually mean
+exactly the same thing to each of them ? And finally a safety development is a
+distributed system in the sense that people outside of the development team
+have to be able to understand , in a very detailed manner, what you were
+thinking - be it the CA or the accident commission ten years on.
+
+\begin{verbatim}
+   The policy and strategy for achieving functional safety 
+   shall be specified, together with the means for evaluating 
+   their achievement, and the means by which they are communi-
+   cated within the organization
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-1 6.2.2]
+\bigskip
+
+ For a particular project (like SIL2LinuxMP) this means:
+
+\begin{itemize}
+\item Organization == Safety Critical Linux Working Group
+\item Policy: Centralized responsibility for SIL2LinuxMP component at OSADL
+              (Planning, CM, QA, SM, V\&V,...)
+\item Evaluation: CM,QA,SM,V\&V activities as well as the CA-Liaison process
+\item Communication: electronic means, periodic workshops and review meetings
+      (including meetings with CA)
+\end{itemize}
+
+ So we restate 61508-1 Clause 6.2.2 in the context of the SIL2LinuxMP project 
+as:
+
+\begin{itemize}
+ \item SM\_61508-1.6.3\\
+       The project and safety policy shall be formally stated
+       and brought to the attention of participating partners
+       All policy documents are centrally managed by OSADL Safety
+       Critical Linux Working Group.
+\item  SM\_61508-1.6.4\\
+       Evaluation is to be based on Use-Case (systems) and is
+       to be specified in a separate
+ \begin{itemize}
+  \item Configuration Management Plan,
+  \item Safety Management Plan,
+  \item Quality Assurance Plan,
+  \item Validation and Verification Plan
+  \item as well as through the documented Liaison process.
+ \end{itemize}
+ \item SM\_61508-1.6.5\\
+       All communication shall be recorded in written searchable
+       form and committed in a traceable form to the appropriate
+       CM resource. The primary communication shall be e-mail and
+       recorded meetings.
+\end{itemize}
+
+ Note that the \textbf{SM} stands for Safety Management (Requirement) here.
+This translation of 61508-1 Clause 6.2.2 to the concrete project
+requirements is now actionable and each involved engineer can find the
+respective information. One might think that this requirement is also quite
+imprecise as it e.g. state "evaluation ... is to be specified in a
+...Configuration Management Plan" without any detail. But requirements are a
+hierarchical construct and to achieve suitable tractability it is important
+to have a hierarchical mapping to the life-cycle model of the guiding
+standard.
+
+ This structuring also serves in impact analysis if one needs to change
+strategic options in the safety plan. It would not be realistic in a large
+project to then review the entire document set for consistency. By
+establishing a hierarchical mapping of IEC 61508 requirements to project
+requirements such a change of strategy would have a contained impact on the
+overall safety planning.
+
+ The interpretation need not be a 1:1 mapping to the standards clauses and
+sub-clauses, sometimes one needs to split a requirement/clause into a few
+requirements, like in the above example, sometimes the objectives of a
+clause are integrated in other requirements then a reference to this
+requirements might suffice.
+
+ A part of interpretation is also to drop clauses based on determination and
+interpretation that results in the clause do not apply. A simple example
+would be:
+
+\begin{verbatim}
+   In cases where the allocation process results in the 
+   requirement for an E/E/PE safety-related system im-
+   plementing a SIL 4 safety function then the following 
+   shall apply:
+    ...
+\end{verbatim} \vspace{-0.5cm} [IEC 61508-1 7.6.2.11]
+
+7.6.2.11 "In cases ...a SIL4" does not apply to this project which is
+bounded above by SIL 2 capabilities. so all we do is we mark 7.6.2.11 in our
+requirements mapping with
+
+\begin{verbatim}
+   7.6.2.11: formally de-scope 7.6.2.11 for SIL2LinuxMP. 
+             SIL2LinuxMP only claims a SC level of 2, no 
+             function is permitted to exceed this level.
+             This restriction is documented in the Safety
+             Manual.
+\end{verbatim}
+
+ Of course your CA has to approve your assessment - and you must communicate
+the implied safety application condition that "function is permitted to
+exceed this level" - but to get it approved you have to document it first.
+This might seem quite trivial to exclude a clause that only applies to SIL4
+in a SIL2 system. Make your life simple by keeping the mapping complete and
+make the life of your CA simpler by giving them a single mapping document by
+which they quickly can access your requirements decisions (and follow your
+rational for the same).
+
+ One problem one encounters with interpretation though is that the
+interpreted requirement also does not seem to be complete. A requirement
+must be short so that the key point can be grasped quickly and is unambiguous
+- this implies that you sometimes can't write an exhaustive requirement but
+must develop it in layers. As an example lets take:
+
+\begin{verbatim}
+   Requirements for periodic functional safety audits 
+   shall be specified, including:
+    a) the frequency of the functional safety audits
+    ...
+\end{verbatim}
+
+ It would be wrong to now write an interpretation that states "a safety
+audit shall be conducted every 3 month" or the like. At this point you
+simply do not know, and the details really don't belong here. So for this
+clause we would simply state that the audit schedule shall be defined in the
+projects operation and maintenance plan. There are a number of requirements
+related to audits not only the frequency (e.g. see 61508-1 7.7 operation and 
+maintenance planning like 7.7.2.1 c) - and in fact that frequency may be
+quite dependent on the component in question. Other audit related
+requirements might be: level of independence, qualification, form of
+recording, management of the recording, etc. So in this case we think it is
+better to reference one location where all these aspects then are pulled
+together rather than ending up with ten requirements scattered around the
+requirements documents.
+
+\subsection{Mapping the standard}
+
+ To get started with mapping a rough work-flow is introduced first. The inputs
+to this mapping are the preliminary system definition enough so that the
+high-level safety functions can be at least informally described. The system
+concept and scope must be at least partially developed an early/partial hazard
+and risk analysis available, and a preliminary set of overall or high-level
+safety functions outlined. The allocation to HW/SW might not yet be
+completed and actually can take place concurrently to this mapping process.
+But - if you do not know enough about the system that you can not have
+sleepless nights about it, you are not yet ready to approach mapping.
+
+\begin{itemize}
+ \item Develop the terminology (see interpretation in the previous section)
+ \item Define the overall safety life-cycle strategy -- your life-cycle model,
+       the phasing of the development. 
+%put this in a separate subsection ?
+ \item Develop the system context in 61508-2 and the strategy to use (route 
+       1$_H$,2$_H$)
+ \item Develop the software context in 61508-3 (taking 61508-2 into account)
+       and the strategy to use as the primary strategy: route 1$_S$,2$_S$,3$_S$
+ \item Select methods suitable for the selected route taking in-house
+       know-how and competence into account, from 61508-7.
+ \item If you want to select alternative methods review the \emph{Aim:} and
+       \emph{Description:} or related methods in 61508-7 and see how your 
+       method can be related with respect to the objectives.
+\end{itemize}
+
+ This is an iterative process, and the first strategy decision might
+actually be based on very vague assumptions. Once one starts developing it
+into more detailed flows based on selected clause/sub-clauses and sketches
+arguments along with possible sources of evidence, the strategy may shift.
+In general you do want to set one main conformance route for HW/SW and if
+necessary amend it by other methods.
+
+ At what level is this happening ? Generally you will not end up with a
+single strategy for an entire system - unless it is quite simple - but you
+do want one main route per major component. Say the operating system should
+follow one route, the application layer might follow a different route, and
+the hardware again may need to be split into main components like generic
+processing nodes and special purpose sensors/actuators and safety related 
+extensions (e.g. WDT).
+
+ For a concrete systems it may look something like this in the first run:
+
+%make this a table
+\begin{itemize}
+ \item Operating system: pre-existing COTS OS $\rightarrow$ route 3$_S$ non-compliant
+       development assessment and Use of trusted/verified software elements.
+ \item Application: bespoke development $\rightarrow$ route 1$_S$ compliant development.
+ \item A re-used math library previously certified for which monitoring data
+       in a comparable environment is available (say from an earlier product)
+       $\rightarrow$ route 2$_S$ proven-in-use might be an option for lower SIL (SIL1/2).
+\end{itemize}
+
+ Once you start developing a more detailed mapping you might find that for a
+particular peripherals there is no driver available in the COTS OS, so you
+need to develop this driver and integrate it into the pre-existing COTS OS.
+This driver is definitely not pre-existing and will need a different route,
+most likely a compliant development. The same may be the case if the re-use
+of the proven-in-use library turns out to not be a perfect match. Nevertheless
+the main route for the components should be clear at least as a working
+assumption to start with and any change of the main strategy really needs to 
+go through a formal change process as this is very significant (also may
+have a significant economic impact).
+
+ At the end of the mapping process you have
+
+\begin{itemize}
+  \item A specific subset of the standard and the documented justification 
+        for it.
+  \item A complete interpretation of the "vague" terms in the context of the
+        clauses/sub-clauses selected.
+  \item The main methods, procedures and tools selected and at least the
+        conceptual compliance data available (that is you know where or how
+        to get it)
+  \item At least a draft safety-lifecycle definition for the 
+        project.
+  \item The formulation of project high-level (system) safety requirements
+        that are then placed under CM.
+\end{itemize}
+
+ This mapping, after discussing it with your CA or a consultant, if unsure,
+needs to be communicated to all involved parties so that everyone has a
+common understanding of the safety related requirements, processes and
+methods. This communication may require to offer some training (and
+appropriate evidence of the same) so that the results of applying methods is
+actually credible. It is quite useless to do a HAZOP on an even quite simple
+system if everyone has a manual in his hand and is trying to "produce enough
+paper to make it look good" only - which is unfortunately not that uncommon.
+
+ The mapping of the standard is not an irreversible decision. If during any
+of the life-cycle phases one finds requirements that can't be satisfied (or
+not with reasonable effort) it may be necessary to adjust the strategy or
+some detail of the mapping. This is one of the goals of the phase level
+verification efforts outlined in 61508-3 7.9 for software development - it
+makes not sense to satisfy requirements you put forth if they turn out to be
+wrong or insufficient and the same holds for any safety processes. To make
+this possible the documentation of the safety strategy ideally is documented
+as a hierarchically structured relation of clauses with associated
+claim, argument and evidence so that the impact of modifying the mapping at
+one point can be assessed with reasonable effort. Such a hierarchy may be
+described in goal-structuring notation (GSN) or in some other form of
+structured relation (e.g. claim-argument-evidence (CAE) notation). 
+
+ While it is common to apply such structural diagrams to design we briefly
+show here that it can equally be applied to the supportive processes of
+functional safety management as well.
+
+\begin{figure}[ht]
+ \begin{center}
+ \includegraphics[scale=0.4]{./images/GSN_manage.png}
+ \caption{GSN representation of the safety management requirements (simplified)}
+ \label{pict:GSN-safety-management}
+ \end{center}
+\end{figure}
+
+ Functional safety management of course does not start with a completed
+structural relation of all the claims/arguments/evidence - at the beginning
+there will be open-ends - GSN allows to mark such undeveloped goals which
+makes the current short-coming clear to the reader. In the example given
+the goal of defining the high-level requirements and the strategy to use are
+given but the actual results (evidence) are not yet available.
+
+\begin{figure}[ht]
+ \begin{center}
+ \includegraphics[scale=0.4]{./images/GSN_design.png}
+ \caption{GSN representation of the safety requirements of the design phase (simplified)}
+ \label{pict:GSN-design}
+ \end{center}
+\end{figure}
+
+ Aside from ensuring that work is complete (once all undeveloped goals are
+worked out) and consistent (there are argument and adequate evidence for
+each claim) such structuring also helps in conducting impact analysis for
+later changes - which might be a decade later as the context is included and
+that allows detecting changes that possibly invalidate the argument
+structure or some specific argument.
+
+\subsubsection{A small example}
+
+ The math library mentioned above is to be qualified looking at the
+definition of proven-in-use:
+
+\begin{verbatim}
+   proven in use
+     demonstration, based on an analysis of operational ex-
+     perience for a specific configuration of an element, 
+     that the likelihood of dangerous systematic faults is 
+     low enough so that every safety function that uses the 
+     element achieves its required safety integrity level
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-4 Ed2 3.8.18]
+\bigskip
+
+ To get started lets do an interpretation of the element math library, as
+described above.
+Operational experience might be seen as field data as well as bug-tracking
+for the element. So that needs to be developed a bit further. The threat to
+be addressed are systematic faults here, and to see if this can be argued we
+would next have to ask what impact would a failure of this element have on
+the safety functions using it. In some cases we might then decide to put
+constraints on the application side, e.g. that it must do some additional
+checks before using the results of a call to the library to reduce the
+probability of an undetected residual systematic fault.
+
+ The first mapping for this case would be quite abstract from the specific
+element. We chose proven-in-use here deliberately because it has a
+relatively short mapping and is quite well encapsulated in the standard. The
+mappings for route 1$_S$ and 3$_S$ are far more involved and also tend to be much
+more system/domain specific than proven-in-use (which is also the most
+limited route).
+
+\begin{verbatim}
+61508-1 7.6
+  61508-2 7.4.2.2 
+          +-- 7.4.2.2 a
+          +-- 7.4.2.2 b
+          +-- 7.4.2.2 c route 2S proven-in-use
+          +-- 7.4.2.2 d  `-> 7.4.10
+          '-- 7.4.2.2 e      `-- 7.4.10.1-7
+                                 +-- 61508-7 B 5.4
+                                 `-- 61508-7 C 2.10
+                                             `--C 2.10.1
+\end{verbatim}
+
+ Please note, that we are not covering all of 7.4.2.2 here simply because it
+would be quite lengthy so we enter the mapping at 61508-2 Clause 7.4.2.2 c).
+The subtree constructed below 61508-2 7.4.2.2 c) is developed completely and
+the other sub-clauses a,b,d and e would similarly be developed and assessed.
+
+ From this we derive the specific requirements if we want to use the
+proven-in-use route:
+
+\begin{itemize}
+ \item 7.4.10.1 \emph{An element shall only be regarded as proven in use
+       when it has a clearly restricted and specified functionality}\\
+       It's a math library so that should hold - provided we have a
+       reasonable specification for it.
+ \item 7.4.10.1 (cont.) \emph{there is adequate documentary evidence to
+       demonstrate that the likelihood of any dangerous systematic faults is low
+       enough}\\
+       So we would check the available data and that would be a question to 
+       ask your CA at the next meeting - or rather come up with a proposal
+       and present that to the CA for approval.
+ \item 7.4.10.2
+  \begin{itemize}
+   \item a) \emph{the previous conditions of use .. are the same as, or
+                  sufficiently close to...}\\
+                  Define what you consider sufficiently similar, then conduct 
+                  an analysis, document the analysis and if found to be 
+                  sufficiently similar by your documented criteria, include 
+                  it as evidence. If your conclusion is it is not the same 
+                  $\rightarrow$ 7.4.10.3 do an impact analysis of the changed 
+                  environment.
+   \item b) \emph{the dangerous failure rate has not been exceeded in
+                  previous use}\\
+                  So this means you need to check if the field data you have 
+                  is sufficiently reliable to make such a claim. May you 
+                  assume that all failures of this library were reported? 
+                  Is there enough data to estimate the operational hours 
+                  of the library? Are there reasons to assume that failures
+                  are not published/reported (e.g. commercial reasons,
+                  licenses prohibiting reporting, etc.)?
+  \end{itemize}
+ \item 7.4.10.4 Document it all.
+  \begin{itemize}
+   \item a) \emph{the suitability analysis and testing ...}
+   \item b) \emph{the demonstration of equivalence..} or \emph{the impact 
+                  analysis on the differences}
+   \item c) \emph{the statistical evidence} and an argument why you trust
+                  this data to be reliable.
+  \end{itemize}
+ \item 7.4.10.5 Factors to consider when evaluating results of 7.4.10.1-7.4.10.4 .
+  \begin{itemize}
+   \item a) \emph{the complexity of the element}
+   \item b) \emph{the systematic capability required for the element}
+   \item c) \emph{the novelty of design}
+  \end{itemize}
+  For our math library we assume that the complexity is not very high and
+  its less than 25k LoC. The novelty of design would be very low if it were
+  providing standard math functions, that is we provide only well established
+  mathematical functions (sin,cos,abs,etc.) so if the SC/SIL were 2 and 
+  provided the data for 7.4.10.1-7.4.10.4 can be established then this 
+  should be fine. Don't try this for a multi-million line operating 
+  system - ain't going to fly. Probably trying this for SIL3/4 would also
+  be quite unlikely to succeed.
+ \item 7.4.10.6 Is there dead-code? Dead-code is meant in the sense that the
+	previous operational experience might have simply not used some of the
+       functions so they actually were never tested or the amount of 
+       data is not sufficient to build a credible argument. It can be
+       expected that some functions are rarely used while others are
+       commonly used.
+ \item 7.4.10.7 If there should be any modification needed that must comply 
+       with the requirements of IEC 61508-3 Clause 7.8 Software modification 
+       - which is only reasonable if the modification were very simple (say 
+       an uncritical bug-fix or some additional diagnostics without
+       functional change).
+\end{itemize}
+
+ IEC 61508-7 B 5.4 (Field-data) interestingly enough mandates, that the
+element be used in different \emph{unchanged specification; 10 systems in
+different applications;} which then references Annex D and for SIL2 a
+field-data argument would require $3 * 10^7$ (confidence interval 95\%) to
+$4.6 * 10^7$ (confidence interval of 99\%) - so thats approx 3500 (95\%) to 
+5200 (99\%) years of operational history needed to claim SIL2 provided
+the requirements on the data hold.
+
+ Finally, the last reference 61508-7 C 2.10 notably C 2.10.1 is of interest --
+it outlines the detailed requirements for a proven-in-use argument. In summary
+the criteria are:
+
+\begin{itemize}
+ \item Unchanged specification
+ \item Systems in different applications (complete coverage)
+ \item At least one year of service history (four seasons test)
+ \item Operating times demonstration non-safety-related failure rate of less than:
+  \begin{itemize}
+  \item $10^{-2}$ per demand (year) with a confidence of 95 \% requires 300 operational runs (years),
+  \item $10^{-5}$ per demand (year) with a confidence of 99,9 % requires 690 000 operational runs (years);
+  \end{itemize}
+  (note:The first corresponds to SIL1 and later to SIL4)
+ \item All of the operating experience must relate to a known demand profile
+ \item No safety-related failures
+\end{itemize}
+
+ The first two were covered before, the third criteria here is often
+referred to as four seasons test because many safety related systems have
+varying demands over the year (think of a heating element in way-side
+equipment that is to protect against under temperature of less than -20
+degrees, that would only be tested if the device was on during the winter
+time) - but for a software element like a math library ? Well that is a case
+where you would need to provide an argument why you do not have a full year
+run of your math functions and why you think this is OK nevertheless -
+note that 61508-7 is informative not normative. This means you do need to
+give a reasonable argument but it is not a show-stopper if you can't satisfy
+a point here. The rate of non-safety related failures required simply is an
+indirect assessment of the correctness/robustness of the element. But it is
+not enough to say "no failures reported" you also need to provide an
+assessment of the failure reporting process - does "no failures reported"
+really indicate reliability?
+
+ The requirement of "must relate to a known demand profile" stems from the
+fact that pure number juggling is not enough. So just because 50 million PCs
+use a library does not mean that you actually know the demand profile - say
+the math library in question would also be used in a PC desktop calculator -
+chances are that rarely used functions like \emph{sinh} and their bugs,
+would not have been discovered, it also might be questioned if such failures
+would actually be reported. If the same math library however, were used in a
+scientific software tool like scilab and you had 50 million users you might
+be fine.
+
+ The last criteria is simply, that none of the reported bugs, if they would
+occur in your application, would be allowed to have resulted in a
+safety-related failure. Now this means that either there were no bugs (but
+the bug-tracking/monitoring was adequate to record them had there been any)
+or your use-case is constrained in a way that the known bug does not result
+in a hazard. This may mean that you have to include a safety application
+condition to catch the known problem. Or you provide a wrapper function to
+intercept the known problem, or finally you decide to fix the known bug by
+entering the process for Software Modification in IEC 61508-3 Clause 7.8.
+
+ In summary - proven-in-use is a reasonable strategy if the element is
+relatively simple, it's functionality well defined, no changes needed, the
+evidence is sufficient and your operational conditions (including any
+configuration) is more or less unchanged and the SIL/SC level you intend to
+claim is not too high - SIL1 probably is a realistic target - maybe SIL2.
+
+ By now it should also be clear why this is not a reasonable strategy for
+complex software like a full featured operating system or a graphical user
+interface. Proven-in-use is a good strategy (augmented by SACs or
+modification if needed) for very specific cases, trying to force the wrong
+strategy on a element is probably a good way to waste a lot of money and
+time.
+
+ This concludes this example, what this should show is that the mapping is
+not that hard to do, and even though it was quit imprecise it did highlight
+the key points to look into before endorsing it as your final strategy. If
+unsure, write it up, arrange a meeting with your CA and present your
+approach.
+
+\subsection{Selection of Methods}
+
+ In quite a few projects we have been involved we had engineers "directly go
+to the tables" be it in IEC 61508-2/3 Annex A or in other standards - this
+makes no sense - functional safety is not satisfiable by checklists. How to
+correctly use the tables in Annex A of part 2 and 3 can best be stated with
+a citation from 61508-2.
+
+\begin{verbatim}
+   ...The tables do not replace any of the requirements 
+   of 7.4. Tables A.2 to A.14 are not exhaustive. Other 
+   measures and techniques may be used, provided evidence 
+   is produced to support the claimed diagnostic coverage.
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-2 Annex A.2]
+\bigskip
+
+ Equally this holds for the tables in 61508-3 Annex A/B even if they have
+quite a different structuring.
+
+ Methods need to:
+
+\begin{itemize}
+  \item Fit the system and the relevant faults in that system.\\
+        The necessary methods for diagnostic coverage of a system
+        will change dramatically depending on architecture decisions and 
+        the use of diversity. One can not simply go through the list and 
+        check each method if it can be done or not. As an example Table 
+        A.3 - "Electronic components" lists "Majority voter" as achieving 
+        High diagnostic coverage with the constraint "Depends on the quality 
+        of the voting" and the reference to  IEC 61508-7 A 1.4. If we now 
+        look at that method description:
+\begin{verbatim}
+Aim:  To detect and mask failures in one of at least 
+      three hardware channels.  
+
+Description: A voting unit using the majority principle 
+             (2 out of 3, 3 out of 3, or m out of n) is 
+             used to detect and mask failures. The voter
+             may itself be externally tested, or it may 
+             use selfmonitoring technology.  
+\end{verbatim}
+      but this voter might not make much sense if the say 3 systems are 
+      identical and you did not conduct a CCF analysis or if the processing 
+      frequency of a control loop would not allow a reasonable response to 
+      detecting a failed node.  Each method must be interpreted in the 
+      context of the overall systems safety strategy of the specific system. 
+      If you decided for a diversity based approach 61508-7 A 1.4 is quite 
+      a bit different than if it's a lockstep MCU running identical code.
+\item The methods must fit your teams know-how.\\
+      Using too many methods and then trying to implement them "by the text 
+      book" is a good way to end up with a unmanageable mess - or nicely
+      structured meaningless paper stacks. Each technical method has its 
+      characteristic problems/limitations, if one is not aware of them then 
+      the integrated system may end up showing "strange" behavior and nobody 
+      knows why. One of the goals of the very significant documentation 
+      demand in IEC 61508 and in particular in the initial phases (61508-1 
+      7.2-7.4) is to build up the context (concept,scope,hazard and risk 
+      analysis) is to ensure that engineers working on safety related 
+      systems know the technologies they are working with. 61508-1 7.2.1:
+\begin{verbatim}
+   The objective of the requirements of this subclause is to 
+   develop a level of understanding of the EUC and its en-
+   vironment (physical, legislative etc.) sufficient to en-
+   able the other safety lifecycle activities to be satis-
+   factorily carried out.
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-1 7.2.1 Objective]
+\bigskip
+
+      This needs to be applied to the methods selected as well.
+\item Alternative methods may be more suitable for a particular
+      system/component or hazard.\\ 
+      IEC 61508-2 states:
+\begin{verbatim}
+   Following the guidelines in this Annex does not 
+   guarantee by itself the required safety integrity. 
+   It is important to consider the following:
+
+    - the consistency of the chosen techniques and 
+      measures, and how well they will complement each 
+      other; and
+    - which techniques and measures are most appro-
+      priate for the specific problems encountered 
+      during the development of each particular E/E/PE 
+      safety-related system.
+\end{verbatim} \vspace{-0.2cm} [IEC 61508-2 Annex A.1]
+\bigskip
+
+      If the listed methods do not provide the means to satisfy the 
+      objectives then select an alternative method, explain why the methods 
+      suggested by the standard were not selected and describe your 
+      alternative method in enough detail that it's equivalence to achieve 
+      the objectives can be assessed.
+\item Talk to your CA:\\
+      The same issues apply on the side of your CA, if they do not have any
+      experience with method X they may well simply not be able to support you
+      after all they will not sign off a set of evidence based on methods
+      they do not endorse or don't feel confident with. Aside from that the
+      overall combination of methods and how far they compliment each other
+      as well as how specifically to apply them, may be seen in quite
+      different ways by different people.
+\end{itemize}
+
+ There is no one set of methods, in any of the life-cycle phases, that will
+guarantee the reduction of systematic faults to a tolerable level - the
+selection of the proper methods requires engineering judgement based on
+know-how, understanding of the methods, the methods limitations, and the
+ability to interpret the specific findings in the context of the system.
+Methods must fit the system under development.
+\bigskip
+
+\textbf{Rigor} % Annex C
+
+ Intuitively it should be clear, that for any given method the application of
+the same will depend on the assurance claim to be made. A code review will
+need a different level of rigor and documentation as well as preparation for
+a system claiming SIL4 than for a system at SIL1. The question is how much
+more rigorous must it be? And what does "more rigorous" actually mean?
+%andi: the term "much more rigorous" is just plain wrong -- should that be
+%	at least be put under quotes just as in the second sentence?
+
+ There are factors that impact the effectiveness of a method - for now we
+will stick to code review as an example - some of these factors may be:
+\begin{itemize}
+ \item Independence of reviewer
+ \item Knowledge of underlying standards
+ \item Experience of the reviewer
+ \item Level of system understanding
+\end{itemize}
+
+ For the SIL1 system we might accept that the code review is done by a
+colleague (4 eye principle) that has a few years of coding experience but
+does not necessarily need to have an in depth understanding of the C99
+standard, the level of her understanding of the overall system might be
+based on review of the documentation only. 
+ For a SIL4 system we would expect, that the review is done by an experienced 
+programmer that is not involved in the current development so that she can 
+easily pinpoint unclear comments or constructs because she does not have the
+insider knowledge that would answer the question with respect to code -
+domain know-how is required though. Further we would expect her to know the
+relevant standards, a C99 undefined behavior like a += a++; should be
+detected and finally we would expect, that for SIL4 it is not enough to just
+know the system in question but also would mandate some background in the
+domain.
+
+ Defining the rigor for the selected methods is not simple. Technically it
+might sound simple, but practically there may be a lot of pressure to accept
+an in-house engineer for economic reasons or a necessary method training
+might be denied on the grounds of cost/time. On the other hand it is also
+easy to "go over the top" in the requirements if one gets tasked with setting
+the rigor for the first time. IEC 61508-3 Ed 2 Annex C gives some guidance
+on the rigor to be allocated depending on the SIL/SC level and some criteria
+to evaluate the technical suitability/effectiveness of the methods. The
+issues of know-how, experience and independence are not put down in the
+standard in all cases but when putting methods down one needs to think about
+these aspects as well. Document your interpretation and allocation of rigour
+and get it approved by your CA.
+
+\subsubsection{Method selection example}
+
+ As an example for the work-flow we will look at black-box testing - a
+common method employed for both bespoke and pre-existing software.
+
+\begin{itemize}
+ \item Set the target for the method:\\
+       Determine what assurance you are trying to get from the 
+       black-box testing. This might be improved diagnostic coverage, 
+       extending the "proven-in-use" based data, verifying of integration... 
+       It makes a difference what you are trying to achieve with a method. 
+       The tables in IEC 61508-3 Annex A list black-box testing in a number 
+       of places:
+ \begin{itemize}
+  \item Table A.5 Software design and development - software module testing
+        and integration
+  \item Table A.6 Programmable electronics integration (hardware and software)
+  \item Table A.7 Software aspects of system safety validation
+ \end{itemize}
+       So what is the difference ? In software module testing you might have 
+       black-box testing integrated into your continuous integration
+       workflow and that might be relatively lightweight testing also due to the
+       module size - the evidence generated might be more of a "screening"
+       for the development process. If used in HW/SW integration, then
+       black-box testing will most likely be a single campaign that is
+       significantly more involved and you might want testing in that case
+       to be an independent person so that results are suitable arguments.
+       Finally in the case of system safety validation it might be an independent
+       organisation and/or your assessor might want/need to be present during
+       testing. The effort and rigour of a method depend on where you are
+       applying it, why you are applying it and what reliance you are placing 
+       on the outcomes.
+ \item If our use target were software design and development, we would
+       review 61508-3 7.4.7 to develop the requirements for the method. Looking
+       at 7.4.7 software module testing requirements, we now determine for what
+       objectives functional and black-box testing might provide evidence or
+       increased confidence.
+
+ 7.4.7 states \emph{It is the combination of code review and software module
+       testing that provides assurance that a software module satisfies its
+       associated specification...} so if we decide to use black-box testing we
+       probably should consider code-review as a complimentary measure for
+       achieving the necessary confidence. The requirements set forth in 7.4.7 
+       are
+ \begin{itemize}
+   \item completeness of testing with respect to the software design 
+         specification;
+   \item correctness of testing with respect to the software design 
+         specification (successful completion);
+   \item repeatability;
+   \item precisely defined testing configuration.
+ \end{itemize}
+       Starting at the last - the requirement is fairly straight forward -
+      document the development environment used to a degree of precision so that
+      the identical environment can be rebuilt two years later (e.g. a
+      distribution with a defined package list and toolset (versions of all 
+      packets and tools). The procedural specification for black-box testing 
+      needs to document the test setup/environment and the components 
+      configuration - this might be a configuration file to be used or a
+      release version tag with the well defined configuration being implied.
+       The next up, repeatability, is something that simply needs to be 
+      verified by recording multiple runs and ensuring that the runs are 
+      actually repeatable. For some components this can be tricky, as build 
+      systems copy timestamps into the binary. For functional specifications
+      this is generally not that hard - for temporal specifications 
+      repeatability might need to be interpreted and documented. This
+      interpretation in the temporal case might be "execution timing 
+      variance less than 20\%" or "execution timing not considered" - the 
+      point is, that it needs to be defined what repeatability means so that 10 
+      years later one can still judge if the behavior is correct or not, 
+      thus the success criteria for each test-case must be defined as 
+      pass/fail criteria as well as what to do if a failure is found. 
+       Finally the "completeness" requirement needs interpretation, for even a
+      simple function it is not feasible to have a complete coverage of all
+      possible inputs, so the functional and black-box testing has its
+      limitations, these should be documented.
+\item Map it into the life-cycle:\\
+       A clause-by-clause analysis of 7.4.7
+\begin{itemize}
+ \item 7.4.7.1 software module verified is to be based on the test requirements
+       developed during software system design $\rightarrow$ 7.4.5. So we would need to
+       review the test specifications that were developed alongside with the 
+       design and see where functional and black-box testing can contribute. 
+ \item 7.4.7.2 intended behavior shall be shown and the absence of unintended
+       behavior shall be demonstrated. Well for the first part functional and
+       black-box testing can clearly contribute, but for the latter? 
+       Functional and black-box testing will only provide a negligible boost
+       to our confidence in the absence of unintended behavior - so this
+       requirement needs to be addressed by some other method. A method that 
+       would fit better to address that point might be statistical testing.
+ \item 7.4.7.3 document results - well that should be a no-brainer by now\ldots
+ \item 7.4.7.4 what do we do if a test fails? Probably the simplest way of 
+       handling this is to treat it as a bug discovery and use the normal 
+       bug-reporting $\rightarrow$ change-control board $\rightarrow$ software modification
+       life-cycle as response. It is rarely sensible to define a separate 
+       procedure for software module testing only.
+\end{itemize}
+\item Determining the specific methods:\\
+       Looking at 61508-3 Annex B with the background from 7.4.7 we now can 
+      specify the goals of the functional and black-box testing more 
+      precisely. IEC 61508-3 Table B.3 (simplified):
+
+\begin{center}
+\begin{table}[h]
+\begin{tabular*}{13.7cm}{|p{0,8cm}|p{7,2cm}|p{2,0cm}|p{2,0cm}|}
+\hline
+  & Technique/Measure & SIL 1 & SIL 2 \\
+\hline
+1 & Test case execution from cause consequence diagrams           & --- &  --- \\
+\hline
+2 & Test case execution from model-based test case generation     &  R  &   R  \\
+\hline
+3 & Prototyping/animation   & --- & --- \\
+\hline
+4 & Equivalence classes and input partition testing, including boundary value analysis & R  &  HR  \\
+\hline
+5 & Process simulation   &  R  &   R  \\    
+\hline
+\end{tabular*}
+\end{table}
+\end{center}
+
+       Given the target of SIL2 method 4 would be a preferred approach - if not 
+      used we should give some good reasoning why not and why we believe that 
+      other methods achieve the intended objective of 7.4.7. This is a good 
+      example of where terminology and definitions are very important - ask 3 
+      engineers, even experienced engineers, how they would describe these
+      methods and we are quite sure the answers will not be the same. 
+\item Determining the detailed method:\\
+       In IEC 61508-3 Annex B we got a decomposition of functional and 
+      black-box testing into a set of different methods. Now we need to 
+      determine the detailed requirements we would need to put on those
+      methods. For "Equivalence classes and input partition testing, including
+      boundary value analysis" Table B.3 points us to C.5.7 and C.5.4 in part
+      7. Reviewing these parts we can determine the requirements we need to
+      place on the actual tests:
+\begin{itemize}
+ \item IEC 61508-7 C 5.4 Boundary value analysis:\\
+       \textbf{Aim:}  To detect software errors occurring at parameter limits or
+               boundaries.\\
+        C 5.4 then describes the principle briefly and some known short comings
+       as well as the goal to not only cover the input domain but to ideally 
+       trigger the possible output ranges as well. From this description one 
+       could now start designing a test-suite for the system in question, 
+       analyze existing test-suits available or amend the existing tests by
+       e.g. C.5.6 Error seeding if the coverage seems insufficient.
+ \item IEC 61508-7 C 5.7 Equivalence classes and input partition testing:\\
+       \textbf{Aim:} To test the software adequately using a minimum of test 
+               data. The test data is obtained by selecting the partitions 
+               of the input domain required to exercise the software.\\
+        C 5.7 describes the basic principle of equivalence class testing. 
+       Input partitioning can be based on specifications or on code analysis
+       (internal code structure). During the design of the test-suite one 
+       therefor should document the decisions regarding the equivalence class 
+       determination and a rational for the same as well as demonstrate the 
+       level of completeness. To gain confidence in the input classes
+       actually being suitable one might use code coverage tools to show that 
+       the selected input classes actually spawn the entire code path set.
+\end{itemize}
+\item Evaluation of existing test-suites:\\
+       A probably more common case is, that we are not writing the test-cases 
+      from scratch our self but re-using an existing test set. In fact for 
+      non-trivial software writing a complete test-suite is probably an
+      unacceptable effort in many projects. A more common issue is to have
+      "some sort of" test-suite available and the need to evaluate this
+      test-suite with respect to the detailed methods set forth in 61508-3
+      Annex B.3. This means, we use the detailed table and the description
+      of methods referenced in the tables (references to part 7) to verify 
+      the test-suite we have. Effectively the method description is used as
+      input to a gap-analysis no the pre-existing test-suite.
+\item Determine the rigor to be applied:\\
+       We have established the suitability of the method along with what it 
+      should cover and its limitations. But we did not yet address what rigor
+      is needed and what contribution we expect from this method regarding 
+      assurance. For this we look at IEC 61508-3 Annex C. Specifically for 
+      the problem of module testing we enter IEC 61508-3 Annex C Table C.5.
+      This table basically maps nicely into the requirements of 7.4.7 
+      (completeness, correctness, repeatability, defined configuration). For
+      our selected method functional and black-box testing it lists:
+\begin{itemize}
+ \item Completeness with respect to software design specification:
+  \begin{itemize}
+   \item R1 can be claimed ("as is")
+   \item R2 if operational profile coverage targets are defined, justified 
+         and met
+  \end{itemize}
+ \item Correctness with respect to design specification:
+  \begin{itemize}
+   \item R1 can be claimed ("as is")
+   \item R2 if required outputs are defined, justified and met
+  \end{itemize}
+ \item repeatability: no contribution
+ \item precisely defined integration configuration: no contribution
+\end{itemize}
+      For our problem at hand we could target claiming R1 (which should be
+     reasonable to argue in most cases) as our target SC/SIL is 2 and as 
+     outlined in IEC 61508-3 Annex C.1.1 rigor R1 would be the target for
+     SIL1/2. But if we can achieve R2 in a convincing way this well may be
+     worth the effort even for SIL1/2 as it would give this method more 
+     credibility - this is a trade-off here and we would say that ALARP 
+     (\textbf{TODO:ref}) should equally be applied here - if with a marginal
+     effort increase R2 can be achieved - do it.
+\item Justify its use:\\
+       Functional and black-box testing is highly recommended for SIL1
+      through SIL4 so in any case we need to develop an argument for it - if we
+      decide not to use it, then we need an argument why not. We have determined
+      the weak points of the method (does not detect unintended functionality)
+      and we might reference a method here or simply leave that to the 
+      verification planning just noting that this is not covered. A good place
+      to do that would be a requirement matrix with \emph{requirements x methods}.
+
+       The justification of using it now would need to also cover the
+      non-technical criteria:
+ \begin{itemize}
+  \item The test engineers experience with functional and black-box testing.
+  \item The available and time-tested infrastructure to do it.
+  \item The availability/definition of the procedures to handle failed tests.
+  \item Any independence requirements of the testers and developers.
+  \item Suitability of the configuration management for recording 
+        completeness of results and making results available to reviews
+        in a reasonable form.
+ \end{itemize}
+\end{itemize}
+
+       What we basically did here now is a zoomed-in safety life-cycle for this 
+      specific method. The mapping would be summarized as:
+
+\begin{verbatim}
+IEC 61508-3 7.4.7 (context and overall requirements)
+          `-- Annex A.5 
+               + ...
+               + 4 functional and blackbox testing
+               + ...    +-- Annex B.3
+                        |    + ...
+                        |    + 4 equiv class/boundary value
+                        |    + ...      +-- C 5.4
+                        }               +--( C 5.6 Error seeding)
+                        |               `-- C 5.7
+                        `-- Annex C Table C.5
+\end{verbatim}
+
+ Please do note, that this mapping is in the context of IEC 61508-3
+7.4.7/Annex A.5 and the results can not be simply re-used for IEC 61508-3
+A.6/A.7 even though much of the argument may be similar or the rational
+might end up being the same for e.g. test design. It is crucial to evaluate
+methods in the specific target of the objectives being targeted - one is
+\textbf{not} looking at the global capabilities of a method !
+
+ This is one of the reasons why (as noted earlier) going directly to the
+tables and then trying to simply check what can be done and what not often
+leads to a complete screwup. Selecting methods is not a fast scan of the
+standard - its the same flow as for the overall standard. Mapping efforts
+should be estimated in liters of coffee per clause so that you have a metric
+for your management at hand.
+
+\begin{itemize}
+ \item Develop an interpretation
+ \item Develop the mapping
+ \item Select the methods
+ \item Address limitations and short-comings
+ \item Address ALARP
+ \item Document it
+ \item Justify it all 
+\end{itemize}
+
+ Once you get used to the work-flow model of IEC 61508 you will notice that
+it is actually recursively applied from system $\rightarrow$ subsystems
+$\rightarrow$ modules \ldots $\rightarrow$ methods. Once this work-flow gets
+well entrenched in your daily work decisions, that is where you are starting
+to develop safety culture, and that -- ultimately -- is the goal of IEC 61508.
+
+%\section{Integration into organization}
+
+%mention SPICE mapping 

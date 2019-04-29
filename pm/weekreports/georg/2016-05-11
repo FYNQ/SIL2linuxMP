@@ -1,0 +1,201 @@
+2016-05-11 9h
+
+TODO see prev notes, MERGE
+JHS: mails with jan,...
+cubietruck
+minor laptop cleanup: 1T disk, 300G used (incl Zynq VM)
+argh, wortmann terra F7 boot menu, no usb boot
+https://www.administrator.de/frage/terra-mobile-1512-bios-196352.html
+
+## vwm wlan stick: DELOCK 88530 WLAN USB Adapter, fccid, mac, sn
+georg@tunix:~$ dmesg
+[580047.955626] sysrq: SysRq : Emergency Sync
+[580048.069955] Emergency Sync complete
+[580144.708062] usb 3-1.3: new high-speed USB device number 6 using ehci-pci
+[580144.802786] usb 3-1.3: New USB device found, idVendor=0bda, idProduct=8172
+[580144.802792] usb 3-1.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[580144.802795] usb 3-1.3: Product: RTL8191S WLAN Adapter
+[580144.802798] usb 3-1.3: Manufacturer: Manufacturer Realtek
+[580144.802800] usb 3-1.3: SerialNumber: 00e04c000001
+[580145.820758] r8712u: module is from the staging directory, the quality is unknown, you have been warned.
+[580145.823594] r8712u: register rtl8712_netdev_ops to netdev_ops
+[580145.823599] usb 3-1.3: r8712u: USB_SPEED_HIGH with 4 endpoints
+[580145.824127] usb 3-1.3: r8712u: Boot from EFUSE: Autoload OK
+[580146.325250] usb 3-1.3: r8712u: CustomerID = 0x0000
+[580146.325256] usb 3-1.3: r8712u: MAC Address from efuse = 00:02:72:b5:c2:d3
+[580146.325259] usb 3-1.3: r8712u: Loading firmware from "rtlwifi/rtl8712u.bin"
+[580146.325310] usbcore: registered new interface driver r8712u
+[580146.325623] usb 3-1.3: firmware: failed to load rtlwifi/rtl8712u.bin (-2)
+[580146.325630] usb 3-1.3: Direct firmware load for rtlwifi/rtl8712u.bin failed with error -2
+[580146.325636] usb 3-1.3: r8712u: Firmware request failed
+georg@tunix:~$ lsusb -d 0bda:8172
+Bus 003 Device 006: ID 0bda:8172 Realtek Semiconductor Corp. RTL8191SU 802.11n WLAN Adapter
+root@tunix:~# apt-get install firmware-realtek ## jessie non-free
+root@tunix:~# rmmod r8712u
+root@tunix:~# modprobe r8712u
+[580575.711441] r8712u: module is from the staging directory, the quality is unknown, you have been warned.
+[580575.712995] r8712u: register rtl8712_netdev_ops to netdev_ops
+[580575.713002] usb 3-1.3: r8712u: USB_SPEED_HIGH with 4 endpoints
+[580575.713541] usb 3-1.3: r8712u: Boot from EFUSE: Autoload OK
+[580576.271904] usb 3-1.3: r8712u: CustomerID = 0x0000
+[580576.271909] usb 3-1.3: r8712u: MAC Address from efuse = 00:02:72:b5:c2:d3
+[580576.271912] usb 3-1.3: r8712u: Loading firmware from "rtlwifi/rtl8712u.bin"
+[580576.272050] usb 3-1.3: firmware: direct-loading firmware rtlwifi/rtl8712u.bin
+[580576.272436] usbcore: registered new interface driver r8712u
+[580577.000572] r8712u 3-1.3:1.0 wlan0: 1 RCR=0x153f00e
+[580577.001279] r8712u 3-1.3:1.0 wlan0: 2 RCR=0x553f00e
+root@tunix:~# ifconfig wlan0 ## looks good
+root@tunix:~# cat /proc/cmdline
+BOOT_IMAGE=/boot/vmlinuz-4.5.0-0.bpo.1-amd64 root=UUID=e3973c37-203e-40ea-aa51-a069917227cd ro initrd=/install/initrd.gz quiet intel_iommu=off
+
+hostapd with rtl8712u ?
+terminator: iwlwifi 0x8086:0x0892 onboard, AX88772B usb2eth
+georg@tunix:~$ ssh root@cubietruck ## .1.203
+## Welcome to ARMBIAN Debian GNU/Linux 8 (jessie) 3.4.110-sun7i
+root@cubietruck:~# uname -a
+Linux cubietruck 3.4.110-sun7i #10 SMP PREEMPT Wed Feb 10 20:03:33 CET 2016 armv7l GNU/Linux
+root@cubietruck:~# cat /proc/cmdline
+console=tty1 root=/dev/mmcblk0p1 rootwait rootfstype=ext4 cgroup-enable=memory swapaccount=1 sunxi_ve_mem_reserve=0 sunxi_g2d_mem_reserve=0 sunxi_no_mali_mem_reserve sunxi_fb_mem_reserve=16 hdmi.audio=EDID:0 disp.screen0_output_mode=1920x1080p60 panic=10 consoleblank=0 enforcing=0 loglevel=1
+root@cubietruck:~# dmesg | grep -i ap6210
+[    5.261201] [ap6210] select wifi ap6210
+[    5.264621] [ap6210] Initializing ap6210.
+[    5.269800] [ap6210] platform device registered successfully.
+[    5.273850] [ap6210] Using ap6210 configuration.
+[    5.576311] [ap6210] WLAN placed in POWER ON
+[    5.818455] [ap6210] Linux Kernel SDIO/MMC Driver
+[    5.850226] [ap6210] Broadcom Dongle Host Driver: register interface [wlan0] MAC: 00:90:4c:11:22:33
+[    6.214126] [ap6210] WLAN placed in RESET
+[    6.968680] [ap6210] Using ap6210 configuration.
+root@cubietruck:~# ifconfig wlan0 ## ok
+PROBLEM: VGA BIOS visible, but then out-of-range for my 1280x1024 tft
+## this was sdcard2, now booting sdcard1
+## bios ok, kernel also visible on VGA display, incl X11 nodm :-)
+root@cubietruck:~# uname -a
+Linux cubietruck 4.3.0-1-armmp-lpae #1 SMP Debian 4.3.3-7 (2016-01-19) armv7l GNU/Linux
+root@cubietruck:~# cat /proc/cmdline
+console=ttyS0,115200 console=tty hdmi.audio=EDID:0 disp.screen0_output_mode=1280x720p60 root=/dev/mmcblk0p1 rootwait
+## nothing in dmesg concerning wlan, wifi, or ap62
+http://linux-sunxi.org/Cubietruck/AP6210
+http://linux-sunxi.org/Mainline_Debian_HowTo
+http://linux-sunxi.org/Linux_mainlining_effort
+root@cubietruck:~# dmesg | grep -i brcm
+[    7.984139] usbcore: registered new interface driver brcmfmac
+[    7.986663] brcmfmac_sdio mmc1:0001:1: firmware: failed to load brcm/brcmfmac43362-sdio.bin (-2)
+[    7.986676] brcmfmac_sdio mmc1:0001:1: Direct firmware load for brcm/brcmfmac43362-sdio.bin failed with error -2
+[    8.991046] brcmfmac: brcmf_sdio_htclk: HT Avail timeout (1000000): clkctl 0x50
+[   10.014890] brcmfmac: brcmf_sdio_htclk: HT Avail timeout (1000000): clkctl 0x50
+oot@cubietruck:~# modinfo brcmfmac
+filename:       /lib/modules/4.3.0-1-armmp-lpae/kernel/drivers/net/wireless/brcm80211/brcmfmac/brcmfmac.ko
+description:    Broadcom 802.11 wireless LAN fullmac driver.
+root@cubietruck:~# apt-cache show firmware-brcm80211
+root@cubietruck:~# apt-get install firmware-brcm80211
+root@cubietruck:~# dpkg -L firmware-brcm80211 ## /lib/firmware/brcm/brcmfmac43362-sdio.bin
+root@cubietruck:~# wget -O /lib/firmware/brcm/brcmfmac43362-sdio.txt http://dl.cubieboard.org/public/Cubieboard/benn/firmware/ap6210/nvram_ap6210.txt
+root@cubietruck:~# ls -la /lib/firmware/brcm/brcmfmac43362-sdio.*
+-rw-r--r-- 1 root root 219557 Jun 15  2014 /lib/firmware/brcm/brcmfmac43362-sdio.bin
+-rw-r--r-- 1 root root   1178 Dec  6  2013 /lib/firmware/brcm/brcmfmac43362-sdio.txt
+root@cubietruck:~# rmmod brcmfmac
+[ 1693.632427] usbcore: deregistering interface driver brcmfmac
+root@cubietruck:~# modprobe brcmfmac
+[ 1790.204900] usbcore: registered new interface driver brcmfmac
+[ 1790.211841] brcmfmac_sdio mmc1:0001:1: firmware: direct-loading firmware brcm/brcmfmac43362-sdio.bin
+[ 1790.221678] brcmfmac_sdio mmc1:0001:1: firmware: direct-loading firmware brcm/brcmfmac43362-sdio.txt
+[ 1790.483429] brcmfmac: brcmf_c_preinit_dcmds: Firmware version = wl0: Apr 22 2013 14:50:00 version 5.90.195.89.6 FWID 01-b30a427d
+[ 1790.511402] brcmfmac: brcmf_cfg80211_reg_notifier: not a ISO3166 code
+root@cubietruck:~# ## also tried without txt, but it seems neccessary
+
+https://bugzilla.kernel.org/show_bug.cgi?id=103201
+## uh... those dmesg lines looked so bad, completely forgot to test it..
+
+root@cubietruck:~# ifconfig wlan0
+wlan0     Link encap:Ethernet  HWaddr 6c:fa:a7:6f:b3:7c
+root@cubietruck:~# apt-get install wireless-tools
+root@cubietruck:~# ifconfig wlan0 up
+root@cubietruck:~# iwlist wlan0 scan ## looks good, found Terminator and AndroidHotspot
+## iwconfig wlan0 essid NETWORK_ID key WIRELESS_KEY ## dhclient wlan0 ## wpasupplicant
+
+## first testing with nexus5 wifi hotspot, security=none
+root@cubietruck:~# iwconfig wlan0 essid asdf
+root@cubietruck:~# dhclient wlan0 ## ok
+root@cubietruck:~# ifconfig wlan0
+wlan0     Link encap:Ethernet  HWaddr 6c:fa:a7:6f:b3:7c
+          inet addr:192.168.43.65  Bcast:192.168.43.255  Mask:255.255.255.0
+root@cubietruck:~# iwconfig wlan0
+wlan0     IEEE 802.11bgn  ESSID:"asdf"
+          Mode:Managed  Frequency:2.412 GHz  Access Point: 02:1A:11:F4:A6:44
+          Bit Rate=65 Mb/s   Tx-Power=1496 dBm
+          Retry short limit:7   RTS thr:off   Fragment thr:off
+          Encryption key:off
+          Power Management:on
+          Link Quality:0  Signal level:0  Noise level:0
+          Rx invalid nwid:0  Rx invalid crypt:0  Rx invalid frag:0
+          Tx excessive retries:0  Invalid misc:0   Missed beacon:0
+root@cubietruck:~# ping 192.168.43.1 ## ca 30ms rtt
+root@cubietruck:~# ifconfig wlan0 down
+
+GESSI ssd read aes128? read raw ssd sectors? SMART realloc table?
+usb stick debian live
+acer aspire 772 v2 772G, ssdmceac120b3a
+https://en.wikipedia.org/wiki/SandForce
+http://www.anandtech.com/show/4973/sandforce-identifies-firmware-bug-causing-bsod-issue-fix-available-today
+https://thinkpad-forum.de/threads/172077-Samsung-840-Evo-Wie-Hardwareverschl%C3%BCsselung-aktivieren
+https://forum.hddguru.com/viewtopic.php?f=10&t=32364&mobile=mobile
+http://techreport.com/news/23096/256-bit-aes-encryption-broken-in-sandforce-ssd-controllers
+https://forums.freebsd.org/threads/36473/
+https://geizhals.at/acer-aspire-v3-772g-747a8g1tmakk-nx-mmceg-001-a1077182.html
+georg@tunix:~$ qemu-system-x86_64 -enable-kvm -m 4G -snapshot -cdrom Downloads/debian-live-8.4.0-amd64-gnome-desktop.iso
+georg@tunix:~$ ## smartmontools firmware-linux-nonfree free iwlwifi realtek ## sdb2 ext4
+https://wiki.archlinux.org/index.php/Solid_State_Drives
+https://wiki.debian.org/SSDOptimization
+https://www.thomas-krenn.com/de/wiki/Analyse_einer_fehlerhaften_Festplatte_mit_smartctl
+https://wiki.debianforum.de/Festplattendiagnostik-_und_%C3%9Cberwachung
+https://en.wikipedia.org/wiki/S.M.A.R.T.
+debian live jessie keyboard-layouts=de [12]
+## dd rescue, console-data, ...
+ssdmceac120b3a SATA link down (SStatus 0 SControl 300)
+https://communities.intel.com/thread/40929?start=0&tstart=0
+https://lkml.org/lkml/2015/8/2/185
+https://www.conrad.at/de/schnittstellen-konverter-1x-minisata-buchse-1x-sata-kombi-stecker-715pol-1195026.html
+http://lists.soekris.com/pipermail/soekris-tech/2014-June/019287.html
+## cubietruck: no diff between none and bad
+## i7: nothing in bios, bad==none NOT= good
+## maybe i7 sata bios options? loglevel=9
+http://unix.stackexchange.com/questions/43413/how-can-i-safely-remove-a-sata-disk-from-a-running-system
+TODO tunix ssd backup
+
+georg@tunix:~/projects.osadl.org/cubietruck$ ./qemu.sh
+georg@tunix:~/projects.osadl.org/cubietruck$ ./ssh.sh
+vwm@cubietruck:~$ sudo apt-get update
+vwm@cubietruck:~$ sudo apt-get install task-gnome-desktop ## 2G? libreoffice?
+## gnome-core ## gnome iceweasel network-manager-gnome ## --no-install-recommends
+https://packages.debian.org/search?keywords=linux-image-armmp-lpae ## TODO maybe use 4.5 from bpo?
+https://wiki.debian.org/WiFi/HowToUse
+root@cubietruck:~# apt-get install wpasupplicant ## sdcard1
+## wpa_passphrase myssid my_very_secret_passphrase
+/etc/network/interfaces.d/wlan0
+iface wlan0 inet dhcp ## wpa-ssid and wpa-psk
+root@cubietruck:~# ifup wlan0 ## success :-) .2.227
+root@cubietruck:~# ifdown wlan0
+root@cubietruck:~# ## basic testing, dhcp dns ssh looks good
+## nexus5 android wpa2 psk hotspot asdf
+root@cubietruck:~# ifup wlan0 ## nice, .43.65
+
+hostapd ap6210
+https://github.com/Bananian/hostapd-ap6210
+hostapd brcmfmac
+https://frillip.com/using-your-raspberry-pi-3-as-a-wifi-access-point-with-hostapd/
+root@cubietruck:~# apt-get install hostapd
+root@cubietruck:~# zcat /usr/share/doc/hostapd/examples/hostapd.conf.gz >/etc/hostapd.conf
+root@cubietruck:~# ifup wlan0 ## .123.1
+root@cubietruck:~# iwconfig
+wlan0     IEEE 802.11bgn  Mode:Master  Tx-Power=1496 dBm
+          Retry short limit:7   RTS thr:off   Fragment thr:off
+          Power Management:on
+root@cubietruck:~# ## nexus5 can see test, fails to obtain ip :-)
+root@cubietruck:~# ## syslog and daemon.log show activity
+root@cubietruck:~# ifdown wlan0
+
+## TODO resolv.conf vs resolvconf
+## root@terminator:/etc# git log -1 -p hostapd.conf | grep ^+
+## driver=nl80211 ssid=terminator country_code=AT wpa=2 wpa_passphrase=plaintext
+Thu May 12 02:08:32 CEST 2016 ## done

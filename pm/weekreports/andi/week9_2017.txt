@@ -1,0 +1,127 @@
+27.02:
+
+Fix some Makefile related issues, with the goal to get one-line per pdf reports
+fromt he top-level build script. Output looks as follows:
+
+andi@SHARK:~/working_git/SIL2/andi$ bash build_all_docs.sh 
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/design/init/LZU_2015_init1/init_intro.pdf
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/investigation/CodingStyle/Coding_Style_slides/slides.pdf
+<SNIP>
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/other/2016-05-10_TUEV/TechSummary/slides.pdf
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/other/2016-05-11-Networking_Day/DB4SIL2/slides.pdf
+ERROR building: /home/andi/working_git/SIL2/andi/doc/other/2016-05-25_CORDOBA/emc/EMC.pdf
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/other/2016-05-25_CORDOBA/principles/Principles.pdf
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/other/2016-05-25_CORDOBA/terminology/Terminology.pdf
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/other/2016-07-14_ALS/Statistics/1.pdf
+SUCCESS building: /home/andi/working_git/SIL2/andi/doc/other/2016-07-14_ALS/Statistics/slides.pdf
+<SNIP>
+
+28.02.:
+
+Trial-run for generating the CM report due tomorrow... found some issues:
+
+1. adapt paths from Georgs setup to mine
+
+2. The script uses git count-objects to dump a few numbers that seem to only be
+relevant for the local copy of the repository, but have little value for
+everyon else. In my CM users repo:
+
+admin@SHARK:~/SIL2LinuxMP/pm/review$ git count-objects --verbose
+count: 197
+size: 2800
+in-pack: 19998
+packs: 2
+size-pack: 166558
+prune-packable: 16
+garbage: 0
+size-garbage: 0
+admin@SHARK:~/SIL2LinuxMP/pm/review$
+
+In comparision, the numbers from the last CM report (11.11.2016):
+
+GIT objects
+count: 625
+size: 43788
+in-pack: 17490
+packs: 5
+size-pack: 111393
+prune-packable: 26
+garbage: 0
+size-garbage: 0
+
+AND -- The numbers I get whe doing this on my normal users repository:
+
+andi@SHARK:~/working_git/SIL2/SIL2LinuxMP/pm/review$ git count-objects --verbose
+count: 3973
+size: 66568
+in-pack: 16759
+packs: 14
+size-pack: 119415
+prune-packable: 209
+garbage: 0
+size-garbage: 0
+
+AND in contrast the newly cloned repo:
+
+andi@SHARK:/tmp$ git clone ssh://gitolite@projects.osadl.org:2200/SIL2LinuxMP
+Cloning into 'SIL2LinuxMP'...
+remote: Counting objects: 20166, done.
+remote: Compressing objects: 100% (10967/10967), done.
+remote: Total 20166 (delta 12863), reused 14204 (delta 8754)
+Receiving objects: 100% (20166/20166), 163.67 MiB | 8.93 MiB/s, done.
+Resolving deltas: 100% (12863/12863), done.
+andi@SHARK:/tmp/SIL2LinuxMP$ git count-objects --verbose
+count: 0
+size: 0
+in-pack: 20166
+packs: 1
+size-pack: 168146
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+So what do whe have to do to increase count? -- commit something into the local
+repo:
+
+andi@SHARK:/tmp/SIL2LinuxMP$ echo "FOOBAR" >> index.html
+andi@SHARK:/tmp/SIL2LinuxMP$ git commit -sam "some really stuopid test commit"
+[master 2c57674] some really stuopid test commit
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+andi@SHARK:/tmp/SIL2LinuxMP$ git count-objects --verbose
+count: 3
+size: 12
+in-pack: 20166
+packs: 1
+size-pack: 168146
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+andi@SHARK:/tmp/SIL2LinuxMP$
+
+So basically the count only counts the *loose* objects in the repo, but because
+git clone uses git-upload-packed which packs all the objects (on clone, and the
+diff on pull) and thus there are no loose objects on the newly cloned repo.
+
+Now, we could look at the count on the serverside:
+
+root@projects:/home/gitolite/repositories/SIL2LinuxMP.git# git count-objects --verbose
+count: 5064
+size: 97712
+in-pack: 17244
+packs: 35
+size-pack: 95643
+prune-packable: 443
+garbage: 0
+
+But really, I don't think this has any relevance to the SIL2LinuxMP members, so
+I entirely removed this.
+
+01.03:
+	-> CM Report
+	-> more build system related improvements
+
+02.03:
+	reading book "Safety Integrity Level Selection" p. 50-75
+
+	dlcdm -- trying to improve developer aliases by using the Aliases class
+	as a class that 

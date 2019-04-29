@@ -1,0 +1,36 @@
+script: check_HZ_dependent.cocci
+./drivers/scsi/qla2xxx/tcm_qla2xxx.c:407:2-29:
+	 WARNING: timeout is HZ dependent
+
+
+config: x86_64_defconfig + CONFIG_SCSI_LOWLEVEL=y,
+CONFIG_SCSI_FC_ATTRS=y, CONFIG_TARGET_CORE=m, CONFIG_LIBFC=m,
+CONFIG_SCSI_QLA_FC=m, CONFIG_TCM_QLA2XXX=m
+
+file:
+ 0001-tcm_qla2xxx-pass-timeout-as-HZ-independent-value.patch
+
+mail: tcm_qla2xxx:
+ --to="Nicholas Bellinger <nab@linux-iscsi.org>" --cc="Christoph Hellwig <hch@lst.de>" --cc="Saurav Kashyap <saurav.kashyap@qlogic.com>" --cc="Bart Van Assche <bart.vanassche@sandisk.com>" --cc="Himanshu Madhani <himanshu.madhani@qlogic.com>" --cc="linux-kernel@vger.kernel.org" 
+
+sent:
+ July 6
+
+findings:
+  CC [M]  drivers/scsi/qla2xxx/tcm_qla2xxx.o
+drivers/scsi/qla2xxx/tcm_qla2xxx.c: In function 'tcm_qla2xxx_free_session':
+drivers/scsi/qla2xxx/tcm_qla2xxx.c:1372:27: warning: variable 'nacl' set but
+not used [-Wunused-but-set-variable]
+drivers/scsi/qla2xxx/tcm_qla2xxx.c: In function
+'tcm_qla2xxx_lport_register_npiv_cb':
+drivers/scsi/qla2xxx/tcm_qla2xxx.c:1687:26: warning: variable 'base_tpg' set
+but not used [-Wunused-but-set-variable]
+
+line 1703 - assumes right-to-left short circuit logic.
+
+        if (!base_lport || !base_lport->tpg_1 ||
+            !atomic_read(&base_lport->tpg_1->lport_tpg_enabled)) {
+                pr_err("qla2xxx base_lport or tpg_1 not available\n");
+                return -EPERM;
+        }
+

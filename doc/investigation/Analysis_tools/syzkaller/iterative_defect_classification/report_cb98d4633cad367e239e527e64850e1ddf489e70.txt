@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=cb98d4633cad367e239e527e64850e1ddf489e70
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/907731/
+
+Assessment: Not zeroing out the memory of a struct caused access to uninitialized memory
+Defect-type: Initialization
+Confidence: high
+Locality: interprocedural
+Rationale: There was a missing memset(&t, 0, sizeof(t)). This surely was part of initialization since the struct t is declared 2 lines above the missing memset. Because it's not zeroed out, there are uninitialized values in it, which are copied to user later, creating a leak in kernel memory. So it is a defect of type initialization.
+
+Very general CWE, but best match
+CWE-200: Information Exposure

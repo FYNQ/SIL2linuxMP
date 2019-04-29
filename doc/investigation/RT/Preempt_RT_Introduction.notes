@@ -1,0 +1,102 @@
+
+Note: the confusion of task, process and thread has been long plagueing the Linux community so we will happily continue this confusion and use the three terms synonymous here.
+
+\section{Introcution}
+
+ Using GNU/Linux for industrial applications notably for control applicaionts came up very early - 1995/96 the first projects were looking into Linux for control systems. This was motivated by:
+
+ \begin{itemize}
+  \item Use of COTS hardware
+  \item Standards complience
+  \item Royalty and license issues
+ \end{itemize}
+
+  While the third point sometimes is stressed, in hindsigt it does not see m like the main driving force. From my personal understanding it is much more the empowerment of engineers, the ability of the individual engineer to "dig-deep" that motivated this movement. Standards compliance goes in the same direction, it was availability of documentation of concepts and not only user manuals that left the underlying design in the dark (which was a good thing as it would have been enough to scare you in many cases !).
+
+  Finaly the idea of control applications using low-cost "normal" PCs became popular in the early 90s - not really Linux related at all, there are quite a few books on how to use DOS for control systems, even claiming it to be suitable for real-time :)
+
+ Of course as soon as control systems poped up, the question of real-time followed. Early solutions amounted to "don't touch it while it is running" and some brute-force "do it the DOS-style" (in interrupt context) solutions. While for some special purpose this was ok it was not generalizeable. The move towards Linux rather than continuing with DOS was being motivated by the extended capabilities GNU/Linux offered, be it multiuser, networking, databases and even security is noted some times...
+
+ The open-source community of course started to look into how to most effectively (mis)use GNU/Linux for control systems and real-time systems in general - resulting in a number of approaches being published. By late 1998 there are a number of competing solutions available. At the 1st Real Time Linux Workshop in Vienna 1999 the list of real-time variants covers more or less  the entire spectrum of applications and also shows the two main strategies that have been disucssed since then (sometimes with useless flame wars, sometimes in very productive and civilized manners).
+
+\begin{itemize}
+\item Dual Kernel 
+ \begin{itemize}
+  \item RTLinux (NMT-RTL) \cite{barabanov99}
+  \item RTAI (DIAPM-RTAI) \cite{mantegazza99}
+ \end{itemize}
+\item Mainline extension
+ \begin{itemize}
+  \item RED-Linux (Real-time and Embedded Linux) \cite{yuchungwang99}
+  \item KURT (Kansas Univerity Real Time) \cite{niehaus99}
+  \item Linux/RK (Linux Resource Kernel) \cite{raj99}
+  \item SMART (Scheduling Multimedia Applications Real-Time) \cite{dilma99}
+ \end{itemize}
+\end{itemize}
+
+ Later a third class of solutionsemerges that runs full featured GNU/Linux as an independent runtime environment scheduled as a task on the system, this development will be described a bit later (L4/Fiasco,XtratuM).
+
+ From RED-Linux \cite{yuchungwang.pdf} the following quote has shown to hold true at least as of now (2013):
+
+"However, with some enhancement, Linux may become a powerful real-time server. There have been many several Unix projects and products available. There is also an international POSIX (IEEE 1003.1b) standard which includes the definition of basic real-time services. By expanding Linux to the real-time domain, we believe it is possible to make Linux one of the most popular real-time servers due to its open policy and also the performance "whitebox". "
+
+ Its not the royalties that is driving real-time linux so much, rather its openness - which is one reason why all atempts to date of later going proprietary (e.g. FSMLabs RTLinuxPro) have resulted in due failure.
+
+\subsection{Consolidation}
+
+ Early variants of real-time extensions were often application specific, sometimes evern project specific. Some of the project tried to later generalize the solutions, but effectively they were ad-hoc solutions and that often impacted their development severely because there was some non-generalizeable legacy that developers did not want to drop or because the divergence from standards like the POSIX standards was too far to correct. None of the early real-time linux verions, except KURT to some extent, was a top-down design to the general problemof real-time computing on Linux.
+
+ Of course consolidation does not go smothely, much of the problems in merging turned out to be personal issues, politics and sometimes pure ignorance - special purpose solutions always have a tendency to be "a bit better" with respect to some specific parameter. Consolidation had a lot to do with going for the needs of the majortiy and droping special purpos optimizatoins in fafor of generality - not necessarily simplicity. One path of consolidation what was approached a few times was to merge Linux kernel level real-time and dual-kernel or VMM based real-time capabilities, to my knowledge none of these proposals though have been actually implemented though some experimets (e.g. RTLinux on L4 \cite{menert2001} have been reported).
+
+ Much of the technical discussion of what way is the right way to go was based on a two basic models:
+ \begin{itemize}
+  \item real-time systems must be simple therefor a multi-milion LoC system can never be hard real-time.
+  \item a real-time system can never be based on special purpose solutions therefor mainline linux is the only usefull way to go.
+ \end{itemize}
+
+ While this discussion is still going on to some extent the class of Mainline enhancements more or less has consolidated to a single variant Preempt RT, the dual kernel community has been steadily moving towards Xenomai and the VMM camp is quite independent as the simply run GNU/Linux as a runtime environment thus Linux is not actually real-time rather it is "just" co-located on the same piece of hardware.
+ 
+  It is interesting to note that the dual kernel solution can be traced back to MERT (AT\&T 1974) -- how some people can apply for a patent in 1996 for this solution beats me -- , the enhanced UNIX approach is visible in the original MULTICS specification, and the VM community that also back-dates to the mid 60s does not really care whats going on in a user-process be it a hello world or a full featured POSIX OS like GNU/Linux so in this sense the consolidation problem does not exist (other than with respect to kernel interfaces) for the VM camp. 
+
+ This consolidation efforts apply to both broad branches of real-time Linux, the dual kernels move to a generalized interrupt pipeline approach (ipipe) and the mainline-extensions over time merge into Preempt RT. The final consolidation of what goes into mainline has been decided somwehere around the 2.6.16 kernel it became clear that the mainline Linux developers are going to endorse Preempt RT and ultimately the out-of-tree patch will merge into mainline Linux "reducing" it to a kernel configuration option. At this point Linux is in fact a RTOS - thus we will refere to it as Linux RTOS here.
+
+\subsection{Preempt RT in Mainline}
+
+ Mainline RT development has not been a linear development in any way. One reason for this non-linear development lies in the essence of open-source - competition. The problems for real-time were not even clear at the beginning of the development. Some requirements were clear like
+
+ \begin{itemize}
+  \item Low interrupt response times
+  \item Low jitter
+  \item high-resolution timers
+  \item preemption of non-rt threads of execution
+  \item communication between rt and non rt tasks
+  \item real-time drivers
+ \end{itemize}
+
+ Some of the top-level requirements did not pop up until deployed or under development systems made them pop up - debugging, memory subsystem side-effects, device sharding, ... task migration. If top-level requirements change in a project this can have a profound impact on the development all the way to shutting it down. This is quite nicely visible at the moment with numerous "traditional" RTOS being streamroled by the multicore era. 
+
+ The interpretation of the requierments is not universal, sometimes very project specific interpretations were used, sometimes just wide spread confusions like "RT means fast" were causing problems. The maybe single most problematic issue was the queston of what part of an application needs to be real-time and what part not ? Translated to the set of generic resources this question is simply what services must a RTOS provide and what better go into libraries or up to the application. This question will need to be re-examined from time-to-time but the flexibility of the open-source approach can handle this albeit sometimes with acompanying mail-storms.
+ 
+ In \cite{niehaus99} Douglas Niehaus described the development of requirements for real-time systems emphasising that this requirement developmenmt process is made up of monitoring, asking "what is the system \emph{really}doing" and evaluation of actual rt constraints conluding that "Convergence of the RT and Linux community on a common set of methods and APIs should be possible". This is one of the main advantages of the open-source development - continuous community review and adaptation of the implementation to the real needs.
+
+ Solutions that go into mainline have seen long periods of out-of-tree development, discussions on the kernel mailing lists, sometimes incorporation into mainline Linux for some time only to be replaced or droped again, this process is sometimes irritating for the users of real-time linux but it is a much needed process to ensure that we don't get stuck with a technology just because thats how it always was done or because some intransparent technology decision is deeply embedded and can't be removed (souds a bit like BKL, or per\_cpu to me...). 
+
+\subsection{The next steps for Linux RTOS}
+
+ Linux RTOS is going for main-line - as reported numerous times by Thomas Gleixner, merge can be expected by the end of the year.
+
+ The main challenges to real-time Linux at present that I would see are
+
+ \begin{itemize}
+  \item consolidation of the architecture support
+  \item drivers and real-time communication
+  \item multicore support including shielded/dedicated cpus
+  \item improvements in the development tools
+  \item verifiability and certification of systems
+ \end{itemize}
+
+  All of these topics (and more I'm sure) are in the workds showing that real-time linux is an active effort that is addressing the current and future needs of real-time and embedded systems.
+
+\subsection{open issues}
+
+ A general observation that can be made is that there ahve been many attempts to build interfaces to give the kernel more information about how to manage resources, be it Linux RK layer, QoS handlers using cgroups or application level hints like mallopt - this is an open issue really and consolidation of these interfaces has not yet occured - not only in Linux but also not in the respective API standards (e.g. POSIX).

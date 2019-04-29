@@ -1,0 +1,573 @@
+2015-08-15 15:44:49 PING :projects.osadl.org
+2015-08-15 15:49:54 PING :projects.osadl.org
+2015-08-15 15:53:00 :root!root@i.love.debian.org JOIN :#sil
+2015-08-15 15:53:18 :root!root@i.love.debian.org PRIVMSG #sil :Hi Andi
+2015-08-15 15:54:14 :andi!andi@i.love.debian.org PRIVMSG #sil :Hi.
+2015-08-15 15:54:59 PING :projects.osadl.org
+2015-08-15 16:00:04 PING :projects.osadl.org
+2015-08-15 16:03:15 :root!root@i.love.debian.org PRIVMSG #sil :hab Nico gerade erinnert
+2015-08-15 16:03:40 :andi!andi@i.love.debian.org PRIVMSG #sil :ok, ich hab ihm gersten noch ein mail geschrieben,d ass die sonntags-session am samstag ist :-)
+2015-08-15 16:05:09 PING :projects.osadl.org
+2015-08-15 16:07:10 :root!root@i.love.debian.org PRIVMSG #sil :mir ist's gleich, wir koennen's auch morgen machen.
+2015-08-15 16:07:49 :root!root@i.love.debian.org PRIVMSG #sil :BTW: bist vielleicht dazu gekommen, dir die live-dvd sachen anzusehen?
+2015-08-15 16:08:02 :andi!andi@i.love.debian.org PRIVMSG #sil :mir im prinzip auch, aber vielleicht kommt er ja noch .
+2015-08-15 16:08:18 :andi!andi@i.love.debian.org PRIVMSG #sil :die scripts hab ich noch nicht angeschaut, ich hab mal den mirror upgedated...
+2015-08-15 16:08:18 :root!root@i.love.debian.org PRIVMSG #sil :"sorry hatte mir sonntag aufgeschri3ben - bin gleich da."
+2015-08-15 16:09:16 :root!root@i.love.debian.org PRIVMSG #sil :hast du leicht einen kompletten Debian Mirror?
+2015-08-15 16:09:40 :andi!andi@i.love.debian.org PRIVMSG #sil :jup. x86, amd_64, arm und mips :_)
+2015-08-15 16:09:46 :root!root@i.love.debian.org PRIVMSG #sil :du -sh
+2015-08-15 16:09:52 :andi!andi@i.love.debian.org PRIVMSG #sil :hab ich für die Vorlesungen verwendet, sonst hätte das immer alles EWIG gedauert .
+2015-08-15 16:10:06 :hofrat!hofrat@i.love.debian.org JOIN :#sil
+2015-08-15 16:10:08 :andi!andi@i.love.debian.org PRIVMSG #sil :puh. müsste ich schauen, is aber ziemlich groß.
+2015-08-15 16:10:14 PING :projects.osadl.org
+2015-08-15 16:10:20 :andi!andi@i.love.debian.org PRIVMSG #sil :hab die maschine aus thermischen gründen jetzt nicht laufen :-)
+2015-08-15 16:10:24 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :sorry ...thought this is scheduled forf tomorow...
+2015-08-15 16:10:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :need 5 min to prep the form
+2015-08-15 16:10:59 :andi!andi@i.love.debian.org PRIVMSG #sil :well, we would just have tried again tomorrow :-)
+2015-08-15 16:11:02 :root!root@i.love.debian.org PRIVMSG #sil :no problem
+2015-08-15 16:11:06 :root!root@i.love.debian.org PRIVMSG #sil :georg@tunix:~$ sudo du -sh  /var/cache/apt-cacher-ng/
+2015-08-15 16:11:09 :root!root@i.love.debian.org PRIVMSG #sil :5.3G	/var/cache/apt-cacher-ng/
+2015-08-15 16:11:26 :andi!andi@i.love.debian.org PRIVMSG #sil :ja, das ist bei mir sicher >50GB ...
+2015-08-15 16:12:01 :andi!andi@i.love.debian.org PRIVMSG #sil :but it's hard to say, I just now I got > 200G free, and there is a 500G disk in it...
+2015-08-15 16:12:02 :root!root@i.love.debian.org PRIVMSG #sil :darum hab ich den apt-cacher-ng genommen, weil ich ja den Grossteil davon nicht brauche
+2015-08-15 16:12:09 :andi!andi@i.love.debian.org PRIVMSG #sil :makes sense.
+2015-08-15 16:12:18 :root!root@i.love.debian.org PRIVMSG #sil :well, I'm running on SSD only
+2015-08-15 16:13:03 :root!root@i.love.debian.org PRIVMSG #sil :BTW: should we add raw IRC session notes to the GIT repo? Nico just added the summary from the last session..
+2015-08-15 16:13:24 :andi!andi@i.love.debian.org PRIVMSG #sil :that was one question I had for today :-)
+2015-08-15 16:13:45 :andi!andi@i.love.debian.org PRIVMSG #sil :actually I even read it in the Quality manual, that we are doing it..
+2015-08-15 16:14:14 :root!root@i.love.debian.org PRIVMSG #sil :OK, I'll push it into my tree..
+2015-08-15 16:14:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg: yes - raw notes should go into the repo - would be good.
+2015-08-15 16:14:58 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - Im ready - can we start ?
+2015-08-15 16:15:19 PING :projects.osadl.org
+2015-08-15 16:15:24 :root!root@i.love.debian.org PRIVMSG #sil :jup
+2015-08-15 16:15:26 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2015-08-15 16:15:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Task 1 - scope definition
+2015-08-15 16:15:35 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:15:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     3 SRS cleanup of TODO tags and continue work on the missing/incomplete
+2015-08-15 16:15:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         requrements (notably self monitoring and integrated tools like 
+2015-08-15 16:15:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         gcov) - hofrat
+2015-08-15 16:15:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       lockdep - andi  
+2015-08-15 16:15:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:15:56 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi - any update on lockdep 
+2015-08-15 16:16:20 :andi!andi@i.love.debian.org PRIVMSG #sil :no actual work, just reading lockdep-design.txt to get everything back to cache.
+2015-08-15 16:17:00 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - if you have notes on that do check those in as well - would be good. 
+2015-08-15 16:17:07 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :so we leave that task as is for next week
+2015-08-15 16:17:16 :andi!andi@i.love.debian.org PRIVMSG #sil :yes.
+2015-08-15 16:18:15 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :gcov: first blob of stuff for gcov added based on 7.4.4.7 but not completed.
+2015-08-15 16:19:47 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :added to doc/investigation/TIP_Task2/ToolsTools_report.notes
+2015-08-15 16:20:24 PING :projects.osadl.org
+2015-08-15 16:21:20 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:21:40 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything else in Task 1 ? - subtasks are:
+2015-08-15 16:21:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Initial system requirement for the proposed use-cases: 
+2015-08-15 16:21:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       missing inputs from full partners - a bit stuck.
+2015-08-15 16:21:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) Derived functional requirements: mostly done - review needed
+2015-08-15 16:21:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) Non-functional requirements: insufficient data
+2015-08-15 16:21:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    4) Gathering of possible evidence sources: partial
+2015-08-15 16:21:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:21:48 :root!root@i.love.debian.org PRIVMSG #sil :nope
+2015-08-15 16:22:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok then I'll put Task 1 in as
+2015-08-15 16:22:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:22:05 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week: 
+2015-08-15 16:22:05 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     3 SRS cleanup of TODO tags and continue work on the missing/incomplete
+2015-08-15 16:22:05 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         requrements 
+2015-08-15 16:22:06 :andi!andi@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 16:22:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         gcov notes in
+2015-08-15 16:22:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         added to doc/investigation/TIP_Task2/ToolsTools_report.notes (hofrat)
+2015-08-15 16:22:08 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       lockdep - started reading background material (andi)
+2015-08-15 16:22:08 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 16:22:10 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     3 SRS cleanup of TODO tags and continue work on the missing/incomplete
+2015-08-15 16:22:10 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         requrements 
+2015-08-15 16:22:12 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         complete gcov - hofrat
+2015-08-15 16:22:12 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       lockdep - index/link background material - andi                          
+2015-08-15 16:22:14 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:22:24 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Task 2 - overall safety requirements
+2015-08-15 16:22:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :subtasks:
+2015-08-15 16:22:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Tools requirements/evaluation for CM/QA: partial
+2015-08-15 16:22:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) First set of high-level requirements - mapping Use-case 7.2-7.3: done
+2015-08-15 16:22:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) Derived high-level safety requirements - 7.4-7.5: done  
+2015-08-15 16:22:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    4) Preliminary allocation to hardware and software: partial
+2015-08-15 16:22:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:23:09 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg had one task on pre-commit hooks there - anything ?
+2015-08-15 16:23:45 :root!root@i.love.debian.org PRIVMSG #sil :I'm looking into it, but no significant progress yet. I'm still not sure whether we should use that
+2015-08-15 16:25:01 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - it would be good though if some notes would be visible in the repo - even if its just doc review notes and if the conclusion is no thats a documented conclusion
+2015-08-15 16:25:09 :root!root@i.love.debian.org PRIVMSG #sil :I'll prepare a list of Pros and Cons for next week, and one or two minimal examples ?
+2015-08-15 16:25:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :so I would leave that task 
+2015-08-15 16:25:29 PING :projects.osadl.org
+2015-08-15 16:25:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:25:43 :root!root@i.love.debian.org PRIVMSG #sil :ok, I'll put this into doc/other/server/git-hooks-notes.txt
+2015-08-15 16:25:52 :root!root@i.love.debian.org PRIVMSG #sil :yes, active
+2015-08-15 16:26:18 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :hmmm.. I would really like it in TIP_Task2/Tools/git-hooks-notes.txt
+2015-08-15 16:26:30 :root!root@i.love.debian.org PRIVMSG #sil :Ok, I'm fine with that
+2015-08-15 16:26:40 :root!root@i.love.debian.org PRIVMSG #sil :but the hooks itself?
+2015-08-15 16:26:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :the task is called for in TIP Task  as
+2015-08-15 16:26:44 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :1) Tools requirements/evaluation for CM/QA: partial
+2015-08-15 16:27:16 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :the hooks I would put in src/tools/git or src/investigation/tools/git if its just experimental stuff
+2015-08-15 16:27:25 :root!root@i.love.debian.org PRIVMSG #sil :ok, thanks
+2015-08-15 16:27:29 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:27:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :summary
+2015-08-15 16:27:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 16:27:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     re-evaluate the scripting for CM checking and consider
+2015-08-15 16:27:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       moving it to git-hooks 
+2015-08-15 16:27:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       preferably catching things in pre-commit hooks - nop
+2015-08-15 16:27:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 16:27:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 re-evaluate the scripting for CM checking and consider
+2015-08-15 16:27:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       moving it to git-hooks catching things in pre-commit hooks 
+2015-08-15 16:27:37 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       prep: proc/con + minimal examples - georg.                               
+2015-08-15 16:27:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything else in Task 2 ?
+2015-08-15 16:27:58 :root!root@i.love.debian.org PRIVMSG #sil :nope
+2015-08-15 16:28:48 :andi!andi@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 16:29:14 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok forgot:
+2015-08-15 16:29:15 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :2) updated highlevel requirements
+2015-08-15 16:29:16 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       doc/investigation/TIP_Task2/System-Requirements - hofrat
+2015-08-15 16:29:19 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:29:24 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :maybe someone can review those
+2015-08-15 16:29:45 :andi!andi@i.love.debian.org PRIVMSG #sil :ok, I can put that on my list for reviews.
+2015-08-15 16:30:24 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :so the summary now is:
+2015-08-15 16:30:26 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:30:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 16:30:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     re-evaluate the scripting for CM checking and consider
+2015-08-15 16:30:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       moving it to git-hooks 
+2015-08-15 16:30:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       preferably catching things in pre-commit hooks - nop
+2015-08-15 16:30:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) updated highlevel requirements
+2015-08-15 16:30:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       doc/investigation/TIP_Task2/System-Requirements - hofrat
+2015-08-15 16:30:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 16:30:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 re-evaluate the scripting for CM checking and consider
+2015-08-15 16:30:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       moving it to git-hooks catching things in pre-commit hooks 
+2015-08-15 16:30:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       prep: proc/con + minimal examples - georg.
+2015-08-15 16:30:34 PING :projects.osadl.org
+2015-08-15 16:30:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2 review of doc/investigation/TIP_Task2/System-Requirements (hofrat)        
+2015-08-15 16:30:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:30:48 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything else here ?
+2015-08-15 16:31:01 :root!root@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 16:31:15 :andi!andi@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 16:31:20 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:31:20 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Task 3 - evaluation of compliance routes:
+2015-08-15 16:31:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :subtasks:
+2015-08-15 16:31:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Overall mapping/interpretation of 61508-1 Ed 2 (focus on part 1): part.
+2015-08-15 16:31:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) Detailed compliance route options evaluation/trade-offs: part.
+2015-08-15 16:31:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) Joined V\&V requirements for generic pre-existing software: none
+2015-08-15 16:31:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    4) Mapping of Annex D (IEC 61508-2 and -3): none
+2015-08-15 16:31:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:31:59 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg hat one task - mapping interpretation of CM requirements
+2015-08-15 16:32:10 :root!root@i.love.debian.org PRIVMSG #sil :Didnt start yet, INACTIVE
+2015-08-15 16:32:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi had one task - give translation into GSN of the mappings a shot
+2015-08-15 16:32:19 :andi!andi@i.love.debian.org PRIVMSG #sil :I started to put your notes for compliacne routes into a GSN tree -- only a very basic version (3 nodes) is checked in yet, got a little more here.
+2015-08-15 16:32:40 :andi!andi@i.love.debian.org PRIVMSG #sil :but I soon trifted off into beatuifing strategies in ogsn.py :-)
+2015-08-15 16:32:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg: active/inactive is always for the full task so that stays active. shoudl I leave that subtask for you then for next week ?
+2015-08-15 16:33:00 :root!root@i.love.debian.org PRIVMSG #sil :Oh, yes
+2015-08-15 16:34:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi: Should I leave the gsn task as is ?
+2015-08-15 16:34:38 :andi!andi@i.love.debian.org PRIVMSG #sil :yes, I think I should have a first version for review by next week
+2015-08-15 16:35:39 PING :projects.osadl.org
+2015-08-15 16:35:48 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok then task 3 summary is
+2015-08-15 16:35:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:35:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 16:35:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1/2 continue mapping details anc compliance route 7.4.2.13 f/g (hofrat)
+2015-08-15 16:35:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 - mapping interpretation of CM requirements - nop
+2015-08-15 16:35:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 - give translation into GSN of the mappings a shot - started but did
+2015-08-15 16:35:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :         not get far yet (andi)
+2015-08-15 16:35:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 16:35:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 - mapping interpretation of CM requirements - georg
+2015-08-15 16:35:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 - give translation of mappings into GSN a shot - andi
+2015-08-15 16:35:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1/2 finisch up mapping details and compliance route - hofrat
+2015-08-15 16:35:57 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:36:00 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything else in task 3 ?
+2015-08-15 16:36:12 :andi!andi@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 16:36:14 :root!root@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 16:36:26 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:36:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Task 4 - Development environment selection and qualification routes
+2015-08-15 16:36:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :subtasks here are:
+2015-08-15 16:36:39 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Definition and selection of development system: done - draft
+2015-08-15 16:36:39 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) Compliance route options evaluation/trade-offs -3 7.4.4: part.
+2015-08-15 16:36:39 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) Mapping and definition of acceptance and test criteria: part.
+2015-08-15 16:36:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:37:26 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg had 2 subtasks - checking overlay and ATC_Distribution review -
+2015-08-15 16:37:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi had 1 subtask - testing live-DVD build script
+2015-08-15 16:38:10 :andi!andi@i.love.debian.org PRIVMSG #sil :only updated my mirror -- no testing yet.
+2015-08-15 16:38:27 :root!root@i.love.debian.org PRIVMSG #sil :Overlay is in progress, just reading, no testing yet.
+2015-08-15 16:39:02 :root!root@i.love.debian.org PRIVMSG #sil :no, ATC_Distribution was your task
+2015-08-15 16:39:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :goerg - check in nots and reference material (or did you put notes in your wekreport ?)
+2015-08-15 16:39:22 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :sorry Build_setup_guide.tx
+2015-08-15 16:39:38 :root!root@i.love.debian.org PRIVMSG #sil :didnt commit anything yet, in progress
+2015-08-15 16:40:24 :root!root@i.love.debian.org PRIVMSG #sil :have also been working on live-dvd with oldstable, but there are still some problems
+2015-08-15 16:40:44 PING :projects.osadl.org
+2015-08-15 16:41:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :no commit is ok but pleas ensure that there are some notes then in atleast the weekreoprts (I did not check that though - so if they are there its ok)
+2015-08-15 16:42:11 :root!root@i.love.debian.org PRIVMSG #sil :sorry, no notes in the repo yet. I'll add them ASAP
+2015-08-15 16:42:13 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :should we then continue old-stable ? I do not want to add problems - if it would go smooth ok - but we do not have resoruces to add more complexity
+2015-08-15 16:42:55 :root!root@i.love.debian.org PRIVMSG #sil :well, first I need to get it run. That is, I cannot build an old-stable live-dvd with our req packages yet..
+2015-08-15 16:42:56 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - I completed testing of the live-DVD more or less - except for the problems with apt-cacher-ng now its running and went through the problem area so I guess its working
+2015-08-15 16:43:09 :root!root@i.love.debian.org PRIVMSG #sil :Uh, that's nice
+2015-08-15 16:43:21 :root!root@i.love.debian.org PRIVMSG #sil :thanks for taking the time
+2015-08-15 16:43:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :rebuild of documents,slides and gnuplots seems ok
+2015-08-15 16:43:46 :root!root@i.love.debian.org PRIVMSG #sil :did you build all of them?
+2015-08-15 16:43:51 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :rebuild of all tools seems ok as well including aplying them to the kernel (runs on 4.1.3 non rt)
+2015-08-15 16:44:20 :andi!andi@i.love.debian.org PRIVMSG #sil :hofrat: ah, I just checked a new version of SRS in, which may need a new package, since we are using tabularx now, so that you can use your footnotes
+2015-08-15 16:44:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg: not all - but a number of them and as they are using the same .cls and Makefile it should not matter - if one fails then that needs fixing not the live DVD
+2015-08-15 16:45:22 :root!root@i.love.debian.org PRIVMSG #sil :ok. if i recall correctly, one of them is using biber, which could be a problem, but the rest should work fine
+2015-08-15 16:45:32 :root!root@i.love.debian.org PRIVMSG #sil :@andi: which one do you need?
+2015-08-15 16:45:49 PING :projects.osadl.org
+2015-08-15 16:46:04 :root!root@i.love.debian.org PRIVMSG #sil :is it in texlive-latex-extra?
+2015-08-15 16:46:10 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :will check that ASAP
+2015-08-15 16:46:11 :andi!andi@i.love.debian.org PRIVMSG #sil :I am not actually sure, it was already installed on my machine -- but we should check on the machine -- just use SRS.pdf as a test-subject 
+2015-08-15 16:47:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...checking - one moment
+2015-08-15 16:47:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...aside from a shitload of
+2015-08-15 16:47:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Class scrartcl Warning: Usage of deprecated font command `\tt'!
+2015-08-15 16:47:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :(scrartcl)              You should note, that in 1994 font command `\tt' has
+2015-08-15 16:47:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:48:24 :root!root@i.love.debian.org PRIVMSG #sil :@nico: did you build it within the live-dvd environment?
+2015-08-15 16:48:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :no issues
+2015-08-15 16:49:01 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg - yup
+2015-08-15 16:49:07 :root!root@i.love.debian.org PRIVMSG #sil :nice, same on my machine
+2015-08-15 16:49:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok so summary of task 4 is
+2015-08-15 16:49:44 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:49:45 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 16:49:45 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 testing of live-DVD - done (hofrat)
+2015-08-15 16:49:45 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 check on adding overlay fs for persistent storage started (georg)
+2015-08-15 16:49:45 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 test of live-DVD build scripts - not really building mirror (andi)
+2015-08-15 16:49:46 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 working on live-DVD with old-stable (georg)
+2015-08-15 16:49:46 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 add notes to Build_setup_guide.txt - nop 
+2015-08-15 16:49:48 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     3 check ATC_Distribution for jessie - nop
+2015-08-15 16:49:48 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 16:49:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 add notes to Build_setup_guide.txt - georg
+2015-08-15 16:49:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 check on adding overlay fs for persistent storage - georg
+2015-08-15 16:49:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 check new SRS and if we need additional packages - hofrat
+2015-08-15 16:49:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     1 test of live-DVD build scripts - andi
+2015-08-15 16:49:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     2 comliance route for lockdep T2 tool - andi
+2015-08-15 16:49:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :     3 check ATC_Distribution for jessie - hofrat                               
+2015-08-15 16:49:56 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything else ?
+2015-08-15 16:50:01 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...andi a sneaked in a little tools fun for you ...
+2015-08-15 16:50:01 :root!root@i.love.debian.org PRIVMSG #sil :looks good
+2015-08-15 16:50:27 :root!root@i.love.debian.org PRIVMSG #sil :@andi: thanks for testing my stuff ;-)
+2015-08-15 16:50:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :most of the T2 mapping is actually in pm/pm_docs/ATCT/ already so its more of a review
+2015-08-15 16:50:54 PING :projects.osadl.org
+2015-08-15 16:51:02 :andi!andi@i.love.debian.org PRIVMSG #sil :huch?= lockdep was task1 3) ...
+2015-08-15 16:51:20 :andi!andi@i.love.debian.org PRIVMSG #sil :I was not aware, that I had some second task with lockdep.
+2015-08-15 16:52:10 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :yes - but Task 4 subtask 2 is compliance route so its about checking if the compliance route noted in ATCT is usable for lockdep and whle at it review ATCT
+2015-08-15 16:52:17 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2015-08-15 16:52:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :you did not have it - I just poped it in now 
+2015-08-15 16:52:35 :andi!andi@i.love.debian.org PRIVMSG #sil :it's a new one -- I though tI already had that one last week.
+2015-08-15 16:52:54 :andi!andi@i.love.debian.org PRIVMSG #sil :alright then.
+2015-08-15 16:53:05 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok on to task 5 then
+2015-08-15 16:53:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 16:53:07 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Task 5 - initial safety case concept
+2015-08-15 16:53:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :subtasks are:
+2015-08-15 16:53:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Overall approach to safety case: none
+2015-08-15 16:53:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) Layering approach: none
+2015-08-15 16:53:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) Tools issues (e.g. GSN editor selection): none
+2015-08-15 16:53:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    4) First levels of safety case layer de-composition: none
+2015-08-15 16:53:19 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :,
+2015-08-15 16:53:50 :root!root@i.love.debian.org PRIVMSG #sil :installed and played with RMTOO, need further input
+2015-08-15 16:53:53 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :I somehow managed to not note down andy subtasks for this wweek - probably missed them somewho
+2015-08-15 16:53:59 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :are they in the raw log somwhere ?
+2015-08-15 16:54:20 :andi!andi@i.love.debian.org PRIVMSG #sil :still need to write the rational for GSN selection -- but I guess with the AWAY goal implemented, ogsn.py really makes sense now.
+2015-08-15 16:54:36 :root!root@i.love.debian.org PRIVMSG #sil :should be there. shall i merge them into master now?
+2015-08-15 16:54:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :goerg: any notes on install/play /testing ?
+2015-08-15 16:54:40 :andi!andi@i.love.debian.org PRIVMSG #sil :mine was: "Selection of GSN tool"
+2015-08-15 16:54:55 :root!root@i.love.debian.org PRIVMSG #sil :yes, but not in the repo. where shall i put them?
+2015-08-15 16:55:59 PING :projects.osadl.org
+2015-08-15 16:56:44 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :doc/investigation/TIP_Task2/Tools/rmtoo.notes
+2015-08-15 16:57:00 :root!root@i.love.debian.org PRIVMSG #sil :ok, thanks
+2015-08-15 16:57:18 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :for Task 5 the the rational for rmtoo would go into
+2015-08-15 16:57:22 :root!root@i.love.debian.org PRIVMSG #sil :just merged meeting minutes and my cm-report into master, see pm/meeting_minutes/weekly_meetings/meeting-2015-08-09.txt
+2015-08-15 16:57:39 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :doc/investigation/TIP_Task5/Tools/rmtoo_selection_rationa.txt or so
+2015-08-15 16:58:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok will check those later - Im really getting lost on my consoles at the moment anyway...
+2015-08-15 16:59:15 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi any work on ogsn design notes ?
+2015-08-15 17:00:13 :andi!andi@i.love.debian.org PRIVMSG #sil :I spent my gsn time on the away goal and on trying get those strategies smaller, also had some arrows backwards (fixed)
+2015-08-15 17:00:21 :andi!andi@i.love.debian.org PRIVMSG #sil :the notes are the code :-)
+2015-08-15 17:00:34 :andi!andi@i.love.debian.org PRIVMSG #sil :But the examples are there now (notably from the GSN standard)
+2015-08-15 17:01:04 PING :projects.osadl.org
+2015-08-15 17:01:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : where are the examples located ?
+2015-08-15 17:01:31 :andi!andi@i.love.debian.org PRIVMSG #sil :SIL2LinuxMP/src/investigation/ogsn/examples
+2015-08-15 17:01:48 :andi!andi@i.love.debian.org PRIVMSG #sil :got figure41 and figure6 from the GSN community standard
+2015-08-15 17:02:10 :andi!andi@i.love.debian.org PRIVMSG #sil :one allelements.gsn which just draws at least one of eacht type
+2015-08-15 17:02:38 :andi!andi@i.love.debian.org PRIVMSG #sil :and in the "first_shots" folder is the first take on the compliance routes
+2015-08-15 17:04:35 :andi!andi@i.love.debian.org PRIVMSG #sil :for the notes... there is a README that should be enough to get you started
+2015-08-15 17:04:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - so now we need to start putting ogsn into action for the safety case concept and the compliance route (subtask 4) I can provide raw input
+2015-08-15 17:04:47 :andi!andi@i.love.debian.org PRIVMSG #sil :it is also possible to get outputs in all kinds of differnt formats
+2015-08-15 17:05:14 :andi!andi@i.love.debian.org PRIVMSG #sil :jup I was using your notes for the work I did up to now
+2015-08-15 17:05:24 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...should probably all go into TIP_Task5/Tools/GSN_tool_selection_rational.txt (or the like)
+2015-08-15 17:05:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :then I would summarize Task5 as
+2015-08-15 17:05:49 :andi!andi@i.love.debian.org PRIVMSG #sil :yes that's the plan
+2015-08-15 17:05:51 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:06:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 17:06:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 "Selection of GSN tool" - playing with ogsn away goals - (andi)
+2015-08-15 17:06:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      examples in /src/investigation/ogsn/examples/
+2015-08-15 17:06:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 cont. literature review - safety case outilne
+2015-08-15 17:06:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      doc/investigation/TIP_Task5/SC/ - some notes and
+2015-08-15 17:06:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      reading up on ref-literature of 61508 (hofrat)
+2015-08-15 17:06:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 draft/structure of safety case concept - literature study (hofrat)
+2015-08-15 17:06:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 evaluation of RMTOO - install and play with it - done (georg)
+2015-08-15 17:06:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 add notes on existing GSN editors - rational for ogsn - nop
+2015-08-15 17:06:08 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 requirements development and design notes for ogsn - nop
+2015-08-15 17:06:08 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 17:06:09 PING :projects.osadl.org
+2015-08-15 17:06:10 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 evaluation of RMTOO - pro/con selection rational - georg
+2015-08-15 17:06:10 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 add notes on existing GSN editors - andi
+2015-08-15 17:06:12 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 requirements development and design notes for ogsn - andi
+2015-08-15 17:06:12 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 atleast a draft safety case concept - hofrat
+2015-08-15 17:06:14 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    4 use ogsn for first high-level safety-cae concept charting - andi          
+2015-08-15 17:06:22 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...note andi I've snuk in a new subtask for you again...
+2015-08-15 17:06:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything missing ?
+2015-08-15 17:06:38 :root!root@i.love.debian.org PRIVMSG #sil :looks good from my side
+2015-08-15 17:07:05 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2015-08-15 17:07:11 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :on to task 6
+2015-08-15 17:07:13 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Task 6 - architecture definitio
+2015-08-15 17:07:20 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :subtasks are:
+2015-08-15 17:07:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Combining Use-case/safety concept => HL arch def: none
+2015-08-15 17:07:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) Consolidated Use-case in the context of the safety concept: none
+2015-08-15 17:07:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) Initial proposal for major software components: mostly done - draft
+2015-08-15 17:07:27 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    4) Initial tool-set specification: part.
+2015-08-15 17:07:29 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:07:44 :root!root@i.love.debian.org PRIVMSG #sil :didn't start playing with netlink yet, please leave this subtask as is
+2015-08-15 17:07:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg anyting on netlink ?
+2015-08-15 17:08:39 :root!root@i.love.debian.org PRIVMSG #sil :didn't start playing with netlink yet, please leave this subtask as is
+2015-08-15 17:11:14 PING :projects.osadl.org
+2015-08-15 17:11:25 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :did a bit on the Use-Case stuff - basic outline of use-cas  added (in TIP_Task2) - but did not yet write it up in TIP_Task6 (not ready yet - still need some basics)
+2015-08-15 17:11:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :so summary of task6 is
+2015-08-15 17:11:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:11:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 17:11:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 start looking into netlink - nop
+2015-08-15 17:11:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2 start writing up Use-Case/DRMs - not much to be expected from 
+2015-08-15 17:11:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      full partners - so write it up and get them to review started some 
+2015-08-15 17:11:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      prep in doc/investigation/TIP_Task2/UseCase/Use-case_outline.txt (hofrat)
+2015-08-15 17:11:32 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 17:11:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3 start looking into netlink - georg
+2015-08-15 17:11:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2 draft Use-Case - atleast the first one - hofrat                           
+2015-08-15 17:11:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:11:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything missing ?
+2015-08-15 17:11:48 :andi!andi@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 17:11:54 :root!root@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 17:12:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ask 7 - Preparation of workshops
+2015-08-15 17:12:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :subtasks are:
+2015-08-15 17:12:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1) Training material based on evolving needs (e.g. git details)
+2015-08-15 17:12:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    2) 1st Workshop - preliminary safety case concept review
+2015-08-15 17:12:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    3) 2nd Workshop - high level architecture and evaluation targets
+2015-08-15 17:12:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :only subtask 1 is relevant though
+2015-08-15 17:13:14 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :review notes on 62443 are in my weekreoprt andi - did not extract it (can do that if needd) but it was not much
+2015-08-15 17:13:36 :andi!andi@i.love.debian.org PRIVMSG #sil :ok, I'll go find it.
+2015-08-15 17:13:59 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :your task: review IEC 61508 manual - anything ?
+2015-08-15 17:14:16 :andi!andi@i.love.debian.org PRIVMSG #sil :safety1 notes are in the repo
+2015-08-15 17:14:22 :andi!andi@i.love.debian.org PRIVMSG #sil :I did not have a look at safety6 yet.
+2015-08-15 17:14:39 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - then I'll leave that in
+2015-08-15 17:14:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :where are the safety1 notes ?
+2015-08-15 17:14:54 :andi!andi@i.love.debian.org PRIVMSG #sil :directly in the .tex files ...
+2015-08-15 17:15:32 :andi!andi@i.love.debian.org PRIVMSG #sil :it was moslty minor stuff.
+2015-08-15 17:16:19 PING :projects.osadl.org
+2015-08-15 17:16:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok added - so then task 7 summary is
+2015-08-15 17:16:36 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:16:37 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Achievements in the last week:
+2015-08-15 17:16:37 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 review slides on 62443 - done (hofrat)
+2015-08-15 17:16:37 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      pm/weekreport/hofrat/August_2015 (not extracted)
+2015-08-15 17:16:37 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 complete IEC 61508 manual - (nop)
+2015-08-15 17:16:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 review IEC 61508 manual  
+2015-08-15 17:16:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      safety1 was reviewed - safety 6 pending - (andi)
+2015-08-15 17:16:40 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      review notes in
+2015-08-15 17:16:40 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      doc/training/safety1/content.tex as .tex comments
+2015-08-15 17:16:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Subtasks for next week and assignment:
+2015-08-15 17:16:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 complete IEC 61508 manual - hofrat
+2015-08-15 17:16:44 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 cleanup safety1  - hofrat                                                 
+2015-08-15 17:16:44 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 review IEC 61508 manual - andi
+2015-08-15 17:16:46 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:16:47 :andi!andi@i.love.debian.org PRIVMSG #sil :the following ocmmits: 3e63961e06341813de912ff7da03329b930e80e0
+2015-08-15 17:16:51 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :and task 8 stays inactive for now
+2015-08-15 17:16:56 :andi!andi@i.love.debian.org PRIVMSG #sil :cec58f720008577e746c0f942644112f3329352d
+2015-08-15 17:17:03 :andi!andi@i.love.debian.org PRIVMSG #sil :4986df35e0a94fe570a572ce6acacb7f0c9e4992
+2015-08-15 17:17:41 :andi!andi@i.love.debian.org PRIVMSG #sil :those 3 are my review from safety 1 ...
+2015-08-15 17:17:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :added that to summary as:
+2015-08-15 17:17:51 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:17:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :    1 review IEC 61508 manual  
+2015-08-15 17:17:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      safety1 was reviewed - safety 6 pending - (andi)
+2015-08-15 17:17:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      review notes in
+2015-08-15 17:17:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :      doc/training/safety1/content.tex as .tex comments
+2015-08-15 17:17:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :       ocmmits: 3e63961e06341813de912ff7da03329b930e80e0
+2015-08-15 17:17:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :                cec58f720008577e746c0f942644112f3329352d
+2015-08-15 17:17:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :                4986df35e0a94fe570a572ce6acacb7f0c9e4992
+2015-08-15 17:17:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:18:16 :andi!andi@i.love.debian.org PRIVMSG #sil :ok. 
+2015-08-15 17:18:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :if I did not miss anything then that concludes the technical reoprting - on to the management reoprt
+2015-08-15 17:18:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :?
+2015-08-15 17:19:10 :andi!andi@i.love.debian.org PRIVMSG #sil :I don't miss anything
+2015-08-15 17:19:33 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg ?
+2015-08-15 17:19:35 :root!root@i.love.debian.org PRIVMSG #sil :prepared CM report, please have a short look at pm/review/cm-report-2015-08-15 before i send it out to the mailing list
+2015-08-15 17:20:35 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - will do that - lets just finish up the management part quickly first
+2015-08-15 17:20:49 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Configuration Management Issues:    andy ?
+2015-08-15 17:20:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :any >?
+2015-08-15 17:21:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :should have been   any   
+2015-08-15 17:21:24 PING :projects.osadl.org
+2015-08-15 17:21:31 :andi!andi@i.love.debian.org PRIVMSG #sil :no.
+2015-08-15 17:21:43 :root!root@i.love.debian.org PRIVMSG #sil :ok. till discussing HTTP stuff with Bosch by email. Carsten setup a GPG-encrypted tar-ball mirror for now, until we have sth better
+2015-08-15 17:21:46 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :CM is georgs can of worms :)
+2015-08-15 17:22:00 :root!root@i.love.debian.org PRIVMSG #sil :thx ;-)
+2015-08-15 17:22:28 :andi!andi@i.love.debian.org PRIVMSG #sil :yeay! tar-balls!
+2015-08-15 17:22:34 :andi!andi@i.love.debian.org PRIVMSG #sil :may I switch as well ;-)
+2015-08-15 17:22:38 :andi!andi@i.love.debian.org PRIVMSG #sil :??
+2015-08-15 17:22:39 :root!root@i.love.debian.org PRIVMSG #sil :NO
+2015-08-15 17:22:44 :andi!andi@i.love.debian.org PRIVMSG #sil ::-)
+2015-08-15 17:23:30 :root!root@i.love.debian.org PRIVMSG #sil :nothing concerning gitolite admin. that is: nobody lost his keys, no new users
+2015-08-15 17:23:56 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok so I can leave CM as "on track" ?
+2015-08-15 17:24:11 :root!root@i.love.debian.org PRIVMSG #sil :office@osadl updated the GIT-HOWTO, everything else looks good too.
+2015-08-15 17:24:15 :root!root@i.love.debian.org PRIVMSG #sil :YES
+2015-08-15 17:24:31 :andi!andi@i.love.debian.org PRIVMSG #sil :ok.
+2015-08-15 17:25:02 :root!root@i.love.debian.org PRIVMSG #sil :NO Andi!
+2015-08-15 17:25:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :any thoughts on "resolving image issues"
+2015-08-15 17:25:51 :root!root@i.love.debian.org PRIVMSG #sil :not yet, I think we need a physical session for that
+2015-08-15 17:26:29 PING :projects.osadl.org
+2015-08-15 17:26:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok then I'll just leave the TODO as is
+2015-08-15 17:26:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :CM report thus is:
+2015-08-15 17:26:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Configuration Management Issues: Georg Schiesser                                
+2015-08-15 17:26:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : * HTTP stuff with Bosch - not yet resolved 
+2015-08-15 17:26:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by CM on status of CMS: on track
+2015-08-15 17:26:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by CM on work flow problems:
+2015-08-15 17:26:38 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   GIT HOWTO update - port 80 and 443 now available
+2015-08-15 17:26:40 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   discussion on resolving image issues.
+2015-08-15 17:26:40 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   TODO: come up with some cleaner solution on figures (no hurry on this) 
+2015-08-15 17:26:42 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:26:46 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :anything else ?
+2015-08-15 17:27:00 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :like ...disclaimer: tar-balls are inherently evil
+2015-08-15 17:27:18 :andi!andi@i.love.debian.org PRIVMSG #sil :ok, that would be a good one ...
+2015-08-15 17:27:22 :root!root@i.love.debian.org PRIVMSG #sil :I know, but please discuss this with Carsten
+2015-08-15 17:27:29 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :added anyway...
+2015-08-15 17:27:35 :andi!andi@i.love.debian.org PRIVMSG #sil :but it does not really help, as those who are using ghem are not on IRC either ...
+2015-08-15 17:28:25 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :it will eventually help and traceabiltiy is about stating known issues not always about knowing how to resolve them - the pointi is that this is a bad solution and it needs fixing.
+2015-08-15 17:28:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :on to QM ?
+2015-08-15 17:28:43 :root!root@i.love.debian.org PRIVMSG #sil :yes
+2015-08-15 17:28:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :The TODO from last week is taken care of CMP was updated
+2015-08-15 17:29:24 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi: Report by QM on QA problems discovered
+2015-08-15 17:29:38 :andi!andi@i.love.debian.org PRIVMSG #sil :I started looking into QM by reading the Quality Manual -- notes are still on hardcopy only I will get them into the repo later today.
+2015-08-15 17:30:09 :andi!andi@i.love.debian.org PRIVMSG #sil :nothing too wild yet, but I guess I need to read up on QM a bit more to find the nasty stuff :-)
+2015-08-15 17:31:10 :andi!andi@i.love.debian.org PRIVMSG #sil :From the standards maybe IEEE 730 could give more guidance (if we need it) -- I'll review it and check if anything that we really need is missing.
+2015-08-15 17:31:34 PING :projects.osadl.org
+2015-08-15 17:32:25 :andi!andi@i.love.debian.org PRIVMSG #sil :oh, and the quality manual is missing a lot of references (or are they just broken) -- I'll check and if they are acutally not there I will send a request for them to hofrat
+2015-08-15 17:32:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :well one QA issue I do see a bit is that we need to follow the planed subtasks a bit more - alternatively reduce them but it shuld not be that many "nop" in one week - for the first traced week its ok though
+2015-08-15 17:33:26 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :any other QA issues ?
+2015-08-15 17:33:50 :andi!andi@i.love.debian.org PRIVMSG #sil :the problem was, that I spend a lot of time with SRS and quality manual, then 1 day and ARtech and -1 day since the meeting is "one day early", so ...
+2015-08-15 17:34:39 :root!root@i.love.debian.org PRIVMSG #sil :for git-hooks we may need some automated testing. is this CM or QA ?
+2015-08-15 17:34:43 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :not an issue - it just means we need to try and do better estimates of what is doable - will improve over time - so not an issue for now - just noting it so that all are aware of it
+2015-08-15 17:35:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg: if git-hooks are your task and you develop git hooks in the context of task2 (I think) then they are Task 2 and not CM nor QA - they might be used later for CM QA stuff but thats a different issue.
+2015-08-15 17:36:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :so the QA summary would be:
+2015-08-15 17:36:03 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:36:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Quality Issues:
+2015-08-15 17:36:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by QM on status of QA: Andreas Platschek
+2015-08-15 17:36:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by QM on QA problems discovered:
+2015-08-15 17:36:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   * reading the Quality Manual - notes on paper - nothin wild yet
+2015-08-15 17:36:04 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   * review of IEEE 730 - might be usable guidance here
+2015-08-15 17:36:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   * broken references in QM found - resolution - hofrat
+2015-08-15 17:36:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :   Done: TODO update of CMP -> Andi as QA, goerg CM
+2015-08-15 17:36:08 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:36:09 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi - is that ok ?
+2015-08-15 17:36:22 :root!root@i.love.debian.org PRIVMSG #sil :s/goerg/georg/g
+2015-08-15 17:36:34 :andi!andi@i.love.debian.org PRIVMSG #sil :oh, in case you are doing something in python -- just started on unittest and unittest.mock last week really nice to use!
+2015-08-15 17:36:39 PING :projects.osadl.org
+2015-08-15 17:37:02 :andi!andi@i.love.debian.org PRIVMSG #sil :yes -- should I do that update? ore do you just want to name me there?
+2015-08-15 17:37:15 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :maybe we need a "catch all" taks like TIP_Task9 cools stuff
+2015-08-15 17:37:18 :root!root@i.love.debian.org PRIVMSG #sil :no .py on my side yet, I'll stick with .sh for now
+2015-08-15 17:37:50 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok then SM and PM is short
+2015-08-15 17:37:51 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:37:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Safety Issues: inactive in TIP
+2015-08-15 17:37:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by SM on overall safety management:
+2015-08-15 17:37:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by SM on any safety related changes:
+2015-08-15 17:37:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Project Planing: Carsten not present (My bad - forgot to invite him)            
+2015-08-15 17:37:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by PM on overall proejct status:
+2015-08-15 17:37:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil : Report by PM on any planing changes:
+2015-08-15 17:37:54 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:38:15 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :I blew it on the PM side as I did not notify carsten of today (Because I thought its tomorow...)
+2015-08-15 17:38:16 :root!root@i.love.debian.org PRIVMSG #sil :ok
+2015-08-15 17:38:51 :root!root@i.love.debian.org PRIVMSG #sil :so, do you prefer SAT or SUN ?
+2015-08-15 17:39:02 :andi!andi@i.love.debian.org PRIVMSG #sil :well, but tomorrow he won't have time anyway -- today is the day when he is sitting at home bored out of his mind :-)
+2015-08-15 17:39:43 :andi!andi@i.love.debian.org PRIVMSG #sil :or should we get this to some day during the week, to increase the chance of others joining in?
+2015-08-15 17:39:47 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg/andi I dont care - sunday evening is convenient form e as saturday is normally the day where all sort of things are planed 
+2015-08-15 17:40:12 :andi!andi@i.love.debian.org PRIVMSG #sil :sunday is fine with me
+2015-08-15 17:40:18 :root!root@i.love.debian.org PRIVMSG #sil :@andi: good point. how about during the week, nico?
+2015-08-15 17:40:26 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi: we could move it to friday or monday not sure - but for now its ok
+2015-08-15 17:40:40 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...meeting report pushed
+2015-08-15 17:40:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :.
+2015-08-15 17:40:55 :root!root@i.love.debian.org PRIVMSG #sil :i'll add raw logs later, OK?
+2015-08-15 17:41:13 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg: thanks - yes pleas do !
+2015-08-15 17:41:44 PING :projects.osadl.org
+2015-08-15 17:41:51 :root!root@i.love.debian.org PRIVMSG #sil :@nico: please pull master more often
+2015-08-15 17:42:16 :andi!andi@i.love.debian.org PRIVMSG #sil :@georg: please pull my tree
+2015-08-15 17:42:18 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :goerg: I pull it before every commit more or less - atleast 4,5 times a day - why ?
+2015-08-15 17:42:45 :andi!andi@i.love.debian.org PRIVMSG #sil :I think you should merge master into hofrat -- that's what he means -- right?
+2015-08-15 17:43:08 :root!root@i.love.debian.org PRIVMSG #sil :exactly. but just a minor issue
+2015-08-15 17:43:21 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :..yes a  git pull 
+2015-08-15 17:43:30 :andi!andi@i.love.debian.org PRIVMSG #sil :no a:
+2015-08-15 17:43:34 :andi!andi@i.love.debian.org PRIVMSG #sil :git checkout hofrat
+2015-08-15 17:43:39 :andi!andi@i.love.debian.org PRIVMSG #sil :git merge origin/master
+2015-08-15 17:44:00 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :don't get it whats the point of that ?
+2015-08-15 17:44:04 :root!root@i.love.debian.org PRIVMSG #sil :just pulled it all :-)
+2015-08-15 17:44:10 :andi!andi@i.love.debian.org PRIVMSG #sil :at least that's how I got georg to shut up :-)
+2015-08-15 17:44:22 :andi!andi@i.love.debian.org PRIVMSG #sil :how else would you get e.g. my commits into your tree?
+2015-08-15 17:44:29 :root!root@i.love.debian.org PRIVMSG #sil :thx, andi
+2015-08-15 17:44:36 :andi!andi@i.love.debian.org PRIVMSG #sil :other than merging my (and the tree of all others) into yours?
+2015-08-15 17:46:30 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :now Im lost - Im pushing all changes into hofrat and pulling master - so I see allchanes in master and georg sees all changes to hofrat - what am I missing  ?
+2015-08-15 17:46:49 PING :projects.osadl.org
+2015-08-15 17:47:25 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :if I need your commits before georg merged them to master I simply checkout your tree and/or diff it
+2015-08-15 17:47:37 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...against what ever I need at the moment
+2015-08-15 17:48:29 :andi!andi@i.love.debian.org PRIVMSG #sil :yes, but usually you don't need my changes so urgently that you merge my try -- you rather merge master, which will contain all changes for which a pull-request was sent to georg
+2015-08-15 17:49:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :right - thats what a pull is doing - Im on master when I pull
+2015-08-15 17:49:23 :andi!andi@i.love.debian.org PRIVMSG #sil :try==tree
+2015-08-15 17:49:42 :andi!andi@i.love.debian.org PRIVMSG #sil :yes, but then those changes are in master -but NOT in hofrat
+2015-08-15 17:49:51 :andi!andi@i.love.debian.org PRIVMSG #sil :so you merge master into hofrat
+2015-08-15 17:49:55 :root!root@i.love.debian.org PRIVMSG #sil :What I want you to do is to pull master into hofrat (your tree) more often, such that they stay in sync
+2015-08-15 17:50:30 :root!root@i.love.debian.org PRIVMSG #sil :If you dont do that on a regular basis, we become async eventually.
+2015-08-15 17:51:54 PING :projects.osadl.org
+2015-08-15 17:53:20 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :localy I just need to work on master directly and pull that regularly - push is to hofrat - so that should be ok - how should that get out of sync ?
+2015-08-15 17:53:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...confused ...
+2015-08-15 17:53:39 :root!root@i.love.debian.org PRIVMSG #sil :working in master is perfect
+2015-08-15 17:53:55 :root!root@i.love.debian.org PRIVMSG #sil :1) git remote update
+2015-08-15 17:54:07 :root!root@i.love.debian.org PRIVMSG #sil :2) git pull
+2015-08-15 17:54:35 :root!root@i.love.debian.org PRIVMSG #sil :3) git push origin master:hofrat
+2015-08-15 17:54:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :yup - thats what Im doing 
+2015-08-15 17:55:11 :root!root@i.love.debian.org PRIVMSG #sil :really? I think you are missing step 2
+2015-08-15 17:55:22 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :BTW - indexed the weekly meetings now the raw log for today is a emby HREF - pleas ad it
+2015-08-15 17:55:52 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg nop - sure not - checking that Im up-to-date frequenly and normally I am
+2015-08-15 17:56:36 :root!root@i.love.debian.org PRIVMSG #sil :looks good now, I can see your pull (that is: ... merged master ...)
+2015-08-15 17:56:57 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :but you should see that a few times a day - Im doing this all the time
+2015-08-15 17:56:59 PING :projects.osadl.org
+2015-08-15 17:57:03 :andi!andi@i.love.debian.org PRIVMSG #sil : I am doing it differntly ... I got branches master (origin/master) and andi  (origin/andi)
+2015-08-15 17:57:09 :andi!andi@i.love.debian.org PRIVMSG #sil :I am working on andi
+2015-08-15 17:57:20 :andi!andi@i.love.debian.org PRIVMSG #sil :and using master to check what already made its way to master
+2015-08-15 17:57:31 :andi!andi@i.love.debian.org PRIVMSG #sil :I push andi to to origin/andi
+2015-08-15 17:57:36 :andi!andi@i.love.debian.org PRIVMSG #sil :and merge origin/master to andi
+2015-08-15 17:58:07 :root!root@i.love.debian.org PRIVMSG #sil :hm. I really like using master, nico please stick with it.
+2015-08-15 17:58:09 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :andi: whats the point of that - I mean whats the effective diff to working on master directly and pusing to origin:andi ?
+2015-08-15 17:58:37 :andi!andi@i.love.debian.org PRIVMSG #sil :hofrat: probably noen - never thought of doing it any other way ...
+2015-08-15 17:59:05 :andi!andi@i.love.debian.org PRIVMSG #sil :the push command is shorter ...
+2015-08-15 17:59:08 :andi!andi@i.love.debian.org PRIVMSG #sil ::-)
+2015-08-15 17:59:12 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - if what Im doing causes issue s I can change habits (sometimes)
+2015-08-15 17:59:28 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...thats what history is good for...
+2015-08-15 17:59:32 :root!root@i.love.debian.org PRIVMSG #sil :@andi: but the pull command is longer then..
+2015-08-15 17:59:39 :andi!andi@i.love.debian.org PRIVMSG #sil :no
+2015-08-15 17:59:53 :andi!andi@i.love.debian.org PRIVMSG #sil : but the merge is necessary :-)
+2015-08-15 18:00:01 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :no its not he just has an extra explicit merge inbetween to ddo
+2015-08-15 18:00:34 :root!root@i.love.debian.org PRIVMSG #sil :anyway. sorry for confusing you, nico. everything looks good now
+2015-08-15 18:01:02 :root!root@i.love.debian.org PRIVMSG #sil :next meeting? physical session?
+2015-08-15 18:01:04 :andi!andi@i.love.debian.org PRIVMSG #sil :to summarize this: everyone keeps doing what they do?
+2015-08-15 18:01:33 :andi!andi@i.love.debian.org PRIVMSG #sil :next week everyday/time except monday and wednesday is fine
+2015-08-15 18:02:04 PING :projects.osadl.org
+2015-08-15 18:02:34 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg/andi if the weather is resoable (<=32C) bullendorf on Wed ?
+2015-08-15 18:03:01 :root!root@i.love.debian.org PRIVMSG #sil :wed sounds good, I'm in
+2015-08-15 18:03:28 :andi!andi@i.love.debian.org PRIVMSG #sil :Wednseday is not good for me ...
+2015-08-15 18:03:41 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :Thu ?
+2015-08-15 18:03:46 :andi!andi@i.love.debian.org PRIVMSG #sil :jup.
+2015-08-15 18:03:49 :root!root@i.love.debian.org PRIVMSG #sil :fine
+2015-08-15 18:03:53 :root!root@i.love.debian.org PRIVMSG #sil :14:00 ?
+2015-08-15 18:04:11 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :sure so early ?
+2015-08-15 18:04:17 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :... fine with me
+2015-08-15 18:04:28 :andi!andi@i.love.debian.org PRIVMSG #sil :@hofrat: is it ok if arrive earlier? was thinking 9++?
+2015-08-15 18:04:32 :andi!andi@i.love.debian.org PRIVMSG #sil ::-)
+2015-08-15 18:05:07 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :yup we can work on some safety case and ogsn stuff before georg shows up and drink aaaaaal the coffe before he comes 
+2015-08-15 18:05:22 :andi!andi@i.love.debian.org PRIVMSG #sil :and finish the cake?
+2015-08-15 18:05:27 :andi!andi@i.love.debian.org PRIVMSG #sil :I bet there will be cake!
+2015-08-15 18:05:28 :root!root@i.love.debian.org PRIVMSG #sil :oh no... please keep some coffee and cakes for mee
+2015-08-15 18:05:48 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :...coffee...hofrat got no coffe for 2h now...time to end this session.
+2015-08-15 18:06:01 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :georg - coffe ends at 13:42 here - sorry
+2015-08-15 18:06:31 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :cakes end even earlier if I get unrestricted access to them...
+2015-08-15 18:07:02 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :ok - see you then on Thursday at 9:00/14:00
+2015-08-15 18:07:06 :hofrat!hofrat@i.love.debian.org PRIVMSG #sil :thanks !
+2015-08-15 18:07:09 PING :projects.osadl.org
+2015-08-15 18:07:12 :root!root@i.love.debian.org PRIVMSG #sil :thanks
+2015-08-15 18:07:34 :hofrat!hofrat@i.love.debian.org QUIT :Quit: hofrat is low on cafeeeen...
+2015-08-15 18:07:50 :andi!andi@i.love.debian.org PRIVMSG #sil :later!
+2015-08-15 18:08:00 :root!root@i.love.debian.org PRIVMSG #sil :I really like nico's quit messages ;-) bye
+2015-08-15 18:08:20 :root!root@i.love.debian.org QUIT :Remote host closed the connection
+2015-08-15 18:12:14 PING :projects.osadl.org

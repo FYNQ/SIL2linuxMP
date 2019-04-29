@@ -1,0 +1,23 @@
+
+script: check_for_signature_return_match2.cocci
+
+config: x86_64_defconfig + CONFIG_SCHED_DEBUG=y
+
+file:
+ 0001-sched-fix-function-decleration-return-type-mismatch.patch
+
+mail: sched:
+ --to="Ingo Molnar <mingo@redhat.com>" --cc="Peter Zijlstra <peterz@infradead.org>" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 15 2015
+
+static int get_update_sysctl_factor(void)                                                                 
+{
+ unsigned int cpus = ({ int __min1 = (cpumask_weight(cpu_online_mask)); int
+__min2 = (8); __min1 < __min2 ? __min1: __min2; });
+ unsigned int factor;
+
+
+finding:
+

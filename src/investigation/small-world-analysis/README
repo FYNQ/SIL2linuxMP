@@ -1,0 +1,93 @@
+In order to assess high level DLC, I'm considering if we can figure out some reasonable statistics from "developer network".
+Many precedence researches have proven that OSS community networks are likely to have "Small-World" network (Watts & Strogatz 1998) characteristics,
+and the stronger small-world network properties tend to be positively related to the better performance of the projects developed by its community members (Param Vir Singh, 2010).
+ - The Small World Effect: The Influence of Macro Level Properties of Developer Collaboration Networks on Open Source Project Success
+ - http://papers.ssrn.com/sol3/papers.cfm?abstract_id=1112860
+
+So I've been wondering if we could take advantage of those small-world network characteristics, (i) a small average shortest path length, and (ii) a large clustering coefficient 
+to interpret into rational & reasonable evidences that explain development lifecycle soundness.
+
+I've experimentally tried constructing developer network from git log information as follows.
+For a defined time window:
+ - create node each time new "Author" appears in the git log history.
+ - create edge between nodes if both of the "Author"s have ever touched a common file in the repository.
+
+For simplicity, I just ignored "Signed-off-by", 'Reviewed-by' etc.
+
+Then I computed four figures for each different time windows (with help of NetworkX in Python); 
+ 1: network size (number of nodes (developers))
+ 2: average degree (number of edge per node)
+ 3: clustering coefficient
+ 4: average shortest path length
+ 5: number of standalone node
+
+My interpretations are like this.
+ 1 & 2: DLC appears sound if the figures grow up (decreasing number indicates that the development is becoming inactive with less diversity)
+ 3: good if the figure stays large (as it indicates the network has small-world characteristics)
+ 4: good if the figure stays small (as it indicates the network has small-world characteristics)
+ 5: good if the figure is small (many standalone nodes indicate that developers are working solely)
+
+
+Here are my experiment results,
+
+For BusyBox repository:
+Time windows             | network size | average degree | clustering coefficient | average shortest path length | number of standalone node
+2015-04-01 -> 2015-09-30 | 26           | 2.23           | 0.31                   | 1.69                         | 13
+2015-10-01 -> 2016-03-31 | 24           | 2.75           | 0.43                   | 2.09                         | 1
+2016-04-01 -> 2016-09-30 | 24 (*a)      | 3.75 (*b)      | 0.44 (*c)              | 2.19                         | 3 (*d)
+Note:
+  *a & *b: maintained figure may indicate the development is actively going on
+  *c: increasing figure may indicate the developer network is becoming structured in small-world manner
+  *d: small figure may indicate developers are watching each other activities
+
+For SIL2LinuxMP repository:
+Time windows             | network size | average degree | clustering coefficient | average shortest path length | number of standalone node
+2015-04-01 -> 2015-09-30 | 13           | 2.31           | 0.53                   | 1.78                         | 3
+2015-10-01 -> 2016-03-31 | 13           | 3.85           | 0.74                   | 1.87                         | 0
+2016-04-01 -> 2016-09-30 | 10 (*a)      | 1.40 (*b)      | 0.35 (*c)              | 1.30                         | 5 (*d)
+Note:
+  *a & *b: dropped figure may indicate less activities among developers
+  *c: dropped figure may indicate the developer network is no longer small-world (structured)
+  *d: increased figure may indicate less connectivity among developers
+
+
+I also have put visualized graph image for each of the result above.
+SIL2LinuxMP/src/investigation/dlcdm/small-world-analysis/*
+
+The node is represented by developers email ID. 
+It's fun to see how the network is clustered, and who is the "hub" of the developer network !
+
+
+The novelty in my analysis is that I apply time window to monitor git histories.
+Then I compute small world statistics for each shifted time window so that development evolving trend could be somehow visualized.
+
+One more advantage of this method is that it actually visualizes developer network in addition to statistics.
+
+The png files in busybox_developer_network_image directory are the graph images in BusyBox development history.
+I visualized developer connection for each half a year.
+The edge between two nodes (developers) indicates that they have ever touched the same file in BusyBox.
+
+You might notice like, the development was more/less active in a specific period, more developer contributes as the time goes, some clustering structure is being developed as the development evolves, there are some "hub" developer who connects many developers, etc ...
+
+
+For statistics, the spread sheet(SmallWorldProperties.csv) may indicate like,
+
+the development has evolved mainly since 2008 October (from "number of developers")
+(the statistics are not so meaningful for few number of developer < 10 until 2008 Apr.)
+the development has become stable since 2008 October (from "average shortest distance")
+the development had been less active since 2011 Oct until 2014 Apr (from all the statistics except "average shortest distance")
+and has become active and stable again since 2016 Apr.
+
+
+
+The script "analyzeDeveloperNetwork.py" also tries to compute "developer score" by indicating number of direct connections (edge count) of the developer node.
+
+It seems that the degree distribution follows a power-law, indicating that the mean distance between two sites changes depending on the power of the distribution.
+
+
+The original paper is:
+Watts, Duncan J.; Strogatz, Steven H. (June 1998). "Collective dynamics of 'small-world' networks". Nature. 393 (6684): 440-442.
+
+The ideas are well described in wikipedia.
+https://en.wikipedia.org/wiki/Small-world_network
+https://en.wikipedia.org/wiki/Complex_network

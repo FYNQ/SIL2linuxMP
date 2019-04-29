@@ -1,0 +1,208 @@
+
+\begin{frame}
+\frametitle{Motivation}
+
+ We want to build learning machines and then teach them [A. Turing 1950]
+
+ \begin{itemize}
+  \item No available standards
+  \item Inability to tailor existing standards
+  \item Obvious need for qualification
+ \end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Elements of AI}
+
+\begin{itemize}
+ \item Technical elements
+  \begin{itemize}
+   \item Control Theory
+   \item \textbf{Sensing and Mapping}
+   \item \textbf{High-level and layered Planing}
+   \item \textbf{Learning}
+  \end{itemize}
+ \item Differences
+  \begin{itemize}
+   \item Data not Algorithm [Banko \& Brill 2001] 
+   \item Abstract structure not domain know-how [Brants 2007]
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Naive Attempt}
+
+... try it on the sub-solution space \textbf{"Search"}
+\vspace{-0.5cm}
+\begin{table}
+\begin{tabular*}{11.45cm}{|p{1.4cm}|p{5.2cm}|p{3.6cm}|}
+\hline Type   & Name                     & Certification \\
+\hline Uninf. & Depth-first              & certifiable \\
+\hline        & Bredth-first             & maybe doable \\
+\hline        & Depth-limited            & maybe doable \\
+\hline        & Iterative depth-limit    & certifiable \\
+\hline        & Bidirectional search     & certifiable \\
+\hline Inf.   & Greedy best-first        & special cases \\
+\hline        & A$*$ (admissible/monotonicity) & maybe doable \\
+\hline Local  & Hill climbing            & No \\
+\hline        & Simulate Annealing       & No \\
+\hline        & ....                     & ...\\
+\end{tabular*}
+\end{table}
+
+None of the certifiable search algorithms are usable for the problem at hand - \textbf{unacceptable cost and/or memory.}
+
+%admissability -> heuristic never overestimates
+%consistency/monotonicity -> graph search triangle ineaquality
+%Iteratively-depening A\* probably not
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Solution Space:\\ Rational Agent}
+
+ "A rational system does the right thing given what is known"
+
+\begin{itemize}
+ \item What is the right thing ?
+ \item How to generate/encode/\textbf{validate}/manage what is known ?
+  \pause
+ \item Where is this handled now ?
+  \pause
+  \begin{itemize}
+   \item High-level process
+   \item Organization
+   \item Maintenance
+   \item Regulatory and social processes
+  \end{itemize}
+\end{itemize}
+
+ It is all there \textbf{now} - in the system but not in the E/E/PE 
+safety related system - in  autonomous systems this is an integral 
+part of the \textbf{rational agent}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Missing Basics}
+ 
+Agent side performance "Doing the right thing"
+
+\begin{itemize}
+ \item Establish design principles - agents(learning)
+  \begin{itemize}
+   \item behavior/ideal perception sequence -$>$ actions
+   \item \textbf{Managed uncertainty} at all levels
+  \end{itemize}
+ \item Evaluation of consequence at runtime 
+  \begin{itemize}
+   \item Hazard analysis - of AI/ML elements ?
+   \item Expected forces, minimum distance,...?
+   \item Internal local/global states ?
+   \item Dynamics/trending of ...?
+  \end{itemize}
+ \item Relevant metrics
+  \begin{itemize}
+   \item Data quality/diversity/raw-numbers
+   \item Initial ``reflexes`` -$>$ utility criteria
+  \end{itemize}
+\end{itemize}
+
+Autodidact rational systems with no exams - try that on students !
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mitigation}
+ 
+\begin{itemize}
+ \item Refined safety life-cycle (merge part 1$<$-$>$3)
+ \item Develop design constraints (equiv -3 7.2)
+  \begin{itemize}
+   \item Define design principles 
+   \item Design assurance principles 
+  \end{itemize}
+ \item Re-define systematic capabilities
+  \begin{itemize}
+   \item Metrics, statistical properties and assurance groth
+   \item Run-time managed uncertainty
+   \item Agent design assurance principles 
+   \item Data selection and assurance
+  \end{itemize}
+ \item ...
+ \item Derive relevant techniques and measures
+  \begin{itemize}
+   \item Defined properties
+   \item Contribution capabilities
+  \end{itemize}
+\end{itemize}
+
+Effectively this would need to be a \textbf{new standard for general learning agents}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{System (Agent) Architecture}
+
+\begin{itemize}
+ \item On-Board: non-localized, maximum var. env + biased data
+ \pause
+ \item Way-side: Localized, minimum var. env + diverse data
+\end{itemize}
+
+\pause
+\begin{table}
+\begin{tabular*}{11.30cm}{|p{1.5cm}|p{1.2cm}|p{1.0cm}|p{1.2cm}|p{1.2cm}|p{1.2cm}|p{1.0cm}|}
+\hline          & Observ  & Agent & Determ. & Flow    & Env.   & State \\
+\hline On Board  & Partial & Multi & Stochas.& Sequen. & Dynam. & Cont. \\
+\hline
+\end{tabular*}
+\end{table}
+\vspace{-1.0cm}
+\pause
+\begin{table}
+\begin{tabular*}{11.30cm}{|p{1.5cm}|p{1.2cm}|p{1.0cm}|p{1.2cm}|p{1.2cm}|p{1.2cm}|p{1.0cm}|}
+\hline Way Side & Fully   & Single & Det.   & Episod  & Static & Discr. \\
+\hline
+\end{tabular*}
+\end{table}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Speculative System\\ Architecture}
+
+\begin{center}
+\includegraphics[width=9cm]{images/agent.png}
+\end{center}
+[S.Russel, P. Norvig - Artificial Intelligence - \tiny{General Learning Agent (modified)}]
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{itemize}
+\item Goal: Build rational agents that maximize expressed utility
+\pause
+\item A Utility-based agent must model, keep track, expand/learn its complex environment
+\pause
+\item Thats the part we now do in the maintenance organizations of safety related
+      system and must move \textbf{into} the safety related system in the future.
+\pause
+\item ``4-eye`` principle -$>$ 2-channel independent agents of different complexity and assessed algorithmic diversity
+\end{itemize}
+\pause
+
+We have no processes/process-metrics/technical metrics for any of the parts needed 
+for the safety management process and thus those are what we need to develop first
+- all current safety processes are "not applicable" -$>$ AI "Not Recommended".\\
+\pause
+\begin{center}
+ \textbf{Time to fix this}
+\end{center}
+
+\end{frame}

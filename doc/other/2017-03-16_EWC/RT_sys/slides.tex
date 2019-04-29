@@ -1,0 +1,445 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux RTOS},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={System, Shielding, cgroups, example}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{GNU/Linux RTOS - Isolation example}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Example
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Context}
+
+\begin{frame}[fragile]
+\frametitle{System}
+
+A system
+\begin{itemize}
+ \item is more than the sum of its components
+ \item depend on coupling of the elements (software, hardware, tools and
+       people)
+ \item has, by definition, emerging properties, that are relevant
+ \item must be managed as a set of dependent elements
+\end{itemize}
+
+ All system properties interact with each other - real-time is one system
+property.
+
+\end{frame}
+ 
+\begin{frame}[fragile]
+\frametitle{System architecture}
+
+\begin{itemize}
+ \item Minimize the system first - a full featured Distro might not be the
+       right starting point
+ \item Determinism starts with a controlled system software architecture and 
+ \item Well selected elements
+ \item System properties can not be addressed sequentially unless adequate
+       independence of the same can be established.
+ \item Divide and conquer must be prepared at the design level or it will
+       backfire.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example: shielding}
+
+Our goal:
+\begin{itemize}
+ \item Establish independence of non-rt and rt processes
+ \item Evaluate this independence
+ \item Allow treating the rt and no-rt elements independently to some extent
+\end{itemize}
+
+ Shielding is one high-level technology to build maintainable system
+architectures.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Preparation}
+
+ if cset is not yet installed:
+
+\begin{verbatim}
+root@debian01:# apt-get install cpuset
+\end{verbatim}
+
+ and check if the cpuset cgroup is available
+
+\begin{verbatim}
+hofrat@debian01:$ mount | grep cpuset
+cgroup on /sys/fs/cgroup/cpuset type cgroup \
+  (rw,nosuid,nodev,noexec,relatime,cpuset)
+\end{verbatim}
+
+ if not yet mounted then do so:
+
+\begin{verbatim}
+root@debian01:# mount -t cgroup -o cpuset cpuset \
+  /sys/fs/cgroup/cpuset
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Shielding a CPU}
+
+\scriptsize{
+\begin{verbatim}
+root@debian01:# cset shield --cpu 5
+cset: --> activating shielding:
+cset: moving 186 tasks from root into system cpuset...
+[==================================================]%
+cset: "system" cpuset of CPUSPEC(0-4,6-7) with 186 tasks running
+cset: "user" cpuset of CPUSPEC(5) with 0 tasks running
+
+root@debian01:# cset shield --kthread on
+cset: --> activating kthread shielding
+cset: kthread shield activated, moving 63 tasks into system cpuset...
+[==================================================]%
+cset: **> 34 tasks are not movable, impossible to move
+cset: done
+root@debian01:# cset shield --shield -v
+cset: "user" cpuset of CPUSPEC(5) with 0 tasks running
+cset: done
+\end{verbatim}
+}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Putting some load on the box}
+
+now lest put some load on the system again to see how good the
+isolation, the shield provides, actually is.
+
+\scriptsize{
+\begin{verbatim}
+root@debian01:# cd rt-tests
+root@debian01:/rt-tests# cset shield --shield -v
+cset: "user" cpuset of CPUSPEC(5) with 0 tasks running
+cset: done
+root@debian01:/rt-tests# 
+ while : ; do find / > /dev/null 2>&1 ; done &
+ while : ; do find / > /dev/null 2>&1 ; done &
+ while : ; do find / > /dev/null 2>&1 ; done &
+ while : ; do find / > /dev/null 2>&1 ; done &
+ while : ; do grep -rlie aBkjjk34 / > /dev/null 2>&1 ; done &
+ while : ; do grep -rlie kjlkjk34 / > /dev/null 2>&1 ; done &
+ while : ; do grep -rlie aakkjk34 / > /dev/null 2>&1 ; done &
+ while : ; do grep -rlie akjk3422 / > /dev/null 2>&1 ; done &
+root@debian01:/rt-tests# uptime
+ 17:15:37 up 2 days,  2:27,  3 users,  load average: 7.36, 3.19, 1.36
+\end{verbatim}
+}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Shielded RT-tasks}
+
+And now launch the RT-task on the shielded core.
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:/rt-tests# cset shield --exec -- \
+./cyclictest -p 99 -n -m -t 1 -A 0 -d 0 -i 1000 \
+-l 10000000 -q -h 100 >  4.9.13-rt12-v3_load8_shield.log &
+cset: "user" cpuset of CPUSPEC(5) with 2 tasks running
+ USER    PID  PPID SPPr TASK NAME
+ ----- ----- ----- ---- ---------
+ root  15834 14642 Soth ./cyclictest -p 99 -n -m -t 1 -A 0 -d ...
+ root  15835 14642 Sf99 ./cyclictest -p 99 -n -m -t 1 -A 0 -d ...
+cset: done
+\end{verbatim}
+}
+ 
+ Note there is one task other which is the main (SCHED\_OTHER)
+ routine and one p99 thread wich is the actual cyclictest
+ measurement thread.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Checking the shielded processes}
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:/rt-tests# cset shield --shield -v
+cset: "user" cpuset of CPUSPEC(5) with 2 tasks running
+ USER    PID  PPID SPPr TASK NAME
+ ----- ----- ----- ---- ---------
+ root  16116 14642 Soth ./cyclictest -p 99 -n -m -t 1 -A 0 -d...
+ root  16121 14642 Sf99 ./cyclictest -p 99 -n -m -t 1 -A 0 -d...
+cset: done
+root@debian01:/rt-tests# cat /sys/fs/cgroup/cpuset/user/tasks 
+16116
+16121
+\end{verbatim}
+}
+
+ So cset actually just created a cpuset named "user" (by default) and placed
+ cyclictest into that cpuset - same thing we did before just it also kicked 
+ the other tasks.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Whats on CPU 5 now ?}
+
+What is really running on cpu 5 can be seen with ps 
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:/rt-tests# ps -eo psr,comm | grep " 5 "
+  5 cpuhp/5               5 scsi_tmf_1
+  5 migration/5           5 scsi_tmf_3
+  5 rcuc/5                5 scsi_tmf_5
+  5 ktimersoftd/5         5 irq/23-ehci_hcd
+  5 ksoftirqd/5           5 bioset
+  5 kworker/5:0H          5 cupsd
+  5 posixcputmr/5         5 agetty
+  5 oom_reaper            5 systemd
+  5 writeback             5 kworker/5:2
+  5 crypto                5 kworker/5:1
+  5 bioset                5 kworker/u32:0
+  5 kblockd               5 kworker/5:2H
+  5 irq/9-acpi            5 cyclictest
+  5 acpi_thermal_pm       5 kworker/u32:2
+\end{verbatim}
+}
+
+Not that impressive - cupsd ! , agetty ! ... hmmm - so a bit of 
+cleanup is needed.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Cleanup the shielding - moving tasks off}
+
+ In a running system turning on shielding will leave a few random tasks
+ in your shielded set - so those need to be stopped or moved. In our case
+ cups and agetty really are not needed on our shielded set:
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:# ps -eo psr,pid,comm,args | grep " 5 " | grep agetty
+  5  1790 agetty          /sbin/agetty --noclear tty1 linux
+root@debian01:/rt-tests# kill -9 1790
+root@debian01:/rt-tests# ps -eo psr,pid,comm,args | grep aget
+  3 18481 agetty          /sbin/agetty --noclear tty1 linux
+  4 18557 grep            grep aget
+root@debian01:/rt-tests# ps -eo psr,pid,comm,args | grep cupsd
+  5  1783 cupsd           /usr/sbin/cupsd -f
+root@debian01:/rt-tests# /etc/init.d/cups restart
+[ ok ] Restarting cups (via systemctl): cups.service.
+root@debian01:/rt-tests# ps -eo psr,pid,comm,args | grep cupsd
+  7 18795 cupsd           /usr/sbin/cupsd -f
+\end{verbatim}
+}
+
+The rest is kernel threads and of course systemd (who needs systemd ?)
+but if you want to get rid of that - simply use a sysV init based system
+and you can really get the bare minimum
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Cleanup 2 - moving interrupts out}
+
+{\scriptsize
+\begin{verbatim}
+root@debian01:/proc/irq/23# cat /proc/interrupts | grep 23
+ 23:  0    0     0     0     0     0     0     0   IO-APIC  
+      23-fasteoi  ehci_hcd:usb2, uhci_hcd:usb6
+t@debian01:/proc/irq/23# echo 00ef > smp_affinity
+root@debian01:/proc/irq/23# cat smp_affinity
+00ef
+root@debian01:/proc/irq/23# dmesg
+...
+[184362.746391] sd 6:0:0:0: [sdb] Assuming drive cache: write through
+[184362.767395]  sdb: sdb1 sdb2
+[184362.786391] sd 6:0:0:0: [sdb] Attached SCSI removable disk
+root@debian01:/proc/irq/23# cat /proc/interrupts | grep 23
+ 23:  480    0     0     0     0     0     0     0   IO-AP...
+root@debian01:/proc/irq/23# ps -eo psr,comm,args | grep " 5 " | grep irq
+  5 ksoftirqd/5     [ksoftirqd/5]
+  5 irq/9-acpi      [irq/9-acpi]
+\end{verbatim}
+}
+
+So that acpi interrupt could probably be moved - left as an exercise to the reader...
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Cleanup 3 - moving devices in}
+
+{\scriptsize
+\begin{verbatim}
+cat /proc/interrupts | grep eth2
+hofrat@debian01:$ cat /proc/interrupts | grep eth2
+       CPU0     CPU1   CPU2    CPU3    CPU4    CPU5    CPU6    CPU7
+ 28:   4174096  0      0       0       0       0       0       0
+         PCI-MSI 4194304-edge      eth2
+hofrat@debian01:$ cd /proc/irq/28
+hofrat@debian01:/proc/irq/28$ cat smp_affinity
+00ff
+hofrat@debian01:/proc/irq/28$ su
+Password:
+root@debian01:/proc/irq/28# echo 0010 > smp_affinity
+root@debian01:/proc/irq/28# cat smp_affinity
+0010
+root@debian01:/proc/irq/28# cat /proc/interrupts | grep eth2
+       CPU0     CPU1   CPU2    CPU3    CPU4    CPU5    CPU6    CPU7
+ 28:   4174538  0      0       0       0       158     0       0
+\end{verbatim}
+}
+
+if the Ethernet device were to be providing real-time communication you
+might also need to adjust the priority of that interrupt thread.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example - i7 920 shielded vs non shielded}
+
+\begin{center}
+\includegraphics[width=5.5cm]{shield_vs_non-shielded_i7_920_load8_lin.png}
+\pause
+\includegraphics[width=5.5cm]{shield_vs_non-shielded_i7_920_load8_log.png}
+\end{center}
+\begin{itemize}
+ \item Careful when viewing test-data - linear plots might suggest that
+       shielding costs you performance
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example - i7 920 shielded vs idle}
+
+\begin{center}
+\includegraphics[width=6cm]{4_9_13-rt12-v3_shielding_cmp_log.png}
+\end{center}
+\begin{itemize}
+ \item Shielding effectively is comparable with the idle system performance
+ \item For an optimized system configuration the difference between idle and
+       a shielded CPU becomes negligable.
+ \item Shielding commes at a price: CPU underutilization !
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item Fixing the system element selection allows eliminating man
+       disturbances
+ \item Applying technologies allows improvement by mitigation of disruptions
+ \item Technology should be your plan B.
+ \item Booting a minimum (e.g. busybox) rootfs and then launching a full
+       featured non-rt distribution in a containment is our preference for
+       a real-time system with high dependability demands.
+ \item GNU/Linux has all the knobs needed to build highly dependable systems
+ \item The FLOSS community has all the elements to select from to build
+       highly dependable systems
+\end{itemize}
+
+\begin{center}
+  What We can not do for you: the system architecture and design.
+\end{center}
+
+\end{frame}
+\end{document}

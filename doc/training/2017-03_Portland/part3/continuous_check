@@ -1,0 +1,45 @@
+
+ Would be a realistic solution to build a continuous verifcation
+ into autonomous driving systems, something like highway sections, say
+ 500m long that have cameras installed to observe the cars (all cars)
+ and that can then observe if the cars movement was "resonable" or not.
+ The point is that if one can come up with something like, Claim:
+ "machine learning algorithms change internal state evoultinary but no
+  abruptly" then one could derive a proof-test interval from that claim
+ and basically say as long as the machine learning is reverified by 
+ observation periodically and confirmed "sane" one can trust the 
+ decisions. This could be a way of generating the needed assurance for
+ algorithms that simply are nnt asessably safe at the design level.
+ It would require some V-to-X but thats probably not an issue as it
+ will be mandatory anyway. And it would probably only make sense (allow
+ extracting sufficient confirmatory strength) if the action that the
+ car needs to undertake can be requested way-side e.g. "change lane
+ left, follow lane, change lane right again" and the car would ither
+ do that or if it decides this is not possible (due to other cars or
+ lane limitations or impossibility e.g. snow/heavy-rain or no lane
+ left of the car available - deliberate impossibility challenges would
+ be interesting but also rais issues of "triggering hazards")
+ communicate the reason for not-doing-so back to the infrastructure
+ for confirmation. At the end of that 500m section the infrastructure
+ would then issue a "certificate" for that car again or the car goes int
+ controlled safe state (fallback manual dirving / halt) and the car would
+ be mandated to receive such a "certificate" every X-miles of autonomous
+ driving - ideally with X not being a constant over time.
+
+ Maybe Im off in the wild but the more I try to come up even with a high
+ level certification strategy for machine learning the more I come to the
+ conclusion that the process of generating the software will be much more
+ unimportant than in current systems and the only chance in "unspecified"
+ (in the sense of no firmly designed-in-behavior) software elements is
+ some form of continuous recertification.
+
+ A second source of continuous verificatino could be to record internal
+ state at "random" points in time and at that point in time the set of
+ sensor inputs. during vehicle shutdown this random state is restored and
+ the sensor input presented - the output is then compared to the previous
+ output (which was in a different "learning" state of the system) for
+ divergence against some threshold limiting the dynamics seen as tollerable.
+ In principle (if computing resources are available) this also could be done
+ at runtime.
+ 
+ 

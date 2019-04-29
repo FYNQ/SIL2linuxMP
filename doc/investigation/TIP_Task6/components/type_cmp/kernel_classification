@@ -1,0 +1,62 @@
+
+kernel core (./kernel)
+                        ./kernel 
+wrong                       1
+sign missmatch             97
+down sized                  4
+up sized                   66
+declaration missmatch       8
+false positive (void *)    31
+                          207
+
+
+Details:
+
+wrong 
+ 1 bool != struct kobject *
+
+sign missmatch
+ 50 ssize_t != size_t
+ 11 unsigned int != int
+ 17 enum != int
+ 5 int != unsigned long
+ 5 int != unsigned int (Done)
+ 4 bool != int
+ 2 comp_t != int
+ 1 long long != unsigned long long
+ 1 unsigned long != long
+ 1 unsigned != loff_t
+
+down sized
+ 3 int != long
+ 1 int != ssize_t
+
+up sized
+ 51 ssize_t != int
+ 11 long != int
+ 1 int != bool
+ 1 u64 != unsigned long
+ 1 loff_t != int
+ 1 unsigned int != irq_hw_number_t
+
+declaration missmatch 
+ 2 const char * != char *
+ 2 struct cpumask * != cpumask_var_t
+ 1 char * != char []
+ 1 unsigned long long != u64
+ 1 unsigned long long != cycle_t
+ 1 cycle_t != u64
+
+false positive
+ 31 void * != some *  (or vice-versa)
+
+type analysis (x86_64)
+ typedef __kernel_long_t __kernel_ssize_t;
+ typedef long long __kernel_loff_t;
+  -> typedef __kernel_loff_t loff_t;
+ typedef u64 cycle_t;
+ typedef unsigned long irq_hw_number_t; 
+ typedef struct cpumask cpumask_var_t[1];
+ typedef __kernel_ulong_t __kernel_size_t;
+  -> typedef __kernel_size_t size_t;
+ typedef __u16 comp_t;

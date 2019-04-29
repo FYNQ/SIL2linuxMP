@@ -1,0 +1,1093 @@
+28.08.: QM - reading book on PQM and IEEE QM, as well as software metrics
+
+29.08.:
+
+	bug_duration.py -- use but data to plot the development of the time it takes
+	to fix bugs over time (min/mean/max for each month) -- This still needs to
+	be improved, as we got (especially in the beginning) some month with few data.
+
+30.08.:
+
+	fix some git repo basis (fix working_instructions reference in html overlay
+	and make pdf version available, etc.)
+
+
+Tool investigation --> KASAN, really simple, good Documentation, all I had to do
+was to enable CONFIG_KASAN=y (see Documentation/dev-tools/kasan.rst) and also build
+the test module. After booting the new kernel, just load the test module:
+
+root@strechbox:/home/andi# modprobe test_kasan
+
+Message from syslogd@strechbox at Sep  5 09:23:06 ...
+ kernel:[  279.789316] page:ffffea0002dcf1c0 count:0 mapcount:0 mapping:          (null) index:0x0
+
+Message from syslogd@strechbox at Sep  5 09:23:06 ...
+ kernel:[  279.789345] flags: 0x1ffff8000000000()
+modprobe: ERROR: could not insert 'test_kasan': Resource temporarily unavailable
+root@strechbox:/home/andi# 
+
+the output shows up in dmesg:
+
+
+  279.792509]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.792514]  [<ffffffff86f85bb6>] load_elf_binary+0x166/0x2340
+[  279.792521] Memory state around the buggy address:
+[  279.792532]  ffff8801197ccf80: 00 00 02 fc fc fc fc fc fc fc fc fc fc fc fc fc
+[  279.792544]  ffff8801197cd000: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+[  279.792561] >ffff8801197cd080: fc fc fc fc fc fc fc fc fb fb fb fb fb fb fb fb
+[  279.792576]                    ^
+[  279.792582]  ffff8801197cd100: fb fb fb fb fb fb fb fb fc fc fc fc fc fc fc fc
+[  279.792591]  ffff8801197cd180: fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb fb
+[  279.792594] ==================================================================
+[  279.792762] kasan test: copy_user_test out-of-bounds in copy_from_user()
+[  279.792764] ==================================================================
+[  279.792774] BUG: KASAN: slab-out-of-bounds in copy_user_test+0x8f/0x1c4 [test_kasan] at addr ffff8801199ce640
+[  279.792780] Write of size 11 by task modprobe/1708
+[  279.792785] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.792787] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.792788]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.792792]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7978 ffff8801199ce640
+[  279.792798]  00007f4a14420000 ffffffff86ed47ab ffffffff86e3e07f 0000000041b58ab3
+[  279.792802] Call Trace:
+[  279.792807]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.792811]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.792816]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.792819]  [<ffffffff86e3e07f>] ? printk+0xa8/0xd8
+[  279.792822]  [<ffffffff86e3dfd7>] ? power_down+0xa2/0xa2
+[  279.792830]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.792834]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.792843]  [<ffffffffc05d0a47>] ? copy_user_test+0x8f/0x1c4 [test_kasan]
+[  279.792850]  [<ffffffffc05d0a47>] ? copy_user_test+0x8f/0x1c4 [test_kasan]
+[  279.792857]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.792863]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.792867]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.792871]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.792876]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.792882]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.792886]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.792891]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.792895]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.792901]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.792905]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.792908]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.792913]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.792920]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.792929]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.792933]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.792940]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.792944]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.792948]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.792953]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.792960]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.792965]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.792969]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.792973]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.792980]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.792983] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.792985] Allocated:
+[  279.792988] PID = 1708
+[  279.792989]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.792995]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793002]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793006]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793011]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793015]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793019]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793024]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793028]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793036]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793040]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793045]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793049]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793054]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793058]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793066]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793070]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793075]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793079]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793083]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793089]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793094]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793098]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793103]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793109]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793114]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793118]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793122]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793129]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793133]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793138]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793142]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793149]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793153]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793157]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793162]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793168]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793173]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793177]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793182]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793188]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793193]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793197]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793202]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793208]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793212]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793217]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793221]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793228]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793232]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793236]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793241]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793247]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793252]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793256]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793261]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793265]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793272]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793276]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793281]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793285]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793292]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793296]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793300]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793305] Freed:
+[  279.793309] PID = 1
+[  279.793311]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793316]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793321]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793327]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793331]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793336]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793340]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793346]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793351]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793355]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793359]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793365]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793370]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793373]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793378]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793384]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793388]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793392]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793397]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793403]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793407]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793411]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793415]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793422]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793426]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793430]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793434]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793441]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793444]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793449]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793453]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793459]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793464]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793484]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793490]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793499]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793504]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793508]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793515]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793520]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793526]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793531]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793535]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793539]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793545]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793550]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793554]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793558]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793564]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793568]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793573]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793577]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793583]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793587]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793592]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793596]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793602]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793606]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793610]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793614]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793621]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793624]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793629]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793633]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.793640] Memory state around the buggy address:
+[  279.793645]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.793649]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.793656] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.793659]                                               ^
+[  279.793663]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.793669]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.793672] ==================================================================
+[  279.793678] kasan test: copy_user_test out-of-bounds in copy_to_user()
+[  279.793681] ==================================================================
+[  279.793691] BUG: KASAN: slab-out-of-bounds in copy_user_test+0xbf/0x1c4 [test_kasan] at addr ffff8801199ce640
+[  279.793696] Read of size 11 by task modprobe/1708
+[  279.793701] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.793703] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.793704]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.793711]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7978 ffff8801199ce640
+[  279.793715]  00007f4a14420000 ffffffff86ed47ab ffffffff86e3e07f 0000000041b58ab3
+[  279.793718] Call Trace:
+[  279.793725]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.793728]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.793732]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.793735]  [<ffffffff86e3e07f>] ? printk+0xa8/0xd8
+[  279.793738]  [<ffffffff86e3dfd7>] ? power_down+0xa2/0xa2
+[  279.793747]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.793751]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.793758]  [<ffffffffc05d0a77>] ? copy_user_test+0xbf/0x1c4 [test_kasan]
+[  279.793767]  [<ffffffffc05d0a77>] ? copy_user_test+0xbf/0x1c4 [test_kasan]
+[  279.793774]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.793778]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.793784]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.793788]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.793793]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.793797]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.793804]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.793808]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.793812]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.793816]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.793821]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.793825]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.793830]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.793835]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.793846]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.793850]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.793855]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.793861]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.793865]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.793870]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.793875]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.793881]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.793886]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.793889]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.793894]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.793899] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.793901] Allocated:
+[  279.793903] PID = 1708
+[  279.793905]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793910]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793917]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793921]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793926]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793930]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793937]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793941]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793946]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793950]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793957]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793962]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793966]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793971]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793977]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793981]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793986]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.793990]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.793997]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794002]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794006]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794010]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794017]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794022]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794026]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794031]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794037]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794041]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794046]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794050]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794057]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794061]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794066]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794070]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794077]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794081]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794085]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794090]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794096]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794100]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794105]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794109]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794116]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794120]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794124]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794129]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794135]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794140]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794144]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794149]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794155]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794159]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794164]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794168]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794173]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794179]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794184]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794188]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794193]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794199]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794203]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794208]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794212]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794219]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794223] Freed:
+[  279.794225] PID = 1
+[  279.794227]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794231]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794238]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794242]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794246]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794250]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794257]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794261]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794265]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794270]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794276]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794280]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794284]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794288]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794295]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794299]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794303]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794307]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794314]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794317]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794322]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794326]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794332]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794337]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794341]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794345]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794351]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794356]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794359]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794364]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794370]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794374]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794378]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794383]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794389]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794393]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794397]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794401]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794408]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794412]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794416]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794420]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794426]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794430]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794435]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794439]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794445]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794449]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794454]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794458]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794464]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794479]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794483]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794487]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794494]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794498]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794502]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794506]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794512]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794517]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794521]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794525]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794531]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794536]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.794540] Memory state around the buggy address:
+[  279.794544]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.794549]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.794554] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.794557]                                               ^
+[  279.794561]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.794566]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.794570] ==================================================================
+[  279.794676] kasan test: copy_user_test out-of-bounds in __copy_from_user()
+[  279.794677] ==================================================================
+[  279.794687] BUG: KASAN: slab-out-of-bounds in copy_user_test+0xef/0x1c4 [test_kasan] at addr ffff8801199ce640
+[  279.794693] Write of size 11 by task modprobe/1708
+[  279.794698] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.794700] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.794701]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.794707]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7978 ffff8801199ce640
+[  279.794711]  00007f4a14420000 ffffffff86ed47ab ffffffff86e3e07f 0000000041b58ab3
+[  279.794714] Call Trace:
+[  279.794719]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.794722]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.794727]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.794730]  [<ffffffff86e3e07f>] ? printk+0xa8/0xd8
+[  279.794733]  [<ffffffff86e3dfd7>] ? power_down+0xa2/0xa2
+[  279.794741]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.794746]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.794753]  [<ffffffffc05d0aa7>] ? copy_user_test+0xef/0x1c4 [test_kasan]
+[  279.794760]  [<ffffffffc05d0aa7>] ? copy_user_test+0xef/0x1c4 [test_kasan]
+[  279.794769]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.794773]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.794777]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.794783]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.794788]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.794792]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.794797]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.794803]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.794807]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.794810]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.794814]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.794820]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.794825]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.794829]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.794838]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.794843]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.794847]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.794852]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.794857]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.794862]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.794867]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.794871]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.794878]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.794882]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.794886]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.794889] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.794893] Allocated:
+[  279.794896] PID = 1708
+[  279.794898]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794903]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794909]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794913]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794918]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794922]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794929]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794933]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794937]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794942]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794948]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794953]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794957]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794962]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794968]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794973]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794977]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794982]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794988]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.794992]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.794997]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795002]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795008]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795012]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795017]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795021]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795028]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795032]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795037]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795041]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795047]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795052]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795056]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795061]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795067]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795072]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795076]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795081]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795087]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795092]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795096]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795100]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795107]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795111]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795116]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795120]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795126]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795131]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795135]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795140]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795146]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795151]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795155]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795160]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795166]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795170]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795174]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795179]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795185]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795190]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795194]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795199]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795205]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795210]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795214] Freed:
+[  279.795216] PID = 1
+[  279.795220]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795224]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795229]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795233]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795239]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795243]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795248]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795251]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795258]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795262]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795266]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795270]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795277]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795281]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795285]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795290]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795295]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795300]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795304]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795308]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795315]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795319]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795323]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795328]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795334]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795338]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795342]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795347]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795352]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795357]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795361]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795365]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795371]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795375]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795379]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795384]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795390]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795394]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795398]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795403]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795408]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795413]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795417]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795421]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795427]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795432]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795435]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795440]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795446]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795450]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795454]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795459]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795465]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795485]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795490]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795494]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795500]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795504]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795508]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795513]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795519]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795523]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795527]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795532]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.795538] Memory state around the buggy address:
+[  279.795542]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.795547]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.795551] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.795554]                                               ^
+[  279.795558]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.795565]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.795567] ==================================================================
+[  279.795570] kasan test: copy_user_test out-of-bounds in __copy_to_user()
+[  279.795571] ==================================================================
+[  279.795580] BUG: KASAN: slab-out-of-bounds in copy_user_test+0x11c/0x1c4 [test_kasan] at addr ffff8801199ce640
+[  279.795586] Read of size 11 by task modprobe/1708
+[  279.795591] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.795593] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.795594]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.795600]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7978 ffff8801199ce640
+[  279.795604]  00007f4a14420000 ffffffff86ed47ab ffffffff86e3e07f 0000000041b58ab3
+[  279.795607] Call Trace:
+[  279.795611]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.795615]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.795621]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.795623]  [<ffffffff86e3e07f>] ? printk+0xa8/0xd8
+[  279.795626]  [<ffffffff86e3dfd7>] ? power_down+0xa2/0xa2
+[  279.795634]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.795638]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.795647]  [<ffffffffc05d0ad4>] ? copy_user_test+0x11c/0x1c4 [test_kasan]
+[  279.795653]  [<ffffffffc05d0ad4>] ? copy_user_test+0x11c/0x1c4 [test_kasan]
+[  279.795661]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.795666]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.795671]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.795675]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.795679]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.795686]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.795690]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.795694]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.795699]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.795704]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.795708]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.795712]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.795717]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.795723]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.795732]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.795737]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.795743]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.795747]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.795751]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.795756]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.795763]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.795767]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.795772]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.795776]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.795782]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.795785] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.795787] Allocated:
+[  279.795789] PID = 1708
+[  279.795793]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795798]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795802]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795807]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795813]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795818]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795822]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795827]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795833]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795837]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795842]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795846]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795853]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795857]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795862]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795867]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795873]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795877]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795882]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795886]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795893]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795897]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795901]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795906]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795912]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795917]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795921]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795926]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795932]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795936]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795941]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795945]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795951]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795956]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795960]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795965]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795971]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795976]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795980]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795984]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795991]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.795995]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.795999]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796004]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796010]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796014]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796019]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796023]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796029]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796034]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796038]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796043]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796049]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796053]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796058]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796062]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796069]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796073]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796077]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796082]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796088]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796093]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796097]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796102]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796108] Freed:
+[  279.796110] PID = 1
+[  279.796112]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796116]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796120]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796127]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796131]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796135]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796140]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796145]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796150]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796154]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796158]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796164]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796169]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796173]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796177]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796183]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796187]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796192]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796196]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796202]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796206]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796211]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796215]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796221]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796225]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796229]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796233]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796240]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796243]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796248]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796252]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796258]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796262]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796267]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796271]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796277]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796281]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796285]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796290]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796296]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796300]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796304]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796309]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796314]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796319]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796323]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796327]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796333]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796338]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796341]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796346]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796352]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796356]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796361]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796365]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796371]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796375]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796380]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796383]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796390]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796394]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796398]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796403]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796409]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.796413] Memory state around the buggy address:
+[  279.796417]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.796423]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.796428] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.796430]                                               ^
+[  279.796436]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.796441]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.796443] ==================================================================
+[  279.796447] kasan test: copy_user_test out-of-bounds in __copy_from_user_inatomic()
+[  279.796449] ==================================================================
+[  279.796458] BUG: KASAN: slab-out-of-bounds in copy_user_test+0x149/0x1c4 [test_kasan] at addr ffff8801199ce640
+[  279.796464] Write of size 11 by task modprobe/1708
+[  279.796477] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.796479] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.796480]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.796490]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7978 ffff8801199ce640
+[  279.796494]  00007f4a14420000 ffffffff86ed47ab ffffffff86e3e07f 0000000041b58ab3
+[  279.796497] Call Trace:
+[  279.796502]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.796506]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.796509]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.796516]  [<ffffffff86e3e07f>] ? printk+0xa8/0xd8
+[  279.796521]  [<ffffffff86e3dfd7>] ? power_down+0xa2/0xa2
+[  279.796531]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.796536]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.796546]  [<ffffffffc05d0b01>] ? copy_user_test+0x149/0x1c4 [test_kasan]
+[  279.796558]  [<ffffffffc05d0b01>] ? copy_user_test+0x149/0x1c4 [test_kasan]
+[  279.796568]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.796574]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.796582]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.796588]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.796595]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.796603]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.796609]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.796616]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.796624]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.796629]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.796634]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.796640]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.796649]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.796655]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.796669]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.796676]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.796684]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.796691]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.796696]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.796705]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.796712]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.796718]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.796727]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.796732]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.796741]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.796745] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.796751] Allocated:
+[  279.796754] PID = 1708
+[  279.796757]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796765]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796772]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796777]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796781]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796786]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796792]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796797]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796801]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796805]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796812]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796816]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796820]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796825]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796832]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796836]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796840]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796845]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796851]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796856]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796860]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796865]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796871]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796876]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796880]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796885]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796891]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796895]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796900]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796905]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796911]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796915]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796920]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796924]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796931]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796935]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796939]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796944]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796951]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796955]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796959]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796964]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796970]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796975]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796979]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796984]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796990]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.796995]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.796999]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797003]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797010]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797014]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797018]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797023]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797029]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797034]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797038]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797043]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797049]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797053]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797058]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797062]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797069]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797073]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797078] Freed:
+[  279.797080] PID = 1
+[  279.797084]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797088]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797092]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797097]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797103]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797107]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797111]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797115]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797122]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797126]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797130]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797134]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797141]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797144]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797149]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797153]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797159]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797163]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797168]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797172]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797178]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797182]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797186]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797191]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797197]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797201]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797206]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797210]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797216]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797220]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797224]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797228]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797235]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797239]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797243]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797248]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797254]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797258]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797262]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797267]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797272]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797277]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797281]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797285]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797292]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797296]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797300]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797304]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797310]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797314]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797319]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797323]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797329]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797333]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797338]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797341]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797348]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797352]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797356]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797361]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797367]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797371]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.797375]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.797380]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.797386] Memory state around the buggy address:
+[  279.797390]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.797395]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.797401] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.797404]                                               ^
+[  279.797408]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.797414]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.797417] ==================================================================
+[  279.797448] kasan test: copy_user_test out-of-bounds in __copy_to_user_inatomic()
+[  279.797450] ==================================================================
+[  279.797466] BUG: KASAN: slab-out-of-bounds in copy_user_test+0x176/0x1c4 [test_kasan] at addr ffff8801199ce640
+[  279.797487] Read of size 11 by task modprobe/1708
+[  279.797495] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.797498] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.797499]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.797507]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7978 ffff8801199ce640
+[  279.797545]  00007f4a14420000 ffffffff86ed47ab ffffffff86e3e07f 0000000041b58ab3
+[  279.797590] Call Trace:
+[  279.797605]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.797620]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.797636]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.797650]  [<ffffffff86e3e07f>] ? printk+0xa8/0xd8
+[  279.797665]  [<ffffffff86e3dfd7>] ? power_down+0xa2/0xa2
+[  279.797691]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.797709]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.797731]  [<ffffffffc05d0b2e>] ? copy_user_test+0x176/0x1c4 [test_kasan]
+[  279.797751]  [<ffffffffc05d0b2e>] ? copy_user_test+0x176/0x1c4 [test_kasan]
+[  279.797774]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.797792]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.797811]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.797827]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.797847]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.797866]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.797885]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.797904]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.797918]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.797939]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.797956]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.797974]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.797991]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.798007]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.798029]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.798048]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.798059]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.798076]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.798091]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.798101]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.798107]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.798113]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.798122]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.798127]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.798137]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.798141] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.798146] Allocated:
+[  279.798150] PID = 1708
+[  279.798153]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.798160]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.798169]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.798176]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+SNIP!!!!
+[  279.799893]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.799911]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.799931]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.799951] Memory state around the buggy address:
+[  279.799964]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.799977]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.799990] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.800002]                                               ^
+[  279.800014]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.800028]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.800040] ==================================================================
+[  279.800052] kasan test: copy_user_test out-of-bounds in strncpy_from_user()
+[  279.800062] ==================================================================
+[  279.800079] BUG: KASAN: slab-out-of-bounds in strncpy_from_user+0x66/0x1c0 at addr ffff8801199ce640
+[  279.800092] Write of size 11 by task modprobe/1708
+[  279.800114] CPU: 2 PID: 1708 Comm: modprobe Tainted: G    B       EL  4.8.0-rc2 #1
+[  279.800130] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.7.5-20140531_083030-gandalf 04/01/2014
+[  279.800141]  0000000000000000 0000000073cd6592 ffffffff870c406a ffff88011ac00100
+[  279.800197]  ffff8801199ce640 ffffffff86ed452c ffff8800b73c7930 ffff8801199ce640
+[  279.800259]  00007f4a14420000 ffffffff86ed47ab 0000000000000041 0000000000000000
+[  279.800274] Call Trace:
+[  279.800281]  [<ffffffff870c406a>] ? dump_stack+0x5c/0x82
+[  279.800286]  [<ffffffff86ed452c>] ? kasan_object_err+0x1c/0x70
+[  279.800293]  [<ffffffff86ed47ab>] ? kasan_report_error+0x1db/0x4e0
+[  279.800305]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.800318]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.800323]  [<ffffffff86ed50cb>] ? kasan_report+0x5b/0x70
+[  279.800329]  [<ffffffff87111666>] ? strncpy_from_user+0x66/0x1c0
+[  279.800337]  [<ffffffff87111666>] ? strncpy_from_user+0x66/0x1c0
+[  279.800347]  [<ffffffffc05d0b7c>] ? copy_user_test+0x1c4/0x1c4 [test_kasan]
+[  279.800360]  [<ffffffffc05d0b5e>] ? copy_user_test+0x1a6/0x1c4 [test_kasan]
+[  279.800370]  [<ffffffffc05d0be0>] ? kmalloc_tests_init+0x64/0x484 [test_kasan]
+[  279.800378]  [<ffffffff86c0225c>] ? do_one_initcall+0x9c/0x200
+[  279.800385]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.800391]  [<ffffffff86c021c0>] ? initcall_blacklisted+0x150/0x150
+[  279.800400]  [<ffffffff86ed0279>] ? kmem_cache_alloc_trace+0xe9/0x550
+[  279.800407]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.800413]  [<ffffffff86ed3973>] ? save_stack+0x33/0xb0
+[  279.800421]  [<ffffffff86d857a9>] ? load_module+0x3e99/0x4990
+[  279.800428]  [<ffffffff86c5aae7>] ? save_stack_trace+0x27/0x50
+[  279.800433]  [<ffffffff86ed3a71>] ? kasan_unpoison_shadow+0x31/0x40
+[  279.800446]  [<ffffffff86ed3b02>] ? __asan_register_globals+0x82/0xa0
+[  279.800458]  [<ffffffff86e3e88e>] ? do_init_module+0xe7/0x2f0
+[  279.800498]  [<ffffffff86d857b6>] ? load_module+0x3ea6/0x4990
+[  279.800505]  [<ffffffff86d7fdb0>] ? __symbol_put+0xb0/0xb0
+[  279.800524]  [<ffffffff86d81910>] ? module_frob_arch_sections+0x20/0x20
+[  279.800538]  [<ffffffff86efe0e7>] ? vfs_read+0x127/0x190
+[  279.800550]  [<ffffffff86f073eb>] ? kernel_read_file+0x17b/0x370
+[  279.800564]  [<ffffffff86f07270>] ? __register_binfmt+0x90/0x90
+[  279.800582]  [<ffffffff86c4bd60>] ? arch_get_unmapped_area+0x330/0x330
+[  279.800601]  [<ffffffff86f076a4>] ? kernel_read_file_from_fd+0x44/0x70
+[  279.800615]  [<ffffffff86d865f5>] ? SYSC_finit_module+0x175/0x1b0
+[  279.800630]  [<ffffffff86d86480>] ? SYSC_init_module+0x1e0/0x1e0
+[  279.800647]  [<ffffffff86e73a80>] ? vma_is_stack_for_task+0x50/0x50
+[  279.800667]  [<ffffffff86f2bb70>] ? __fget+0xa0/0x100
+[  279.800684]  [<ffffffff87539936>] ? entry_SYSCALL_64_fastpath+0x1e/0xa8
+[  279.800694] Object at ffff8801199ce640, in cache kmalloc-32 size: 32
+[  279.800710] Allocated:
+[  279.800723] PID = 1708
+[  279.800741]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.800771]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.800796]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+SNIP!!!
+[  279.802688]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.802695]  [<ffffffff86c5aae7>] save_stack_trace+0x27/0x50
+[  279.802703]  [<ffffffff86ed3973>] save_stack+0x33/0xb0
+[  279.802711]  [<ffffffff87235958>] tty_ldisc_kill+0x38/0x50
+[  279.802718] Memory state around the buggy address:
+[  279.802727]  ffff8801199ce500: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.802735]  ffff8801199ce580: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.802742] >ffff8801199ce600: fb fb fb fb fc fc fc fc 00 02 fc fc fc fc fc fc
+[  279.802746]                                               ^
+[  279.802755]  ffff8801199ce680: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+[  279.802763]  ffff8801199ce700: fb fb fb fb fc fc fc fc fb fb fb fb fc fc fc fc
+

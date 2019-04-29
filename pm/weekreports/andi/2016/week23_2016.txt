@@ -1,0 +1,84 @@
+06.06.:	Session @Bullendorf
+		-> Discussion of "Micro-DRM" Approach
+		-> Discussion on PRA
+		-> Discussion on LOPA
+		-> Integration of the first certfarm subrack into the 19" Rack
+			.) physical integration
+			.) setup NFS server
+			.) setup munin
+			.) get it all running (generic UNIX tool testexecs only)
+
+07.06.:
+	Started Documenting the certfarm subrack in OTorg repo.
+
+	libMicro -- get it compile and running. Two minor changes were needed so
+		I forked on github and fixed those to things:
+		https://github.com/andipla/libMicro
+
+		Also I tested it with test_client.py, works fine, the whole
+		tests_list not complete yet.
+
+	posixtestsuite -- compiled and tested for arm32 and arm64 on the new
+		NFS server.
+
+	"Initiating Events and Independent Protection Layers in LOPA"
+	 Chapter 1 "Introduction":
+	    p.2: "LOPA is a tool for selecting and evaluating alternative design
+                 options and layers of protection that can be used during any
+                 phase of a capital project."
+
+	    p.4: "For IPLs, the basic requiremetns of independence,
+		  effectiveness and auditability were discussed and ..."
+
+	    p.5: "In LOPA, it is assumed that IPLs are challenged infrequently.
+		  However, as recognized in CCPS LOPA (2001), there are
+		  situations where IPLs are challenged frequently. this
+		  referred to as high demand mode."
+
+	    p.6: "LOPA is an analysis tool that typically build on the
+		  information developed during a qualitative hzard evaluation,
+		  such as a process hazard analysis (PHA) or Hazard and
+		  Operability (HAZOP) Study.
+
+	    p.7: "conditional modifiers, which are factors used to determine the
+		 frequency that a specific type of harm will occur as a result
+		 of a loss event.
+
+	    p.8: "... multiple layers of protection may be necessary to lower
+		  the risk below the specified risk tolerance criteria."
+
+		  "LOPA is a method that an analyst can use to provide an
+		   order of magnituted estimate of the risk posed by an
+		   identified organization."
+
+	    p.9: "LOPA does not work well for all scenarios because of its
+		  conservative rules and order of magnitude estimates. LOPA may
+		  not be the appropriate methodology if ..."
+
+	    	  "The use of LOPA to justify removing a safeguard or IPL should
+		   be done cautiously."
+
+08.06.:
+	Completed and tested libmicro_tests_list on x86, arm32 and arm64.
+	This one needs a simple script to prepare for those tests that just
+	does a few mkdirs and touches on directories/files that are expected
+	to be found during the tests.
+
+	Documentation of the certfarm subrack (OTorg repo)
+
+	"Initiating Events and Independent Protection Layers in LOPA"
+	Chapter 2 "Overview: IES and IPLS in LOPA"
+	Chapter 3 "Core Attributes"
+
+09.06.:
+	"Initiating Events and Independent Protection Layers in LOPA"
+	Chapter 3 "Core Attributes"
+	Chapter 4 & 5 are going through a number of examples for IEs (ch.4)
+		and IPLs (ch.5) so I read through a few of them but not all.
+	Chapter 6 "Advanced LOPA Topics"
+
+	Ordered parts for more certfarm subracks.
+
+10.06.: 
+	PRA Chapter3
+	started document the certfarm subrack

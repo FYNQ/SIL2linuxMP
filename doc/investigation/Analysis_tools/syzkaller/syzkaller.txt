@@ -1,0 +1,124 @@
+Syzkaller
+
+Author: Andreas Platschek
+Review: 
+Date: 22 February, 2016
+Expires: ---
+Keywords: generating test cases with syzkaller
+Status: initial draft
+Phase: investigation
+Ref: 
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+Technologies:
+
+syzkaller is a fuzzer used to test the syscall interface of the Linux kernel.
+It generates its test by reading configuration files as well as adapting the
+test code based on the coverage. The high-level structure of the process can
+be found here:
+
+https://raw.githubusercontent.com/google/syzkaller/master/structure.png
+
+basically, the syz-manager starts a (configurable) number of virtual machines,
+and  uploads the syz-fuzzer into each of those machines. The syz-fuzzer
+runs the tests, and returns a crash report in case the application crashes.
+It also returns the coverage of the test, and ... (not clear yet about all
+the details).
+
+The reason why syzkaller is considered for the SIL2LinuxMP project is, to let
+it generate a set of tests that provide a good coverage of the syscall
+interface. This set of tests shall later be used on a real machine as test
+executables to the DB4SIL2.
+
+Sources:
+
+git clone https://github.com/google/syzkaller.git
+
+Installation:
+
+There is a description of the installation process in the README.md file of the
+source, which is good in most of the details, but nevertheless here are some
+notes on the installation.
+
+First of all you need a version of gcc that supports -fsanitize-coverage, the 
+README.md file says that this revision 231296 or newer should be usable.
+I just used gcc-6.0 from 2016-01-20, marked as "Development version" of gcc.
+So the first step is to assure a suitable version of gcc is avaiable.
+
+The second part is to patch the linux kernel, the README.md gives a link to this
+patch:
+
+http://ozlabs.org/~akpm/mmotm/broken-out/kernel-add-kcov-code-coverage.patch
+
+which adds the coverage support to the kernel. The patch seems to be agains
+4.3.0, thus I used the latest 4.3 kernel which currently is 4.3.5. Some small
+modifications were needed though so that the patch could be applied, but
+everything was straight forward.
+
+As far as the configuration goes, I started off with a x86_64_defconfig, and
+added CONFIG_KCOV . Note that the README.md also suggest to turn on
+CONFIG_KASAN (apparently syzkaller was developed to test the kernel sanatizer).
+When I did this, my kernel was not able to boot in qemu -- the vm just kept
+restarting, but did no boot.
+
+syzkaller needs go version 1.5 or later, thus I installed go1.6 which may be
+downloaded here:
+
+wget -v https://storage.googleapis.com/golang/go1.6.linux-amd64.tar.gz
+tar -C /usr/local -xzf go1.6.linux-amd64.tar.gz
+export PATH=$PATH:/usr/local/go/bin
+
+cd /usr/local
+mkdir gopath
+cd gopath
+export GOPATH=/usr/local/gopath/
+mkdir -p src/github.com/google
+cd src/github.com/google
+git clone https://github.com/google/syzkaller.git
+cd syzkaller
+make
+
+next the configuration file has to be adapted, and a qemu image be built.
+For the configuration file an example.cfg is availabe that can be adapeted
+very easily (syzkaller/syz-manager/example.cfg). The documenation for the
+fields in the config file is in the README.md.
+The qemu image can be any qemu image you have lying around, or you can use
+the script provided with syzkaller (syzkaller/tools/create-image.sh) which
+just debootstraps a debian wheezy image.
+
+Run:
+
+
+With the config file and the qemu image ready, you may now start the
+syz-manager which will start the vms and fuzz the syscall interface:
+
+./bin/syz-manager -config syz-manager/example.cfg > debug.out
+
+If you want more verbose and/or debugging output, there are flags for
+that available as well:
+
+./bin/syz-manager -v 3 -debug -config syz-manager/example.cfg > debug.out
+
+Statistics/Webinterface:
+
+syzkaller generates some statisitcs that can be observed via a webinterface.
+The hostname/port of the webinterface can be set in the configuration file.
+
+This webinterface should also show some info about the coverage, for some
+reason I was not able to get that to work, altough everything else seems to
+work.
+
+
+Open Issues:
+
+For some reason I don't get the coverage as of now. The kcov example code
+provided in Documentation/kcov.txt (from the kcov patch) works, and resolves
+to valid addresses. For some reason I don't get this info in the webinterface.
+
+A way needs to be found to get the source of the test programs out. It is easy
+to get examples from out of the test-suite, but from the actual syzkaller run
+I don't get it out as of now -- I started to look into it, and have some idea
+how to do it, but it will probably require some chagnes to syz-fuzzer.
+

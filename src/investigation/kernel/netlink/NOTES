@@ -1,0 +1,422 @@
+Tue Sep  1 14:54:24 CEST 2015
+
+http://lwn.net/Articles/531114/
+http://lwn.net/Articles/219794/
+http://lwn.net/Articles/580893/
+
+man ip ip-link ip-netns
+
+ip link add web-int type veth peer name web-ext
+ip link set netns $(docker-pid web) dev web-int
+
+dev_change_net_namespace
+
+/home/georg/projects.osadl.org/iproute2
+2015-05-05-TODO-iproute2
+net-new-ns-pid.patch
+SIL2LinuxMP-master/src/investigation/kernel/namespace
+
+net/core/dev.c:7017:int dev_change_net_namespace(struct net_device *dev, struct net *net, const char *pat)
+net/core/rtnetlink.c:1589:		err = dev_change_net_namespace(dev, net, ifname);
+net/core/rtnetlink.c:2251:			err = dev_change_net_namespace(dev, dest_net, ifname);
+
+static int do_setlink(const struct sk_buff *skb,
+        if (tb[IFLA_NET_NS_PID] || tb[IFLA_NET_NS_FD]) {
+
+static int rtnl_newlink(struct sk_buff *skb, struct nlmsghdr *nlh)
+
+/usr/include/linux/if_link.h:130:	IFLA_NET_NS_PID,
+/usr/include/linux/if_link.h:139:	IFLA_NET_NS_FD,
+
+man -a netlink rtnetlink
+
+http://lists.infradead.org/pipermail/libnl/2013-November/001131.html
++void rtnl_link_set_ns_fd(struct rtnl_link *link, int fd)
++void rtnl_link_set_ns_pid(struct rtnl_link *link, pid_t pid)
+rtnl_link_veth_add
+rtnl_link_set_link_netnsid
+
+./ip/iplink.c:447:				addattr_l(&req->n, sizeof(*req), IFLA_NET_NS_FD, &netns, 4);
+./ip/iplink.c:449:				addattr_l(&req->n, sizeof(*req), IFLA_NET_NS_PID, &netns, 4);
+
+some web notes:
+http://stackoverflow.com/questions/862964/who-can-give-me-the-latest-netlink-programming-samples
+https://github.com/basicthinker/libnl-demo/blob/master/usr-demo.c
+http://www.infradead.org/~tgr/libnl/doc/
+
+libnl/tests/test-create-veth.c
+http://www.infradead.org/~tgr/libnl/
+
+georg@tunix:~/projects.osadl.org$ git clone git://git.infradead.org/users/tgr/libnl.git
+georg@tunix:~/projects.osadl.org/libnl/tests$ vi test-create-veth.c
+georg@tunix:~/projects.osadl.org/libnl$ sudo apt-get install check
+georg@tunix:~/projects.osadl.org/libnl$ ## sed -e 's/$enable_unit_tests/yes/' -i configure.ac
+georg@tunix:~/projects.osadl.org/libnl$ sed -e 's/ENABLE_UNIT_TESTS/1/' -i tests/Makefile.am
+georg@tunix:~/projects.osadl.org/libnl$ ./autogen.sh
+georg@tunix:~/projects.osadl.org/libnl$ ./configure
+georg@tunix:~/projects.osadl.org/libnl$ make
+
+georg@tunix:~/projects.osadl.org/libnl/tests$ make test-create-veth
+georg@tunix:~/projects.osadl.org/libnl/tests$ sudo ./test-create-veth
+georg@tunix:~/projects.osadl.org/libnl/tests$ ip link list
+georg@tunix:~/projects.osadl.org/libnl/tests$ sudo ip link delete veth8
+
+
+    if (!(link = rtnl_link_get_by_name(link_cache, "imq0"))) {
+
+
+void rtnl_link_set_ns_pid(struct rtnl_link *link, pid_t pid)
+        link->l_ns_pid = pid;
+        link->ce_mask |= LINK_ATTR_NS_PID;
+
+
+Tue Sep  1 20:37:19 CEST 2015
+problems with static linking ....
+
+
+summary, status so far:
+we need a small c example, to move an eth device into a different network namespace.
+debian provides iproute2 aka ip, but this is to big for us, and difficult to link statically.
+behind the scenes netlink is used to communicate with the kernel, based on sockets,
+and some configuration packets.
+so, it would be nice to have a standalone c example, which opens the socket,
+and sends some configuration packets. those need to be figured out yet.
+
+have been searching the net for relevant information. netlink is pretty old,
+but the NET_NS stuff is fairly new. found libnl, which provides a wrapper
+around the socket stuff, it provides some very useful functions, and is pretty small.
+wrote a very short example, create veth and move peer into netns. works fine,
+BUT didnt manage to link it statically.
+TODO packet dump
+
+some more links
+http://www.linuxjournal.com/article/7356
+https://github.com/ghedo/pflask/blob/master/src/nl.c
+http://comments.gmane.org/gmane.comp.lib.uclibc.buildroot/108682
+https://bugzilla.redhat.com/show_bug.cgi?id=556069
+https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=693939
+http://blog.scottlowe.org/2013/09/04/introducing-linux-network-namespaces/
+
+some more libnl notes:
+
+## sudo ip link add veth0 type veth peer name veth1
+## LDFLAGS := -static ## LDLIBS += -lm -lpthread ## -lc
+
+#if 0
+	struct nl_cache *link_cache;
+	struct rtnl_link *link;
+
+	err = rtnl_link_alloc_cache(sk, AF_UNSPEC, &link_cache);
+	assert(err == 0);
+
+	link = rtnl_link_get_by_name(link_cache, argv[1]);
+	assert(link != NULL);
+
+	rtnl_link_put(link);
+
+	nl_cache_free(link_cache);
+	nl_socket_free(sk);
+#endif
+
+
+
+
+Tue Sep 15 01:19:26 CEST 2015
+
+https://git.netfilter.org/libmnl/tree/examples/rtnl/rtnl-link-set.c
+
+georg@tunix:~$ apt-cache search libmnl
+libmnl-dev - minimalistic Netlink communication library (devel)
+libmnl0 - minimalistic Netlink communication library
+georg@tunix:~$
+
+georg@tunix:~$ man if_nametoindex
+
+[IFLA_NET_NS]		= { .type = NLA_U32 },
+
+so, i think our problem is very similar to changing the MTU of an eth device
+also, see the example in the rtnetlink manpage
+
+
+Tue Sep 15 02:01:45 CEST 2015
+ok, mtu example seems working, ignoring feedback for now
+
+georg@tunix:~$ man 7 netlink ## TODO
+
+sudo unshare --net bash
+sudo ip link add veth0 type veth peer name veth1
+ip link list
+
+http://www.linuxjournal.com/article/8498
+https://lists.linuxcontainers.org/pipermail/lxc-devel/2013-November/006257.html
+lxc_netdev_move
+http://stackoverflow.com/questions/12732169/i-am-not-able-to-set-mtu-size-of-particular-interfaceseth0-or-eth1-through-net
+https://github.com/kristrev/iptunnel-netlink-example/blob/master/rtnetlink_tunnel.c
+http://www.linuxjournal.com/article/7356?page=0,3
+
+## some notes about libnl functions used in the example:
++struct nl_object *nl_object_alloc(struct nl_object_ops *ops)
++{
++        struct nl_object *new;
++
++        if (ops->oo_size < sizeof(*new))
++                BUG();
++
++        new = calloc(1, ops->oo_size);
++        if (!new)
++                return NULL;
++
++        new->ce_refcnt = 1;
++        nl_init_list_head(&new->ce_list);
++
++        new->ce_ops = ops;
++        if (ops->oo_constructor)
++                ops->oo_constructor(new);
++
++        NL_DBG(4, "Allocated new object %p\n", new);
++
++        return new;
++}
++
++
++struct rtnl_link *rtnl_link_alloc(void)
++{
++        return (struct rtnl_link *) nl_object_alloc(&link_obj_ops);
++}
++
++int rtnl_link_set_type(struct rtnl_link *link, const char *type)
++{
++        struct rtnl_link_info_ops *io;
++        int err;
++        char *kind;
++
++        free(link->l_info_kind);
++        link->ce_mask &= ~LINK_ATTR_LINKINFO;
++        release_link_info(link);
++
++        if (!type)
++                return 0;
++
++        kind = strdup(type);
++        if (!kind)
++                return -NLE_NOMEM;
++
++        io = rtnl_link_info_ops_lookup(type);
++        if (io) {
++                if (io->io_alloc && (err = io->io_alloc(link)) < 0)
++                        goto errout;
++
++                link->l_info_ops = io;
++        }
++
++        link->l_info_kind = kind;
++        link->ce_mask |= LINK_ATTR_LINKINFO;
++
++        return 0;
++
++errout:
++        free(kind);
++        return err;
++}
++
++
++
++/**
++ * Allocate link object of type veth
++ *
++ * @return Allocated link object or NULL.
++ */
++struct rtnl_link *rtnl_link_veth_alloc(void)
++{
++        struct rtnl_link *link;
++        int err;
++
++        if (!(link = rtnl_link_alloc()))
++                return NULL;
++        if ((err = rtnl_link_set_type(link, "veth")) < 0) {
++                rtnl_link_put(link);
++                return NULL;
++        }
++
++        return link;
++}
++
++
++static int build_link_msg(int cmd, struct ifinfomsg *hdr,
++                          struct rtnl_link *link, int flags, struct nl_msg **result)
++{
++        struct nl_msg *msg;
++        struct nlattr *af_spec;
++
++        msg = nlmsg_alloc_simple(cmd, flags);
++        if (!msg)
++                return -NLE_NOMEM;
++
++        if (nlmsg_append(msg, hdr, sizeof(*hdr), NLMSG_ALIGNTO) < 0)
++                goto nla_put_failure;
++
++        if (rtnl_link_fill_info(msg, link))
++                goto nla_put_failure;
++
++        if (link->ce_mask & LINK_ATTR_GROUP)
++                NLA_PUT_U32(msg, IFLA_GROUP, link->l_group);
++
++        if (link->ce_mask & LINK_ATTR_LINKINFO) {
++                struct nlattr *info;
++
++                if (!(info = nla_nest_start(msg, IFLA_LINKINFO)))
++                        goto nla_put_failure;
++
++                NLA_PUT_STRING(msg, IFLA_INFO_KIND, link->l_info_kind);
++
++                if (link->l_info_ops) {
++                        if (link->l_info_ops->io_put_attrs &&
++                            link->l_info_ops->io_put_attrs(msg, link) < 0)
++                                goto nla_put_failure;
++                }
++
++                nla_nest_end(msg, info);
++        }
++
++        if (!(af_spec = nla_nest_start(msg, IFLA_AF_SPEC)))
++                goto nla_put_failure;
++
++        if (do_foreach_af(link, af_fill, msg) < 0)
++                goto nla_put_failure;
++
++        nla_nest_end(msg, af_spec);
++
++        *result = msg;
++        return 0;
++
++nla_put_failure:
++        nlmsg_free(msg);
++        return -NLE_MSGSIZE;
++}
++
++
++/**
++ * Build a netlink message requesting the addition of new virtual link
++ * @arg link            new link to add
++ * @arg flags           additional netlink message flags
++ * @arg result          pointer to store resulting netlink message
++ *
++ * The behaviour of this function is identical to rtnl_link_add() with
++ * the exception that it will not send the message but return it in the
++ * provided return pointer instead.
++ *
++ * @see rtnl_link_add()
++ *
++ * @note This operation is not supported on all kernel versions.
++ *
++ * @return 0 on success or a negative error code.
++ */
++int rtnl_link_build_add_request(struct rtnl_link *link, int flags,
++                                struct nl_msg **result)
++{
++        struct ifinfomsg ifi = {
++                .ifi_family = link->l_family,
++                .ifi_index = link->l_index,
++                .ifi_flags = link->l_flags,
++        };
++
++        return build_link_msg(RTM_NEWLINK, &ifi, link, flags, result);
++}
++
++
++/**
++ * Add virtual link
++ * @arg sk              netlink socket.
++ * @arg link            new link to add
++ * @arg flags           additional netlink message flags
++ *
++ * Builds a \c RTM_NEWLINK netlink message requesting the addition of
++ * a new virtual link.
++ *
++ * After sending, the function will wait for the ACK or an eventual
++ * error message to be received and will therefore block until the
++ * operation has been completed.
++ *
++ * @copydoc auto_ack_warning
++ *
++ * @return 0 on success or a negative error code.
++ */
++int rtnl_link_add(struct nl_sock *sk, struct rtnl_link *link, int flags)
++{
++        struct nl_msg *msg;
++        int err;
++
++        err = rtnl_link_build_add_request(link, flags, &msg);
++        if (err < 0)
++                return err;
++
++        return nl_send_sync(sk, msg);
++}
++
++
++void rtnl_link_set_ns_pid(struct rtnl_link *link, pid_t pid)
++{
++        link->l_ns_pid = pid;
++        link->ce_mask |= LINK_ATTR_NS_PID;
++}
++
++void nl_object_put(struct nl_object *obj)
++{
++        if (!obj)
++                return;
++
++        obj->ce_refcnt--;
++        NL_DBG(4, "Returned object reference %p, %d remaining\n",
++               obj, obj->ce_refcnt);
++
++        if (obj->ce_refcnt < 0)
++                BUG();
++
++        if (obj->ce_refcnt <= 0)
++                nl_object_free(obj);
++}
++
++
++void rtnl_link_put(struct rtnl_link *link)
++{
++	        nl_object_put((struct nl_object *) link);
++}
++
++
++
++
++/**
++ * Create a new kernel veth device
++ * @arg sock            netlink socket
++ * @arg name            name of the veth device or NULL
++ * @arg peer_name       name of its peer or NULL
++ * @arg pid             pid of the process in the new netns
++ *
++ * Creates a new veth device pair in the kernel and move the peer
++ * to the network namespace where the process is. If no name is
++ * provided, the kernel will automatically pick a name of the
++ * form "veth%d" (e.g. veth0, veth1, etc.)
++ *
++ * @return 0 on success or a negative error code
++ */
++int rtnl_link_veth_add(struct nl_sock *sock, const char *name,
++                       const char *peer_name, pid_t pid)
++{
++        struct rtnl_link *link, *peer;
++        int err = -NLE_NOMEM;
++
++        if (!(link = rtnl_link_veth_alloc()))
++                return -NLE_NOMEM;
++        peer = link->l_info;
++
++        if (name && peer_name) {
++                rtnl_link_set_name(link, name);
++                rtnl_link_set_name(peer, peer_name);
++        }
++
++        rtnl_link_set_ns_pid(peer, pid);
++        err = rtnl_link_add(sock, link, NLM_F_CREATE | NLM_F_EXCL);
++
++        rtnl_link_put(link);
++        return err;
++}

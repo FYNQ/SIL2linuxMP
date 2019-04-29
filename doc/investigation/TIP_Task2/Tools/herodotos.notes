@@ -1,0 +1,149 @@
+
+Author: Nicholas Palix et. al
+URL: http://coccinelle.lip6.fr/papers/aosd10.pdf
+TITLE: Tracking Code Patterns over Multiple Software Versions with 
+Herodotos
+Date: August 2015
+Keywords: Herodotos, Coccinelle
+
+o	Definition (Herodotos)
+ 
+A tool that semi-automatically tracks pattern occurences
+over multiple versions of a software project, independent of other
+changes in the source files. 
+
+Guided by a user-provided configuration file, Herodotos builds various
+graphs showing the evolution of the pattern occurences and computes
+some statistics.
+
+Herodotos presents a language-independent approach to mining and
+tracking pattern changes across software versions:
+
+	o It relies on the emacs(1) org mode as an input format for 
+	reporting pattern occurrences, and diff(1) for inferring code 
+	modifications across versions of a software project and thus 
+	tracks each pattern occurence to discover its history. 
+
+	o It allows the user to intervene to identify the reports that
+	are false positives in order to improve the precision of the 
+	results.
+
+	o Provides a domain specific language for manipulating the
+	collected information, enabling the user to study the history
+	of the occurrences of a pattern in a variety of output formats.
+
+o "Usefulness"
+
+Studying occurrences of defects over time can provide information 
+about software quality by indentifying long-running or frequently 
+occurring trouble spots and aid in understanding the software
+development process by clarifying the origins and evolution of
+certain kinds of defective code patterns. 
+
+Challenges in tracking pattern changes across software versions 
+include
+
+	o Identifying the relevant code fragments
+	o These code fragments must be correlated across software versions
+		even in the presence of changes in the source code that may 
+		affect the same file, the same function, or even the same line as
+		a pattern occurrence.
+	o It must be possible to easily mine the collected information 
+		for specific facts and trends.
+
+o The Herodotos Configuration Language (HCL)
+
+HCL helps the user manage the process of searching for and 
+visualizing pattern occurrences. The user writes an HCL file 
+describing the experimental environment and the information 
+of interest. Guided by this file, Herodotos then generates
+a variety of graphs and statistics.
+
+o Using Herodotos with Coccinelle
+
+Coccinelle is a pattern matching tool that uses pattern-based 
+techniques to find defects such as dereferences of NULL pointers, 
+checks whether an unsigned value is less than zero, and memory leaks.
+
+Recall that coccinelle only considers one version of the software at a time.
+Once the pattern occurrences are found in each version (i.e. by running
+coccinelle for each version), Herodotos then correlates identical 
+occurrences across multiple versions.
+
+Note that heodotos is independent of a particular pattern-matching tool.
+Other possible pattern-matching tools (untested in the context of
+this work) include Coverity and Flawfinder.
+
+The general approach of this setup is as follows:
+
+	o Setting up a tracking environment:
+	
+	- The user creates the code patterns of interest according to 
+	  coccinelle's notation.
+	- Collects the software versions to study, grouped by project.
+ 	- Declares the means of invoking the pattern matching tool and
+  	the location of the patterns and the projects in the herodotos'
+		configuration	file
+	- Invokes Herodotos with this configuration file to create the
+		tracking environment. 
+
+	o Finding pattern occurrences.
+
+	- Herodotos uses the output of coccinelle to find the file names
+ 		and the positions of the pattern occurrences. Herodotos expects
+	 	this information to be presented using the hyperlink notation 
+		of the emacs(1) “org mode”, which makes it possible to generate
+	 	links from the pattern occurrence reports to the project source 
+		code, for easy validation of the collected information.
+
+		Based on the information provided in the configuration file,
+		Herodotos applies each of the pattern matching rules listed in
+		the configuration file to every version of each software project
+		and collects the results. This step can be time-consuming,
+		and thus it can be performed offline and the results cached
+		for later processing.
+
+	o	Computing version modifications.
+
+	- For each file for which there is at least one pattern report in
+  	successive versions, Herodotos uses the GNU diff tool to compute 
+		the set of changes between these two versions.
+	
+	o	Correlating and validating occurrences.
+
+		Once the pattern occurrences and the version modifications
+		in the affected files have been identified, Herodotos uses this
+		information to correlate the pattern occurrences across the
+		versions of each project. The result is a report containing
+		one entry for each correlated pattern occurrence. Each entry
+		consists of a set of links to the position of the given pattern
+		occurrence in each version of the file in which it occurs. In
+		some cases, Herodotos is not able to perform the correlation
+		automatically. In such cases, it proposes a set of possible
+		correlations to the user, who can accept or reject them.
+
+	o Generating graphs and statistics.
+
+		Herodotos can generate a variety of graphs and statistics,
+		guided by the configuration file. Information is presented at
+		the level of a specific pattern occurrence or as a summary of
+		the properties of the occurrences of a given pattern across
+		multiple projects. The number of pattern occurrences can
+		be presented directly, or it can be correlated with other
+		information, such as the size of each file, the number of
+		changes in each file, and the point of creation and deletion
+		of each file. 
+
+
+o Herodotos Configuration Language (HCL)
+
+HCL allows the user to specify how to set up
+the tracking environment and how the history derived from
+the collected information should be presented. An example
+is included in pages 4 & 5. 
+
+o TODO: 
+
+To properly understand Sections 3.2 (Correlating pattern occurences) to
+4.3 (Experiments), actual tests with Herodotos will have to be performed.
+

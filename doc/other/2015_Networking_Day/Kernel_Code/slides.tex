@@ -1,0 +1,415 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small.png}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Coding Style},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={Coding Style}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Linux Qualification - \\
+\sf{Coding Style / Type issues in IEC 61508}}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item SIL2LinuxMP Context
+\item Coding style/coding standard ?
+\item Short glimpse in the horror cabinet of Linux kernel code
+\item Type inconsistencies - the first real challenge
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{Context}
+
+\begin{frame}[fragile]
+\frametitle{Context: system components}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/arch5.png}
+\end{center}
+
+SIL2: kernel+glibc+busybox+safety\_application
+
+\end{frame}
+
+
+\section{Coding Style}
+
+\begin{frame}[fragile]
+\frametitle{Coding Style}
+
+\begin{itemize}
+ \item Mandated but not defined
+ \item Coding style and coding standards
+ \item What is resonable ?
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{How does Linux kernel do it ? }
+
+\begin{itemize}
+ \item CodingStyle - simple and relatively short (40+ rules)
+ \item checkpatch.pl - exhaustive and fussy (400+ rules)
+ \item amendment by tooling (sparse/coccinelle/checkpatch --strict) to cover some aspects that are
+       not sufficiently addressable by coding style
+ \item amendment by procedures (SubmittingPatches,SubmitChecklist)
+ \item patch review procedure
+ \item multi-layer integration process
+\end{itemize}
+
+So how good do we do in the kernel ?
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{reasonable conditions}
+
+drivers/media/dvb-frontends/dib7000m.c:926 bad conditional
+\begin{verbatim}
+  /* P_dintl_native, P_dintlv_inv, P_hrch, P_code_rate, P_select_hp */
+  value = 0; 
+  if (1 != 0) 
+          value |= (1 << 6); 
+  if (ch->hierarchy == 1) 
+          value |= (1 << 4); 
+  if (1 == 1) 
+          value |= 1; 
+  switch ((ch->hierarchy == 0 || 1 == 1) ? 
+          ch->code_rate_HP : ch->code_rate_LP) { 
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...and reasonable control flow}
+
+drivers/staging/rtl8723au/hal/rtl8723a\_bt-coexist.c:7264 else duplicates if
+\begin{verbatim}
+   ...
+   } else if (maxInterval == 2) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else if (maxInterval == 3) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   }
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...no conditions with side-effects}
+
+drivers/ide/cmd640.c:680 redundant logic expression with side-effect
+\begin{verbatim}
+  if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+          spin_unlock_irqrestore(&cmd640_lock, flags);
+          return 1;
+  }
+\end{verbatim}
+
+This has been in here since kernel 2.3.X (predates git)
+The earlier 2.2.X kernels do not have this construct
+
+How did this get into the kernel ?
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{..and resonable number of parameters}
+
+fs/ceph/caps.c:send\_cap\_msg,line 968 out of control parameter list
+{\tiny
+\begin{verbatim}
+static int send_cap_msg(struct ceph_mds_session *session,                       
+              u64 ino, u64 cid, int op,
+              int caps, int wanted, int dirty,
+              u32 seq, u64 flush_tid, u32 issue_seq, u32 mseq,
+              u64 size, u64 max_size,
+              struct timespec *mtime, struct timespec *atime,
+              u64 time_warp_seq,
+              kuid_t uid, kgid_t gid, umode_t mode,
+              u64 xattr_version,
+              struct ceph_buffer *xattrs_buf,
+              u64 follows, bool inline_data)
+{
+\end{verbatim}}
+
+Plain ugly - no excuse for this one - simply exclude ceph from the list of
+suitable fs.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Linux total parameter distribution}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/param_distribution.png}
+\includegraphics[width=5cm]{share/images/param_distribution_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Core subset parameter distribution}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/kernel_param_distribution.png}
+\includegraphics[width=5cm]{share/images/fs_param_distribution.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{identifying problem cases}
+
+both "bad" functions are in lockdep:
+
+\begin{verbatim}
+<function(name='__lock_acquire',
+source_file='kernel/locking/lockdep.c',
+line='3068',
+column='12',
+parameter_number='9')>
+<function(name='print_bad_irq_dependency',
+source_file='kernel/locking/lockdep.c',
+line='1492',
+column='1',
+parameter_number='10')>
+\end{verbatim}
+\end{frame}
+
+\section{The Type Crisis}
+
+\begin{frame}[fragile]
+\frametitle{Type issues in C}
+
+\begin{itemize}
+\item C is not type safe
+\item mismatch of types can lead to hard to locate problems
+\item Automatic type conversion in C hides the problem
+\item IEC 61508 Ed 2 B.1-8 "Design and coding standards":\\
+\emph{No automatic type conversion - highly recomended for SIL2} 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{API compliance - completion}
+
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{4,9cm}|p{1,1cm}|p{0,5cm}|p{1.5cm}|}
+\hline         semantic patch            & findings & files & confirmed \\
+\hline duplicate\_init\_completion.cocci &   2      &   2   &     2     \\ 
+\hline check\_for\_signal\_ignored.cocci &   6      &   4   &     6     \\
+\hline false\_declare\_completion.cocci  &   6      &   5   &     6     \\ 
+\hline false\_init\_compltion.cocci      &   9      &   6   &     9     \\ 
+\hline check\_unhandled\_return.cocci    &  10      &   8   &     4     \\ 
+\hline check\_for\_negativ\_ret.cocci    &  11      &   9   &     3     \\ 
+\hline check\_for\_return\_unused.cocci  &  62      &   42  &     2     \\ 
+\hline \textbf{check\_for\_signed\_return.cocci}  & \textbf{126}      &   81  &     36    \\ 
+\hline check\_wrong\_context2.cocci      &   0 (!)  &   0   &     -     \\ 
+\hline
+\end{tabular*}
+\end{table} 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - system components}
+
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{2,4cm}|p{2,4cm}|p{2,4cm}|p{0.7cm}|}
+\hline Component & Nr Functions & Inconsistent & \% \\
+\hline kernel    &  374600      & 10727        & 2.85 \\
+\hline glibc     &    9184      &   268        & 2.92 \\
+\hline busybox   &    3645      &    43        & 1.18 \\
+\hline
+\end{tabular*}
+\end{table} 
+versions: kernel 4.1-rc2, glibc-2.9, busybox-1.2.2.1 
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - kernel core}
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{1,2cm}|p{0,6cm}|p{0,6cm}|p{0.6cm}|p{0,6cm}|p{0,6cm}|p{0.6cm}|p{0,6cm}|p{0,6cm}}
+\hline             & kern & mm & ipc & init & net & lib &total &  \% \\
+\hline wrong       &   1  &   1&   0 &  0   &   1 &   1 &   4  & 0.5\\
+\hline \textbf{sign}        &  \textbf{97}  &  \textbf{65} &   \textbf{4} & \textbf{1}   & \textbf{218} &  \textbf{21} & \textbf{406}  & \textbf{47.4}\\
+\hline \textbf{down sized}  &   \textbf{4}  &   \textbf{5} &   0 &  0   & \textbf{21} &   \textbf{5} &  \textbf{35}  & \textbf{4.0}\\
+\hline up sized    &  66  &  34&   8 &  0   & 123 &   3 & 234  & 27.3\\
+\hline declar ation &   8  &   0&   0 &  0   &  15 &   2 &  25  & 2.9\\
+\hline false pos   &  31  &  17&   4 &  0   &  89 &  12 & 153  & 17.9\\
+\hline             & 207  & 122&  16 &  1   & 467 &  44 & 857  & \\
+\hline
+\end{tabular*}
+\end{table}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - get\_user()}
+
+{\tiny
+\begin{verbatim}
+arch/alpha/include/asm/uaccess.h:65,get_user() - returns long
+arch/arm/include/asm/uaccess.h:199,get_user() - returns int
+arch/arm/include/asm/uaccess.h:267,get_user() - returns long
+arch/arm64/include/asm/uaccess.h:288,get_user() - returns int
+arch/avr32/include/asm/uaccess.h:131,get_user() - returns int
+arch/blackfin/include/asm/uaccess.h:129,get_user() - returns int
+arch/cris/include/asm/uaccess.h:95,get_user() - returns long
+arch/frv/include/asm/uaccess.h:319,get_user() - returns int
+arch/ia64/include/asm/uaccess.h:402,get_user() - returns long
+arch/m32r/include/asm/uaccess.h:693,get_user() - returns long
+arch/m68k/include/asm/uaccess_mm.h:393,get_user() - returns long
+arch/m68k/include/asm/uaccess_no.h:181,get_user() - returns int
+arch/metag/include/asm/uaccess.h:246,get_user() - returns long
+arch/microblaze/include/asm/uaccess.h:426,get_user() - returns int
+arch/mips/include/asm/uaccess.h:1445,get_user() - returns int
+arch/mn10300/include/asm/uaccess.h:495,get_user() - returns int
+arch/nios2/include/asm/uaccess.h:231,get_user() - returns long
+arch/openrisc/include/asm/uaccess.h:324,get_user() - returns long
+arch/parisc/include/asm/uaccess.h;260,get_user() - returns long
+arch/powerpc/include/asm/uaccess.h:454,get_user() - returns long
+arch/s390/include/asm/uaccess.h:377,get_user() - returns int
+arch/score/include/asm/uaccess.h:424,get_user() - returns long
+arch/sh/include/asm/uaccess.h:211,get_user() - returns long
+arch/sparc/include/asm/uaccess_32.h:377,get_user() - returns int
+arch/sparc/include/asm/uaccess_64.h:289,get_user() - returns int
+arch/tile/include/asm/uaccess.h:559,get_user() - returns int
+arch/um/include/asm/uaccess.h:178,get_user() - returns int
+arch/x86/include/asm/uaccess.h:744,get_user() - returns int
+arch/xtensa/include/asm/uaccess.h:510,get_user() - returns long
+include/asm-generic/uaccess.h:346,get_user() - returns int
+tools/virtio/linux/uaccess.h:50,get_user() - returns int                        
+\end{verbatim}}
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Handling of "bad"-code}
+
+Can we handle this ? 
+
+\begin{itemize}
+ \item careful selection - review based configuration.
+ \item tools - automate it - formal methods.
+ \item fix those issues in the core code SIL2LinuxMP needs (aprox. 1k patches)
+ \item build up interface to the community - "fix once" is the goal
+ \item push the tools out to the developers (once they are clean)
+ \item build awareness in the community - notably of types
+\end{itemize}
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item The code development largely looks stable and can be mapped to SIL2 requirements
+ \item There are some findings that need to be addressed
+  \begin{itemize}
+   \item Most can be handled by proper selection
+   \item Some - notably types - need to be addressed by analysis and cleanup
+  \end{itemize}
+ \item There is quite some work to do - no desaster yet
+ \item The kernel as a whole has some QA issues that need to be communicated
+       to the kernel community - and where possible addressed by automated methods.
+\end{itemize}
+
+ SIL2LinuxMP will not solve all (not even find all) kernel problems - but we
+do think we can find -$>$ analyze -$>$ fix issues for the SIL2LinuxMP core
+and while at it, contribute to improving the general kernel QA.
+\end{frame}
+
+\end{document}

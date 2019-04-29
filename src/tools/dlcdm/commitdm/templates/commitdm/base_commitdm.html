@@ -1,0 +1,17 @@
+{% extends parent_template|default:"base.html" %}
+
+{% block title %}
+{{block.super}}
+
+<tr>
+	<td>
+			<a href="{% url 'commitdm_commit_list' prjname %}" class="button button-primary">Commit List</a>
+	</td>
+	<td>
+			<a href="{% url 'commitdm_developer_list' prjname %}" class="button button-primary">Developer List</a>
+	</td>
+	<td>
+			<a href="{% url 'commitdm_fixes_list' prjname %}" class="button button-primary">Fixes List</a>
+	</td>
+</tr>
+{% endblock %}

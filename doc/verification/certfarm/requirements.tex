@@ -1,0 +1,42 @@
+\section{Requirements}
+
+Before diving into the documentation of the certfarm sub-racks the requirements
+that led to the sub-rack as currently used are listed and rationalized in the
+following.
+
+\begin{description}
+\item [Sub-rack as self-contained as possible:] The sub-rack shall be as
+self-contained as possible, as it shall be possible to remove the out of the
+rack without having to remove too many cables. Ideally everything is
+restricted to one power cord and a network cable for each test system.
+
+\item [Single Power Supply:] Having a single power supply allows us to remove
+have a single switch to turn off the whole sub-rack and also have only one
+power-cord for the whole subrack.
+
+\item [Swapable test systems:] Sometimes a single board needs to taken out and
+either exchanged entirely or to put in again e.g. after few days of getting a new
+kernel running. Therefore it shall be as easy as possible to remove a single
+test system at any point in time without having to remove the whole sub-rack. 
+
+\item [Ethernet for each test system:] Every test system shall have an Etherent
+connection and shall be remotly available via ssh.
+
+\item [Serial Console for each test system:] Usually ethernet is used to
+connect to the test systems, but sometimes (e.g. if a new kernel was booted and
+crashed) it a serial console is very helpful to debug certain problems.
+Therefore, a serial console to each test system shall be available.
+
+\item [Remote Reset of test systems:] If a system crashed it shall be possible
+to remotely reboot it. Sometimes it is just not possible to walk to the rack
+and reboot a board for reasons of geographical separation -- thus this is an
+essential feature for getting crashed boards back up.
+
+\item [Long-term monitoring of all systems:] All systems in the certfarm shall
+be monitored using munin \footnote{http://munin-monitoring.org/}. This includes
+not only test systems but also servers and control nodes.
+
+\item [NFS server:] Since most test systems have a very limited amount of storage
+a NFS server shall be availabe for storage of larger amounts of test-results.
+
+\end{description}

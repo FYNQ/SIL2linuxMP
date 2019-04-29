@@ -1,0 +1,14 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=83bec290888c08680fb630ec3a2bc87d0ad4b73f
+Bug-fix commit:      https://patchwork.kernel.org/patch/10422431/
+
+Assessment: PPPIOCDETACH closes ppp file before f_count = 0, but if f_count == 1 the file can still be linked into epoll instances and accessed.
+Defect-type: Bad Access (Read)
+Confidence: low
+Locality: interprocedural
+Rationale: The file can be used after it is forcefully closed by this syscall. Thus it's a bad access defect.
+
+
+Notes: Not sure if this report makes actually sense, when the fix is to just disable the call.
+
+CWE-826: Premature Release of Resource During Expected Lifetime
+CWE-910: Use of Expired File Descriptor

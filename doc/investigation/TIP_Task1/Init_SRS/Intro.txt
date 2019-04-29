@@ -1,0 +1,144 @@
+
+SRS Core Platform
+
+Author: Nicholas Mc Guire
+Review: 
+Date: April 7, 2015
+Expires: ----
+Keywords: generic, requirements, core components
+Status: initial draft
+Phase: TIP
+Ref: IEC 61508-1, 61508-3 7.2, Annex D
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+References
+
+ IEEE 830-1998 (all of it)
+ IEC 61508-1 (mainly Clause 5)
+ IEC 61508-3 (notably Clause 7.2)
+
+Definitions
+  
+ See IEC 61508-4 TODO: clarify 26262-1 - may the consistency nightmare begin !
+
+Scope
+
+This SRS the specification of the GNU Linux RTOS in the context of the 
+SIL2LinuxMP project. Addressed issues include
+
+ a) Functionality. What is the software supposed to provide?
+ b) External interfaces. How does the software interact with the application
+    component "on-top", the systems hardware, and external entities connected.
+ c) Performance. What is the speed, availability, response time, recovery 
+    time of various software units.
+ d) Attributes. What are the portability, correctness, maintainability, safety
+    and security, considerations (dependability for short) ?
+ e) Design constraints imposed on an implementation as well as any components
+    intended to interact with or execute on the SIL2LiinuxMP platform. What 
+    are there any required standards in effect, implementation language, 
+    resource limits, operating environment(s) etc.?
+
+ This SRS serves two main purposes
+
+ a) Aid selection of suitable pre-existing components
+ b) Allow to enter a regular DLC for application developers at the
+    requirements level, utilizing the SRS as a major input.
+
+ The SRS takes safety into account at all requirements and may impose 
+ constraints on functionality and/or design freedom, where possible 
+ references to the appropriate clauses of IEC 61508 Ed 2 (and derived 
+ standards) are provided.
+
+ While the SRS should address the software product, not the process of
+ producing the software product, this can sometimes not be completely 
+ avoided - e.g. the COTS requirements defacto put constraints on the
+ process not the product. This is though kept to a minimum.
+
+ Note on system requirements specifications - as we do not have a system
+ we can not ensure consistency with any systemrequirement specification
+ that would naturally be "above" this document. To resolve this we simply
+ merge the assumed system properties into this document and combine the
+ generic properties of the core components and the assumed SRS. The rational
+ for this approach is largely in the way the components will be in use -
+ basically following the SEooC concept FOOTNOTE(26262 10 Clause 10 ?) which
+ uses the status of requirements (either assumed or accepted) to match
+ the actual system/item under development.
+
+ For the application of this SRS to any particular project ALL requirements 
+ have status "assumed" until verified to retain the necessary safety integrity
+ level of the specific system, when applied to the same, in which case they
+ nay be changed to "accepted" FOOTNOTE(but this is out of scope for 
+ SIL2LinuxMP).
+
+ This SRS is input to the verificaton and validation of core components and
+ the integrated core platform (that is without the applications).
+
+Conventions:
+
+ "Any SRS that uses the phrase "to be determined" (TBD) is not a complete SRS.
+  The TBD is, however, occa- sionally necessary and should be accompanied by
+
+   a) A description of the conditions causing the TBD (e.g., why an answer 
+      is not known) so that the situation can be resolved;
+   b) A description of what must be done to eliminate the TBD, who is
+      responsible for its elimination, and by when it must be eliminated."
+[IEEE 830-1998 4.3.3.1 "Use of TBDs" unmodified]
+
+ During the draft state (reviewed and unreviewed) TODO tags may be present
+ for any final/release version all TODO tags must have been cleared.
+
+Properties;
+
+ SRS Properties addressed are
+
+ a) Correctness - is to be achieved by review
+ b) Ambiguity - provide appropriate commenting to make the rational
+                clear and notes/references where suitable
+                Terminology shall be compliant with guiding 
+                standards (e.g. 61508 Ed 2 Part 4)
+ c) Completenes - To ensure that all significant requirements are included
+                  the requirements are mapped against the Ise-Cases of the
+                  full participants.
+ d) Consistent - Internal consistency is achieved by a hierarchical 
+                 decomposition of requirements and mandating "single point
+                 of information" (lets see if we can do that :).
+                 Further the SRS is subjected to review by both full and
+                 reviewing participants.
+ e) Stability - as metric for the stability of the SRS the changes after 
+                release of the initial version in state final, reviewed and
+                authorized, shall be used FOOTNOTE(once final any change
+                goes through the CCB - see CMP CCB table)
+ f) Verifiable - If all requirements are tagged as "success" or "failed" 
+                 during the respective module and system validation and
+                 verification activity we consider the SRS to be verifiable
+                 any failure to attach a tag to a SRS requirement is a 
+                 SRS bug and is to go through the CCB for repair.
+ g) Modifiable - Achieving modifiability is mainly addressed by the
+                 hierarchical nature of the SRS - leaving deliberate numeric
+                 gaps in requirements numbering to be able to fit in later
+                 requirements is not done as this caries the danger of 
+                 inconsistency (simply because the numbering does not
+                 allow trivial consistency checking).
+ h) Traceability - Is achieved by placing this SRS under CMS from the early 
+                   investigation/draft state.
+
+SRS evolution
+
+ This SRS is permitted to evolve without the intervention of the CCB until it
+ reaches the state final, reviewed and authorized, which at the latest is at
+ the end of TIP FOOTNOTE(SRS availability is a tranition criteria for TIP)
+   
+
+SRS Scope
+
+ The SIL2LinuxMP platform is a intermediate layer connecting the specific 
+ hardware through a generic platform to the specific safe and non-safe 
+ application. The facilities that the core platform needs to provide for 
+ the oeration of the user-space task-set/applicatoins constitute the scope
+ of this SRS.
+
+ The current assumption is that the application level (both safety related 
+ and non-safety related) will be encapsulated in a form allowing to keep 
+ the core platform "clean" of use-case specifics. 

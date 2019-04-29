@@ -1,0 +1,22 @@
+
+script: check_state_schedule_timeout.cocci
+./drivers/staging/panel/panel.c:782:2-18:
+        consolidation with schedule_timeout_*() recommended
+
+config: x86_64_defconfig +
+CONFIG_STAGING=y,
+CONFIG_PARPORT=m,
+CONFIG_PANEL
+
+file:
+ 0001-staging-panel-use-schedule_timeout_interruptible.patch
+
+mail: staging: panel:
+ --to="Willy Tarreau <willy@meta-x.org>" --cc="Greg Kroah-Hartman <gregkh@linuxfoundation.org>" --cc="Mariusz Gorski <marius.gorski@gmail.com>" --cc="Sudip Mukherjee <sudipm.mukherjee@gmail.com>" --cc="devel@driverdev.osuosl.org" --cc="linux-kernel@vger.kernel.org" 
+
+sent:
+ May 29 2015
+
+finding:
+ timeout simple looks wrong here - not sure
+ what it should be - but I guess simpley ms.

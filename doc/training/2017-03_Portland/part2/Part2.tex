@@ -1,0 +1,434 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=1.5cm]{logo}{logo.png}%% TODO
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Brute force introduction to FuSA},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={Concepts, Safety}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{A brute-force introduction to Functional Safety}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item System
+\item Safety
+\end{itemize}
+
+
+}
+
+\section{System}
+
+\begin{frame}[fragile]
+\frametitle{What is a System ?}
+
+\begin{center}
+\textbf{?}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{System}
+\textbf{A system is a set of interacting or interdependent entities forming an integrated whole}
+ What constitutes a system is highly dependant on:
+
+\begin{itemize}
+\item our knowledge of interdependency relations
+\item our ability to differentiate components
+\item our capabilities of detecting interaction (communication)
+\item the specific interest with which we approach the set in question.
+\end{itemize}
+
+All systems are an abstraction by introducing an, in principle, arbitrary boundary around a set of objects of interest. The trick is to choose a boundary where the interdependencies to what is "outside" is at a minimum and at the same time consciously stay aware of this artificially imposed information loss.  
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{System Definitions}
+
+ ...just to flag organizational hazards...
+
+\begin{itemize}
+ \item NASA SP 6105 Rev1 2007:\\ A system is a construct or collection of 
+       different elements that together produce results not obtainable by 
+       the elements alone
+ \item RTCA DO 178C Annex B:\\ System  A collection of hardware and
+       software components organized to accomplish a specific function or
+       set of functions.
+\end{itemize}
+
+ The variability of critical definitions is \textbf{very large} - if you do
+ not internally agree on a canonical set - you will be unable to
+ effectively communicate which each other.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Why is safety a system property ?}
+
+\begin{itemize}
+ \item Safety
+  \begin{itemize}
+   \item Safety is generally addressing rare events
+   \item Events between elements/sub-elements
+   \item The system describes the coupling/cohesion of elements and
+         the \textbf{emergent properties}
+   \item No system -$>$ no access to emerging properties
+  \end{itemize}
+\pause
+ \item Limitations                                                    
+  \begin{itemize}
+   \item Abstraction: hides "unnecessary properties"
+         -$>$ functionally driven !
+   \item Environment: non-constant and generally not well specified
+   \item We tend to equate abstract models with reality...
+  \end{itemize}
+\end{itemize}
+
+As humans we are really bad at managing abstract systems intuitively - if we
+do not structure our approaches in a traceable way we generally end up in
+some local minimum/maximum and loose the system view.
+
+\end{frame}
+
+\section{Safety}
+
+\begin{frame}[fragile]
+\frametitle{Generic Safety Issues}
+
+\begin{itemize} 
+ \item Impacting safety
+  \begin{itemize} 
+   \item Random faults
+   \item Systematic faults
+  \end{itemize} 
+\pause
+ \item Interrelation
+  \begin{itemize} 
+   \item Safety vs security
+   \item Safety vs availability
+  \end{itemize} 
+\end{itemize} 
+
+ In any real system you are continuously confronted with competing
+requirements and sometimes with blunt contradictions - the goal is to
+mitigate these issues at the system level.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Generic Safety Goals}
+  
+\begin{itemize} 
+ \item Safety:
+  \begin{itemize} 
+   \item No random fault shall result in unexpected output
+   \item No systematic fault shall result in unexpected output
+  \end{itemize} 
+\pause
+ \item -$>$ Tolerably safe:
+  \begin{itemize} 
+   \item "No" is not realistic -$>$ de-rate to "tolerable risk"
+   \item Random fault that result in unexpected output shall be below threshold
+   \item Systematic fault that result in unexpected output shall be below threshold
+  \end{itemize} 
+\end{itemize} 
+
+ No system specified, designed, built or operated by humans is hazard free. 
+
+\end{frame}
+
+
+
+\begin{frame}[fragile]
+\frametitle{Risk Definition}
+
+\begin{itemize}
+ \item Definitions
+  \begin{itemize}
+   \item Risk = Severity * Probability (IEC 61508 and derivatives)
+   \item Risk = Severity,Probability,Scenario (NASA)
+   \item Risk = (Severity * Probability) / Controllability (the ISO 26262 Trick)
+  \end{itemize}
+\pause
+ \item Problem
+  \begin{itemize}
+   \item Mostly indirect indicators used
+   \item Risks of rare events have high uncertainty
+  \end{itemize}
+\end{itemize}
+
+ Don't like the ISO 26262 approach (no rational available)\\
+ NASA approach - the scenario is absolutely essential
+ 
+Without a Use-Case you have no access to Severity and that makes it 
+close to impossible to sort risk sources - thus mitigation simply
+explodes.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What is ALARP}
+
+\begin{center}
+\epsfxsize=9cm
+\epsffile{images/ALARP.png}
+\end{center}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Translating ALARP}
+
+\begin{center}
+\epsfxsize=11cm
+\epsffile{images/SP2010580_ALARP.png}
+\end{center}
+
+...note the constant "meet or exceed"
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{DRA (Differential Risk Aversion)}
+
+ ALARP applied to different domains
+\begin{center}
+\epsfxsize=9cm
+\epsffile{images/tolerable_risk_domains.eps}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What is SIL/SC/ASIL ?}
+
+(Automotive) Safety Integrity Level, Systematic Capability
+
+\begin{itemize}
+ \item Discrete level of \textbf{risk reduction} to reach the 
+       tolerable level
+ \item The \textbf{minimum} requirements to satisfy not the target 
+       value
+ \item Quantitative nature - numeric values are only there to 
+       confuse you
+ \item SIL/SC/ASIL: "coherent" set of methods/techniques and process
+       requirements to (indirectly!) achieve the tolerable risk level
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Qualitative vs Quantitative}
+
+\begin{itemize}
+ \item Quantitative: frequentist interpretation of probability being
+       applied to \textbf{reproducible} events.
+ \item Qualitative: \textbf{context sensitive} ranking of outcome or
+       attribute generally \textbf{not} comparable
+\end{itemize}
+
+The use of both is limited to optimizing allocation of efforts with
+the goal to maximize the risk reduction we can achieve with a given
+budget (time, money, people...)
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Common quantification pitfalls}
+\begin{itemize}
+ \item The FTA demonstrates a expected failure rate of $10^{-7}$ 
+       hazardous events $h^{-1}$
+\end{itemize}
+\pause
+\begin{center}
+\includegraphics[width=4.6cm]{images/norm1.png}
+\pause
+\includegraphics[width=4.6cm]{images/norm2.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Allocation to HW or SW ?}
+
+\begin{itemize} 
+ \item So where should the safety functions be located HW or SW ?
+  \begin{itemize} 
+   \item What are your safety functions ?
+   \item Which should go where ?
+   \item At what level of rigor/integrity ?
+   \item Using what technology ?
+   \item With which form of POST/BIST ?
+  \end{itemize} 
+ \item Can you answer any of these questions without knowing the system, the
+       context(domain) and your regulatory framework ? 
+ \item Allocation needs to be driven by \textbf{risk}
+\end{itemize} 
+
+ I cant and if you try to do it at a generic level then you will fail
+analytically and effort wise. Thats why we have different types of standards
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{System Safety}
+
+\begin{verbatim}
+  System safety. The application  of engineering and
+  management principles, criteria, and techniques to
+  achieve   acceptable   mishap   risk,  within  the 
+  constraints   of  operational   effectiveness  and 
+  suitability, time, and cost, throughout all phases
+  of the system life cycle.
+\end{verbatim}
+\sffamily{[DOD MIL-STD 882D Clause 3.2.13]}                                     
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Types of Standards}
+
+\begin{itemize}
+ \item Type-A: basic standards
+  \begin{itemize}
+   \item Give basic concepts and principles
+   \item E.g. IEC 61508, IEC 104, IEC 62443 
+  \end{itemize}
+ \item Type-B: domain standards - 
+  \begin{itemize}
+   \item Deal with safety aspects or safeguards
+   \item EN 50128 (rail), IEC 62061 (machinetools), ISO 26262 (automotive)
+  \end{itemize}
+ \item Type-C: product specific  - 
+  \begin{itemize}
+   \item Detailed safety requirements for a particular system type 
+   \item EN 13000 (mobile kranes) , DIN EN 378 (heat exchangers)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Standards intent}
+
+\begin{itemize}
+ \item Guidance not guide-lines
+ \item Make sure you have a reference allowing to get out of your think-box
+ \item A reference that keeps you at the system level (because it all fails
+       if you try to go local)
+ \item The snapshot of engineering from 10-15 years ago - so you need to
+       stay sceptical towards "what it says"
+\end{itemize}
+
+Never follow a standard, interpret it, map it to your problem, and review
+your actions against normative references as a first line-of-defense against
+our biggest enemies - confirmatory-bias and ignorance.
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Example heat exchanger DIN EN 378}
+
+ The standards hierarchy and normative references are there because they are
+ built-in to the procedures.
+
+{\tiny
+\begin{verbatim}
+ EN 378-2 K"alteanlagen und W"armepumpen - 
+          Sicherheitstechnische und umweltrelevante Anforderungen
+          Teil 2: Konstruktion, Herstellung, Pr"ufung, Kennzeichnung 
+                  und Dokumentation;
+ 6 Anforderungen an Gesamtk"alteanlagen
+  6.2 Konstruktion und Herstellung
+   6.2.5 Sicherheitseinrichtungen
+    6.2.5.2 Sicherheitsschalteinrichtungen zur Druckbegrenzung
+     6.2.5.2.2 Elektronische Sicherheitsschalteinrichtungen zur
+           Druckbegrenzung
+       -> ISO 13849 for electronic control
+          -> IEC 61508 for complex control system
+\end{verbatim}}
+
+ So if you use a multi-core system with GNU/Linux on it to provide safety
+related functions of a heat exchanger you would end up with compliance
+demands to IEC 61508 again...
+
+\end{frame}
+
+\end{document}

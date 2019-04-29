@@ -1,0 +1,267 @@
+\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+\usepackage{tikz}
+
+% we want to use images
+\usepackage{graphicx}
+
+%INCLUDE NEXT TWO LINES FOR DUAL_HEAD WITH NOTES!
+%\usepackage{pgfpages}
+%\setbeameroption{show notes on second screen}
+
+% custom theme
+\usetheme{CambridgeUS}
+\usepackage[right]{share/beamerouterthemeopentech}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+%\setbeamersize{sidebar width left=15pt}
+%\setbeamersize{sidebar width right=15pt}
+
+% Logo
+\setbeamertemplate{logo}
+{
+\llap{\includegraphics[height=1.5cm]{share/images/SIL2LinuxMP.png} \hspace*{0.5cm} \includegraphics[height=1.5cm]{share/images/opentech_logo.eps}}
+
+}
+
+\usepackage{share/beamercolorthemeopentech}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={3 years of SIL2LinuxMP -- Feb 2018},
+	pdfauthor={Andreas Gabriel-Platschek},%
+	pdfsubject={},%
+	pdfkeywords={SIL2LinuxMP}%
+}
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\author{\copyright Andreas Gabriel-Platschek}
+\date{\today}
+\institute{OpenTech}
+
+\begin{document}
+
+\begin{frame}
+\begin{center}
+\vspace*{25pt}
+{\huge Certifying Linux: Lessons Learned in Three Years of SIL2LinuxMP\\ 
+}
+\end{center}
+\vspace{.5cm}
+
+Andreas Gabriel-Platschek {\it $<$andi@opentech.at$>$}\\
+Nicholas Mc Guire {\it $<$safety@osadl.org$>$}\\
+Lukas Bulwahn {\it $<$Lukas.Bulwahn@bmw-carit.de$>$}\\
+\vspace{.5cm}
+
+\begin{center}
+\today
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Project Partners}
+\small
+\begin{itemize}
+\item Project running since  2015, organized by OSADL
+\item Full members: BMW Car IT, Intel (since ‘17), A\&R Tech, KUKA,
+    Sensor-Technik Wiedemann GmbH (STW) (full members till	’16, reviewing members in ‘17)
+\item Reviewing members: Robert Bosch GmbH, Elektrobit, Hitachi, Linutronix, MBDA Italia,
+    MEN Mikro Elektronik, Mentor, OpenSynergy, Pilz GmbH \& Co. KG, Renesas,
+    Vienna Water Monitoring Solutions
+\item Academic members:  Alexey Khoroshilov (ISP RAS), Julia Lawall (Inria/LIP6)
+\item Experts from certification bodies:  Bernhard Nölte (TÜV Süd),
+	Oliver Busa, Robert Heinen, Hendrik Schäbe (TÜV Rheinland)
+\item SIL2LinuxMP core working team: Nicholas McGuire, Andreas Gabriel-Platschek,
+	Markus Kreidl (OpenTech), Lukas Bulwahn (BMW~Car~IT)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Software? Why?}
+
+\textbf{\Large Why Software is eating the world?}\\
+{\scriptsize (Who knows that article by Marc Andreessen? Or rather: who does \textbf{not} nowadays\ldots)}
+\pause
+\vspace{1cm}
+
+It seems, that this message was not yet received in the industry.
+\vspace{1cm}
+
+	{\Large Mechatronics industry still prefers to feed their profits to the software industry.}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Safety-critical Linux? Why?}
+
+\begin{itemize}
+	\setlength\itemsep{1em}
+	\item Security Capabilities
+	\pause
+	\item Avoid Vendor-Lockin
+	\pause
+	\item Multi-Core Support
+	\pause
+	\item Un-matched Hardware Support
+	\pause
+	\item Trained Personell directly available from Universities
+	\pause
+	\item Others!?
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{A Glimpse into the Past}
+
+\begin{description}
+		  \setlength\itemsep{1em}
+\item [1980s] Various UNIX operating systems gathered money from all their users and still it was an incompatible vendor-lock-in mess.
+
+\item [1990s] Linux forms as the coalition of those tired users and losers.
+
+\item [Nowadays]
+
+	Facebook, Google \&IBM have Linux kernel teams to take care of `their` Linux operating system and the profits stay at their place (through their
+	+control of the whole software chain/stack) although they (at Google and Facebook) don’t even have a software product (it is just a service).
+
+	\end{description}
+
+\end{frame}
+
+\begin{frame}
+\begin{center}
+Mechatronic industry is now at same crossway for safety-critical operating systems for complex algorithms.
+\vspace{2cm}
+
+Either feed your OS vendor to become fat or \textbf{get control over the software chain.}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Overview}
+\begin{center}
+\includegraphics[width=11cm]{share/images/SIL2LinuxMP_overview.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Adapted V-Model}
+\begin{center}
+\includegraphics[width=9.2cm]{share/images/DLC_split2.fig}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Replacing Methods}
+\begin{columns}
+\column{6cm}
+\includegraphics[width=9cm]{share/images/AnnexQR/AnnexQR_workflow.eps}
+\column{4cm}
+Systematically argue the replacement or tailoring of used methods.
+	\vspace{3.5cm}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Software LOPA}
+
+\begin{columns}[c]
+
+	\column{4cm}
+	\includegraphics[width=4.5cm]{share/images/lopa_principle3.eps}
+	\column{6cm}
+
+	\begin{itemize}
+	\item Independent Layers of Protection (IPL) are in Software (mostly security mechanisms).
+ 	\item IPLs designed to provide isolation, but no quantification possible.
+	\item Independence of Layers assured by analysis:
+		\begin{itemize}
+		\item at code level.
+		\item of development meta-data.
+		\end{itemize}
+	\end{itemize}
+
+\end{columns}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL2LinuxMP Architecture}
+
+\begin{columns}[c]
+	\column{7cm}
+	\includegraphics[width=7cm]{share/images/arch4_full.eps}
+	\column{3cm}
+
+	\begin{itemize}
+	\item Namespaces
+	\item seccomp
+	\item cgroups
+	\item CPU shielding
+	\item diversification
+	\item RAM-bank partitioning
+	\end{itemize}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Statistic Modelling {\scriptsize (Principle)} }
+\begin{center}
+\includegraphics[width=9cm]{share/images/enough5.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Statistic Modelling {\scriptsize (Example)}}
+\begin{center}
+\includegraphics[width=8cm]{share/images/v4_4_104_patches_i7min.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+%More Detailed Information:\\
+THURSDAY, MARCH 1, 2018 Class 10: The Nicholas McGuire Class:
+\textit{ What Could Your GNU/Linux Safety Certification 
+Route Look Like? – Some Answers from Three Years of SIL2LinuxMP}
+\bigskip
+
+Ask at the OSADL booth in hall 4-168.
+
+\begin{center}
+\vspace*{25pt}
+{\huge Questions?}
+
+Ask now, or e-mail me later!\\
+
+\vspace{.5cm}
+Andreas Gabriel-Platschek\\
+{\it $<$andi@opentech.at$>$}\\
+\end{center}
+\end{frame}
+
+\end{document}

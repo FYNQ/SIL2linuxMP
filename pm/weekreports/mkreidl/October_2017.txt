@@ -1,0 +1,135 @@
+October
+2. 8h
+   - create docker for kibana and elsatic search
+
+3. 8h
+   - finish create docker, (added docker for ot homepage too)
+
+4. 8h
+   - having problem persisten data in docker
+   - adding code for:
+        - checking if plugin is build,
+        - checking if certain steps has been done already -> avoid doing same thing twice.
+        - dump collected data into json and load if pit will be run on same data.
+
+5. 7h
+   - validation added function to create output automaticly
+   - patch buffer does not allways work properly
+   1h
+   - admin, synq with Andi
+
+
+6. 8h
+   - Rewrite data generation in PIT! Why ?
+
+     Because when PIT was designed at the beginning we did not want to comile each kernel.
+     We learned requirements changed, now we compile every kernel anyway. So take advantage
+     of this information:
+
+
+     e.g. v4.3 .. v4.4-rc1
+
+     1) compile kernel v4.3 and v4.4-rc1
+     2) get source code of each function based on gcc plugin function information
+     3) Diff each function in v4.3 with same function in v4.4-rc1
+     4) Get lines numbers and return result.
+     5) Checker iterates over data and makes git blame to get line info!
+
+
+7.  6h
+8.  7h
+    Complete tasks from 6th of Oct 2017 and cleanup, fix bugs
+
+
+9.  9h
+    validate output, implement git blame and git log -S for added and removed lines
+
+
+10. 3h
+    try to fix problems with git blame -> some lines to not return information
+
+11. 4h
+    implement pool in pool -> speed up, and burst transfer for elastic search data upload
+
+12. off
+
+
+13. 4h
+    git blame does not allways deliever the correct results -> or sometimes does not
+    deliever any results
+
+16. 9h
+    Now we diff the exectued functions and structures.
+    Statements which will removed are compared with the executed statements of the first
+    tag (e.g. v4.3) and the added statements will compared with to be compared source
+    (v4.4-rc1)
+
+
+17. 3h
+    Working on analysing structs changes
+
+
+18. 10h
+    Finish work on analysing changed structs and its usage. Added/modified code for
+    upload data to elastic search database -> next mini tool to get data and write it
+    into a csv file for easier handling -> nico. In general it is possible to use elastic
+    in R but it is not so easy to access complex dict data.
+
+
+19. 10,5h
+    Added logic to build older kernel than 4.4 with gcc 6 and gcc 6.3. req_compiler
+    contains patch file information for each kernel tag version.
+    trying to run pit on threadripper in chroot -> after fixing problems with shared memory
+    (/dev/shm) for python (suppose multithread pools need them) the gcc plugin fails though
+    the compiler version is the same than on my debnovo desktop.
+    -> At the moment testing of kernel version v3.6
+
+20. 9h
+    Fixing problem with kernel verisions 3.2 and up to 4.0. Added requirement file. To
+    path linux kernel source for usage with gcc version 6.3. A perl version issue and
+    some header problems occured. A gcc plugin modification was necessary because
+    location information of variables where comming back sometimes with relative and
+    sometimes with absolute paths. this let crash the checker because we use pathes
+    as dict keys. Now a routine was added to check if the varialbe loc info has the
+    complete or the relative path. As a consequence the plugin needs a parameter base
+    to let the plugin know the base path.
+
+21. 3h
+    Creating a docker for PIT, still in testing!
+
+22. 1h
+    Docker tested with v3.2/v3.6/v3.8/v4.2/v4.4
+    2h
+    HAZOP with Nico, Andi and Lucas
+    6h
+    change logging, collect and show information at end (lines,structs modified)
+    Testing what kernel versions need a patch for compiling with current gcc version!
+
+23  2h
+    Hazop with Nico, Andi and Lucas
+    6h
+    check_patches.py
+    -> check patches defined in a directory first tests done
+
+24  8h
+    Deploy docker, testing
+
+25  6h
+    Looking from bug some files are missing
+    2h
+    Hazop with Nico, Andi
+
+
+27  6h
+    found Bug, when I added the base parameter, forgot one base_path usage to change into
+    outpath.
+    2h
+    analysis docker, runtime is a lot longer than natvie on my i7
+
+30  10h
+    create study call graph -> ncc format setup toolchain and create demo output
+
+31  8h
+    create basic c plugin to print ncc output (WIP)
+
+

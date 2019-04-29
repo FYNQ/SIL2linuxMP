@@ -1,0 +1,85 @@
+
+Document Review Notes
+
+Title: Software criticality analysis of COTS/SOUP
+Author: Peter Bishopa,b, Robin Bloomfielda,b, Tim Clementa, Sofia Guerraa,
+Date: 2003
+Keywords: SCA (Software Criticality Analysis)
+Summary:
+ Introduction of SCA on a 100 kLoC pre-existing system
+ determination of criticality, criteria development
+ and application - as well as procedural issues and limitations.
+1. Introduction
+ * Applicability: 100kLoC - so in a comparable order of the actual deployed code 
+   elmeents (Kernel,libc)
+
+2. Identifying the software concerned
+ * Eval criteria: 
+  "architecture component. (Note the structure of the source
+   files did not readily map into the architecture partitions)."
+   => how good is the mapping in Linux ?
+ * Tools: CodeSurfer -> code level analysis of dependencies
+ * Limitations of independance/analysis: no covert channels
+   assumed.
+
+3. Assessing the safety impact of failure--Hazops
+ * outline of HAZOP process - seems absolutely doable at the indicated level
+ * might be a good apprproach for a high-level documentation.
+
+4. Ranking software components
+ (Note this is simple in SIL2 - all core elements are SIL2)
+ * "The basis of the classification scheme is that software and
+    hardware in the system have different types of requirements.
+    Broadly speaking these arise from the need to show
+    correctness for the safety system functions, the correctness
+    of the internal fault handling features and lack of impact
+    when the fault handling features fail."
+ * "Each failure was attributed a value based on its (system-
+    level) consequence, the estimated frequency of demand, and
+    the degree of mitigation of the consequence."
+ * Types of risks:
+   1. it defeats a safety function;
+   2. it spuriously initiates a safety function;
+   3. it defeats the handling of a safety function after its
+      initiation.
+ * SCI range 0-4 - assigned via HAZOP (see 4.2):
+   software criticality = consequence * frequency / mitigation
+   (expert judgement basically)
+5. Validation of the SCA
+ method to validate expert opinions/judgements
+ * "The behaviour of the software was as assumed
+    by the experts. This could be checked by
+    confirmatory tests or analysis."
+    - kind of point inspection of expert judgements
+ * consistency checking inputs:
+   - The call graph.
+   - The subset of procedures returning results directly to
+     their callers, either by an explicit return parameter or via
+     pointers to local variables.
+   - The relationship between procedures and the static
+     variables that they read, either directly or indirectly via
+     pointers.
+   - The relationship between procedures and the static
+     variables that they write, either directly or indirectly
+     via pointers.
+  (static code analysis could extract all of this with probably
+   resonable effort).
+6. Discussion
+   * 6.3 Levels of detail and diminishing returns problem
+   * 6.6 problem of propagation rules
+7. Conclusions
+   * SCA is useful to focus on the actual hot-spots
+   * improves understanding of COTS component (by product: design)
+   * classification and level of detail are somewhat open issues
+   * tools are a significant issue
+   * level of expertiese required relativley high.
+
+Comment: gives a good overview of how to approach very large software
+systems and also how to determine criticallity of software comopnents. Not
+directly applicable to SIL2LinuxKP where the criticality of components is
+pre-determined (or bounded) - the criticality of the entire OS wuld be the
+higest of any of its functions (which is the current assuption in
+SIL2LinuxMP). The analysis method is of interest never the less notably 
+section 5 has some procedural notes that are relevant aswell as 
+6.3 .
+Reviewer: Nicholas Mc Guire <der.herr@hofr.at>

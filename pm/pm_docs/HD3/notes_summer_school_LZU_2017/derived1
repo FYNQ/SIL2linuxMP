@@ -1,0 +1,183 @@
+
+The first step is to pull out all SACs that were marked UP and 
+simply list them - they are not directly implementation related
+they might later provide some protection that can halp not increasing
+the complexity of the system (which is good) but essentially
+they are off into some form of operations manual - of course
+they also need consolidation - but thats not the topic here.
+
+All UP SACs go into "operations manual"
+0   UP  Adequate instalation commisioning assumed
+4   UP  Appropriate operational procedures ensuring timely activation
+10B UP  A well defined bicylce feature set assumed available and tested
+11  UP  Bicylce feature set assumed to be re-verified periodically
+13  UP  Bicylce feature set assumed to be partitioned into
+        resonable subsets
+17  UP  Adequate performance evaluation of detection technology assumed
+32  UP  The alarm is assumed to be of specified intensity initially.
+
+All DOWN SACs are consolidated into groups looking at coupling and cohesion
+as well as criticallity. If we ended up placing 25 SACs into one logical
+item with all of them being responsible for protecting against false
+negatives this would not be a resonable approach as the criticality
+of this item would be too high. If we have a function that is only
+responsible for mitigating false-positives we might be more tollerant.
+
+The goal is to come up with a resonable minimal set - this is
+of course iteration at its best - no quick path into this.
+
+Recording
+1  DOWN Periodic reporting of monitor shall be provided
+8  DOWN Timing of observations shall be recorded
+10 DOWN Detection status shall be record
+12 DOWN Unclassified objects shall be recorded
+15 DOWN the level of detection assurance shall be recorded.
+18 DOWN Speed of objects shall be estimated/recorded
+20 DOWN Empty halway shall be detected and recorded.
+22 DOWN Status shall include the current number of objects considered parked
+        and moving as well as the number of bicycles considered parked and
+        moving.
+24 DOWN Parking or non-parking of monitored objects shall be included in
+        object status (ensures continuous operation of Detect-Parking)
+25 DOWN Average object speed shall be analyzed based on status
+        records.
+3  DOWN process time and transition shall be recorded
+
+Timers
+9  DOWN Timeout supervision shall be provided
+27 DOWN State updates of objects shall be periodic and temporally monitored 
+        (variance, maximum).
+
+Plausibilisation (maybe split into testing and plausibilitsation)
+2  DOWN Periodic plausibility check for changes in hallway based on previous
+        features detected
+5  DOWN A controled feature source (e.g. a blinking light) shall be provided
+6  DOWN Trending over observations sshall be provided
+14 DOWN bicylce detection shall be based on satisfying a valid
+        subset of bicylce features.
+19 DOWN Invariant hallway features shall be checked for periodically. 
+23 DOWN Permissible processing sequences or process relatios shall be
+        provided for sanity checking.
+(Note wording here needs fixing - its being provided for checking not checked)
+26 DOWN Synchronous parking of multiple objects, notably all
+        objects, shall be treated as a suspected error case.
+28 DOWN The alarm capability shall be periodically invoked in a way not
+        false-alarming humans but allowig verification of function.
+
+Enter Safe State
+7  DOWN A unrecoverable failure of the detection system shall leed to
+        issuing an alarm
+30 DOWN If alarm media found congested at a critical level the alarm shall
+        be issued ensuring that it can still be noticed.
+
+Trending and Monitoring
+16 DOWN Processing times shall be monitored and trended.
+27 DOWN State updates of objects shall be periodic and temporally monitored 
+        (variance, maximum).
+29 DOWN The alarm media (optical, acoustic) shall be monitored for
+        necessary intensity of alarm
+
+Speed Estimation
+18 DOWN Speed of objects shall be estimated/recorded
+25 DOWN Average object speed shall be analyzed based on status
+        records.
+
+Detect Emty Halway
+20 DOWN Empty halway shall be detected and recorded.
+
+Track Bicycle
+21 DOWN Bicycles shall be tracked (position and speed) from entry to exit,
+        dissapearing bicylcles detected.
+
+Alarm
+28 DOWN The alarm capability shall be periodically invoked in a way not
+        false-alarming humans but allowig verification of function.
+29 DOWN The alarm media (optical, acoustic) shall be monitored for
+        necessary intensity of alarm
+30 DOWN If alarm media found congested at a critical level the alarm shall
+        be issued ensuring that it can still be noticed.
+31 DOWN The alarm capability shall be invoked at varying intensity.
+33 DOWN The alarm media monitoring shall be trended/sanity checked for underreading
+34 DOWN The alarm capability shall be invoked for a defined time during testing
+35 DOWN Only one function for invocation of the alarm shall be in use (same for
+        testing and actual alarm)
+36 DOWN Test-conditions shall be directly derived from parking detection.
+37 DOWN Alarm status shall be recorded
+
+The first - obvious - option for grouping "hints" is the SACs that apear
+together providing a particular indication/mitigation, a further "hint"
+is SACs that address the same item - so probably those SACs that "Alarm"
+emitted do have a certain inherent relation to each other. There is not
+one rule (as usual) for determining coupling and cohesion. It does
+though depend a lot on what abstraction level one uses. 
+
+An example: glibc and firefox both are groups of functionality. The
+commonality of firefox is probably something like:
+  * web-resource access functions
+  * content rendering and display
+  * security capabilities  
+  * ...
+so the description is functionally driven. For glibc this could be described 
+with:
+  * low-level/generic function
+  * user-space side of system-calls 
+but this is not implying that memset() and lseek() are in any way functioally
+related. The consolidation of SACs thus depends a lot on what level of
+abstraction one applies. Our (current) recommendation would be to try and
+apply generic abstractions more than functional abstractions for the
+grouping.
+
+Possibe groupings to consider would be
+
+ * Abstract consolidation:
+   - per criticality - all false-postive protection into one
+     and all false-negative protection into one
+     + maybe helper functions
+   - split along indication/mitigation maybe in addition to
+     criticality and/or helper funcctions.
+   - allocate to abstract generic functionality: Timing, Storage
+     Helper, Trending, Monitoring. 
+ * Specific consolidation:
+   - per item - so all the Alarm item SACs into one AlarmHelper
+   - allocation by functional relation derived from the SACs directly
+     like "Estimate speed/location"
+
+Abstrac consolidation may (we really do not have the experience yet) provide
+a higher re-use factor for other projects, specific consolidation on the
+other hand is to us easier to understand and that would be the
+key arguement for us. But this should not be seen as an exclusive
+or disjoint set it well may make sense to split along criticality
+first and then by item. Multiple levels of consolidation may then
+result in an optimum.
+
+One can also appraoch SAC consolidation from the direction
+ 
+ * Bottom up appraoch
+   build a relation tree for all SACs (in theory all-to-all so
+   not too attractive) and group the SACs by commonalities like
+   - appear in the same item
+   - appear in the same key-word
+   - frequently appear together
+ * Top down approach
+   Define abstract categories and assign the SACs as best fit
+   to thos categories
+   - "Storage": everything calling for "record" and/or "trending"
+                could go into here
+
+There is of course a certain subjectivity to this, and it technically is 
+not relevant for the SACs how they are allocated as long as all are 
+satisfied, but a bad allocation could create a very high (usless)
+complexity and that is inherently bad. Note also that the cases in the
+example analysis where we did include a note that some SACs could be
+joined, are only decideable if you know your allocation strategy. It
+may make sense to keep to SACs seperated that are technically similar
+simply because they differ in criticality and joining them would 
+increas the comlexity of the high-criticality SAC - which might not be
+the best thing to do.
+   
+The criteria for the allocation for a safety related sysetm would be to 
+constraint the complexity of any of the allocations in relation to
+the criticality - the defense against false-negatives is of higher
+criticality and thus should conceptually be easier to understand/of
+lower complexity.
+

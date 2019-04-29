@@ -1,0 +1,91 @@
+
+ * bugs found by field experience dont use "odd" setups
+ * bugs found by test-campagnes use "standard" tools (LTP,syzkaller) and
+   setus
+ * the overall number of bugs found by fileded ssytems and test-campagnes is
+   not as high as we had expected (roughly 50\%) unrelated code-review
+   seems to be a significant bug-fix source
+ * bug-fix commits are predominantly single-file fixes (well located)
+ * most-bug-fixes have test-cases (though a significant amount had to be
+   explicitly querried by email)
+ * committer/tester support is very high - email return rate of detailed
+   questions currently at about 75\% 
+ * buggy-commits are if at all weakly correlated with commit size ($R^2$ < * 0.1)
+ * uncertain findings (sample size issues)
+   - bug-fix-commits that introduce bugs seem highly infrequent (less than 5% from )
+   - bug severity seems generally lower than expected (one safety critical
+     bug up to now and that one is quasi-stochastic)
+   - the major/critical bugs are often quasi-stochastic (race conditions of some form)
+   - No arch-bugs could be located that impacted other architectures
+     (layering)
+   - fs is a major source of concern 
+     o high bug density
+     o constant bug finding rates it seems (notably ext4)
+     o the bug-fix-fixes were all in ext4 up to now
+     o ext4 has a fundamental problem from the very outset where it was
+       started as a copy of ext3 - we attribute the problems to this (bad) decision
+     o fs has the lowest rate of Fixes: tags which also indicates process
+       issues
+   - include is somewhat unexpectedly also of concern
+     o most commit message explainations do not directly address changes in 
+       include
+     o Fixes: tags in include fixes also are below average -$>$ process
+       issues
+     o include is a significant CCF generator so it is of higher concern
+       than e.g. fs even though the bug-rate is much lower than in fs
+   - drivers is less of a problem than expected - a detailed analysis of
+     bug rates over age of driver is though still needed.
+ * root-cause analysis (sample size 25)
+   Note that the categorization is still open pending more rviews
+   - high-level faults seem to be the main issue in -stable
+     o inadequate review scope
+     o wrong API usage or incorrect API behavior assuptions
+     o optimization
+     o detailed design faults (fs again !)
+     o process failures - code accepted before V\&V in place
+   - low-level faults
+     o race conditions
+     o incorrect/incomplete error detection/handling
+     o weakly-ordered memory issues
+ * kernel DLC process isssues
+   - 3.16 treatment (clarification in progress)
+   - Fixes: tag handling issues
+   - Traceability: references to out-of-tree hashes
+   - git contain --describes failures in -stable (not yet understood -
+     might actually be my git-understanding to blame)
+ * Statistics issues
+   - treatment of dropped events needs to be resolved cleanly (commits that
+     do not resolve properly or references to e.g. Google-bug-IDs that are
+     not resolved in commit messages.
+   - "explanatory" variables that are summaries of lurking parameters - e.g.
+     time/sublevels as cumulative parameter "kernel DLC impact" are highly
+     unspecific so confounding with other parameters is unclear -$>$ use in
+     univariat model only for now as mitigation.
+   - Treding significance: hypothesis testing still pending - simply did not
+     have time yet.
+   - convoluted samples - notably initial 2.6.12 commits - treat them as
+     outliers (all git parameters for 2.6.12 are completely obscured as they
+     are the cumulation of years of Linux kernel development). this
+     may be in part true for other initial commits (e.g. ext4 that was 
+     started as a large rename of ext3:
+       1da177e Linux-2.6.12-rc2
+       17291 files changed, 6718755 insertions(+)       
+       ac27a0e [PATCH] ext4: initial copy of files from ext3
+       26 files changed, 16978 insertions(+)
+   - heterosedasticiy issues - optimization processes are highly unlikely to
+     be normally distributed !
+   - Usage of robust regression (rlm from the MASS package) not yet finished
+     reading into this so its not yet in use - but we actually know that
+     we do not have a homogenous population (e.g. staging is significantly
+     different than the rest of the kernel at process level, at the
+     tollerance level, etc.).
+   - Automation suffers critically from corner cases - naive filtering of
+     these may filter out a whole class of commits by people with 
+     know-how deficites -$>$ false positive trend !
+ * Know-how findings
+   - Interpretation of AIC beyond "the smaller the better" (thats simply a 
+     know-how deficite on my side)
+   - generalized linear models are back on my reading list
+   - git - it seems we still need *a lot* of work on our git capabiltites
+   - R - started from scratch (after we gave up trying to find someone to
+     do this as PhD or partially as master thesis).

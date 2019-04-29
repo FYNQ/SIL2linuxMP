@@ -1,0 +1,90 @@
+$ cd linux/
+$ git pull
+remote: Counting objects: 486, done.
+remote: Compressing objects: 100% (485/485), done.
+remote: Total 486 (delta 248), reused 0 (delta 0)
+Receiving objects: 100% (486/486), 979.21 KiB | 29 KiB/s, done.
+Resolving deltas: 100% (248/248), done.
+From git://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux
+f22e6e8..39a8804 master -> origin
+* [new tag] v4.0 -> v4.0
+Updating f22e6e8..39a8804
+Fast-forward
+.../devicetree/bindings/thermal/rcar-thermal.txt | 2 +-
+Makefile | 2 +-
+arch/nios2/include/asm/thread_info.h | 4 -
+arch/nios2/include/uapi/asm/ptrace.h | 9 +-
+arch/nios2/kernel/entry.S | 2 +-
+arch/nios2/kernel/signal.c | 2 +-
+arch/nios2/mm/cacheflush.c | 3 -
+arch/sparc/kernel/pci.c | 5 +-
+arch/x86/include/asm/uaccess_64.h | 2 +-
+arch/x86/lib/usercopy_64.c | 15 ++-
+block/blk-mq.c | 4 +-
+drivers/acpi/processor_idle.c | 2 +-
+drivers/char/ipmi/ipmi_powernv.c | 1 +
+drivers/char/ipmi/ipmi_si_intf.c | 109 ++++++++++++++++++--
+drivers/char/ipmi/ipmi_ssif.c | 8 +-
+drivers/cpufreq/cpufreq.c | 19 ++--
+drivers/cpuidle/cpuidle.c | 3 -
+drivers/cpuidle/sysfs.c | 5 +-
+drivers/dma/cppi41.c | 9 ++
+drivers/dma/dmaengine.c | 3 -
+drivers/gpu/drm/drm_crtc.c | 4 +-
+drivers/gpu/drm/i915/i915_drv.c | 14 +--
+drivers/gpu/drm/i915/i915_drv.h | 1 +
+drivers/media/dvb-frontends/rtl2832.c | 2 +-
+drivers/media/pci/cx23885/cx23885-417.c | 13 ++-
+drivers/media/platform/s5p-jpeg/jpeg-core.c | 3 +
+.../media/platform/s5p-jpeg/jpeg-hw-exynos3250.c | 2 +-
+drivers/media/platform/s5p-mfc/s5p_mfc.c | 1 +
+drivers/media/platform/s5p-mfc/s5p_mfc_common.h | 2 +-
+drivers/media/platform/s5p-mfc/s5p_mfc_opr.h | 2 +-
+drivers/media/platform/s5p-mfc/s5p_mfc_opr_v5.c | 6 +-
+drivers/media/platform/s5p-mfc/s5p_mfc_opr_v6.c | 6 +-
+drivers/media/platform/s5p-tv/Kconfig | 1 +
+drivers/media/platform/sh_veu.c | 1 +
+drivers/media/platform/soc_camera/atmel-isi.c | 2 +
+drivers/media/platform/soc_camera/soc_camera.c | 2 +-
+drivers/media/usb/dvb-usb-v2/rtl28xxu.c | 2 -
+drivers/media/usb/gspca/Kconfig | 1 +
+drivers/media/v4l2-core/videobuf2-core.c | 11 +-
+drivers/media/v4l2-core/videobuf2-dma-contig.c | 3 +-
+drivers/misc/enclosure.c | 11 +-
+drivers/pci/host/pcie-designware.c | 2 +-
+drivers/pci/host/pcie-spear13xx.c | 6 +-
+drivers/pci/hotplug/cpci_hotplug_pci.c | 3 +-
+drivers/pci/pci-acpi.c | 3 +
+drivers/pci/pcie/aer/aerdrv_errprint.c | 12 +--
+drivers/scsi/be2iscsi/be_main.c | 2 +-
+drivers/scsi/scsi_lib.c | 4 +-
+drivers/target/iscsi/iscsi_target.c | 11 +-
+drivers/target/target_core_device.c | 4 +-
+drivers/thermal/st/st_thermal.c | 2 +-
+drivers/thermal/st/st_thermal_memmap.c | 10 +-
+drivers/thermal/st/st_thermal_syscfg.c | 14 +--
+drivers/thermal/thermal_core.c | 6 +-
+fs/aio.c | 20 ++--
+fs/ocfs2/file.c | 17 +--
+include/linux/blk_types.h | 4 +-
+include/linux/cpuidle.h | 1 -
+include/linux/dmapool.h | 2 +
+include/linux/fs.h | 2 +-
+include/linux/mmzone.h | 7 +-
+include/media/atmel-isi.h | 4 +
+kernel/module.c | 19 +++-
+kernel/power/snapshot.c | 21 +---
+kernel/sched/fair.c | 4 +-
+mm/mremap.c | 10 +-
+net/ceph/messenger.c | 9 +-
+sound/firewire/bebob/bebob_maudio.c | 8 +-
+sound/pci/hda/patch_realtek.c | 27 +++++
+sound/soc/codecs/pcm512x.c | 19 ----
+sound/usb/mixer_quirks.c | 1 +
+sound/usb/quirks.c | 9 +-
+72 files changed, 345 insertions(+), 217 deletions(-)
+
+$ sync
+
+$ cd ..
+

@@ -1,0 +1,515 @@
+May 1
+
+mail: N30dG "float behaivior on ARMv8-A"
+      differences between calculations on 32 and 64 bit arm
+      using floating point - the results are not completely wron but
+      "mostly above the threshold" - added to gcc-help,tools
+
+  Prep Augsburg
+    review PRA strategy and LOPA
+    SP-3421 mainly chapter 3 and 4
+
+May 2
+
+mail: gcc-help
+      Andrew Haley "Re: float behaivior on ARMv8-A" - continuation
+        of FP behavior on ARMv8 even though gcc is  strict IEEE-754
+        floating-point mode - the cause seems to be 32 vs 64 bit
+        function precision for some math funcs though
+<snip>
+And I think this maybe could be a gcc-bug. It seem's that sin() and sqrt()
+works in less precision when compiled for AARCH64 (no ffast-math or other
+"unsafe" float-options enabled). I've worked that around by using sinl() and
+sqrtl() and now everythink work's like expected. I'm note sure if this is a
+bug or a normal behavior when compiling for different architectures.
+<snip>
+        thread added to gcc-help, tools
+
+  Prep Augsburg in the morning
+
+  Travel to Augsburg
+
+May 3
+
+  KUKA Augsburg
+  Review Kuka Use-Case
+
+May 4 
+ 
+  KUKA Augsburg
+  Review Use-Case requiremnts full-partners
+  SRS review
+  Merge of STW requirements
+<snip>
+checking shared memor between containers !!
+check if we inet or unix domain sockets between partitions / containers
+
+RW partition in SIL2
+ RO cramfs overlay/union FS RW-no-exec partition for persistent data
+
+Add top level TODO list to repository. !!
+  for all  to update as needed
+
+Template for API review
+<snip>
+
+May 5 NOP
+
+      Discussion with thomas about the .config file and providing a hash
+      rather than the full config for embedded systems - suggestion from
+      thomas:
+TODO: proposes adding the HASH of the .config file to the uname output !!
+      ...which might not be POSIX compliant - lets see how this can be done.
+
+May 6 M
+
+mail: rt-users, kernelnewbies
+      May 3  Clark Williams "cyclictest: stop any tracing after hitting a
+        breaktrace threshold" - thread on patch set to allow stopping 
+        the tracer on -b # independent of tracing being done in 
+        cyclictest or by other means - added to rt,tools
+      May 05 Greg KH "Re: Linux kernel development reports for the 3.19
+        release"
+<snip>
+  http://www.linuxfoundation.org/publications/whowriteslinux.pdf
+<snip>
+
+ Background:
+   PRA Handbook sections 4.3 Developing a Risk Model
+     mainly focus on ESD->ET transition 
+     and how usable the SDs from Kuka would be for that
+
+ SRS review notes merging/cleanup
+<snip>
+add an explicit requirement that module order shall be constan
+
+lokdep - add note that its not for runtime systems
+   
+   Safety Session 1 - Terminology with Markus Kreidl (by phone)
+     notes by markus -> will be merged after cleanup
+
+4.2.16 - update or clarify wording and the rleation to 4.2.17 .
+
+4.3.4 SC2 -> SIL2 clarification needed !
+
+4.3.13 restrrict it to SIL0 containers !
+
+4.4.8 Clarify with TzeV if a record interface is mandatory or not
+ specifically if data would actually need to be collected
+
+4.4.11 cleanup / rewrite it and send out for review
+
+4.4.15/16 discuss with TueV what the time number limit is
+
+*Template requirements set for an API call
+<snip>
+  
+  All of init_SRS drivers is not merged in the current SRS !
+
+
+May 7 M
+
+mail: sparse, cocci
+      May 4 Emily Maier "[PATCH 2/2] validation: Check C99 for loop
+        variables" - sparse problem with C99 in BB vars.
+
+ Backgound: 
+   PRA Handbook sections 5
+   EDA Chapter 2 - notes in book
+
+May 9 M
+
+mail: gcc-help, linux-next, cocci
+      Stephen Rothwel "Re: [PATCH] compiler-gcc: require gcc 4.8 for
+        powerpc"
+<snip>
+And since "byteswap: try to avoid __builtin_constant_p gcc bug" is not
+in Linus' tree, hopefully we can have this fix applied soon.
+<snip>
+     TODO: what effect did this bug have - even if it did not affect any
+           of the SIL2LinuxMP target systems ? - thread added to next, tools
+      Andrew F. Davis "[Cocci] Ignoring all code in #ifdef blocks"
+        interesting difference of ifdef/ifndef vs if and ifdefined !
+        cocci only seems to be handling ifdef/ifndef
+        thread added to tools, cocci
+
+May 10
+
+ TueV Koeln
+
+May 11 Dead 
+
+May 12 OSADL General assembly
+
+May 13 M
+     
+mail: cocci 
+      May 6 Luis R. Rodriguez "[Cocci] Out of tree instrumentation with 
+        coccinelle demo" - static-on-demand instrumentation via cocci
+        repo for demo at:
+<snip>
+https://git.kernel.org/pub/scm/linux/kernel/git/mcgrof/cocci-tact.git
+<snip>
+        May 12 DSL language proposal by Julia Lawall - thread added to
+        cocci.
+
+   PRA - quantification parameters and some rough attempts at the layer
+         "system-call" - applying chapter 5 basically
+         Notes in SP-3421 printout - chapter 5-5.3
+       
+   EDA Chapter 2 cont. - notes in book
+    
+   Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 5 - continuous distributions first reading completed.
+
+May 14 M
+  
+mail: 
+
+   PRA - treatment of aleatory and epistemic uncertainty
+         one possible option of "hardening" uncertainties may be to
+         use extem distributions and for small data samples
+         T-diststributions with 5/95 percetile ranges
+TODO: try to construct a complete example - e.g. worst case RT estimate
+         2nd reading of chapter 5 completed.
+
+May 15 NOP
+
+mail: gcc-help
+      May 12 Ed Smith-Rowland "Unable to access gcc svn."
+        DSA/RSA key issues with gcc account access
+<snip>
+Host gcc.gnu.org
+  PubkeyAcceptedKeyTypes ssh-dss,ssh-rsa
+<snip> 
+        added to workflow,gcc-help
+
+May 16 M
+
+mail: gcc-help, linux-next
+      Andrew Haley "asm volatile("":::"memory) uncertainty."
+        discussion about memory barriers and optimization
+<snip>
+> My main fear is that the optimizer will look at the empty assembly ""
+> block and say "wait a minute, nothing is happening in there, how can it
+> possibly jump"?
+
+It won't: GCC does not inspect asms to see if they do anything.
+Besides, if you are really worried about that you can put a "do
+nothing" comment into the asm.
+<snip>
+       thread added to gcc-help, tools
+     May 13 Linus Torvalds "Re: [PATCH] x86/rwsem: Save and restore all
+       callee-clobbered regs in 32-bit ____down_write()"
+       thread on broken fix which was finally only a comment/doc fix and
+       some locking details - thread added to next, locking
+   
+   PRA - quantification parameters and some rough attempts at the layer
+         "system-call" - uncertainty treatment examples. Actually the
+         discreet example seems to be flawed as it would lead to 
+         unrealistic conclusions if the inital probabilities were assigned
+         to significantly different failure rates rather than just one
+         order of magnitude diff.
+         Notes in SP-3421 printout - chapter 6 
+   
+   Background: Probability Statistics and Reliability for Engineers and 
+     Scientists Chapter 4 - geometric distribution example - TODO: clarify
+     the "occurence in the last 1000h" - it seems more like in "any of the
+     100h periods" ?? - Chapter 5 cont.
+
+   Safety Session 2 - Principles with Markus Kreidl
+     notes by markus will be merged once they are consolidated
+
+May 17 M
+
+mail: linux-next
+      Stephen Rothwel "linux-next: manual merge of the vfs tree with the
+        ext4 tree" - nice example of asynchronous development related
+        conflict and resolution and why daily builds like linux-next
+        are so imortatn - thread added to next, workflow
+      Geert Uytterhoeven "linux-next: manual merge of the net-next tree with
+        the arm64 tree" - ordering "violation" in kconfig ? Not documented
+TODO: doc patch for kconfig
+        thread added to next
+   
+   PRA - quantification parameters for prior distributions
+         non-informed distributions as one solution. 
+         Alternatives -> estimates based on existing data
+         see 6.8.
+TODO: literature refs on the topic - this is probably the
+      main open issue now.
+         Notes in SP-3421 printout - chapter 6 completed
+
+<snip>
+However, as we will describe later, it is possible within the Bayesian
+framework to infer low-level information when only high-level information or
+data are available just as easily as inferring high-level information when
+low-level information or data are available.
+<snip> SP-2009-569 1.3.2
+
+
+   LOPA Chapter 1 first reading - notes in book
+
+
+May 18 M
+
+mail: linux-next
+      May 17 Guenter Roeck "Crashes in -next due to 'phy: add support for a
+        reset-gpio specification' - crash cause in part due to a merge while
+        still in discussion -> suggested to be reverted.
+        thread added to workflow, next
+      May 17 David Miller "QRTR merge conflict resolution" - conflict 
+        resolution process along with effective monitoring by early
+        integration - spotted missing inlines - added to workflow,next
+   
+   LOPA Chapter 2 first reading - notes in book
+     
+   Team meeting with georg and andi
+     Topics
+      * DB4SIL2
+      * Refsystem on i7
+      * JHS
+<snip>
+Next steps for DB4SIL2
+1) weedout to be clarified - manual work needed
+2) runtime data files merge into DB system
+   - embedded via NFS - to local-i7
+   - i7 - local processing - merge of results
+     o i7 reduced/minimum configs
+     o conditioned on test-plan i7 with 4core setting -> SIL2 Arch 4
+hardened
+   - merge all data into big-fat box
+3) runs with alteranative test-cases (lmbench)
+4) runs with standard UNIX applications (ls,uname,stat)
+5) runs with syscaller -> generate test-cases
+6) first data-interpretation.
+
+Test-plan
+1) arch setup (Arch4)
+
+Georg: HS on Bananapi
+reminder to read Chapter 4,5,6 of 61508
+<snip>
+
+May 19 M
+
+mail:
+
+
+   LOPA Chapter 3 first reading - started
+     notes in book
+
+  Background: playing with R on 106 - gnuplot is not realy
+              doing the job...
+              see https://stat.ethz.ch/R-manual
+
+May 20 M
+
+mail:
+  
+   Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 8 - parameter estimation, methods of moments
+    and MLE -> gamma func as basis for cyclictest parameter esimtation
+  
+   Background: cont playing with R on 106 - pgamma functions and best 
+               fits - brute force for now.
+
+May 21/22 NOP
+
+May 23 M
+
+mail: cocci, gcc-help
+      May 22 Julia Lawall "[Cocci] github update"
+        update of coccinelle - some issues with OpenSUSE
+TODO: reference system update ?
+        thread added to cocci, tools
+      Ons Boutiti "Adding new builtin function to gcc" - process to add
+        /submit new builtin functions - example given at
+<snip Jonathan Wakely>
+  https://gcc.gnu.org/ml/gcc-patches/2011-12/msg00231.html
+<snip>
+        thread added to gcc-help
+
+   PRA - CCF - intrinsic extrinsic dependencies and common
+         /shared dependencies.
+  
+   Background: cont R basics - gamma distributions and curve fitting 
+     R-intro 1-3 - basics - no big suprises here some
+       notes on paper.
+   
+   Background: Probability Statistics and Reliability for Engineers and 
+     Scientists Chapter 8 first reading completed.
+
+May 24 M
+ 
+mail: rt 
+      May 9 Luiz Capitulino "[PATCH RESEND -rt] mm: perform
+        lru_add_drain_all() remotely" - discussion on workqueue blockage
+        for "global" calls -> non-interference issue !
+TODO: can this apply to cgroup "partitioned" systems ?
+        part of the problem is actually a non-RT problem (but SCHED_FIFO
+        related - thread added to locking,rt
+
+   Background: cont R basics - 
+     R-intro section 4-5 - some notes - notably quirky 
+       exceptions on paper
+
+May 25 M
+ 
+mail:
+      Jillian Hall "Your submission for the Autmotive Linux Summit was
+        accepted" - ALS Japan - July 13/14
+ 
+   Background: cont R basics - 
+     R-intro section 6-7 notes on paper
+
+   LOPA Chapter 3 first reading completed
+     some notes in book - main interest related to CCFs again.
+     some security notes but very highlevel only.
+
+   PRA - CCF - intrinsic extrinsic dependencies and common
+         /shared dependencies. Chapter 7 completed.
+         notes in book.
+
+May 26 M
+
+mail: rt-users, next
+      May 10 Brian Silverman "[PATCH] Force processes to non-realtime before
+        mm_exit" rt-rt interference by mlockall. As the patch did not
+        explain why (unfortunately a common problem in the RT patches)
+        an explaination is requested by Sebastian. 
+TODO: SAC - processes MUST drop RT-priority when cleaning up before
+        exiting simply because much of the cleanup code is *not* really
+        intended to guarantee an RT performance. This may also 
+        require some sort of drop-rt-atexit() function !
+        patch is though not actually rt specific (upstream could also
+        suffer)
+TODO: test-case ?
+        Thread added to rt locking, workflow
+      May 25 Markus Kreidl "andere frage" - review notes on Principles.pdf
+        inherent safety - added to mkreidl.
+      May 25 Markus Kreidl "frage alarp" - review notes on Principles.pdf
+      May 24 Peter Zijlstra "[RFC][PATCH 0/3] spin_unlock_wait and assorted
+        borkage" - problem with spinlock behavior in RT (spin_unlock_wait)
+<snip>
+http://marc.info/?l=linux-kernel&m=146372279722288
+ref -> https://hg.java.net/hg/libmicro~hg-repo
+<snip>
+TODO: this looks like its a lmbench type test-suit !
+      check it out (though it seems to require User/PW)
+            Linus Torvalds
+<snip>
+Sadly, I've seen compiler people who dismiss "sanity" as an argument, since that also isn't defined in the C standard
+<snip>
+            Paul E. McKenney
+<snip>
+But there are still any number of optimizations that can cause trouble
+for concurrent code.  Common subexpresssion elimination, for example...
+Which is one reason for my heavy use of READ_ONCE() and WRITE_ONCE().
+<snip>
+            Linus Torvalds
+<snip>
+NAK.
+
+We don't start adding more of this "after_ctrl_dep" crap.
+
+It's completely impossible to understand, and even people who have
+been locking experts have gotten it wrong.
+
+So it is *completely* unacceptable to have it in drivers.
+<snip>
+       Thread added to locking.
+   
+  Background: cont R basics - 
+     R-intro section 8-9 notes on paper
+     playing with actual RT (cylcictest) data on 106
+   
+  Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 5 - extremvalue distributions again - notably
+    F-distribution for variance testing (statistic conservative
+    WCET for PREEMPT_RT - for now on the i7 (data from 225
+    7 runs at this point done)).
+
+May 27 M
+
+mail: rt-users, kernelnewbies
+      Sebastian Andrzej Siewior "[PATCH RT] kernel/printk: Don't try to
+        print from IRQ/NMI region" - discussion about printk "free" regions
+        and concerns about incomplete backtraces - thread added to rt
+        early_printk() seems to need some work.
+      Robert P. J. Day "exporting kernel headers via the include/uapi
+        directory" - include/uapi/ discussion - use of subdirectories
+        and Kbuild dependency.
+  
+  Background: cont R basics - 
+     R-intro section 10 notes on paper
+     
+  Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 8 - Basics on statistic analysis rerun
+    not really exiting new stuff - some notes in book
+
+May 28 M
+
+mail: kernelnewbies
+      May 27 Robert P. J. Day "why is there still so much __KERNEL__ testing in
+        include/uapi/?" - expaination of __KERNEL__ in uapi headerfiles
+        and why they seem not to be "clean" - thread added to kernelnewbies
+      
+  Background: cont R basics - 
+     R-intro section 11 notes on paper - this is a key section 
+     on modeling - some background (ANOVA/ANOVA2) clarifiedo 
+  
+  Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 9 started - hypothesis testing - notably 
+    testing the assumed distribution and/or parameters of this distribution
+    examples are usfull for development of initial distributions
+ 
+May 29 M
+
+mail:
+      Matthias Auchmann "Next  Full-partner meeting 2016" 
+        June 29 it seems - added to calendar.
+
+  Background: cont R basics - 
+     R-intro section 12-14 notes on paper - just handling stuff
+       some notes on scripting that are relevant
+  
+  Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 9 1st reading completed - some notes in book
+    notably KS for non-normal/lognormal distributions !
+
+May 30 
+
+mail: coccinelle, debian-legal
+      Iago Abal "[Cocci] Linux scripts/coccinelle/locks/double_lock.cocci
+        not working ?" - cocci 1.0.4 / kernel-4.7 problem reported
+        added to cocci,tools
+      May 29 Herbert Fortes "png files" - thread on treatement of png files
+        with respect to legal aspects of distribution - thread added to
+        legal
+     
+  Background: cont R basics - 
+     R-intro Annex A-C notes on paper - some of the (nonintuitive)
+       settngs clarified.
+  
+  Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 10 started - ANOVA - Randomized Block
+    design and evaluation of the partitioning - notes in book
+TODO: run those examples in R
+
+May 31 M
+
+mail: linux-kernel, cocci
+      Kalle Valo "ath9k gpio request" - rename of subjectline to be more
+        readable - added to workflow,kernel
+      Julia Lawall "Re: [Cocci] Linux
+        scripts/coccinelle/locks/double_lock.cocci not working ?"  
+        bug report from May 29 seems to be a non-bug - 
+TODO: verify for SIL2 development env.
+
+  Background: Probability Statistics and Reliability for Engineers and 
+    Scientists Chapter 10 cont. - ANOVA examples in R
+   
+  Playing with R on 106 - mainly with cyclictest data
+    handling of objects in R, input/output stuff and plotting
+    still no solution to scale plots to be readable. 

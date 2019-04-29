@@ -1,0 +1,48 @@
+6.11 8h
+	working on use case adpter module
+		problem with adc ad7689 communication
+			signal and dataword ok 
+			supply and voltage level ok
+		seems there is an timing problem
+	SOLVED: config register is 14bit and with the spi you have 16bit word and need 2 dummy bits.
+		the first interpretation was false -> Dummybits then Config_register
+					correct	   -> Config_register then Dummybits
+	Test of the  leddriver tlc5916 is left...
+
+7.11 6h
+	3h First shot on rpi adapter module led driver control.
+	   TI TLC5916 is not an "standard SPI protocol" need further investigation 
+	   on datasheet. 
+	3h Rework on rpi adapter module V2 fix up needed:
+		R31 pull up instead of pull down
+		USB port insead of Molex header for powering the RPI
+		5V Voltage regulator bigger smd package/ more current. The Voltage regulator is
+		on the limit and goes setimes into thermal shutdown. 
+		61508-2 max 60% in normal operation mode.	
+
+8.11 NOP
+
+9.11 8h
+	Push read testcase 1 to upstream
+	write reviews on new SIL2-Testing mailinglist.
+	update UC connection overview 
+		diffences btw BCM pins and board pins!!!!!!
+	re structure cabeling use case prototype ( flying wires and cooling removed )
+
+10.11 4h
+	test led driver tlc5916
+	need to pick up new amplifer module from vwm. i thought that i can see 
+	lighning power of the exitaction led with my eyes but its not possible.
+
+12.11 4h
+	work on ltp
+	testcase pthread_att_init diffrent behaviour on diffrent machines. 
+	not all attributtes are defined in posix : only one is defined:
+
+	NOTE: Since most default values are implementation specific, only the
+        attribute of the detachstate will be tested since the default value
+        is defined in the spec. (default value:  PTHREAD_CREATE_JOINABLE).
+	
+	test must work on defined sil2 system...
+
+	No idea whats the problem and on what its depending on.....

@@ -1,0 +1,146 @@
+We setup a server at OSADL to provide a central GIT repository. SSH
+running on non-standard port 2200 is used for authentication, and
+git-o-lite for authorization. You should now be able to authenticate
+using your private key (from the SSH key pair you generated and the
+public key you provided to us). So assuming your private key file is
+/path/to/osadl_id_dsa, please type:
+
+  ssh -i /path/to/osadl_id_dsa -p 2200 gitolite@projects.osadl.org
+
+Please note, that "/path/to/osadl_id_dsa" is a placeholder. In your case
+you should use the real location of your key.
+
+The following output will appear:
+
+hello user, this is gitolite 2.3-1 (Debian) running on git 1.7.10.4
+the gitolite config gives you the following access:
+@R   W 	SIL2LinuxMP
+@R   W 	gitolite-admin
+
+However, in exceptional cases corporate network policies do not allow
+users to let network packages travel to port tcp/2200 of OSADL's
+projects.osadl.org GIT server. As a solution, the server is additionally
+listening to tcp/80 and tcp/443, since at least one of these ports
+usually is enabled to let people use the Internet.
+
+To check out whether the original port tcp/2200 works, you may use the
+ssh test as explained above. Should the system respond with
+
+ssh: connect to host projects.osadl.org port 2200: No route to host
+
+please try
+
+  ssh -i /path/to/osadl_id_dsa -p 80 gitolite@projects.osadl.org
+  ssh -i /path/to/osadl_id_dsa -p 443 gitolite@projects.osadl.org
+
+In case all of this does not work, please contact OSADL at
+office@osadl.org. An individual solution will most probably be found.
+
+At present there are two repositories: gitolite-admin is read-only and
+used for access control, and SIL2LinuxMP for the project. In order to
+access the GIT repository through SSH, make sure that GIT uses your
+correct private key, which can be controlled via the ssh configuration
+file:
+
+  cat ~/.ssh/config
+Host projects.osadl.org
+IdentityFile /path/to/osadl_id_dsa
+
+While you are at it, you should setup your correct email address in the
+GIT configuration, please type
+
+  git config --global user.name "FirstName LastName"
+  git config --global user.email your.name@your.domain
+
+Before you can access and work on the documents in GIT a work copy has
+to be installed (cloned) on your local system:
+
+  git clone ssh://gitolite@projects.osadl.org:2200/SIL2LinuxMP
+  cd SIL2LinuxMP
+
+For an overview about the existing branches, use
+
+  git branch --all
+
+For information about previous activities, type
+
+  git log
+
+A pager will start and show the activities in a list with the most
+recent log entry first. Use the space key to scroll forward a screen and
+type "q" to quit the pager. A list of available pager commands can be
+displayed on screen by typing "h".
+
+You are working in a local copy of the central repository. In order to
+fetch the latest commits and become up-to-date later on, use:
+
+  git remote update
+
+To integrate those updates into your local working tree, use:
+
+  git pull
+
+You may now work on the existing files, add new files and directories
+etc. as required for the SIL2LinuxMP job that you accepted. The changes
+made can be inspected using GIT's diff subcommand such as
+
+  git diff
+
+A pager may start, if the list of changes is longer than the screen can
+take.
+
+If you edited TeX files, you need to create the related PDF document for
+the records. Please type
+
+  make
+
+to do so. At the end of this procedure all intermediate files will be
+removed automatically. The resulting PDF document, however, will remain
+and must be moved out of the entire SIL2LinuxMP directory tree, since
+GIT is unable to handle such binary documents.
+
+As a next step you may wish to check-in the modified files and prepare
+them for being pulled into the master branch. To do so, please see the
+following instruction:
+
+If you added a new file to your local directory such as this HOWTO, type
+
+  git add pm/working_instructions/git_howto.txt
+
+and to commit it, type
+
+  git commit --message="Log entry"
+
+You may combine the two previous command lines by simply adding the
+"--all" option to the commit line. In addition, you should use the
+"--signoff" option which will add your "Signed-off-by:" line such as
+
+  git commit --signoff --all --message="Log entry"
+
+If you want a longer log text to better explain what you did (which
+almost always is a good idea), do not specify the "--message" option. 
+An editor is then called and lets you enter the log text. Please make
+sure that you start editing at the top of the text in such a way that
+the "Signed-off-by:" line becomes the last line.
+
+To publish your changes, you need to push your commits, where username
+is the name of the account you provided to us.
+
+  git push origin master:username
+
+This will upload your latest changes into your own private branch, where
+only you are allowed to write into.
+
+Finally, send a notification to sil2cm@osadl.org, to pull your changes
+into the main master branch such as:
+
+To: sil2cm@osadl.org
+Hello sil2cm@osadl.org,
+I just finished working with such and such, please pull.
+
+For further information, please refer to the GIT manual:
+
+  man GIT
+
+There is also a web page that contains on overview about the most
+important GIT commands -> http://rogerdudler.github.io/git-guide/.

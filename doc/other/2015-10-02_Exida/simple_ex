@@ -1,0 +1,102 @@
+
+KLEE brute force overview
+
+\begin{itemize}
+ \item symbolic execution with source as the model
+ \item anotation
+  \begin{itemzize}
+   \item klee_make_symbolic - mark objects to treat at the symbolic level
+   \item klee_assume - constraint on paths of interest
+   \item klee_prefer_cex - constraint search-space to resonable values
+  \end{itemzize}
+ \item testing
+  \begin{itemzize}
+   \item POSIX runtime providing most POSIX calls
+   \item commandline: --sym-args 0 1 10 --sym-args 0 2 2 --sym-files 1 8 --sym-stdout
+\end{itemzize}
+
+
+Code example (from klee docs)
+
+\begin{verbatim}
+int get_sign(int x) {
+  if (x == 0)
+     return 0;
+  
+  if (x < 0)
+     return -1;
+  else 
+     return 1;
+} 
+\end{verbatim}
+
+symbolic transformation
+
+\begin{verbatim}
+int main() {
+  int a;
+  klee_make_symbolic(&a, sizeof(a), "a");
+  return get_sign(a);
+} 
+\end{verbatim}
+
+\begin{verbatim}
+Build: llvm-gcc --emit-llvm -c -g get_sign.c
+
+Run: $ klee get_sign.o
+KLEE: output directory = "klee-out-0"
+KLEE: done: total instructions = 51
+KLEE: done: completed paths = 3
+KLEE: done: generated tests = 3
+\end{verbatim}
+
+
+Extracting test-cases
+
+\begin{verbatim}
+$ ktest-tool --write-ints klee-last/test000001.ktest 
+ktest file : 'klee-last/test000001.ktest'
+args       : ['get_sign.o']
+num objects: 1
+object    0: name: 'a'
+object    0: size: 4
+object    0: data: 1
+$ ktest-tool --write-ints klee-last/test000002.ktest  
+...
+object    0: data: -2147483648
+$ ktest-tool --write-ints klee-last/test000003.ktest 
+...
+object    0: data: 0
+\end{verbatim}
+
+Running the test-cases
+
+
+\begin{verbatim}
+$ export LD_LIBRARY_PATH=path-to-klee-root/.../lib
+$ gcc -L path-to-klee-root/.../lib/ get_sign.c -lkleeRuntest
+$ KTEST_FILE=klee-last/test000001.ktest ./a.out 
+$ echo $?
+1
+$ KTEST_FILE=klee-last/test000002.ktest ./a.out 
+$ echo $?
+255
+$ KTEST_FILE=klee-last/test000003.ktest ./a.out
+$ echo $?
+0
+\end{verbatim}
+
+Conclusions
+
+\begin{itemize}
+ \item The key parts of SIL2LinuxMP core and safety-related runtime can be 
+       handled
+ \item Systematic (equivalence-class based) testing for the application
+       level, core-utils and micro-benchmarks doable
+ \item Validation: probabilistic testing and FI to be considered.
+ \item A high level of automation can be achieved
+ \item Extending the method to the Use-cases seems resonable (untested)
+ \item Preliminary "playing" with KLEE looks good - formal assessment still outstanding
+\end{itemize}
+
+

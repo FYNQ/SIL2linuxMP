@@ -1,0 +1,127 @@
+25.4. & 26.4.:
+
+	hunting bugs in DB4SIL2/exampels/reduce_inlines.py
+
+	one problem was that at some point some of sets in my defaultdic(set)
+	became lists, I focused on addfunc()  -- it took me a while to find out
+	that the problem was rmfunc() which was just:
+
+	   funcs[f] = [x for x in funcs[f] if x != d]
+
+	basically not only removing one element, but also converting to a list,
+	so the approach taken is to then convert it back to a set:
+
+	   funcs[f] = set([x for x in funcs[f] if x != d])
+
+	or, better, just write it as a set in the first place:
+
+	   funcs[f] = {x for x in funcs[f] if x != d}
+
+27.4.:
+
+until now, all tests were based on system.map/ncc output from different versiosn,
+and the differences were small enough to not make a serious problem. Today I
+rebuilt everything to have a consistent version that I use for static code
+analysis as well as for gathering of dynamic tracing data.
+
+
+removing inlines works fine, but unfortunately it is not sufficient :-(
+e.g. SyS_lseek in the original cfg looks like this:
+
+D: SyS_lseek()
+F: SYSC_lseek()
+
+D: SYSC_lseek()
+F: fdget_pos()
+s: fd.file
+F: vfs_llseek()
+F: fdput_pos()
+
+reducing the graph by removing the inlines revomes the SYSC_lseek wrapper, and some
+other stuff:
+
+D: SyS_lseek
+F: fput
+F: _mutex_unlock
+F: __to_fd
+F: __fdget_pos
+F: vfs_llseek
+
+and here is the CFG I get from the tracing data:
+
+D: SyS_lseek()
+F: btrfs_file_llseek [btrfs]()
+F: no_llseek()
+F: __fdget_pos()    
+F: fput()
+F: _mutex_unlock()     
+
+the last 3 can be easily crossed off by comparing (the paraenthesis are different
+because i print them in one case and don't in the other... that is easily fixable).
+
+leaving btrfs_file_llseek [btrfs]() and no_llseek() -- this is something i was hoping
+not to see, as I was hoping that the cfg I get from the trace was a strict subset of
+the cfg i got from static analysis...
+
+BUT it seems we need more transformations of the static callgraph -- following
+vfs_llseek down the cfg:
+
+D: vfs_llseek()
+g: no_llseek
+s: file.f_mode
+s: file.f_op
+s: file_operations.llseek
+F: vfs_llseek/fn()
+
+next go to vfs_llseek/fn:
+
+D: vfs_llseek/fn()
+F: no_llseek()
+
+D: vfs_llseek/fn()
+F: *file_operations.llseek()
+
+and then to *file_operations.llseek which contains (amongst many others)
+btrfs_file_llseek:
+
+D: *file_operations.llseek
+F: ext4_llseek
+F: tower_llseek
+F: kernfs_dir_fop_llseek
+F: configfs_dir_lseek
+F: vcs_lseek
+<snip>
+F: snd_info_entry_llseek
+F: xfs_file_llseek
+F: btrfs_file_llseek
+F: ll_dir_seek
+F: cpuid_seek
+F: mtdchar_lseek
+F: vol_cdev_llseek
+F: pstore_file_llseek
+F: empty_dir_llseek
+F: bnad_debugfs_lseek
+
+The problem I have at the moment is: what ist the starting point for that
+transformation? At first I thought it was simply function pointers, but that
+would not solve the problem, as the callgraph in static analysis would still
+have
+
+SyS_lseek -> vfs_llseek -> vfs_llseek/fn -> btrfs_file_llseek
+
+after removing the function pointer, opposed to 
+
+SyS_lseek -> btrfs_file_llseek
+
+in the tracing data ... at the moment I have no idea how to approach this...
+
+Looking at the code of vfs_llseek, the prolem seems to be that it is inlined
+in SyS_lseek, but is in System.map because vfs_llseek is also used in other
+places were it is not inlined.
+It definitely is not inlined everywhere because the symbol is also exportet.
+
+For now I'll just ignore it, considering it a call not executed, this hast the
+potential to increase the coverage the question being if it is significant.
+Nevertheless, function pointers should be resolved (probably very similar
+to inline removal!)
+

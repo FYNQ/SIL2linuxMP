@@ -1,0 +1,40 @@
+17.04.2017
+Easter Monday
+
+18.04.2017
+R Training: Working with Nicholas' Example
+DataCamp Learning: Beginning Bayes in R
+Discrete probability distributions
+Constructing a spinner
+Simulating spinner data
+Bayes' rule. The prior. The likelihoods. 
+https://campus.datacamp.com/courses/beginning-bayes-in-r/introduction-to-bayesian-thinking
+19.04.2017
+Working with Nicholas' Example
+
+1 method:
+auth_r <- read.csv("/tmp/commit_data.csv", header=TRUE)
+auth_b <- read.csv("/tmp/fixes_data.csv", header=TRUE)
+auth_rank <-  as.data.table(table(author=auth_r$author[auth_r$is_a_merge=="False"]),responseName = "rank")
+auth_bugs <-  as.data.table(table(author=auth_b$intro_commit__author),responseName = "bugs")
+setkey(auth_rank, author)
+setkey(auth_bugs, author)
+auth_rank_bugs <- auth_rank[auth_bugs, nomatch=0]
+
+2 method
+ auth_r <- read.csv("/tmp/commit_data.csv", header=TRUE)
+ auth_b <- read.csv("/tmp/fixes_data.csv", header=TRUE)
+ auth_rs <- summary(auth_r$author[auth_r$is_a_merge=="False"], maxsum = length(auth_r$author))
+ auth_rank <-data.frame(author=names(auth_rs), rank=auth_rs)
+ auth_bs <- summary(auth_b$intro_commit__author, maxsum = length(auth_b$intro_commit__author))
+ auth_bugs <-data.frame(author=names(auth_bs), bugs=auth_bs)
+ auth_rank_bugs <- merge(auth_rank, auth_bugs, by="author")
+
+
+20.04.2017
+Preparing brief info (cv + photo) for opentech web page
+Working with with Nicholas' Example
+Practicing git logs (Linux Stable) - diffrent formats
+
+21.04.2017
+Learning Graphs in R

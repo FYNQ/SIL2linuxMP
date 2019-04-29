@@ -1,0 +1,93 @@
+
+\begin{frame}
+\frametitle{Outline}
+
+\begin{itemize}
+ \item Overview HW 
+ \item Main Software Elements
+ \item Preliminary System Architecture
+ \item Tools
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Hardware Architecture}
+
+\begin{itemize}
+ \item Minimum: 4-core, MMU, second (external) time-source
+ \item Drivers: Ethernet, RS 232
+ \item Diverse ABI support may be interesting (32/64bit)
+ \item Hwardware diagnostics support available 
+  \begin{itemize}
+   \item Capabilities provided
+   \item Dependencies on the OS/SW
+  \end{itemize}
+ \item Documentation 
+ \item Currently: ARM 64 (Zynq), x86\_64 (Microserver) seem potential targets
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Main software-elements}
+
+\begin{itemize}
+ \item kernel 4.1 (in stable maintenance since last week)
+  \begin{itemize}
+   \item RT\_PREEMPT patch
+   \item PALLOC patch
+  \end{itemize}
+ \item glibc 2.19
+  \begin{itemize}
+   \item default config as found in Debian 8
+  \end{itemize}
+ \item busybox 1.22
+  \begin{itemize}
+   \item still a bit in flux
+   \item minimum config
+  \end{itemize}
+ \item launcher ($1\_S$)
+  \begin{itemize}
+   \item generated C-source
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Prototype system architecture}
+
+\begin{center}
+\includegraphics[width=6.0cm]{share/images/arch4.png}                                                           
+\end{center}
+\pause
+\begin{center}
+\includegraphics[width=6.0cm]{share/images/arch4_div_hard.png}
+\end{center}
+think of it as a "distributed system on one chip"
+\end{frame}
+
+\begin{frame}
+\frametitle{Tools}
+
+\begin{itemize}
+ \item T1:
+  \begin{itemize}
+   \item Debian 8 development env
+   \item RMTOO,oGSN,git,LaTeX
+  \end{itemize}
+ \item T2:
+  \begin{itemize}
+   \item ftrace, lockdep, sparse, coccinelle
+   \item checkpatch.pl, DB4SIL2, gcov
+  \end{itemize}
+ \item T3:
+  \begin{itemize}
+   \item gcc 4.6.3
+   \item binutils 2.25
+   \item Launcher generator
+  \end{itemize}
+\end{itemize}
+\end{frame}
+

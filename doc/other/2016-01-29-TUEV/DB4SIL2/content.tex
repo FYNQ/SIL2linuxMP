@@ -1,0 +1,194 @@
+
+\begin{frame}
+\frametitle{General Idea}
+
+\begin{center}
+\includegraphics[width=8cm]{images/db4sil2_approach.eps}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{SIL4LinuxDB}
+
+\begin{itemize}
+ \item Student project at DSLab, Lanzhou University
+ \item Uses ftrace and gcov for kernel tracing
+ \item Automated by means of python scripts
+ \item Input current openposix-testsuit-1.52 (latest)
+ \item Running on Linux 4.1 
+  \begin{itemize}
+   \item voluntary, preemptive, PREEMPT\_RT
+   \item 100HZ, 1000HZ
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{DB4SIL2}
+
+\begin{itemize}
+ \item Re-Implementation of backend
+ \item Uses ftrace for kernel tracing (at the moment no gcov)
+ \item Tests better configurable (posix test-suite, LTP, etc.)
+ \item Designed for use on embedded targets, with postprocessing on a server.
+ \item Meta-Data is kept
+   \begin{itemize}
+   \item test that performed this syscall trace
+   \item position of asynchronous events (interrupts, page faults, etc.)
+   \end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{ftrace}
+\begin{itemize}
+\item Internal tracer of the Linux Kernel.
+\item ftrace can trace
+\begin{itemize}
+\item Kernel functions
+\item Latencies (IRQs on/off, preemption, scheduling, etc.)
+\item Events (hundreds of static event points in the kernel)
+\item ...
+\item SYSCALLS
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{DB4SIL2 Principle}
+
+\begin{itemize}
+\item configure ftrace to trace system calls
+\item \texttt{fork()} a new process
+\item Configure ftrace to trace the new processes PID
+\item Start ftrace
+\item \texttt{exec()} the test
+\item Stop ftrace
+\item Store the trace
+\item Signal post-processing part to do its job on the trace
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Simple system calls}
+
+1000 runs - single call-tree
+\begin{verbatim}
+sys_arch_prctl               SyS_brk
+sys_geteuid                  sys_getuid
+SyS_lseek                    SyS_set_robust_list
+SyS_sched_get_priority_max   SyS_sched_get_priority_min
+\end{verbatim}
+
+Others with 2-3 call-trees:
+\begin{verbatim}
+sys_getppid                  SyS_getrlimit
+SyS_rt_sigaction             SyS_rt_sigprocmask
+\end{verbatim}
+
+Calls are simple: 
+\begin{itemize}
+ \item $\Rightarrow$ Code Review doable
+ \item $\Rightarrow$ Testing doable with small test-samples
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Low Complexity\\System Calls}
+
+\begin{center}
+\includegraphics[width=10cm]{images/low_compl_calls_4_1.png}
+\end{center}
+
+
+\begin{itemize}
+ \item $\Rightarrow$ Code review probably still doable
+ \item $\Rightarrow$ Testing would need more than 10k samples 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Medium Complexity\\System Calls}
+
+\begin{center}
+\includegraphics[width=10cm]{images/mid_compl_calls_4_1.png}
+\end{center}
+
+\begin{itemize}
+ \item $\Rightarrow$ Code review effort excessive
+ \item $\Rightarrow$ Need significantly more than 10k samples
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{High Complexity\\System Calls}
+
+\begin{center}
+\includegraphics[width=10cm]{images/high_compl_calls_4_1.png}
+\end{center}
+
+\begin{itemize}
+ \item $\Rightarrow$ Code review effort excessive
+ \item $\Rightarrow$ Need significantly more than 10k samples
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Problem with some\\System Calls}
+
+\begin{verbatim}
+              Nr traces   Nr trees
+SyS_clone      10000       9173
+SyS_execve     10000       9870
+SyS_exit_group 10000       9944
+\end{verbatim}
+
+The test setup is broken - it is not finding the end of
+call properly so this is a data postprocessing bug probably.
+\end{frame}
+
+\begin{frame}[plain]
+	\includegraphics[keepaspectratio=true,width=1.2\paperwidth]{images/cfg_snippet.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparision CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparision CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t1.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparision CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t2.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparision CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t3.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparision CFG $\Leftrightarrow$ Trace}
+\includegraphics[width=10cm]{images/SyS_sched_getscheduler_t4.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{CFG applications}
+
+Impact analysis -- e.g. a patch is applied, what does this mean, were
+are the changes?
+\bigskip
+
+
+Investigate the independence of LOPA Layers.
+
+\end{frame}

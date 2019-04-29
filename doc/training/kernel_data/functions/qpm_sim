@@ -1,0 +1,20 @@
+sim_qpm <- function(model, n, p) {
+  od <- model$data
+  pd <- data.frame(d = seq(nrow(model$data)))
+  colnames(pd) <- names(model$data)[1]
+  bhat <- predict(model, type = "response")
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    odisp <- model$deviance/(model$df.residual-1)
+    sim_b <- rquasipois(length(pd), mu = bhat, theta = odisp)
+    sdata <- data.frame(y = sim_b, od[names(model$data)])
+    refit <- glm(model$formula, data = sdata, family = model$family)
+    disp <- refit$deviance/(refit$df.residual-1)
+    sp <- predict(refit, type = "response", newdata = pd)
+    rquasipois(length(sp), mu = sp, theta = disp)
+  }
+  sim_ci <- t(apply(bsim, 2, quantile, c((1-p)/2, (1+p)/2)))
+  return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))
+}

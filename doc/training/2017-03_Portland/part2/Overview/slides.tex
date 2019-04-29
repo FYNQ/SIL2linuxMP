@@ -1,0 +1,754 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+%\pgfdeclareimage[height=1.5cm]{logo}{share/images/OSADL-logo.png}%% TODO
+%\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification Summary},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={},%
+	pdfkeywords={COTS, FLOSS, Safety}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{SIL2LinuxMP - GNU/Linux Qualification - Summary/Overview}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo.png}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Context
+\item Qualification
+\item Issues
+\item Mitigations
+\item Status
+\item Conclusions
+\end{itemize}
+
+}
+
+
+\section{Context}
+
+\frame{
+\frametitle{Why GNU/Linux for Safety}
+
+\begin{itemize}
+\item Satisfy Demands:
+ \begin{itemize}
+ \item \textbf{multicore} there is no real alternative
+ \item \textbf{security} demands of C2C/C2X
+ \item \textbf{performance} demands in cognitive systems -$>$ multi-core
+ \item functional requirements of e.g. autonomous systems (HAD)
+ \end{itemize}
+\item Satisfy Certification
+ \begin{itemize}
+ \item standardization (notably requirements)
+ \item established concepts
+ \item breadth of deployment
+ \item development model (DLC data)
+ \end{itemize}
+\end{itemize}
+
+Using well-selected FLOSS for safety has clear technical advantages -
+developing the reusable generic arguments is a key element in SIL2LinuxMP.
+}
+
+\begin{frame}[fragile]
+\frametitle{Standards Context}
+
+\begin{center}
+\includegraphics[width=7cm]{share/images/context.png}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{Complex software and Safety}
+
+\emph{"As far as practicable the design shall keep the safety-related part of the software simple"} [61508-3 Ed 7.4.2.6]
+
+\vspace{0.5cm}
+\pause
+
+\emph{"This Standard does not discourage the use of software in safety-critical systems. When designed and implemented correctly, software is often the first, and sometimes the best, hazard detection and prevention mechanism in the system."} [NASA NPR 8719.13B 1.2]
+
+\vspace{0.5cm}
+\pause
+\begin{center}
+\textbf{61508 Ed 2 essentially is guidance on complexity management at all levels of the DLC}
+\end{center}
+
+}
+
+\section{Qualification}
+
+%\frame{
+%\frametitle{Pre-existing SW/COTS/FLOSS}
+%\end{frame}
+
+\frame{
+\frametitle{High-level safety process outline}
+
+\begin{itemize}
+\item Develop use-case - recycle Coliminder Control Platform
+\item perform hazard analysis - focus on BH-Safety "generic functions OS"
+\item derive risks and risk reduction needs bounded by SC/SIL2
+\item apply suitable(justified)/accepted methods - mitigate residual risks
+\item specify tool set/work-flow and tools assurance procedures
+\item justify process,methods and evidence - safety case template
+\end{itemize}
+\pause
+\begin{center}
+ No system -$>$ no safety life-cylce. Mitigation: Use-Case/DRM
+\end{center}
+
+
+}
+
+\frame{
+\frametitle{Justification Strategy}
+
+\begin{itemize}
+ \item Develop/communicate and agree on the terminology
+ \item Develop and communicate generic Use-Case/DRM
+ \item Define the overall safety life-cycle strategy 
+ \item Develop the system context in IEC 61508 Ed 2 (under
+       consideration of domain standards)
+ \item Develop the software context in 61508-3 (selection)
+ \item Select methods 61508-5/6/7 (and other standards)
+ \item Develop FLOSS/Linux specific methods where needed 
+       (statistics)
+ \item Embed in well specified process, trace/report -$>$ 
+       justification
+ \item Document competency and know-how demands 
+\end{itemize}
+}
+
+
+\begin{frame}[fragile]
+\frametitle{Generic Strategy SEooC}
+Strategy development example "SEooC"
+
+\begin{verbatim}
+GNU/Linux as SEooC ISO 26262-10 Clause 10
+`-> ISO 26262-8 
+    +-> 12.3.1 Prerequisites
+    |   +-> Pre-determined ASIL -> ASIL B
+    |   `-> Requirements known -> POSIX subset
+    +-> 12.4.3.1 The specification of the SW 
+    |   `-> SuSV3,POSIX,1003.13 
+    +-> 12.4.3.2 evidence of compliance 
+    |   +-> posixtestsuit
+    |   `-> OSADL QA-Farm data
+    `-> 12.4.4.1 qualified for different domain
+        `-> IEC 61508 Route 3S
+\end{verbatim}
+
+  Map to existing requirements, specifications...methods.
+\end{frame}
+
+\begin{frame}
+\frametitle{Addressing Requirements}
+
+"As far as practicable the design shall keep the safety-related part of the
+software simple" [61508-3 Ed 2 7.4.2.6]
+\begin{center}
+\includegraphics[width=7cm]{share/images/arch4.png}
+\end{center}
+\pause
+Requirements are to be addressed at the highest level in the DLC as possible
+- multiple band-aides and suspenders it \textbf{not} the goal
+\end{frame}
+
+\subsection{Identifying Issues}
+
+\frame{
+\frametitle{Linux DLC Qualities}
+\begin{center}
+\includegraphics[width=10cm]{share/images/LinuxDLC.png}
+\end{center}
+}
+
+
+\begin{frame}[fragile]
+\frametitle{Linux kernel Procedure example}
+
+\begin{itemize}
+ \item CodingStyle - simple and relatively short (40+ rules)
+ \item checkpatch.pl - exhaustive and fussy (400+ rules)
+ \item amendment by tooling (sparse/coccinelle/checkpatch --strict) to cover
+       some aspects that are not sufficiently addressable by coding style
+ \item amendment by procedures (SubmittingPatches,SubmitChecklist)
+ \item patch review procedure
+ \item multi-layer integration process
+\end{itemize}
+
+So how good do we do in the kernel ?
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{reasonable conditions}
+
+drivers/media/dvb-frontends/dib7000m.c:926 bad conditional
+\begin{verbatim}
+  /* P_dintl_native, P_dintlv_inv, P_hrch, P_code_rate, P_select_hp */
+  value = 0; 
+  if (1 != 0) 
+          value |= (1 << 6); 
+  if (ch->hierarchy == 1) 
+          value |= (1 << 4); 
+  if (1 == 1) 
+          value |= 1; 
+  switch ((ch->hierarchy == 0 || 1 == 1) ? 
+          ch->code_rate_HP : ch->code_rate_LP) { 
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...and reasonable control flow}
+
+drivers/staging/rtl8723au/hal/rtl8723a\_bt-coexist.c:7264 else duplicates if
+\begin{verbatim}
+   ...
+   } else if (maxInterval == 2) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else if (maxInterval == 3) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   }
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...no conditions with side-effects}
+
+drivers/ide/cmd640.c:680 redundant logic expression with side-effect
+\begin{verbatim}
+  if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+          spin_unlock_irqrestore(&cmd640_lock, flags);
+          return 1;
+  }
+\end{verbatim}
+
+This has been in here since kernel 2.3.X (predates git)
+The earlier 2.2.X kernels do not have this construct
+
+How did this get into the kernel ?
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{..and resonable number of parameters}
+
+fs/ceph/caps.c:send\_cap\_msg,line 968 out of control parameter list
+{\tiny
+\begin{verbatim}
+static int send_cap_msg(struct ceph_mds_session *session,                       
+              u64 ino, u64 cid, int op,
+              int caps, int wanted, int dirty,
+              u32 seq, u64 flush_tid, u32 issue_seq, u32 mseq,
+              u64 size, u64 max_size,
+              struct timespec *mtime, struct timespec *atime,
+              u64 time_warp_seq,
+              kuid_t uid, kgid_t gid, umode_t mode,
+              u64 xattr_version,
+              struct ceph_buffer *xattrs_buf,
+              u64 follows, bool inline_data)
+{
+\end{verbatim}}
+
+Plain ugly - no excuse for this one - simply exclude ceph from the list of
+suitable fs.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Linux total parameter distribution}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/param_distribution.png}
+\includegraphics[width=5cm]{share/images/param_distribution_log.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{identifying problem cases}
+
+both "bad" functions are in lockdep:
+
+\begin{verbatim}
+<function(name='__lock_acquire',
+source_file='kernel/locking/lockdep.c',
+line='3068',
+column='12',
+parameter_number='9')>
+<function(name='print_bad_irq_dependency',
+source_file='kernel/locking/lockdep.c',
+line='1492',
+column='1',
+parameter_number='10')>
+\end{verbatim}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - system components}
+
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{2,4cm}|p{2,4cm}|p{2,4cm}|p{0.7cm}|}
+\hline Component & Nr Functions & Inconsistent & \% \\
+\hline kernel    &  374600      & 10727        & 2.85 \\
+\hline glibc     &    9184      &   268        & 2.92 \\
+\hline busybox   &    3645      &    43        & 1.18 \\
+\hline
+\end{tabular*}
+\end{table} 
+versions: kernel 4.1-rc2, glibc-2.9, busybox-1.2.2.1 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Type consistency - kernel core}
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{1,2cm}|p{0,6cm}|p{0,6cm}|p{0.6cm}|p{0,6cm}|p{0,6cm}|p{0.6cm}|p{0,6cm}|p{0,6cm}}
+\hline             & kern & mm & ipc & init & net & lib &total &  \% \\
+\hline wrong       &   1  &   1&   0 &  0   &   1 &   1 &   4  & 0.5\\
+\hline \textbf{sign}        &  \textbf{97}  &  \textbf{65} &   \textbf{4} & \textbf{1}   & \textbf{218} &  \textbf{21} & \textbf{406}  & \textbf{47.4}\\
+\hline \textbf{down sized}  &   \textbf{4}  &   \textbf{5} &   0 &  0   & \textbf{21} &   \textbf{5} &  \textbf{35}  & \textbf{4.0}\\
+\hline up sized    &  66  &  34&   8 &  0   & 123 &   3 & 234  & 27.3\\
+\hline declar ation &   8  &   0&   0 &  0   &  15 &   2 &  25  & 2.9\\
+\hline false pos   &  31  &  17&   4 &  0   &  89 &  12 & 153  & 17.9\\
+\hline             & 207  & 122&  16 &  1   & 467 &  44 & 857  & \\
+\hline
+\end{tabular*}
+\end{table}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{API compliance - completion}
+
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{4,9cm}|p{1,1cm}|p{0,5cm}|p{1.5cm}|}
+\hline         semantic patch            & findings & files & confirmed \\
+\hline duplicate\_init\_completion.cocci &   2      &   2   &     2     \\ 
+\hline check\_for\_signal\_ignored.cocci &   6      &   4   &     6     \\
+\hline false\_declare\_completion.cocci  &   6      &   5   &     6     \\ 
+\hline false\_init\_compltion.cocci      &   9      &   6   &     9     \\ 
+\hline check\_unhandled\_return.cocci    &  10      &   8   &     4     \\ 
+\hline check\_for\_negativ\_ret.cocci    &  11      &   9   &     3     \\ 
+\hline check\_for\_return\_unused.cocci  &  62      &   42  &     2     \\ 
+\hline \textbf{check\_for\_signed\_return.cocci}  & \textbf{126}      &   81
+&     36    \\ 
+\hline check\_wrong\_context2.cocci      &   0 (!)  &   0   &     -     \\ 
+\hline
+\end{tabular*}
+\end{table} 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{API example - quirky spec}
+usleep\_range(min,max) in linux-stable 4.9.0: 1648 calls total
+\begin{table}[ht]
+\begin{tabular*}{9.6cm}{|p{0,7cm}|p{0,5cm}|p{5,0cm}|p{0,6cm}|p{0,8cm}|}
+\hline Calls & Rel. & Issue & \%  &\% \\
+\hline 1488 &    & pass numeric values only &      & 90.29 \\
+\hline      & 27 & \sf{min below 10us}      & 1.81 & \\
+\hline      & 40 & \sf{min above 10ms}      & 2.68 & \\
+\hline      &    & \textbf{numeric min out of spec}& & \textbf{4.50} \\
+\hline   76 &    & preprocessor constants   &      & 4.61 \\
+\hline      &  1 & min below 10us           & 1.31 & \\
+\hline      &  8 & min above 10ms           & 10.52& \\
+\hline      &    & \textbf{preprocess min out of spec} & & \textbf{11.84} \\
+\hline   85 &    & expressions              & & 5.15 \\
+\hline      &  1 & min below 10us           & 1.50\textbf{x} & \\
+\hline      &6(2)& min above 10ms           & 7.50\textbf{x} & \\
+\hline      &    & \textbf{expression min out of spec} & & \textbf{9.0} \\
+\hline
+\end{tabular*}
+\end{table} 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Record and respond to findings}
+
+\begin{itemize}
+ \item The code development largely looks stable and can be mapped to SIL2
+requirements
+ \item There are some findings that need to be addressed
+  \begin{itemize}
+   \item Most can be handled by proper selection
+   \item Some - notably types - need to be addressed by analysis and cleanup
+  \end{itemize}
+ \item There is quite some work to do - no desaster yet
+ \item The kernel as a whole has some QA issues that need to be communicated
+       to the kernel community - and where possible addressed by automated
+methods.
+\end{itemize}
+
+ SIL2LinuxMP will not solve all (not even find all) kernel problems - but we
+do think we can find -$>$ analyze -$>$ fix issues for the SIL2LinuxMP core
+and while at it, contribute to improving the general kernel QA.
+\end{frame}
+
+\subsection{Mitigations}
+
+\begin{frame}[fragile]
+\frametitle{Handling of "bad"-code}
+
+Can we handle this ? 
+
+\begin{itemize}
+ \item careful selection - review based configuration.
+ \item tools - automate it - formal methods.
+ \item fix those issues in the core code SIL2LinuxMP needs (aprox. 1k
+patches)
+ \item build up interface to the community - "fix once" is the goal
+ \item push the tools out to the developers (once they are clean)
+ \item build awareness in the community - notably of types
+\end{itemize}
+
+Known problems can be addressed - open-source/open-processes and a
+responsive community is why we \textbf{can} address these issues in
+GNU/Linux
+
+\end{frame}
+
+\frame{
+\frametitle{Suitability by selection - 2.6.X - historic data}
+\begin{center}
+\includegraphics[width=10cm]{share/images/2x_sublevel_release_time.png}
+\end{center}
+A well defined selection process backed by data
+}
+
+\frame{
+\frametitle{Constant evolution of process - 3.X}
+\begin{center}
+\includegraphics[width=10cm]{share/images/3x_sublevel_release_time.png}
+\end{center}
+...continued...
+}
+
+\frame{
+\frametitle{4.X DLC timeline}
+\begin{center}
+\includegraphics[width=10cm]{share/images/4x_sublevel_release_time.png}
+\end{center}
+...continued...
+}
+
+\frame{
+\frametitle{Arguments and Methods}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/kernel_2616_filemod.png}
+\end{center}
+
+Monitoring of GNU/Linux DLC: determine relevance and conditional impact analysis, 
+
+}
+
+\frame{
+\frametitle{Statistic argument: Stability of overal DLC}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/negbinom_v4_4_prediction.png}
+\end{center}
+
+}
+
+\frame{
+\frametitle{Statistic argument: Stability of subsystems}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/stable_mm_negbin_smooth.png}
+\end{center}
+
+Monitoring of GNU/Linux DLC: determine relevance and conditional impact analysis, 
+
+}
+
+\begin{frame}[fragile]
+\frametitle{Residual bugs - top down model}
+\begin{itemize}
+ \item trees: -stable and -next 
+  \begin{itemize}
+   \item develop model from literature
+   \item assess model against actual data
+   \item mitigate findings in data/model
+   \item automation issues (not quite done yet)
+  \end{itemize}
+ \item evolution over releases - big picture
+  \begin{itemize}
+   \item trending over PATCHLEVELs
+   \item trending within PATCHLEVEL
+   \item assessment of time uncertainty
+    \begin{itemize}
+     \item plots of release times
+     \item what lv/hour actually is
+     \item where uncertainty may come from
+     \item how to handle it
+    \end{itemize}
+  \end{itemize}
+ \item extracting a baseline/core -$>$ allnoconfig
+  \begin{itemize}
+   \item why this is conservative 
+   \item age in baseline vs age in total kernel
+   \item bug age in overall kernel
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Residual bugs - bottom up model}
+\begin{itemize}
+ \item looking at it from
+  \begin{itemize}
+   \item developers 
+   \item code 
+   \item process artifacts
+  \end{itemize}
+ \item individual commits and their properties
+  \begin{itemize}
+   \item CC/MCC
+   \item files changed, lines added/deleted
+   \item *-by "attributes"
+   \item age of patches
+   \item backports - breadth of patch deployment
+   \item dynamics of file-changes
+   \item dynamics of function changes
+   \item fixes and fix-fixes
+  \end{itemize}
+ \item some issues with merge commits (notably -rc)
+  \begin{itemize}
+   \item broken history due to rebasing -> daily fetch of -next
+   \item some merge commits actually push content (bad - but rare)
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\frame{
+\frametitle{Assurance Data - OSADL QA-Farm}
+
+\begin{center}
+\includegraphics[width=8cm]{share/images/rack2slot0.png}
+\end{center}
+
+Long term measurements under specified conditions - http://www.osadl.org/QA 
+
+}
+
+\section{Status}
+
+\frame{
+\frametitle{Project State}
+
+\begin{itemize}
+ \item Full partner contributions never materialized
+  \begin{itemize}
+   \item Effect: missing domain know-how
+   \item Effect: missing man-power
+  \end{itemize}
+ \item Reviewing partner with exceptions very limited
+  \begin{itemize}
+   \item Effect: limited reviews
+  \end{itemize}
+ \item Cause 
+  \begin{itemize}
+   \item In-house cultures do not really fit the FLOSS model
+   \item Unclear targets at the management level
+   \item Insufficient communication from our side
+  \end{itemize}
+\end{itemize}
+
+}
+
+\begin{frame}[fragile]
+\frametitle{Mitigations}
+
+\begin{itemize}
+ \item Develop stand alone Use-Case based on our know-how
+ \item Extend the project for 1 year to accomodate for delay
+ \item Increas the staff at OpenTech by two additinal full-time
+       technicians.
+ \item Disseminate technological information by seminar/workshops
+ \item Increase dissemination to broader community (conferences)
+ \item Coordinate hardware issues with Intel and Xilinx 
+  \begin{itemize}
+   \item (contact to Intel is established on a relative regular 
+         basis by now)
+   \item Communication with Xilinx is in an early phase.
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\frame{
+\frametitle{State of project planing}
+
+\begin{itemize}
+ \item Replaning is needed - pending:
+  \begin{itemize}
+   \item Hardware documentation/information/safety-manaual 
+         available)
+   \item Physical hardware (test-systems) available
+   \item Funding by partners confirmed
+   \item Seminar/workshops actually work (the first one did it 
+         seems)
+  \end{itemize}
+\pause
+ \item Rescheduling is needed:
+  \begin{itemize}
+   \item Use-Case development one main focus
+   \item Development of evidence data base (DLCDM, DB4SIL2)
+   \item Statistical modeling 
+   \item Rescheduling with CA for 2017 needed as soon as 
+         continuation is actually confirmed
+  \end{itemize}
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Current main Activities}
+
+\begin{itemize}
+ \item Finalize Use-Case documentation -$>$ PHA/HAZOP
+ \item TLCDM - DLC data mining
+ \item DB4SIL2 - halted until we get the actual hawrdware
+ \item QA-Farm - move a subset to a Cert-Farm
+ \item Consolidate/automate statistical approaches
+\end{itemize}
+
+ These activities are quite different than initially planed for
+ Opentech but they are well in line with the high-level 
+ SIL2LinuxMP DLC
+
+}                                                                               
+\frame{
+\frametitle{DLC/SLC overall flow}
+
+\begin{center}
+\includegraphics[width=5.3cm]{share/images/DLC_split2.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Big picture of DLC/SLC}
+
+\begin{center}
+\includegraphics[width=5.3cm]{share/images/big_picture.eps}
+\end{center}
+}
+
+\section{Conclusion}
+
+\begin{frame}
+\frametitle{Conclusion}
+\begin{itemize}
+ \item Most elements are there - selection and integration needed
+ \item Linux for Safety related systems at SC2/SIL2 we think is doable
+ \item The necessary tools can be provided as open-source set allowing a broad usage of processes, procedures and methods 
+\end{itemize}
+ 
+Nobody claims this will be simple - and it turned out to be harder
+to organize than anticipated - technically I think we are doing 
+quite well though.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{The Goal}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/sil2linux-bigpicture.png}
+\end{center}
+\begin{center}
+ \textbf{Thanks !}
+\end{center}
+\end{frame}
+
+\end{document}

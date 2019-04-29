@@ -1,0 +1,134 @@
+diff -rbBNu posixtestsuite/conformance/interfaces/dev_io_open/1-1.c posixtestsuite.org/conformance/interfaces/dev_io_open/1-1.c
+--- posixtestsuite/conformance/interfaces/dev_io_open/1-1.c	2016-02-08 14:02:06.266864893 +0100
++++ posixtestsuite.org/conformance/interfaces/dev_io_open/1-1.c	1970-01-01 01:00:00.000000000 +0100
+@@ -1,38 +0,0 @@
+-/*
+- * Copyright (c) 2016, OSADL. All rights reserved.
+- * Created by: Nicholas Mc Guire <der.herr@hofr.at> 
+- * This file is licensed under the GPL license.  For the full content
+- * of this license, see the COPYING file at the top level of this
+- * source tree.
+- *
+- * This test case shall return PASS on opening a file for each of the 
+- * modes being tested, and -1 otherwise.
+- */
+-
+-
+-
+-#include <stdio.h>
+-#include <sys/stat.h>
+-#include <sys/types.h>
+-#include <fcntl.h>
+-#include <unistd.h>
+-#include "posixtest.h"
+-#define PTS_FN "junk"
+-
+-
+-int main(void)
+-{
+-	int fd;
+-	
+-	fd = open(PTS_FN, O_CREAT);	
+-
+-	if (fd > -1) {
+-		puts("Test PASSED");
+-		close(fd);
+-		unlink(PTS_FN);
+-		return PTS_PASS;
+-	} else {
+-		puts("Test FAILED: not falid fd from open.");
+-		return PTS_FAIL;
+-	}
+-}
+diff -rbBNu posixtestsuite/conformance/interfaces/dev_io_open/1-2.c posixtestsuite.org/conformance/interfaces/dev_io_open/1-2.c
+--- posixtestsuite/conformance/interfaces/dev_io_open/1-2.c	2016-02-08 14:03:52.137870813 +0100
++++ posixtestsuite.org/conformance/interfaces/dev_io_open/1-2.c	1970-01-01 01:00:00.000000000 +0100
+@@ -1,44 +0,0 @@
+-/*
+- * Copyright (c) 2016, OSADL. All rights reserved.
+- * Created by: Nicholas Mc Guire <der.herr@hofr.at> 
+- * This file is licensed under the GPL license.  For the full content
+- * of this license, see the COPYING file at the top level of this
+- * source tree.
+- *
+- * This test case shall return PASS on opening a file that returns the
+- * lowest free filedescriptor available which should be 0 as stdin was 
+- * closed just before and returns FAIL otherwise.
+- */
+-
+-
+-
+-#include <stdio.h>
+-#include <sys/stat.h>
+-#include <sys/types.h>
+-#include <fcntl.h>
+-#include <unistd.h>
+-#include "posixtest.h"
+-#define PTS_FN "junk"
+-
+-
+-int main(void)
+-{
+-	int fd;
+-
+-	/* close the stdin filehandlers and call open
+-	 * this should return 0 as this is the lowest
+-	 * unused fd
+-	 */
+-	close(STDIN_FILENO);
+-	fd = open(PTS_FN, O_CREAT);	
+-
+-	if (fd == STDIN_FILENO) {
+-		puts("Test PASSED");
+-		close(fd);
+-		unlink(PTS_FN);
+-		return PTS_PASS;
+-	} else {
+-		puts("Test FAILED: no falid fd returned.");
+-		return PTS_FAIL;
+-	}
+-}
+diff -rbBNu posixtestsuite/conformance/interfaces/dev_io_open/assertions.xml posixtestsuite.org/conformance/interfaces/dev_io_open/assertions.xml
+--- posixtestsuite/conformance/interfaces/dev_io_open/assertions.xml	2016-02-08 14:01:44.584863681 +0100
++++ posixtestsuite.org/conformance/interfaces/dev_io_open/assertions.xml	1970-01-01 01:00:00.000000000 +0100
+@@ -1,9 +0,0 @@
+-<assertions>
+-	<assertion id="1" tag="ref:XSH7:http://pubs.opengroup.org/onlinepubs/9699919799/functions/open.html:23:28">
+-        The open() function shall establish the connection between a file
+-        and a file descriptor.  Otherwise shall return -1.
+-	</assertion>
+-	<assertion id="2" tag="ref:XSH7:http://pubs.opengroup.org/onlinepubs/9699919799/functions/open.html:30:32">
+-        open() shall return the lowest file descriptor not currently open for that process
+-	</assertion>
+-</assertions>
+diff -rbBNu posixtestsuite/conformance/interfaces/dev_io_open/coverage.txt posixtestsuite.org/conformance/interfaces/dev_io_open/coverage.txt
+--- posixtestsuite/conformance/interfaces/dev_io_open/coverage.txt	2016-02-08 12:55:37.842641876 +0100
++++ posixtestsuite.org/conformance/interfaces/dev_io_open/coverage.txt	1970-01-01 01:00:00.000000000 +0100
+@@ -1,5 +0,0 @@
+-This file defines the coverage for the open() function testing.
+-
+-Assertion	Status
+-1		YES
+-2		YES
+diff -rbBNu posixtestsuite/run_tests posixtestsuite.org/run_tests
+--- posixtestsuite/run_tests	2016-02-08 14:05:54.739877669 +0100
++++ posixtestsuite.org/run_tests	2016-02-08 12:54:13.242637145 +0100
+@@ -12,7 +12,7 @@
+ usage()
+ {
+     cat <<EOF 
+-Usage: $0 [AIO|MEM|MSG|SEM|SIG|THR|TMR|TPS|DEV]
++Usage: $0 [AIO|MEM|MSG|SEM|SIG|THR|TMR|TPS]
+ 
+ Build and run the tests for POSIX area specified by the 3 letter tag
+ in the POSIX spec
+@@ -64,9 +64,6 @@
+ 	runtests "$BASEDIR/m*map"
+ 	runtests "$BASEDIR/shm_*"
+ 	;;
+-  DEV) echo "Executing device I/O ests"
+-	runtests "$BASEDIR/dev_io_*"
+-	;;
+   *)	usage
+ 	exit 1
+ 	;;

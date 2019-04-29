@@ -1,0 +1,60 @@
+basis for Use-case - ISO 26262 10 SEooC
+
+Author: Nicholas Mc Guire
+Review: 
+Date: August 14 2015
+Expires: 000
+Keywords: Use-Case, SEooC
+Status: unreviewed initial draft
+Phase: requiremnts 
+Ref: ISO 26262 Part 10 Clause 10
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+Thie is a crude outline of what the Use-Case/DRM would need
+to contain so that it is a usable input to SIL2LinuxMP - for
+a tabulated list of needed inputs see: doc/review/2nd_Arch_Workshop/
+
+ * Well defined interfaces
+ * Bounded SC Level (or equivalent SIL/ASIL)
+ * Completeness with respect to subsystem needs
+   - all resources are known
+     o resources for defined actions
+     o resource boundaries (worst-case) assumptions known (atleast
+       qualitatively)
+   - Context is known
+     o complete context - all connected entities defined (abstract def)
+     o connectivity - all interdependencies known (functional - unintended
+       to be analyzed)
+   - DRMs (Design Reference Missions)
+     o typical time-lines of system (startup-init-run-shutdown etc.)
+       for different profiles/missions
+     o abstract DRMs usable for high-level hazard analysis (e.g. HAZOP)
+   - Control/Data Flow
+     o all high-level control/data flows known
+     o data dictionary at a qualitative level available
+   - High-level safety functional requirements knonw
+     o function specifications
+     o function constraints
+ * Hazard mitigations allocated
+   - What is detected where ? (external or internal component)
+     o end-to-end detections
+     o dedicated extenal/independent devices (e.g. WDT)
+     o level of indepdence (e.g. different core sufficient ?)
+   - Hazard mitigation/response allocated to HW/SW
+     o Software mitigation/response allocation Top-Half/Bottom-half (e.g.
+       WDT (TH) -$>$ high-resolution timers bottom-half)
+     o Independence assumptions
+     o CCF assumptions
+   - Monitoring needs
+ * Software Safety Requirements Specification
+   - Subset for safety functions
+   - API specification for non-interference analysis
+   - Monitoring needs (e.g. functional safety audit inputs)
+
+ Note also that Annex D of 61508-2/-3 is useful input to any Use-Case
+ definition as any Use-Case should serve as a realistic evaluation target
+ so that the element later can be readily deployed.
+
+

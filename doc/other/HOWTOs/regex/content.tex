@@ -1,0 +1,511 @@
+\section{Regular Expressions}
+\subsection{Overview}
+\begin{itemize}
+\item {\em REGular EXpressions (REGEX)} is a notation for specifying and 
+matching strings. A {\em string-matching pattern} tests whether a string contains
+a substring matched by a regular expression.
+
+\item Regex is widely used in many programs including:
+\begin{itemize}
+\item Unix shell command line utilities e.g. \texttt{grep(1)}, \texttt{find(1)}, \texttt{less(1)}, etc
+\item Unix Editors e.g. \texttt{vim(1)}, \texttt{sed(1)}, etc
+\item Major scripting languages e.g. \texttt{awk(1)}, \texttt{perl(1)}, \texttt{python(1)}, etc
+\end{itemize}
+
+While these facilities generally honor a common and standard subset of regular expression notation, a given tool may export its own specific commands/interfaces for specifying/performing string-matching operations. 
+
+In addition, some tools also provide extensions of their own to the common subset of regular expressions.
+
+\item Like an arithmetic expression, a regular expression is a 
+{\em basic expression}, or one created by applying {\em operators} to component expressions. Regular expressions also include special treatement for certain characters known as {\em metacharacters}.
+\end{itemize}
+\subsection{Metacharacters}
+\begin{itemize}
+\item The following are referred to as {\em metacharacters:}
+\begin{verbatim}
+\ ^ $ . [ ] | ( ) * + ?
+\end{verbatim}
+and carry special meanings in a regular expression. 
+\item A regular expression consisting of a single non-metacharacter matches
+itself
+\item To {\em quote} a metacharacter in a regular expression, i.e. to 
+preserve its literal meaning, it is preceded by a single backslash, i.e.
+$\backslash$. Therefore, $\backslash$\$ matches the character \$.
+\end{itemize}
+
+\subsection{Basic Expressions}
+A string-matching pattern can consist of a single basic expression. 
+\subsubsection{Summary of Basic Expressions}
+The following table is a summary of basic expressions.
+\begin{center}
+\begin{tabular}{c|p{5in}}
+\hline
+\hline
+\multicolumn{1}{l|}{EXPRESSION} & 
+\multicolumn{1}{|c}{MATCHES} \\
+\hline
+\tt{$c$} & the non-metacharacter $c$ (which matches itself)\\
+\tt{$\backslash{}c$} & a {\em quoted} metacharacter, e.g. $\backslash$\$, that matches the metacharacter \texttt{$c$} literally. \\
+\tt{$\backslash$<} & matches empty string at the beginning of a {\em word}\\
+\tt{$\backslash$>} & matches emppty string at the end of a {\em word} \\
+\tt{\^{}} & matches empty string at the beginning of a {\em line} \\
+\tt{\$} & matches an empty string at the end of a {\em line} \\
+. & any single character \\
+\tt{$\left[c_1c_2\ldots{}\right]$} & A character class; Any character in $c_1c_2\ldots$ \\
+\tt{$\left[^\wedge{}c_1c_2\ldots{}\right]$} & A complemented character class; Any character not in $c_1c_2\ldots$\\
+\tt{$\left[c_1-c_2\right]$} & An abbreviated character class; Any character in the range beginning with $c_1$ and ending with $c_2$ \\
+\tt{$\left[^\wedge{}c_1-c_2\right]$} & An abbreviated and complemented character class; Any character not in the range $c_1$ to $c_2$ \\
+\hline
+	\end{tabular}
+\end{center}
+
+\subsubsection{Word Anchoring}
+{\large Examples}
+{\small
+\begin{code}
+$ echo '123' | sed s/'\<123\>'//  # match
+
+$ echo ' 123' | sed s/'\<123\>'// # match
+
+$ echo '1234' | sed s/'\<123\>'// # no match
+1234
+
+$ echo '12' | sed s/'\<123\>'//   # no match
+12
+
+$ echo '123' | awk ' /\<12\>/'    # no match
+
+$ echo '123' | awk ' /\<123\>/'   # match
+123
+\end{code}
+}
+
+\subsubsection{Matching lines}
+A few examples:
+\begin{itemize}
+\item \^{}{\tt$c$}  matches a {\tt$c$} at the {\em beginning of a line} 
+{\small
+\begin{code}
+> echo 123 | grep ^1  ## match
+123
+
+> echo ' 123' | grep ^1  ## no match 
+\end{code}
+}
+\item \texttt{$c\$$}  matches a \texttt{$c$} at the {\em end of a line}
+{\small
+\begin{code}
+> echo 123 | awk ' /3$/ {print}' ## match
+123
+
+> echo '123 ' | awk ' /3$/ {print}' ## no match
+\end{code}
+}
+\item \^{}\texttt{$c$\$}  matches the {\em line} consisting of the single character \texttt{$c$}
+{\small
+\begin{code}
+$ echo '123' | grep ^1$   ## no match
+
+$ echo '1' | grep ^1$     ## match
+1
+
+$ echo '1' | grep ^4$     ## no match 
+\end{code}
+}
+\item \^{}\texttt{.\$}   matches any {\em line} containing exactly one character 
+{\small
+\begin{code}
+$ echo '123' | grep ^.$
+
+$ echo '1' | grep ^.$
+1
+\end{code}
+}
+\item \^{}...\texttt{\$}  matches any {\em line} containing exactly three characters 
+{\small
+\begin{code}
+$ echo '123' | awk ' /^...$/'  ## match
+123
+
+$ echo ' 123' | awk ' /^...$/' ## no match
+\end{code}
+}
+\item ...  matches any three consecutive characters 
+\item \texttt{$\backslash$.\$} matches a period at the end of a string
+\end{itemize}
+
+\subsubsection{Character Classes}
+A group of chars enclosed in square brackets that matches any one of the enclosed characters e.g:
+\texttt{[AEIOU]} matches any of the chars \texttt{A, E, I, O} and \texttt{U}.
+
+	\subsubsection*{Ranges}
+	\begin{tabular}{p{.8in}l}
+		\tt{[0-9]} & matches any digit \\
+	\end{tabular}\\
+	\begin{tabular}{p{.8in}l}
+		\tt{[a-z]} & matches any lower case letter \\
+	\end{tabular}\\
+	\begin{tabular}{p{.8in}l}
+		\tt{[a-zA-Z][0-9]} & matches any letter followed by digit \\
+	\end{tabular}\\
+	\begin{tabular}{p{.8in}l}
+		\tt{[A-Za-z-]+} & matches words that include hyphens \\
+	\end{tabular}
+
+	Without both a left and a right operand, a hypen in a character classs
+	denotes itself, so the character classes {\tt [+-]} and {\tt [-+]} match either 
+	a + or a -.
+
+
+	\subsubsection*{Complemented Character Class}
+	\begin{tabular}{ll}
+		\tt{\^{}[ABC]} & matches an A, B, or C at the beginning of a string \\
+		\tt{\^{}[\^{}ABC]} & matches any character at the beginning of a string except A, B, or C \\
+
+		\tt{[\^{}ABC]} & matches any character other than A, B, or C \\
+
+		\tt{\^{}[\^{}a-z]\$} & matches any single-character string, except a lower-case letter. \\
+	\end{tabular}
+\subsubsection*{Special Characters}
+Inside a character class, all characters (including metacharacters) retain their literal meaning \emph{except} for:
+\begin{itemize}
+\item the literal character, \texttt{$\backslash$} 
+\item caret, \texttt{\^{}}, at the beginning
+\item hyphen, \texttt{-}, between two characters.
+\end{itemize}
+ Thus while a simple \texttt{[.]} matches a literal period, the following
+sequence is necessary to  
+{\tt \^{}[\^{}\^{}]} match any character except a caret at the beginning
+				 of a line.
+
+\subsection{Operators}
+Operators combine regular expressions into larger ones. 
+Parenthesis are used in extended regular expressions to specify how 
+components are grouped.
+\subsubsection{Summary of Regex operators}
+The following is a 
+	summary of standard regex operators: 
+	\begin{center}
+	\begin{tabular}{l|c|p{4in}}
+	\hline
+	\multicolumn{1}{c|}{OPERATOR} &
+	\multicolumn{1}{l|}{EXPRESSION} & 
+	\multicolumn{1}{|c}{MATCHES} \\
+	\hline
+	\hline
+	Alternation &
+	\tt{$r_1|r_2$} & any string matched by $r_1$ or $r_2$ \\
+		Concatenation &
+	\tt{$(r_1)(r_2)$} & any string $xy$ where $r_1$ matches $x$ and $r_2$ matches $y$ Note that there is blank between the operands. \\
+		& & $\ \ \ \ $parentheses not used in basic/traditional regex \\
+		Closure &
+	\tt{$(r)*$} & matches any string consisting of zero or more consecutive substrings matched by $r$ \\
+			&
+		& $\ \ \ \ $ parentheses not used in basic/traditional regex \\
+		Positive closure &
+	\tt{$(r)+$} & matches any string consisting of one or more consecutive substrings matched by $r$ \\
+			&
+		& $\ \ \ \ $ parentheses not used in basic/traditional regex \\
+		Parenthesis	&
+	\tt{$(r)?$} & matches the null string or any string matched by $r$ \\
+		\hline
+	\end{tabular}
+	\end{center}
+
+{\large Examples:}
+
+\begin{tabular}{ll}
+\texttt{B*} & matches the null string or \texttt{B} or \texttt{BB}, and so on \\
+\texttt{AB*C} & matches \texttt{AC} or \texttt{ABC} or \texttt{ABBC}, and so on \\
+\texttt{AB+C} & matches \texttt{ABC} or \texttt{ABBC} or \texttt{ABBBBC}, and so on\\
+\texttt{AB?C} & matches \texttt{AC} or \texttt{ABC} \\
+{\tt [A-Z]+} & matches any string of one or more upper-case letters\\
+\texttt{(AB)+C} & matches \texttt{ABC}, \texttt{ABABC}, \texttt{ABABABC}, and so on \\
+\end{tabular}
+
+\subsubsection{Operator Precedence}
+
+Operator precedence from lowest to highest:
+\begin{itemize}
+\item alternation operator, {\tt |}
+\item concatenation
+\item repetition operators, {\tt *, +, ?}
+\end{itemize}
+
+Nevertheless, it remains advisable to use parenthesis to explicitly 
+specify order of regex operations.
+
+\subsection{Recipies for String-Matching Patterns}
+\begin{description}
+\item {\tt \^{}[0-9]+\$}\\
+		matches any input line that consists of only digits
+\item {\tt \^{}[0-9][0-9][0-9]\$} \\
+		matches an input line consisting of  exactly three digits
+\item {\tt \^{}($\backslash$+|-)?[0-9]+$\backslash$.?[0-9]*\$}\\
+		a decimal number with an optional sign and optional fraction
+\item {\tt \^{}[+-]?[0-9]+[.]?[0-9]*\$}\\		
+		also a decimal number with an optional sign and optional fraction
+\item {\tt \^{}[+-]?[0-9]+[.]?[0-9]*|[.][0-9]+)(eE][+-]?[0-9]+)?\$}\\
+		a floating point number with optional sign and optional exponent
+\item {\tt \^{}[A-Za-z][A-Za-z0-9]*\$} \\
+		a letter followed by any letters or digits (e.g. awk variable name)
+\item {\tt \^{}[A-Za-z][0-9]?\$}\\
+		also a letter or a letter followed by a digit.
+\end{description}
+
+Note that since \texttt{+} and \texttt{.} are metacharacters, they have to be
+preceeded by backslashes in the third example to match literal 
+occurrences. Since these backslashes are not needed within character classes, the fourth example shows an alternative way to describe the same numbers.
+
+
+\subsection{Basic/Traditional Regex vs. Extended Regex} 
+
+See \texttt{regex(7)}
+
+
+\section{AWK Regex}
+
+\textbf{\em Source:} \emph{The AWK Programming Language}, Alfred V. Aho, Brian W. Kernighan and Peter J. Weinberger, 1988, Addison-Wesley Publishing Company (ISBN 0-201-07981-X).
+
+\subsection*{String-Matching Patterns}
+	\begin{itemize}
+	\item The simplest regular expression is a string of letters and numbers,
+	like \texttt{Asia} that matches itself. To turn a regular expression into
+		a string-matching pattern, enclose it in slashes:
+	\begin{verbatim}
+	/Asia/
+	\end{verbatim}
+	which matches \texttt{Asia}, \texttt{Asian}, \texttt{Pan-Asiatic}, etc. 
+		
+	\item Note	that blanks are {\em significant} within regular expressions e.g.
+	\texttt{/ Asia /} matches only when \texttt{Asia} is sorrounded by blanks.
+\item AWK constructs are generally of the form:
+\begin{verbatim}
+	pattern { action } 
+\end{verbatim}
+for example,
+\begin{verbatim}
+	/regex/ { statement }
+\end{verbatim}
+{\small
+\begin{flushright}
+\begin{minipage}{5in}
+\textbf{NOTE: Other Awk "pattern-action" constructs exist:}
+\begin{itemize}
+\item \texttt{expression { statements }} e.g.
+\begin{verbatim}
+  $1 != 5 { print $0 }
+\end{verbatim}
+
+\item \texttt{compound pattern { satements }} e.g.
+\begin{verbatim}
+	 $1 != "red" && $4 <= 6 { printf "color: %s, amount: %d\n", $1, $4 }
+\end{verbatim}
+
+\item \texttt{pattern1, pattern2 { statements }}
+\item \texttt{BEGIN { statements }}, \texttt{END { statements }}
+\end{itemize}
+\end{minipage}
+\end{flushright}
+}
+\item AWK extends basic regex support with certain character sequences called {\em escape sequences} which have special meaning only within an AWK program.
+{\small
+\begin{center}
+\begin{tabular}{cl}
+\hline
+\hline
+SEQUENCE &
+\multicolumn{1}{c}{MEANING} \\
+\hline
+$\backslash$b &
+backspace \\
+$\backslash$f &
+formfeed \\
+$\backslash$n &
+newline (line feed) \\
+$\backslash$r &
+carriage return \\
+$\backslash$t &
+tab \\
+$\backslash$ddd &
+octal value ddd, where ddd is 1 to 3 digits between 0 and 7 \\
+$\backslash$c &
+any other character c literally (e.g., $\backslash{}\backslash$ for backslash, $\backslash$" for ") \\
+\hline
+\end{tabular}
+\end{center}
+}
+For example, the \texttt{$\backslash$007} character sequence of octal values represents the ASCII bell character. The $\backslash$/ represents a slash.
+\end{itemize}
+\subsection*{Regex Matching operators}
+\begin{enumerate}
+\item \texttt{/regexpr/}\\
+		Matches when the current input line contains a substring matched by
+\texttt{regexpr} e.g.
+\begin{code}
+$ readelf -s a.out | awk '/13/ { print $0 }'
+\end{code}
+\item {\tt expression $\sim$ /regexpr/}\\
+		Matches if the string value of \texttt{expression} contains a substring matched by \texttt{regexpr}.
+\begin{code}
+$ readelf -s a.out | awk '$7 ~ /13/ { print $0 }'
+\end{code}
+\item {\tt expression !$\sim$ /regexpr/}\\
+		Matches if the string value of \texttt{expression} does not contain a substring matched by \texttt{regexpr}
+\begin{code}
+$ readelf -s a.out | awk '$7 !~ /13/ { print $0 }'
+\end{code}
+\end{enumerate}
+Generally, the left operand of a matching operator is often a field i.e.
+\texttt{\$N} {\em where N is 0, 1, ...}
+
+\textbf{NOTE:}
+\begin{itemize}
+\item Any expression may be used in place of \texttt{/regexpr/} in the context of the matching operators: $\sim$ and !$\sim$.
+
+\item The string-matching pattern \texttt{/Asia/} is shorthand for {\tt \$0 $\sim$ /Asia/}
+\end{itemize}
+
+\section{GREP Regex}
+
+Source: \texttt{grep(1)}:
+\begin{verbatim}
+		 grep understands three different versions of regular expression syntax:
+		 "basic" (BRE), "extended" (ERE) and "perl" (PRCE). In  GNU grep,  there
+		 is  no difference in available functionality between basic and extended
+		 syntaxes.  In other implementations, basic regular expressions are less
+		 powerful.   The  following  description  applies  to  extended  regular
+		 expressions; differences for basic regular expressions  are  summarized
+		 afterwards.   Perl  regular  expressions give additional functionality,
+		 and are documented in pcresyntax(3) and pcrepattern(3), but may not  be
+		 available on every system.
+
+		 The  fundamental building blocks are the regular expressions that match
+		 a single character.  Most characters, including all letters and digits,
+		 are regular expressions that match themselves.  Any meta-character with
+		 special meaning may be quoted by preceding it with a backslash.
+
+		 The period . matches any single character.
+
+ Character Classes and Bracket Expressions
+		 A bracket expression is a list of characters enclosed by [ and  ].   It
+		 matches  any  single  character in that list; if the first character of
+		 the list is the caret ^ then it matches any character not in the  list.
+		 For  example,  the  regular  expression [0123456789] matches any single
+		 digit.
+
+		 Within a  bracket  expression,  a  range  expression  consists  of  two
+		 characters separated by a hyphen.  It matches any single character that
+		 sorts  between  the  two  characters,  inclusive,  using  the  locale's
+		 collating  sequence  and  character set.  For example, in the default C
+		 locale, [a-d] is equivalent to [abcd].  Many locales sort characters in
+		 dictionary   order,  and  in  these  locales  [a-d]  is  typically  not
+		 equivalent to [abcd]; it might be equivalent to [aBbCcDd], for example.
+		 To  obtain  the  traditional interpretation of bracket expressions, you
+		 can use the C locale by setting the LC_ALL environment variable to  the
+		 value C.
+
+		 Finally,  certain  named  classes  of  characters are predefined within
+		 bracket expressions, as follows.  Their names are self explanatory, and
+		 they   are   [:alnum:],  [:alpha:],  [:cntrl:],  [:digit:],  [:graph:],
+		 [:lower:], [:print:], [:punct:], [:space:], [:upper:], and  [:xdigit:].
+		 For  example,  [[:alnum:]]  means  the  character  class of numbers and
+		 letters in the current locale. In the C locale and ASCII character  set
+		 encoding,  this is the same as [0-9A-Za-z].  (Note that the brackets in
+		 these class names are part of the symbolic names, and must be  included
+		 in  addition  to the brackets delimiting the bracket expression.)  Most
+		 meta-characters lose their special meaning inside bracket  expressions.
+		 To  include  a  literal  ]  place  it first in the list.  Similarly, to
+		 include a literal ^ place it anywhere but first.  Finally, to include a
+		 literal - place it last.
+
+ Anchoring
+		 The caret ^ and the dollar sign $ are meta-characters that respectively
+		 match the empty string at the beginning and end of a line.
+
+ The Backslash Character and Special Expressions
+		 The symbols \< and \>  respectively  match  the  empty  string  at  the
+		 beginning and end of a word.  The symbol \b matches the empty string at
+		 the edge of a word, and \B matches the empty string provided  it's  not
+		 at  the edge of a word.  The symbol \w is a synonym for [[:alnum:]] and
+		 \W is a synonym for [^[:alnum:]].
+
+ Repetition
+		 A regular expression may be  followed  by  one  of  several  repetition
+		 operators:
+		 ?      The preceding item is optional and matched at most once.
+		 *      The preceding item will be matched zero or more times.
+		 +      The preceding item will be matched one or more times.
+		 {n}    The preceding item is matched exactly n times.
+		 {n,}   The preceding item is matched n or more times.
+		 {n,m}  The  preceding  item  is  matched at least n times, but not more
+						than m times.
+
+ Concatenation
+		 Two regular expressions may  be  concatenated;  the  resulting  regular
+		 expression  matches  any  string formed by concatenating two substrings
+		 that respectively match the concatenated expressions.
+
+ Alternation
+		 Two regular expressions may be joined by  the  infix  operator  |;  the
+		 resulting   regular  expression  matches  any  string  matching  either
+		 alternate expression.
+
+ Precedence
+		 Repetition takes precedence over concatenation,  which  in  turn  takes
+		 precedence  over  alternation.   A  whole expression may be enclosed in
+		 parentheses  to  override   these   precedence   rules   and   form   a
+		 subexpression.
+
+ Back References and Subexpressions
+		 The back-reference \n, where n is a single digit, matches the substring
+		 previously matched  by  the  nth  parenthesized  subexpression  of  the
+		 regular expression.
+
+ Basic vs Extended Regular Expressions
+		 In  basic  regular expressions the meta-characters ?, +, {, |, (, and )
+		 lose their special meaning; instead use the  backslashed  versions  \?,
+		 \+, \{, \|, \(, and \).
+
+		 Traditional  egrep did not support the { meta-character, and some egrep
+		 implementations support \{ instead, so portable scripts should avoid  {
+		 in grep -E patterns and should use [{] to match a literal {.
+
+		 GNU grep -E attempts to support traditional usage by assuming that { is
+		 not  special  if  it  would  be  the  start  of  an  invalid   interval
+		 specification.   For example, the command grep -E '{1' searches for the
+		 two-character string {1 instead of reporting  a  syntax  error  in  the
+		 regular  expression.  POSIX.2 allows this behavior as an extension, but
+		 portable scripts should avoid it.
+\end{verbatim}
+\subsection*{Examples:}
+\subsubsection*{Extended regex and metacharacters}
+\begin{verbatim}
+linux$ cat Makefile | egrep ^q.*[\)]$
+quiet_cmd_rmdirs = $(if $(wildcard $(rm-dirs)),CLEAN   $(wildcard $(rm-dirs)))
+quiet_cmd_rmfiles = $(if $(wildcard $(rm-files)),CLEAN   $(wildcard $(rm-files)))
+quiet_cmd_depmod = DEPMOD  $(KERNELRELEASE)
+\end{verbatim}
+
+\subsubsection*{Anchoring a line}
+
+\begin{verbatim}
+linux$ cat Makefile | egrep ^c.*j$
+clean := -f $(if $(KBUILD_SRC),$(srctree)/)scripts/Makefile.clean obj
+\end{verbatim}
+
+\subsubsection*{Anchoring a word}
+\begin{verbatim}
+linux$ cat Makefile | egrep '\<dependency\>'
+# their own directory. If in some directory we have a dependency on
+# Listed in dependency order
+  $(cmd_files): ;	# Do not try to update included dependency files
+\end{verbatim}
+
+\section{VIM Regex}
+
+\section{SED Regex}
+
+\section{Python Regex}
+
+See {\tt src/tools/python/docs/regex/python\_regex/regex-python.pdf}

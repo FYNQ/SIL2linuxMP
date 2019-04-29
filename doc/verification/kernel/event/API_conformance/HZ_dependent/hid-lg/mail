@@ -1,0 +1,15 @@
+
+script: check_HZ_dependent.cocci
+
+config: x86_64_defconfig (implies CONFIG_HID_LOGITECH=y)
+
+file:
+ 0001-HID-make-timeout-HZ-independent.patch
+
+mail: HID:
+ --to="Jiri Kosina <jkosina@suse.cz>" --cc="linux-input@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 2 2015
+
+findings: none

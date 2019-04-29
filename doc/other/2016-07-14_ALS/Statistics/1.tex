@@ -1,0 +1,573 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+ pdftitle={Statistical Qualification},
+ pdfauthor={Nicholas Mc Guire},%
+ pdfsubject={SIL2LinuxMP},%
+ pdfkeywords={FLOSS, Safety, Statistics}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Discussion of Statistical Methods for SIL2LinuxMP}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+ \item Introdution
+ \item Overall approach to quantification
+ \item Short overview of Linux kernel DLC
+ \item Sttaistical process assessment
+ \item Estimating bugs
+ \item Analyzing exposure and coupling issues
+ \item Handling Severity
+ \item Conclusions
+\end{itemize}
+}
+
+\section{Overall approach}
+
+\frame{
+\frametitle{SIL2LinuxMP Context}
+
+\begin{center}
+ \includegraphics[width=6cm]{share/images/context.png}
+\end{center}
+
+\begin{itemize}
+ \item Generic qualification approach for multicore systems
+ \item Suitable for up to SIL2 (IEC 61508 Ed 2)
+\end{itemize}
+}
+
+\frame{
+\frametitle{Specific context - Arch 4}
+
+\begin{center}
+\includegraphics[width=5.0cm]{share/images/arch4.png}
+\end{center}
+\pause
+\begin{center}
+\includegraphics[width=5.0cm]{share/images/arch4_div_hard.png}
+\end{center}
+}
+
+\frame{
+\frametitle{DLC Adjusted for software selection}
+
+\begin{center}
+\includegraphics[width=5.2cm]{images/61508_3_figure6.png} 
+\pause
+\includegraphics[width=5.2cm]{images/DLC_split2.png} 
+\end{center}
+
+}
+
+
+\frame{
+\frametitle{Big picture of DLC/SLC}
+
+\begin{center}
+\includegraphics[width=5.3cm]{images/big_picture.eps} 
+\end{center}
+}
+ 
+\section{Kernel DLC}
+
+\section{Process Assessment}
+\begin{frame}[fragile]
+\frametitle{-next/-linus 2nd/3ed stage}
+
+\begin{itemize}
+ \item Daily integration (...well 5 times a week on average)
+ \item integration relative to linus tree
+{\tiny
+\begin{verbatim}
+   Non-merge commits (relative to Linus' tree): 1899
+    1637 files changed, 67661 insertions(+), 46594 deletions(-)
+\end{verbatim}}
+ \item Merges 232 trees (incl Linus' and 35 trees pending for Linus)
+ \item Build-log available at http://kisskb.ellerman.id.au/linux-next
+ \item Daily report on 
+  \begin{itemize}
+   \item added/dropped trees
+   \item new conflicts
+   \item new build failures 
+   \item any fixups inserted
+  \end{itemize}
+\end{itemize}
+
+Statistics: http://neuling.org/linux-next-size.html
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{adding trees to -next}
+{\tiny
+\begin{verbatim}
+   Thanks for adding your subsystem tree as a participant of linux-next.
+
+   As you may know, this is not a judgment of your code.  The purpose of
+   linux-next is for integration testing and to lower the impact of
+   conflicts between subsystems in the next merge window.
+   
+   You will need to ensure that the patches/commits in your tree/series
+   have been:
+     * submitted under GPL v2 (or later) and include the Contributor's
+       Signed-off-by,
+     * posted to the relevant mailing list,
+     * reviewed by you (or another maintainer of your subsystem tree),
+     * successfully unit tested, and
+     * destined for the current or next Linux merge window.
+
+   Basically, this should be just what you would send to Linus (or ask
+   him to fetch).  It is allowed to be rebased if you deem it necessary.
+   --
+   Cheers,
+   Stephen Rothwell
+   sfr@canb.auug.org.au
+\end{verbatim}}
+
+No exceptions - Greg KH asks for a tree to be added - this message goes out
+!
+
+\end{frame}
+
+\frame{
+\frametitle{Linux -next dynamics}
+
+\begin{center}
+\includegraphics[width=9.2cm]{lines_added_removed_next.png}
+\end{center}
+
+while(1) { Integrate -$>$ Consolidate }
+}
+
+\frame{
+\frametitle{Usage of linux-next}
+
+\begin{itemize}
+ \item A large part of patches is against linux-next
+ \item It is for integration - so it does not necessarily retain a seerate
+       history
+ \item Coordination of subsystem happens a lot in linux-next, asynchronous
+       development can break things - linux-next is where it should break
+ \item 0-day-build and arm-buildbot use linux-next for extended
+       build-testing and boot-testing
+ \item linux-next is a main input to the commit-window and has significantly
+       lowered the conflict rate and conflict induced bugs (hot-fixes tend to be
+       more buggy than continuous cleanup and polishing)
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{Linux -next merge conflicts}
+
+\begin{center}
+\includegraphics[width=9.2cm]{next_conflicts.png}
+\end{center}
+
+Note that it does hot hit 0 as Steven Rothwel carries some fixups in -next to
+resolve these issues.
+}
+
+\begin{frame}[fragile]
+\frametitle{Merge conflicts as 1st dependency indicator}
+
+Conclicts in -next during March and April 2016 cumulative
+{\tiny
+\begin{verbatim}
+       1 aio/vfs                  |  1 rdma/Linus
+       1 akpm-current/drm         |  1 rdma/crypto
+       1 akpm-current/gpio        |  1 rdma/net-next
+       1 akpm-current/powerpc     |  1 samsung-krzk/arm-soc
+       1 akpm-current/tile        |  1 samsung-krzk/omap
+       1 akpm/tip                 |  1 staging/staging
+       1 block/Linus              |  1 staging/staging.current
+       1 btrfs-kdave/Linus        |  1 staging/v4l-dvb
+       1 ceph/Linus               |  1 staging/watchdog
+       1 clk tree/arm-soc         |  1 tip/arm64
+       1 crypto/net-next          |  1 tip/drm
+       1 current,staging/Linus    |  1 tip/mips
+       1 drm-misc/drm-intel       |  1 usb-gadget/usb-gadget-fixes
+       1 drm/Linus                |  1 usb/tip
+       1 dt-rh/tegra              |  1 vfs/Linus
+       1 ext4/Linus               |  1 watchdog/arm-soc
+       1 gpio/mfd                 |  1 xen-tip/arm64
+       1 gpio/tip                 |  1 xen-tip/tip
+       1 keys/crypto              |  1 xfs/ext4
+       1 kvm-ppc-paulus/kvm-arm   |  2 akpm-current/tip  <--
+       1 leds/nand                |  2 drm-misc/Linus    <--
+       1 livepatching/Linus       |  2 overlayfs/ext4    <----  !! 
+       1 mvebu/arm-soc            |  3 arm64/Linus       <--
+       1 net-next/Linus           |  3 tip/pm            <--
+       1 pm/renesas               |  5 net-next/net      
+       1 rcu/Linus                | 
+\end{verbatim}}
+
+\end{frame}
+
+\frame{
+\frametitle{Linux -linus consolidation}
+
+\begin{center}
+\includegraphics[width=9.2cm]{lines_added_removed_linus.png}
+\end{center}
+}
+
+\section{Estimating bugs}
+
+\frame{
+\frametitle{v4.5...v4.4.7 bug-commit age - manual analysis}
+\begin{center}
+\includegraphics[width=7.2cm]{kernel_bug_age_histogram.png}
+\end{center}
+}
+
+\frame{
+\frametitle{v4.5...v4.4.7 files added - manual}
+\begin{center}
+\includegraphics[width=5.2cm]{kernel_4_5_bug_source_lines_added_hist.png}
+\pause
+\includegraphics[width=5.2cm]{kernel_4_5_bug_source_lines_added_hist_part.png}
+\end{center}
+}
+
+\begin{frame}[fragile]
+\frametitle{Manual bug analysis process}
+
+\begin{itemize}
+ \item -stable changes are bug-fixes only -$>$ use that as first source
+ \item Generate overview {\tt git diff --stat --stat-width=120 v4.5.1...v4.5.2}
+ \item Identify relevant subsystems $<$- SIL2LinuxMP reference systems
+ \item For each subsystem -$>$ {\tt git diff --stat v4.X.Y...v4.X.Y+1 subsystem}
+ \item For each subsytem bug -$>$ {\tt git log -p v4.X.Y...v4.X.Y+1 file}
+       analyze each bug -$>$ fill in bug template
+ \item Extract suspected response parameters of interest over explanatory
+       parameter(s)
+ \item Determine suitable regression model
+ \item Analyze regression model -$>$ significance, explanatory power,
+       homosedasticiy, etc.
+ \item Automate and run over full kernel
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Overview example}
+{\tiny
+\begin{verbatim}
+  Statistic analysis of kernel devlopemnt 4.5.1 to 4.5.2
+    git diff --stat --stat-width=120 v4.5.1...v4.5.2 | cut -f 1 -d "/" \
+      | grep -v -e Makefile | sort | uniq -c | sort -n
+      1  147 files changed, 1259 insertions(+), 557 deletions(-)
+      1  crypto
+      1  kernel
+      1  mm
+      2  Documentation
+      5  sound
+      9  include
+     12  fs
+     23  arch
+     24  net
+     68  drivers
+\end{verbatim}}
+
+Analyze kernel,mm,include,fs,arch,net and drivers selectively
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Overview of fs - example}
+{\tiny
+\begin{verbatim}
+ fs/btrfs/file.c       |   2 +-
+ fs/btrfs/tree-log.c   | 137 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ fs/dcache.c           |   5 ++-
+ fs/ext4/crypto.c      |  12 ++++--
+ fs/ext4/ext4.h        |  23 +++++++++++
+ fs/ext4/file.c        |  12 ++++--
+ fs/ext4/move_extent.c |  11 +++++-
+ fs/ext4/super.c       |  47 ++++++++++++++++------
+ fs/nfs/dir.c          |   6 +--
+ fs/nfs/inode.c        |   2 +-
+ fs/nfs/nfs4file.c     |   4 +-
+ fs/overlayfs/super.c  |  33 ++++++++++++++++
+ 12 files changed, 263 insertions(+), 31 deletions(-)
+\end{verbatim}}
+
+dcache is generic, ext4 and overlayfs on the wishlist -$>$ descope brtfs and nfs
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Document selection and descoping}
+{\tiny
+\begin{verbatim}
+    git diff --stat v4.5.1...v4.5.2 fs
+    12 files changed, 263 insertions(+), 31 deletions(-)
+    -> only dcache,ext4 relevant, overlayfs under consideration
+      fs/dcache.c           |    5 +++-
+      fs/ext4/crypto.c      |   12 +++++---
+      fs/ext4/ext4.h        |   23 ++++++++++++++
+      fs/ext4/file.c        |   12 +++++---
+      fs/ext4/move_extent.c |   11 +++++--
+      fs/ext4/super.c       |   47 +++++++++++++++++++++--------
+      fs/overlayfs/super.c  |   33 ++++++++++++++++++++
+\end{verbatim}}
+
+The key point being that we are constraining our efforts at virtually every
+step we take, so we have to record these constraints so that any re-use can
+actually poin-point such limitations and re-open cases as need be. The
+format is really something we are still working on though...
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Teplate and eample}
+{\tiny
+\begin{verbatim}
+ git log -p vX...vX+1 file| git log -p v4.5.2...v4.5.3 kernel/events/core.c
+  1)                      |  1) perf/core: Fix time tracking bug with multiplexing
+  Commit:                 |  Commit: 1f861d0348fd
+  Date:                   |  Date: Mar 29 2016/1462398554
+  Stat:                   |  Stat: 1 file changed, 12 insertions(+), 2 deletions(-)
+  Source:                 |  Source: Patchwork
+  Consequence:            |  Consequence: wrong perf counts 
+  Severity:               |  Severity: minor
+  Safety-related:         |  Safety-related: No (only would affect perf)
+  Note:                   |  Note: could test-data but the error is visible reporting <not counted>
+  Testcase:               |  Testcase: yes - perf see commit note
+  Root-Cause:             |  Root-Cause: incorrect treatment of corner case time value of 0
+  Reported:               |  Reported: LKML only 
+  Reported by:            |  Reported by: Stephane Eranian <eranian@google.com>
+  Introduced:             |  Introduced: 3cbaa5906967 ("perf: Fix ctx time tracking by introducing EVENT
+        Date:             |        Date: Feb 24 2016/1456386154
+        Stat:             |        Stat: 1 file changed, 30 insertions(+), 12 deletions(-)
+        From:             |        From: v4.5-rc6~1^2~4
+        Offset:           |        Offset: 4
+        Age:              |        Age: 6012400s/69days
+        Rank:             |        Rank: TODO
+        Note:             |        Note self fix
+  Action:                 |  Action: 
+\end{verbatim}}
+\end{frame}
+
+\frame{
+\frametitle{Bug introduction time (Fixes: tag)}
+
+\begin{center}
+\includegraphics[width=5.2cm]{kernel_bug_survival_time_in_days_4_4_scatterplot.png}
+\pause
+\includegraphics[width=5.2cm]{kernel_bug_survival_time_in_days_4_4_scatterplot_nooutliers2.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of bug survival in v4.4...v4.4.13}
+
+\begin{center}
+\includegraphics[width=7.2cm]{kernel_bug_age_4_4_density.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of lines-addded in bug-commits v4.4...v4.4.13}
+
+\begin{center}
+\includegraphics[width=5.2cm]{kernel_bug_commit_lines_added_4_4_density.png}
+\pause
+\includegraphics[width=5.2cm]{kernel_bug_commit_lines_added_4_4_density_1_1000.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Development of bugs over SUBLEVELS}
+
+\begin{center}
+\includegraphics[width=5.2cm]{kernel_bugs_vs_sublevel_3_14_poison_fitted.png}
+\pause
+\includegraphics[width=5.2cm]{kernel_bugs_vs_sublevel_4_4_poison_fitted.png}
+\end{center}
+
+}
+
+\begin{frame}[fragile]
+\frametitle{v4.4.13 -stable release}
+
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{1,1cm}|p{1,2cm}|p{1,2cm}|p{1.2cm}|p{2.8cm}|}
+\hline subsys &fix-commits 1643 & with Fixes: 589 (35.8\%) & rel Fixes: & i7 min config LoC \\
+\hline kernel   & 3.89\%  &  4.75\%  &   43.7\%  &  60774  (37.9\%) \\
+\hline mm       & 1.82\%  &  2.17\%  &   53.3\%  &  33594  (47.4\%) \\
+\hline block    & 0.36\%  &  0.84\%  &   83.3\%! &  15749  (63.6\%) \\
+\hline fs       & 8.76\%  &  4.92\%* &   20.1\%* &  54795   (8.6\%) \\
+\hline net      & 9.31\%  & 12.56\%  &   48.3\%  &  98617  (15.1\%) \\
+\hline drivers  & 47.96\% & 49.23\%  &   36.8\%  &  124953 (1.4\%)  \\
+\hline include  & 6.87\%  & 19.18\%  &   28.3\%* &  141240 (31.4\%) \\
+\hline arch/x86 & 4.50\%  & 12.56\%  &   33.7\%  &  72942  (29.8\%) \\
+\hline
+\end{tabular*}
+\end{table} 
+
+Reduced to selected subsystems, for a particular config -$>$ a runable i7
+config would have been potentially affected by roughly 9% of the bugs (145 bugs!) 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Limits of (current) data}
+
+\begin{itemize}
+ \item Some of the Assumptions
+  \begin{itemize}
+   \item Normal distributions of bugs is assumed (questionable)
+   \item We do not yet have a model to estimate the hiden bugs (working on this)
+   \item The severity analysis is based on the specifics of SIL2LinuxMP and
+         can not be generalized
+   \item Trigger conditions and thus probability of manifestation has not
+         yet been analyzed
+  \end{itemize}
+ \item Current state of data
+  \begin{itemize}
+   \item Of the 1643 fixed bugs 8.9\% would have affected our i7 config -$>$ 145 bugs
+   \item Of 25 analyzed bugs 1 was potentially safety related 
+   \item The 1 of 25 is unfortunately not sufficient to make an
+         estimation of how many safety critical bugs would have been in v4.4
+   \item Bug occurance rates $\ne$ failure probabilities - these are systematic faults !
+  \end{itemize}
+\end{itemize}
+ So there is quite some work still to do.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{"Improvement" Trend v3.2 - v4.4}
+
+bugs-fixed over sublevel for -stable kernels
+\begin{table}[ht]
+\begin{tabular*}{9.7cm}{|p{0,6cm}|p{1,8cm}|p{1,8cm}|p{1.5cm}|p{0.5cm}|p{1.0cm}|}
+\hline ver  & intercept &    slope   &  p-value     & DoF &  AIC    \\
+\hline 3.2  & 4.2233783 &  0.0059133 & $<2^{-16}$   & 79  &  2714.8 \\
+\hline 3.4  & 3.9778258 & -0.0005657 & 0.164\textbf{NA} & 110 &  4488   \\
+\hline 3.10 & 4.3841885 & -0.0085419 & $<2^{-16}$   & 98  &  2147.1 \\
+\hline 3.12 & 4.7146752 & -0.0014718 & 0.0413       & 58  &  1696.9 \\
+\hline 3.14 & 4.6159638 & -0.0131122 & $<2^{-16}$   & 70  &  2124.8 \\
+\hline 3.18 & 4.671178  & -0.006517  & $7.34^{-5}$  & 34  &  1881.2 \\
+\hline 4.1  & 4.649701  & -0.004211  & 0.09         & 25  &  1231.8 \\
+\hline 4.4  & 5.049331  & -0.039307  & $7.69^{-11}$ & 12  &  571.48 \\
+\hline
+\end{tabular*}
+\end{table} 
+
+3.16 re-appered as stable at 3.16.35 but is not considered here as there is
+no adeuqate data for 3.16.8...3.16.35.
+
+\end{frame}
+
+\section{Exposure \& Coupling}
+\section{Handling severity}
+
+\frame{
+\frametitle{Conclusions}
+
+\begin{itemize}
+ \item If you want to utilize FLOSS -$>$ fix the processes first
+ \item IEC 61508 was not really conceived with selection as primary strategy in
+       mind - but it \textbf{is} doable.
+ \item IEC 61508 is robust enough to provide a solid foundation for
+       formalizing element selection (Route $3_S$) as primary strategy
+ \item The process adjustments are in review by TueV Rheinland and look feasible.
+ \item Process statistics are going to play a key role.
+ \item Applying this to GNU/Linux RTOS will not be trivial - but looks doable
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{}
+
+\begin{center}
+ \huge{Thanks !}
+\end{center}
+\vspace{2.0 cm}
+\begin{center}
+\includegraphics[width=3.0cm]{share/images/OSADL-small} 
+\end{center}
+\begin{center}
+\texttt{http://www.osadl.org/SIL2}
+\end{center}
+}
+
+\end{document}

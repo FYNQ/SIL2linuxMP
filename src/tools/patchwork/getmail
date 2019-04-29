@@ -1,0 +1,30 @@
+#!/bin/bash
+
+case "$1" in
+start)
+   /usr/bin/getmail --getmaildir=/home/patchwork/getmail &
+   echo $!>/var/run/getmail.pid
+   echo $!>/tmp/getmail.pid
+   ;;
+stop)
+   kill `cat /var/run/getmail.pid`
+   rm /var/run/getmail.pid
+   ;;
+restart)
+   $0 stop
+   $0 start
+   ;;
+status)
+   if [ -e /var/run/getmail.pid ]; then
+      echo getmail.sh is running, pid=`cat /var/run/getmail.pid`
+   else
+      echo getmail.sh is NOT running
+      exit 1
+   fi
+   ;;
+*)
+   echo "Usage: $0 {start|stop|status|restart}"
+esac
+
+exit 0
+

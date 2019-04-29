@@ -1,0 +1,33 @@
+
+Definition and Classification:
+software off-line support tool software tool that supports a phase of the software development lifecycle and that cannot directly influence the safety-related system during its run time. Software off-line tools may be divided into the following classes:
+
+ \item T1 generates no outputs which can directly or indirectly contribute 
+       to the executable code (including data) of the safety related system;
+        examples noted: text editor,requirements, configuration control tools.
+ \item T2 supports the test or verification of the design or executable code,
+       where errors in the tool can fail to reveal defects but cannot directly
+       create errors in the executable software;
+        examples noted: test harness generator, test coverage measurement tool
+ \item T3 generates outputs which can directly or indirectly contribute to 
+       the executable code of the safety related system.
+        examples noted: an optimising compilere, a compiler that incorporates 
+                        an executable run-time package into the executable code.
+
+IEC 61508-4 Ed 2 3.2.11
+
+Roughly:
+ \item T3: gcc, yacc, lex, lockde [4], ftrace [4]
+ \item T2: lockdep [3],ftrace [3],rt-tests, sparse, coccinelle [1], LTP [2]
+ \item T1: git, rmtoo, checkpatch.pl                            
+
+[1] Note that coccinelle will be T2 only if restricted to "report" mode and not
+    patch generation (atleast not with additional manual inspection)
+
+[2] Compliance test-suits like posixtestsuit might actually be in T1 as well
+    need to clarify with CA
+
+[3] If not enabled in the deployed system but only used during sytem 
+    development and module/integration/system testing.
+
+[4] If enabled in the runtime system

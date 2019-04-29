@@ -1,0 +1,1782 @@
+
+\section{Application of \acrshort{iec}~61508-3 Annex A}
+\label{sec:annexA} 
+The method evaluation assumes a 4.1 mainline kernel with the following
+patches applied:
+\begin{itemize}
+ \item PALLOC - partitioned allocator
+ \item PREEMT\_RT - real-time extension 
+\end{itemize}
+
+ The detailed treatment of the tables is given here and is primarily
+provided as reference/rational as well as for review purposes by \gls{ca}.
+The intent is to keep the measures and techniques selection in the
+overall safety management plan (\acrshort{ci}: \acrshort{smp}-SIL2-\acrshort{osadl}) readable and 
+simple but still provide full access to the per-element details in the
+form of this annex.
+ 
+\subsection{Table A.1 - Software safety requirements specification}
+
+\textbf{Objectives (7.2.1.1-3):}\\
+specify the requirements for safety-related software in terms of functional 
+and systematic capabilities necessary to achieve the safety integrity level
+specified for each safety function allocated to that \gls{eepe} safety-related 
+system.
+
+For the kernel element the safety related functions to be provided are 
+\begin{enumerate}
+ \item Base services - booting, correct setup, system resource
+       management.
+ \item the kernel functions \gls{api} subset permitted for use in safety related
+       software elements,
+ \item the non-interference measures provided by the kernel for non-safety
+       related as well as safety-related functions in different
+       containments, and
+ \item diagnostic coverage functions.
+\end{enumerate}
+
+  The recommended methods for software safety requirements
+ specification (Table A.1) are taken as the initial basis for 
+ software requirements specifications and extended by the
+ treatment of intrinsic specification faults and ambiguity
+ independent of the selected methods.
+%QGylstorff
+%What does A, NA and S mean in the tables? We couldn't find a definition.
+%Probably: A=Applied NA= not Applied, S= selectable:
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{1,0cm}|p{9,8cm}|p{2.0cm}|p{1,0cm}|p{1,0cm}|}
+\hline     & Technique/Measure                          & Ref.      & Recom.  & Select.\\
+\hline 1a  & Semi-formal methods                        & Table B.7 & R &A\\
+\hline 1b  & formal methods                             & B.2.2, 
+                                                          C.2.4     & R &NA\\
+\hline 2   & Forward traceability between the system 
+             safety requirements and the software 
+             safety requirements                        & C.2.11    & R &S\\
+\hline 3   & Backward traceability between the safety
+             requirements and the perceived safety 
+             needs                                      & C.2.11    & R &S\\
+\hline 4   & Computer-aided specification tools to 
+             support appropriate techniques/measures 
+             above                                      & B.2.4     & R &S\\
+\hline
+\end{tabular*}
+\end{table}
+ Note that while formal methods have been used for the specification of
+particular properties (e.g. \gls{rcu} \footnote{see Perfbook 14.7 Promela Parable:
+dynticks and Preemptible \gls{rcu}} as well as formal modeling of device drivers
+\footnote{e.g. ddverify and avinux were CBMC based modeling of particular
+driver sets} they have not been in use for specifying kernel requirements
+and thus are not added here as an additional method.
+
+\textbf{Contributions of selected methods Annex C Table C.1 - Properties    
+for systematic safety integrity -  Software safety requirements
+specification:}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+%QGylstorff
+%What does A(1) and S(3) mean? What's the rank(last row in the table)?
+\hline 1a  & A(1) & A(1) & NA & A(1) & -    & A(1) \\
+\hline 2   & S(3) & -    & -  & -    & -    & -    \\
+\hline 3   & -    & S(3) & NA & S(3) & S(3) & S(3) \\
+\hline 4   & S(3) & S(3) & NA & S(3) & S(3) & S(3) \\
+\hline Rank& 7    & 7    & 0  & 7    & 6    & 7    \\
+\hline
+\end{tabular*}
+\end{table}
+
+ Freedom from intrinsic specification faults can not be claimed as the
+specifications is a mapping against a pre-existing specification of the
+kernel's functionality and there is no technique suitable to ensure that the
+kernel specification (\acrshort{posix} subset) does not carry intrinsic specification
+faults or ambiguity. The property is addressed below in an extension to the
+methods listed in Table A.1.
+
+\subsubsection{Treatment of 1a: semi-formal methods}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{B.2.3 Semi-formal methods}\\
+         \emph{Aim: To express parts of a specification unambiguously and
+                    consistently, so that some mistakes, omissions and wrong
+                    behavior can be detected.}\\
+         For specific methods suggested table B.7 lists accepted methods
+   \item References:\\
+    \begin{enumerate}
+%QGylstorff:
+%References to chapters of the standard are unclear. In some case it is not clear, whether a chapter number refers to 61508-1 or 61508-3. We should be more precise here in the text
+%(even if the lines are a bit longer because of that)
+     \item Requirements: \acrshort{iec}~61508-1 7.10, notably \acrshort{iec}~61508-1 7.10.2.6 and all of 7.2 
+     \item Design: All of 7.2 relevant, Table A.2-9,10
+     \item Verification: 7.9.2.8, \acrshort{iec}~61508-1 7.10 (note 7.10.2.7 is simply defined
+                         SIL2 and thus specifications reduce to
+                         functionality) Table A.9-6,7
+     \item Methods: B.7 notes that not all methods are applicable;
+                    The subset being considered is currently
+                    1,2,3 and 4a (Logic/function block diagrams,
+                    Sequence diagrams, Data flow diagrams and 
+                    Finite state machines/state transition diagrams)
+    \end{enumerate}
+   \item Contribution potential:
+% TODO: hofrat
+% check if we need to formally merge the Design decomposition by
+% "Hazard driven design" -> HAZOP here - it probably would be the
+% best place to introduce it 
+\textbf{Contributions of selected methods Annex C Table Table C.1 - Properties for systematic safety integrity - Software safety requirements specification :}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+\hline 1a  
+           & R1 \tiny{Application-friendly or domain specific specification 
+                      method and notation used by domain experts} 
+           & R1 \tiny{Application-friendly or domain specific specification 
+                      method and notation used by domain experts} 
+           & R1 \tiny{Method and notation that helps avoid or detect
+                      internal inconsistency, missing behavior or 
+                      mathematically inconsistent expressions.}  
+           & R1 \tiny{Defined notation that restricts opportunity for
+                      misunderstanding} 
+           & -
+           & R2 \tiny{Defined notation that reduces ambiguity in
+                      specification}\\
+\hline
+\end{tabular*}
+\end{table}
+\textbf{TODO: add Table C.17 (B.7 properties) - those are alteast consistent 
+              with Table C.1}
+   \item Assessment Method/tool:\\
+         Methods are selected under consideration of Table B.7 with the
+         following methods being applicable as additional methods \footnote{
+         function block diagrams for system transaction view - similar to 
+         what \gls{core} is suggesting. sequence diagrams are much broader and
+         may be used to model inter-container communication requirements,
+         the methods are not limited to the 61131 defined function blocks}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{1,0cm}|p{9,0cm}|p{2.8cm}|p{1,0cm}|p{1,0cm}|}
+\hline     & Technique/Measure                          & Ref.        & Recom.
+                                                                          & Select.\\
+\hline 1   & Logic/function block diagrams              & IEC 61131-3 & R & A\\
+\hline 2   & Sequence diagrams                          & IEC 61131-3 & R & A\\
+\hline 3   & Data flow diagrams                         & C.2.2       & R & A\\
+\hline 4a  & Finite state machines/state transition 
+             diagrams                                   & B.2.3.2     & R & A\\
+\hline
+\end{tabular*}
+\end{table}
+         Automated/DB4SIL2 for data-flow-diagrams, manual/literature review
+   \item Usage:\\
+    \begin{itemize}
+     \item Generation of semi-formal diagrammatic descriptions of safety
+           requirements allocated to the kernel.
+     \item Automated generation of \glspl{cfg} for specification of kernel
+           functions constraints (known-paths)
+     \item Use of existing specifications of system level critical 
+           functions, notably locking (PI mutexes) \footnote{formal and
+           semi-formal methods have primarily been used for those parts
+           of the kernel that have empirically been found to be hard to
+           manually analyze}.
+    \end{itemize}
+   \item Properties Addressed:\\
+%QGylstorff:
+%It is not clear from the text which column was de-rated to R1. Probably the last one?
+   Note that \acrshort{ieee} 830 explicitly states 
+  \emph{"This recommended practice is aimed at specifying requirements of
+        software to be developed but also can be applied to assist in the
+        selection of in-house and commercial software products. However,
+        application to already-developed software could be
+        counterproductive."} which is why "Freedom from intrinsic 
+        specification faults, including freedom from ambiguity" was 
+        de-scoped from the contribution that a requirements specification
+        "after-the-facts" can achieve. Further a de-rating to R1 is done.
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline & \tiny{Completeness with respect to the safety needs 
+               to be addressed by software}
+       & \tiny{Correctness with respect to the safety needs to be
+               addressed by software}
+       & \tiny{Freedom from intrinsic specification faults, including
+               freedom from ambiguity}
+       & \tiny{Understandability of safety requirements}
+       & \tiny{Freedom from adverse interference of non-safety functions
+               with the safety needs to be addressed by software}
+       & \tiny{Capability of providing a basis for verification and
+               validation}\\
+\hline 1a  
+           & R1 \tiny{Application-friendly or domain specific specification 
+                      method and notation used by domain experts} 
+           & R1 \tiny{Application-friendly or domain specific specification 
+                      method and notation used by domain experts} 
+           & -  \tiny{\textbf{Not reasonably applicable}}
+           & R1 \tiny{Defined notation that restricts opportunity for
+                      misunderstanding} 
+           & -
+           & R1 \tiny{Defined notation that reduces ambiguity in
+                      specification}\\
+\hline
+\end{tabular*}
+\end{table}
+    The focus for the use of semi-formal methods for the specification of
+    safety requirements is on understandability and verifiability. The goal
+    is to ensure that the flow down from system safety requirements to
+    element safety requirements can be assessed effectively. Completeness 
+    as well as correctness properties are somewhat limited due to the
+    interdependencies of elements.
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item quantification
+      \begin{itemize}
+       \item All safety functional requirements specified partially by
+             semi-formal methods suitable to support analysis (DB4SIL2)
+             \gls{cfg}s as (well as \glspl{fsm} to a limited extent) will be the focus 
+             for supporting analysis.
+       \item Critical kernel internal \gls{api} specified as semantic patch
+             respectively \glspl{fsm} (e.g. lockdep covering all locks via \gls{fsm})
+       \item sequence diagrams and function block diagrams for system
+             transaction views are being considered. The extent/depth of use 
+             will need to be determined on demand. The intent is mainly
+             to support communication at concept level. \textbf{TODO: 
+             tool(s) currently not yet clarified}
+      \end{itemize}
+     \item confidence: high (lockdep, DB4SIL2), low for manual modeling.
+     \item contribution claim: R1 seems reasonable for all properties other 
+           than "intrinsic specification faults" as noted above.
+    \end{itemize} 
+  \end{itemize}
+%% end of 1a treatment
+\textline
+\subsubsection{Treatment of 2: Forward traceability between the system
+               safety requirements and the software safety requirements}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.2.11 Traceability}\\
+         \emph{Aim: To maintain consistency between life-cycle stages.}
+               Forward traceability is concerned with checking that a
+               requirement is adequately addressed in later life-cycle 
+               stages. In SIL2LinuxMP this mainly is the transition 
+               from requirements to architecture and from architecture 
+               to element selection.
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2 specifically 7.2.2.10
+     \item Design: enable the objectives stated in 7.4.1.1-3 Table A.2-9,10
+     \item Verification: 7.9.2.8 specifically a) and c), Table A.9-6,7
+     %\item Methods:
+    \end{enumerate}
+%QGylstorff
+%The header of the C-tables is omitted starting with this chapter. For clarity, we suggest to just add it.
+% Learning the content/names of the columns by heart should not be required.
+\textbf{Contributions of selected methods Annex C Table Table C.1 - Properties for systematic safety integrity - Software safety requirements specification :}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline 2   & R1 \tiny{Confidence that the Software safety requirements 
+                      specification addresses the system safety requirements}
+           & - & - & - & - & - \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Assessment Method/tool:\\
+         Manual/mapping, Automated verification/OGSN, \gls{rmtoo}
+   \item Usage:
+    \begin{itemize}
+     \item Generation of complete diagrammatic mapping of safety
+           requirements allocated to the kernel linked to system
+           safety requirements.
+     \item Automatic checking of basic consistency and completeness 
+           properties (All system safety requirements have some
+           \gls{gsn} goal eventually).
+    \end{itemize}
+   \item Properties Addressed:\\
+         Completeness of software safety requirements specification with
+         respect to system safety requirements.
+         \begin{itemize}
+          \item By hierarchical decomposition of system safety requirements
+                into software safety requirements in a standard \gls{gsn} 
+                notation.
+          \item By linking specific requirements to \gls{gsn} nodes (via
+                integration of OGSN and \gls{rmtoo})
+         \end{itemize}
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item quantification
+      \begin{itemize}
+       \item Completeness of mapping in OGSN/\gls{rmtoo}
+       \item Completeness of data dictionary
+       \item No unconnected nodes/no loops
+      \end{itemize}
+     \item confidence: high (OGSN,\gls{rmtoo}), mid for manual definition of
+                       assigned kernel capabilities/functionality.
+     \item contribution claim: R1 seems reasonable for "Confidence that the
+                               Software safety requirements specification
+                               addresses the system safety requirements"
+    \end{itemize}
+  \end{itemize}
+%% end of 2 treatment
+\textline
+\subsubsection{Treatment of 3: Backward traceability between the safety
+             requirements and the perceived safety 
+             needs}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.2.11 Traceability}\\
+         \emph{Aim: To maintain consistency between life-cycle stages.}
+               Backward traceability is broadly concerned with 
+               checking that every implementation decision is
+               clearly justified by some requirement.\\
+               Specifically \footnote{This is not excluding other 
+                                     phase relations but given the
+                                     $3_S$ route the transition 
+                                     from allocated software safety 
+                                     requirements to architecture
+                                     to element selected is of 
+                                     particular focus}:
+                \begin{itemize}
+                 \item \emph{from the software architecture, to the
+                             Software Safety Requirements 
+                             Specification;}
+                 \item \emph{from the software detailed design to the
+                             software architecture;}
+                \end{itemize}
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2.2 specifically 7.2.2.2/7.2.2.3 
+     \item Design: 7.4.1.2 (adequacy with respect to HW)
+     \item Verification: specifically 7.9.2.9, 7.9.2.10
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.1 - Properties for systematic safety integrity - Software safety requirements specification :}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline 3   & -
+           & R1 \tiny{Confidence that the software safety requirements
+                      specification contains no unnecessary complexity} 
+           & R1 \tiny{Traceability to the \gls{euc} safety needs enhances
+                      understandability} 
+           & - & R1 & R1 \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Assessment Method/tool:\\
+         Automated verification of completeness OGSN, \gls{rmtoo} (all
+         elements mapped)
+   \item Usage:
+    \begin{itemize}
+     \item Automatic checking of basic consistency and completeness 
+           properties (All software elements contribute to some \gls{gsn} 
+           solution \footnote{kernel subsystems configured that are 
+                              not directly mapped, e.g. due to them 
+                              begin "commonly used" are justified 
+                              and may be omitted from explicit 
+                              solutions}).
+     \item Justification of kernel configuration/subsystem is not part of
+           the safety requirements mapping. This justification is to be
+           referenced/linked in the respective kernel requirement 
+           specification.
+    \end{itemize}
+   \item Properties Addressed:\\
+         \textbf{Correctness with respect to the safety needs to be addressed
+         by software} \footnote{Unnecessary complexity is treated as 
+                               an overall property and not simply as 
+                               "minimize" - common configurations may 
+                               be acceptable even if not mapped to 
+                               allow staying within the mainstream
+                               usage profiles}: 
+         \begin{itemize}
+          \item By hierarchical decomposition of system safety 
+                requirements into \gls{gsn} solutions
+          \item By linking specific \gls{gsn} solution nodes (via
+                integration of OGSN and \gls{rmtoo}) to the respective
+                subsystem/configuration
+         \end{itemize}
+         \textbf{Understandability of safety requirements:}
+         \begin{itemize}
+          \item By linking \gls{gsn} solutions to Use-Case/\glspl{drm}
+         \end{itemize}
+         \textbf{Freedom from adverse interference of non-safety functions with
+         the safety needs to be addressed by software:} 
+         \begin{itemize}
+          \item By designating each configuration/subsystem as safety
+                related (bottom-half) or non-safety-related
+                (non-interference) 
+          \item Through provision of \glspl{sac} on configuration/subsystems
+         \end{itemize}
+         \textbf{Capability of providing a basis for verification and 
+         validation:} 
+         \begin{itemize}
+          \item Implied in 7.9.2.9/7.9.2.10 and the transition criteria
+                (7.9.2.1-7.9.2.6)
+          \item Testing of requirements based on requirements 
+                contribution to higher-level (arch/system-safety)
+                requirements.\\
+\textbf{TODO: need to discuss if it is feasible to achieve adequate
+completeness here}
+%QGylstorff
+%TODO is it feasible to achieve adequate completeness by testing of requirements based on their contributions to
+%higher-level requirements?
+         \end{itemize}
+   \item Quantification/Confidence:
+    \begin{itemize} 
+     \item quantification
+      \begin{itemize}
+%QGylstorff
+% There is no 2) above this text
+       \item All criteria noted in 2) above
+       \item All configured subsystems are part of a solution
+       \item All solutions mapped to \gls{vv} results
+      \end{itemize}
+     \item confidence: high (OGSN, \gls{rmtoo}), high for mapping to \gls{vv}
+                       efforts.
+     \item contribution claim: R1 seems reasonable for properties 
+                               addressed with the noted uncertainty
+                               of \gls{vv} completeness noted
+    \end{itemize}
+  \end{itemize}
+%% end of 3 treatment
+\textline
+\subsubsection{Treatment of 4: Computer-aided specification tools to 
+               support appropriate techniques/measures above 
+               (1a,2 and 3)}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{B.2.4.2 Tools oriented towards no specific method}\\
+         \emph{Aim: To help the user write a good specification by 
+                    providing prompts and links between related parts.}
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: all of 7.2.2
+     \item Design: 7.2.4 - specifically supporting of 7.4.2.3 
+                   (testability) and dependency and decomposition
+                   (7.4.2.8-7.4.2.11)
+     \item Verification: specifically 7.9.2.4/7.9.2.6,
+                         7.9.2.9/7.9.2.10
+     \item Methods: \gls{rmtoo}, O\gls{gsn} (in accordance with -3 7.4.4)
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.1 - Properties for systematic safety integrity - Software safety requirements specification :}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline 4   & R1 \tiny{Encapsulation of domain knowledge of the \gls{euc} 
+                      and of the software environment} 
+           & R1 \tiny{Functional simulation techniques}
+           & -- \tiny{Semantic and syntactic checks to ensure that the
+                      relevant rules are satisfied} 
+           & R1 \tiny{Animation of, or browsing through the 
+                      specification}
+           & R1 \tiny{Identification of safety and non-safety
+                      functions} 
+           & R1 \tiny{Assists traceability and coverage} \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Assessment Method/tool:\\
+         Manual/input, Automated verification of consistency 
+         properties and traceability
+   \item Usage:\\
+    \begin{itemize}
+     \item Automatic checking of basic consistency and completeness
+           properties, generation of requirements documentation
+     \item Abstract requirements for generic functionality based on
+           Use-Case/\glspl{drm} (bottom-half safety functions)
+     \item Data dictionaries and linked entities \textbf{TODO: 
+           clarify linking/checking of VV entities}
+     \item Definition of templates to cover safe/non-safe elements
+     \item Generation of browseable formats (\acrshort{html})
+     \item Review of generated requirements document by partners
+           \textbf{TODO: add the formal requirements review to the 
+                         VVP}
+%QGylstorff
+%acronym VVP missing from the glossary. Is it the Verfication & Validation Plan?
+    \end{itemize}
+
+   \item Properties Addressed:\\
+         \textbf{Completeness with respect to the safety needs to be 
+         addressed by software:}
+         \begin{itemize}
+          \item see treatment of 2 and in part treatment of 1a
+         \end{itemize}
+         \textbf{Correctness with respect to the safety needs to be addressed
+         by software:}
+         \begin{itemize}
+          \item see treatment of 3
+         \end{itemize}
+         \textbf{Freedom from intrinsic specification faults, including 
+         freedom from ambiguity:}
+         \begin{itemize}
+          \item \textbf{It is not yet clear to what level this is
+                        reasonably applied to selection of elements
+                        that by definition contain features not 
+                        covered by the specific system requirements}\\
+                \textbf{TBD - see section on "Treatment of intrinsic
+                        specification faults and ambiguity" below}
+         \end{itemize}
+         \textbf{Understandability of safety requirements:}
+         \begin{itemize}
+          \item see treatment of 3
+         \end{itemize}
+         \textbf{Freedom from adverse interference of non-safety functions with
+         the safety needs to be addressed by software:}
+         \begin{itemize}
+          \item see treatment of 3
+         \end{itemize}
+         \textbf{Capability of providing a basis for verification and 
+         validation:}
+         \begin{itemize}
+          \item By linking requirements to the respective \gls{vv} efforts
+                and evidences.
+          \item Provision of state-tracking at the \gls{gsn} solution level
+         \end{itemize}
+   \item Quantification/Confidence:
+    \begin{itemize} 
+     \item quantification
+      \begin{itemize}
+       \item All requirements traceable to \gls{vv}-efforts
+       \item All \gls{gsn}-solutions achieve the PASS criteria for the
+             respective \gls{vv}-measures.
+      \end{itemize}
+     \item confidence: high (fully automated)
+     \item contribution claim: except for the contribution to 
+           addressing "intrinsic specification faults and 
+           ambiguity" (see below) a claim of R1 seems reasonable.
+    \end{itemize}
+  \end{itemize}
+%% end of 4 treatment
+\textline
+\subsubsection{(5) Handling of intrinsic specification faults and ambiguity}
+
+ The prime method for the treatment of intrinsic specification faults 
+ and ambiguity for generic functionality provided by the kernel is 
+ achieved by the process of system requirements development via:
+
+\begin{itemize}
+ \item Use-Case: description of structural and resource setup 
+       (static view)
+ \item \glspl{drm}: scenario based evolution of system (dynamic view)
+ \item \gls{hazop}/\gls{fmea}: application of semi-formal methods to the \glspl{drm} to 
+       extract system safety requirements.
+ \item Flow these down to the system software requirements through
+       the allocation to hardware/software under consideration of
+       element selection (7.X process).
+%QGylstorff:
+% Does 7.X indicate a specific chapter in 61508-3 or are all subsections of section 7 part of this item?
+ \item Constraining the requirements allocated to system software 
+       elements to well established standards \footnote{See also \gls{srs} 
+       7.X \gls{cots} Requirements}.
+\end{itemize}
+
+ The generic kernel requirements (bottom-half safety functions) are 
+ then specified in the context of guiding standardized specifications
+ where available. Specifically these are
+
+\begin{itemize}
+ \item Single Unix Specification Version 3 (Base Specifications Issue 6)
+ \item \acrshort{posix} 1003.13 PSE 51 (\glspl{sac} for safety related containers)
+\end{itemize}
+
+ The suitability of these specifications is assumed here (and is to be
+ addressed at the system level). 
+
+ We assume that for the selected specifications the residual
+ systematic faults are in the tolerable range for SIL2 and the 
+ efforts are to focus on demonstrating (by testing and analysis) that
+ the selected elements comply to these specifications. This compliance
+ is though not subject of measures and techniques addressed in 61508-3
+ Ed 2 Table A.1 and is thus not treated here any further.
+
+ Further we assume that by selection of a subset of the \acrshort{posix} 
+ specification to define the safety related functional capabilities
+ of the kernel implicitly, by mapping this subset to the appropriate
+ system calls, the kernel's functional specification is adequately
+ set. Note that (by \gls{sac}) no application is permitted to directly
+ invoke system calls - that is without calling into the kernel via
+ glibc.
+
+ In addition to the functional requirements of the kernel the kernels
+ contribution to safety requirements is specified via a coherent set 
+ of kernel configuration options (as specified in the \gls{srs} 
+ (\acrshort{ci}: \acrshort{srs}-SIL2-\acrshort{osadl}). 
+
+
+\textbf{TODO: if the acceptance of these standards for the kernel 
+              element is a sufficient mitigation against intrinsic
+              specification faults needs to be acked by \gls{ca}}
+
+\textline
+
+\subsection{Table A.2 - Software design and development - software architecture design}
+
+\textbf{Objectives (7.4.1.1-7.4.1.6):}\\
+
+ The objectives of 7.4 (software design and development) are all relevant
+for the software architectural design evaluation, however the focus with
+respect to table A.2 \emph{Software design and development - software 
+architecture design} is more towards the global element properties. Thus the
+objectives are re-ordered to highlight this focus.
+
+The main focus of this section is on:
+\begin{itemize}
+ \item justifying the software architecture of the Linux kernel with 
+       respect to fulfilling the specified requirements for
+       the safety integrity level of safety-related software. 
+       $[$ 61508-3 Ed 2 7.4.1.1 modified $]$
+ \item verification that the requirements for safety-related software (in terms
+       of the required software safety functions and the software systematic
+       capability) can be achieved. $[$ 61508-3 Ed 2 7.4.1.5 modified $]$
+ \item justification of the design and implementation of the Linux kernel 
+       (software) which fulfills the specified requirements for safety-related 
+       dependent software elements with respect to the required safety 
+       integrity level, which is analysable and verifiable, and is 
+       capable of being safely modified. $[$ 61508-3 Ed 2 7.4.1.4 modified $]$
+\end{itemize}
+
+The treatment of hardware/software dependencies (addressing 61508-3 Ed 2
+7.4.1.2) in the kernel is placed in a seperate section for the following
+reasons:
+\begin{itemize}
+ \item The analysis is significantly different
+ \item Evidence of generic functions uses different sources, methods, metrics
+       and tools
+ \item The architectur specific code-base is not generic and we currently do
+       not have the hardware specified to conduct any hardware/software 
+       interface analysis.
+ \item Changes to low-level hardware related arguments on a per-platform
+       level are to be expected thus it is resonable for maintenance reasons to
+       keep it seperated from the generic argument.
+\end{itemize}
+
+Treatment of tools (addressing 61508-3 Ed 2 7.4.1.3) is covered in the
+appropriate \acrshort{atc}\_Tools. The argument for the selection of programming
+language for pre-existing software makes little sense - it is a given.
+For operating systems the C-language (with all its weaknesses) is still
+the most resonable choice.
+
+Configuration data: (addressing 61508-3 Ed 2 7.4.1.3) While the kernel 
+is configurable, the configuration data of the kernel is compile time 
+data mostly and only minor configuration occur at runtime, the 
+measures for assuring the integrity of the runtime configuration is
+addressed in the runtime monitoring and not covered in this section.
+
+The main properties addressed by the measures and techniques in this section
+pertain to:
+\begin{enumerate}
+ \item the kernel functions \gls{api} subset permitted for use in safety related
+       software elements,
+ \item the non-interference measures provided by the kernel for non-safety
+       related as well as safety-related functions in different
+       containments, and
+ \item diagnostic coverage functions.
+\end{enumerate}
+
+  The recommended methods for software design and development/software 
+ architecture desig (Table A.2) are taken as the initial basis for
+ evaluation of the software architecture related measures.
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{1,0cm}|p{9,8cm}|p{2.0cm}|p{1,0cm}|p{1,0cm}|}
+\hline     & Technique/Measure                          & Ref.      & Recom.
+& Select.\\
+\hline 1   & Fault detection                            & C.3.1     & R  &S\\
+\hline 2   & Error detecting codes                      & C.3.2     & R  &S\\
+\hline 3a  & Failure assertion programming              & C.3.3     & R  &A\\
+\hline 3b  & Diverse monitor techniques (with independence between  
+             the monitor and the monitored function in the same
+             computer)
+                                                        & C.3.4     & R  &A\\
+\hline 3c  & Diverse monitor techniques (with separation between the 
+             monitor computer and the monitored computer) 
+                                                        & C.3.4     & R  &NA\\
+\hline 3d  & Diverse redundancy, implementing the same software 
+             safety requirements specification
+                                                        & C.3.5     & -  &NA\\ 
+\hline 3e  & Functionally diverse redundancy, implementing different 
+             software safety requirements specification
+                                                        & C.3.5     & -  &NA\\ 
+\hline 3f  & Backward recovery                          & C.3.6     & R  &NA\\
+\hline 3g  & Stateless software design (or limited state design) 
+                                                        & C.2.12    & -  &NA\\ 
+\hline 4a  & Re-try fault recovery mechanisms           & C.3.7     & R  &A\\
+\hline 4b  & Graceful degradation                       & C.3.8     & R  &NA\\
+\hline 5   & Artificial intelligence - fault correction & C.3.9     & NR &NA\\
+\hline 6   & Dynamic reconfiguration                    & C.3.10    & NR &NA\\
+\hline 7   & Modular approach                           & Table B.9 & HR &S\\
+\hline 8   & Use of trusted/verified software elements  & C.2.10    & HR &NA\\
+\hline 9   & Forward traceability between the software 
+             safety requirements specification and 
+             software architecture                      & C.2.11    & R  &S\\
+\hline 10  & Backward traceability between the software 
+             safety requirements specification and 
+             software architecture                      & C.2.11    & R  &S\\
+\hline 11a & Structured diagrammatic methods            & C.2.1     & HR &A\\
+\hline 11b & Semi-formal methods **                     & Table B.7 & R  &A\\
+\hline 11c & Formal design and refinement methods       & B.2.2, 
+                                                          C.2.4     & R  &A\\
+\hline 11d & Automatic software generation              & C.4.6     & R  &A\\
+\hline 12  & Computer-aided specification and design 
+             tools                                      & B.2.4     & R  &NA\\
+\hline 13a & Cyclic behaviour, with guaranteed maximum cycle time 
+                                                        & C.3.11    & HR &A\\
+\hline 13b & Time-triggered architecture                & C.3.11    & HR &NA\\
+\hline 13c & Event-driven, with guaranteed maximum 
+             response time                              & C.3.11    & HR &S\\
+\hline 14  & Static resource allocation                 & C.2.6.3   & R  &A\\
+\hline 15  & Static synchronization of access to 
+             shared resources                           & C.2.6.3   & - &NA\\
+\hline
+\end{tabular*}
+\end{table}
+ 
+ Note that 8 (Use of trusted/verified software elements) is the goal at
+system level but would be a loop if applied at the element level. A further
+Highly Recommended (HR) method 11a (Structured diagrammatic methods) is also
+marked as A simply because it is not possible given the restricted set of
+methods that are explicitly mentioned \footnote{see IEC 61508-7 C.2.1.1 for a
+discussion of the overall intent of Structured diagrammatic methods} to
+apply it directly - it can though be treated using the general intent (IEC
+61508-7 C.2.1.1) and the property contributions (IEC 61508-3 Table C.2) as a
+basis.
+
+\textbf{Contributions of selected methods Annex C Table C.2 - Properties for
+systematic safety integrity - Software design and development - software
+Architecture Design}
+
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behaviour} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1   & -    & -    & -    & -    & S(3) & A(1) & S(3) & S(0) \\
+\hline 2   & -    & -    & -    & -    & -    & -    & S(3) & -    \\
+\hline 3a  & -    & A(1) & -    & A(1) & A(1) & A(1) & A(1) & A(1) \\
+\hline 3b  & -    & -    & A(1) & A(1) & A(1) & A(1) & A(1) & A(1) \\
+\hline 4a  & -    & -    & -    & -    & A(1) & -    & A(1) & A(1) \\
+\hline 7   & -    & S(3) & S(3) & S(3) & S(3) & S(3) & S(3) & S(3) \\
+\hline 9   & S(3) & -    & -    & -    & -    & -    & -    & -    \\
+\hline 10  & -    & S(3) & -    & -    & -    & -    & -    & -    \\
+\hline 11a & -    & A(1) & -    & A(1) & -    & A(1) & -    & -    \\
+\hline 11b & A(1) & A(1) & A(1) & -    & A(1) & A(1) & -    & -    \\
+\hline 11c & A(1) & A(1) & A(1) & -    & A(1) & A(1) & -    & -    \\
+\hline 11d & A(1) & A(1) & A(1) & -    & -    & -    & A(1) & -    \\
+\hline 13a & -    & A(1) & A(1) & -    & A(1) & A(1) & -    & -    \\
+\hline 13c & -    & -    & -    & S(3) & S(3) & S(3) & -    & -    \\
+\hline 14  & A(1) & A(1) & A(1) & A(1) & A(1) & A(1) & -    & -    \\
+\hline Rank& 7    & 13   & 9    & 10   & 16   & 14   & 13   & 6    \\
+\hline
+\end{tabular*}
+\end{table}
+
+\textline
+
+\subsubsection{Treatment of 1 Fault detection:}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.1 Fault detection and diagnosis}\\
+         \emph{Aim: To detect faults in a system, which might lead to a
+                    failure, thus providing the basis for counter-measures 
+                    in order to minimise the consequences of failures.}\\
+         Any fault detection at the architectural level only is as good as
+         the integration of the capabilities into the overall subsystem. In 
+         the Linux kernel the infrastructure for fault detection has been 
+         under continuous development since the earlies kernels (printk) and 
+         has since been extended to cover all subsystems. Most of the time 
+         fault detection and diagnostics is integrated into the appropriate
+         subsystem \gls{api} - direct use of printk is deprecated, as well as direct
+         use of low-level diagnostic functions like dump\_stack(), rather such 
+         low-level diagnostics is to be used via subsystem \gls{api}. Examples of
+         the same given below (non-exhaustive).
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.4.2.2-7.4.2.5
+     \item Design: 7.4.2.6-7.4.2.11
+     \item Verification: 7.9.2.9/7.9.2.10
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1  & - 
+          & - 
+          & -
+          & - \tiny{(May complicate the achievement of this property)}
+          & R1 \tiny{(Logical program flow monitoring provides for 
+                      predictability)}
+          & -
+          & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+          & R1 or -
+          \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Asessment Method/tool:\\
+         Automated/Coccinelle.\\
+         Scan the entire kernel for fault detection \gls{api}/patterns, count
+         them and determine the coverage of checked function calls.
+         Classify response to detected deviation (propagation of fault
+         direct reporting, halt of subsystem, system halt) 
+   \item Usage:\\
+         Argument of systematically addressing fault detection at design
+         level, argument for self monitoring of code.\\
+         Subsystem level - check \gls{api} in the kernel:
+   \begin{itemize}
+	\item in\_*(): in\_irq(), in\_group\_p(),
+                       ide\_pci\_is\_in\_compatibility\_mode()
+	\item is\_*(): is\_write\_migration\_entry(),
+	\item *try*(): try\_to\_writeback\_inodes\_sb\_nr(), 
+                       try\_to\_free\_swap(), try\_stop\_cpus(), etc.
+	\item *check*(): sum\_check\_bits(), 
+                         kmemcheck\_mark\_initialized(),
+                         i2c\_check\_quirks(), etc.
+	\item *wait*(): device\_pm\_wait\_for\_dev(),
+                        wait\_for\_completion(), etc.
+	\item other: list\_empty(),
+	\item BUG*(): BUG\_ON(), BUG()
+	\item W\gls{ar}N*(): W\gls{ar}N\_ON(), W\gls{ar}N\_ON\_ONCE() \footnote{W\gls{ar}N* \gls{api} only
+              provides fault detection in combination with runtime monitoring}
+   \end{itemize}
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1   & - 
+           & -
+           & -
+           & - no adverse impact expected.
+           & R1 \tiny{(Logical program flow monitoring provides for 
+                       predictability)}
+           & R1 \tiny{(runtime fault monitoring and diagnostics)} 
+           & R1 \tiny{(coverage targets defined, justified and met)}
+           & -
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         \textbf{Simplicity and understandability:} give that the fault 
+         detection and reporting \gls{api} in the linux kernel has been undergoing a
+         evolutionary development over two decades and has achieved a high
+         level of abstraction/encapsulation the impact on understandability 
+         is negligable - contrary to adverse impact feared, the fault
+         detection \gls{api} is widely used to highligh and clarify conditions and
+         generally improves readability.\\
+         \textbf{Predictability of behavior:} As the fault detection functions
+         are per subsystem as well as system wide (e.g. BUG(), pr\_warn()) and 
+         well integrated into the low-level (shared) functionality, the
+         overal impact of fault detection as well as diagnostics is functionally
+         deterministic. Note that explicit measures to limit alarm-shower
+         related problems are built-in to the low-level fault detection and
+         diagnostic \gls{api} (e.g. log-levels and printk-throttling).\\
+         \textbf{Verifiable and testable design:} While 61508-3 Table C.2 does
+         not see a contribution of fault detection and diagnostics for
+         verifiability and testability of the design, this is claimed here
+         for the diagnostic and fault-detection interfaces in the linux kernel
+         due to a significant amount of the verification functionality being
+         suitable for runtime systems with negligable to minor impact (e.g.
+         latency-tracer or other statistic interfaces).\\
+	 \textbf{TODO: This contribution needs an ack by \gls{ca}}\\
+         \textbf{Fault tolerance:} Any contribution to fault tolleratnce 
+         claimed is constraint on the assumption of a fail-safe system (HFT=0).
+         No architecture level fault tollerance for the kernel it self is
+         claimed.\\
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item occurrences in allnoconfig subset: 
+     \item confidence in method:
+     \item TODO
+    \end{itemize} 
+  \end{itemize}
+
+\textline
+
+\subsubsection{Treatment of 2 Error detecting codes:}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.2 Error detecting and correcting codes}\\
+         \emph{Aim: To detect and correct errors in sensitive information.}\\
+               Note that this method is primarily seen fit for data
+               communication mechanisms given the notes in \acrshort{iec}~61508-3~Ed2~C.2
+               for the properties supported by this method. 
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: \acrshort{iec}~61508-2~Ed2~7.4.11 Communication - network
+           protocols provided, as well as -3~7.2.2.8 for the general case
+           including mass storage filesystems (e.g. ext3,ext4) see 
+           \acrshort{srs}-SIL2-\acrshort{osadl}.
+     \item Design: limited to communication and filesystems.
+     \item Verification: TODO - not quite clear where to formally hook com
+           and \gls{vfs} into 7.9.
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 2  & - 
+          & - 
+          & -
+          & - \tiny{(May complicate the achievement of this property)}
+          & - \tiny{(May complicate the achievement of this property)}
+          & -
+          & R1 \tiny{(R2 if coverage targets are defined, justified and met,
+                      Effective for specific application areas e.g. data 
+                      comms)}
+          & R1 \tiny{(Effective for specific application areas e.g. data
+                      comms)}
+          \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Asessment Method/tool:\\
+         Manual/review \textbf{TBD: any automation ideas ?}
+   \item Usage:\\
+         Provided as generic kernel function set - well tested due to broad 
+         usage of different error checking codes (\acrshort{crc}16, \acrshort{crc}-ITU-T, \acrshort{crc}-CCITT,
+         \acrshort{crc}32, etc.\footnote{See kernel configuration - library functions
+         submenu})\\
+         In general error detecting codes are only used for detection not 
+         correction of errors in the kernel (actually we do not know of a
+         correction case)\footnote{In line with note in C.3.2 on limiting 
+         error correction in safety related systems}.\\
+         A somewhat related method used in the Linux kernel is the inclusion 
+         of "magic" bitpatterns in critical structures (e.g. locks) to
+         detect runtime corruption. While this is a weak error detection
+         means it is adequate for low-probability corruption detection.
+         Main use is in decompression codes (inflate), communication stacks,
+         filesystems metadata (logfs, ubifs, ...), etc. generally not used 
+         for kernel internal runtime data protection though.\\
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 2   & - 
+           & -
+           & -
+           & - \tiny{(no impact expected)}
+           & - \tiny{(no impact expected)}
+           & -
+           & R1 \tiny{()}
+           & R1 \tiny{()}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         \textbf{Simplicity and understandability:} No impact of error checking
+         codes expected due to encapsulation and well established \gls{api} - notably
+         in communication protocols the absence of checksums would probably 
+         cause more cnofusion than their presence - not really clear why
+         this adverse impact is noted here at all.\\
+         \textbf{Predictability of behavior:}
+         Checksums are computatitionally relatively deterministic, it is not
+         clear why this adverse impact is assumed here, we do not expect any
+         adverse impact on determinism from the use of error detecting
+         codes.\\
+         \textbf{Verifiable and testable design:}
+         Error detecting codes are a runtime verification measure both in
+         the linux kernel communication stacks as well as in the \gls{vfs} subsystem.
+         For testability appropriate error detection "magic" is introduced
+         in a number of subsystems - this is though not generally suitable for
+         runtime.\\
+         \textbf{Fault tolerance:} Any contribution to fault tolleratnce claimed
+         is constraint on the assumption of a fail-safe system (HFT=0). No
+         architecture level fault tollerance for the kernel it self is
+         claimed.\\
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item Communication: -$>$ check of structures
+     \item \gls{vfs} -$>$ check of structures and use 
+     \item Use of MAGIC in low-level infrastructure
+     \item confidence in method:
+     \item TODO
+    \end{itemize} 
+  \end{itemize}
+
+\textline
+
+\subsubsection{Treatment of 3a Failure assertion programming:}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.3 Failure assertion programming}\\
+         \emph{Aim: To protect against residual specification and
+                    implementation faults in software which adversely affect
+                    safety.}
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2.2.8 a), 7.2.2.10 a-4)
+     \item Design: 7.4.2.7
+     \item Verification: 7.9.2.12, Table A.2-3a, -7 C.2.6.2 
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software    
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3a  & - 
+           & R2 \tiny{(Post-assertions may check compliance with detailed
+                       requirements)}
+           & -
+           & R2 \tiny{(Pre-assertions limit the input space)}
+           & R2 \tiny{(Post-assertions check for expected / acceptable 
+                       outputs)}
+           & R2 \tiny{(Pre-assertions limit the input space and hence the
+                       required test space)}
+           & R3 \tiny{(Effective for the targeted failures)}
+           & R3 \tiny{(Effective for the targeted failures)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Asessment Method/tool:\\
+         Automated/Coccinelle.\\
+         Scan the entire kernel for assertion programming pattters, count
+         them and determine the coverage of checked function calls. No
+         differenciation between pre/post checking respectively no specific
+         response is being verified (assertion.cocci). It is assumed that 
+         the response is resonable given code-review in the kernel and
+         the kernel coding-guidlines.
+   \item Usage:\\
+         Argument of addressing fault coverage at design level, argument for
+         self monitoring of code. 
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3a  & - 
+           & R1 \tiny{(Post-assertions may check compliance with detailed
+                       requirements)}
+           & -
+           & R1 \tiny{(Pre-assertions limit the input space)}
+           & R1 \tiny{(Post-assertions check for expected / acceptable 
+                       outputs)}
+           & R1 \tiny{(Pre-assertions limit the input space and hence the
+                       required test space)}
+           & R1 \tiny{(Effective for the targeted failures)}
+           & R1 \tiny{(Effective for the targeted failures)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         \textbf{Correctness with respect to software safety requirements
+         specification:} The assertions are a code level manifestation of
+         requirements, including safety-related requirements for
+         safety-related dependent functions. The explicit assertions 
+         allow an increased quality of code-review aside (the detailed 
+         intent is stated at code level) from runtime checking.\\
+         \textbf{Simplicity and understandability:} The explicit limiting of
+         input space allows improved code review (reduced state space) as well
+         as clear documentation of the intent with respect to inputs/parameters
+         thus improving the maintainability and modifiability of software, 
+         which is of particular interest in the case of the kernel due to
+         its relatively large code update/modification rate.\\
+         \textbf{Predictability of behavior:} Assertions in the kernel 
+         generally do
+         not have a significant impact on runtime predictability, they do
+         have a significant impact on the documentation of behavior as it is 
+         quite common to utilize assertions for documentation. Post
+         assertions document the expected behavior and positively impact the
+         effectiveness of code review.\\
+         \textbf{Verifiable and testable design:} Notably static 
+         instrumentation not
+         necessarily deployed in production systems, but commonly active
+         during development contribute significantly to the verification
+         efforts. Input/parameter level assertions also reduce the test-effort 
+         respectively improve the relevance of testing.\\
+         \textbf{Fault tolerance:} Assertions in combination with the extensive
+         fault reporting and fault-response \gls{api} (dump\_stack(), die(), etc.) 
+         allow detection of faults. Fault tolerance is though only achieved 
+         under the assumption of fail-safe system behavior (HFT=0).\\
+         \textbf{Defence against common cause failure from external events:}
+         While contributions to \glspl{ccf} in relation to multiple \glspl{fcu} (conditionally
+         independent) by assertion programming is relevant - \glspl{ccf} are to be
+         treated seperatedly. \textbf{TODO: discussion needed if we should
+         drop \gls{ccf} contributions here completely and add it as a seperate
+         topic}.
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item occurrences in allnoconfig subset: 
+           6311 assertion, 35717 function calls, 416 files, 138076 \gls{loc}
+     \item confidence in method: medium (it is not evaluating pre/post or
+                                         error response and script not yet
+                                         reviewed)
+     \item A contribution at the level of rigour R1 seems justified for A.2 3-a)
+    \end{itemize} 
+  \end{itemize} 
+
+\textline
+
+\subsubsection{Treatment of 3b: Diverse monitor techniques (with independence between the monitor and the monitored function in the same computer}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.4 Diverse monitor}\\
+         \emph{Aim: To protect against residual specification and 
+                    implementation faults in software which adversely
+                    affect safety.}\\
+         \textbf{TODO: def residual specification and implementation faults}
+         Note that IEC 61508-3 Ed 2 A.2 3b and 61508-7 Ed 2 C.3.4 are 
+         quite inconsistent here -7 C.3.4 gives the impression that diverse
+         monitoring can \textbf{not} be on the same computer, while A.2 3b
+         clearly indicates this being on the \textbf{same} computer.
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2, specifically 7.2.2.4 needs particular
+           attention here, as well as 61508-2 Ed 2 7.4.2 (specifially
+           7.4.2.5)
+     \item Design: 7.4.2.6/7.4.2.7-11
+     \item Verification: 7.9.2.8/9
+                         Any diverse monitor will need a review with respect
+                         to \glspl{ccf} in the context of the particular deployment
+                         case - at the SIL2LinuxMP level we can only
+                         consider generic cases !\\
+                         \textbf{TODO: this and the above noted discrepency
+                                       need to be noted in the safety
+                                       manual}
+     \item Literature: Knight, J. C. Leveson, N. G. \emph{An experimental
+                       evaluation of the assumption of independence in 
+                       multiversion programming}. IEEE Software Engineering. 
+                       12, 1986
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3b  & - 
+           & - 
+           & R2 \tiny{(Diverse monitor implements only the minimum safety requirements)}
+           & R2 \tiny{(Diverse monitor provides for implicit diversity)}
+           & R2 \tiny{(Diverse monitor implements in a simple manner only
+                       the minimum safety requirements)}
+           & R2 \tiny{(Diverse monitor implements only the minimum safety 
+                       requirements)}
+           & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+           & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+   It is not really clear why why defence against \gls{ccf} is achieved by defined
+   coverage targets - this seems like it would need to be mandating a
+   diversity or independence metric/target.
+   \item Asessment Method/tool:\\
+         defined diversity metrics/coccinelle,diff,\textbf{TBD}\\
+         Note that neither 61508-4 Ed 2 nore IEEE 24765 define implicit
+         diversity. \textbf{TODO: add implicit diversity definition to
+         glossary and request reveiw by \gls{ca}}
+         Diversity metrics for monitors on the same computer could be
+         \begin{enumerate}
+          \item diverse usage of system calls
+          \item diverse \gls{abi}
+          \item partitioning of physical units/resources and
+                allocation to disjoint sets.
+         \end{enumerate}
+   \item Usage:\\
+         Monitor function on management core, admission control \textbf{TBD}
+         Diversity is achieved by utilizing different code generation and
+         \glspl{abi}, not though by explicit diverse implementation \footnote{see 
+         Knight,Leveson and Scott, et al. studies for why}\\
+         The overall system software architecture allows usage of a virtual
+         2oo2 system with diverse monitoring in the core. This is though 
+         conditioned on the architecture proposal limited to atleast
+         4-core \glspl{cpu}.\\
+         Proposed metrics (common vs diverse):
+         \begin{itemize}
+          \item Abi (location, order and functionality)
+          \item Offsets (data and code)
+          \item Aligment (data and calls)
+          \item Virtual addresses (data, code and called functions)
+          \item Physical addresses (data, code and called functions)
+          \item Size of data itmes (structs and primitive types)
+          \item Stack and heap usage
+          \item Call paths (\glspl{cfg})
+          \item Usage diversity (system-call level)
+          \item Partitioning into disjoint resource sets
+         \end{itemize}
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3b  & - 
+           & -
+           & R1 \tiny{intrisic low-level design faults} 
+           & R1 \tiny{Simplicity and understandability of the monitor}
+           & R1 \tiny{Predictability of behavior with respect to faults
+                      monitored} 
+           & R1 \tiny{metrics for verifiable and testable diversity} 
+           & R1 \tiny{Fault tolerance}
+           & R1 \tiny{Defence against common cause failure from external events}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         \textbf{Freedom from intrinsic design faults:} Assuming that a diverse
+         monitor would be significantly simpler while monitoring a high-level
+         safety function freedom from intrinsic design faults seems
+         plausible provided the confrmance route for this monitor is $1_S$ 
+         (effectively a completely diverse approach compared to the $3_S$ 
+          elemenst)\\
+         \textbf{Simplicity and understandability:} By definition any monitor 
+         would need to be simply in the sense of monitoring specific properties 
+         through well specified metrics/thresholds - the complexity of
+         a monitor is significantly lower than of the monitored function
+         thus contributing to simplicity and understandability\\
+         \textbf{Predictability of behavior:} Criteria for the monitors response
+         (trigger condition) are expected to be simple and thus the 
+         behavior of the monitor is rpedictable. The predictability of the
+         monitored instance is improved with respect to the monitored
+         conditions.\\
+         \textbf{Verifiable and testable design:} Contribution to verification 
+         and testability depends on the conditions monitored - if these are
+         vital properties of the design (e.g. isolation) then the use of
+         diverse monitoring would significantly contribute to verification
+         and testability.\\
+         \textbf{Fault tolerance:} By the very intent monitoring can improve 
+         fault tollerance provided the safe-state transition is not a \gls{ccf} 
+         (between monitor and monitored functionality). For SIL2LinuxMP a
+         fail-safe system is assumed (HFT=0) and the safe state is "no outputs 
+         generated"\\
+         \textbf{Defence against common cause failure from external events:} 
+         The external events should not be a common input in a diverse
+         monitoring setup. The inputs to the monitor are the states/outputs
+         of the monitored function, while the monitored functions inputs 
+         are external (system) events, thus \glspl{ccf} are restricted to 
+         common underlying elements/resources which should be 
+         defended against by partitioning ((mostly)disjoint \glspl{fcu}).
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item system call/library call subset (POSIX PSE 51 subset): \% of
+           diversity (code and call level \footnote{given the high-level of 
+           modularity a diverse low-level function called multiple times
+           in different contexts hase a higher contribution than single
+           diversified calls - but also increased test-coverage})
+           The diversity metrics listed abouve (or a justified subset of
+           the same) shall be quantified. What level of diversity would
+           be suitable to claim independence is still open (and is most
+           likely only resonably judged in the specific context, that is
+           with knowledge of the particular hazards).
+     \item confidence in method: \textbf{high - to be discussed with \gls{ca}}
+           The rational for setting this to high is that preliminary 
+           assessment shows a very high independence of basic code level
+           metrics even for simply code constructs.
+     \item contribution claim: R1 for all of the properties seems resonable
+           provided metrics are accepted and evaluation method is accepted
+           R2 claims could be considered.
+    \end{itemize} 
+  \end{itemize}
+
+\textline
+
+\subsubsection{Treatment of 4a: Re-try fault recovery mechanisms}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.7 Re-try fault recovery mechanisms}\\
+         \emph{Aim: To attempt functional recovery from a detected fault 
+                    condition by re-try mechanisms.}\\
+                    Note that this method is primarily seen fit for data
+                    communication mechanisms given the description in
+                    C.3.7. In the context of SIL2LinuxMP we apply this
+                    method to inter-container communication only - its
+                    use in \gls{tcp}/\gls{udp} is not addressed here.
+                    This method is not adopted for the init process or the
+                    launcher - in SIL2LinuxMP we currently assume that 
+                    detected failures, other than communication, lead to 
+                    entering a safe-halt "no outputs generated" state.
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: IEC 61508-2 Ed 2 7.4.11 Communication - virtual
+           network protocols provided (UNIX domain sockets)
+     \item Design: limited to inter-container-communication.
+     \item Verification: \textbf{TODO - not quite clear where to formally
+                                 hook com into 7.9.}
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 4a & - 
+          & - 
+          & -
+          & -
+          & -
+          & -
+          & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+          & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+          \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Asessment Method/tool:\\
+         Manual,Review of selected/permitted protocols, assessment of retry
+         mechanism including bug-history.
+   \item Usage:\\
+         Detection of failed communication by monitoring detailed properties
+         of inter-container-communication connections (UNIX domain sockets). 
+         Monitoring of retries also is a high-level monitoring of system
+         integrity - an increase of inter-container-communication retries
+         would be a clear indication of significant problems in underlying
+         elements and would need to lead to the system entering a safe-state
+         at relatively low thresholds (probably if $ > 1$).
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1   & - 
+           & -
+           & -
+           & - 
+           & - 
+           & - 
+           & R1 
+           & R1 
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         \textbf{Fault tolerance:} While fault tolerance is the prime intent
+         of retries in networking, in SIL2LinuxMP it would be at most a
+         secondary intent - it would allow improving
+         inter-container-communication robustness, however as any
+         significant retry count would indicate a serious system failure
+         the contribution to fault tolerance is primarily indirect in the
+         sense that it is a fault-detection mechanism at system level.
+         Its contribution to fault-tolerance primarily is limited to any
+         safety-related communication (e.g. notification of core-system of 
+         safety-container events or vice-versa).
+         \textbf{Defence against common cause failure from external events:}
+         Retry-mechanisms may contribute to a reduction in fault-propagation
+         within the multi-core computing node, notably for cases where
+         safety-related inter-container-communication is used.
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item verification of use in inter-container-communication: used:
+           yes/no.
+     \item confidence in method: high - this is state of the art for
+           any communication protocols as far as we know.
+     \item contribution claim: R1 for both of the properties seems resonable
+           for properties of inter-container-communication. Monitoring 
+           contribution should be merged into other suitable measures
+           (e.g. A.2-3b \textbf{TBD if relevant at all})
+    \end{itemize} 
+  \end{itemize}
+
+\textline
+
+\subsubsection{Treatment of 7 Modular approach:}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.2.9 Modular approach}\\
+         \emph{Aim: Decomposition of a software system into small
+                    comprehensible parts in order to limit the complexity 
+                    of the system.}\\
+         Note that while the kernel heavily builds on a modular approach in 
+         multiple ways - not all specific modules achieve suitable
+         modularity thus selection of modules that achieve certain
+         properties \textbf{within} the Linux kernel is a prerequisite to any 
+         claims of modularity made here.\\
+         As this is route $3_S$ the properties outlined are take as 
+         assessment criteria - formally none of requirements during design
+         implementation and maintenance of the Linux kernel have been
+         applied with safety in mind (though HA has been a major driver for the
+         past decade of Linux kernel development).\\
+         \emph{C.2.8 Information hiding/encapsulation}\\
+         \emph{Aim: To prevent unintended access to data or procedures and
+                    thereby support a good program structure.}\\
+         \emph{C.5.13 Complexity metrics}\\
+         \emph{Aim: To predict the attributes of programs from properties of
+                    the software itself or from its development or test 
+                    history.}\\
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2 - specifically 7.2.2.4 (\gls{ccf}), 7.2.2.9
+                         (safe/non-safety-related functions) via \glspl{sac}
+                         61508-2 Ed 2 7.4.3 where 7.4.2.10/11 is to be
+                         addressed.
+     \item Design: 7.4.2.1-11 (7.4.2.12/13 is the target so formally not
+                   listed here. 7.4.2 notably 7.4.3.2 b)
+     \item Verification: 7.9.2.9 (7.9.2.10)
+     \item Literature: Metrics and Models of SW Quality Engineering 
+                       specifically Chapter 11 (11.5) regarding assessment
+                       of modularity at system level.
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 7  & - 
+          & R1
+          & R1 \tiny{(If freedom from particular types of intrinsic design 
+                      faults can be verified independently for each module)}
+          & R1
+          & R1
+          & R1
+          & R1 \tiny{(If modules not affected by the failure of a module
+                      contribute in mitigation/recovery}
+          & R1 \tiny{(If modules that can be influenced by external events
+                      that can affect multiple channels concurrently, are 
+                      identified and subject to thorough verification}
+          \\
+\hline B.9  & - & - 
+            & R1 
+            & R1
+            & R1
+            & R1
+            & - & -
+          \\
+\hline
+\end{tabular*}
+\end{table}
+   \footnote{The discrepency between A.2/C.2 and B.9/C.19 is a 61508-3 Ed bug}
+   \item Asessment Method/tool:\\
+         The methods suitalbe to achieve software modularity are given in 
+         Annex B Table B.9. All techniques and measures listed there can be
+         applied as evaluation criteria and, where found necessary, amended
+         by additional measures where deficites are uncovered.
+         For all of these measures automated methods are anticipated, except
+         for B.9-3 (Information hiding/encapsulation) where currently
+         a manual review based statement is the only option seen feasible
+         \textbf{TODO: metrics based on \gls{cfg} structure properties ?}
+         The prime tool here is coccinelle in combination with database
+         tools. \gls{cfg} pattern analysis is being considered.
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{1,0cm}|p{9,0cm}|p{2.8cm}|p{1,0cm}|p{1,0cm}|}
+\hline     & Technique/Measure                          & Ref.        & Recom.
+                                                                          & Select.\\
+\hline 1   & Software module size limit             & C.2.9  & HR & S\\
+\hline 2   & Software complexity control            & C.5.13 & R  & S\\
+\hline 3   & Information hiding/encapsulation       & C.2.8  & HR & S\\
+\hline 4   & Parameter number limit / fixed number 
+             of subprogram parameters               & C.2.9  & R  & S\\
+\hline 5   & One entry/one exit point in 
+             subroutines and functions              & C.2.9  & HR & S\\
+\hline 6   & Fully defined interface                & C.2.9  & HR & S\\
+\hline
+\end{tabular*}
+\end{table}
+         Properties attributed to the methods listed in B.9 above are
+         limited (see 61508-3 C.19) and are amended by additional
+         measures.
+   \item Usage:\\
+    \begin{enumerate}
+     \item Module size evaluation by static code analysis tools
+     \item Activation paths and test-coverage evaluation (DB4SIL2)
+           entry/exit counts are covered in B.9-5 \footnote{C.2.9 and
+           C.5.13 show some level of overlap}
+     \item Expert judgement based on code-reviews \textbf{TODO: needs
+           discussion if this is feasible or not}
+     \item Paramter count as selection criteria via coccinelle-spatch
+     \item Entry/exit counts via coccinelle-spatch
+     \item Evaluation of subsystem interface definitions - to our knowlege
+           calling into other modules via implicitly defined 
+           interfaces is prohibited via static qualifiers of functions
+           though an assessment of completness is needed \textbf{TODO 
+           possibility of automatic checking to be discussed}
+    \end{enumerate}
+         In addition identification of shared low-level functions (locking
+         memory managment etc.) that constitute \glspl{ccf} are addressed by
+         identifying them and the extended testing they receive through
+    \begin{enumerate}
+     \item Usage count
+     \item Pervasiveness
+     \item bug-history
+     \item \gls{api} conformance checking \footnote{Though this may be limited to 
+           very specific low-level functions}
+    \end{enumerate}
+         Correctness of safety requiremetns specifications pertain only to
+         those safety requirements allocated to the kernel (e.g. process
+         isolation, scheduling, etc.) which can be localized in well defined
+         modules (kernel/seccomp, kernel/cgroup*.c, kernel/sched/*)
+    \begin{enumerate}
+     \item Standards conformance of provided mechanism (e.g. SCHED\_FIFO)
+     \item Module test-infrastructure (samples/seccomp/)
+     \item bug-history/bug-trending (Faults\_in\_2.6.pdf)
+    \end{enumerate}
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 1   & - 
+           & R1 \tiny{(limited to specific safety functions allocated to the
+                       kernel)}
+           & R1 \tiny{(for properties asessed at a per-module level)}
+           & R1 
+           & R1
+           & R1
+           & R1 \tiny{(for layerd protection functionality)}
+           & R1 \tiny{(for low-level shared infrastructure-function)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         \textbf{Correctness with respect to software safety requirements
+         specification:} safety functional requirements that can be directly
+         mapped to a kernel subsystem/module (e.g. real-time scheduling) 
+         can contribute to the correctness of software safety requirements
+         if they:
+         \begin{itemize}
+          \item Can be mapped to a accepted standard (e.g. POSIX 1003
+                family)
+          \item Or have a suitable kernel level documentation/specification
+                with well defined locality of implementation (e.g. seccomp)
+         \end{itemize}
+         \textbf{Freedom from intrinsic design faults:} As far as metrics can be
+         derived that allow quantitative assessment of threshold achievement
+         (e.g. number of parameters of all functions in a module/subsystem)\\
+         \textbf{Simplicity and understandability:} Given the complexity of the
+         kernel the modular approach is mandatory - the mere fact that the
+         kernel still works is "proof" of modularity. Assessment of
+         modularity can be based on technical properties (shared functions)
+         and organisational parameters (common developers) with respect
+         to simplicity and understandability, modularity can contribute
+         provided independence (technical and organisational) can be
+         established - this property strongly overlaps with \gls{ccf} issues in
+         the case of the Linux kernel.\\
+         \textbf{Predictability of behavior:} Provided support by generic 
+         metrics can be established, predictability of modules is improved if
+         low-level complexity metrics are met - a quantitative assessment can
+         show for which modules such contribution can be claimed.\\
+         \textbf{Verifiable and testable design:} Notably for those modules 
+         that have module-level integrated test-suits (see kernel-hacking in the
+         kernel configuration), contribution of modulare design to
+         verification and testability of design can be claimed.\\
+         \textbf{Fault tolerance:} Fault tollerance is only to be claimed for 
+         modules that are utilized as layers of protection for the same
+         safety requirement (e.g. isolation) or where different modules
+         contribute to functionality and monitoring of the functionality
+         (see also A.2 - 3a/3b).\\
+         \textbf{Defence against common cause failure from external events:}
+         Contribution to \gls{ccf} mitigation of modules is only claimed for
+         the shared low-level infrastructure functionality (locking,mm)
+         where these functionalities are pervasifely used in multiple
+         (functionally independent) modules of the kernel. These claims
+         of functional independence need to be considered during
+         assessment of glibc (system-call interface and kernel entry
+         point for user-space applications)\\
+         \textbf{TODO: note this for glibc analysis}\\
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item occurrences in specific kernel configuration and allnoconfig subset: 
+           TODO
+     \item confidence in method: Automatic methods - high, for expert
+           opinion a confidence of high shall be conditioned on atleast
+           three confirmatory sources and absence of non-confirmation.
+     \item A contribution at the level of rigour R1 seems justified 
+           provided complexity metrics can be established (atleast at
+           a semi-quantitative level) - preliminary tests do not show
+           significant deficites.
+    \end{itemize} 
+  \end{itemize}
+\textbf{The contributions that are not covered by table C.19 need a
+        review/ack by \gls{ca}}
+
+\textline
+\subsubsection{Treatment of 9 Forward traceability between the software
+               safety requirements specification and software architecture:}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.2.11 Traceability}\\
+         \emph{Aim: To maintain consistency between life-cycle stages.}
+               Forward traceability is concerned with checking that a
+               requirement is adequately addressed in later life-cycle 
+               stages. In SIL2LinuxMP this mainly is the transition 
+               from software sfaety requirements to architecture 
+               requirements.
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2 specifically architectural mitigation of
+                         7.2.2.7/8 (HW/SW interdependencies and monitoring)
+                         7.2.2.9 (colocation of safe/non-safe), partitioning 
+                         of 7.2.2.10 requirements (function classes)
+     \item Design: enable the objectives stated in 7.4.1.1-3 archtiectural 
+                   needs are primarily addressed at the design level in
+                   7.4.2.6-7.4.2.11
+     \item Architecture: 7.4.3 specifically 7.4.3.2 d) and e)
+     \item Verification: 7.9.2.9 (architecture verification) and
+                         particularly needs expressed in 7.9.2.5
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 -
+        Properties for systematic safety integrity -  Software design and
+        development - software Architecture Design :}\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.7cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|p{2,2cm}|}
+\hline 9   & R1 \tiny{Confidence that the architecture addresses the software
+                      safety requirements}
+           & - & - & - & - & - \\
+\hline
+\end{tabular*}
+\end{table}
+   \item Assessment Method/tool:\\
+         Manual/mapping, Automated verification/OGSN, \gls{rmtoo}
+   \item Usage:\\
+    \begin{itemize}
+     \item Generation of complete diagrammatic mapping of software
+           safety requirements allocated to the kernel and 
+           requirements linked to architecture (need not be 
+           complete as some kernel requirments may be architecture
+           agnostic e.g. network protocol).
+     \item Automatic checking of basic consistency and completeness 
+           properties (All kernel requirements have some \gls{gsn} goal
+           though not necessarily architecture specific).
+    \end{itemize}
+   \item Properties Addressed:\\
+         Completeness of software architecture requirements specification
+         with respect to software safety requirements allocated to the
+         kernel.
+%hofrat
+         \begin{itemize}
+          \item By hierarchical decomposition of system safety requirements
+                into software safety requirements in a standard \gls{gsn} 
+                notation.
+          \item By linking specific requirements to \gls{gsn} nodes (via
+                integration of OGSN and \gls{rmtoo})
+         \end{itemize}
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item quantification
+      \begin{itemize}
+       \item Completeness of mapping in OGSN/\gls{rmtoo}
+       \item Completeness of data dictionary
+       \item No unconnected nodes/no loops
+      \end{itemize}
+     \item confidence: high (o\gls{gsn},\gls{rmtoo}), mid for manual definition of
+                       assigned kernel capabilities/functionality and
+                       safety requirements specifications (depends on
+                       full partner inputs).
+     \item contribution claim: R1 seems reasonable for "Confidence that the
+                               Software architecture specification
+                               addresses the system safety requirements"
+    \end{itemize}
+  \end{itemize}
+\textline

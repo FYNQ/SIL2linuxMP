@@ -1,0 +1,27 @@
+Intro:
+  * analysis in the running kernel
+  * gcov-compatible data via the "gcov" debugfs directory
+  * lcov allows automation the data collecting 
+Possible uses:
+  * debugging - has this line ever been reached 
+  * test improvement - how to reach these lines
+  * minimizing kernel configurations - do I need this 
+  * dead-code detection 
+  * variation of paths - reliability and timing
+Config:
+  * CONFIG_DEBUG_FS=y
+  * CONFIG_GCOV_KERNEL=y
+  * CONFIG_GCOV_FORMAT_AUTODETECT=y - base version on installed gcc
+  * CONFIG_GCOV_PROFILE_ALL=y - profile the entire kernel
+  * Makefile:GCOV_PROFILE_main.o := y/n - enable/disable profiling this file
+  * Makefile:GCOV_PROFILE := y - profile a complete directory
+Runtime:
+  * /sys/kernel/debug/gcov - gcov related files
+  * individual /sys/kernel/debug/gcov/path/to/compile/dir/file.gcda files
+  * /sys/kernel/debug/gcov/reset - global reset of data
+  * reset single file: write to file.gcda
+List of known problems/limitations
+  * failed linker step -> extclude failing file.
+  * incomplete file copies -> use proper tools (cat/cp -d not tar!)
+Appendix A: gather_on_build.sh - gathering all the data
+Appendix B: gather_on_test.sh - gather on test-system

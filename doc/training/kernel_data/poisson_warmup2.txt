@@ -1,0 +1,480 @@
+
+2) getting your confidence intervals 
+####################################
+
+  The first model gave us a "point-estimate" in the sense that we get a fitted
+ value for each of the time-point of interest. Given the data we can optically
+ check the deviation but we can not quantify it. So what we really want as a
+ next step is a confidence interval saying that the data is within some
+ defined interval of expectation.
+
+ For a linear model that is trivial as we can calculate it in closed form (and
+ R can do that - if we were to do it for our original data and an unreasonable
+ linear model it would be:
+> badm <- lm(y ~ x, data = d)
+> predict(badm, d, interval="confidence", level = 0.95) 
+        fit      lwr      upr
+1  206.8538 197.0923 216.6154
+...
+39 183.1462 173.3846 192.9077
+ 
+ which is the 95% confidence interval - but given that the model is unreasonable
+ this really says little (or rather nothing).
+
+ For a Poisson model R does not provide a simply way to estimate confidence
+ intervals (predict.glm() does exist for predicting the expected values) so
+ there are basically two ways we can generate comparable confidence data:
+ 1) bootstrap the given data
+ 2) simulate a set of data
+
+ Both simulation and bootstrapping quickly become computationally quite 
+ involved so to get things done in a reasonable time the first step is to
+ prepare for parallel execution. So to use the system properly load the
+ doParallel package and configure it for your number of cores - in my
+ case 8.
+> require("doParallel")
+> registerDoParallel(cores = 8)
+
+ if doParallel is not available then either use R´s install.package
+> install.package("doParallel")
+ or in a shell do
+$ apt-get install  r-cran-doparallel r-cran-foreach
+ and then run the above require("dParallel") and register again
+
+bootstrapping the model:
+-----------------------
+
+ The fist method we will use is bootstrapping so "What is bootstrapping"
+
+   * Take the initial data set and use it as the best representative 
+     of the "population" of interest you have by randomly sampling with
+     replacement. The assumption here is that the data you have is just
+     one sample but that one sample captures the variance in the population
+     well. Anyway - we really have nothing better so thats the best
+     assumption we can make from a single sample (we will look at borrowing
+     strength by trending later).
+
+   * Create a large set or series of "new" samples say 10k, to extract
+     the actual variance in the initial data. So what we get is samples
+     that represent the variability of the actual population in a certain 
+     way. Note that the number of samples you need to draw does depend on what
+     you are trying to detect. If we want a 90% confidence interval then we
+     will not need 10k samples - for in a 90% confidence interval we expect 
+     1 in 10 samples to be outside of the interval so even with only 100 runs
+     we can check easily how good our predicted interval is - if we want a
+     99% confidence interval then 10k samples is probably advisable. But we
+     can not extract arbitrarily much information from a small sample ! so 
+     there are limits to confidence intervals - with the sample range in the
+     case of the kernel (30-100) a 95% confidence interval seems reasonable
+     a 99% confidence interval is not really that meaningful any more.
+
+   * Then just run it through the model and extract the parameter 
+     estimations again, giving one view of the parameter variance that could
+     occur if the initial sample were a truthful representation of the
+     population. Doing this on a large set of re-sampled data-sets can gives
+     us information about how consistent the data is - it does not sway much
+     about the model though.
+
+  The problem is that for the data of interest we actually do not have a
+ defined population - bug-rates are not constant, development is not in
+ a steady-state ! So rather than trying to extract a "virtual" population
+ we simply take what we have - actual data and look at how large the
+ uncertainty of the parameters is given the data set available - which is
+ roughly the best we can do.
+
+ What we need for the bootstrapping is
+  * the model
+  * a defined confidence interval of interest 
+  * the number of re-sampling we want to do (which we could reasonably make
+    dependent on the confidence interval!)
+  * control of the random seed for the PRNG we will be using so that
+    results are reproducible.
+
+ A first shot at the bootstrap function could be something like this
+ (we will refine it a few times and partially generalize it).
+
+ The flow roughly is 
+ 1) take the initial data
+ 2) re-sample from that data
+ 3) estimate the parameters based on this "new" sample
+ 4) generate a random sample based on the changed estimate of parameters
+ 5) grab the 0.05 to 0.95 (for 90% conf interval) quantiles from the generated
+    model response.
+
+ Heres the first implementation with comments per line (I hope that does it
+ for explanation - if not ask)
+
+> bootstrap_pm <- function(model, n) {
+   # the original data is available in the model
+   orgd <- model$data
+   # hold the new data in a new vector of same size
+   pd <- data.frame(d = seq(nrow(model$data)))
+   # rename the factors as in the original model
+   colnames(pd) <- names(model$data)[1]
+   # set a seed so that runs are reproducible - at least for this session!
+   # for any real bootstrapping you might want to at least 
+   # record the seed used so that it can be reproduced !!
+   # for a safety related project this is something you for sure want to have
+   set.seed(1234)
+   # and generate 1000
+   seeds <- round(runif(n, 1, 1000), 0)
+   # run this in parallel and recombine data with rbind
+   boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+     set.seed(seeds[i])
+     # bootstrap data - same length as the original data
+     bd <- orgd[sample(seq(nrow(orgd)), size = nrow(orgd), replace = TRUE),]
+     # prediction based on a resampling from original data                                                                              
+     bp <- predict(update(model, data = bd), type = "response", newdata = pd)
+     # generate a random sample with the estimated lambda values
+     rpois(length(bp), lambda = bp)
+   }
+   # for each of the generated n re-sampling extract the 90% confidence 
+   # interval by requesting the 0.05 and 0.95 quantile of the data set
+   boot_ci <- t(apply(boot_y, 2, quantile, c(0.05, 0.95)))
+   # pack it all up in a new data frame containing the prediction based on
+   # new re-sampling data and the original model along with the 0.025 and 
+   # 0.975% confidence boundaries.
+   return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+  All that is left now is to run the bootstrapping on the available model
+ storing the data in a data.frame 
+> b90 <- bootstrap_pm(p, 1000)
+ get the upper and lower boundaries for the plot
+> min(b90$lower)
+[1] 160
+> min(b90$upper)
+[1] 207
+
+ plot data points and bootstrap intervals 90% confidence level
+> plot(x,y, xlim = c(0,40), ylim = c(100,250))
+> lines(x, fitted(p), lty = 2, lwd = 2)
+> lines(x, b90$lower, lty = 1, lwd = 2)
+> lines(x, b90$upper, lty = 1, lwd = 2)
+
+  Inspecting the plot shows us that 3 points of the 39 are actually outside 
+ of our 90% confidence interval and one is right at the boundary so this is
+ really what the confidence interval is telling. If we were to grab a data 
+ sample from the population and fit it by a Poisson model then we can expect
+ to predict 90% of the data points locating with reasonable reliability but
+ it is all conditioned on the correctness of the model/family - it does not 
+ say anything about the correctness of the model in a quantitative way. We
+ can though infer that if a model can predict the data with the expected
+ confidence that the model may be valid. The point is the validity of the
+ model it self is *not* quantifiable by a frequentist approach This first
+ model will be refined a little bit later on when we add additional arguments
+ to make it more flexible - but for now its good enough. And because this was
+ such a roaring success we move on to simulation.
+
+sampling from the model by simulation:
+--------------------------------------
+
+ The second approach to confidence intervals is based on simulation 
+ With this method we are asking: "how good does the model fit what 
+ we see if it actually is representing the true population"
+
+  * Take the model and calculate the response variable effectively
+    the number of events of interest we would expect the population
+    that follows this model to "emit". The basis is to calculate the
+    parameter that describes the poison model - lambda - and then 
+    draw a random sample from the theoretical distribution. 
+
+  * These simulations are then done a few thousand times - generally
+    10k should do and extending that to 100k does not really change
+    much - beyond even with a 99% confidence interval there is basically
+    no change to be observed.
+
+  * Take those samples and reconstruct the model with the simulation in
+    place of the original data - which will result in minor variations of
+    the updated model.
+
+  * Refitted these data sets on the updated models and again record the
+    prediction into a vector per point of interest.
+
+  * report to upper/lower quantile according to our desired confidence
+    interval along with the predicted value.
+
+ For convenience we add the confidence interval to the function as parameter
+ so that we can then compare different confidence intervals.
+ Note that we do not have any error/sanity checking in here so if you pass in
+ a confidence interval greater 1 it will fail with some odd problem reports
+ (well not that odd once R yelled at you sufficiently many times...)
+
+  Also its doing some renaming of data frame elements that is needed
+ as we want to re-use the model formula from the model object - this probably
+ could be done a bit more elegantly but it does the job. Here we are
+ using the predict (actually predict.glm()) function to get the expected
+ values then generate a new set of data and extract the parameters again - so
+ its a similar method that we did above with bootstrapping just this time it
+ tells us more about the model than the data.
+
+sim_pm <- function(model, n, p) {
+  od <- model$data
+  pd <- data.frame(d = seq(nrow(model$data)))
+  colnames(pd) <- names(model$data)[1]
+  # the predicted values of the model
+  bhat <- predict(model, type = "response")
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    # draw a sample from the poison model with the same length
+    sim_b <- rpois(length(bhat), lambda = bhat)
+    # pop it into a data frame with the right name
+    sdata <- data.frame(y = sim_b, od[names(model$data)])
+    # using the same formula as in the original model but with the
+    # simulated data - refit the model.
+    refit <- glm(model$formula, data = sdata, family = model$family)
+    # and extract the prediction again
+    bpred <- predict(refit, type = "response", newdata = pd)
+    # that model now is sampled  to generate the simulation data variance
+    # which is what we are actually interested in
+    rpois(length(bpred),lambda = bpred)
+  }
+  # get the interval as quantile from a t distribution of
+  # the simulated data and report it as the confidence interval.
+  sim_ci <- t(apply(bsim, 2, quantile, c((1-p)/2, (1+p)/2)))
+  return(data.frame(pred = predict(model, newdata = pd, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))
+}
+
+ run the simulation 10000 times should yield quite smooth lines
+s99 <- sim_pm(p, 10000, 0.99)
+
+ Note that here the 99% confidence interval makes sense because we are asking
+ "how good is the model" and we can generate arbitrarily many random samples
+ - during bootstrapping we were limited by our actual data sample from which
+ re-sampling at some point makes no sense any more.
+
+  If you have still have the plot open from before then just add the lines
+ with the simulation data to add them in - changing the line-type to dashed
+ so it can be located. If you call the plot command then you get a fresh plot
+> plot(x,y, xlim = c(0,40), ylim = c(100,250))
+> lines(x, s99$upper, lty = 2, lwd = 2)
+> lines(x, s99$lower, lty = 2, lwd = 2)
+
+  Simulation shows reasonable agreement with bootstrapping and also with
+ actual data points - here with 39 data points all but one of them are in the
+ 99% confidence interval which is reasonable - basically 1 point in or out
+ is fine in our simulation as the expected value would be 0.39 point out. 
+ Increasing the length of the simulation by
+ a factor 10 to 100000 simulation runs, which takes about 2 and half minutes
+ on a octocore i7 920 would get closer to that one outlier but still not
+ "catch" it - sometimes increasing simulation length (at least for final runs)
+ to quite long series can be reasonable - in most cases one can see the 
+ actual trend with a look of a few 1000 iterations very reliably. Note also
+ that we are doing these simulations with a fixed seed. Changing that seed
+ value actually does allow generating runs that will include all points.
+ 
+  For a safety related prediction you would need to evaluate the impact of the
+ seed by running a set of simulations - in the above simulation the impact is
+ extremely small (+/- 1 range with respect to covering data points). Once you
+ have that assurance established it is reasonable to fix the seed so that 
+ data processing is in fact fully reproducible (of rouse this needs to be
+ documented !)
+
+  Running the simulation with p = 0.90 will show 4 point lying outside of
+ the 90% confidence interval - which is again reasonably close to the expected
+ value. Note that you will only see these same results if you use the same
+ seed for the RNG - if you change the seed in the simulation function then
+ you will see different results - though generally not significantly different.
+
+  So now we have the basics of Poisson model together - we can use them to
+ predict our point-estimates and we can generate confidence intervals. The 
+ difference between simulation and bootstrapping will become more clear when
+ we apply this to The actual linux-stable bug-fix reports - which is the 
+ next screaming hedonistic outbreak after we introduced prediction methods.
+
+4 Prediction - what we really want to be able to do:
+####################################################
+
+  Prediction is a dangerous business - there are many pitfalls and many ways
+ to generate a warm cosy feeling of assurance based on a large and complex
+ set of totally unsound data and models. Lets see how good our models are
+ and how convincing our predictions seem... Anyone following the US-elections
+ knows how horribly (in every respect) statistical prediction can be !
+
+  Prediction is actually based on almost the same functions we just used for
+ estimating the confidence intervals. But rather than using a estimated data
+ set of the same length we had we simply extend it to the length of interest.
+
+  Prediction is not just something to use to get hold of the future, its a
+ general method for unobservable data points. Unobservability can be due 
+ to them not having occurred yet or simply not having been observed or not
+ being observable due to physical constraints. In those cases prediction
+ can be of interest. 
+
+  Prediction has to make some assumptions on the "behavior" of the population
+ and the representativeness of the models as well as any other "inputs" like
+ random seeds ! So for safety-related prediction we have to not just generate
+ some prediction value but also record any factors that increase the 
+ uncertainty of the results. Basically there never is a model that can predict
+ anything with certainty - in the linear model above where we had no error
+ term, the model still only could give us very good estimates of the intercept
+ and slope. The real pit-fall though is in the other direction - any, 
+ arbitrarily wrong model *can* give us results that look trustworthy (or 
+ rather that confirm our bias towards something we want to see) and that needs
+ to be mitigated in a safety-related project by stringent procedures for
+ evaluation of results as well as by iterating over the range of uncertainty
+ that must be assigned to all influencing factors.
+ 
+  Prediction again can use the two methods for generating confidence intervals
+ and again we start with bootstrapping, following this by a simulation based
+ approach.
+
+  In predicting software bug rates of open-source projects we are in the 
+ extremely lucky position to have
+
+ * Large data samples - git meta-data, bug-tracking, kernel-ci, etc.
+ * We can "test" our models on previous kernel versions and verify them
+   based on known developments
+ * We can predict the next few SUBLEVEL releases of LTS kernels and then
+   see if the predicted confidence intervals hold or not - adding strength
+   to our models along the way.
+ * Finally we can "borrow" strength from trending over kernel PATCHLEVEL
+   and get a grasp on our model uncertainty.
+
+  To do all that we need to introduce prediction - and we will do that on our
+ "clean" Poisson data sample that we used before. So the focus here is on 
+ the process and R-handling again. Essentially its the same procedure as above
+ but now with an extended vector so we need to change our function a bit.
+ 
+  While at it let also add in the configurable confidence interval that we had
+ used in the simulation function. So we end up with this modified function and
+ essentially it has three lines changes - those that carry comments above -
+ the rest is unchanged.
+
+bootstrap_pm <- function(model, newd, n, p) {
+   orgd <- model$data
+   set.seed(1234)
+   seeds <- round(runif(n, 1, 1000), 0)
+   boot_y <- foreach(i = 1:n, .combine = rbind) %dopar% {
+     set.seed(seeds[i])
+     bd <- orgd[sample(seq(nrow(orgd)), size = nrow(orgd), replace = TRUE),]
+     # prediction based on a re-sampling from original data. The new data here 
+     # is our empty data frame (empty with respect to response that is).
+     bp <- predict(update(model, data = bd), type = "response", newdata = newd)
+     rpois(length(bp), lambda = bp)
+   }
+   # add in the confidence interval as function argument
+   boot_ci <- t(apply(boot_y, 2, quantile, c((1-p)/2, (1+p)/2)))
+   # add in the new data frame to extend the prediction data
+   return(data.frame(pred = predict(model, newdata = newd, type = "response"), lower = boot_ci[, 1], upper = boot_ci[, 2]))
+}
+
+  This time we need a data.frame for the prediction scope - as we have 39 data
+ points in our current data set, we will simply go for twice the range and
+ initialize it for 78 data points. Note that we of course can do arbitrarily
+ long predictions into the future - but at some point this is meaningless - 
+ to see what I mean by meaningless you can inspect kernel version 3.2 and 3.4
+ stable release bug development!
+> newd <- data.frame(seq(78))
+
+  Check the names ! and see that the data frame was initialized with a random
+ name for the factor so we need to fix it up.
+> names(newd)
+[1] "seq.78."
+> colname 
+> colnames(newd) <- c("x")
+
+ We could have done it in one fell swoop with
+> newd <- data.frame(x = seq(78)) 
+
+  With that in place we now can go for a interval prediction at 95% confidence
+ interval. 10k bootstrapping iterations take about 30 seconds on my i7 920 
+ octocore.
+> p95 <- bootstrap_pm(p, newd, 10000, 0.95)
+
+  Before we can plot the data we have to extend the plot frame to the new xlimit
+ and will also extend the ylimit from 0 (just for consistency with later plots)
+> plot(x,y, xlim = c(0,80), ylim = c(0,250))
+
+ Add in the original fitted line from the model of the original data
+> lines(x, fitted(p), lty = 1, lwd = 3)
+
+ Next extend it by the prediction line
+> lines(newd$x, p95$pred, lty = 2, lwd = 1)
+
+ ... and the predicted confidence intervals
+> lines(newd$x, p95$upper, lty = 2, lwd = 1)
+> lines(newd$x, p95$lower, lty = 2, lwd = 1)
+
+  Looking at the data we can see that the prediction is best (the narrowest)
+ at the end of the actual data and then it diverges again slightly
+ this is not really unusual - but it depends *a lot* on properties of the
+ data sample we started with - as we will see when applied to real data.
+
+  If you want to see what happens if you overdo prediction then try
+> newd <- data.frame(x = seq(300))
+> p95 <- bootstrap_pm(p, newd, 10000, 0.95)
+> plot(x,y, xlim = c(0,300), ylim = c(0,500))
+> lines(newd$x, p95$pred, lty = 2, lwd = 1)
+> lines(newd$x, p95$lower, lty = 2, lwd = 1)
+> lines(newd$x, p95$upper, lty = 2, lwd = 1)
+
+  Which will give you a nice confidence interval but it is so wide that it is
+ actually useless for any decision making and effectively what we are doing 
+ with prediction (or want to do) is "Risk Informed Decision Making". So any
+ prediction has to be bounded by rational decisions on the time-interval.
+
+  Last thing up for here is now a minor rewrite of the simulation function
+ to accommodate the new data vector and rerun the simulation.
+ The change is really analogous to the bootstrap function changes so nothing
+ to comment - just check for newd in the function.
+
+sim_pm <- function(model, newd, n, p) {
+  od <- model$data
+  bhat <- predict(model, type = "response")
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    sim_b <- rpois(length(bhat), lambda = bhat)
+    sdata <- data.frame(y = sim_b, od[names(model$data)])
+    refit <- glm(model$formula, data = sdata, family = model$family)
+    bpred <- predict(refit, type = "response", newdata = newd)
+    rpois(length(bpred),lambda = bpred)
+  }
+  sim_ci <- t(apply(bsim, 2, quantile, c((1-p)/2, (1+p)/2)))
+  return(data.frame(pred = predict(model, newdata = newd, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))
+}
+
+ running 10k for a 90% confidence and a 99% confidence interval
+> sp90 <- sim_pm(p, newd, 10000, 0.90)
+> sp98 <- sim_pm(p, newd, 10000, 0.99)
+
+ ...and add the simulation intervals to the plot
+ lines(newd$x, sp90$upper, lty = 3, lwd = 1)
+ lines(newd$x, sp90$lower, lty = 3, lwd = 1)
+ lines(newd$x, sp99$upper, lty = 3, lwd = 1)
+ lines(newd$x, sp99$lower, lty = 3, lwd = 1)
+
+  Looking at the plot the simulation and the bootstrapping seem to agree well 
+ The simulation is "confirming the model" not actually the data, and the
+ bootstrapping in some way is "confirming the data given the model" - with
+ the two in agreement we can feel quite confident that the model faithfully
+ describes the presumed underlying population and thus trust the prediction.
+
+  If you look at the simulation for newd in the range of 1:300 then you will
+ notice that simulation and bootstrapping really agree very good - bootstrapping
+ though has a slightly larger variance. This is explained by the bootstrapping
+ process sampling from a small population (39 points in our experiment) and
+ thus it will lead to more extreme samples (e.g. sampling the same value half
+ of the time). As we know that we have 39 samples and we are re-sampling with
+ replacement we can simply calculate the probability of drawing the same sample
+ n times.
+> dbinom(1:10,38:29,1/40)
+ [1] 3.723012e-01 1.715994e-01 4.838052e-02 9.330454e-03 1.304003e-03
+ [6] 1.365008e-04 1.090915e-05 6.724083e-07 3.207083e-08 1.180780e-09
+
+  With 10k bootstrap runs we have a fairly large chance that we at least once
+ re-sampled the same value 6 times. This is what is leading to a somewhat larger
+ variance in the bootstrap than in simulation - and this is important - under
+ the assumption that the model actually fits the population ! So we have an
+ indirect way of judging objectively if the model fits now. 
+
+  Now you just saw the bright shiny side of statistical prediction - since we
+ started with simulated data from the known (infinite !) population of a
+ Poisson distribution. The point is to clarify the handling and procedures
+ and the potential pitfalls and sources of uncertainty.
+ Now we can turn to real data - and to the first real problems...
+

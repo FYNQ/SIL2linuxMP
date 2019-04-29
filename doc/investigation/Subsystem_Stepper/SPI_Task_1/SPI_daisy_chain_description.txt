@@ -1,0 +1,45 @@
+Author: Lucas Boehm
+Review: 
+Date: 02.05.2017
+Expires: 
+Keywords: spi, topology, daisy chain, subssystem stepper
+Status: initial draft
+Phase: investigation
+Ref: IEC61508-1 7
+QA: review
+Tracking: GIT
+Format: ascii tex
+
+
+
+Reference:	 ST AN4241 Application note April 2015 
+		 ST L6470 Datasheet March 2015
+
+
+Daisy Chain architecure:
+
+The daisy chain architecture is defined as follows:
+ *Clock line (CLK) is connected to the CK input of each slave device
+ *ChipSelect (CS) is connected to the CS input of each slave device
+ *Master serial data output (MOSI) is connected to the SDI input of the first 
+	slave of the chain
+ *The SDO output of each slave device is connected to the SDI input of the next 
+	one, last slave excluded;
+ *Master serial data input (MISO) is connected to the SDO output of the last 
+	slave of the chain
+
+
+The chain of slave devices acts like a single slave with an SPI device of N byte.
+Each communication cycle, for example when the master needs to transmit/receive 
+a byte from/to a slave device, the master must fill all the shift registers of 
+the slaves before raising the CS.
+
+The devices are addressed according to the position of the byte in the communication cycle:
+1st byte transmitted by the master is received by the last device of the chain;
+In this configuration the 3rd stepper driver .
+2nd byte is received by the 2nd stepper driver and so on down to the last byte
+is received by the 1st stepper driver. 
+The response bytes from the device chain are addressed to the same way: 
+1st byte received by the master has been transmitted by the 3rd stepper driver 
+2nd has been transmitted by the 2nd stepper driver and so on...
+

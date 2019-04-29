@@ -1,0 +1,135 @@
+NUMBER OF USERS
+
+RHEL                        ext3
+Arch Linux                  ext4
+Gentoo Linux                ext4
+FreeBSD v5.1-v9             UFS2
+Fedora Core 1               ext3
+Ubuntu 4.10                 ext3
+OpenWrt                     OverlayFS combining SquashFS + JFFS2
+CentOS 3                    ext3
+Debian GNU/Linux 3.1        ext3
+dyne                        SquashFS
+gNewSense                   ext4
+SUSE Linux Enterprise 11    ext3
+openSUSE 10.2               ext3
+Slackware 12                ext3
+Trisquel                    ext4
+Musix GNU/Linux             ext4
+Parabola GNU/Linux          ext4
+openSUSE 11                 ext4
+Slackware 13                ext4
+Ubuntu 9.10                 ext4
+Fedora 11                   ext4
+LibreWRT                    SquashFS
+CentOS 6                    ext4
+Debian GNU/kFreeBSD         UFS1
+Arch Hurd                   ext2
+Debian GNU/Linux 7.0        ext4
+Debian GNU/Hurd             ext2
+libreCMC                    OverlayFS combining SquashFS + JFFS2
+RHEL 7                      XFS
+CentOS 7                    XFS
+Fedora 22                   Combination: ext4 (Fedora Workstation and Cloud), XFS (Fedora Server)
+OpenSUSE 42.1               Combination: Btrfs (for system) and XFS (for home).
+
+
+https://distrowatch.com/dwres.php?resource=popularity
+Not reliable!
+
+
+38.9% Ubuntu        =>  ext4
+27.1% Arch          =>  ext4
+15.3% Debian        =>  ext4
+14.8% Fedora        =>  ext4
+10.8% Mint          =>  ext4 (?)
+ 4.2% SUSE          =>  ext4 or Btrfs/XFS
+ 3.9% Gentoo        =>  ext4
+ 3.1% CentOS/RHEL   =>  ext3 or XFS
+   2% Solus         =>  ext4 (?)
+ 1.6% Manjaro       =>  ext4 (?)
+https://www.phoronix.com/scan.php?page=article&item=2017-laptop-survey
+
+
+Android: yaff until 2.3, then ext4
+More than 99.7% devices are > 2.3
+https://www.statista.com/statistics/271774/share-of-android-platforms-on-mobile-devices-with-android-os/
+
+
+=====
+Thoughts:
+IBM: GPFS (Clusters)
+Old systems: ext2, ext3
+Google: GFS
+USB-Sticks: FAT (often)
+Windows: NTFS
+
+
+
+DIVERSITY
+
+There's no real data here. Only thoughts and argumentation.
+
+====
+Thoughts:
+Ext4 should be used everywhere. Btrfs and XFS both on large scale systems and personal systems at least. ZFS mostly on clusters.
+
+
+
+CRITICALITY
+
+There's also no real data here. Again only thoughts and argumentation.
+
+====
+Thoughts:
+Internet suggests that ext3 is the most stable.
+
+
+
+REGRESSION AWARENESS
+
+btrfs, ext4, ext3, ext2 use the same bugzilla. Some issues are in the debian bugtracker etc. but this seems to be the main source.
+
+xfs: ? probably mail, but there is again the kernel bugzilla
+"(Sorry for taking so long on this, evidently bug reports don't get auto-cc'd to the xfs mailing list(!)  For speedier response in the future, please email linux-xfs@vger.kernel.org to let us know.)"
+
+
+USER ACCESSIBILITY
+
+bugzilla requires registration, mailing list not.
+
+
+DEV ACCESSIBILITY
+
+Reading Bugzilla is open to everyone, mailing list is as well.
+
+
+MANAGEMENT/REPORTING
+
+xfs doesn't forward bugzilla to mailing list
+
+
+DEV ANALYSE REGRESSIONS
+
+Importance of Relevant System:
+Depends if there are 'professional' developers behind it (Redhat for example will prioritize fixing the Redhat-Filesystem (XFS) bugs)
+
+
+Number of available developers:
+
+git log v4.4..v4.4.152 --oneline --format=%ae <SYSTEM> | sort -u | wc -l
+
+btrfs: 34
+jfs: 2
+ext2: 2
+ext4: 32
+reiserfs: 8
+xfs: 17
+
+
+Shared code ownership:
+
+Not yet analyzed.
+
+
+

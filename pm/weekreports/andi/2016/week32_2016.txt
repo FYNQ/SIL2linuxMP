@@ -1,0 +1,168 @@
+08. & 09.08:
+
+	control flow graphs with gcc -plugins -- looking into different options
+	at the end it seems, that the best option still is to do the function
+	pointer resolution by hand.
+
+10.08.:
+
+After a discussion via e-mail I tried to find out how long functions in kernel code are,
+the following shows how I gathered that data and presents the data for the i7_minimal
+configuration of the kernel.
+
+mkdir minimize_i7_minimal
+cd ~/working_git/linux-stable/
+git checkout -b v4.0-rc7 v4.0-rc7
+cp /home/andi/working_git/SIL2LinuxMP/src/investigation/kernel/configs/i7_minimal_config .config
+make oldconfig
+make C=1 CHECK=/home/andi/working_git/linux-stable/minimize.py CF="-mindir /home/andi/minimize_i7_minimal"
+cd ../../minimize_i7_minimal/
+find . | grep "\.c$" | xargs pmccabe > pmccabe.data
+
+now pmccabe.data contains the MCC, line count etc. for each function in the .c
+files in the minimize_i7_minimal directory
+
+get total number of functions:
+
+andi@SHARK:~/minimize_i7_minimal$ cat pmccabe.data | wc -l
+20619
+
+Distribution of function MCC:
+andi@SHARK:~/minimize_i7_minimal$ cat pmccabe.data | cut -f2 | sort -n | uniq -c
+   6221 1
+   3757 2
+   2837 3
+   1916 4
+   1315 5
+    938 6
+...
+      2 80
+      1 82
+      1 85
+      1 89
+      1 109
+      1 111
+      1 118
+      1 139
+      1 162
+      1 181
+      1 190
+      1 300
+
+Distribution of function length:
+
+andi@SHARK:~/minimize_i7_minimal$ cat pmccabe.data | cut -f5 | sort -n | uniq -c
+    114 1
+     21 2
+    141 3
+   2022 4
+   1287 5
+    899 6
+    891 7
+    833 8
+    776 9
+    706 10
+...
+      1 570
+      1 583
+      1 603
+      1 697
+      1 720
+      1 726
+
+From the above I calculated the percentage of long/complex functions:
+
+total nr. of functions 20619
+
+functions with <=48 lines	18177	88.1565546341
+functions with <= 100lines	20028	97.1337116252
+
+nr of funcs where MCC <=50	20568	99.7526553179%
+nr of funcs where MCC <=25	20340	98.6468790921%
+nr of funcs where MCC <=10	18948	91.8958242398%
+
+I also tried to get some info on the distribution of the long and complex functions
+over subsystems (for the following, read subsystem as the first level ofsubdirectories
+of the kernel source):
+
+Distribution over subsystems of the 1000 functions with the highest MCC:
+andi@SHARK:~/minimize_i7_minimal$ cat pmccabe.data | cut -f2,6 | sort -n | tail -n 1000 | cut -d "/" -f2 | sort | uniq -c | sort -nr
+    315 net
+    261 drivers
+    138 fs
+     83 kernel
+     81 mm
+     55 arch
+     30 block
+     28 lib
+      4 init
+      3 security
+      2 crypto
+
+Distribution over subsystems of the 1000 longest functions:
+andi@SHARK:~/minimize_i7_minimal$ cat pmccabe.data | cut -f5,6 | sort -n | tail -n 1000 | cut -d "/" -f2 | sort | uniq -c | sort -nr
+    327 drivers
+    258 net
+    122 fs
+     91 kernel
+     82 mm
+     55 arch
+     34 block
+     24 lib
+      3 security
+      2 init
+      2 crypto
+
+Distribution over subsystems of all the functions with a MCC >= 50
+andi@SHARK:~/minimize_i7_minimal$ cat pmccabe.data | cut -f2,6 | sort -n | tail -n 52 | cut -d "/" -f2 | sort | uniq -c | sort -nr
+     24 net
+     10 drivers
+      6 fs
+      5 kernel
+      3 lib
+      2 arch
+      1 mm
+      1 block
+
+
+
+https://sourceware.org/bugzilla/show_bug.cgi?id=11873
+
+
+11.8.:
+
+Session @Bullendorf; mostly certfarm + discussion of MCC and how
+to proceed. Basically the next steps aere:
+
+	-> gather MCC data over time (kernel versions) to get
+	   long term information. We expect this to give an indication
+	   on how the development process improves and stabilizes
+
+	-> gather MCC data for bugs (reported with Fixes: tags)
+	   Investigate the MCC before/after bug fix as well as the
+	   MCC at bug introduction. It might also be worth looking at
+	   the complexity (and length) of buggy functions.
+
+Also migrated the NFS server of the certfarm into the same rack
+as the certfarm subrack -- this way we don't have to go over 3 switches.
+
+12.8.:
+
+	mcc_over_versions.sh -- gather MCC data over kernel versions;
+		for now a quick shot at a script. Currently I used
+		allnoconfig, but that may not be the best option,
+		we need to find a more stable config, as the allnoconfig
+		(also visible in the data) had some changes over time
+		that can be seen as jumps in the number of functions
+		in the versions.
+
+	mcc.R -- a script that takes the data produced by
+		mcc_over_verions.sh and produces plots over time.
+		
+		as I not (yet) very experienced with R taht took me
+		quite some time. especially the string handling is
+		a little unusual in R; and the selection of data
+		types. e.g. i tried to use lists and wanted to add
+		elements to that list -- this is not possible, you
+		always need to explicitly create a list (or a data frame
+		for that matter) in the needed size and then fill it.

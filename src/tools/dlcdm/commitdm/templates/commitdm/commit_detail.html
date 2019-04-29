@@ -1,0 +1,84 @@
+{% extends parent_template|default:"base.html" %}
+
+{% block title %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h2>{{ object.chash }}</h2>
+
+<b>Subject: </b>{{ object.subject }}</a><br/>
+<b>Author: </b> <a href="{{ object.author.get_absolute_url}}">{{ object.author.name }}</a><br/>
+<b>Authored Date: </b> {{ object.authored_date }}<br/>
+<b>Commited Date: </b> {{ object.commited_date }}<br/>
+<b>Lines Added: </b> {{ object.lines_added }}<br/>
+<b>Lines Removed: </b> {{ object.lines_removed }}<br/>
+<b>Files Changed: </b> {{ object.changed_files }}<br/>
+<b>Dirs Changed: </b> {{ object.changed_dirs }}<br/>
+<b>Is a Merge: </b> {% if object.is_a_merge %} Yes {% else %} No {% endif %}<br/>
+{% if commit.fixes_commits %}
+<b>This Commit Fixes: </b>
+<ul>
+	{% for f in object.fixes_commits.all %}
+	<li>{{ f.intro_hash }}</li>
+	{% endfor %}
+</ul>
+{% endif %}
+<b>Signed-off-by: </b><br/>
+<ul>
+	{% for sob in object.signed_off.all %}
+	  <li><a href="{{ sob.get_absolute_url }}">{{ sob.name }}</a></li>
+	{% empty %}
+	  <li> <em>No One Signed-Off on this commit!</em></li>
+	{% endfor %}
+</ul>
+
+<b>Reviewed-by: </b><br/>
+<ul>
+	{% for rb in object.reviewed_by.all %}
+	  <li><a href="{{ rb.get_absolute_url }}">{{ rb.name }}</a></li>
+	{% empty %}
+	  <li> <em>No Reviewed-by for this commit!</em></li>
+	{% endfor %}
+</ul>
+
+<b>Acked-by: </b><br/>
+<ul>
+	{% for ab in object.acked_by.all %}
+	  <li><a href="{{ ab.get_absolute_url }}">{{ ab.name }}</a></li>
+	{% empty %}
+	  <li> <em>No Acked-by for this commit!</em></li>
+	{% endfor %}
+</ul>
+
+<b>Tested-by: </b><br/>
+<ul>
+	{% for tb in object.tested_by.all %}
+	  <li><a href="{{ tb.get_absolute_url }}">{{ tb.name }}</a></li>
+	{% empty %}
+	  <li> <em>No Tested-by for this commit!</em></li>
+	{% endfor %}
+</ul>
+
+<b>Reported-by: </b><br/>
+<ul>
+	{% for rb in object.tested_by.all %}
+	  <li><a href="{{ rb.get_absolute_url }}">{{ rb.name }}</a></li>
+	{% empty %}
+	  <li> <em>No Reported-by for this commit!</em></li>
+	{% endfor %}
+</ul>
+
+<b>Commit Message: </b><br/>
+{{ object.message|linebreaks }}<br/>
+
+<b>Commit is part of the following projects: </b><br/>
+<ul>
+	{% for p in object.projects.all %}
+		  <li><a href ="{{ p.get_absolute_url }}">{{ p.name }}</a></li>
+        {% endfor %}
+</ul>
+<b>Number of checkpatch.pl errors: </b> {{ object.checkpatch_errors }}<br/>
+<b>Number of checkpatch.pl warnings: </b> {{ object.checkpatch_warnings }}<br/>
+<b>checkpatch.pl output: </b> {{ object.checkpatch_output|linebreaks }}<br/>
+{% endblock %}

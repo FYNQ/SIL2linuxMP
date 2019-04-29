@@ -1,0 +1,160 @@
+
+1. User Manual for Herodotos 0.6.0rc1: 
+	
+	http://coccinelle.lip6.fr/herodotos/docs/herodotos.html
+	
+	Includes "How to use Herodotos" and "HCL grammer".
+
+2. System Requirements according to:
+
+		http://coccinelle.lip6.fr/herodotos/herodotos.php
+
+	o Mandatory:
+        jgraph package -- not the homonymous Java or PHP libraries
+        ps2eps package
+   
+	o Recommended:
+
+        menhir (parser generator) -- needed to build Herodotos 
+				if you change one of the parsers.
+        
+				Org mode add-on for emacs provided with Coccinelle
+
+        epstopdf (texlive-extra-utils): For PDF, PNG and SVG
+				generation.
+        
+				pdftk: For PDF manipulation:
+
+				imagemagick (for PNG generation), inkscape >0.46 (for SVG)
+
+3. Building/Acquiring Herodotos:
+
+		STATUS: I haven't yet succeeded in building Herodotos. Below
+	          is a log of trials on various debian/ubuntu distros.
+
+3.1 Building on Debian 
+
+	Downloaded:
+
+	coccinelle.lip6.fr/herodotos/distrib/herodotos-0.6.0release.tbz2
+
+	Then:
+
+		$ tar xjf herodotos-0.6.0release.tbz2
+	
+		$ cd herodotos-0.6.0release
+
+		$ configure > log.txt 2>&1 
+
+		$ cat log.txt
+
+		---<snip>---
+		OCaml (the wonderful language) is present.
+		ocamlc.opt is present.
+		ocamlopt.opt is present.
+		ocamldep.opt is present.
+		ocamllex.opt is present.
+		!!!! The program menhir is missing or is not a good version. !!!!
+
+		make (gnu version) is present.
+		---<snip>---
+
+	Note that installed version of menhir was:
+
+		$ menhir --version
+		menhir, version 20120123
+		
+	but as noted in section "System Requirements" - menhir is only
+	required if using a non-default parser. It is not essential for
+	build.
+
+		$ make
+
+		Build fails at:
+
+					ocamlfind: Package `postgresql' not found
+					File "database.ml", line 25, characters 0-15:
+					Error: Unbound module Postgresql
+					make[2]: *** [database.cmo] Error 2
+					make[1]: *** [database] Error 2
+
+		Despite the fact that Postgres-9.0.1 is installed.
+
+	Also note that there are other packages at:
+	
+		http://coccinelle.lip6.fr/herodotos/herodotos.php
+
+	namely: 
+
+    Herodotos tool v0.6.0rc4
+    Herodotos tool v0.5.3
+    Herodotos tool v0.5.2
+    Herodotos tool v0.2
+    Herodotos tool v0.1
+
+	But these are terribly broken; For example, running make in
+	most gets stuck in an endless loop at:
+
+		$ make
+		....
+		make[2]: Entering directory `/herodotos-0.6.0rc4/menhirLib'
+		ocamldep  *.mli *.ml    > .depend
+		make[2]: Leaving directory `/herodotos/herodotos-0.6.0rc4/menhirLib'
+		make[2]: Entering directory `/herodotos/herodotos-0.6.0rc4/menhirLib'
+		ocamldep  *.mli *.ml    > .depend
+		make[2]: Leaving directory `/herodotos/herodotos-0.6.0rc4/menhirLib'
+		....
+
+3.2 Building on Ubuntu 14.04
+
+		$ ./configure Checking your configuration.
+	
+		!!!! The program ocaml is missing or is not a good version. We need at least 3.09 !!!!
+
+	but checking:
+
+		$ ocaml -version
+		The OCaml toplevel, version 4.01.0
+
+	??
+
+3.2 Distro packages <Tested on Ubuntu 12.04, 14.04>
+
+	o According to:
+			http://coccinelle.lip6.fr/herodotos/herodotos.php
+		
+		the following Ubuntu PPA can be used:
+
+				ppa:npalix/herodotos
+
+		However, performing:
+
+			$ sudo add-apt-repository ppa:npalix/herodotos
+
+			You are about to add the following PPA to your system:
+			Herodotos is a tool to ...
+		 	More info: https://launchpad.net/~npalix/+archive/ubuntu/herodotos
+			Press [ENTER] to continue or ctrl-c to cancel adding it
+
+			gpg: keyring `/tmp/tmpgHED0a/secring.gpg' created
+			gpg: keyring `/tmp/tmpgHED0a/pubring.gpg' created
+			gpg: requesting key 84ACD041 from hkp server keyserver.ubuntu.com
+			gpg: /tmp/tmpgHED0a/trustdb.gpg: trustdb created
+			gpg: key 84ACD041: public key "Launchpad Coccinelle" imported
+			gpg: Total number processed: 1
+			gpg:               imported: 1  (RSA: 1)
+			OK
+	
+			$ ls /etc/apt/sources.list.d/
+       npalix-herodotos-precise.list
+
+		Fails with:
+
+			$	sudo apt-get update
+			W: Failed to fetch http://ppa.launchpad.net/npalix/herodotos/ubuntu/dists/$VER/main/source/Sources  404  Not Found
+
+			W: Failed to fetch http://ppa.launchpad.net/npalix/herodotos/ubuntu/dists/$VER/main/binary-amd64/Packages  404  Not Found
+
+			W: Failed to fetch http://ppa.launchpad.net/npalix/herodotos/ubuntu/dists/$VER/main/binary-i386/Packages 
+
+

@@ -1,0 +1,80 @@
+
+  Method                                  ref    sil2
+1 Avalanche/stress testing                C.5.21  R
+2 Response timings and memory constraints C.5.22 HR
+3 Performance requirements                C.5.19 HR
+
+\subsubsection{Avalanche/stress testing}
+
+\emph{Aim: To burden the test object with an exceptionally high workload in
+           order to show that the test object would stand normal workloads
+           easily.}
+           $[$ 61508-7 Ed 2 C.5.21 $]$
+
+As SIL2LinuxMP is targeting generic components we do not know what
+consittutes overloa, to mitigate this limit of knowledge we propose the
+systematic use of micro-benchmarks and performance of sensitivity analysis
+by use of defined normal-ranges. Practically this means analyzing where a
+micro-benchmark parameter (e.g. memory size) has no or negligable impact and
+at which point it show significant impact. These boundaries are documented.
+
+At the same time microbenchmark "sets" are used to approximate use-cases
+provided by full partners, in an abstract form, that is in a set of
+to-be-exercised resources and conditions. This allows extending the
+sensitivity analysis to such (constraint) sets as the overall variance would
+simply be too high otherwise.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: TBD
+ \item SW:
+  \begin{itemize}
+   \item module level: NA
+   \item system level: microbenchmarks (lmbench) and defined sets of
+                       microbenchmarks. Additionally known stress tests
+                       (e.g. "stress" (debian package) are used for
+                       screening.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Response timings and memory constraints}
+
+\emph{Aim: To ensure that the system will meet its temporal and memory
+           requirements.}
+           $[$ 61508-7 Ed 2 C.5.22 $]$
+
+For response time testing a slightly modified QA-Farm setup
+\footnote{http://www.osadl.org/QA} is planed that runs the test-systems in
+shadow setup. These measurements are to be collected over a time of atleast
+one full year. Memory requirements are \textbf{not} in scope of SIL2LinuxMP
+generic tests as we do not have the specific applications (not in scope) and
+thus only can use somewhat artificial memory stress tests (e.g. from
+lmbench). Effectively this constraint is to be documented (safety manual)
+and broght to the attention of the deploying entity which will have to
+address the memory needs in the specific context.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: NA
+ \item SW:
+  \begin{itemize}
+   \item module level: NA
+   \item system level: micro-benchmarks and (Use-Case) defined sets.
+                       rt-tests.
+  \end{itemize}
+\end{itemize}
+
+\textbf{TODO: Runtime monitoring of real-time behavior (latency tracers) is
+              to be evaluated}
+
+\subsubsection{Performance requirements}
+
+\emph{Aim: To establish demonstrable performance requirements of a software
+           system.}
+           $[$ 61508-7 Ed 2 C.5.19 $]$
+
+Performance profiles are to be provided in the full partner Use-cases and
+evaluated by the use of microbenchmarks (including the above noted
+sensitivity analysis)
+
+This is an effective pre-requisite to the above listed methods

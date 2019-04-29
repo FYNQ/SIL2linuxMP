@@ -1,0 +1,461 @@
+
+1) a clean Poisson model.
+##########################
+
+($ is for shell commands > for R commands)
+
+ If you do not yet have R installed on your Debian system then
+ use:
+$ apt-get install r-base 
+ to see all of the available R packages use:
+$ apt-cache search r-cran 
+ As we will need the MASS and doparallel packages we install them now
+ as root (either by su or sudo). Note that this may pull in quite a few
+ additional packages to satisfy dependencies (e.g. iterators and foreach)
+# apt-get install r-cran-mass r-cran-doparallel
+
+ To launch R just type R at the shell prompt
+$ R
+
+Introduction to linear models:
+------------------------------
+
+  A linear model is essentially using a simple linear equation $a*x + b$ as the
+ function to describe some phenomena. But as any real measurement has error
+ terms we need to add in this error term - so we end up at $a*x + b + e$
+ with e being a normally distributed error term in the simples case. If we
+ were to plug in this data (line + normal noise) into a linear regression
+ then we would reconstruct the line (more or less precisely) with an
+ approximation of the intercept (b) and the slope (a). Quite obviously
+ this depends on the number of data points we have - if we have very few
+ the determined parameters may be quite far off - if we have multiple
+ samples we may join these to get better results. 
+
+  What can go wrong now in this simple model ?
+  * The sample sizes might be too small to do simple statistics on it so we 
+    might have to adjust for sample sizes (like using t-distributions as the
+    basis rather than a normal distribution)
+  * The error term might simply not be normally distributed - making this
+    assumption if the error terms are not can lead to very wrong conclusions.
+    non-normality can be anything from
+    - error terms following a different distribution
+    - bias
+    - heteroscedasticity
+    - time dependency when looking at real data
+  * in the multi-sample case we might have trends - that is the population
+    we are sampling from might not exhibit constant "parametric behavior" 
+    (not sure if this term is valid thus quotes).
+  * Or we might actually have a population that is not described by a single
+    line but rather by sets of lines describing "sub-populations". 
+
+  Never the less linear models have a big advantage - notably when you have 
+ more complex - multi-parameter models - are linear combinations of the
+ parameters allow for one can "extract" the impact of a single factor by
+ simply leaving it out. So $a_1 * x + a_2 * x + b + e$ is a linear composition
+ of $a_1 * x$ and $a_2 * x$ and to see how good these factors describe some
+ phenomena we can look at such combinations and compare them by different
+ statistics (like LR-test) to decide what parameters actually are relevant.
+
+  A trivial example of a linear equation in R is to take a sequence of
+ x values, define slope "a" and intercept "b" and calculate the response
+ variable y. Note that we are not using any form of loop but rather in R 
+ the default is that everything is a vector and any operations are applied
+ to every element of that vector.
+
+> x <- seq(40)
+> x 
+ [1]  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+[26] 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40
+> a = 2
+> b = 3
+> y = b + a * x
+> y
+ [1]  5  7  9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 51 53
+[26] 55 57 59 61 63 65 67 69 71 73 75 77 79 81 83
+  And plot it - which shows a set of points that are quite obviously on a
+ straight line.
+> plot(x,y)
+
+ Now if we created a linear model of the same data using lm() 
+> p <- lm(y ~ x)
+ we would get recreate the intercept and slope with practically infinite 
+ assurance
+> summary(p)
+
+Call:
+lm(formula = y ~ x)
+Residuals:
+       Min         1Q     Median         3Q        Max 
+-8.391e-15 -1.593e-15 -1.131e-15 -1.810e-16  3.385e-14 
+Coefficients:
+             Estimate Std. Error   t value Pr(>|t|)    
+(Intercept) 3.000e+00  1.938e-15 1.548e+15   <2e-16 ***
+x           2.000e+00  8.238e-17 2.428e+16   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 6.014e-15 on 38 degrees of freedom
+Multiple R-squared:      1,     Adjusted R-squared:      1 
+F-statistic: 5.894e+32 on 1 and 38 DF,  p-value: < 2.2e-16
+Warning message:
+In summary.lm(p) : essentially perfect fit: summary may be unreliable
+
+ As R detects this "too good" fit it assumes that something must be wrong !
+ So to make this artificial data more like real data we need to generate the
+ data using an error term. Linear models assume that the error is normal
+ distributed - so we generate a error vector of length 40.
+
+> e <- rnorm(40)
+
+ and add it to our linear equation.
+> y <- b + a * x + e
+
+  The remaining steps are to define the model anew and inspect the summary
+> p <- lm(y ~ x)
+> summary(p)
+lm(formula = y ~ x)
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-1.5312 -0.5449 -0.1056  0.3405  1.8028 
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  3.15444    0.26500    11.9 2.18e-14 ***
+x            1.99418    0.01126   177.0  < 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 0.8224 on 38 degrees of freedom
+Multiple R-squared:  0.9988,    Adjusted R-squared:  0.9988 
+F-statistic: 3.134e+04 on 1 and 38 DF,  p-value: < 2.2e-16
+
+  As we can see here the intercept and the slope are now not that exact any more
+ the significance is high though - notably Adjusted R-squared is very close
+ to 1 still so this is a faithful representation of the underlying process which
+ was in fact linear in our generated case. 
+
+  If we apply such a simplistic model to real data ignoring the underlying
+ physical properties of the process that generated the data we can come to
+ quite interesting results. Here we use the data set v4.4.log which is the
+ number of bugs fixed in the stable kernel during v4.4 up to v4.4.39. Basically
+ this was generated by running the git command:
+$ cd linux-stable
+$ git log --oneline v4.4...v4.4.1 | wc -l
+ for all of the SUBLEVEL releases and putting it into a table. This table has
+ a header on it that name the columns. 
+$ cat v4.4.log
+#sublevel commits v4.4 stable fixes
+lv bugs
+1 69
+2 120
+...
+37 14
+38 29
+39 17
+
+  To read this data set into R with the columns assigned the right names
+ we use (note that TRUE must be capitalized here)
+> d <- read.table("v4.4.log", header = TRUE)
+> d
+> d
+   lv bugs
+1   1   69
+2   2  120
+...
+38 38   29
+39 39   17
+
+  Plug this into a linear model assuming that bugs are in some way proportional
+ to the SUBLEVELs:
+> p <- lm(bugs ~ lv, data = d)
+> summary(p)
+Call:
+lm(formula = bugs ~ lv, data = d)
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-80.059 -37.083  -5.237  23.880 205.156 
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept) 151.4143    18.0995   8.366 4.68e-10 ***
+lv           -3.3925     0.7887  -4.302 0.000119 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 55.43 on 37 degrees of freedom
+Multiple R-squared:  0.3334,    Adjusted R-squared:  0.3154 
+F-statistic:  18.5 on 1 and 37 DF,  p-value: 0.0001189
+
+  Now this looks good, does´nt it ? the slope is negative and all is highly 
+ significant....well R-squared is not *that* good but this model 
+ claims that our formula "bugs is proportional to lv" explains 31% of the
+ observed change over SUBLEVELS. So lets plot it
+> plot(fitted(p)
+ 
+  Not very exciting - its a straight line - adding in the actual data points
+ with
+> points(d$lv, d$bugs, pch=20)
+ 
+ shows that this "kind of could fit ... a bit". 
+
+  Now if we take this linear model then we would have the somewhat absurd
+ effect that at some kernel SUBLEVEL we would reach negative bug expectations
+ (self-fixing kernels you see ?). So this linear model obviously does not fit
+ the underlying process which is what we are actually modeling. The point of
+ this exercise though is simply to demonstrate that if you use an unreasonable
+ model you still get results and if you then look at the p-values and declare
+ that the parameters are "highly significant" (which they are conditioned on
+ the wrong assumption that the underlying process is a linear process!) then
+ we run of to absurd conclusions.
+
+  To gain the simplicity and analytic/discriminating power of linear models a
+ generalized linear model can be used. Model selection thus not only needs
+ to fit data but needs to fit the underlying process that generated the data
+ to make any sense - notably to have any predictive power.
+
+  Generalized linear models simply speaking are non-linear functions that have
+ a defined transform so we can 
+  * take a model and a data sample
+  * do some transformation back to linear space
+  * use linear models to describe the transformed population
+  * transform the parameters back 
+ obtaining the power of linear models even when the underlying process is
+ non-linear notably the benefit of parameters still being simply linear 
+ combinations and thus we can create sub-models (by leaving out individual
+ parameters) and assess the predictive relevance of each parameter 
+ individually.
+  
+Clean Poisson process model:
+----------------------------
+
+ "clean" Poisson example using parameter from real data. 
+ Goal: run the simulation and bootstrapping on a clean example
+ this is primarily intended as warmup exercise - the actual results are not
+ really meaningful.
+
+ if not yet installed install the parallel processing model or our simulations 
+ will simply be toooo slow. Note that if you used the apt-get install commands
+ from above you can skip this step. The main reason you should know this though
+ is that you do not need root-privileges to install R packages in the local
+ context (user-context). R has the necessary infrastructure built in to 
+ download and install packages from the cran-r sites around the globe.
+> install.package("doParallel")
+
+ the first model is a simple one - the parameters are "random" though we will 
+ later meet them again - for now they are not of importance rather its more a
+ process issue as well as to see some of the interesting issues by comparing
+ theses results to later results from real data.  1) select parameters,
+ basically intercept and slope
+> beta0 <- 5.279
+> beta1 <- -1.726e-04
+
+  Next generate a sequence of numbers - the 39 is due to the current SUBLEVEL
+ of kernel v4.4 being 39 and we will be using these results later for a
+ comparison - so if its the same sample size this eliminates one degree 
+ of uncertainty.
+> n <- seq(39)
+ 
+  We can inspect that actual value some object has by simply typing its name 
+ In the case of "n" which is of class "integer" we get the sequence we ask
+ for.
+> n
+ [1]  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+[26] 26 27 28 29 30 31 32 33 34 35 36 37 38 39
+
+  A Poisson model is interested in discreet events occurring in continuous
+ time - in our case we represent time as the SUBLEVEL of the kernel in use
+ - note that this is not a 1:1 representative of wall-time - so it is adding
+ some uncertainty - we will deal with that later when we look at an equivalent
+ model using wall-clock time (which is not quite a s straight forward as it
+ may seem). So here we simply copy the object "n" to "x" - not really needed
+ but to get nice names like "x" and "y" we do this.
+> x <- n
+
+  Calculate the function value along this "time"-line using a simple
+ linear equation.
+> mu <- exp(beta0 + beta1 * x)
+
+  Now use that function value to now generate a Poisson distributed sample of
+ data. The Poisson model only has one parameter and assumes that the mean and
+ the variance of the data are identical.
+> y <- rpois(n = n, lambda = mu)
+
+  y is now an integer vector of Poisson distributed response variables of the
+ random variable of interest - though in this case with no real error term. R
+ needs this in a data.frame to make handling simple.  The data.frame elements
+ here are simply named x and y.
+
+  If you ever need to know the type of an object, like a variable, you can ask 
+ R by typing
+> class(name)
+> x <- 3
+> class(x)
+[1] "numeric"
+ 
+  In this case we directly get the class, in other cases we get the class
+ hierarchy like in the case of a model.
+> class(pkernel)
+[1] "negbin" "glm"    "lm"    
+
+  This is mostly useful if you need help on the object you are working with
+ if there is not information available for "negbin" then go up the class
+ hierarchy and review the information on "glm" in this case using
+> help("glm")
+
+  One of the central objects in R are data.frames which are simply a collection
+ of strongly related, named objects. Note that if you do not give the objects
+ names when creating a data frame they get automatically assigned names which
+ can be a bit confusing (and lead to strange errors if you ever rely on them)
+ The data.frame we need is the x,y data of time-point and process
+ response. So this data.frame "d" represents one simulated behavior "sample" 
+ of our assumed Poisson process for the given set of parameters
+
+> d <- data.frame(x = x, y = y)
+
+  Typing "d" now will dump this data frame with the names of the columns set to
+ x and y. Note that we could have saved copying "n" to "x" simply be renaming
+ it when putting it into the data.frame.
+
+> d
+    x   y
+1   1 198
+2   2 197
+...
+38 38 221
+39 39 186
+
+  For a first inspection of this data we can plot it with the plot command - 
+ which will show a "scatter plot" with a visible slightly decreasing tendency.
+> plot(d)
+
+  The model is now the inverse of generating the data - the model is there to
+ extract or recreate the parameters - at least as a good approximation.
+
+  To do this we take this data.frame and plug it into a generalized linear model
+ passing the model formula which simply says "y is proportional to x", the 
+ data.frame d we created and the glm family that should be assumed, which is
+ Poisson in our case.
+> p <- glm(y ~ x, data = d, family = poisson)
+
+ A first inspection now is possible with a summary of the model.
+> summary(p)
+  Call:
+  glm(formula = y ~ x, family = poisson, data = d)
+  Deviance Residuals: 
+       Min        1Q    Median        3Q       Max  
+  -2.97551  -0.66661   0.05559   0.72773   2.09765  
+  Coefficients:
+               Estimate Std. Error z value Pr(>|z|)    
+  (Intercept)  5.336356   0.023030  231.71  < 2e-16 ***
+  x           -0.003200   0.001019   -3.14  0.00169 ** 
+  ---
+  Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+  (Dispersion parameter for poisson family taken to be 1)
+      Null deviance: 54.206  on 38  degrees of freedom
+  Residual deviance: 44.344  on 37  degrees of freedom
+  AIC: 325.56
+  Number of Fisher Scoring iterations: 3
+
+  Note that summary(model) gives you the canonical formula, in this case it
+ just re-arranged the position of data - but for documentation it is generally
+ better to use R´s functions so that descriptions are in a consistent form.
+
+Interpretation of the model output:
+-----------------------------------
+
+  A mathematical model is not correct or wrong it is simply a set of rules
+ applied to a set of data. If we use a wrong model (as we did above with the
+ simple linear model) we get unreasonable results. In the first case we were 
+ in a good position as the prediction was easily discernible as nonsensical
+ but the more abstract the model gets (or the less intuition we have for a
+ given model family) the harder it is to detect nonsensical results. Thus one
+ of the key issues is to establish a sound process of continuous review that
+ ensures (as always only with reasonable probability) that we would detect if
+ the model is inadequate. 
+  If you chose the wrong model then the question of parameter meaning is 
+ pointless. In our warmup example we know that the underlying process we are
+ interested in IS a Poisson process because that is what the above code
+ represented (the rpois() call to be specific). If we are looking at real
+ data then this relation has to be established first - which is actually the
+ hard part!
+
+  Now to the individual values presented in summary(p)
+
+ p-values:
+  The significance of the intercept and fitting of x looks reasonably from the
+ p-values. The p-value basically says that if the data really comes from a
+ Poisson distribution as claimed then the probability of seeing these
+ parameters purely by chance if the alternative hypothesis is correct, is less
+ than 2% for the x value and practically 0 for the intercept. The alternative
+ hypothesis by default is that the slope/intercept is 0. So if we get a slope
+ of 003200 then in the above model the probability of getting this slope
+ if the actual slope of the population were 0 is 0.00169 or roughly 2%. 
+
+  Residual deviance:
+  A first summary of the residuals is provided in the output which is the
+ 5-number (non-parametric) summary of the difference between the actual data
+ points and the expected value from the model.
+   Deviance Residuals: 
+        Min        1Q    Median        3Q       Max  
+   -2.97551  -0.66661   0.05559   0.72773   2.09765  
+  The fitted line diverts from the actual data the difference is described
+ by the residual deviance. If we wanted to inspect the distribution we could
+ plot the residuals by
+> plot(fitted(p), resid(p), xlab="fitted", ylab="Residuals", main="Residuals vs Fitted ")                          
+
+  If that plot looks more or less like an evenly distributed random
+ scatter-plot then we are good - if it has "structure" or clear tendencies
+ then that mean that our conclusions might not be that valid. Note that as 
+ humans we are "programmed" to see patterns and it is hard, notably with small
+ samples, *not* to see structure.
+
+  Dispersion parameter:
+  The output notes that the dispersion parameter was assumed to be 1 now for
+ this data set the actual dispersion parameter is a bit greater Residual
+ deviance/degrees of freedom -> 44.344/37 = ~1.2 but that is actually
+ expected for a data sample, notably a small one that the dispersion is
+ close but not exactly 1. Anything below 1.5 is considered to be OK (so much
+ to being precise...). Overdispersion tells us that the variance of the data
+ was higher than expected - the expectation for a Poisson distribution is
+ that variance == mean and in this case it was higher which means that the
+ points were scattered more than we might have expected. If this were from
+ a large data sample then it would indicate that something is wrong but for
+ a 40 point sample this is ok.
+ More on overdispersion later when we look at real data.
+
+  Goodness of fit:
+  For any linear model one of the questions is how good does the model fit
+ the data. One of the parameters one can use for comparing models is AIC (An
+ Information Criteria) - in it self it says little but when comparing models
+ that are fitted by maximum likelihood to a specific data set, then a smaller
+ AIC indicates better fit.
+  One has to be careful tough with comparing different families - as long as
+ we use it for discrete response models only is it usable. AIC of one model
+ really does not say much though.
+
+  Fisher Scoring iterations:
+  Generalized linear models do not allow solving for the best fit function in 
+ a closed for so an iterative approach like Newton is used and the Fischer
+ scoring tells us how many iterations around the initial starting value were
+ needed until it seemed reasonably stable
+
+  There is more data available for a model - and some of this will later be
+ needed for bootstrapping and simulation - to get all the data that is
+ associated with a model object use:
+> ls(p)
+ [1] "R"                 "aic"               "boundary"         
+ [4] "call"              "coefficients"      "contrasts"        
+ [7] "control"           "converged"         "data"             
+[10] "deviance"          "df.null"           "df.residual"      
+[13] "effects"           "family"            "fitted.values"    
+[16] "formula"           "iter"              "linear.predictors"
+[19] "method"            "model"             "null.deviance"    
+[22] "offset"            "prior.weights"     "qr"               
+[25] "rank"              "residuals"         "terms"            
+[28] "weights"           "xlevels"           "y"                
+
+  To inspect a specific element of this model object you would use the "$"
+ operator to name the element of interest as it was shown in the ls() output.
+> p$formula
+y ~ x
+> p$prior.weights
+ 1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 
+ 1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1 
+27 28 29 30 31 32 33 34 35 36 37 38 39 
+ 1  1  1  1  1  1  1  1  1  1  1  1  1 
+ 

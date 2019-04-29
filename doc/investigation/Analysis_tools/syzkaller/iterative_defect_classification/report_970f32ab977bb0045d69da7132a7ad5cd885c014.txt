@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=970f32ab977bb0045d69da7132a7ad5cd885c014
+Bug-fix commit:      https://patchwork.ozlabs.org/patch/913418/
+
+Assessment: Not clearing the tcp_write_queue of a socket hit a BUG() statement, on which the kernel was killed.
+Defect-type: Initialization
+Confidence: low
+Locality: interprocedural
+Rationale: Not purging a queue in a tcp_connect_init, seems like a defect in an initialization function. So wrongly initiliazed values were passed to other functions causing the error, which means this defect is type Initialization.
+
+No 100% matching CWE found. Best match is
+CWE-664: Improper Control of a Resource Through its Lifetime

@@ -1,0 +1,237 @@
+
+Architectural Design:
+
+ As the elements are pre-existing software elements which idividually are
+assessed against route 3\_S the system software architecture needs to build
+on the properties of the elements to achieve the intended overall software
+architetural and system architectural properties. Practically this is
+addressed by mapping/interpretation at the level of the compliance route
+(focus on the assessment fo procedural issues) and at the level of the
+technical measures recommendation of Annex A (normative) and B (informative)
+of part 3 \footnote{Note that this is a bit inconsistent as e.g. A.2 7
+"modular design" (normative) is elaborated only in B.9 (informative) leaving
+the effective deffinition of moular design quite unspecified at the
+normative level}.
+
+ The mapping interpretation given here is amended with HW/SW allocation
+notes which in some cases also reflect direct dependencies (e.g.
+MMU/page-tables) and are roughly allocated to the system-level and to the
+module-level. Note that all properties are of course provided by the
+actually selected modules and the system level effectively is a
+runtime configuration paired with assumptions and constraints. 
+
+ The evaluation of the individual software elements is then given for the
+core elements utilizing the 3\_S compliance route - essentially the Linux
+kernel and glibc. \textbf{The treatement of busybox has not yet been
+considered in this first writeup}.
+
+\subsection{Table A.2: Software design and development - software
+            architecture design}
+
+    Method                                                    ref   SIL2
+1   Fault detection                                           C.3.1 R
+2   Error detecting codes                                     C.3.2 NA
+3a  Failure assertion programming                             C.3.3 R
+4b  Graceful degradation                                      C.3.8 R 
+5   AI                                                              NR
+6   Dynamic reconfiguration                                         NR
+7   Modular approach                                      Table B.9 HR 
+8   Use of trusted/verified software elements (if available) C.2.10 HR
+9   Forward traceability between the software safety     
+    requirements specification and software architecture     C.2.11 R
+10  Backward traceability between the software safety    
+    requirements specification and software architecture     C.2.11 R
+11a Structured diagrammatic methods                        C.2.1   HR
+11b Semi-formal methods **                               Table B.7 R  
+12  Computer-aided specification and design tools            B.2.4 NA
+13c Event-driven, with guaranteed maximum response time  C.3.11  R HR
+14  Static resource allocation                           C.2.6.3 -  R
+15  Static synchronisation of access to shared resources C.2.6.3 -  -
+
+
+\subsubsection{Defensive programming}
+
+Addressing defensive programming in the linux kernel and libc + SAC.
+
+\emph{Aim: To detect faults in a system, which might lead to a failure, thus
+           providing the basis for counter-measures in order to minimise the
+           consequences of failures.} $[$ 61508-7 Ed 2 C.3.1 $]$
+
+Notably with modularity and subsystem interfaces in the kernel/libc checking 
+of input parameters to functions where the designer implementer of the
+function doesnot have full knowledge of all users, defensive measures are
+essential.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: ECC, Voltage and temperature monitoring (additional SACs may pop up)
+ \item SW: m
+  \begin{itemize}
+   \item module level: BUG()/BUG_ON()/ERR_PTR(), static code analysis,
+   \item system level: SSP, ECC/EDAC/MCE response (open)
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Error detecting and correcting codes}
+
+\emph{Aim: To detect and correct errors in sensitive information.} 
+           $[$ 61508-7 Ed 2 C.3.2 $]$
+
+Not used except in the VFS and network (including IPC between containers if
+based on the socket API)
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: Not-in-scope - some HW (e.g. Zynq) provides some level of support
+ \item SW:
+  \begin{itemize}
+   \item module level: network communication and compressed/encrypted 
+                       filesystems e.g. rootfs as cramfs.
+   \item system level: security method/policy support, Security monitoring 
+                       runtime integrity checking (possible - but not planed)
+  \end{itemize}
+\end{itemize}
+
+
+\subsubsection{Failure assertion programming}
+
+\emph{Aim: To detect residual software design faults during execution of a
+           program, in order to prevent safety critical failures of the
+           system and to continue operation for high reliability.} 
+           $[$ 61508-7 Ed 2 C.3.3 $]$
+
+Detection happens at multiple levels with response in form of exeptions/traps
+continuation of operations is achieved by multi-level isolatin of units of
+execution (process + container level) enforced by HW priviledge level
+support. 
+
+Specifically pre-condition checking is commonly used, respectively in the
+form of return value checking before continuing processing, post-condition
+checking is implicitly done by return value checking of the calling
+function. Generally these tests are though error-case exclusions and 
+sanity checking not plausibility checking.
+
+\textbf{Allocation:}
+\begin{itemize}
+ \item HW: MMU, HW-support for privilege levels.
+ \item SW: 
+  \begin{itemize}
+   \item module level: assertion programming, data protection (network/IPC)
+   \item system level: page-tables, cgroups, namespaces, capabilities 
+                       (CAP_*), LSM
+  \end{itemize}
+\end{itemize}
+
+4) Graceful degradation
+
+Aim: To maintain the more critical system functions available, despite
+     failures, by dropping the less critical functions."  
+
+The overall architectural design of the software elements and the hardwwaere
+resources allocated to the same is based on a \textbf{static} partitioning
+of services along different priorities. Atleast two distinct levels of
+safety-related "priority" ASIL B/SIL 2 respectively QM/SIL 0 are provided by
+containers as well as group scheduling capabilities and per-process/group
+resource constraints
+
+Allocation:
+HW: MMU, irq-affinity
+SW: module level: process resource limits, process group limits, group
+                  scheduling
+    system level FCUs: page-tables, cgroups, namespaces, irq-affinity
+                       settings
+
+5) Artificial intelligence fault correction
+
+Aim: To be able to react to possible hazards in a very flexible way by
+     introducing a combination of methods and process models and some kind of
+     on-line safety and reliability analysis."
+
+Not used in the context of core components though it can be expected that it
+will be in use for the application level respectively for system level
+trending (any alternatives ?). Given the reference to C.3.2 it seems that
+the source of the noted skeptizism is the perceived non-determinism - but
+essentially that is an inherent property of complex systems and can be
+mitigated (as noted in C.3.9 !) by diversity.
+
+Allocation:
+HW: NA
+SW: module level: diverse execution, diverse language.
+    system level: support for multiple ABIs, inherent diversity
+
+6) Dynamic reconfiguration
+
+Aim: To maintain system functionality despite an internal fault.
+
+As a number of multicore systems demonstrated (see doc/investigation/MP\_HW)
+this is a fault tollerance option combined with graceful degradation and
+well may be suitable for use-cases that do not allow imediate shutdown (e.g.
+Automotive systems in some cases). Dynamic reconfiguration in some cases is
+explicityly disabled in SIL2LinuxMP (e.g. DVFS) but may be suitable with
+respect to other resources. If dynamic reconfiguration is to be used we
+would propose to use "mode-switching" in the form of transitions between
+pre-defined (static) configurations - much in the sense of ARINC 653.
+
+Allocation:
+HW: NA
+SW: module level: NA
+    system level: container, namespace, rambank configuration (launcher)
+
+7) Modular approach
+
+"software module:
+construct that consists of procedures and/or data declarations and that can
+also interact with other such constructs"
+[61508-4 Ed 2 3.3.5]
+
+Effectively strictly modular design in a multi-level hierarchical
+decomposition of both the linux kernel as well as glibc are mandatory for
+projects of this size not decintegrating almost imediately given the highly
+distributed development methodology. The details of mudular design as 
+outlined in 61508-3 B.9 refere to the properties of the individual modules
+and are covered in the treatement of B.9. at the overal architectural level
+the core software modules are:
+
+Allocation
+HW: per\_cpu resources with defined interfaces/protocols (e.g. MESI on x86)
+SW: module level: see B.9 treatement
+    system level: Independent core modules
+                  * Linux kernel LTS (currently 4.1) - system-call interface
+                  * GNU libc (glibc) - POSIX API (subset)
+
+Independence is not ment here as a technical property in the sense of not
+being related or not impacting each other but bein independently designed
+and implemented (team, organisation, methodology level). Note that both the
+linux kernel is able to operate with non-glibc C-libraries as well as glibc
+is commonly deployed in nonLinux based systems (e.g. BSD, GNU/Hurd,
+Commercial UNIX OS \footnote{e.g. HP/UX is able to operate with glibc) which
+is one of the reason why strict modularity is mandatory for both projects.
+
+8) 
+
+
+Table A.3 Software design and development - support tools and programming language
+
+Method                                               ref    SIL2
+1  Suitable programming language                        C.4.5  HR
+2  Strongly typed programming language                  C.4.1  HR
+3  Language subset                                      C.4.2  ---
+4b Tools and translators: increased confidence from use C.4.4  HR
+
+1  C for OS is common and arguably the only suitable language for an OS
+2  C is not strongly typed but the kernel adherence to C99 and the gcc
+   extended warnings in combination with additional tools (sparse,coccinelle) 
+   achieve a relative strong type safety - even though problems are known
+   (see presentation at the networking day)
+3  Language subset - not used other than constraints by the respective 
+   kernel coding-style
+4b GCC assessment as T3 tool based on available data.
+
+Tools treatement via ATC_Tools
+
+ Top level -> GSN FIGURE
+
+ per-tool assessment report to the appropriate rigour
+
+Table A.4 Software design and development - detailed design
+

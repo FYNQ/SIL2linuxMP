@@ -1,0 +1,115 @@
+
+Use-Case Allocation HW/SW
+
+Author: Nicholas Mc Guire
+Review: 
+Date: May 1, 2017
+Expires: 
+Keywords: Allocation, technology aware 
+Status: initial draft
+Phase: DLC phase requiremnts/design (system level)
+Ref: 61508-1 7.6
+QA: initial review
+Tracking: GIT
+Format: ascii text
+
+Description:
+  The initial HAZOP was technology agnostic. Based on the findings
+  of the initial HAZOP and the derived requirements (extended HAZOP)
+  the transition to the technology aware design is made here.
+  The main transition step is from potentially manual to automated
+  operations (with some manual supervision or manual procedural
+  conditions still in place). The design and analysis is technology
+  aware (HW, SW, peripherals, etc.) but unspecific (OS not Linux,
+  communication not TCP). The specifics witll be treated in the next
+  level down.
+
+Input:
+  Preliminary design notes - pseudocode for primary functions
+  HighLevel-HAZOP (see doc/review/Use-Case/HAZOP_HighLevel)
+  Initial requirements from Colliminder (ad-hoc based on discussions
+    at VWM) cleaned up a bit to form the Initial-requirements.txt
+
+Origin: SYSINIT
+  Note: Automation of the process mandates that something
+        initiates resources for Coliminder procedures
+Origin: COMMAND
+  Note: Automation of the process mandates that commands be defined to
+        initiate Coliminder procedures
+  Init requiremetns
+        REQ 5
+Origin: MEASURE
+  Note: Initial intent and motivation for Coliminder
+  Init requiremetns
+        REQ 1
+Origin: CLEAN
+  Highlelvel HAZOP
+        ID 3 Take Sample - As well as
+             SAC: Container has to be cleaned before taking the sample.
+        ID 18 Stirr Sample - Less
+              SAC: whole system has to be cleaned.
+Origin: CALIBRATE_AGAINST_WATERBODY
+  Highlelvel HAZOP
+        ID 51 Measure Fluorosence Response - As well as
+              2) calibration against water body
+        ID 52 Measure Fluorosence Response - Part of
+Origin: RECALIBRATE
+  Highllevel HAZOP Derived
+        ID 72 Clean System - No 
+        ID 74 Clean System - Less
+        ID 76 Clean System - Part of
+Origin: DATETIME
+  Highlelvel HAZOP
+        ID 55 Record Raw Values - No
+        ID 58 Record Raw Values - More/Less
+        ID 70 Calculate MFU - Early/Late
+              SAC: Timestamp must be recorded
+  Init requiremetns
+        REQ 2
+Origin: RELTIME
+  Highlevel HAZOP
+        ID 70 Calculate MFU - Early/Late
+              SAC: timestamps of sampling must be recorded.
+Origin: ENV_MONITORING
+  Still a TODO tag in ID 34 Dosage Puffer - Less
+Origin: EXTERNAL_COMMUNICATION
+  Init requiremetns
+        REQ 3
+Origin: UPDATE
+  Init requiremetns
+        REQ 4
+Origin: STATUS
+  Init requiremetns
+        REQ 6
+Origin: STORAGE
+  Highlevel HAZOP
+        ID 56 Record Raw Values - No
+        ID 58 Record Raw Values - Less
+Origin: MONITOR
+  Highlevel HAZOP
+        ID 0 ID 0 Take Sample - No
+        ID 6 Take Sample - Early/Late
+        ID 24 Heat Sample - No 
+        ID 60 Record Raw Values - Other than
+
+Derived MODES of operation:
+
+   No DATETIME change during measurement -> incorrect timestamp of
+                                            raw data ID 55/58, MFU ID 70
+   No RELTIME change during measurement -> incorect sampling period
+                                           ID 70
+   No UPDATE during normal operation -> derive modes of operation
+
+   Modes:  "normal operation" NormOP  (measurement permitted)
+           Submodes: periodic measurement
+                     on demand measurement
+                     one-shot recalibration
+           "maintenance"      MaintOP (no emitted measurement)
+                              Note: the submode "Standby" is also
+                                    treated as maintenance mode with
+                                    respect to NTP updateds (only in
+                                    that respect)
+
+2) Emit next level of DFDs for the top level components AND
+   the transitions/storage between them.
+   Develop derived requirements for

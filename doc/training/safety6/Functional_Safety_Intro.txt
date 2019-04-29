@@ -1,0 +1,122 @@
+
+Introduction to Functional Safety
+
+It is well accepted that accidents in systm failures rarely have single causes,
+except maybe for very simple systems. Rather it is complex interaction of
+multiple latent faults or combinations of faults in circumstances not fully 
+coverd by analysis actually trigger accidents. If one sees safety related
+systems as state machines that are initially in a safet state and, through
+known and unknown events, undergo transitions to "less safe" states, then
+it becomes clear that in general it will require sets of events to reach a
+accident state. 
+
+  FIGURE 
+
+ fault -> error -> failure -> hazard -> accident
+
+The defence in depth approach of 61508 strives to minimize the propbability 
+of such residual causal chains residing in the system and at the same time 
+develop the necessary infrastrcuture to detect scuh hidden chains by 
+monitoring of systems and evaluation of close calls in service. 
+
+System Safety thus can be described as two general categories of defense:
+ * proactive
+ * reactive
+
+ While the safety standard may give the impression to focus on the proactie
+elements we do know that with increasing complexity of systems the reactive 
+elements, notably in cases that do not lead to accidents, are crucial for
+maintaining systems safety. It is crucial to understand that while we tend to
+think of systems as stationary and within defined bounds - in reality almost
+all systems are in a permanent transient resulting in the reactive component
+of system safety becomming increasingly important. 
+
+ Proactive safety measures target known issues as well as unknown issues for 
+which we have developed suitable systematic methodologies for uncovering the 
+same - an example may be methods for detection of inconsistency in 
+specification. Proactive means will always be to some extent limited and the
+application of proactive means, by definition, can not prove the absence of 
+residual defects in the system. After all if the identical system were allready
+known then we would not be building it - any system we will be working on in 
+the future will encompas some new aspect which in turn induces some new and
+potentially unknown hazard. To ammend these systematic limitation reactive
+means are needed to continuously re-evaluate the applied models and methods
+and to fine tune them for the specific application sector. reactive meassures 
+applied only to accidents would naturally be ineffective in preventing 
+casualties, thus reactive methods are to be applied at all divergence from
+expected behavior of the system lifecycle. In this sense the reactive measures 
+of system safety are a continuous evaluation/verification of the suitability 
+of the proactive elements of the system safety lifecycle. 
+
+ Never the less both proactive and reactive means are based on prior experience
+and thus limited. Notably when applying functional safety principles to novel 
+technical approaches and to one-of-a-kind systems the pure "following of 
+established rules" will not suffice. To allow for achieving a high level of 
+functional safety in technical systems rapidly evolving a continuous oversight 
+at all levels is needed. This oversight is not provided by a fixed set of 
+rules and procedures but rather established by the development of a safety 
+culture. The effectiveness of sych a safety culture hinges crucially on 
+domain/system know-how and awareness of limitations of the applied 
+technologies. All applied "well-established" methods carrie the inherent short 
+comming that if staff appying methods is not aware of the limiattions and 
+scope then results achived by applying "state-of-the-art" methods can be
+anything from meaningless to wrong or worse - even induce faults that were not 
+present before. Thus safey culture is largely about establishing functional
+safety awareness and a systematic approach to safety related issues at all 
+levels of the system lifecycle. Most notably this means that safety must be 
+an integral part of the DLC and cant be a independent process (which it often 
+still is). IEC 61508-1 Ed2 7.18.2.1 \cite{61508-1-Ed2} mandates safety 
+validation as a planed concurrent process in all phases of the DLC.
+
+ FIGURE system safety
+
+ safety 
+    safety process
+     proactive <---.
+      | DLC------. |
+      | | System | |
+      | `--------' |
+      `----> reactive 
+ culture
+
+ Note that in the context of IEC 61508 the DLC does not terminate with the
+release of some product, but rather encompasses the entire life-time of the
+procdutc until de-commissioned and retired. 
+
+Historoical Development of Safety
+
+ The historical development of safety in general can be characterized by a transition from specific cause-consequence models - or bottom-up safety, to system state-space or top-down models. This transition is still happening and is an iterative development at multiple levels. One can see this development reflected in rules and standards development. If we look at the accidents "causes" addressed in the historic development we can see this transition. Roughly \cite{braband} this development can be described as shift of focus from:
+
+ Operational and Maintenance errors
+ Defined sets of technical activities
+ Management of safety / safety process
+ Safety culture
+
+this rouhgly can be mapped also to the development of functional safety. While there is no direct safety standard representing the "operational and maintenance errors", we can identify standards like Mu 8004 with "defined sets of technical activities" and IEC 61508 with "Managed safety/defined safety process" to my knowledge there is no standard specifying requirements on a safety culture - there is active work though ongoing in this area \cite{HSE_Key1},\cite{HSE_Key2}. 
+
+The current focus of safety standards is at the safety management and organisational level. It is though believed that the further improvement of functional safety will largely depend on develpoment of safety culture aspects. If and in what form this will be codified in standards is a question that is being actively researched at present.
+
+Functional safety though will most likely neve be a static discipline but rather, just like the technological systems we are confronted with, reside in a permanent transient state. 
+
+Braband
+Jens Braband
+Die CENELEC-Normen zur Funktionaler Sicherheit
+Eurailpress 
+2006
+
+HSE_Key1
+Managing competence for
+safety-related systems
+Part 1: Key guidance
+HSE SIL2LinuxMP/doc/literature/HSE/mancomppt1.pdf
+2007
+
+HSE_Key2
+Managing competence for
+safety-related systems
+Part 2: Supplementary material
+HSE SIL2LinuxMP/doc/literature/HSE/mancomppt2.pdf
+2007
+
+61508-1-Ed2
+IEC 61508 Part 1 Edition 2 (2010)

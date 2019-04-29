@@ -1,0 +1,102 @@
+diff --git a/include/linux/fs.h b/include/linux/fs.h
+index 2ba074328894..d07474adceab 100644
+--- a/include/linux/fs.h
++++ b/include/linux/fs.h
+@@ -319,6 +319,7 @@ typedef int (*read_actor_t)(read_descriptor_t *, struct page *,
+ struct address_space_operations {
+ 	int (*writepage)(struct page *page, struct writeback_control *wbc);
+ 	int (*readpage)(struct file *, struct page *);
++//int (*readpage)(struct file *, struct page *);
+ 
+ 	/* Write back some dirty pages from this mapping. */
+ 	int (*writepages)(struct address_space *, struct writeback_control *);
+diff --git a/init/do_mounts.c b/init/do_mounts.c
+index c2de5104aad2..6c1bb9496fe4 100644
+--- a/init/do_mounts.c
++++ b/init/do_mounts.c
+@@ -3,11 +3,13 @@
+  * to be __user pointers not __kernel pointers.  To limit the sparse
+  * noise, turn off sparse checking for this file.
+  */
+-#ifdef __CHECKER__
+-#undef __CHECKER__
+-#warning "Sparse checking disabled for this file"
+-#endif
++/*
+ 
++//#ifdef __CHECKER__
++//#undef __CHECKER__
++//#warning "Sparse checking disabled for this file"
++//#endif
++*/
+ #include <linux/module.h>
+ #include <linux/sched.h>
+ #include <linux/ctype.h>
+diff --git a/init/do_mounts.h b/init/do_mounts.h
+index 067af1d9e8b6..018f216e1bda 100644
+--- a/init/do_mounts.h
++++ b/init/do_mounts.h
+@@ -46,6 +46,7 @@ static inline u32 bstat(char *name)
+ #ifdef CONFIG_BLK_DEV_RAM
+ 
+ int __init rd_load_disk(int n);
++//int __init rd_load_disk(int n);
+ int __init rd_load_image(char *from);
+ 
+ #else
+diff --git a/init/do_mounts_md.c b/init/do_mounts_md.c
+index 8cb6db54285b..7cb647f2a1fd 100644
+--- a/init/do_mounts_md.c
++++ b/init/do_mounts_md.c
+@@ -3,10 +3,10 @@
+  * to be __user pointers not __kernel pointers.  To limit the sparse
+  * noise, turn off sparse checking for this file.
+  */
+-#ifdef __CHECKER__
+-#undef __CHECKER__
+-#warning "Sparse checking disabled for this file"
+-#endif
++//#ifdef __CHECKER__
++//#undef __CHECKER__
++//#warning "Sparse checking disabled for this file"
++//#endif
+ 
+ #include <linux/delay.h>
+ #include <linux/raid/md_u.h>
+diff --git a/init/do_mounts_rd.c b/init/do_mounts_rd.c
+index dd4104c9aa12..ba99c7ead8cb 100644
+--- a/init/do_mounts_rd.c
++++ b/init/do_mounts_rd.c
+@@ -3,11 +3,12 @@
+  * to be __user pointers not __kernel pointers.  To limit the sparse
+  * noise, turn off sparse checking for this file.
+  */
++/*
+ #ifdef __CHECKER__
+ #undef __CHECKER__
+ #warning "Sparse checking disabled for this file"
+ #endif
+-
++*/
+ #include <linux/kernel.h>
+ #include <linux/fs.h>
+ #include <linux/minix_fs.h>
+diff --git a/init/initramfs.c b/init/initramfs.c
+index b32ad7d97ac9..9b376684ff59 100644
+--- a/init/initramfs.c
++++ b/init/initramfs.c
+@@ -3,10 +3,10 @@
+  * to be __user pointers not __kernel pointers.  To limit the sparse
+  * noise, turn off sparse checking for this file.
+  */
+-#ifdef __CHECKER__
+-#undef __CHECKER__
+-#warning "Sparse checking disabled for this file"
+-#endif
++//#ifdef __CHECKER__
++//#undef __CHECKER__
++//#warning "Sparse checking disabled for this file"
++//#endif
+ 
+ #include <linux/init.h>
+ #include <linux/fs.h>

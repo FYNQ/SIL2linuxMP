@@ -1,0 +1,171 @@
+
+September 15 M
+
+mail:
+
+
+ TIP_Task 3 Route
+   Completing Compliance Route
+
+ Org stuff 23/24/25
+
+ Nueremberg program agneda proposals
+
+ IRC meeting postponed to tomorow.
+
+September 16 
+
+mail:
+
+
+  SIL4DB: meeting for Friday with andy
+
+  EWC Safety/Legal seminar cleanup
+
+September 17
+
+  Prototype testing 
+    with 2 SIL2containers + vnet
+    additional vnet in QM (Debian)
+
+  SIL4DB problems on andis setup
+    rerunning on 225 (setup is still quite a mess) 
+
+September 18
+
+ 
+  SIL4DB session with andi
+
+  ...and admin stuff
+
+September 19
+
+mail:
+
+  TIP Task 5 SC Concept
+    * notes on HW (TODO started (again) in SRS)
+      doc/investigation/TIP_Task5/SC/safety_concept/Overall_System_Description
+
+  TIP Task2 QM/CM tools - RMTOO
+    assessment (192.168.1.217)
+    install notes see: August_2015 (28th)
+
+  SIL4DB - seems that all are up and running
+    optimization:
+      define termination of some calls in the postprocessing explicitly
+        du -s system_calls/*
+        ...
+        337544  SyS_write
+        1526108 SyS_clone
+        2779268 SyS_futex
+        5330428 SyS_wait4
+        6323480 SyS_exit_group
+        11139168        SyS_execve
+        it seems that the "end of call tree" is not correctly detected here
+        atleast the last two seem "obviously wrong"
+      split raw data into
+        * timing data
+        * call_tree data
+        optimizatoin: -> replace identical call-tree data by symlinks
+                         (retaining the record sequence number)
+      these two measures should reduce the data set per 10k run from
+      30GB to about <= 5GB.
+
+  Prep review meeting Sep 23 2015 Heidelberg
+    sent "final" agenda
+    slides cleanups started
+
+September 28 M
+
+mail: gcc-help
+      Johan Alfredsso " Re: Seeking advice on creating reduced testcase"
+        interesting complex deadlock that shows multiple context dependencies 
+        coverable by inherent diversity ? - added to gcc-help
+
+  prep workshop Exida Munich
+    agenda clarified with Tilmann Ochs
+    Agenda (Ochs):
+    - Beurteilung technische Situation
+    - Technische Methoden und deren Umsetzung
+    - Aufwandsabschaetzung
+
+  Background: PQM systeme
+    formal process development cycle and overall landscape
+      Chapters 1-4 - notes in book.
+      only minor adaptations for process developmnet for SIL2LinuxMP
+      seem to be needed.
+
+  SIL4DB - results checks on cluster
+    power-failure in Bullendorf (storm)
+      but it seems most of the runs had completed on time.
+
+September 29 M
+
+mail: rt,gcc-help
+      Yuanbin Zhou "[PATCH v2] Makefile: Add CROSS_COMPILE for Makefile"
+        good example of bad traceability - a patch that "fixes" a Makefile
+        and nowhere in the mail does it state that it is for rt-tests....
+        added to workflow, rt
+      Sep 22 Martin Steigerw "Re: chrt permission denied with kernel
+        4.3-rc2" rt group schedulig config and behavior differences - thread
+        added to rt,next (even if this is a non-rt kernel)
+  
+  prep workshop Exida Munich
+    Beurteilung technische Situation
+      doc/other/2015-10-02_Exida/technical_status
+
+  Travel planing - no night train, no hotel -> 4h in Passau.
+    booking code: MC61M5HC6XUH
+       kundennur: 654940
+
+  TIP Task 5 SC Concept/Task 3 Route
+    detailed mapping to Tables (Task 3)
+    mitigation proposals (Task 5 SC)
+      originally intended to be split and managed in context of
+      SEP - but needed for the Exida review meeting -> put into
+            Task 3 Route/Task 5 SC context.
+    doc/other/2015-10-02_Exida/tables
+TODO: move this to the proper location and integrate into SC/Compliance
+      route.
+
+September 30 M
+
+mail: cocci, rt-users
+      Jan Kiszka "VM-to-VM-Interface f??r Jailhouse" - discussion about IPC
+        options - thread added to JHS
+      Sep 29 Michael McConville "Finding all uses of a flag define" - thread
+        on locating users of specifc flag - added to cocci, tools
+      Steven Rostedt "[PATCH] arm64: convert patch_lock to raw lock" thread 
+        added to rt, locking
+
+  FET: SANDY - final review of PArt B
+    notes sent to Marcus Voelp
+
+
+  TIP Task 5 SC Concept/Task 3 Route 
+    detailed mapping to Tables (Task 3) cont.
+
+  Book searchengin from georg
+    search engine http://gen.lib.rus.ec/
+
+  Simplistic "data mining"
+    1) checking for corruption
+     git log --pretty=format:"%ct %s" | grep -ie corruption | cut -f 1 -d " "
+| sort -n | cat -n > /tmp/c.ts ; gnuplot
+     700 commits that mention corruption (actual or potential) within
+     17 Sep 2015 - 16 Apr 2005 (within 10 years) and its a slightly 
+     converging behavior even though the kernel is exponentially increasing
+     most in drivers/VFS hardly any in core (actually only pinpointed one)
+     6 in mm (but they seem all related to two cases)
+    2) checking for bug/bugfix
+     git log --pretty=format:"%cD %s" | grep -ie " bug " | tee /tmp/bug
+     git log --pretty=format:"%cD %s" | grep -ie " bug fix" | tee /tmp/bugfix
+     wc /tmp/bug /tmp/bugfix
+     2485  37069 220546 /tmp/bug
+      342   4834  28475 /tmp/bugfix
+    Simple project:
+     * determin lifetime of bugs (introduction until fix)
+     * determin bug-hot-spots/subsystems
+     * determin commit messages associated with bugs (original commit)
+       or the like to provide "review triggers"
+

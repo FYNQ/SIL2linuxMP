@@ -1,0 +1,50 @@
+From 5be06778a0da1ced290f1f9e8726ede24e018795 Mon Sep 17 00:00:00 2001
+From: Nicholas Mc Guire <hofrat@osadl.org>
+Date: Thu, 28 May 2015 14:32:32 +0200
+Subject: [PATCH] paride/pcd: convert timeout with msecs_to_jiffies
+
+API compliance scanning with coccinelle flagged:
+./drivers/block/paride/pcd.c:547:16-18: use of msecs_to_jiffies probably
+	perferable
+
+Converting milliseconds to jiffies by "val * HZ / 1000" is technically
+not a clean solution as it does not handle all corner cases correctly.
+By changing the conversion to use msecs_to_jiffies(val) conversion is
+correct in all cases.
+
+Patch was compile tested with x86_64_defconfig + CONFIG_PARPORT=m
+CONFIG_PARPORT_PC=m, CONFIG_PARIDE=m, CONFIG_PARIDE_PCD=m
+
+Patch is against 4.1-rc5 (localversion-next is -next-20150527)
+
+Signed-off-by: Nicholas Mc Guire <hofrat@osadl.org>
+---
+
+Converted the HZ / 10 to msecs_to_jiffies(100) simply because it makes
+it clear that its a value in jiffies - not sure if thats ok - its
+technically not needed.
+
+ drivers/block/paride/pcd.c |    4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/block/paride/pcd.c b/drivers/block/paride/pcd.c
+index 3b7c9f1..7ff3a3c 100644
+--- a/drivers/block/paride/pcd.c
++++ b/drivers/block/paride/pcd.c
+@@ -544,11 +544,11 @@ static int pcd_reset(struct pcd_unit *cd)
+ 	write_reg(cd, 6, 0xa0 + 0x10 * cd->drive);
+ 	write_reg(cd, 7, 8);
+ 
+-	pcd_sleep(20 * HZ / 1000);	/* delay a bit */
++	pcd_sleep(msecs_to_jiffies(20));	/* delay a bit */
+ 
+ 	k = 0;
+ 	while ((k++ < PCD_RESET_TMO) && (status_reg(cd) & IDE_BUSY))
+-		pcd_sleep(HZ / 10);
++		pcd_sleep(msecs_to_jiffies(100));
+ 
+ 	flg = 1;
+ 	for (i = 0; i < 5; i++)
+-- 
+1.7.10.4
+

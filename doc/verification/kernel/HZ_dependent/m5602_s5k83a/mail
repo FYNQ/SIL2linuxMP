@@ -1,0 +1,20 @@
+
+script: check_HZ_dependency.cocci
+./drivers/media/usb/gspca/m5602/m5602_s5k83a.c:180:9-25:
+	WARNING: timeout (100) seems HZ dependent
+
+config: x86_64_defconfig + CONFIG_MEDIA_SUPPORT=m
+CONFIG_MEDIA_USB_SUPPORT=y, CONFIG_MEDIA_CAMERA_SUPPORT=y
+CONFIG_USB_GSPCA=m, CONFIG_USB_M5602=m
+
+file:
+  0001-media-gscpa_m5602-use-msecs_to_jiffies-for-conversio.patch
+
+mail: [media] gscpa_m5602:
+ --to="Erik Andren <erik.andren@gmail.com>" --cc="Hans de Goede <hdegoede@redhat.com>" --cc="Mauro Carvalho Chehab <mchehab@osg.samsung.com>" --cc="linux-media@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+  June 7 201
+
+findigns:
+  none

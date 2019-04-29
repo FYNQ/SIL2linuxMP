@@ -1,0 +1,97 @@
+
+SIL2Linux 61508-1 Mapping.
+
+61508-1 General Requirements
+
+7 Overall SLC requirements
+
+ Note that 7.2 is really kind of intertwind with 7.3...
+
+7.3 Overall Scope definition
+
+7.3.1.1 1st objective - determine the boundary of system/subsystems !
+
+ Note: provided by participating partners in Use-Case
+
+ Req: U_61508-1.7.3.1
+      Participating partners shall provide a scope definition for the
+	  a) system b) relevant subsystems (relevant to system software)
+	  suitable for a software hazard analysis
+
+ Req: SM_61508-1.7.3.1
+      SIL2Linux shall assess/confirm the suitability of the provided
+	  scope definition and trace/record results and place them under CM.
+
+7.3.1.2 2nd objective - specify scope of hazard risk analysis
+
+ Note: this is actually a result of HAZOP I believe, not clear why this 
+       should be specified (this is not an input but rather an output ??)
+
+ REQ: Clarify with CA !
+
+7.3.2.1 "The boundary of the EUC and the EUC control system shall be 
+         defined so as to include all equipment and systems (including
+         humans where appropriate) that are associated with relevant
+		 hazards and hazardous events."
+	
+ Note: strange that it is assuming a particular architecutre EUC+EUC 
+       control system - this can be one system !
+
+
+7.3.2.2 specificaton of the physical system
+
+ Note: that the physical system in SIL2Linux may be an abstract construct
+       as this is targetin a class of systems (GNU/Linux based SIL2
+       safety related systems).
+
+ Note: 7.3.2.2 can be expected to be covered in 7.3.2.1 (what kind of a
+	   boundary definition would that be that does *not* include the
+	   physical system ??)
+ 
+
+7.3.2.3 "The external events to be taken into account in the hazard and 
+         risk analysis shall be specified"
+
+ Note: this is precisly the point of a use-case :)
+
+ REQ: U_61508-1.7.3.2
+      participating partners shall provide this information as part of
+	  the use-case specification to cover 7.3.2.1/2/3
+
+ Req: SM_61508-1.7.3.2
+      SIL2Linux shall assess/confirm the suitability of the provided
+	  EUC scope definition and trace/record results and place them 
+	  under CM.
+
+7.3.2.4 "The equipment and systems that are associated with the hazards and
+        hazardous events shall be specified"
+
+ Note: this is redundant see 7.3.2.1 - its in fact using the same wording
+
+ Strategy: request de-scoping due to redundant requirement 
+
+ NOTE: this seems like a bug in 61508-1 7.3.
+
+7.3.2.5 "The type of initiating events that need to be considered (for 
+        example component failure, procedural faults, human error, 
+		dependent failure mechanisms that can cause hazardous events)
+		shall be specified."
+
+ NOTE: this is at best a elaboration on 7.3.2.3, and actually an output
+       of the hazard analysis.
+
+ NOTE: this is the job of 7.4 - not clear what this is doing here ?
+
+ Strategy: request de-scoping due to overlap with 7.4 (specifically 7.4.1.2)
+
+ NOTE: this should be qualified as a bug in 61508 7.3
+
+7.3.2.6 "The information and results aquired in 7.3.2.1-7.3.2.5 shall be
+         documented".
+
+ REQ: SM_61508-1.7.3.3
+      The information and results of 7.3.2.1-7.3.2.5 shall be put under CM.
+
+
+Summary: Document the system scope/context and aquite understanding 
+         sufficient for system hazard analysis (e.g. HAZOP)

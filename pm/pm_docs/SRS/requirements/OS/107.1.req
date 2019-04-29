@@ -1,0 +1,20 @@
+Name: Networking core support in the kernel shall be supported.
+Type: requirement
+Invented on: 2015-11-04
+Invented by: Nicholas Mc Guire
+Owner: FUR
+Description: Network core support is required for ”real” networking but
+ also for UNIX domain sockets and some other IPC (e.g. message queues)
+ thus the SIL2LinuxMP kernel shall support network core
+ (\texttt{CONFIG\_NET=y}).
+Rationale: see also minimal prototype configurations in 
+ src/investigation/kernel/configs/
+Note: As all distribution kernels ship with \texttt{CONFIG\_NET=y} we should
+ enable this even for Use-cases that might not need it. In the case of
+ UIO/UIO-dma based networking this might not be needed (TBD) but should stay
+ on never the less.
+Status: not done
+Checking: module test
+Topic: OSRequirements
+Reviewed by: Mandar Pitale, Matthias Auchmann, Georg Waibel, Quirin Gylstorff
+Argued by: TBD

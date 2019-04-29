@@ -1,0 +1,300 @@
+Analysis Report for Commit fa57125e8e
+=====================================
+
+Commit Overview Information
+---------------------------
+
+Commit: fa57125e8ec40cdb00607b9e4a1dca2a30612084
+  ("net: skb_needs_check() accepts CHECKSUM_NONE for tx")  
+
+  - URL: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/commit/?id=fa57125e8ec40cdb00607b9e4a1dca2a30612084
+
+Related Upstream-Commit: 6e7bc478c9a006c701c14476ec9d389a484b4864
+  ("net: skb_needs_check() accepts CHECKSUM_NONE for tx")
+
+  - URL: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/commit/?id=6e7bc478c9a006c701c14476ec9d389a484b4864
+
+Author: Eric Dumazet
+Stat:
+  
+  net/core/dev.c | 7 ++++---  
+  1 file changed, 4 insertions(+), 3 deletions(-)
+
+Sources
+-------
+
+Here is a description of all sources we found related to this patch through
+the use of the following search engines:
+
+  - Search on patchwork.kernel.org:
+    Search with the commit message on patchwork.kernel.org  
+    URL: https://patchwork.kernel.org/project/LKML/list/?q=net%3A+skb_needs_check%28%29+accepts+CHECKSUM_NONE+for+tx
+  - Search on lkml.org:
+    Google search: `net: skb_needs_check() accepts CHECKSUM_NONE for tx site:lkml.org`
+  - Further search with Google
+
+Findings:
+  
+  - History to Mainlining:
+  
+    - Submission to net-next:
+    
+      2017-02-03: Eric Dumazet submitted patch.
+      2017-02-03: David Miller accepted it for net-next.
+      - URL: https://patchwork.ozlabs.org/patch/723957/
+      - URL: https://www.mail-archive.com/netdev@vger.kernel.org/msg151931.html
+      - URL: https://www.mail-archive.com/netdev@vger.kernel.org/msg151933.html
+
+    - Inclusion in linux-next:
+      2017-02-06: Stephen Rothwell included commit in linux-next
+      - URL: https://lkml.org/lkml/2017/2/6/61
+      2017-02-08: Update on linux-next with included commit
+      https://lkml.org/lkml/2017/2/8/45
+
+    - Submission from net-next to linux
+      2017-02-21: David Miller announced changes of net-next
+      (git://git.kernel.org/pub/scm/linux/kernel/git/davem/net-next.git)
+      - Patch is part of submission for highlight 19 in net-next:
+        19) Remove custom busy polling in many drivers, it is done in the core
+        networking since 4.5 times.  From Eric Dumazet.
+      - URL: https://lkml.org/lkml/2017/2/21/908
+
+
+  - Backports:
+  
+    - Review request for backporting to 3.18-stable
+      2017-08-04: Greg KH requested review for patch. He received no comments.
+      - part of a larger patch backporting for 3.18 [PATCH 3.18 37/50]
+      - URL: https://patchwork.kernel.org/patch/9882431/
+      - URL: https://lkml.org/lkml/2017/8/4/725
+      - URL: https://lkml.org/lkml/2017/8/4/753
+
+    - Review request for backporting to 3.18-stable
+      2017-08-09: Greg KH requested review for patch. He received no comments.
+      - part of a larger patch backporting for 3.18 [PATCH 3.18 37/92]
+      - URL: https://patchwork.kernel.org/patch/9892011/
+      - URL: https://lkml.org/lkml/2017/8/9/826
+
+    - Notification on acceptance of backporting to 3.18-stable
+      2017-08-04: Greg KH notifies that patch has been added to the 3.18-stable tree
+      - URL: https://www.spinics.net/lists/stable/msg183508.html
+
+    - Announcement of 3.18.64, which includes this commit
+      2017-08-11: Greg KH announces Linux 3.18.64
+      - URL: https://lkml.org/lkml/2017/8/11/616
+
+    - Review request for backporting to 4.4-stable
+      2017-08-04: Greg KH requested review for patch. He received no comments.
+      - part of a larger patch backporting for 3.18 [PATCH 4.4 48/91]
+      - URL: https://patchwork.kernel.org/patch/9882585/
+      - URL: https://lkml.org/lkml/2017/8/4/812
+
+    - Announcement of 4.4.80, which includes this commit
+      2017-08-06: Greg KH announces Linux 4.4.80
+      - https://lkml.org/lkml/2017/8/6/344
+    
+    - Review request for backporting to 4.9-stable
+      2017-08-04: Greg KH requested review for patch. He received no comments.
+      - URL: https://patchwork.kernel.org/patch/9882691/
+      - URL: https://lkml.org/lkml/2017/8/4/655
+
+    - Announcement of 4.9.41, which includes this commit
+      2017-08-06: Greg KH announces Linux 4.9.41
+      - URL: https://lkml.org/lkml/2017/8/6/332
+
+Related Commits
+---------------
+
+Future Commits in net-next:
+  
+  - Submission of patch that reverts this commit in net-next
+    commit message "net: skb_needs_check() removes CHECKSUM_NONE check for tx."
+    - URL: https://py3.patchwork.dja.id.au/patch/49857/
+    
+  - Another commit related to this commit on netdev@vger.kernel.org
+    commit message "net: Reduce skb_warn_bad_offload() noise."
+    Date: 2017-08-04
+    - URL: https://patchwork.codeaurora.org/patch/308929/
+
+Not relevant Related Sources
+----------------------------
+
+Just an update of linux kernel in Ubuntu
+URL: https://launchpad.net/ubuntu/+source/linux-aws/4.4.0-1033.42
+
+Just Information on Update of linux 3.18 on LWN
+URL: https://lwn.net/Articles/730394/
+
+Information on some system using an updated linux kernel
+URL: https://mirrors.c0urier.net/android/teamhorizon/N/Official/potter/Changelog.txt
+
+Analysis of Commit
+------------------
+
+For the analysis of this fix, we looked at the file
+`net/core/dev.c` at commit fa57125e8ec40cdb00607b9e4a1dca2a30612084:
+
+URL: https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux-stable.git/tree/net/core/dev.c?id=fa57125e8ec40cdb00607b9e4a1dca2a30612084
+
+First, here is the impact of the change described very locally:
+
+  Behaviour before the patch was applied:
+    If tx_path is set AND skb->ip_summed = CHECKSUM_NONE, then
+    skb_needs_check() returned true.
+  
+  Behaviour with this patch applied:
+    If tx_path is set AND skb->ip_summed = CHECKSUM_NONE, then
+    skb_needs_check() returns false.
+  
+  All other cases/behaviour of skb_needs_check() remain as before.
+
+  Summarized, for the case `tx_path is set AND skb->ip_summed = CHECKSUM_NONE`,
+  the return value of `skb_needs_check()` changed from true to false.
+
+Within the whole `dev.c` file, the function `skb_needs_check()` is only used
+twice in this function:
+`struct sk_buff *__skb_gso_segment(struct sk_buff *skb,
+				  netdev_features_t features, bool tx_path)`
+
+These occurrences are:
+
+    - 1. occurrence in line 2577:
+      (if statement at the beginning in *__skb_gso_segment function)
+
+    - 2. occurrence in line 2597:
+      (if statement at the end before return in *__skb_gso_segment function)
+
+Considering those two occurences, we conclude:
+For the case `tx_path is set AND skb->ip_summed = CHECKSUM_NONE`,
+with the patch applied, *__skb_gso_segment does not call
+`skb_cow_head` and does not call `skb_warn_bad_offload` anymore,
+but only goes through the main routine.
+
+To understand the impact of this patch further, we first must describe the
+intention of `skb_cow_head` and `skb_warn_bad_offload`, which
+are called when `skb_needs_check()` returns true.
+
+The function `skb_warn_bad_offload` warns about the given socket buffer (skb).
+Actually, it warns only if the number of warnings has not reached the warn rate
+limit of the net subsystem (cf. net_ratelimit()).
+
+The function `skb_cow_head` creates a copy of skb if needed
+when is head is written by someone else. So, it prepares the skb
+for copy-on-write by another user.
+
+So, we conclude:
+      
+   For the case `tx_path is set AND skb->ip_summed = CHECKSUM_NONE`,  
+   *__skb_gso_segment does not emit a warning about the socket buffer.
+
+   For the case `tx_path is set AND skb->ip_summed = CHECKSUM_NONE`,  
+   *__skb_gso_segment does not create a copy of the socket buffer.
+   
+   Our interpretation:
+   For the case `tx_path is set AND skb->ip_summed = CHECKSUM_NONE`,
+   the implementer expects that *__skb_gso_segment will NOT write to/modify the
+   socket buffer header.
+  
+Our overall conclusion on *__skb_gso_segment is:
+   
+   *__skb_gso_segment does not change its return value, but it
+   only differs in a warning and has a further assumption that 
+   *__skb_gso_segment does not modify the socket buffer header
+   in this one certain case.
+
+Hence, the commit only reduces the number of warning messages by the kernel
+beyond that what commit b2504a5dbef3 already reduced.
+
+Comment: Even after investigation, we did not understand yet the
+statements and references provided in the commit message.
+
+Bug Introduction
+----------------
+
+Introduced: b2504a5dbef3 ("net: reduce skb_warn_bad_offload() noise")
+  - URL: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b2504a5dbef3305ef41988ad270b0e8ec289331c
+
+From: Eric Dumazet
+Date: 2017-01-31 10:20:32 -0800
+
+Bug Existence Interval: 2017-01-31 10:20:32 -0800 to 2017-02-03 14:29:42 -0800
+Bug Age: 4 days
+
+Stat:
+    net/core/dev.c | 12 +++++++++---
+    1 file changed, 9 insertions(+), 3 deletions(-)
+
+Comment:
+To us, it is unclear if the commit b2504a5dbef3 really is the commit where the
+bug was introduced, as the specific function `skb_needs_check()` was not
+modified, or if the Fixes tag was used to refer that
+the commit b2504a5dbef3 did not reduce the warnings as far as
+the author originally intended to do, and this was rectified here.
+
+Bug Detection
+-------------
+
+We have no information how the bug was detected.
+
+Bug was reported and fixed by original author with
+this commit four days later.
+
+
+Background Information
+----------------------
+
+This section includes general information that was looked up during the
+investigation.
+
+The likely/unlikely macros, used in line 2577 and line 1597 of `dev.c`,
+are an instruction to the compiler to emit instructions that will
+cause branch prediction to favour the "likely" side of a jump instruction.
+   
+So, likely/unlikely are an optimisation, but do not change the value of the
+boolean expression.
+
+References:
+  - https://stackoverflow.com/questions/109710/likely-unlikely-macros-in-the-linux-kernel-how-do-they-work-whats-their
+  - https://stackoverflow.com/questions/2738835/learning-sample-of-likely-and-unlikely-compiler-hints
+
+`net_ratelimit()` is used to limit syslog messages from kernel.
+
+References:
+  - https://serverfault.com/questions/277009/what-does-net-ratelimit-44-callbacks-suppressed-mean-on-a-linux
+
+
+Impact on Userspace & System
+----------------------------
+
+Severity: Minor
+Comment: Kernel emitted some more warnings before that patch and is now
+just emitting less warnings. 
+
+Safety-related: No
+Rationale: The system's safety does not rely on number of warnings from the
+  network system.
+
+Measures for Detection/Avoidance 
+--------------------------------
+
+Test case: There is no test case for this issue.
+
+Root cause:
+  
+  While introducing a reducing the number of warnings
+  in b2504a5dbef3 ("net: reduce skb_warn_bad_offload() noise"),
+  one special case for a reduction of warnings was overlooked.
+  This was then rectified with this commit.
+    
+  No potential for static analysis or dedicated testing in LTP; sometimes
+  a special case is simply overlooked.
+
+Introduction of Test Case in LTP: No
+  
+Introduction of Static Analysis (cocci script, sparse, etc.): No
+  
+Open Actions
+------------
+
+  - Confirm finding with authors.
+  - then: No further actions.

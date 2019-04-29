@@ -1,0 +1,240 @@
+
+\section{Conformance to standards}
+
+\subsection{61508 Ed 2 2010 Conformance}
+
+\emph{To conform to this standard it shall be demonstrated that all the
+relevant requirements have been satisfied to the required criteria specified
+(for example safety integrity level) and therefore, for each clause or
+sub-clause, all the objectives have been met.} $[$ IEC 61508-1 Ed 2 4.1 $]$  
+
+ This section contains the clause-by-clause mapping of 61508 Ed 2 part 3 
+7.4.4 "Requirements for support tools, including programming languages". For
+the requirements of Clause 5 and 6 refer to the generic requirements in
+\acrshort{cmp}-SIL2-\acrshort{osadl}.
+
+\subsubsection{7.4.4.1 on-line tools part of safety-related system}
+
+on-line tools -$>$ does not apply to off-line T1 tool -$>$ descope
+
+\subsubsection{7.4.4.2 coherent selection}
+
+\emph{Software off-line support tools shall be selected as a coherent part
+      of the software development activities.}
+
+No critical dependencies, operation on reference system possible without any
+issues other than installation of dependencies through intended interfaces
+(no manual installations of anything needed)
+
+\subsubsection{7.4.4.3 justify selection}
+
+\emph{The selection of the off-line support tools shall be justified.}
+
+see the findings, pro/con and conclusions in this report. The formal mapping
+to the relevant clauses of IEC 61508-1,2,3 are provided as annex indicating
+derived tool sepcific requirements (notably covering clauses 5 and 6 of all
+parts as well as Clause 7.9 of part 3 \textbf{TODO: part 2 will need a 
+review as well}
+
+\subsubsection{7.4.4.4 specifications for T2/T3 tools}
+
+applies to T2/T3 only -$>$ descope
+
+\subsubsection{7.4.4.5 reliance/impact of T2/T3 tools assessment}
+
+applies to T2/T3 only -$>$ descope
+
+\subsubsection{7.4.4.6 specification conformance assessment of T3 tools}
+
+applies to T3 only -$>$ descope
+
+\subsubsection{7.4.4.7 documentation of tools validation}
+
+This is a general risk mitigation that should be considered even for T1
+tools though the level of rigor may be reduced for individual items 
+\footnote{The \gls{alarp} principle basically would mandate reviewing related
+ measures anyway}.
+
+\emph{The results of tool validation shall be documented covering the
+      following results:}
+\begin{itemize}
+ \item \emph{a) a chronological record of the validation activities;}
+ \item \emph{b) the version of the tool product manual being used;}
+ \item \emph{c) the tool functions being validated;}
+ \item \emph{d) tools and equipment used;}
+ \item \emph{e) the results of the validation activity; the documented
+                results of validation shall state either that the software has
+                passed the validation or the reasons for its failure;}
+ \item \emph{f) test cases and their results for subsequent analysis;}
+ \item \emph{g) discrepancies between expected and actual results.}
+\end{itemize}
+
+ See testing section in this report.
+ 
+\subsubsection{7.4.4.8 mitigation of shortcomings from 7.4.4.7}
+
+ conditioned on 7.4.4.6 for T3 only -$>$ descope
+
+\subsubsection{7.4.4.9 compatibility}
+
+\emph{The compatibility of the tools of an integrated tool-set shall be
+      verified.}
+
+The tool is stand-alone in the sense that interaction with other tools is on
+a file basis and it does not depend on internal behaviors of other tools
+(e.g. git). Compatibility with the requirements editing tools (editors) is
+assured by the usage of plain text requirements in a keyword string form.
+All software dependencies are trivially satisfiable on Debian.
+
+\footnote{This kind of restates 7.4.4.2 - not really clear what the
+difference is}
+
+\subsubsection{7.4.4.10 well defined language/features}
+
+The script language python and the selected libraries (see dependencies)
+seems reasonable for the functionality rmtoo provides. The python code
+constructs utilized are not unusual \footnote{see Mark Summerfield, Programming
+in Python 3}, adherence to Python coding style introduced in v22 of rmtoo
+provides a sufficient framework for a reasonable language usage.
+
+\subsubsection{7.4.4.11 mitigation of 7.4.4.10}
+
+ Mitigation of 7.4.4.10 non-compliance not needed for rmtoo v22++
+
+\subsubsection{7.4.4.12 languages for safety related software}
+
+ pertains to programming language of the safety-related system -$>$ not
+applicable to development system tools directly. 
+
+ The use of python for this tool is a reasonable language decision, the
+python version in use is mainstream and stable.
+
+ The Debian bug-tracking system (http://www.debian.org/bugs) has been checked
+for known issues in the dependencies of rmtoo.
+(via https://bugs.debian.org/cgi-bin/pkgreport.cgi?package=+python3.4;dist=stable).
+
+\subsubsection{7.4.4.13 Coding standard}
+
+Coding style for selected programming language for safety related software 
+-$>$ not applicable to T1 development tools.
+
+rmtoo uses the Python code style (documented in doc/release\_notes/22.txt in
+git).
+
+\subsubsection{7.4.4.14 Automatic code generation}
+
+code generators -$>$ not applicable to rmtoo -$>$ descope
+
+\subsubsection{7.4.4.15 item generation}
+
+ This applies to T2/T3 tools formally.
+
+\textbf{Interpretation:}\\
+
+ As this is mandated for T2/T3 only -$>$ formally descope
+ Never the less \gls{alarp} mandates that it be considered if doable with
+ tolerable effort.
+
+\textbf{Mitigation:}\\
+
+ This could be read as pertaining to generic tools (e.g. pdflatex versions)
+ while we wil not record the tools versions in each and every output
+ we mitigate this for T1 tools by providing a reference system that ensures
+ a consistent set.
+
+ The development system is though managed under CM via the appropriate build
+ scripts and instructions ensuring that identical systems are in use. Any
+ update of the build-system scripts is managed under CM and the live-DVD
+ (reference system) is formally released \footnote{Not yet the case at time
+ of writing - it has been introduced to the participants in the September 9
+ 2015 status workshop in Munich}
+
+ Any final release (and review) is against the reference system.
+
+\subsubsection{7.4.4.16 Version assurance}
+
+\textbf{Interpretation:}\\
+
+ As this is mandated for T2/T3 only -$>$ formally descope. 
+ Given the heterogeneity of the team and the distributed nature it is though
+ a relevant risk that varying tools versions are in use (which can't be
+ prevented by any reasonable means) thus the correctness of versions
+ is a need beyond safety-related risk mitigation.
+
+\textbf{Mitigation:}\\
+
+ A defined reference system containing all tools by defining a package list
+(placed under CM) is the prime mitigation of preventing outputs of
+potentially incompatible tools versions interacting in an unintended manner.
+The current reference system is Debian 8.1 on x86 64bit and the installation
+consistency is provided through the package versioning system (Debian
+package versions of formal point releases).
+
+\textbf{TODO: need an explicit policy to treat security updates here!}
+
+For rmtoo \textbf{Version v24 (bug-fix release version of v23)} last
+released version, is used.
+
+\subsubsection{7.4.4.17 CM Managed}
+
+\emph{Configuration management shall ensure that only tools compatible with
+      each other and with the safety-related system are used.}
+
+\textbf{Applies as is}
+
+\subsubsection{7.4.4.18 tool upgrade policy}
+
+\emph{Each new version of off-line support tool shall be qualified.  This
+      qualification may rely on evidence provided for an earlier version if
+      sufficient evidence is provided that:}
+\begin{itemize}
+ \item \emph{a) the functional differences (if any) will not affect tool
+             compatibility with the rest of the tool-set; and}
+ \item \emph{b) the new version is unlikely to contain significant new,
+             unknown faults.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+ Note compatibility can be assessed as well as any functional changes with
+adequate selection criteria compatibility can be assured to a reasonable
+level (covering a), the likelihood of new unknown faults is read as a
+complicated way of asking for "high level of maturity in the tools
+development" \footnote{This is one of my favorite - what technical
+measures are available to assess new unknown faults ?}.
+
+\textbf{Proposed interpretation of b) needs an Ack by \gls{ca}}
+
+\textbf{Mitigation:}\\
+
+ Development system upgrades are done in two steps
+
+\begin{itemize}
+ \item Rerun of \acrshort{atc}\_Distribution on the proposed version (if distribution
+       upgrade is found necessary)
+ \item Rerun of \acrshort{atc}\_Tools on the proposed tools version
+ \item Re-issuing of the live-DVD build build-system (scripts and
+       configuration)
+\end{itemize}
+
+\gls{rmtoo} is integrated in the live-DVD (v24) and given the development status
+we do not expect an update - if there would be one it would go through a 
+rerun of this \gls{ar}.
+
+\subsubsection{7.4.4.19 Responsibility}
+
+    \emph{Depending on the nature of the software development,
+          responsibility for conformance with 7.4.4 can rest with multiple 
+          parties. The division of responsibility shall be documented during 
+          safety planning (see Clause 6 of IEC 61508-1).}  
+
+\textbf{Applies as is}
+
+\textbf{Mitigation:}\\
+
+ Tools are the responsibility of SM (Nicholas Mc Guire) and are all to be 
+covered under CM as distribution compliant packages.
+
+\subsection{ISO 9001 Ed 4 2008 Conformance}
+
+ \textbf{TODO}

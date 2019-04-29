@@ -1,0 +1,97 @@
+
+Document Review Notes 
+
+File: vadlamani-date10.pdf
+Title:  Multicore Soft Error Rate Stabilization Using Adaptive Dual Modular Redundancy
+Author: Ramakrishna Vadlamani, Jia Zhao, Wayne Burleson and Russell Tessier
+Date: probably 2010
+Keywords: DVFS, DMR, FIT multicore-models
+Summary: 
+
+ Technically not directly related as its more a matter
+ of mitigating negative impact of voltage/frequency scaling but
+ 1) this might be needed in some cases, 2) the mitigation might
+ be generally applicable and 3) the problem analysis/statement
+ if a relevant input to the system level HAZOP.
+
+Abstract
+   addressing impact of DVFS (dynamic voltage and frequency scaling)
+   goal: mitigation of SER by DMR
+
+I. INTRODUCTION
+   - "In general, memory-based components in processor cores
+      are vulnerable to single event upsets due to radiation. Although
+      large memory structures are often protected by error checking
+      and correcting circuits, smaller components, such as instruction
+      queues and retirement order buffers, have less protection.
+      Fortunately, not every bit flip in these components leads to an
+      observable system error."
+     Selectinv DMR seems to be a basically accepted concept it might well be 
+     an acceptabl mitigation to utlize a virtual DMR at the level of
+     containers.
+   - DEF: A component's architectural vulnerability factor (AVF) states the
+     probability that a fault generated in a processor structure will result
+     in an error in the program output [2].
+TODO: [2] S. Mukherjee, et al., "A systematic methodology to compute the
+    architectural vulnerability factors of a high-performance microprocessor",
+    in the Proc. of 36th Ann. Int'l Symp. Microarchitecture, pp 29-40, 2003.
+    http://web.eecs.umich.edu/~taustin/papers/MICRO36-AVF.pdf
+  - Focus of paper: power effects of using AVF aware DMR
+
+II. BACKGROUND
+  "Accurate run-time AVF evaluation has recently been shown
+   to be computationally feasible [2][3]. Walcott, et al. [3] and
+   Biswas, et al. [4] demonstrated that the aggregated AVFs of
+   uniprocessor pipeline components can be estimated with up to a
+   90% accuracy using a small set of periodically-sampled
+   microarchitectural parameters. This quantized-AVF (Q-AVF)
+   approach is lightweight since the amount of processed data is
+   restricted to a small quantum over a restricted sampling interval."
+TODO: any tools available ?
+   Virtual 2oo2:
+   "More recently, Siddiqua and
+    Gurumurthi [9] used AVF variation to support redundant
+    multithreading (RMT) in an effort to reduce soft errors. In the
+    latter two cases, SER levels are considered static and unaffected
+    by per-core variations in voltage and frequency."
+   Focus of this paper:
+   "DMR protection of specific components (instruction queue, retirement
+    order buffer, and load store queue) which would otherwise be unprotected."
+
+III. ADAPTIVE AVF CALCULATION AND USE FOR DMR
+   overview of settings
+   fixed threshold, dynamic threshold and DMR always on
+
+   * A. AVF Computation in a Multicore Environment
+     - calcualtion based on perfrmance counters - this is really
+       DP264 specific (x86 could also do it probably)
+     - AVF monitoring model - might be usable as a runtime model for
+       effective SER estimation.
+   
+   * B. Reliability-aware AVF threshold computation
+     - SER dependency on frequency/voltage model - eq. 3
+   * C. Example AVF threshold and overhead computation
+     - Sparc:
+     "The AVF thresholds used for experimentation in this work
+      were determined as follows. Mukherjee et al. [2] determined a
+      FIT of approximately 200 to 2000 for the 200,000 vulnerable
+      bits in the SPARC64 microprocessor." - again a far off value for a
+     COTS box :(
+     - FIT per core calculation - interesting had expected this to be a bit
+       more involved - simply linear !
+
+IV. EXPERIMENTAL APPROACH
+V. EXPERIMENTAL PROCEDURE AND RESULTS
+    interesting but not realy relevant as the goal is minimixing DMR usage
+    (power saving/performance improvement) not SER/SDC mitigation.
+
+VI. CONCLUSION AND FUTURE WORK
+   "The flexible deployment of dual modular redundancy can
+    provide SER stability in DVFS-enabled multicores."
+   ...and even more so for non-DVFS !
+
+Comments: good background reading and the models might
+          be helpful - the method for SER testing also
+          may be relevant for systems with adequate counters
+          allowing to calculate AVFs.
+Reviewer: Nicholas Mc Gurie <der.herr@hofr.at>

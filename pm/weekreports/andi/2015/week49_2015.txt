@@ -1,0 +1,41 @@
+3.12.:
+	Session@Bullendorf:
+
+	-> Sil4DB
+		current version is only a prototype -- we learn from it but a 
+		re-write is inevitable!
+
+		We also need to add arm boards at some point so this approach of
+		storing everythin on disk needs to be reconsidered.
+		Maybe all data has to be sent to the DB server and sorted/compared
+		there. Is this ok from a network load point or do we have to make
+		a solution were every N traces are compared locally and then sent
+		over to the DB server!??
+		
+		These kind of problems will be subject of our meeting @BMW on
+		17.12. The idea is, to just have a (shorter) raw trace and
+		show all the processing stages that have to be taken and then
+		discuss with Richard where/how to do that and how to get the
+		data into the database.
+
+		The idea is to have one DB for 4 (??) test systems. Each DB has only
+		one specific platform connected to it. 
+
+	-> KLEE
+		for testing of busybox --> first target
+
+		possibly also as generator for testcases for SIL4DB
+
+	-> Rückwirkungsfreiheit vom Container auf das GPOS
+		Wie wird die rückwirkunsfreiheit von SIL0 auf SIL2 container gezeigt?
+		das wird das hauptproblem hier werden.
+
+
+	--> NEW TODOS:
+		review RMTOOAR
+
+		OGSN slide: checking tools as independent tools
+		+ draw a image that shows the integration of rmtoo and ogsn
+		  and how the .pdf is generated from the outputs.
+
+

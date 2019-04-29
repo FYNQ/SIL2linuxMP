@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=7b8aef8b54e070474471bd72c57fdb0c0be359c3
+Bug fix commit:      https://www.spinics.net/lists/netdev/msg501671.html
+
+Assessment: Wrong data type caused overflow resulting in infinite loop
+Defect-Type: Initialization
+Confidence: medium
+Locality: local
+Rationale: Declaring a u16 where a u32 is needed is a declaration with a wrong data type and thus an Initialization defect.
+
+No 100% matching CWE found. Best match is
+CWE-843: Access of Resource Using Incompatible Type ('Type Confusion')

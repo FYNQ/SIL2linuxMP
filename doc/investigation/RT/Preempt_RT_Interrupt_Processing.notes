@@ -1,0 +1,102 @@
+\section{Interrupt processing}
+
+   RTOS generally are task with responding to asynchronous events from
+   peripheral devices. A key property of an RTOS is how deterministically
+   (not necessarily fast) the system can respond to such an event.
+   To guarantee good interrupt response, the operating system must be able
+   to quickly preempt the task currently executing when an interrupt
+   occurs. Because the 2.4 Linux series does not allow one task to preempt
+   the execution of another task executing inside the kernel, a kernel
+   based on this series has poor worst-case interrupt response. 
+  
+   The two possible mitigation strategies were
+   \begin{itemize}
+	\item install an independent executive allowing to preempt all of 
+	      Linux in one fell swoop.
+    \item patch the kernel to enable precisely this preemptiveness
+   \end{itemize}
+
+   The first option was initially conceived by AT\&T in there MERT RT 
+   telekom platform in 1974. It was based on a System V hosts and a RTX11
+   RT executive managing DSLAMs running on one hardware platform. For some
+   reason a patent on precisely this concept was granted in 1997 to the
+   re-implementation of this concept as RTLinux. While initially 
+   open-source the project quickly shifted causing forks, most notably 
+   RTAI and later ADEOS, of which the later two open-source projects still
+   are active.
+
+   To develop the second option - widely held to be infeasible - 
+   a preemption patch was successively developed to make tasks executing 
+   within the kernel preemptible. But much of this was initially
+   quite heuristic in nature and also not covering all corner cases. It
+   should be noted though that the target of early preemption patches was
+   not really hard-realtime Linux but rather "improved real-time" much of
+   it driven by the multimedia community.
+
+   The second main issues related to interrupts is that of priorities. Many
+   hardware platforms have support for interrupt prioritization, though 
+   this is really only of use if one assumes dedicated interrupts, which
+   is not a very flexible solution and has not found wide-spread use in 
+   operating systems. If one creates interrupt priorities (hardware or
+   software manage) this will lead to problems with respect to scheduling
+   of tasks that should act on the interrupts. There is little point in 
+   servicing interrupts really fast if one can not alos ensure that the
+   processing of the data provided by the device can be done within some
+   deterministic time-window. This problem arose in the 2.4 kernel and  
+   early 2.6 kernel because interrupts were logically at a priority higher
+   than any task - all interrupts that is. So one ends up with possible
+   wors case delays due to cascaded interrupts being executed before 
+   switching to any of the tasks processing the data.
+
+   Solutions to this that have been discussed, sometimes implemented and
+   discarded as not generally usable are to run all of the processing of
+   the data in the interrupt handler. This is only possible for very simple
+   control loops or data processing, and moreover implies that only a 
+   single such instance is to be serviced as the long running interrupt
+   service routine would block everything else. Further this "solution"
+   only solves the problem if the interrupt associated with this long 
+   running interrupt service routine is the highest priority interrupt whic
+   implies hardware support.
+
+   This sort of special purpose solutions raises a more important question 
+   and that is the question if a single instance (the scheduler) or 
+   multiple not clearly related instances determin the execution
+   schedule(s). While this is still an active discussion and systems like
+   RTAI/ADEOS still employ a multi-level interrupt handling, it is quite
+   hard to analyze such systems and this limits the benifit of such a sceme.
+   Wile there is not yet consensus on this we believe that a single 
+   instance for priority handling is a key issue. To allow this single 
+   instance though, interrupts need to become schedulable instances. This
+   is the strategy implemented in the PreemptRT patches to mainline Linux
+   which will be discussed in the respective section below.
+
+ Shared vs dedicated interrupts and virtual interrupts
+ Interrupt context issues 
+   Driver context limitations (in all variants)
+   Interrupt threading
+ 
+ Note on partitioned contexts and there analyzability limits (unless
+  temporal partitioned as in XtratuM)
+
+
+
+
+\subsection{Dual Kenrels}
+
+\subsubsection{MERT History}
+\subsubsection{RTLinux}
+\subsubsection{RTAI}
+\subsubsection{ADEOS}
+ 
+Interrupt prioritization and shared interrupts
+   RTLinux/RTAI two stage "pipeline" "manual sharing"
+   ipipe approach - genrealized domain concept - limitations of sharing
+
+\subsection{Mainline Preemption}
+
+\subsubsection{BKL Notes}
+\subsubsection{Shared interrupts}
+\subsubsection{Interrupt threading}
+\subsubsection{IRQ Balancing}
+\subsubsection{IRQ Shielding}
+\subsubsection{IRQ Stubs/UIO}

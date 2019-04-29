@@ -1,0 +1,93 @@
+
+General tracking - strategy notes - first level mapping.
+
+26262-9
+
+4    Requirements for compliance
+4.1    General requirements
+When claiming compliance with ISO 26262, each requirement shall be complied with, unless one of the
+following applies:
+     1)  Tailoring in accordance with ISO 26262-2 has been planned and shows that the requirement does
+         not apply.
+     2)  A rationale is available that the non-compliance is acceptable and the rationale has been assessed in
+         accordance with ISO 26262-2.
+Information marked as a "NOTE" is only for guidance in understanding, or for clarification of, the associated
+requirement and shall not be interpreted as a requirement itself.
+
+
+
+ 26262-6
+7.4.6   Every safety-related software component shall be categorised as one of the following:
+a)   newly developed;
+b)   reused with modifications;
+c)   reused without modifications; or
+d)   a COTS product.
+
+7.4.8 Safety-related software components that are reused without modifications or that are COTS products
+shall be qualified in accordance with ISO 26262-8:--, Clause 12.
+
+Implying that COTS = ISO 26262 complient development ?
+
+26262-8
+12.1 Objectives
+The first objective of the qualification of software components is to enable the re-use of existing software
+components as part of items, systems or elements developed in compliance with ISO 26262 without
+completely re-engineering the software components.
+The second objective of the qualification of software components is to show their suitability for re-use.
+
+12.2 General
+The re-use of qualified software components avoids re-development for software components with similar or
+identical functionality.
+NOTE        Software components are understood to be software libraries from third-party suppliers (COTS), as well as in-
+house components already in use in electronic control units or generic components designed and developed for re-use
+across projects.
+EXAMPLE Graphical libraries, mathematical libraries, operating systems, operating system services, databases, device driver software
+
+
+12.4.3.2   To show that a software component complies with its requirements the verification of this software
+component shall meet the following criteria:
+
+ a) ASIL dependant requirement mapping ->  26262-6:--, Clause 9 
+
+ c) The software component errors occurring during verification shall be analysed; together with information on their possible consequences and with measures to avoid or detect them.
+
+  a potential use of security methods again !
+
+
+12.4.4.1 "The results of qualification of a software component together 
+          with the validity of these results regarding the intended use 
+          of the software component shall be verified. If necessary, 
+          additional measures shall be applied.
+
+   EXAMPLE  Engine control, body control and chassis control are different 
+            automotive domains. Railways and civil avionics are different 
+            industrial domains.
+
+ reuse of Rail experience and definitions ! 50128 Ed2 3.18 !!
+
+26262-9 5.4.7
+
+a) ASIL D shall be decomposed either as
+   1)     one ASIL C(D) and one ASIL A(D); or as
+   2)     one ASIL B(D) and one ASIL B(D); or as
+   3)     one ASIL D(D) and one QM(D);
+
+ SIL0 for COTS would be possible with 3)
+ SIL1 for COTS + ASILC for safety funcs 1)
+ SIL2 for COTS + ASIL2 for safety funcs (scary)
+
+
+5.4.8 When using the decomposition schemes given in 5.4.7, with the 
+      exception of the scheme in 5.4.7 a) 2), the following methods 
+      and processes shall be applied:
+ 
+ a) confirmation measures (part 2, 6.4.6) shall be applied in compliance 
+    with the ASIL of the safety goal;
+ b) independence of the elements after decomposition shall be justified;
+
+
+Clause 6 - mixed ASIL safe/unsafe
+
+"For this purpose, this clause provides guidance for determining the potential of each of its sub-elements for violating any safety requirement that is allocated to it. It is based on demonstration of freedom from interference: the coexistence of a sub-element with the rest of an element is allowed or not allowed, depending on its degree of interference with the rest of this element."
+
+ Linux as a hypervisor ?

@@ -1,0 +1,195 @@
+\glsreset{ci}
+\section{Introduction}
+
+  The configuration management is part of the supportive activities, in the
+ context of any industrial system development. As guidelines, without 
+ formally claiming compliance at this point, \acrshort{iso}~9001~Ed~4~2008 will
+ be used. \acrshort{iec}~61508~Ed~2 sets requirements for configuration
+management in the context of Clause 6
+
+61508-1 6.2.10 
+61508-3 6.2.3
+ mandates suitable
+%QGylstorff incomplete sentence 
+ The process associated with \gls{sw} \gls{cm} will be active during the entire \gls{sw} 
+ life-cycle from all phases from project formulation to decommissioning 
+ respectively unless explicitly de-scoped for a defined phase or
+ process.
+
+  Configuration management has the goal to ensure the completeness
+ and correctness of software configuration items. Completeness here refers to
+
+\begin{itemize}
+ \item intact relation of all relevant entities (source code, design 
+       documents, requirements, bug reports, etc.)
+ \item versioning of relevant documents allowing to describe and regain 
+       a particular relation - a "taged" state of the development life-cycle
+       (Configuration status accounting)
+ \item Traceability of the related items allowing to detect high-level 
+       and recurring systematic deficits in the software life-cycle it 
+       self as well as associated/supportive processes.
+ \item support establishment of transition criteria (phase transition) as 
+       well as re-entering of previous phases on detection of 
+       incompatibilities or defects.
+ \item ensure that all elements entering the configuration management 
+       system have been authorized to do so and conform with the defined 
+       procedures associated with the act of authorizing (reviews, analysis 
+       reports, test, etc.)
+\end{itemize}
+
+  To achieve these goals software configuration management applies
+ technical and administrative directives and surveillance.
+
+\begin{itemize}
+\item Directives cover:
+  \begin{itemize}
+  \item identify and document the functional and physical characteristics
+        of \glspl{ci}
+  \item control change of \glspl{ci} (commit policy) and CM attributes of \glspl{ci} 
+        (e.g. status)
+  \item record, archive and report changes of \glspl{ci} 
+  \item provide procedures to support \acrshort{vv} activity consistence (i.e. 
+        defined work flow and intermediate result handling)
+  \item training and announcement of procedures in a traceable way 
+        to ensure that the authorized persons accessing the \gls{cm} system 
+        do so in a compliant and safe manner.
+  \end{itemize}
+
+\item Technical measures:
+
+  \begin{itemize}
+  \item Provide physical access and access control (permissions/repository 
+        location, etc.)
+  \item Ensure integrity of records by suitable requirements on the 
+        infrastructure elements deployed (e.g. backup and file integrity
+        verification via appropriate git hashes)
+  \item Satisfy the long-term demands on data availability by suitable 
+        formats of data (non proprietary), retention and disposal 
+        policies (documented in this plan)
+  \end{itemize}
+\end{itemize}
+
+\section{Scope}
+
+  This document covers Configuration Management from a \gls{se} perspective,
+ detailing rationals and mappings to relevant standards, as well as 
+ guidance for engineering staff (notably the section "Plan"). 
+
+  Herein the first level of \gls{cm} is covered including the management issues
+ and decision processes (e.g. \gls{ccb}). Details related to working
+ instructions that are more that a few lines have been pushed into
+ separate, referenced, documents. 
+%QGylstorff Should this be an own subsection?
+Referenced Documents
+\begin{itemize}
+ \item SIL2\_Workflow (\gls{git} Working Instructions)
+ \item SIL2\_Adding\_Documents (adding docs to \gls{git})
+%QGylstorff: add missing referenced documents or remove TODO
+ \item ...TODO
+\end{itemize}
+
+  Documents are living instances of problem resolution and as such are 
+ not static - significant changes are to be announced - but it is up to 
+ the engineers to review changes when updates of documents are committed
+%busao: Should this be formaly planned? 
+ to the repository (which is one reason why \gls{ascii} based documents are
+ to be used as these can be inspected by suitable \gls{git} commands).
+
+  If it is found necessary to detail further working instructions, then
+ they will be submitted to the \gls{ccb} for inclusion in accordance with the
+ section \gls{ccb}. It is though not the intent of these working instructions 
+ to replace the \gls{cmp} background material. All engineers involved in this 
+ project are expected to take notice of the \gls{cmp} as a whole and 
+ particularly of section "Plan".
+
+\section{References}
+
+ The following, publicly available (except for \acrshort{iso}~9001~Ed~4), reference
+ documents are listed and will be referenced in project specific documents.
+ It is not necessary (although not harmful either) to review the entirety of 
+ listed documents, they are listed as they may serve in answering principle
+ questions related to project flow and specifically configuration 
+ management.
+
+\begin{itemize}
+ \item \acrshort{iso}~9001 Quality management systems - Requirements, Ed 4, 2008
+ \item \acrshort{nasa} SP-2007-6105, \acrshort{nasa} Systems Engineering Handbook, Rev1, 2007 
+ \item \acrshort{nasa} STD 8739.8, Software Assurance Standard, July 2004
+
+ \item \acrshort{nasa} \acrshort{npr} 7150.2A, Software Engineering Requirements, Expires November 19, 2014
+%QGylstorff update to \acrshort{npr} 7150.2B?
+ \item \acrshort{nasa} \acrshort{npr} 7123.1A, \acrshort{nasa} Systems Engineering Processes and Requirements March 12, 2013
+%QGylstorff update to \acrshort{npr} 7123.1B?
+\end{itemize}
+
+  Note: Documents expiring will be replaced (if appropriate) by new 
+ revisions and participants as well as \gls{ca} will be notified of such changes
+ and any impact this may have.
+
+  The noteworthy absence of  \acrshort{iec}~61508~Ed~2 is due to \acrshort{iec}~61508 not
+ providing any specific configuration management requirements but
+ rather mandating configuration management as such and defining
+ objectives that in part can be achieved by configuration management
+ and configuration management systems
+
+\section{Definitions and acronyms}
+
+\textbf{Terminology}
+
+  The differentiation between documents and records is not always clear
+  to all, thus we clarify it before outlining specific objectives. 
+
+\begin{itemize}
+ \item Document:\\
+  Any archiveable statement/data developed before some related event. 
+  Examples are plans.
+ \item Records:\\
+  Any archiveable statement/data derived from some event, that is,
+  prepared after the event. Example benchmark data or a review report.
+\end{itemize}
+
+  Some informal document categories, like notes, may be added that are
+ under \gls{cm} but have relaxed traceability and \gls{qa} requirements (e.g.
+ review notes on external documents like literature).
+ \vspace{0.4cm}
+
+\noindent
+\textbf{Acronyms}
+
+ For acronyms see the appendix of this document
+
+\section{Audience}
+
+ This document is to be brought to the attention of all participating 
+ engineering staff and management personnel. 
+
+\noindent
+ This document shall be brought to the attention of the \gls{ca}.
+
+\noindent
+ This document may be submitted to any external audits.
+
+\section{Responsibilities}
+%busao: There should be a single place for responsibilities and their roles.
+ 
+ Roles for the SIL2LinuxMP project:
+
+ \begin{itemize}
+  \item \gls{pm2}: Carsten Emde, $<$c.emde@osadl.org$>$
+  \item \acrfull{cm2}: Georg Schiesser, 
+                                     $<$georg.schiesser@opentech.at$>$
+  \item \gls{qmp}: Andreas Platschek, 
+                               $<$andreas.platschek@opentech.at$>$
+  \item \gls{sm2}: Nichlas Mc Guire, $<$safety@osadl.org$>$
+ \end{itemize}
+
+ Note that the role of \acrlong{cm2} and \acrlong{qmp} may
+ change during the project life-time, this plan will be updated accordingly.
+ \vspace{0.5cm}
+
+ For the duties and \gls{cm} related activities of these roles see the 
+ section \gls{ccb} below.
+ \vspace{0.5cm}
+
+ Other roles are to be defined and recorded here if found necessary.
+

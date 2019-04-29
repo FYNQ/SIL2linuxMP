@@ -1,0 +1,73 @@
+
+\section{Terms and definitions}
+
+\subsection{False positive}
+
+ A false positive for a function is a state of the involved items in which
+ a present failure is silently mask and the perceived reliable output is
+ possibly faulty. A false positive of a safety function is at least as
+ critical as the safety function affected but may, if operating in combination
+ with other safety functions to achieve tolerable safety, be of higher
+ criticality than the safety function if it can constitute an effective
+ precursor to a failure of the combined functions. 
+
+\subsection{False negative}
+
+ A false negative, or false alarm, is a perceived state of failure of 
+ items involved in a safety related function where the output of the function
+ is actually correct but the internal state claims otherwise. Effectively
+ any false negative is always due to an actual failure of some involved 
+ element including the requirements and design process elements. A false
+ negative is in general of low criticality for single events but may also
+ bring a system into a critical condition (.i.e. alarm showers) or, if
+ occurring frequently, lead to operational negligence. False negatives
+ that mandate human response need to take into account frequency of
+ occurrence - high frequency false negatives (false alarms) are almost
+ always critical.
+
+\subsection{Item}
+
+ The term Item is in use widely with many different meanings. For the use of
+ the work item in this document it refers to HAZOP items, that is a unit of
+ analysis. Notably with functional safety standards that use item in a
+ completely different meaning it is advisable make prominent notice of any
+ use of item in relation to $HD^3$ that does \textbf{not} refer to a `unit of
+ analysis` in the context of a HAZOP process.
+
+\subsection{Mid Complexity}
+
+ Some systems are not easily classified as Type-A (low complexity) or Type-B 
+ (high complexity \footnote{Note that high-complexity is normatively not
+ defined in IEC 61508 Ed 2 but rather only inferred to not satisfy the
+ assumptions of low-complexity so technically there is an overlap of our
+ mid-complexity definition with IEC 61508 Ed 2 part 4}) systems, but rather
+ they carry properties of both. Low complexity is defined as
+
+\otquote{$[$ IEC 61508-4 Ed 2 3.4.3 $]$}
+{low complexity E/E/PE safety-related system E/E/PE safety-related
+      system (see 3.2.13 and 3.4.1), in which
+ \begin{itemize}
+  \item the failure modes of each individual component are well
+              defined;
+  \item the behavior of the system under fault conditions can be
+              completely determined.
+ \end{itemize}}
+
+ Systems where the intended function of the system can be classified as
+ low-complexity but some of the supporting elements can not (e.g. OS) we 
+ will refer to these as mid-complexity systems (or mixed complexity).
+
+\subsection{Safety related dependent function}
+
+ Safety functional requirements are commonly allocated to software elements
+ that provide system specific functions but rely on unspecific or
+ generic functions. As an example an alarm function might need to 
+ read some inputs periodically, thus an unspecific read and
+ unspecific delay function might be employed. Safety-related 
+ dependent functions are functions of this generic (system unspecific)
+ type that are utilized in the context of addressing a safety functional
+ requirement. These functions may thus `inherit` safety integrity and/or
+ systematic capability requirements due to this dependency. Safety related
+ dependent functions are also referred to as bottom-half safety functions or
+ BH-safety for short.
+

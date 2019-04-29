@@ -1,0 +1,172 @@
+
+    Team Meeting Report - April 8 2016
+
+Date: April 8 2016
+Time: 18:25-19:05
+Duration: 30 minutes
+Recorder: Andreas Platschek
+Attendees: Nicholas Mc Guire, Georg Schiesser, Andreas Platschek
+Tracking: GIT
+Format: ascii text
+Phase: 
+
+Next meeting: 
+Recorder next meeting:
+
+Process Description:
+====================
+
+Two parts to the meeting:
+
+1) Engineering Status Report
+
+  For each Task and its subtask as defined in TIP the stauts and
+ achievements as well as the next steps are described/defined
+ and tracking measures (estimates) included.
+
+2) Management Report
+
+ Reporting by CM/QM/SM/PM on CMS, QA, Safety and overall project status.
+
+
+Meeting Report Terms:
+=====================
+
+Tasks:
+ As defined in the respective phase plan - if further
+
+Subtasks:
+ As defined in respective phase plan - but may vary depending
+ on needs of technology investigation - updates to subtasks 
+ should be submitted to QM/PM during weekly meetings. If
+ approved the phase plan may be updated.
+
+Status:
+ Status can be: not-stated/inactive/active/done/integrating
+  not-stated: it has not yet started, this may be because it is not yet
+              scheduled or it can't start due to some problem
+  inactive: the task was started but no work on it in the last week
+            for some listed reasons
+  active: task made progress last week, for each subtask the 
+          avhievements and any problems/dependencies are reported
+  done: the task is copmleted and all work products committed to
+        CMS.
+  integrating: the task is done and no new content is added but 
+               ajustments for integration (e.g. summarizing some
+               part or generating some images) are being done.
+  postponed: the task was started but for some reason it has to
+	be postponed as something else has priority right now.
+        it is left there so it can be reassigned as soon as
+	possible/feasible.
+
+Achievements: 
+ Achievementsshould describe in a one or two lines per subtask what
+ was accomplished in the past week, and if possible a percentage of
+ completness given.
+ Example:
+
+   Achievements in the last week:
+     Subtask: review of ECC error handling in MCA
+     lead: TEAM MEMBER
+     Achievements: review of major papers and Intel manual
+                   75% of literature reviews comleted and commited
+     ...
+   Subtasks for next week and assignment:
+     Subtask: review of ECC error handling in MCA
+     Assignment: TEAM MEMBER - complete Intel manual chapter 15
+     ...      
+
+with other words be specific enough that efforts actually can be
+estimated and level of completness roughly given.
+
+
+Engineering Status Reports:
+===========================
+
+Due to the fact that we were lazy and stopped doing the weekly reports
+periodcally, and because the whole situation changed at the go/no-go meeting
+(no use-cases/DRMs but safety requiremtns directly from the partners), we
+decided to do this meeting in another way -- every participants reports what
+he is working on at the moment.
+
+---- Andi: ----
+
+DB4SIL2 -- currently I do a re-design of the post-processing. The old version
+	was done based on the algorithm designed by the sil4linxudb students,
+	the problem being that it got really ugly when I started to cut out
+	more of the async. events.
+	For that reason I wrote a tokenizer in ply-python (lex/yacc module)
+	that tokenizes the ftrace output. That is done -- it will need some
+	extensions to completeness, but that will involve only adding to the
+	regex expressions in the lexer module.
+	I now started to parse the tokenized output that is not done yet,
+	should be completed by next week.
+
+LOPA -- As the software LOPA is one of our main arguements for SIL2LinuxMP, I
+	started to write a paper on that topic to get more input from the
+	community. That just started, only got an 
+
+cert-farm -- in preparation for the cert-farm (what do we need (to order)),
+	how to put everything together, etc. I started to fill one sub-rack.
+	Still waiting for some smaller parts (relais card, ttl-serial-to-usb
+	cable), etc. but I got the first boards (2xRPi3 and a HiKey) in the
+	sub-rack -- even if we are not sure if those boards will be used, i
+	learned a few things that wee need to take care of. (And there are
+	fewer boards flying around on my desk :-) ).
+
+misc. -- I also need to finish up on the central abbreviations register -- I
+	already transitioned a number of documents, but there are some left.
+
+
+---- hofrat: ----
+
+IEC 61508 - compliance route
+
+1) Mapping IEC 61508:
+  * Continue detailed mapping of 61508-3 Annex-A
+  * Next step - comlete table A.2
+ a bit unsure about it - given the change with Use-Case/DRM that could massively
+ impact the whole compliance route - lets see what the meeting on the 5 may
+ actually brings
+
+2) Kernel structure analysis:
+  * python script for "coupling/cohesion" based on classifier (cocci)
+    to come up with kernel SW map.
+  * Next step - refinment into subdirectories/per-file
+ Some progress - and Im quite sure the principle works - but the automation is
+ crappy (my python is crappy) so working more on python than on the problem -xi
+ but thas ok - python is a must anyway.
+
+3) Diversification options - Compiler diversity, automated diversity
+  * cleanup and first summary based on simple exampes
+    with/without coccinelle
+    32 vs 64bit
+    compiler options
+    compiler option tree -> python script
+  first slideset checked in (I think atleast that I did)
+  * Next step 
+    - cleanup python test-scripting
+    - compiler plugins
+
+4) Paper on Sched_Replica
+  * Test runs on 8 core x86 for now (4.4-rt)
+  * new test-script set iteration of tasks sets and
+    system loads
+  * Next step - cyclic_rep3.c needs some cleanup - strange behavior in
+    mid priority levesl I do not understand                                    
+
+5) Background work;
+   * Virtual-duplex systems (thesis) cont.
+   * software metrics
+   * PRA (NASA 3421 - rerun)
+   * statistics 
+
+---- George: ----
+
+I'm mainly working on VWM stuff right now: we already implemented some
+features, on monday we intend to finish the modbus tcp communication.
+Also, documentation must be improved, which i am working on.
+last status concerning JHS: qemu-example not working yet, need to write
+a proper bug-report to the mailing list, and get it working. I can do that
+until the end of next week.
+

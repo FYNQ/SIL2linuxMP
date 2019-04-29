@@ -1,0 +1,112 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{metropolis}
+
+\title{Quantitative Analysis of Tool Impact}
+\date{04.09.2018}
+\author{Philipp Klocke}
+\institute{BMW Group}
+
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.9}% supress warning
+
+\begin{document}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Tools in Kernel Development (Pick)}
+
+	\begin{itemize}
+		\item coccinelle
+		\item coverity
+		\item Linux Driver Verification (LDV)
+		\item smatch
+		\item sparse
+		\item syzkaller
+		\item trinity
+	\end{itemize}
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Goals}
+
+	Provide evidences about the use and qualities of a verification method/tool based on quantitative analysis.
+
+	Quantitative analysis supports the qualitative investigation of those tools.
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Goals}
+
+	Example Questions:
+	\begin{itemize}
+		\item Which impact does a tool have in the kernel development?
+		\item Which tools detect issues that are relevant to be backported?
+		\item At which stage is the tool used in the development process?
+	\end{itemize}
+
+	\pause{}
+	Possible Approach:
+	\begin{itemize}
+		\item Plot number of tool-induced commits over time
+		\item Plot number of tool findings over time
+	\end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Impact on Development}
+	\begin{figure}
+		\centering
+		\input{aggregated_zero.tex}
+	\end{figure}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Impact on LTS Releases}
+		\begin{figure}
+		\centering
+		\input{backports.tex}
+	\end{figure}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Backport ratio}
+		\centering
+		\input{backport_percentage.tex}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Insights}
+	\begin{itemize}
+		\item Coccinelle is continuously used in kernel development
+		\item Syzkaller is the ``new kid on the blog''
+		\item Syzkaller, trinity and LDV are the top 3 in backport ratio $\rightarrow$ they find bugs that have been sitting in the kernel for some time
+		\item Gathering data is noisy and needs to be improved
+	\end{itemize}
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{frame}
+	\frametitle{Questions?}
+
+	\begin{center}
+		\LARGE Thanks!
+
+		\normalsize All scripts at \url{https://github.com/KillPinguin/grep-linux-patch-statistics}
+	\end{center}
+
+\end{frame}
+
+\end{document}

@@ -1,0 +1,177 @@
+\subsubsection{Treatement of 3b: Diverse monitor techniques (with independence between the monitor and the monitored function in the same computer}
+  \begin{itemize}
+   \item Intent:\\
+         \emph{C.3.4 Diverse monitor}\\
+         \emph{Aim: To protect against residual specification and 
+                    implementation faults in software which adversely
+                    affect safety.}\\
+         \textbf{TODO: def residual specification and implementation faults}
+         Note that IEC 61508-3 Ed 2 A.2 3b and 61508-7 Ed 2 C.3.4 are 
+         quite inconsistent here -7 C.3.4 gives the impression that diverse
+         monitoring can \textbf{not} be on the same computer, while A.2 3b
+         clearly indicates this being on the \textbf{same} computer.
+   \item References:\\
+    \begin{enumerate}
+     \item Requirements: 7.2, specifically 7.2.2.4 needs particular
+           attention here, as well as 61508-2 Ed 2 7.4.2 (specifially
+           7.4.2.5)
+     \item Design: 7.4.2.6/7.4.2.7-11
+     \item Verification: 7.9.2.8/9
+                         Any diverse monitor will need a review with respect
+                         to CCFs in the context of the particular deployment
+                         case - at the SIL2LinuxMP level we can only
+                         consider generic cases !\\
+                         \textbf{TODO: this and the above noted discrepency
+                                       need to be noted in the safety
+                                       manual}
+     \item Literature: Knight, J. C. Leveson, N. G. \emph{An experimental
+                       evaluation of the assumption of independence in 
+                       multiversion programming}. IEEE Software Engineering. 
+                       12, 1986
+    \end{enumerate}
+\textbf{Contributions of selected methods Annex C Table Table C.2 Properties
+for systematic safety integrity - Software design and development - software
+Architecture Design}
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3b  & - 
+           & - 
+           & R2 \tiny{(Diverse monitor implements only the minimum safety requirements)}
+           & R2 \tiny{(Diverse monitor provides for implicit diversity)}
+           & R2 \tiny{(Diverse monitor implements in a simple manner only
+                       the minimum safety requirements)}
+           & R2 \tiny{(Diverse monitor implements only the minimum safety 
+                       requirements)}
+           & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+           & R1 \tiny{(R2 if coverage targets are defined, justified and met)}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+   It is not really clear why why defence against CCF is achieved by defined
+   coverage targets - this seems like it would need to be mandating a
+   diversity or independence metric/target.
+   \item Asessment Method/tool:\\
+         defined diversity metrics/coccinelle,diff,\textbf{TBD}\\
+         Note that neither 61508-4 Ed 2 nore IEEE 24765 define implicit
+         diversity. \textbf{TODO: add implicit diversity definition to
+         glossary and request reveiw by CA}
+         Diversity metrics for monitors on the same computer could be
+         \begin{enumerate}
+          \item diverse usage of system calls
+          \item diverse ABI
+          \item partitioning of physical units/resources and
+                allocation to disjoint sets.
+         \end{enumerate}
+   \item Usage:\\
+         Monitor function on management core, admission control \textbf{TBD}
+         Diversity is achieved by utilizing different code generation and
+         ABIs, not though by explicit diverse implementation \footnote{see 
+         Knight,Leveson and Scott, et al. studies for why}\\
+         The overall system software architecture allows usage of a virtual
+         2oo2 system with diverse monitoring in the core. This is though 
+         conditioned on the architecture proposal limited to atleast
+         4-core CPUs.\\
+         Proposed metrics (common vs diverse):
+         \begin{itemize}
+          \item Abi (location, order and functionality)
+          \item Offsets (data and code)
+          \item Aligment (data and calls)
+          \item Virtual addresses (data, code and called functions)
+          \item Physical addresses (data, code and called functions)
+          \item Size of data itmes (structs and primitive types)
+          \item Stack and heap usage
+          \item Call paths (CFGs)
+          \item Usage diversity (system-call level)
+          \item Partitioning into disjoint resource sets
+         \end{itemize}
+   \item Properties Addressed:\\
+\begin{table}[H]
+\begin{tabular*}{16.9cm}{|p{0.3cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|p{1,6cm}|}
+\hline & \tiny{Completeness with respect to software safety requirements
+               specification} 
+       & \tiny{Correctness with respect to software safety requirements
+               specification}
+       & \tiny{Freedom from intrinsic design faults} 
+       & \tiny{Simplicity and understandability}
+       & \tiny{Predictability of behavior} 
+       & \tiny{Verifiable and testable design} 
+       & \tiny{Fault tolerance}
+       & \tiny{Defence against common cause failure from external events} \\ 
+\hline 3b  & - 
+           & -
+           & R1 \tiny{intrisic low-level design faults} 
+           & R1 \tiny{Simplicity and understandability of the monitor}
+           & R1 \tiny{Predictability of behavior with respect to faults
+                      monitored} 
+           & R1 \tiny{metrics for verifiable and testable diversity} 
+           & R1 \tiny{Fault tolerance}
+           & R1 \tiny{Defence against common cause failure from external events}
+           \\
+\hline
+\end{tabular*}
+\end{table}
+         Freedom from intrinsic design faults: Assuming that a diverse
+         monitor would be significantly simpler while monitoring a high-level
+         safety function freedom from intrinsic design faults seems
+         plausible provided the confrmance route for this monitor is $1_S$ 
+         (effectively a completely diverse approach compared to the $3_S$ 
+          elemenst)\\
+         Simplicity and understandability: By definition any monitor would
+         need to be simply in the sense of monitoring specific properties 
+         through well specified metrics/thresholds - the complexity of
+         a monitor is significantly lower than of the monitored function
+         thus contributing to simplicity and understandability\\
+         Predictability of behavior: Criteria for the monitors response
+         (trigger condition) are expected to be simple and thus the 
+         behavior of the monitor is rpedictable. The predictability of the
+         monitored instance is improved with respect to the monitored
+         conditions.\\
+         Verifiable and testable design: Contribution to verification 
+         and testability depends on the conditions monitored - if these are
+         vital properties of the design (e.g. isolation) then the use of
+         diverse monitoring would significantly contribute to verification
+         and testability.\\
+         Fault tolerance: By the very intent monitoring can improve fault
+         tollerance provided the safe-state transition is not a CCF (between
+         monitor and monitored functionality). For SIL2LinuxMP a fail-safe
+         system is assumed (HFT=0) and the safe state is "no outputs 
+         generated"\\
+         Defence against common cause failure from external events: The 
+         external events should not be a common input in a diverse
+         monitoring setup. The inputs to the monitor are the states/outputs
+         of the monitored function, while the monitored functions inputs 
+         are external (system) events, thus CCFs are restricted to 
+         common underlying elements/resources which should be 
+         defended against by partitioning ((mostly)disjoint FCUs).
+   \item Quantification/Confidence:\\
+    \begin{itemize} 
+     \item system call/library call subset (POSIX PSE 51 subset): \% of
+           diversity (code and call level \footnote{given the high-level of 
+           modularity a diverse low-level function called multiple times
+           in different contexts hase a higher contribution than single
+           diversified calls - but also increased test-coverage})
+           The diversity metrics listed abouve (or a justified subset of
+           the same) shall be quantified. What level of diversity would
+           be suitable to claim independence is still open (and is most
+           likely only resonably judged in the specific context, that is
+           with knowledge of the particular hazards).
+     \item confidence in method: \textbf{high - to be discussed with CA}
+           The rational for setting this to high is that preliminary 
+           assessment shows a very high independence of basic code level
+           metrics even for simply code constructs.
+     \item contribution claim: R1 for all of the properties seems resonable
+           provided metrics are accepted and evaluation method is accepted
+           R2 claims could be considered.
+    \end{itemize} 
+  \end{itemize}

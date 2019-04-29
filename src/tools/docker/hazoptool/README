@@ -1,0 +1,21 @@
+To get a running instance of the HAZOPtool, it is sufficient to build and start
+the docker image:
+
+docker-compose build
+docker-compuse up -d
+
+The build of the image will take a while, but as soon as the instance has been
+started, all that is lef is configuring the HAZOPtool projects.
+
+The webinterface is exposed at port 8080 of the machine on which you started
+the container. You should see a login-page, which can be accessed with user
+"admin@default.com" and password "nopasswd" initially. Using the registration
+new users can be added and activated (after login) in the Users section of
+the HAZOPtool.
+
+The container also exposes a directory hazop-repos. The purpose of this
+directory is to contain all the HAZOPtool projects. For how to create new
+HAZOPtool projects, please refer the the HAZOPtool repository.
+
+In addition the /var/log/apache2 directory is exposed to allow you to see if
+something is going wrong.

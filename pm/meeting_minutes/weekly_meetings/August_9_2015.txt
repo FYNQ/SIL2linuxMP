@@ -1,0 +1,234 @@
+
+    Team Meeting Report - August 9 2015
+
+Date: August 9 2015
+Time: 15:30
+Duration: 90 minutes
+Recorder: Nicholas MC Guire
+Tracking: GIT
+Format: ascii text
+Phase: Technology Investigation 
+
+Next meeting: Saturday August 15 16:00 on #sil
+
+Process Description:
+====================
+
+Two parts to the meeting:
+
+1) Engineering Status Report
+
+  For each Task and its subtask as defined in TIP the stauts and
+ achievements as well as the next steps are described/defined
+ and tracking measures (estimates) included.
+
+2) Management Report
+
+ Reporting by CM/QM/SM/PM on CMS, QA, Safety and overall project status.
+
+
+Meeting Report Terms:
+=====================
+
+Tasks:
+ As defined in the respective phase plan - if further
+
+Subtasks:
+ As defined in respective phase plan - but may vary depending
+ on needs of technology investigation - updates to subtasks 
+ should be submitted to QM/PM during weekly meetings. If
+ approved the phase plan may be updated.
+
+Status:
+ Status can be: not-stated/inactive/active/done/integrating
+  not-stated: it has not yet started, this may be because it is not yet
+              scheduled or it can't start due to some problem
+  inactive: the task was started but no work on it in the last week
+            for some listed reasons
+  active: task made progress last week, for each subtask the 
+          avhievements and any problems/dependencies are reported
+  done: the task is copmleted and all work products committed to
+        CMS.
+  integrating: the task is done and no new content is added but 
+               ajustments for integration (e.g. summarizing some
+               part or generating some images) are being done.
+
+Achievements: 
+ Achievementsshould describe in a one or two lines per subtask what
+ was accomplished in the past week, and if possible a percentage of
+ completness given.
+ Example:
+
+   Achievements in the last week:
+     Subtask: review of ECC error handling in MCA
+     lead: TEAM MEMBER
+     Achievements: review of major papers and Intel manual
+                   75% of literature reviews comleted and commited
+     ...
+   Subtasks for next week and assignment:
+     Subtask: review of ECC error handling in MCA
+     Assignment: TEAM MEMBER - complete Intel manual chapter 15
+     ...      
+
+with other words be specific enough that efforts actually can be
+estimated and level of completness roughly given.
+
+
+Engineering Status Reports:
+===========================
+
+ Task 1 - scope definition: 
+   Status of overall Task: active
+    1) Initial system requirement for the proposed use-cases: 
+       missing inputs from full partners - a bit stuck.
+    2) Derived functional requirements: mostly done - review needed
+    3) Non-functional requirements: insufficient data
+    4) Gathering of possible evidence sources: partial
+  Note:
+   Achievements in the last week: 
+     4 c-smith as possible source of evidence - discussion with Julia
+       Lawakll and contacting John Rehger
+   Subtasks for next week and assignment:
+     3 SRS cleanup of TODO tags and continue work on the missing/incomplete
+         requrements (notably self monitoring and integrated tools like 
+         gcov) - hofrat
+       lockdep - andi  
+
+ Task 2 - overall safety requirements:
+   Status of overall Task: inactive
+    1) Tools requirements/evaluation for CM/QA: partial
+    2) First set of high-level requirements - mapping Use-case 7.2-7.3: done
+    3) Derived high-level safety requirements - 7.4-7.5: done  
+    4) Preliminary allocation to hardware and software: partial
+   Note:
+   Achievements in the last week:
+     none
+   Subtasks for next week and assignment:
+     re-evaluate the scripting for CM checking and consider
+       moving it to git-hooks 
+       preferably catching things in pre-commit hooks - georg.
+
+ Task 3 - evaluation of compliance routes:
+   Status of overall Task: active
+    1) Overall mapping/interpretation of 61508-1 Ed 2 (focus on part 1): part.
+    2) Detailed compliance route options evaluation/trade-offs: part.
+    3) Joined V\&V requirements for generic pre-existing software: none
+    4) Mapping of Annex D (IEC 61508-2 and -3): none
+   Note:
+   Achievements in the last week:
+     mapping/interpretation of 7.4.2.13 cont. about 50% done
+     details of comliance route started
+     TIP_Task3/Route/*
+   Subtasks for next week and assignment:
+     1/2 continue mapping details anc compliance route - hofrat
+     1 - mapping interpretation of CM requirements - georg
+     1 - give translation into GSN of the mappings a shot - andi
+
+ Task 4 - Development environment selection and qualification routes:
+   Status of overall Task: active
+    1) Definition and selection of development system: done - draft
+    2) Compliance route options evaluation/trade-offs -3 7.4.4: part.
+    3) Mapping and definition of acceptance and test criteria: part.
+   Note:
+     compiler verification discussionso list
+   Achievements in the last week:
+     1 live-DVD created - ready for testing (georg)
+       all scripts in src/tools/live-dvd
+     1 some first tests on the live-DVD systems (hofrat)
+   Subtasks for next week and assignment:
+     1 testing of live-DVD - hofrat
+     1 check on adding overlay fs for persistent storage - georg
+     1 test of live-DVD build scripts - andi
+     1 add notes to Build_setup_guide.txt - georg
+     3 check ATC_Distribution for jessie - hofrat
+
+ Task 5 - initial safety case concept:
+   Status of overall Task: active
+    1) Overall approach to safety case: none
+    2) Layering approach: none
+    3) Tools issues (e.g. GSN editor selection): none
+    4) First levels of safety case layer de-composition: none
+   Note:
+   Achievements in the last week:
+    1 reading up on safety case concepts - literature reveiw (hofrat)
+    3 evaluation of avilalbe GSN tools (andi)
+    3 started ogsn - python GSN image generator (andi)
+   Subtasks for next week and assignment:
+    1 cont. literature review - safety case outilne
+      doc/investigation/TIP_Task5/SC/ - hofrat
+    1 draft/structure of safety case concept - hofrat
+    3 evaluation of RMTOO - install and play with it - georg
+    3 add notes on existing GSN editors - rational for ogsn 
+      requirements development and design notes for ogsn - andi
+
+ Task 6 - architecture definition:
+   Status of overall Task: active
+    1) Combining Use-case/safety concept => HL arch def: none
+    2) Consolidated Use-case in the context of the safety concept: none
+    3) Initial proposal for major software components: mostly done - draft
+    4) Initial tool-set specification: part.
+   Note:
+     Brief discussion with georg on device assignment to
+       containers - netlik.
+   Achievements in the last week:
+     none
+   Subtasks for next week and assignment:
+    3 start looking into netlink - georg
+    2 start writing up Use-Case/DRMs - not much to be expected from 
+      full partners - so write it up and get them to review - hofrat
+ 
+ Task 7 - Preparation of workshops
+   Status of overall Task: active
+    1) Training material based on evolving needs (e.g. git details)
+    2) 1st Workshop - preliminary safety case concept review
+    3) 2nd Workshop - high level architecture and evaluation targets
+   Note:
+   Achievements in the last week:
+    1 basic manuals - cleanup safety 1 done (hofrat)
+    1 basic manual IEC 61508 - comleted (hofrat)
+    1 62443 intro - first shot - (andi)
+   Subtasks for next week and assignment:
+    1 review slides on 62443 - hofrat
+    1 complete IEC 61508 manual - hofrat
+    1 review IEC 61508 manual - andi
+ 
+ Task 8 - Preparation of investigation report
+   Status of overall Task: not started
+   Note:
+   Achievements in the last week:
+   Subtasks for next week and assignment:
+
+
+Management Report;
+==================
+
+Configuration Management Issues:
+   - incorrectly commited files again
+ Report by CM on status of CMS: on track
+   - 3 new users dvhart(intel) mschweize,macgregor (bosch)
+   - 1 updated password rheinen(TueV Rheinland)
+   - workaround for the Bosch via HTTP proxy is needed
+     ... corkscrew ?
+   - port 80 and 443 opened for access
+ Report by CM on work flow problems:
+   - some issues might be fixample with client side hooks
+   - move all .fig from share/images to share/figures. then we dont need 
+     to rebuild .figs every time, and checking becomes easier
+   discussion on resolving image issues.
+   TODO: come up with some cleaner solution on figures (no hurry on this) 
+
+Quality Issues:
+ Report by QM on status of QA: not asigned yet
+   assigned to Andreas Platschek as of today
+ Report by QM on QA problems discovered:
+   none
+ TODO: update CMP
+
+Safety Issues: inactive in TIP
+ Report by SM on overall safety management:
+ Report by SM on any safety related changes:
+
+Project Planing: 
+ PM: Carsten Emde - not present
+ Report by PM on overall proejct status:
+ Report by PM on any planing changes:

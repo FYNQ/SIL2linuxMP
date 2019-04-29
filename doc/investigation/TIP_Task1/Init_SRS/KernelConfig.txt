@@ -1,0 +1,183 @@
+
+\subsection{Kernel configuration}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150 \\
+\hline Origin & \\
+\hline Synopsis & The kernel configurations shall be well defined.\\
+\hline Description & The specific kernel configuration (.config as well as 
+         any kernel command-line options) shall be well defined.\\
+\hline Comment & \\
+\hline Note & bad wording - alternative for "well defined" ?\\
+\hline Type & TIR \\
+\hline Checking & validation \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150.1 \\
+\hline Origin & \\
+\hline Synopsis & Kernel configurations shall be restricted to explicit 
+         requirements \\
+\hline Description & All selected kernel configuration options (compile
+         time configuration as well as kernel command-line options) shall
+         be derived from explicit requirements. The specific configuration
+         shall be documented in the kernel configuration documentation. \\
+\hline Comment & \\
+\hline Type & TIR \\
+\hline Checking & validation \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150.2 \\
+\hline Origin & \\
+\hline Synopsis & Kernel configurations options shall be shown to be in use 
+         in distribution kernels \\
+\hline Description & To increase confidence in the utilized kernel features
+         of the selected kernel, references to main-stream distributions 
+         utilizing the selected kernel configuration options shall be
+         provided.\\
+\hline Comment & \\
+\hline Type & \\
+\hline Checking & review \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150.3 \\
+\hline Origin & \\
+\hline Synopsis & kernel configuration options not in wide use shall be
+         identified \\
+\hline Description & Kernel configurations not in wide use should be 
+         identified so that confidence in there usability can be achieved
+         by other means (i.e. review/DAR or explicit testing).\\
+\hline Comment & \\
+\hline Type DOR \\
+\hline Checking & validation \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150.4 \\
+\hline Origin & \\
+\hline Synopsis & kernel configuration options not in wide use shall be 
+         justified in a written form \\
+\hline Description & The use of options identified not to be widely in
+         use should be justified in a (formal ?) document to ensure that 
+         systems are not used in badly tested modes of operation 
+         (impacting availability).\\
+\hline Comment & \\
+\hline Type & \\
+\hline Checking & validation \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150.4 \\
+\hline Origin & \\
+\hline Synopsis & kernel configuration requirements shall be documented 
+         in a kernel configuration document along with the .config under
+         version control and the kernel command-line parameters used.\\
+\hline Description & As the kernel configuration has a profound impact on 
+         the actual runtime behavior of the system a in-depth documentation
+         shall be available, notably also needed to handle any changes to
+         the configuration in the future.\\
+\hline Comment & IEC 61508-3 Annex D.2.3 a) b), D.2.4 h) \\
+\hline Type & \\
+\hline Checking & validation \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 150.5 \\
+\hline Origin & \\
+\hline Synopsis & Any kernel command-line parameters used shall be 
+         documented.\\
+\hline Description & The runtime behavior of the system can be 
+         significantly impacted by kernel command-line parameters, any
+         such parameters shall be documented. \\
+\hline Comment & If possible avoid using kernel command-line parameters 
+         for the release system - the command-line can be compiled in 
+         (which eliminates a degree of freedum to screw up) \\
+\hline Type & \\
+\hline Checking & system tests \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 151 \\
+\hline Origin & \\
+\hline Synopsis & kernel configuration file shall be compiled into the 
+         kernel.\\
+\hline Description & As the kernel configuration has a profound impact on 
+         the actual runtime behavior of the system it should be availabel 
+         on the runtime system for diagnostic purposes. \\
+\hline Comment &  \\
+\hline Type & DOR \\
+\hline Checking & validation \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 151.1 \\
+\hline Origin & 151 \\
+\hline Synopsis & kernel configuration file shall be accessible via /proc.\\
+\hline Description & To allow inclusion in any critical system/diagnostic 
+         message the kernel config shall be easily accessible via 
+         /proc/config.gz. \\
+\hline Comment & 61508-3 7.1.2.9 \\
+\hline Type & SAR ? \\
+\hline Checking & system test \\
+\end{tabular*}
+\end{table}
+
+\begin{table}[H]
+\begin{tabular*}{16.7cm}{||p{2,0cm}|p{13,8cm}|}
+\hline Req & 151.2 \\
+\hline Origin & 151 \\
+\hline Synopsis & the in kernel configuration file shall be verified.\\
+\hline Description & The in kernel configuration data (via 
+         /proc/config.gz) shall be regenerated and verified (e.g. CRC) by
+         a defined procedure. \\
+\hline Comment & 61508-3 7.4.8.2, 7.5.2.2 \\
+\hline Note & see pm/working_instruction/verification/kernel_rebuild.txt \\
+\hline Type & SAR ? \\
+\hline Checking & system test \\
+\end{tabular*}
+\end{table}
+
+HOFRAT
+initrd support !
+
+\subsubsection{Kernel verification}
+
+GCOV
+
+  * CONFIG_DEBUG_FS=y
+  * CONFIG_GCOV_KERNEL=y
+  * CONFIG_GCOV_FORMAT_AUTODETECT=y - base version on installed gcc
+  * CONFIG_GCOV_PROFILE_ALL=y - profile the entire kernel
+
+ See Documentation/gcov.txt
+ DOC note on excluded files (ref: troubleshooting)
+ Tools note: gcov/lcov !
+ -> Automation req -> scripts Documentation/gcov.txt Appendix A/B
+
+FTRACE
+
+
+LOCKDEP
+
+STACK
+
+\subsubsection{Kernel selftesting}

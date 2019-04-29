@@ -1,0 +1,207 @@
+
+\section{Introduction}
+
+  In this Software Assurance and Management Plan, we address the general topic
+ of software assurance which is comprised of tightly related disciplines
+ forming a framework for systematic development and coordinated multi-level 
+ oversight. Humans are limited with respect to their ability to manage 
+ complexity, effective mitigation is found in general strategies of divide 
+ \& conquer, abstraction and iteration. All of these principle strategies
+ are effective \textbf{if} they are applied in a consistent and consolidated
+ manner from the outset of a project---precisely this is the focus of the
+ Software Assurance and Management Plan.
+
+\section{Scope}
+
+  Software assurance is comprised of a set of activities that have distinct
+ focus while sharing quite a bit with respect to methodology and procedures
+ - this sometimes leads to confusion as to what activity some particular 
+ task should be allocated to. This plan strives to clarify the relation in 
+ this introduction section and then will look at each of the disciplines 
+ individually, develop the high-level requirements, map these collectively 
+ to the objectives of \acrshort{iec}~61508 Ed 2 and finally formulate a consolidated 
+ and consistent plan for the achievement of software assurance and management
+ for this project.
+
+  While safety is a system property and hence it's not just about
+ software but also hardware, this project focusses on software issues
+ and will treat hardware dependencies respectively emitted hardware
+ requirements under the heading of software related activities.
+
+  The main disciplines comprising software assurance are:
+
+\begin{itemize}
+\item Software Quality
+ \begin{itemize}
+   \item Software Quality Assurance
+   \item Software Quality Control
+   \item Software Quality Engineering
+ \end{itemize}
+\item Software Safety
+\item Software Reliability
+\item Software \gls{vv}
+\item \gls{ivv}.
+\end{itemize}
+
+  Each assurance discipline listed above brings its own perspective to the
+ tasks, providing a diverse look at the software product. The collective 
+ effect of all assurance activities together provides assurance of mission 
+ safety, reliability, and quality. 
+
+  This \gls{samp} is specifically adopted for open-source projects with a focus on
+ pre-existing components. pre-existing here means:
+\begin{verbatim}
+    pre-existing software
+      software element  which  already exists and  is  not developed 
+      specifically for the current project or safety-related system.
+\end{verbatim} [\acrshort{iec}~61508-4 Ed 2 Clause 3.2.8]
+
+ The system being the generic software layers \footnote{system software in the 
+ sense of \acrshort{iec}~61508-4 Ed 2 3.2.6} of a qualified platform---which is
+ the intent of the SIL2LinuxMP project. As this is a relatively small project, drawing
+ from \acrshort{esa} \acrshort{bssc}-962 is well in line with the intentions of \acrshort{esa} \acrshort{pss}-05-0. The 
+ rational for treating this as a small project is that it is not focussed on 
+ development but rather on selection, assessment and integration, thus the overall
+ effort is not that of the utilized components but of the safety related process
+ according to \acrshort{iec}~61508-3 Ed 2 7.4.2.12/13 route $3_S$ "only".
+
+  There may be the need to introduce additional constraints if the 
+ management of the overall lifecycle process is simplified. Though this 
+ joining of roles/phases only pertains to the management and not the 
+ activities of implementation (if any), and should be reviewed and 
+ approved by \gls{ca}.
+
+  The current simplified management model is assumed to be applied to a 
+ single project and it is assumed that there will not be multiple 
+ sub-systems in a larger project developed according to this simplified 
+ management model with the individual sub-systems being assigned to the 
+ same people. 
+
+\section{References}
+
+ These references are in part generic and are listed for completness
+ here---it is not expected that all are known by all participating
+ engineers but they may be helpful for clarification of details.
+
+\begin{itemize}
+ \item MIL-STD-882D, Standard Practice for System Safety
+ \item \acrshort{iec}~61508 Ed 2 (all parts \footnote{including Part 0 of \acrshort{iec}~61508 Ed1 
+       for those new to functional safety in \acrshort{iec}~61508 context}) Functional safety 
+       of \gls{eepe} safety-related systems 
+       \acrshort{iec}~2010
+ \item \acrshort{nasa} SP-2010-580, \acrshort{nasa} System Safety Handbook Volume 1, System 
+       Safety Framework and Concepts for Implementation, Version 1.0, 
+       November 2011
+ \item \acrshort{nasa} SP-2007-6105, \acrshort{nasa} Systems Engineering Handbook, Rev1, 2007 
+ \item \acrshort{nasa}-STD-8719.13B Software Safety Standard, July 2004
+ \item \acrshort{nasa} \acrshort{npr} 7150.2A, Software Engineering Requirements, Expires 
+       November 19, 2014
+ \item \acrshort{nasa} \acrshort{npr} 7123.1A, \acrshort{nasa} Systems Engineering Processes and 
+       Requirements March 12, 2013
+ \item \acrshort{iec}~60300-3-1 Dependability management
+ \item \acrshort{esa} \acrshort{pss}-05-0 \acrshort{esa} software engineering standards Issue 2, February 1991
+ \item \acrshort{esa} \acrshort{bssc}-962 Guide to applying the \acrshort{esa} software engineering standards
+       to small software projects May 1996
+\end{itemize}
+
+  Note: Expired documents will be replaced (if appropriate) by new
+ revisions and \gls{ca} will be notified of such changes and any impact this
+ may have.
+
+  Rational for the use of \acrshort{nasa}/\acrshort{esa} standards: As SIL2LinuxMP targets a 
+ interaction with academia and the open-source community it would not
+ be too helpful to build on closed-source standards which (for some
+ reason) the \acrshort{iec} standards are while \acrshort{dod}, \acrshort{nasa} and \acrshort{esa} have made their
+ standards publically available and along with them engineering
+ guidelines and handbooks. To allow effective interaction with the
+ open-source community a mapping from openly available functional safety,
+ quality and assurance standards to the formal \acrshort{iec}/\acrshort{iso}/EN standards 
+ will be employed. Essentially they are highly compatible (with
+ \acrshort{nasa}/\acrshort{esa} standards being a bit more advanced though).
+
+  An important issues which justifies using \acrshort{nasa} standards is that \acrshort{nasa} has a
+ decade long defined policy for open-source and thus their plans and procedural
+ requirements take account of open-source/pre-existing software issues.
+
+\section{Definitions and Acronyms}
+
+ See \acrshort{iec}~61508 Ed 2 Part 4. For acronyms see the appendix of this document
+ TODO: check \acrshort{nasa}/\acrshort{esa} refs for terminology consistency
+
+% terminology consistency ? might need to cross-check \acrshort{nasa}/\acrshort{iec}/\acrshort{esa} !
+
+ Specific terms not covered in \acrshort{iec}~61508-4 Ed 2:
+
+\begin{itemize}
+\item \textbf{Assure} is used when software assurance practitioners make 
+      certain that the specified software assurance, management, and 
+      engineering activities have been performed by others.
+      [\acrshort{nasa}-STD-8739.8 1.1]
+\item \textbf{Ensure} is used when software assurance practitioners 
+      themselves perform the specified software activities.
+      [\acrshort{nasa}-STD-8739.8 1.1]
+\item \textbf{Integral Process} A process which assists the software
+      development processes and other integral processes and, therefore,
+      remains active throughout the software life cycle. The integral
+      processes are the software verification process, the software 
+      quality assurance process, the software configuration management
+      process, and the certification liaison
+      [\acrshort{rtca} DO 178 C Glossary]
+\item \textbf{Pre-existing software}
+      software developed prior to the application currently in question, 
+      including \gls{cots} and open source software
+      [EN 50128 Ed 2 3.1.17]
+\end{itemize}
+
+\section{Audience}
+
+  This document is to be brought to the attention of all participating
+ engineering staff and management personnel of the SIL2LinuxMP
+ consortium. 
+
+  This document is to be submitted to \gls{ca} and included in the final \gls{cdp} to
+ support the systems process (and the associated safety process) utilizing
+ \acrshort{sil}2 \acrshort{rd} results generated at \acrshort{osadl}.
+
+  To ensure consistency of development the \gls{samp} should be provided to users
+ of \acrshort{sil}2 allowing to review procedural consistency of in-house workflow with
+ the \acrshort{sil}2 developments/extensions.
+
+\section{\gls{samp} Responsibility}
+ 
+ Project Management will be responsible to ensure that \gls{qm2}/\gls{qms} is 
+ being effectively implemented by executing informal oversight of the
+ overall project.
+
+\subsection{\acrshort{cm} Quality Management}
+
+ The \acrshort{cm} Quality Management for \acrshort{sil}2 is in the responsibility of Georg
+ Schiesser $<$georg.schiesser@opentech.at$>$. He will take responsibility
+ for the \gls{qms} (hardware, software and maintenance) as well as for
+ enforcement of basic \acrshort{qa}/\acrshort{cm} related rules. Further he will be
+ part of the \gls{ccb} where appropriate -- see \gls{ccb} in \acrshort{ci}:  \acrshort{cmp}-\acrshort{sil}2-\acrshort{osadl}.
+
+ As the \acrshort{sil}2 project is a relatively short project the \gls{qms} reporting
+ will be kept informal and be included in the transition criteria
+ (see \acrshort{ci}: \acrshort{tip}-\acrshort{sil}2-\acrshort{osadl} section on transition criteria).
+
+\subsection{Safety Management}
+ 
+ Safety Management for \acrshort{sil}2 will be handed by Nicholas Mc Guire
+ $<$der.herr@hofr.at$>$. He will take responsibility for the overall
+ safety management (process, methods and development life-cycle) as 
+ well as for enforcement of basic safety management and monitoring
+ related rules (notably compliance and consistency issues). Further 
+ he will be part of the \gls{ccb} where appropriate -- see \gls{ccb} in \acrshort{ci}:  
+ \acrshort{cmp}-\acrshort{sil}2-\acrshort{osadl}.
+
+ Safety Management for \acrshort{sil}2 will also cover the \gls{vv} efforts 
+ as detailed in the \gls{svp}:
+ \acrshort{ci}: \acrshort{svp}-\acrshort{sil}2-\acrshort{osadl}. \acrshort{vv} activities and process status reporting
+ is covered by the safety management reporting.
+ 
+
+ Formal safety management reporting will start in phase 2. As for the
+ investigation phase only limited safety related oversight is required.
+ Informal reporting in the context of \gls{cms}/\gls{qms} status reports will be
+ provided.

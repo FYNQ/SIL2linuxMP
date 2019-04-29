@@ -1,0 +1,44 @@
+[G0]
+parents: ROOT
+desc: Amount of syzkaller findings is a metric for system quality
+type: GOAL
+
+[S0]
+parents: G0
+desc: Correlation between amount of sk-findings and bug fixes
+type: STRATEGY
+
+[G1]
+parents: S0
+desc: Choice of system impacts amount of bugs significantly
+type: GOAL
+
+[S1]
+parents: G1
+desc: Hypothesis tests / statistical analysis
+type: STRATEGY
+
+[G2]
+parents: S1
+desc: Amount of sk-findings over runs of specified time is distributed in a sane way.
+type: GOAL
+
+[G3]
+parents: G1
+desc: Distribution of sk-findings over time is somewhat stable
+type: GOAL
+
+[E0]
+parents: G2 G3
+desc: 10 syzkaller runs of 10h each were conducted for btrfs and ext4 with kernel 4.18 on threadripper. <BR/> Their logs were evaluated with Python + R in the following and showed no divergence in means of standard deviation. <BR/> 1 run of 20h per system was conducted for additional confidence in time-scale. <BR/> Also the resulting heatmaps are relatively dense at any given time-slot (after 4h), indicating a stability over runs.
+type: EVIDENCE
+
+[G4]
+parents: S0
+desc: Systems have different amount of bug fixes
+type: GOAL
+
+[E1]
+parents: G4
+desc: Bugfix commits in git history of system
+type: EVIDENCE

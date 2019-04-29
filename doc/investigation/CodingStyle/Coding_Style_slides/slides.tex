@@ -1,0 +1,756 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Coding Style},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={Coding Style}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Linux Qualification - Coding Style\\
+\sf{Coding Style treatment in IEC 61508}}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item What is a coding style ?
+\item Short glimpse in the horror cabinet of Linux kernel code
+\item IEC 61508 Ed 2 mapping/gap-"analysis"
+\item Tools (skipped - its already too long)
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{What's a CodingStyle ?}
+
+\begin{frame}[fragile]
+\frametitle{Definition}
+
+So lets start with a definition whats coding style actually is :)
+
+\begin{itemize}
+ \item A coding style defines structuring of language symbols independent of syntax
+ \item It may constraint semantics but it is not there to define semantics
+ \item Prime goal: ease of communicating code-level concepts for collaboration 
+ \item Properties addressed: clarity, understandability, maintainability,
+\end{itemize}
+
+Note: IEC 61508-4 Ed 2 \textbf{does not} define coding style\\
+      ...nor does IEEE 610.12/IEEE 24765 2010/ISO 26262-1/...
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{What's in a coding style}
+
+What a coding style typically addresses
+
+\begin{itemize}
+ \item nomenclature (functions, variables, macros, etc)
+ \item permitted code constructs
+ \item prohibited/constraint code constructs
+ \item code-related issues like formatting, space and delimiters
+ \item documentation formatting and tags
+\end{itemize}
+
+Coding style it self is not a defense against faults rather it is a
+pre-requisite to ease detection of the same during code review procedures
+in the initial code submission process (SubmittingPatches)
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{High-level Requirements on a coding style}
+
+\begin{itemize}
+ \item conciseness - if it does not fit in your brain it is useless
+ \item completeness - it needs to cover all code constructs
+ \item consistency - rules may not contradict each other
+ \item automation - humans are bad ad repetitive work
+ \item integration - must be part of routine procedures
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{How does Linux kernel do it ? }
+
+
+\begin{itemize}
+ \item CodingStyle - simple and relatively short (40+ rules)
+ \item checkpatch.pl - exhaustive and fussy (400+ rules)
+ \item amendment by tooling (sparse/coccinelle) to cover some aspects that are
+       not sufficiently addressable by coding style
+ \item amendment by procedures (SubmittingPatches,SubmitChecklist)
+ \item patch review procedure
+ \item multi-layer integration process
+\end{itemize}
+
+More on this later - first lets scare you a bit and then look at the boring
+part
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{reasonable conditions}
+
+drivers/media/dvb-frontends/dib7000m.c:926 bad conditional
+\begin{verbatim}
+  /* P_dintl_native, P_dintlv_inv, P_hrch, P_code_rate, P_select_hp */
+  value = 0; 
+  if (1 != 0) 
+          value |= (1 << 6); 
+  if (ch->hierarchy == 1) 
+          value |= (1 << 4); 
+  if (1 == 1) 
+          value |= 1; 
+  switch ((ch->hierarchy == 0 || 1 == 1) ? 
+          ch->code_rate_HP : ch->code_rate_LP) { 
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{...and reasonable control flow}
+
+drivers/staging/rtl8723au/hal/rtl8723a\_bt-coexist.c:7264 else duplicates if
+\begin{verbatim}
+   ...
+   } else if (maxInterval == 2) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else if (maxInterval == 3) {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   } else {
+           btdm_2AntPsTdma(padapter, true, 15);
+           pBtdm8723->psTdmaDuAdjType = 15;
+   }
+\end{verbatim}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{No conditions with side-effects}
+
+drivers/ide/cmd640.c:680 redundant logic expression with side-effect
+\begin{verbatim}
+  if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+          spin_unlock_irqrestore(&cmd640_lock, flags);
+          return 1;
+  }
+\end{verbatim}
+
+This has been in here since kernel 2.3.X (predates git)
+The earlier 2.2.X kernels do not have this construct
+
+How did this get into the kernel ?
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Linus Torvalds did this ?}
+
+git blame -L 675,685 drivers/ide/cmd640.c
+{\tiny
+\begin{verbatim}
+5bbcf924 cmd640.c (Bartlomiej Zolnierk 2007-10-20 676) 	spin_lock_irqsave(&cmd640_lock, flags);
+^1da177e cmd640.c (Linus Torvalds  2005-04-16) outb(0x00, 0xCFB);
+^1da177e cmd640.c (Linus Torvalds  2005-04-16) outb(0x00, 0xCF8);
+^1da177e cmd640.c (Linus Torvalds  2005-04-16) outb(0x00, 0xCFA);
+^1da177e cmd640.c (Linus Torvalds  2005-04-16) if (inb(0xCF8) == 0x00 && inb(0xCF8) == 0x00) {
+5bbcf924 cmd640.c (Bartlomiej Zoln 2007-10-20)    spin_unlock_irqrestore(&cmd640_lock, flags);
+^1da177e cmd640.c (Linus Torvalds  2005-04-16)    return 1;
+^1da177e cmd640.c (Linus Torvalds  2005-04-16) }
+5bbcf924 cmd640.c (Bartlomiej Zoln 2007-10-20) spin_unlock_irqrestore(&cmd640_lock, flags);
+^1da177e cmd640.c (Linus Torvalds  2005-04-16) return 0;
+\end{verbatim}}
+
+Linus Torvalds wrote this ?
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{don't blame Linus...}
+{\tiny
+\begin{verbatim}
+hofrat@debian:~/git/linux-next$ git log 1da177e
+commit 1da177e4c3f41524e886b7f1b8a0c1fc7321cac2
+Author: Linus Torvalds <torvalds@ppc970.osdl.org>
+Date:   Sat Apr 16 15:20:36 2005 -0700
+
+    Linux-2.6.12-rc2
+    
+    Initial git repository build. I'm not bothering with the full history,
+    even though we have it. We can create a separate "historical" git
+    archive of that later if we want to, and in the meantime it's about
+    3.2GB when imported into git - space that would just make the early
+    git days unnecessarily complicated, when we don't have a lot of good
+    infrastructure for it.
+    
+    Let it rip!
+\end{verbatim}}
+
+Code from 2.2/2.4 kernels that "survived" is a problem - on the other hand
+it often has been used for 10+ years.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Number of parameters}
+
+fs/ceph/caps.c:send\_cap\_msg,line 968 out of control parameter list
+{\tiny
+\begin{verbatim}
+static int send_cap_msg(struct ceph_mds_session *session,                       
+              u64 ino, u64 cid, int op,
+              int caps, int wanted, int dirty,
+              u32 seq, u64 flush_tid, u32 issue_seq, u32 mseq,
+              u64 size, u64 max_size,
+              struct timespec *mtime, struct timespec *atime,
+              u64 time_warp_seq,
+              kuid_t uid, kgid_t gid, umode_t mode,
+              u64 xattr_version,
+              struct ceph_buffer *xattrs_buf,
+              u64 follows, bool inline_data)
+{
+\end{verbatim}}
+
+Plain ugly - no excuse for this one - simply exclude ceph from the list of
+suitable fs.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Addressing the problem}
+looks bad ? yep - this is cruel stuff !
+
+lets look at the core
+\begin{itemize}
+ \item kernel, mm, ipc total and each of the subsystems
+ \item fs total and a subset selection
+ \item identify the "bad" guys
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Linux total parameter distribution}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/param_distribution.png}
+\includegraphics[width=5cm]{share/images/param_distribution_log.png}
+\end{center}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Core subset parameter distribution}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/kernel_param_distribution.png}
+\includegraphics[width=5cm]{share/images/fs_param_distribution.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{kernel/locking}
+
+here is the bad guy 
+
+FIGURE
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{identifying problem cases}
+
+both "bad" functions are in lockdep:
+
+\begin{verbatim}
+<function(name='__lock_acquire',
+source_file='kernel/locking/lockdep.c',
+line='3068',
+column='12',
+parameter_number='9')>
+<function(name='print_bad_irq_dependency',
+source_file='kernel/locking/lockdep.c',
+line='1492',
+column='1',
+parameter_number='10')>
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Handling of "bad"-code}
+
+Can we handle this ? 
+
+\begin{itemize}
+ \item careful selection !
+ \item tools - automate it - no manual code review
+ \item build up interface to the community - "fix once" is the goal
+ \item push the tools out to the developers (once they are clean)
+ \item build awareness in the community
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Coding Style - Mapping in 61508-3 Ed 2}
+
+\begin{itemize}
+ \item 7.4.4 "Support tools and coding standards"
+ \item 7.4.5 "Requirements for detailed design and development"
+ \item 7.4.6 "Requirements for code implementation"
+ \item 7.9 "Software verification "
+ \item Table A.4 "Software design and development"
+ \item Table B.1 "Design and coding standards"
+ \item Table C.4 "Properties for systematic safety integrity -- Software
+design and development"
+ \item Table C.11 "Detailed properties -- Design and coding standards"
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4 Software design and development}
+
+61508-3 Ed 2 7.4.4.12 
+\emph{Programming languages for the development of all safety-related software shall be used according to a suitable programming language coding standard.
+\vspace{0.4cm}
+
+NOTE See IEC 61508-7 for guidance on coding standard aspects that relate to
+software safety. - more or this later.}
+\vspace{0.4cm}
+
+The statement is very generic and leaves a lot of room for interpretation.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{61508-3 Ed 7.4.4.13}
+
+A programming language coding standard shall 
+\begin{itemize}
+ \item specify good programming practice,
+ \item proscribe unsafe language features (for example, undefined language
+features, unstructured designs, etc.), 
+ \item promote code understandability, 
+ \item facilitate verification and testing, and
+ \item specify procedures for source code documentation. 
+\end{itemize}
+Where practicable, the following information shall be contained in the
+source code:
+\begin{itemize}
+ \item a) legal entity (for example company, author(s), etc.);
+ \item b) description;
+ \item c) inputs and outputs;
+ \item d) configuration management history.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Partial Clarification}
+
+61508-3 Ed 2 Annex C Rigor
+
+\begin{center}
+\includegraphics[width=10.5cm]{share/images/61508-3-AnnexC-rigor.png}
+\end{center}
+
+SIL1/2 mandates R1 as a minimum - the hard part is finding a global balance
+and not going over the edge at one point.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4.6 Requirements for code implementation}
+
+NOTE To the extent required by the safety integrity level, the source code
+shall possess the following properties (see Annexes A and B for specific 
+techniques, and see Annex C for guidance on interpretation of properties) of
+code should be considered:
+\begin{itemize}
+ \item be readable, understandable and testable;
+ \item satisfy the specified requirements for software module design (see 7.4.5);
+ \item satisfy the specified requirements of the coding standards (see 7.4.4);
+ \item satisfy all relevant requirements specified during safety planning
+(see Clause 6). 
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.9 Software verification}
+
+7.9.2.5  After each verification, the verification documentation shall
+include:
+\begin{itemize}
+ \item a) identification of items to be verified;
+ \item b) identification of the information against which the verification
+has been done;
+\end{itemize}
+
+NOTE 1 Information against which the verification has been performed
+includes but is not limited to input from the previous life-cycle phase,
+design standards, \textbf{coding standards} and tools used.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.9 Software verification cont.}
+
+7.9.2.12 Verification of code: the source code shall be verified by static
+methods to ensure conformance to the software module design specification 
+(see 7.4.5), the \textbf{required coding standards} (see 7.4.4), and the 
+validation plan for software aspects of system safety.
+
+\vspace{0.4cm}
+
+Basically this is again pointing back to 7.4.4
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Annex A/B}
+
+\begin{itemize}
+\item Table A.4 - Software design and development - detailed design
+ \begin{itemize}
+  \item 5 Design and coding standards HR for SIL2 (C.2.6, Table B.1)
+ \end{itemize}
+\item Table B.1 - Design and coding standards
+ \begin{itemize}
+  \item 1 Use of coding standard to reduce likelihood of errors C.2.6.2
+ \end{itemize}
+\end{itemize}
+
+\textbf{BUG} in A4 it is R for SIL1 and in B1 it is HR for SIL1.
+
+\end{frame}
+
+\section{Properties of measures}
+
+\begin{frame}[fragile]
+\frametitle{Annex C.4 Properties for systematic safety integrity}
+
+\begin{itemize}
+ \item Referenced:
+  \begin{itemize}
+   \item Design and coding standards
+   \item Use of coding standard to reduce likelihood of errors
+  \end{itemize}
+ \item Properties:
+{\tiny
+\begin{verbatim}
+   a) Completeness with respect to software safety requirements specification --
+   b) Correctness with respect to software safety requirements specification  -- 
+   c) Freedom from intrinsic design faults                                    R1
+   d) Simplicity and understandability                                        R1
+   e) Predictability of behaviour                                             R1 
+   f) Verifiable and testable design                                          R1
+   g) Fault tolerance / Fault detection                                       -- 
+   h) Freedom from common cause failure                                       --
+\end{verbatim}}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{61508-7 Ed 2 C.2.6}
+
+Design and coding standards
+
+{\tiny
+\begin{verbatim}
+C.2.6.1     General
+Aim: To facilitate verifiability, to encourage a team-centred, objective
+     approach and to enforce a standard design method.
+
+Description: The rules to be adhered to are agreed at the outset of the
+     project between the participants. These rules comprise the design
+     and development methods to be followed (for example JSP, Petri nets,
+     etc.) and the related coding standards (see C.2.6.2).
+
+These rules are made to allow for ease of development, verification, 
+assessment and maintenance. Therefore they should take into account
+available tools, in particular analysers and reverse engineering tools.
+
+References:
+IEC 60880:2006, Nuclear power plants -- Instrumentation and control systems
+important to safety - Software aspects for computer-based systems performing
+category A functions
+\end{verbatim}}
+
+...\textbf{reverse engineering tools}...?                                       
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{61508-7 Ed 2 C.2.6.2 Coding Standards}
+
+{\tiny
+\begin{verbatim}
+Aim: To reduce the likelihood of errors in the safety-related code and to
+     facilitate its verification.
+
+Description: The following principles indicate how safety-related coding
+     rules (for any programming language) can assist in complying with the IEC
+     61508-3 normative requirements and in achieving the informative "desirable
+     properties" (see Annex F).  Account should be taken of available support
+     tools.  
+\end{verbatim}}
+
+ The listed properties can be used as input to a gap-analysis for
+ pre-existing software and in some cases we might need to "fix"
+ things with additional tools/procedures.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Modular approach (Table A.2-7, Table A.4-4)
+  \begin{itemize}
+   \item a) Specification of "local" size and complexity metrics and limits (for modules)
+   \item b) Specification of "global" complexity metrics and limits (for overall modules organization)
+   \item c) Parameter number limit / fixed number of subprogram parameters (Table B.9-4)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Fully defined interface (Table B.9--6). Examples:
+  \begin{itemize}
+   \item Explicit specification of function signatures
+  \end{itemize}
+ \item Code understandability (7.4.4.13/7.4.6)
+  \begin{itemize}
+   \item Naming conventions promoting meaningful, unambiguous names addressed by CodingStyle:Chapter 4 naming
+   \item Symbolic names for numeric values addressed by CodingStyle:Chapter 12: Macros, Enums and RTL
+   \item Procedures and guidelines for source code documentation addressed by: kernel-doc-nano-HOWTO.txt
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Where practicable, the following information shall be contained in the source code (7.4.4.13):
+  \begin{itemize}
+   \item 1) Legal entity (for example: company, author(s), etc.)
+   \item 2) Description
+   \item 3) Inputs and outputs
+   \item 4) Configuration management history
+   \item 2+3 addressed by: kernel-doc
+   \item 1+4 addressed by: top level COPYING and GIT signoff handling
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Verifiability and testability
+  \begin{itemize}
+   \item ref: Facilitate verification and testing (7.4.4.13)
+   \item ref: Facilitate the detection of design or programming mistakes (7.4.4.10) 
+   \item Wrappers for "critical" library functions, to check pre- and post-conditions \textbf{NOT addressed}
+   \item Incentives for using language features that can express restrictions on the use of particular data elements or functions (e.g., const) -  addressed by: CodingStyle and SubmittingPatches (-> sparse/coccinelle)
+   \item For tool supported verification: rules for complying with the 
+      limitations of the selected tools (provided this does not impair more
+      essential goals) - Does not apply (I think)                                                  
+   \item Limited use of recursion (Table B.1 - 6) and other forms of
+circular dependencies - addressed by lockdep and stack-depth monitoring and
+CONFIG\_DEBUG\_STACK\_USAGE, CONFIG\_DEBUG\_STACKOVERFLOW
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Static verification of conformance to the specified design (7.9.2.12) Coding guidelines for the implementation of specific design concepts or constraints. For example: Not really applicable - at least none of the noted examples Probably generally not applicable to pre-existing SW ?
+ \item Language subset (Table A.3 - 3)
+  \begin{itemize}
+   \item Proscribe unsafe language features (7.4.4.13) - not sure if
+         applicable
+   \item Use only defined language features (7.4.4.10) - addressed by: CodingStyle (also ref WG14)
+   \item Structured programming (Table A.4 - 6) - addressed by the non-selfdestruction of the Linux kernel
+   \item Strongly typed programming language (Table A.3 - 2) - addressed by:
+SubmittingPatches -$>$ sparse/coccinelle
+   \item No automatic type conversion (Table B.1 - 8) - \textbf{NOT
+addressed: -$>$ coccinelle scripts for core API}
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Exclude lang. features leading to unstruct. designs. E.g.,
+  \begin{itemize}
+   \item Limited use of pointers (Table B.1-5) - NOT applicable 
+   \item Limited use of recursion (Table B.1--6) - ?
+   \item Limited use of C-like unions (C-like ?)
+   \item Limited use of Ada or C++-like exceptions - Not applicable
+   \item No unstructured control flow in programs in higher level languages
+     (Table B.1-7) - CodingStyle:Chapter 12 
+   \item One entry/one exit point in subroutines and functions (Table B.9-5) - addressed by: CodingStyle:Chapter 7 
+   \item No automatic type conversion - \textbf{NOT addressed}
+   \item Limited use of side effects not apparent from functions signatures
+(e.g., of static variables) - TBC.
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+\begin{itemize}
+ \item ...
+  \begin{itemize}
+   \item No side effects in evaluation of conditions and all forms of
+assertions. Generally true - not always
+   \item Limited or documented-only use of compiler-specific features. - include/linux/compiler.h Documentation/kbuild/*
+   \item Limited use of potentially misleading language constructs. - does C
+have misleading language constructs ? - TBC.
+   \item Rules to be applied when these language features are used nonetheless.  61508 allows controlled shooting your-self in the knee !
+  \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{C.2.6.2 cont.}
+
+\begin{itemize}
+ \item Good programming practice (7.4.4.13)
+  \begin{itemize}
+   \item ... floating point ...  Not applicable
+   \item Guidelines regarding conditional compilation and "pre-processing" -
+addressed by: Code-review/Patch-review, CodingStyle:Chapter 12 Macros, Enums and RTL
+   \item Systematic checking of return conditions (success / failure) - addressed by: CodingStyle:Chapter 16: Function return values and names  
+   \item Documentation, and, when possible, automation of the production of
+executable code (makefiles). -  ? in what century is IEC stuck ?
+   \item Avoidance of side effects not apparent from functions signatures. When 
+     such side effects exist, guidelines to document them.,  \textbf{NOT addressed}
+
+   \item Bracketing when operators precedence is not absolutely obvious. - BUG: if it is not obvious then what the hell is she doing in the code in the first place ?
+   \item Catching of supposedly impossible situations (e.g., a "default"
+case in C "switches").  \textbf{NOT addressed} -$>$ coccinelle
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+...if you did not yet fall asleep...
+
+\begin{itemize}
+ \item Part 7 (informative) can point to some weaknesses
+ \item Generally coding-style seems reasonable (Rigor R1 !)
+ \item Some documents missing
+ \item Kernel coding style is suitable for user-space applications and well
+automated
+ \item If items found to be \textbf{NOT addressed} at this point need to be
+addressed or not needs to be clarified with our CA.
+\end{itemize}
+ 
+ Proposal: adopt kernel coding style (and related tools) for any critical
+code of SIL2LinuxMP.
+
+\end{frame}
+
+\end{document}

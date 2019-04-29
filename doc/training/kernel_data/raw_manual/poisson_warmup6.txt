@@ -1,0 +1,165 @@
+Model Predictions - residual bugs:
+##################################
+
+ Prediction is an extension of the current models into the future. It is
+ assuming that the effects that are changing kernel code are to some 
+ extent constant and/or continuous (astleast if viewed over larger
+ time-intervals). We will later look at this when looking into trending
+ that is in part used to generate resonable confidence in these claims.
+ Under the condition that the underlying poisson-process is not disrupted
+ in some way predictions can serve the following purposes
+
+ * Estimate the residual bugs -> expected value -> expected update needs
+ * Cumulative expected bugs over time * severity (estimate) -> residual 
+   risk
+ * Estimate the confidence intervals of future bugs findings -> process
+   stability monitoring
+ * Sensitivity analysis -> worst-case risks (safety and business)
+ * Selection criteria for updates -> triggers.
+
+ Note that predictive strength of models is an important verification
+ parameter. In the Linux kernel we are in the luxurious position to have
+ good data for years of releases that allow to study models and their predictive 
+ strength. Further we can re-confirm (hopefully) that the models are valid over
+ time - and if we *can not* then this would simply invlidate our claims - 
+ which *is* a relevant risk (notably economically) that needs to be managed. The
+ way we will be managing this is by not simply creating models but by analyzing the
+ models with respect to their inherent uncertainty (data/model uncertainty) at least
+ at the qualitative level (simply because I do not yet have a good quantitative
+ statistic for these uncertainties).
+
+ To do this we need methods for extending the time-series and methods
+ for generating resonable samples of the unknown population based
+ on the information we have. The two methods available are again
+ bootstraping and simulation. 
+
+ bootstrap it by resampling available data for a series of predictions
+ predicting to 80 sublevels - roughly one year from now so the first
+ think we need is a data.frame to accomodate the predictive range. Not that
+ we start with the simple case of "lv", as this is a linear function it
+ is simple to generate the time-sequence. The treatment of non-linear or
+ atleast not deterministic time data will be covered later.
+
+new <- data.frame(lv <- seq(1,80))
+ 
+ bootstrap it now for the 90,95,99% confidence intervals. Note that we are
+ using only 1000 interations here. For a 90% confidence interval that is most 
+ likely no problem as sufficient points in and outside of the intervall will be
+ generated and allow a prediction, at 95% confidence itnerval this may start
+ to be a problem and at 99% most likely the intervals are shaky - for
+ a final run one would want atleast 10k runs at 99% confidence.
+
+d90 <- bootstrap_pi(pm, new, 1000, 0.90)
+d95 <- bootstrap_pi(pm, new, 1000, 0.95)
+d99 <- bootstrap_pi(pm, new, 1000, 0.99)
+
+ Next - simply plot it all - bugs scatter plot first - extended to the propper 
+ x/y range and adding a grid for readability.
+
+plot(d$lv, d$bugs, xlim=c(0,100), ylim=c(0,300),  panel.first = grid(20,20), xlab="sublevels", ylab="bugs")
+
+ Add in the confidence intervals using different line-types for visibility - note that
+ this may be very cluttered at the lower-end where the confidence intervals may be
+ close to 0 and overlap - but the lower confidence intervals are not what we are 
+ really interested in.
+ 
+lines(seq(1,100), d90$upper, lty = 2, lwd = 2)
+lines(seq(1,100), d90$lower, lty = 2, lwd = 2)
+lines(seq(1,100), d95$lower, lty = 3, lwd = 2)
+lines(seq(1,100), d95$upper, lty = 3, lwd = 2)
+lines(seq(1,100), d99$upper, lty = 4, lwd = 2)
+lines(seq(1,100), d99$lower, lty = 4, lwd = 2)
+
+ Now add in the fitted model and the extension provided by the prediction lines
+lines(fitted(pm), lty = 1, lwd = 3)
+lines(seq(1,100), d90$pred, lty = 1, lwd = 1)
+
+ All in all we see very nicely that our 95/99% intervals do not fit the data - in the
+ 95% confidence interval we would expect 5% of the data points to be outside of the
+ interval - but here it is more like 50% - similar with the 99% confidence interval.
+ We will get to that a bit later.
+
+ The poisson model does not fit well - so the prediction is also not
+ that useful. Before we switch to quasioisson and negative.binomial we briefly look
+ at simulation results.
+
+
+Simulation:
+-----------
+concept of simulatin
+   The second method is based on the simulation and outlined as below:
+
+   1. Re-produced the model response variable, e.g. Claim_Count, by simulating Poisson random numbers with lambda
+   equal to predicted values from the original model;
+
+   2. Repeated the above simulations many times, e.g. 1000, to generate many response series;
+
+   3. Generated 1000 updated model samples by replacing the original response with the new response generated from
+   simulations;
+
+   4. Refitted models with these updated samples
+
+   5. Generated predictions with new data points, e.g. "new_fake", but with refitted models;
+
+   6. Generated Poisson random numbers with lambda equal to the predicted values from refitted models
+
+   7. Collected all Poisson random numbers from the previous step and calculated the percentiles.
+
+sim_pi <- function(model, pdata, n, p) {
+  odata <- model$data
+  bhat <- predict(model, type = "response")
+  lp <- (1 - p) / 2
+  up <- 1 - lp
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    sim_b <- rpois(length(bhat), lambda = bhat)
+    sdata <- data.frame(bugs = sim_b, odata[names(model$data)])
+    refit <- glm(bugs ~ lv, data = sdata, family = poisson)
+    bpred <- predict(refit, type = "response", newdata = pdata)
+    rpois(length(bpred),lambda = bpred)
+  }
+  sim_ci <- t(apply(bsim, 2, quantile, c(lp, up)))
+  return(data.frame(pred = predict(model, newdata = pdata, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))
+}
+
+s90 <- sim_pi(pm, new, 10000, 0.90)
+s95 <- sim_pi(pm, new, 10000, 0.95)
+s99 <- sim_pi(pm, new, 10000, 0.99)
+
+> plot(d$lv, d$bugs, xlim=c(0,100), ylim=c(0,300),  panel.first = grid(20,20), xlab="sublevels", ylab="bugs")
+lines(seq(1,100), s90$lower, lty = 1, lwd = 3)
+lines(seq(1,100), s90$upper, lty = 1, lwd = 3)
+lines(seq(1,100), s95$lower, lty = 3, lwd = 2)
+lines(seq(1,100), s95$upper, lty = 3, lwd = 2)
+lines(seq(1,100), s99$lower, lty = 4, lwd = 2)
+lines(seq(1,100), s99$upper, lty = 4, lwd = 2)
+
+switching to bugs ~ days
+Simulation
+
+sim_pidays <- function(model, pdata, n, p) {
+  odata <- model$data
+  bhat <- predict(model, type = "response")
+  lp <- (1 - p) / 2
+  up <- 1 - lp
+  set.seed(2016)
+  seeds <- round(runif(n, 1, 1000), 0)
+  bsim <- foreach(i = 1:n, .combine = rbind) %dopar% {
+    set.seed(seeds[i])
+    sim_b <- rpois(length(bhat), lambda = bhat)
+    sdata <- data.frame(bugs = sim_b, odata[names(model$data)])
+    refit <- glm(bugs ~ days, data = sdata, family = poisson)
+    bpred <- predict(refit, type = "response", newdata = pdata)
+    rpois(length(bpred),lambda = bpred)
+  }
+  sim_ci <- t(apply(bsim, 2, quantile, c(lp, up)))
+  return(data.frame(pred = predict(model, newdata = pdata, type = "response"), lower = sim_ci[, 1], upper = sim_ci[, 2]))                         
+}
+
+Quasipoisson prediction:
+------------------------
+
+Negative binomial prediction:
+-----------------------------

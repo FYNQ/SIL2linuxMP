@@ -1,0 +1,170 @@
+\section{Tool Landscape}
+
+Now that the tool acceptance and test criteria are established, this Section
+gives an overview of the tool landscape used in the SIL2LinuxMP project.\\
+
+As a first steps, the tools used for the SIL2LinuxMP project were groupt, as
+shown in Figure \ref{fig:tool_classes}. Note that the tools listed in Figure
+\ref{fig:tool_classes} do not constitute a full list, but are just examples
+for tools in that class, a full list is given in the following subsections
+\ref{sec:SPT}-\ref{sec:TSTG}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=12cm]{share/images/tool_landscape_highlevel.eps}
+\caption{Classificaton of Tools used in SIL2LinuxMP}
+\label{fig:tool_classes}
+\end{figure}
+
+\begin{description}
+\item[Safety Process Tools] are tools used in the SIL2LinuxMP project to support
+the \gls{slc}. These include a tool to manage requirements (rmtoo), to generate
+\gls{gsn} trees (ogsn) and tools to support hazard analysis (HAZOPTool).
+For details refer to Section \ref{sec:SPT}.
+\item[Process Evidence Tools] are used to gather evidence on elements that are
+argued under IEC 61508-3 Route 3$_S$ (non-compliant development). These elements
+are all the major components (Linux kernel, glibc, busybox).
+For details refer to Section \ref{sec:PET}.
+\item[Kernel Development Tools] includes all tools that are used by linux kernel
+developers. Note, though that it won't be possible to give an exhaustive list
+here, as it is impossible to know all the tools used by individual developers.
+The tools included below in section \ref{sec:KDT} are the tools mandated to be
+used by the Linux DLC extended by others commonly used tools based on our 
+knowledge.
+For details refer to Section \ref{sec:KDT}.
+\item[Test Suites and Test Generators] A number of test suites and test
+generators will be used, the are discussed in detail in Section \ref{sec:TSTG}.
+\end{description}
+
+\subsection{Safety Process Tools}\label{sec:SPT}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=12cm]{share/images/tool_landscape_safety_process.eps}
+\caption{Safety Process Tools}
+\label{fig:SPT}
+\end{figure}
+
+\begin{description}
+\item[git] is a distributed \gls{rcs} which has been used as version control
+system for more than 15 years. It offers many features that support the 
+\gls{slc}, details may be found in (TODO: add referece to some Configuration
+Management Document!??)
+
+\item[rmtoo] is a tool used for requirements management. It supports the
+safety process by assuring, that the requirements are in strict hierachical
+relationship and follow common requirements rules, i.e. it actually does
+analysis of the wording (e.g. usage of should - shall - must) and gives errors,
+e.g. if there are two "shall" in one requirements, then this is a stron indicator
+that there are actually 2 requirements and it must be split up into 2
+requirments.
+
+Requirements in rmtoo are written into ascii text files, one file per
+requirement. This allows a complete per-requirement traceability when combined
+with an \gls{rcs} (in our case \acrshort{git}).
+
+For details on rmtoo please refer to CI: RMTOO-SIL2-OSADL.
+
+\item[ogsn] Since our investigation on available \gls{floss} \gls{gsn} editors
+\footnote{\texttt {SIL2LINUXMP/doc/investigation/TIP\_Task5/Tools/gsn\_editor.txt}}
+showed that there are no satisfying options available, a first proof-of-concept
+prototype for a \gls{gsn} editor that satisfies our requirements was written and
+named ogsn. 
+
+The requirements for ogsn are managed in rmtoo, and located here:
+
+\texttt{SIL2LinuxMP/doc/investigation/TIP\_Task5/Tools/ogsn\_requirements/}
+
+The prototype implementation is available here:
+
+\texttt{SIL2LinuxMP/src/investigation/ogsn}
+
+The tool is also availabe as debian package from the OpenTech apt repository.
+
+\item[HAZOPtool]
+\end{description}
+
+\subsection{Process Evidence Tools}\label{sec:PET}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=12cm]{share/images/tool_landscape_process_evidence.eps}
+\caption{Process Evidence Tools}
+\label{fig:PET}
+\end{figure}
+
+\begin{description}
+\item[dlcdm] is used for statistical analysis of all kinds of properties of the
+safety elements code bases (linux kernel, glibc, busybox). dlcdm follows a
+two-staged approach. The first stage is the data gathering part -- it collects
+the (meta-) data about the safety elements and stores them into a relational
+database. That database can be searched using a web-interface which allows the
+download of the data in .csv format.
+
+The second stage are R-scripts do the actual statistical analysis. They get the
+data by downloading it .csv format from the web-interface.
+
+This approach has several advantages:
+		\begin{itemize}
+			\item Everyone operates on the same data.
+			\item There is only one point were data has to be kept
+				up-to-date.
+			\item The R-Scripts don't need to do very little data
+				preparation, as the data can be downloaded
+				pre-selected and sorted from the web-interface.
+		\end{itemize}
+\item[coccinelle] In the context of process evidence analysis, coccinelle is
+used to analyse quality aspects of the pre-existing code.
+Examples for such qualtiy aspects are the number of function arguments or the
+usage of defensive structures (error handling).
+
+NOTE: in this context, coccinelle is actually a T1 tool, but it is used
+in kernel development as well ( details see: TODO: add ref!) and thus is a T2
+tool.
+\item[herodotos]
+\item[DB4SIL2]
+\item[QAFarm]
+\item[prequel]
+\item[\ldots] TBD: complete list
+\end{description}
+\subsection{Kernel Development Tools}\label{sec:KDT}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=12cm]{share/images/tool_landscape_kernel_dev_static.eps}
+\caption{Kernel Development Tools (Compiler + Static Analysis)}
+\label{fig:KERNDEV_STAT}
+\end{figure}
+
+\begin{description}
+\item[gcc]
+\item[coccinelle]
+\item[sparse]
+\item[checkpatch]
+\item[\ldots] TBD: complete list
+\end{description}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=12cm]{share/images/tool_landscape_kernel_dev_dynamic.eps}
+\caption{Kernel Development Tools (Dynamic Analysis)}
+\label{fig:KERNDEV_DYN}
+\end{figure}
+
+\begin{description}
+\item[lockdep]
+\item[ftrace]
+\item[gcov]
+\item[\ldots] TBD: complete list
+\end{description}
+
+\subsection{Test Suites and Test Generators}\label{sec:TSTG}
+
+\begin{description}
+\item[\gls{ltp}]
+\item[posixtestsuite]
+\item[libMicro]
+\item[syzcaller]
+\item[klee]
+\item[\ldots] TBD: complete list
+\end{description}

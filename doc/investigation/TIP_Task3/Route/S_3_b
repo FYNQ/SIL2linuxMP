@@ -1,0 +1,1795 @@
+\section{7.4.2.13 b) compliance with generic safety properties}
+
+\emph{The justification for use of a software element shall provide evidence
+      that the desirable safety properties specified in the referenced 
+      subclauses (i.e. 7.2.2, 7.4.3, 7.4.4, 7.4.5, 7.4.6, 7.4.7, 7.5.2,
+      7.7.2, 7.8.2, 7.9.2, and Clause 8) have been considered, taking 
+      account of the guidance in Annex C.)  
+
+As SIL2LinuxMP is targeting SIL2/SC2 for its qualified software components
+Rigour R1 (see C1.2) is to be aplied to all measures and methods.
+
+\subsection{Handling of 7.2}
+
+ See 7.4.2.13 a)
+
+\subsection{7.4.3 Requirements for software architecture design}
+
+\subsubsection{Objectives of 7.4}
+
+The objectives of 7.4 are to be applied to all referenced sections of
+7.4.X thus we put them here in interpreted form as relevent for the
+referenced subclause.
+
+\textbf{Interpretation:}\\
+
+\begin{itemize}
+ \item 7.4.1.1 createion of a software architecture that fulfils the specified
+       requirements for safety-related software in accordance with SIL2.
+ \item 7.4.1.2 evaluation of any requirements placed on the software by the
+       selected hardware architecture.
+ \item 7.4.1.3 select a suitable set of tools, including languages and
+       compilers, run-time system interfaces and user interfaces, suitable 
+       for SIL2, under consideration of the V\&V needs for the software
+       element.
+\end{itemize}
+
+\subsubsection{7.4.3 Requirements for software architecture design}
+
+Note 1:\\
+DEF Software architecture definition
+    \begin{itmieze}
+     \item defines the major elements and subsystems 
+     \item how they are interconnected, 
+     \item and how the required attributes, particularly safety integrity, will
+           be achieved.
+     \item \emph{Examples of major software elements include
+                 \textbf{operating systems}, databases, \textbf{EUC 
+                 input/output subsystems}, \textbf{communication subsystems,
+                 application program(s), \textbf{programming and diagnostic
+                 tools}, etc.}
+     \item defines the basic safety strategy (see Note 4 of 61508-3 7.4.3)
+    \end{itemize}
+
+Note: SIL2LinuxMP does not cover application programs (other than
+constraints on the same) and programming tools are covered in the tools
+not in the architecture description, further diagnostic tools are only
+covered in the archtiecture as far as they are no integrative element in 
+one of the major components (and described in the respective component
+documentation).
+
+While technically we should be talking about SC levels not SIL levels (see
+61508-3 Ed 2 7.4.3 Note 5) we will refere to SIL levels as it is clear from
+context that applied to software, it refers to systematic capabilities. It
+smply is usual in safety literature to use SIL to cover both quantifiable
+and non-quantifiable levels.
+
+\textbf{Addressing Note 6 - architectural specification requirements}
+
+\begin{itemize}
+ \item \emph{completeness with respect to software safety requirements
+             specification;}
+ \item \emph{correctness with respect to software safety requirements
+             specification;}
+ \item \emph{freedom from intrinsic design faults;} \footnote{I'm not aware
+             of any method that can eliminate intrinsic design faults - so
+             freedom of the same is at best an ideal} 
+ \item \emph{simplicity and understandability;\footnote{Simplicity of design
+             does not imply simplicity of systems - if appropriate layered 
+             design representations and decomponsition is used highly complex
+             systems may be represented by individually simple design 
+             representations.}
+ \item \emph{predictability of behaviour; \textbf{TODO: clarify what this is 
+             to mean at the design level}}
+ \item \emph{verifiable and testable design;}
+ \item \emph{fault tolerance;}
+ \item \emph{defence against common cause failure from external events.}
+\end{itemize}
+
+Given Note 2 of 7.4.5 the software architecture design is limited here to
+the:
+\begin{itemize}
+ \item Selection of major building blocks
+ \item Interfaces between these building blocks
+ \item High-level functional safety capabilities assigned to these building
+       blocks (e.g. isolation)
+\end{itemize}
+
+Specification of the individual selected software elements are left to
+requirements addressed in section 7.4.5 (Requirements for detailed design
+and development - software system designa)
+
+\subsubsection{7.4.3.1 responsibility for architecture design}
+
+\emph{Depending on the nature of the software development, responsibility
+      for conformance with 7.4.4 can rest with multiple parties. The division
+      of responsibility shall be documented during safety planning (see Clause
+      6 of IEC 61508-1).}
+
+\textbf{BUG: 7.4.4 =$>$ 7.4.3 (and probably 61508-3 Clause 6 should also be
+             refed here)}
+
+\subsubsection{7.4.3.2 determination of suplier}
+
+\emph{The software architecture design shall be established by the software
+      supplier and/or developer, and shall be detailed. The software 
+      architecture design shall:}
+
+\begin{itemize}
+ \item \emph{a) select and justify (see 7.1.2.7) an integrated set of
+             techniques and measures necessary during the software safety 
+             lifecycle phases to satisfy the software safety requirements
+             specification at the required safety integrity level. These 
+             techniques and measures include software design strategies 
+             for both fault tolerance (consistent with the hardware) and
+             fault avoidance, including (where appropriate) redundancy and
+             diversity;}
+ \item \emph{b) be based on a partitioning into elements/subsystems, for
+             each of which the following information shall be provided:}
+  \begin{itemize}
+   \item \emph{1) whether the elements/subsystems have been previously
+               verified, and if yes, their verification conditions;}
+   \item \emph{2) whether each subsystem/element is safety-related or not;}
+   \item \emph{3) software systematic capability of the subsystem/element.}
+  \end{itemize}
+ \item \emph{c) determine all software/hardware interactions and evaluate
+             and detail their significance;\\
+             NOTE Were the software/hardware interaction is already determined
+             by the system architecture, it is sufficient to refer to the 
+             system architecture.}
+ \item \emph{d) use a notation to represent the architecture which is
+             unambiguously defined or restricted to unambiguously defined 
+             features;}
+ \item \emph{e) select the design features to be used for maintaining the
+             safety integrity of all data. Such data may include plant 
+             input-output data, communications data, operator interface data,
+             maintenance data and internal database data;}
+ \item \emph{f) specify appropriate software architecture integration tests
+             to ensure that the software architecture satisfies the software
+             safety requirements specification at the required safety 
+             integrity level.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+\begin{itemize}
+ \item select and justify software design strategies for both fault
+       tolerance and fault avoidance (including redundancy and diversity)
+       \footnote{This really should be avoidance first}
+ \item provide partitioning into elements/subsystems defining:
+  \begin{itemize}
+   \item verification condition (if previously verified) - NA
+   \item wither safety-related or not - ALL
+   \item SIL/SC level of the element - SIL2
+  \end{itemize}
+ \item determine all software/hardware interactions (prime input from
+       Use-Case + ABI selection)
+ \item unambiguous design representation \footnote{No such design
+       representation is known to date... and this really should be 
+       covered by 7.4.4 ?}
+ \item \textbf{TODO: 7.4.3.2 e) - don't get it}
+ \item software arch integration tests compliant with SIL2
+       see 7.5.2.2 for integration tests specification requirements
+       and also 61508-3 Table A.5 for accepted methods.
+\end{itemize}
+
+\subsubsection{7.4.3.3 Architecture change management}
+
+\emph{Any changes required to the E/E/PE System Safety Requirements
+      Specification (see 7.2.2) after applying 7.4.3.2 shall be agreed with 
+      the E/E/PE developer and documented.}
+
+ This is not 1:1 appilcable to SIL2LinuxMP as we do not expect to change the
+ implementation of selected elemnts. This this is to be fed back into the
+ selection criteria and/or selection report.
+
+\textbf{Interpretation:}\\
+
+Any changes required to the E/E/PE System Safety Requirements Specification 
+shall go through the CCB shall be compliant with the E/E/PE selection
+(criteria and report) and documented.
+
+\subsection{7.4.4 Tools and Language selection}
+
+ Tools are treated in ATC\_Tools, see CI: ATCT-SIL2-OSADL
+
+ Language selection is implied in the component selection and treated in the
+ language asessment (in the context of the components).
+
+\subsection{7.4.5 Requirements for detailed design and development - Jsoftware system design}
+
+Note that by Note 2 of 7.4.5 kernel configuration is probably to be titled
+detailed design.
+
+\subsubsection{7.4.5.1 Responsibility for detailed design}
+
+\emph{Depending on the nature of the software development, responsibility
+      for conformance with 7.4.5 can rest with multiple parties. The division 
+      of responsibility shall be documented during safety planning (see 
+      Clause 6 of IEC 61508-1).} 
+
+with the addition of 61508-3 Clause 6.
+
+\subsubsection{7.4.5.2 inputs to detailed design}
+
+\emph{The following information shall be available prior to the start of
+      detailed design: the specification of requirements for the E/E/PE safety
+      related system; the software architecture design; the validation plan for
+      software aspects of system safety.}
+
+The nature of SIL2LinuxMP changes the workflow here a bit - while the SRS
+and Architecture specification (atleast in draft form) are available at an
+early phase the validation plan is not yet availble given that the
+validatoin to a large extent dependes on:
+
+\begin{itemize}
+ \item Use-Case specifications 
+ \item Available evidence
+ \item SACs
+\end{itemize}
+
+Thus validation planing will only be at an informal "is it doable ?" level 
+until SRS and Architecture stabilized.
+
+\textbf{Interpretation:}\\
+
+The following information shall be available prior to the start of detailed 
+design: 
+\begin{itemize}
+ \item A minimum standardized functional subset as base system safety
+       functions.
+ \item The initial requirements specification of the E/E/PE safety related
+       system in form of Use-Cases (allowing to infere the generic functions
+       on which the safety function is built); \footnote{See IEC 61508-1 Ed 
+       2 7.10 (specifically 7.10.2.6) for information the Use-Case needs to 
+       cover with respect to the requirements of 7.4.5.2)
+ \item The preliminary software architecture design based on the core
+       component selection and assigned properties;
+ \item An initial validation plan for software aspects of system safety
+       based on the preliminary set of (assumed) safety functions for which 
+       the support functions shall be validated.
+\end{itemize}
+
+\subsubsection{7.4.5.3 properties of software}
+
+\emph{The software shall be produced to achieve modularity, testability, and
+      the capability for safe modification.}
+
+\textbf{Interpretation:}\\ 
+
+The software shall be selected based on properties of modularity, 
+testability, and the capability for safe modification.
+
+\subsubsection{7.4.5.4 design decomposition/modularity}
+
+\emph{For each major element/subsystem in the software architecture design,
+      further refinement of the design shall be based on a partitioning into
+      software modules (i.e. the specification of the software system design).
+      The design of each software module and the verification to be applied 
+      to each software module shall be specified.\\
+      NOTE 1   For pre-existing software elements, see 7.4.2.\\
+      NOTE 2   Verification includes testing and analysis.}
+
+\textbf{BUG: Note 1 loops 7.4.5.4 -$>$ 7.4.2 -$>$ 7.4.2.13 -$>$ b) -$>$ 7.4.5}
+
+\textbf{Interpretation:}\\
+
+Each major element/subsystem in the software architecture design, shall be
+based on a partitioning into software modules (i.e. the specification of 
+the software system design). The design of each software module and the 
+verification to be applied to each software module shall be specified.
+
+\textbf{TODO: The granularity of decomposition and related design
+documentation needs to be clarified}.
+
+\subsubsection{7.4.5.5 system integration testing}
+
+\emph{Appropriate software system integration tests shall be specified to
+      ensure that the software system satisfies the software safety requirements
+      specification at the required safety integrity level.}
+
+\textbf{Interpretation:}\\
+
+Appropriate software system integration tests shall be available (re-used)
+and where this is not the case specified to ensure that the integrated 
+software system satisfies the software safety requirements specification 
+at the required safety integrity level.
+
+\subsection{7.4.6 Requirements for code implementation}
+
+\emph{ NOTE To the extent required by the safety integrity level, the source
+       code shall possess the following properties (see Annexes A and B for
+       specific techniques, and see Annex C for guidance on interpretation of
+       properties) of code should be considered:}
+\begin{itemize}
+ \item be readable, understandable and testable;
+ \item satisfy the specified requirements for software module design 
+       (see 7.4.5);
+ \item satisfy the specified requirements of the coding standards (see 7.4.4);
+ \item satisfy all relevant requirements specified during safety planning 
+       (see Clause 6).
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+As the statement says "of code should be considered:" these criteria shall
+be considered during a gap analysis of the pre-existing code - specifically:
+\begin{itemize}
+ \item assessment of readability, understandability and testability;
+ \item be complient with the functional assumptions made for the software
+       module;
+ \item be assessed against the guiding coding standard after the coding
+       standard it self has been asessed for suitability for purpose.
+ \item be assessed against the requirements of IEC 61508-1 Clause 6
+       "Management of functional safety" under consideration of the sepcific
+       extensions in Clause 6 "management of safety-related software"
+\end{itemize}
+
+"Annexes A and B" here are interpreted as pertaining to 61508-3 A.4 as
+well as 61508-3 B1 and B9 - and where applicable B.7.
+
+...TODO...map Annex C in first
+
+\subsubsection{7.4.6.1 code review at module level}
+
+\emph{Each module of software code shall be reviewed. Where the code is
+      produced by an automatic tool, the requirements of 7.4.4 shall be
+      met. Where the source code consists of reused pre-existing software,
+      the requirements of 7.4.2 shall be met.\\
+      NOTE Code review is a verification activity (see 7.9). Code review can
+           be carried out by means of an inspection of the code: (1) by an 
+           individual; (2) by a software walk-though (see IEC 61508-7 C.5.15);
+           or (3) by a formal inspection (see IEC 61508-7 C.5.14), in 
+           increasing order of rigour.}  
+
+Effectively this is a loop again as 7.4.2 (which would apply here) points back
+to 7.4.2.12/13. Thus (as far as this is sensible) 7.4.2.12 and 7.4.2.13 are 
+excluded from this reference. Further 7.4.2 does not cover review (it covers
+architecture, selection of design method, properties of design and design
+method and issues of mixed criticality)
+
+The reference to Section 7.4.2 here seems to be a BUG.
+
+\textbf{Interpretation:}\\
+
+Each module of software code shall be reviewed.
+
+Note 61508-7 
+ \begin{itemize}
+  \item C.5.14 Formal inspections 
+          \emph{"Aim: To reveal defects in a software element."}
+          may be partially mapped to the effective process in the 
+          linux kernel DLC/CI
+  \item C.5.15 Walk-through (software)
+          \emph{"Aim: To reveal discrepancies between the specification 
+                 and implementation." - only makes sense if we define the
+          specification as e.g. PSE 51.
+ \end{itemize}
+
+Note 61508-7 C.4.5 suitable programin glanguage 
+states the following on C and assembler:
+
+\begin{verbatim}
+ 9 C                                         R  -  NR NR
+10 C with subset and coding standard, and 
+   use of static analysis tools              HR HR HR HR
+13 Assembler                                 R  R  -  -
+14 Assembler with subset and coding standard R  R  R  R
+\end{verbatim}
+
+\textbf{TODO: what design representation can be used for the kernel and
+glibc is open at this point - and this most likely is a critical issue)
+
+\textbf{Addressing 61508-3 7.9 Software verification}
+
+ will be placed in a serperate section - with respect to 7.4.6 primarily
+ the properties and procedures outlined in 7.9.2.6 a) - c) shall be
+ considered in the selection criteria of the software elements
+
+\subsection{7.4.7 Requirements for software module testing}
+
+\emph{NOTE 1 Testing that the software module correctly satisfies its test
+      specification is a verification activity (see
+      7.9). It is the combination of:}
+ \ietm \emph{code review and}
+ \item \emph{software module testing}
+\end{itemize}
+\emph{that provides assurance that a software module satisfies its
+      associated specification, i.e. it is verified.}
+
+\begin{itemize}
+ \item Code review =$>$ covered by 7.4.6 - this seems overlapping.
+ \item Software module testing - test-suits for specification compliance
+\end{itemize}
+
+Note that the module test specification would be from -3 7.4.5.4 but that
+points back to 7.4.2 for pre-existing software, so effectively there is no
+defined requirement for softare module test specification in the standar
+that is applicable to pre-existing sofwtare so this needs to be defined.
+
+Note: I guess 7.4.7 is largely to read as an input to 7.9.2.2.
+
+%\textbf{TODO: definition/template of module test specification needed} 
+% see 7.4.2.13_e notes on 7.4.7
+
+\emph{NOTE 2 For the selection of appropriate techniques and measures (see
+      Annexes A and B) to implement the
+      requirements of this clause, the following properties (see Annex C for
+      guidance on interpretation of properties, and
+      Annex F of IEC 61508-7 for informal definitions) of the software module
+      testing should be considered:}
+  \begin{itemize}
+   \item completeness of testing with respect to the software design 
+         specification;
+   \item correctness of testing with respect to the software design 
+         specification (successful completion);
+   \item repeatability;
+   \item precisely defined testing configuration.
+\textbf{Interpretation:}\\
+
+"Annexes A and B" here are interpreted as pertaining to 61508-3 A.5 as
+well as 61508-3 B2 and B3 - and for performance asessment B.6.
+
+\begin{itemize}
+ \item Completeness here is targetet at the APIs/Functionality provided to
+       safety applications respectively those fncitons providiing safety 
+       releated guarantees (e.g. isolation and fault handling) - rational
+       61508-7 Table F.5 5.2 points to this begin applied to safety funcs.
+ \item Correctness may in some cases depend on the Use-Case - where this is
+       the case all the Use-Case specific results need to be provided with a
+       reference to the respective Use-Case.
+ \item Repeatability: automation - no point in even trying this manually 
+       covered in validation planin (see also: -3 7.3.2.3 )
+ \item Defined testenvironment == reference systems (+Use-Case/DRMs)
+\end{itemize}
+
+\subsubsection{7.4.7.1 module verification tests}
+
+\emph{Each software module shall be verified as required by the software
+      module test specification that was developed during software system
+      design (see 7.4.5).}
+
+Note that 7.4.5.4 points back to 7.4.2 for pre-existing software - so not
+much help. Module test specification will need to be extracted from:
+\begin{itemize}
+ \item High-level: 
+  \begin{itemize}
+   \item Analysis: suitability of language, suitability of API, code
+         properties
+   \item Testing: api-specifications -$>$ compliance test-suites.
+  \end{itemize}
+ \item Low-level: Use-Case/DRMs (peperties, ranges, timings, etc.)
+  \begin{itemize}
+   \item Analysis: HAZOP on Use-Case scenarios.
+   \item Testing: specific (Use-Case driven) test-cases, overload/robustnes
+         testing.
+  \end{itemize}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+This is mainly a forward reference to -3 7.9.2.2/3 verification planing and
+execution. 
+
+Each software module shall be verified as required by the software module test
+specification that was developed based on the software design for pre-exising 
+elements and the in the context of the software system design developed
+during software system design (see 7.4.5).
+
+
+\subsubsection{7.4.7.2 1-1 mapping to intended functions}
+
+\emph{This verification shall show whether or not each software module
+      performs its intended function and does not perform unintended 
+      functions.\\
+      NOTE 1 This does not imply testing of all input combinations, nor of 
+             all output combinations. Testing all equivalence classes or
+             structure based testing may be sufficient. Boundary value 
+             analysis or control flow analysis may reduce the test cases
+             to an acceptable number. Analysable programs make the 
+             requirements easier to fulfil. See Annex C of IEC 61508-7
+             for these techniques.\\
+      NOTE 2 NA\\
+      NOTE 3 Although systematic safety integrity is usually unquantified 
+             (see 3.5.6 of IEC 61508-4), quantified statistical evidence 
+             (e.g.  statistical testing, reliability growth) is acceptable
+             if all the relevant conditions for statistically valid 
+             evidence are satisfied e.g. see Annex D of IEC 61508-7.\\
+      NOTE 4 NA}
+
+\textbf{Interpretatoin:}\\
+
+The verification target is the set of intended functions, which is the 
+selected API subset of glibc and the system-call subset of the kernel. 
+Unintended functionality would be any side-effects that are triggert by the
+intended use.
+\begin{itemize}
+ \item Intended function: all secified calls of the API subset present and
+       pass their functional test-cases
+ \item For a given set of test-cases the absense of unintended functions can
+       be shown only for a set of anticipated unintended side-effects - but
+       non-exhaustive testing (by definition) can not verify the absenses of
+       unintended behavior (bugs).
+ \item Amendment by monitoring tasks (e.g. of bug-tracking data, continuous
+       testing (QA/CERT-Farm) will be needed.
+ \item Logical supervision may be a (application-level) defence against 
+       unintended functions.
+\end{itemize}
+
+This is distinct from dead-code issues insofar as dead-code, which alwqays
+will be present in pre-existing software, shall not be activated by any of
+the intended functions.
+
+Note that the unintended activation here is related to systematic faults
+(e.g. function pointer offset or a buffer-overflow induced activation) and
+thus statistical evidence (e.g. 61508-7 Anned D) would be a suitable
+argument for the tollerable level of residual risk of unintended activation.
+Different security related audits and tests also can provide increased
+confidence here as generally any security explit is a activation of
+unintended function through some form of systematic fault in the software,
+thus monitoring CVEs (Common Vulnerabilities and Exposures) would be an 
+additional measure to address 7.4.7.2 respectively 7.4.2.13 f).
+
+The presence of the intended functiosn can be shown by enumeration and
+testing of the same (e.g. POSIX subset testsuit) but the absence of 
+unintended functions and the non-activation can not be demonstrated by
+testing. For the demonstration of non-activation of unintended functions
+there are two feasible techniques for complex software:
+
+\begin{itemize}
+ \item point inspection of a (randomly) selected subset of functions
+       (code review and other methods of 61508-7 C) of the designated 
+       modules.
+ \item statistical evidence from bug-reporting of the selected modules 
+       long statistical testing (QA-Farm) might be acceptable (61508-7 D)
+\end{itemize}
+
+\begin{itemize}
+ \item Note 1 - selection of methods will need to be based on evaluation of
+                available test-suits based on the criteria given here (as
+                well as other places) e.g. evaluation of LTP
+ \item Note 2 - formal specifications not available/doable for Linux 
+                kernel/glibc
+ \item Note 3 - Reliability groth theory well may be applicable to the 
+                kernel given the available data (see e.g.
+                Faults_in_2.6_1407.4346v1.pdf as one possible target for
+                applying statistical methods)
+ \item Note 4 - not doable - not even for busybox
+\end{itemize}
+
+Note this effectively is a constraint on -3 7.3.2.2 e) "definition of
+technical strategy".
+
+\subsubsection{7.4.7.3 documentation}
+
+\emph{The results of the software module testing shall be documented.}
+
+To be covered in the validation plan with consideration of 
+
+\subsubsection{7.4.7.4 test failure handling}
+
+\emph{The procedures for corrective action on not passing the test shall be specified.}
+
+This is the "bottom-half" of -3 7.3.2.2 h) + i) and needs to be covered in
+the validation plan. Note that this needs to also take -3 7.6 into account when
+defining the constraints on actions to be taken.
+
+\section{7.5 Programmable electronics integration (hardware and software)}
+
+\subsubsection{7.5.1.1 target integration}
+
+\emph{The first objective of the requirements of this subclause is to
+      integrate the software onto the target programmable electronic hardware.}
+
+Note this is the link to 61508-2 7.5.2.3.
+
+As SIL2LinuxMP strives for a CDP the reference system integration will be
+used to extract generic requirements and constraints for integration.
+
+
+\subsubsection{7.5.1.2 achievement of system SC/SIL}
+
+\emph{The second objective of the requirements of this subclause is to
+      combine the software and hardware in the safety-related programmable
+      electronics to ensure their compatibility and to meet the requirements 
+      of the intended safety integrity level.}  
+
+This applies to SIL2LinuxMP unmodified.
+
+\textbf{TODO: don't really get what the difference between the first and the
+              second objective is - for me the first sounds like a subset of
+              the second and is redundant}
+
+\emph{NOTE 2 Depending on the nature of the application, these activities
+      may be combined with 7.4.8.}
+
+As SIL2LinuxMP is integrating the embedded software components (or generic
+OS core) 7.5 and 7.4.8 largely overlap) - applications are not in scope of
+SIL2LinuxMP.
+
+\subsubsection{7.5.2.1 sepecification of integration testing}
+
+\emph{Integration tests shall be specified during the design and development
+      phase (see 7.4.3) to ensure the compatibility of the hardware and 
+      software in the safety-related programmable electronics.\\
+      NOTE Close co-operation with the developer of the E/E/PE system may be
+           required in order to develop the integration tests.}  
+
+Specifically see 7.4.3.2 f) and 61508-3 Table A.5 for eaccepted methods
+\textbf{TODO: evaluation against SW modules available data of listed
+              methods}
+
+Note technically this requirement is kind of missplaced - 7.4.3.2 f) actuall
+covers this - not quite clear what the intent beyond 7.4.3.2 f here would
+be.
+
+\textbf{Intepretation:}\\
+
+Close coordination here will have to be replaced by analysis/assessment of
+compliance with the hardware based on the hardware/chip manuals. Direct 
+coordination with hardware vendors is most likely not feasible.
+
+\subsubsection{7.5.2.2 integration test specification requirements}
+
+\emph{The software/PE integration test specification (hardware and software)
+      shall state the following:}
+\begin{itemize}
+ \item \emph{a) the split of the system into integration levels;}
+ \item \emph{b) test cases and test data;}
+ \item \emph{c) types of tests to be performed;}
+ \item \emph{d) test environment including tools, support software and 
+                configuration description;}
+ \item \emph{e) test criteria on which the completion of the test will be 
+                judged.}
+\end{itemize}
+
+Note that this differs from 7.4.8.2 in that it does not mandate definition
+of procedures to be executed on test failure (see 61508-3 7.4.8.2 f) this
+is missing in 7.5.
+
+Regarding a) we probably do not need a split up as the overall number of
+components being integrated is small (though some are very large) thus 
+the integration may well be split into only two steps:
+
+\begin{itemize}
+ \item Base system integration (kernel/glibc/busybox) - "safety-related
+       control system"
+ \item Container integration (container + launcher) - EUC
+\end{itemize}
+
+Note that some of these will be addressed in the respective selection
+procedures set forth in the ATC (e.g. ATC_Distribution, ATC_Tools).
+
+61508-3 7.4.8.2 \emph{ f) procedures for corrective action on failure of test.}
+should be added here. 
+
+\subsubsection{7.5.2.3 locality of integration testing}
+
+\emph{The software/PE integration test specification (hardware and software)
+      shall distinguish between those activities which can be carried out by 
+      the developer on his premises and those that require access to the
+      user's site.}  
+
+As SIL2LinuxMP will utilize reference platforms that are not part of any
+larger system this clause does not apply. Constraints on the test setup
+though will need to be considered during any deployment to an actual 
+system (much like ISO 26262-10 Clause 10 SEooC).
+
+\subsubsection{7.5.2.4 definition of deployment activities}
+
+\emph{The software/PE integration test specification (hardware and software)
+      shall distinguish between the following activities:}
+\begin{itemzie}
+ \item \emph{a) merging of the software system on to the target programmable
+                electronic hardware;}
+ \item \emph{b) E/E/PE integration, i.e. adding interfaces such as sensors
+                and actuators;}
+ \item \emph{c) applying the E/E/PE safety-related system to the EUC.}
+\end{itemzie}
+
+\emph{NOTE Items b) and c) are covered by IEC 61508-1 and IEC 61508-2 and are
+      included here to put item a) in context and for completeness. They are
+      not normally the responsibility of the software developers.}
+
+\textbf{Interpretation:}\\
+
+\begin{itemize}
+ \item a) is addressed by selection insofar as the compliance with the target
+          hardware is a pre-requisite for the selection of the software 
+          elements, thus this will primariliy be covered byt the respective
+          ATCs.
+ \item b) This does not really apply to SIL2LinuxMP as only a minimal set of 
+          generic interfaces (serial port/Ethernet) are considered.
+          Specifics of the deployment case (application related) are not
+          considered. \footnote{Requirements for drivers may be considered
+          but would not be covered by integratoin testing due to the lack
+          of the specific application}.
+ \item c) SIL2LinuxMP architecturally does not distinguish between the 
+          safety-related system and the EUC at the hardware level, at the
+          software level the containers can be considered the EUC see note
+          on 7.5.2.2. a) above.
+\end{itemize}
+
+\subsubsection{7.5.2.5 ??}
+
+\emph{The software shall be integrated with the safety-related programmable
+      electronic hardware in accordance with the software/PE integration test
+      specification (hardware and software).}  
+
+\textbf{Interpretation:}\\
+
+This really seems to be a point back to 7.4.7 Note 2
+\begin{itemize}
+  \item completeness of testing with respect to the software design 
+        specification;
+  \item correctness of testing with respect to the software design 
+        specification (successful completion);
+  \item repeatability;
+  \item precisely defined testing configuration.
+\end{itemize}
+
+other than that it is not really clear what the intent of this clause is
+\textbf{TODO: clarify intent} - the integration in my view, should not be
+in conformance to the test specification but to the system requirements and
+the test specification shall be conforming to the system requirements as
+well so that the integration tests can detect any non-conformance to the
+system specification - the wording here seems strange...
+
+\subsubsection{7.5.2.6 impact analysis on change}
+
+\emph{During the integration testing of the safety-related programmable
+      electronics (hardware and software), any change to the integrated system
+      shall be subject to an impact analysis. The impact analysis shall 
+      determine all software modules impacted, and the necessary 
+      re-verification activities.}
+
+This applies to SIL2LinuxMP unmodified but is restated in the second part of
+7.5.2.8 (covering modification \textbf{and} change anyway so it can be 
+formally dropped.
+
+This also restates 61508-2 7.5.2.5 
+
+\subsubsection{7.5.2.7 documentation of test-cases}
+
+\emph{Test cases and their expected results shall be documented for 
+      subsequent analysis.}
+
+This is covered by 61508-3 7.5.2.2 with respect to documentation of
+test-cases and success criteria (requirements on specification) - not sure
+if this is not a bug here. The documentation of execution is covered in 
+7.5.2.8 so this can probably be formally dropped.
+
+\textbf{TODO: clarify with CA}
+
+\subsubsection{7.5.2.8 execution of integration tests}
+
+\emph{The integration testing of the safety-related programmable electronics
+      (hardware and software) shall be documented, stating the test results, and
+      whether the objectives and the test criteria have been met. If there is a
+      failure, the reasons for the failure shall be documented. Any resulting
+      modification or change to the software shall be subject to an impact
+      analysis which shall determine all software elements/modules impacted, and
+      the necessary re-verification and re-design activities.}
+
+The first part is a restatement of 7.5.2.7 basically (in sync with 61508-3
+7.4.7.3), the second part is a constraint on the results documentation and
+the third part on modification/change restates 7.5.2.6 
+
+Note that this also restates 61508-2 7.5.2.4 regarding content of
+documentation see also 61508-2 7.5.2.6 a-g which gives a more clear
+statement than -3 7.5
+
+\subsection{7.7 Software aspects of system safety validation}
+
+\emph{NOTE 2 Software usually cannot be validated separately from its
+      underlying hardware and system environment.}
+
+...so sometimes it can ?
+
+\subsubsection{7.7.1 Objective}
+
+\emph{The objective of the requirements of this subclause is to ensure that
+      the integrated system complies with the software safety requirements
+      specification at the required safety integrity level.}
+
+this plugs into 61508-2 7.7.1.
+
+\subsubsection{7.7.2.1 don't need it twice}
+
+\emph{If the compliance with the requirements for safety-related software
+      has already been established in the safety validation planning for the
+      E/E/PE safety-related system (see 7.7 of IEC 61508-2), then the validation
+      need not be repeated.}
+
+(Bug) this is not a requirement but rather a note only.  
+
+For SIL2LinuxMP the integration requirements will most likely need to build
+on 61508-2 (even if hardware is not in scope) - \textbf{TODO: clarify}
+
+\subsubsection{7.7.2.2 conformance to validation plan}
+
+\emph{The validation activities shall be carried out as specified the in
+      validation plan for software aspects of system safety.}
+
+Note 7.3.2.4 mandates that software aspects of system safety validation be
+agreed with the assessor and we probably have to assume "Independent
+organization" in all cases - see 61508-1 8.2.15-17 Consequence C and X1 is
+not applicable to SIL2LinuxMP =$>$ X2 even if Table 5 might suggest 
+"Independent department" bein adequate.
+
+\subsubsection{7.7.2.3 split of responsibilities}
+
+\emph{Depending on the nature of the software development, responsibility
+      for conformance with 7.7 can rest with multiple parties. The division of
+      responsibility shall be documented during safety planning (see Clause 6 
+      of IEC 61508-1).}  
+
+Note: this is not really a requirement but again a note
+
+In SIL2LinuxMP validation activities are expected to be split among a
+relatively large group due to the specific capabilities/competence in
+different analytical tools/methods.
+
+\subsubsection{7.7.2.4 documentaiton of validation results}
+
+\emph{The results of validating the software aspects of system safety
+      shall be documented.}
+
+To be covered in the validation plan -$>$ validation report (see 61508-3
+7.3)
+
+\subsubsection{7.7.2.5 validation documentation requirements}
+
+\emph{For each safety function, software safety validation shall document
+      the following results:}
+\begin{itemize}
+ \item \emph{a) a chronological record of the validation activities that
+                will permit the sequence of activities to be retraced;}
+ \item \emph{b) the version of the validation plan for software aspects of
+                system safety (see 7.3) being used;}
+ \item \emph{c) the safety function being validated (by test or analysis),
+                together with reference to the validation plan for software 
+                aspects of system safety;}
+ \item \emph{d) tools and equipment used together with calibration data;}
+ \item \emph{e) the results of the validation activity;}
+ \item \emph{f) discrepancies between expected and actual results.}
+\end{itemize}
+
+This applies to SIL2LinuxMP unmodified.  Note this largely mirrors 61508-3 7.3.2.2. 
+
+Specific notes:
+\begin{itemize}
+\item a) For automatic testing appropriate working instructions and 
+         consideration (if not compliant) in the ECI-SIL2-OSADL is needed.
+\item c) A reference to the rational (see 61508-3 7.3.2.3 a-d) should be 
+         included as well
+\end{itemize}
+
+\subsubsection{7.7.2.6 validation execution and reporting}
+
+\emph{When discrepancies occur between expected and actual results, the
+      analysis made and the decisions taken on whether to continue the 
+      validation, or to issue a change request and return to an earlier
+      part of the development lifecycle, shall be documented as part of
+      the results of validating the software aspects of system safety.\\
+  
+      NOTE The requirements of 7.7.2.2 to 7.7.2.6 are based on the general
+           requirements given in 7.14 of IEC 61508-1.}
+
+Note that wile 61508-1 7.14.2.4 refers to returning to an \emph{"...earlier
+part of the validation,..} it is here an earlier part of the DLC - not
+really clear what the intent of 61508-1 7.14.2.4 is with respect to this
+difference (earlier part of the DLC makes more sense to me) \textbf{TODO:
+clarify}
+
+\textbf{Interpretation:}\\
+
+Returning to an earlier life-cycle phase in the case fo SIL2LinuxMP will not
+always be technically feasible - for very significant discrepencies
+re-entering selection may be needed - thus discripencies found generally
+need to be run through 7.8 (modification).
+
+\subsubsection{7.7.2.7 conditions of validation testing}
+
+\emph{The validation of safety-related software aspects of system safety
+      shall meet the following requirements:} 
+\begin{itemize}
+ \item \emph{a) testing shall be the main validation method for software;
+                analysis, animation and modelling may be used to supplement 
+                the validation activities;}
+ \item \emph{b) the software shall be exercised by simulation of:}
+        \begin{itemize}
+         \item \emph{1) input signals present during normal operation;}
+         \item \emph{2) anticipated occurrences;}
+         \item \emph{3) undesired conditions requiring system action;}
+        \end{itemize}
+ \item \emph{c) the supplier and/or developer (or the multiple parties
+                responsible for compliance) shall make available the 
+                documented results of the validation of software aspects 
+                of system safety and all pertinent documentation to the 
+                system developer to enable his product to meet the 
+                requirements of IEC 61508-1 and IEC 61508-2.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+\begin{itemize}
+ \item a) testing, as well as analysis of existing test reports,
+          shall be the main validation method for software;
+          analysis and modelling may be used to supplement the 
+          validation activities;
+          \textbf{TODO: formal process for the assessment of existing data
+                        sources is needed}
+ \item b) the software shall be exercised by simulation of
+  \begin{itemize}
+    \item 1) input signals present during normal operation - as specified in
+             the Use-Case/DRM
+    \item 2) anticipated occurrences - as specified in the Use-Case/DRM;
+    \item 3) undesired conditions requiring system action - as derived from 
+             the Use-Case specification;
+  \end{itemize}
+ \item c) documentation of the validation testing shall be made available
+          with clear reference to the assumptions made (Use-Case/DRM) so
+          as to allow any deployment to judge if the validation testing 
+          results are significant for the intended deployment case.
+\end{itemize}
+
+\textbf{TODO: Notably a) and c) is a significant change and needs an 
+              approval by CA, the amendments to b) are not a real change 
+              but rather a SIL2LinuxMP context specific clarification}
+
+\subsubsection{7.7.2.8 Tools usage}
+
+\emph{Software tools shall meet the requirements of 7.4.4.}
+
+This is covered by 7.4.4 and does not introduce any additional requirements
+it probably can be formally droped as all tools go through 61508-3 7.4.4
+anyway.
+
+Not clear what this restatement is intended for ? \textbf{TODO: clarify}
+
+\subsubsection{7.7.2.9 validation reporting}
+
+\emph{The results of the validation of safety-related software aspects of
+      system safety shall meet the following requirements:} 
+\begin{itemize}
+ \item \emph{a) the tests shall show that all of the specified requirements 
+                for safety-related software (see 7.2) are correctly met and
+                the software does not perform unintended functions;
+ \item \emph{b) test cases and their results shall be documented for 
+                subsequent analysis and independent assessment (see Clause 8 
+                of IEC 61508-1) as required by the safety integrity level;
+ \item \emph{c) the documented results of validating the software aspects of
+                system safety shall state either (1) that the software has 
+                passed the validation or (2) the reasons for not passing 
+                the validation.
+\end{itemize}
+
+\textbf{Interpretation:}\\
+\begin{itemize}
+ \item a) the tests shall show that all of the specified requirements for 
+          safety-related software (see 7.2) are correctly met.\footnote{
+          Testing can not show the absence of unintended functions as this
+          would mandate exhaustiv testing - see 61508-3 7.4.7.2 NOTE 1 which
+          clarifies this.}
+ \item b) This reiterartes 7.7.2.5 e) and 7.7.2.7 b) and is covered their as
+          far as I get it - this subclause can be formally dropped.
+ \item c) the documented results of validating the software aspects of system
+          safety shall state either (1) that the software has passed the
+          validation or (2) the reasons for not passing the validation.
+          \footnote{this is kind of a more detailed specification of 7.7.2.5 
+          e+f}
+\end{itmize}
+
+Note that this significantly overlaps with 61508-2 7.7 E/E/PE system safety
+validation.
+
+\subsection{7.8 Software modification}
+
+ While this needs to be considered for SIL2LInuxMP this needs to be placed
+in a general context so we will not treat it here but reference to 
+
+ handling of 61508-3 Ed 7.8 Software modification 
+
+\textbf{TODO: add ref}
+
+\subsection{7.9 Software verification}
+
+ Note that this is more the bottom halve of 7.4.7, 7.4.8, 7.5 and 7.7 than
+ the actual verification activities them selves.
+
+\subsubsection{7.9.1 Objectiv}
+
+\emph{The objective of the requirements of this subclause is, to the extent
+      required by the safety integrity level, to test and evaluate the outputs
+      from a given software safety lifecycle phase to ensure correctness and
+      consistency with respect to the inputs to that phase.}  
+
+\textbf{Interpretation:}\\
+
+ While this stays unaltered for SIL2LinuxMP we do point out that the DLC is
+ significantly different and this impacts the verification activities.
+ Notably the activities related to asessment of existing life-cycle data 
+ needs to be added here. Further the significant change from
+ requirements -$>$ implmentation to selection, needs to be considered.
+
+ The basic model here is that for each phase of the DLC the respective 
+ verification step is to verify the adequacy of the previous step, the 
+ current results, and the suitablility of results for the following steps.
+ Essentially this needs to be reflected 1:1 in the safety lifecycle model
+ which 7.9 work-flow is more or less the core of.
+
+\subsubsection{7.9.2.1 relation of validation planing and software DLC}
+
+\emph{The verification of software shall be planned (see 7.3) concurrently
+      with the development, for each phase of the software safety lifecycle, 
+      and shall be documented.}  
+
+\textbf{Interpretation:}\\
+ 
+ Technically the concurrency is not possible for pre-existing software (see
+ 61508-4 3.2.8 \emph{"Pre-existing software may or may not have been 
+ developed in accordance with the requirements of this standard."}, thus 
+ for SIL2LinuxMP for pre-existing sofware the concurrent definition
+ is replaced by a documentation of DLC and a gap-analysis. Any additional
+ activities to be introduced to mitigate detected short-commings are to 
+ be planed in the context of validation planing (61508-3 7.3) and assessed
+ in the context of 7.9 (this clause).
+
+ TODO: description of OSS-V-Model/Figure.
+
+\subsubsection{7.9.2.2 specificaton of verification - planing}
+
+\emph{The software verification planning shall refer to the criteria,
+      techniques and tools to be used in the verification activities, and 
+      shall address:}
+\begin{itemize}
+ \item \emph{a) the evaluation of the safety integrity requirements;}
+ \item \emph{b) the selection and documentation of verification strategies,
+                activities and techniques;}
+ \item \emph{c) the selection and utilisation of verification tools (test
+                harness, special test software, input/output simulators etc.);}
+ \item \emph{d) the evaluation of verification results;}
+ \item \emph{e) the corrective actions to be taken.}
+\end{itemize}
+
+This is largely synchronous with the validation requirements (7.3).
+Note that the use of verification here does not seem to be well alligned
+with the definition of verification offered in 61508-4 3.8.1 !
+
+\textbf{Interpretation:}\\
+
+
+In SIL2LinuxMP the verificaiont and validation efforts are joined in a V\&V
+planing thus the requirements can be partially joined with 7.3 (as 
+they show significant overlap anyway and the effective actions are the same
+with respect to tools).
+
+The software verification planning shall refer to the criteria, techniques 
+and tools to be used in the verification activities, and shall address:
+\begin{itemize}
+ \item a) the evaluation of the safety integrity requirements; in the sense
+          that the specifications as stated have been met. \footnote{My 
+          understanding is that validation is building the right system (the
+          requirements are suitable for the problem) and verification is that
+          the right system was built (the requirements actually are met}.
+          The requirements is a subset of well defined functionality - e.g.
+          POSIX PSE 51 - as defined in the Use-Case.
+ \item b) the selection and documentation of verification strategies
+          (see 61508-3 7.3.2.2 e) and 7.3.2.3 a-d), activities and techniques
+          (see 61508-3 7.3.2.2 f));
+ \item c) the selection and utilisation of verification tools (test harness,
+          special test software, input/output (see 61508-3 7.3.2.5 a-c) 
+          simulators etc.) and the required environment  (see 61508-3 
+          7.3.2.2 g)
+ \item d) the evaluation of verification results; (see 61508-3 7.3.2.2 h+i)
+ \item e) the corrective actions to be taken. (see 61508-3 7.3.2.2 i)
+\end{itemize}
+
+SIL2LinuxMP is verifying generic functionality that technically constitutes
+the bottom halves of the actual safety related functions - e.g.
+read(),nanosleep() as elements used in a safety related control loop or the
+like. In this sense the entire functional specification is effectively also
+part of the safety functional requirements specification.
+
+\textbf{Proposal: harmonize this with 7.3 and join 7.3/7.9 in the V\&V
+        process}
+
+Rational: typically validation is deployment specific (does it fit this
+case) but in the case of SIL2LinuxMP this is not the case - the process is
+reverted - a set of functionality is defined and any deployment case must
+validate that the provided functionality is actually a strict super-set of 
+the provided qualified functions - if it is not then SIL2LinuxMP can not be
+deployed (atleast not without aditional measures). Verification on the other
+hand "only" needs to provide assurance that the specified set of
+functionality actually is provided and (with tollerable uncertainty) has
+no adverse or unintended functions provided. Effectively that means that in
+the case of SIL2LinuxMP validation and verification almost fall together
+(technically I think they are actually identical with respect to those parts
+of validation that actually can take place during SIL2LinuxMP development)
+The defered part of validation takees place during assessment of suitability
+for a specific deployment case.
+
+Notably in SIL2LinuxMP a number of test-cases may well serve as basis for
+both verification and validation activities unmodified.
+
+\textbf{TODO: carify with CA if this holds - or if I'm getting something
+fundamentally wrong here}
+
+\subsubsection{7.9.2.3 execution of verification}
+
+\emph{The software verification shall be performed as planned.}
+
+Note that a number of activities in the context of 7.4.7 and 7.4.8 as well
+as 7.5 need to be related to 7.9 and should (probably) refer to the overall
+verification plan of 7.9.
+
+specifically:
+\begin{itemize}
+ \item 7.4.7 verification of modules 
+ \item 7.4.8 system integration test requirements
+ \item 7.5 HW/SW integration testing =$>$ verification
+\end{itemzie}
+
+ If validation and verififcation can be joinded as proposed then all of 7.7
+ also needs to be considered here.
+
+Note that the NOTE in 7.9.2.3 is kind of missplace as the requirement does
+not address selection/suitability of methods - that note it seems should be
+in 7.9.2.2.
+
+\subsubsection{7.9.2.4 documentation of phase verification}
+
+\emph{Evidence shall be documented to show that the phase being verified
+      has, in all respects, been satisfactorily completed.}  
+
+As SIL2LinuxMP has a significantly different phase model this needs to be
+applied to this modified phase model - "Design -$>$ Imlementation" ==$>$ 
+Selection - notably for 7.4.7 (software module testing) will in part be
+based on pre-existing documentation thus we need 
+
+\begin{itemize}
+ \item assessment of available verification data (how good/usable/reliable
+       is it ?)
+ \item gap analysis (what is it missing)
+ \item definition of mitigation activities for uncovered shortcomings.
+\end{itemize}
+
+\textbf{nterpreation:}\\
+
+Evidence shall be documented or referenced to show that the phase being 
+verified has, in all respects, been satisfactorily completed. Where refences
+to pre-existing data is provided it shall be
+\begin{itemize}
+ \item Assessed with respect to its quality and reliance that can be placed
+       on it.
+ \item A gap analysis for the respective process/procedures provided.
+ \item And where found necessary - mitigation activities for uncovered 
+       shortcomings defined.
+ \item Documentation of these mitigations provided.
+\end{itemize}
+
+\textbf{TODO: needs cleanup - and integration into 7.4.7,7.4.8,7.5 to be
+              consistent}
+
+\textbf{TODO: as this is a significant change this needs approval from CA}
+
+\subsubsectin{7.9.2.5 verification documentation scope}
+
+\emph{After each verification, the verification documentation shall
+      include:}
+\begin{itemize}
+ \item \emph{a) identification of items to be verified;}
+ \item \emph{b) identification of the information against which the
+                verification has been done;\\
+                NOTE 1 Information against which the verification has 
+                       been performed includes but is not limited to input
+                       from the previous lifecycle phase, design standards,
+                       coding standards and tools used.}
+ \item \emph{c) non-conformances.\\
+                NOTE 2 Examples of non-conformances include software 
+                       modules, data structures, and algorithms poorly 
+                       adapted to the problem.}
+\end{itemize}
+
+\textbf{TODO: c) almost sounds like "known bugs that should be
+              tollerated..." ? clarify the inteded meaning}
+
+\textbf{Interpretation:}\\
+\begin{itemize}
+ \item a) unmodified
+ \item b) identification of the information against which the verification 
+          has been done and where pre-existing information has been used
+          justification of the assurance placed on the same.
+ \item c) non-conformances - differenciating between:
+  \begin{itemize}
+   \item previously known non-conformance (e.g. a call that diverts in a
+         documented way, from a POSIX API specification)
+   \item non-conformance discovered during V\&V activities.
+  \end{itemize}
+\end{itemize}
+
+Notably c) is significantly differen there as non-conformance in the
+           original NOTE 2 is to be handled in the selection process not during
+           verification.
+
+\subsubsection{7.9.2.6 phase transition requirements}
+
+%"adequacy of the specification, "
+%from my understanding that really is validation not verification - confused.
+% confusion claified - this referes to the adequacy of the 
+% specification it self (completness,consitency,unambiguos...) not to the
+% adequacy of specification for intended use - wording in EN 50128 Ed 2
+% or IEC 24765 is a lot clearer to me - see IEC 24765 3.3282 verification
+% 1) vs 2) !!
+
+\emph{All essential information from phase N of the software safety
+      lifecycle needed for the correct execution of the next phase N+1 shall be
+      available and shall be verified. Outputs from phase N include:}
+\begin{itemize}
+ \item \emph{a) adequacy of the specification, design, or code in phase N
+                for:}
+  \begin{itemize}
+   \item \emph{1) functionality;}
+   \item \emph{2) safety integrity, performance and other requirements of}
+                  safety planning (see Clause 6);}
+   \item \emph{3) readability by the development team;}
+   \item \emph{4) testability for further verification;}
+   \item \emph{5) safe modification to permit further evolution;}
+  \end{itemize}
+ \item \emph{b) adequacy of the validation planning and/or tests specified
+                for phase N for specifying and describing the design of 
+                phase N;}
+ \item \emph{c) check for incompatibilities between:}
+  \begin{itemize}
+   \item \emph{1) the tests specified in phase N, and the tests specified in
+                  the previous phase $N - 1$;}
+   \item \emph{2) the outputs within phase N.}
+  \end{itemize}
+\end{itemize}
+
+\textbf{Interpretation:}\\ 
+
+Note a 1) funcionality needs to be read quite abstract here and need to
+refere to code functionality - this also needs to be applied to requirements
+or selection criteria.
+
+Note a 4) makes little sense to me \emph{...shall be available and shall be
+verified.....adequacy of the specification, design, or code in phase N for
+... testability for further verification} ?
+\textbf{TODO: clarify what the intent here is}
+
+Verification is at the process level (inputs-to-outputs of phases see IEC
+24765 3.3282 respectively 61508-4 3.8.1 (which I still dislike...)) and thus 
+needs to be significantly changed compared to traditional models as the 
+phase model in SIL2LinuxMP is significantly changed (Design -$>$ Implement-$>$
+Integrate" becommes "Select -$>$ Integrated"). 
+
+All essential information from phase N of the software safety lifecycle 
+needed for the correct execution of the next phase N+1 shall be available 
+and shall be verified. Verification of phase N outputs include:
+\begin{itemize}
+ \item a) adequacy of the phase N work products (e.g. specifiation, design
+          or code):
+  \begin{itemize}
+   \item 1) for the function of this workproduct in the next phase
+   \item 2) for the safety integrity/systematic capability claims, performance 
+            and other requirements of safety planning (see Clause 6);
+   \item 3) with respect to readability by the development team and assessors;
+   \item 4) for testability (as far as applicable \footnote{Not all work
+            products are testable e.g. specification of assumptions made});
+   \item 5) for future safe modification to permit further evolution
+            \footnote{See 7.8 Software modification - notably 7.8.2.6};
+  \end{itemize}
+ \item \emph{b) adequacy of the validation planning and/or tests specified
+                for phase N for specifying and describing the intent of 
+                phase N;}
+ \item \emph{c) check for incompatibilities between:}
+  \begin{itemize}
+   \item \emph{1) the tests specified in phase N, and the tests specified in
+                  the previous phase $N - 1$;}
+   \item \emph{2) the outputs within phase N.}
+  \end{itemize}
+\end{itemize}
+
+\textbf{This needs a ok from CA - the intent of the changes is clarity not
+        actual modification with respect to the initial objectives}
+
+
+\subsubsection{7.9.2.7 minimum verification plan in a nut-shell}
+
+\emph{Subject to the choice of software development lifecycle (see 7.1), the
+      following verification activities shall be performed:}
+\begin{itemize}
+ \emph \item {a) verification of software safety requirements;}
+ \emph \item {b) verification of software architecture;}
+ \emph \item {c) verification of software system design;}
+ \emph \item {d) verification of software module design;}
+ \emph \item {e) verification of code;}
+ \emph \item {f) verification of data;}
+ \emph \item {g) verification of timing performance;}
+ \emph \item {h) software module testing (see 7.4.7);}
+ \emph \item {i) software integration testing (see 7.4.8);}
+ \emph \item {j) programmable electronics integration testing (see 7.5);}
+ \emph \item {k) software aspects of system safety validation (see 7.7).}
+\begin{itemize}
+
+\emph{        NOTE   For requirements a) to g) see below.}
+
+\textbf{Interpretation:}\\
+
+Note that k) is one of the motivations to propose joining verification and
+validation activities at the formal level in SIL2LinuxMP.
+
+Technically some points here are not applicable to pre-existing software 
+under consideration of 7.9.2.6 as for pre-existing components it is not
+possible to say if the phase N information was adequate for the transition
+to phase $N+1$ (and in many cases it must be assuemed it was not - which
+is expected - see 61508-4 3.2.8 \emph{.. Pre-existing software may or may
+not have been developed in accordance with the requirements of this 
+standard.}
+
+As the selection based approach of SIL2LinuxMP is not technically developing
+the software elements this can not be applied at the formal level without 
+canges \footnote{...of corse excluding any software module that might be 
+developed in the context of SIL2LinuxMP from scratch}.
+
+Subclause 7.9.2.7 d) is replaced by "d) verification of software module
+selection;" and subseqeuent modification of 7.9.2.11 
+
+\textbf{TODO: this change in conjunction with 7.9.2.11 is a significant
+              change and needs approval by CA}
+
+\subsubsection{7.9.2.8 software safety requirements verification requirements}
+
+Note that technically 7.9.2.8 through 7.9.2.14 are subrequirements of
+7.9.2.7 - wonder why 61508-2 uses 5 levels of requirements indentation while
+61508-3 sticks to 4 even in this case...}
+
+\emph{Verification of software safety requirements: after the software 
+      safety requirements specification has been completed, and before
+      the next phase of software design and development begins, 
+      verification shall:} 
+\begin{itemize}
+ \item \emph{a) consider whether the software safety requirements
+                specification adequately fulfils the E/E/PE system safety 
+                requirements specification (see 7.10 of IEC 61508-1 and 
+                7.2 of IEC 61508-2) for functionality, safety integrity,
+                performance, and any other requirements of safety planning;}
+ \item \emph{b) consider whether the validation plan for software aspects of
+                system safety adequately fulfils the software safety 
+                requirements specification;}
+ \item \emph{c) check for incompatibilities between:}
+  \begin{itemize}
+   \item \emph{1) the software safety requirements specification, and the
+                  E/E/PE system safety requirements specification (see 7.10
+                  of IEC 61508-1 and 7.2 of IEC 61508-2);}
+   \item \emph{2) the software safety requirements specification, and the
+                  validation plan for software aspects of system safety.}
+  \end{itemize}
+\end{itemize}
+
+Note 61508-1 7.10 "all relevant information related to the application" =>
+"all relevant information related to the Use-Case definition"
+
+Note 61508-2 7.2 is effectively mostly de-scoped as the hardware is not the
+qualification target and the "design requirements" are design attributes to
+be considered during selection (ATCs)
+
+The "system safety requirements specification" is partially to be replaced
+by a set of assumptions =$>$ Use-Case/DRM and recorded in the safety manual
+for checking against the deployment case.
+
+\textbf{Interpretation:}\\
+
+Technically only the system design can begin after the requirements
+sepcification so formally this clause is not applicable to pre-existing
+software which are by definition not developed against a project specific
+set of requirments,
+
+Basically this is a consistency check between system and software, whereby
+c 1) is a restatement of a) and c 2) is a restatement of b) (for what ever
+reason) - note that this can be directly applied to major software elements
+as described in 61508-3 7.4.3 but not to the individual elements them selves
+
+Verification of software safety requirements: after the software 
+safety requirements specification has been completed, and before
+the next phase of software selection begins, verification shall:
+\begin{itemize}
+ \item a) consider whether the software safety requirements specification 
+          adequately fulfils the E/E/PE system safety requirements 
+          assumptions expressed in the Use-Case/DRMs (see 7.10 of IEC 
+          61508-1 and 7.2 of IEC 61508-2) for functionality, safety integrity,
+          performance, and any other requirements of safety planning;
+ \item b) consider whether the validation plan for software aspects of
+          system safety adequately covers \footnote{all software safety
+          requirements specification are derived from a defined system 
+          safety requirement} the software safety requirements specification;
+ \item c) check for (down/up) incompatibilities between:
+  \begin{itemize}
+   \item 1) the software safety requirements specification, and the
+            E/E/PE system safety requirements specification (see 7.10
+            of IEC 61508-1 and 7.2 of IEC 61508-2);
+   \item 2) the software safety requirements specification, and the
+            validation plan for software aspects of system safety.
+  \end{itemize}
+\end{itemize}
+
+With other words - every software safety requirement shall be derived from a
+system safety requirement and every system safety requirement allocated to
+software (61508-1 7.6 "Overall safety requirements allocation") is present
+in software safety requirement specification.
+
+
+\subsubsection{7.9.2.9 software architecture verification requirements (7.4.3)}
+
+Applied as is.
+
+\textbf{TODO:The attributes noted in 7.9.2.9 c) shall be integrated in the
+element selection procedures.}
+
+  \begin{itemize}
+   \item 1) feasibility of the safety performance required;
+   \item 2) testability for further verification;
+   \item 3) readability by the development and verification team;
+   \item 4) safe modification to permit further evolution.
+  \end{itemize}
+
+Notably 3 and 4 are a significant rational for selection of FLOSS
+components.
+
+\subsubsection{7.9.2.10 software system verification requirements}
+
+\emph{Verification of software system design: after the software system
+      design has been completed, verification shall:}
+\begin{itemize}
+ \item \emph{a) consider whether the software system design (see 7.4.5)
+                adequately fulfils the software architecture design;}
+ \item \emph{b) consider whether the specified tests of the software system
+                integration (see 7.4.5) adequately fulfil the software system 
+                design (see 7.4.5);}
+ \item \emph{c) consider whether the attributes of each major element of the
+                software system design specification (see 7.4.5) are adequate
+                with reference to:}
+  \begin{itemize}
+   \item \emph{1) feasibility of the safety performance required;}
+   \item \emph{2) testability for further verification;}
+   \item \emph{3) readability by the development and verification team;}
+   \item \emph{4) safe modification to permit further evolution.\\
+                  NOTE  The software system integration tests may be
+                        specified as part of the software architecture 
+                        integration tests.}
+  \end{itemize}
+ \item \emph{d) check for incompatibilities between:}
+  \begin{itemize}
+   \item \emph{1) the software system design specification (see 7.4.5), and
+                  the software architecture design;}
+   \item \emph{2) the software system design specification (see 7.4.5), and
+                  the software system integration test specification 
+                  (see.4.5);}
+   \item \emph{3) the tests required by the software system integration test
+                  specification (see 7.4.5) and the software architecture 
+                  integration test specification (see 7.4.3).}
+  \end{itemize}
+\end{itemize}
+
+The goal here is to verify the adherence to the requirements for detailed
+design and development of the software system. This is defined as
+"Detailed design is defined here to mean software system design: the
+partitioning of the major elements in the architecture into a system of
+software modules; individual software module design; and coding." (see
+61508-3 7.5 Note 1)
+
+Thus 7.4.5 is not applicable directly in SIL2LinuxMP as the software element 
+detailed design is not under the regime of a compliant process (as defined 
+for pre-existing software see 61508-4 Ed 2 3.2.8). The requirements for
+verification here thus are conceptually a gap analysis on the pre-existing
+software more than a process verification against a given procedural
+specification.
+
+\textbf{Interpretation:}\\
+
+Note: the software system selection criteria are to be read as the overall
+set of element/subsystem ATCs related to software elements (that is
+excluding tools).
+
+Note also that this is directly addressed in 7.4.2.13 c) which extends the
+references to include 7.4.3, 7.4.5 and 7.4.6, and Tables A.2 and A.4 of 
+Annex A.
+
+Verification of software subsystem selection: after the software system design has been completed, verification shall:}
+\begin{itemize}
+ \item a) consider whether the software system selection
+          adequately fulfils the software architecture design;
+ \item b) consider whether the specified tests of the software system
+          integration (see 7.4.5) adequately cover the software selection
+          criteria
+ \item c) consider whether the attributes of each major element of the
+          software system design selected are adequate with respect to:
+  \begin{itemize}
+   \item 1) feasibility of the safety functional performance required;
+   \item 2) testability for further verification;
+   \item 3) readability by the development and verification team;
+   \item 4) safe modification to permit further evolution.
+  \end{itemize}
+ \item d) check for incompatibilities between:
+  \begin{itemize}
+   \item 1) the software system selection criteria, and
+            the software architecture design;
+   \item 2) the software system selection criteria, and
+            the software system integration test specification 
+            (see.4.5);\\
+            Note in the case of pre-existing integration tests these
+            shall be assessed for compatibility against the assumptions
+            made in the software system selection criteria.
+   \item 3) the tests required by the software system integration test
+            specification and the software architecture integration test 
+            specification (see 7.4.3).
+  \end{itemize}
+\end{itemize}
+
+\textbf{This is stongly modified and needs an OK from CA}
+
+\subsubsection{7.9.2.11 software module verification requirements}
+
+At formal level this is descoped, the asessment of compliance of the module
+design with the software system design needs though is covered in the module
+selection (addressed in modified 7.9.2.10).
+
+\textbf{Interpretation:}\\
+
+In the case of pre-existing software modules the software system selection 
+criteria shall address the consistent selection of software modules. 
+Verification shall consider whether the attributes of each software 
+module are adequate with respect to:
+\begin{itemize}
+ \item 1) (for each software module) the software module selection criteria, 
+          and the software module test specification (see 7.4.5);
+ \item 2) the software module test specification (see 7.4.5), and the software
+          system integration test specification (see 7.4.5).
+\end{itemize}
+
+Note also that this is directly addressed in 7.4.2.13 c) which extends the
+references to include 7.4.3, 7.4.5 and 7.4.6, and Tables A.2 and A.4 of 
+Annex A.
+
+\textbf{TODO: this is a significant change to the original 7.9.2.11 notably
+        this basically joins 7.9.2.11 with 7.9.2.10 - this needs an ok by
+        CA}
+
+\subsubsection{7.9.2.12 code verification requirements}
+
+\emph{Verification of code: the source code shall be verified by static
+      methods to ensure conformance to the software module design specification
+      (see 7.4.5), the required coding standards (see 7.4.4), and the validation
+      plan for software aspects of system safety.\\
+      NOTE In the early phases of the software safety lifecycle, verification
+           is static (for example inspection, review, formal proof, etc). 
+           Code verification includes such techniques as software inspections
+           and walk-throughs. It is the combination of the results of code 
+           verification and software module testing that provides assurance
+           that each software module satisfies its associated specification.
+           From then onwards testing becomes the primary means of 
+           verification.}
+
+\textbf{BUG ? 7.4.6 is not mentioned here but ctually the code verification 
+should be considereing the requirements of 7.4.6 as well - notably 7.4.6.1
+explicitly notes code review as a verification activity but this does not
+show up here ?}
+
+\textbf{Interpretation:}\\
+
+The early phases of the software safety lifecycle - requirements and design
+- are partially (requirements engineering) or fully (design) replaced by
+activities that pre-date the selection of the software element. These early
+phases can not be "re-run" thus they are replaced by an assessment of the
+effective verification activities employed for the selected software module.
+The availability and reliability of such evidence is to be covered by the
+selection criteria - the actual assessment of the reliability during the
+code verification.
+
+Verification of code: the source code shall be verified by:
+\begin{itemize}
+ \item a) Assessment of verifcation related activities during the 
+          (non-compliant) development;
+ \item b) Testing shall be the primary means of verification activities;
+ \item c) The required coding standards (see 7.4.4);
+ \item d) \footnote{Addressing 7.4.6.1} An assessment of code review
+          activities of pre-existing software elements
+ \item e) And the validation plan for software aspects of system safety
+          (see 7.7).
+\end{itemize}
+
+Where discrepencies (inconsistencies, insufficient review or non-compliance
+to coding standards) are found these shall be documented and an impact
+analysis conducted.
+
+Note The early phases of the software safety lifecycle - requirements and design
+- are partially (requirements engineering) or fully (design) replaced by
+activities that pre-date the selection of the software element. These early
+phases can not be "re-run" thus they are replaced by an assessment of the
+effective verification activities employed for the selected software module.
+The availability and reliability of such evidence is to be covered by the
+selection criteria - the actual assessment of the reliability during the
+code verification.
+
+\textbf{TODO: As this is a significant change to the original clause
+              7.9.2.12 this needs an ok by CA}
+
+\subusbsection{7.9.2.13 data verification requirements}
+
+\emph{Verification of data.}
+\begin{itemize}
+ \item \emph{a) The data structures shall be verified.}
+ \item \emph{b) The application data shall be verified for:}
+  \begin{itemize}
+   \item \emph{1) consistency with the data structures;}
+   \item \emph{2) completeness against the application requirements;}
+   \item \emph{3) compatibility with the underlying system software (for
+                  example, sequence of execution, run-time, etc.); and}
+   \item \emph{4) correctness of the data values.}
+  \end{itemize}
+ \item \emph{c) All operational parameters shall be verified against the
+                application requirements.}
+ \item \emph{d) All plant interfaces and associated software (i.e. sensors
+                and actuators and off-line interfaces: see 7.2.2.12) shall 
+                be verified for:}
+ \begin{itemize}
+   \item \emph{1) detection of anticipated interface failures;}
+   \item \emph{2) tolerance to anticipated interface failures.}
+  \end{itemize}
+ \item \emph{e) All communication interfaces and associated software shall
+                be verified for an adequate level of:}
+  \begin{itemize}
+   \item \emph{1) failure detection;}
+   \item \emph{2) protection against corruption;}
+   \item \emph{3) data validation.}
+  \end{itemize}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+
+The intent here, given b 1-4) wording, seems to be compliance of
+applications utilizing generic embedded software components more than the 
+embedded software components them selves (\textbf{TODO: clarify})
+
+\emph{Verification of data.}
+\begin{itemize}
+ \item a) The data structures shall be verified.
+          Note In case of pre-existing software components the internal data
+          structures can not be directly verified in general. A replacement 
+          process to achieve suitable assurence that they have been 
+          adequately specified, reviewed and adhered to is necessary - 
+          technically point inspections of randomly selected data structures
+          in the core components would be a possibility as well as analysis
+          of operational (bugtracking) data with respect to data structure 
+          related faults.
+ \item b) The application data shall be verified for:
+  \begin{itemize}
+   \item 1) consistency with the data structures;
+   \item 2) completeness against the application requirements;
+   \item 3) compatibility with the underlying system software (for
+            example, sequence of execution, run-time, etc.); and}
+   \item 4) correctness of the data values.
+  \end{itemize}
+  Note: Applications are not in scope of SIL2LinuxMP and thus formally this 
+        is not directly applicable. As interface testing (implying that the
+        application accessible data structures are als verified) and full
+        specification of the permitted application API (for safety related
+        software) can ensure compatibility, completeness can only be 
+        assessed against the API subset for a specific application (at
+        deployment) and is not in scope of SIL2LinuxMP (covered in the Annex
+        D compliant safety manual)
+ \item \emph{c) All operational parameters shall be verified against the
+                application requirements.}
+                Note: for selectd software modules this is to be applied to
+                      the module off-line and on-line (e.g. kernel parameters)
+                      parameters.
+ \item \emph{d) All plant interfaces and associated software (i.e. sensors
+                and actuators and off-line interfaces: see 7.2.2.12) shall 
+                be verified for:}
+  \begin{itemize}
+   \item \emph{1) detection of anticipated interface failures;}
+   \item \emph{2) tolerance to anticipated interface failures.}
+  \end{itemize}
+  \textbf{TODO: not really clear at this point how to deal with d)} it seems
+                to be out of scope of SIL@LinuxMP it self but probably needs
+                to be considered so that deployment is feasible.
+ \item \emph{e) All communication interfaces and associated software shall
+                be verified for an adequate level of:}
+  \begin{itemize}
+   \item \emph{1) failure detection;}
+   \item \emph{2) protection against corruption;}
+   \item \emph{3) data validation.}
+  \end{itemize}
+  \textbf{EN 50159 "light" - for netwok an assessment is mandatory due to
+          the security needs (IEC 62443) with respect to "dumb" peripherals
+          this may mandate enhancements of specific drivers (e.g. I2C).}
+\end{itemize}
+
+\subsubsection{7.9.2.14 temporal property verification requirements}
+
+\emph{Verification of timing performance: predictability of behaviour in the
+      time domain shall be verified.}
+
+\textbf{Interpretation:}\\
+
+
+Verification of timing performance: predictability of behaviour in the time
+domain shall be verified by adequate statistical data and continuous
+testing.
+
+\begin{itemize}
+ \item Asessment of algorithms and overall implementation;
+       Note: Timing behavior and temporal properties of software on their own 
+             can not be assessed resonably - this clearly is highly hardware 
+             dependent even more so as multicore systems are the target. To 
+             evaluate the suitability of algorithms and the general 
+             implementation with respect to timing a wide range of test-data
+             (over unlrelated and related systems) is the most meaningful 
+             approach.
+ \item Long-term testing of target systems;
+       Note: WCET is not realistic for a highly complex software like a GPOS 
+             kernel or full featurd libc implementation. Thus continuous 
+             monitoring of the actually selected software modules (in the
+             specific agregation on the target hardware) is needed.
+ \item Continuous monitoring of target systems;
+       Note: Limited to non-invasive static (and thus testabl)
+             insutrumentation - runtime monitoring (self-monitoring) of the
+             systems or temporal supervision by iWDT (see 61508-7
+             A.9.1-A.9.5) can allow continuous monitoring.
+\end{itemize}
+
+\section{8 Functional safety assessment}
+
+Interpretation of properties noted:
+\begin{itemize}
+ \item \emph{correctness of functional safety assessment with
+             respect to the design specifications (successful completion);} 
+             needs to be interpreted as including selection in the case of 
+             route S\_3.
+ \item \emph{traceable closure of all identified issues;} needs to include
+             the assessment of the  soruces if external sources.
+\end{itemize}
+
+\subsubsection{8.1 Objectives}
+
+From 61508-1 Clause 8.1
+
+\emph{The objective of the requirements of this clause is to specify the
+      activities necessary to investigate and arrive at a judgement on the
+      adequacy of the functional safety achieved by the E/E/PE safety-related
+      system(s) or compliant items (e.g.  elements/subsystems)based on 
+      compliance with the relevant clauses of this standard.}  
+
+\subsubsection{8.2 independence}
+
+\emph{Unless otherwise stated in application sector international standards,
+      the minimum level of independence of those carrying out the functional
+      safety assessment shall be as specified" in Clause 8 of IEC 61508-1.
+
+\textbf{Interpretation:}\\
+
+For SIL2LinuxMP "Independent organization" shall be applied in all cases - 
+see 61508-1 8.2.15-17 Consequence C and X1 is not applicable to 
+SIL2LinuxMP =$>$ X2 even if Table 5 might suggest "Independent department" 
+as being sufficient.
+
+Note: see also 61508-3 7.4.2.3 above
+
+\subsubsection{8.3 selecton of methods}
+
+\emph{An assessment of functional safety may make use of the results of the
+      activities of Table A.10.}
+
+Note: this is at the descreetion of the CA but the methods noted in Annex
+A.10 need to be considered when planing validation and verification
+activities.
+
+BUG Annex A.10 6) should be referencing Clause 8 of 61508 part 1 (Clause 8
+in part 3 does not specify the plan for software functional safety
+assessment (see 61508-1 Clause 8 specifically 8.2.8/9). The plan for 
+software functional safety assessment is to be covered in the safety
+management plan (CI: SMP-SIL2-OSADL).
+
+
+
+

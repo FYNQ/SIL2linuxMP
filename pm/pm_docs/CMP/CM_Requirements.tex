@@ -1,0 +1,198 @@
+\section{General CM requirements}
+
+ \acrshort{iso}~9001~Ed~4~2008 was developed for general industry grade
+development and service provisions and has been heavily reviewed by
+experts in the field. It is in part also being used for prototyping
+systems but mainly in final developments (which is unfortunately often
+a bit late). As there is a danger of a high-level integral process
+like \gls{cm} adopting practice and methodologies that would not fit the
+qualification demands expected in the future for the systems utilizing
+\acrshort{osadl}s \gls{rd} results, if not critically reviewed, we informally consider 
+\acrshort{iso}~9001~Ed~4~2008 as well as the reference documents where found suitable.
+
+ The high-level \gls{cm} requirements listed in this section are the basis for 
+developing the \gls{cmp} for this relatively small project. Due to the 
+project structure and complexity a relatively light weight process is
+in use for \gls{cm}.
+
+ While \acrshort{iec}~61508~Ed~2 sets some specific requirements on configuration
+management it does not cover general \gls{cm} requirements - the general
+requirements are adopted/derived from the respective configuration
+management requirements of  \acrshort{nasa} \acrshort{npr} 7150.2A, 2009, Software Engineering 
+Requirements, Chapter 4.
+%QGylstorff An reference/cite to the used NASA NPR would be better than the hard coded id.
+%Especially if the referenced document is cancelled.
+
+\textbf{Start of CM activities}
+
+ \acrlong{cm} is formally started as soon as the basic set
+of management documents have been accepted by the consortium with is
+the formal start of the SIL2LinuxMP project. \acrshort{cmp}-SIL2-\acrshort{osadl} is part of
+the basic documents set (see \gls{ci}: \acrshort{pp}-SIL2-\acrshort{osadl})
+
+ \acrshort{iec}~61508-1~6.2.10~a) requires that the formal start of \gls{cm} be defined. 
+For SIL2LinuxMP the entire development life-cycle starting from the 
+investigation phase is under \gls{cm} and will be hosted at \acrshort{osadl} facilities. 
+
+\subsection{General}
+
+ This section describes the general CM requirements for the
+SIL2LinuxMP project.
+
+\subsubsection{SM\_CM\_1.1} 
+The project shall develop a Configuration Management Plan that describes the:
+%busao: Is this document meant or an separate document planned?
+\begin{itemize}
+  \item functions 
+  \item starting point
+  \item responsibilities 
+  \item and authority for the implementation of software configuration management for the project. 
+\end{itemize} [\gls{npr} 7150.2A SWE-079]
+
+\subsubsection{SM\_CM\_1.2} 
+The project shall track and evaluate changes to software products. [\gls{npr}~7150.2A~SWE-080] [\acrshort{rtca}~DO~178C~7.2.4]
+
+\subsubsection{SM\_CM\_1.3} 
+The project shall identify the software configuration items which may constitute individual
+ \begin{itemize}
+  \item project and software documents 
+  \item code and code generation inputs
+  \item data including parameter data item 
+  \item tools 
+  \item whole models 
+  \item scripts and 
+  \item supportive tool data items 
+ \end{itemize}
+  es well as aggregates of the above objects treated as a unit for 
+ configuration management purposes. Respectively software life 
+ cycle data treated as a unit for configuration management purposes
+ (e.g. per phase "requirements development data") as well as the 
+ versions to be controlled for the project. [partially \gls{npr}~7150.2A~SWE-081]
+
+\subsubsection{SM\_CM\_1.4} 
+
+  The project shall establish and implement procedures designating the 
+ levels of control each identified configuration item must pass through; 
+ the persons or groups with authority to authorize changes and to make 
+ changes at each level; and the steps to be followed to request 
+ authorization for changes, process change requests, track changes, 
+ distribute changes, and maintain past versions.  [\gls{npr}~7150.2A~SWE-082] 
+
+\subsubsection{SM\_CM\_1.5} 
+
+  The project shall prepare and maintain records of the configuration 
+ status of configuration items. [\gls{npr}~7150.2A~SWE-083] 
+
+\subsubsection{SM\_CM\_1.6} 
+  
+  The project shall ensure that software configuration audits are 
+ performed to determine the correct version of the configuration 
+ items and verify that they conform to the documents that define 
+ them. [\gls{npr}~7150.2A~SWE-084]
+
+  This may be de-scoped for the initial analysis phases and reinstated when
+ the determined safety process is enacted.
+
+\subsubsection{SM\_CM\_1.7} 
+
+  The project shall establish and implement procedures for the storage, 
+ handling, delivery, release, and maintenance of deliverable software 
+ products. [\gls{npr}~7150.2A~SWE-085]
+
+\subsection{Additional requirements from \acrshort{nasa} STD-8739.8}
+
+  based on review of relevant \acrshort{nasa} documents notably \acrshort{nasa}~STD-8739.8
+ "Software assurance Standard" 
+
+ \emph{Assure that software products (e.g., software requirements,
+ preliminary design, detailed design, use cases, code, models, 
+ simulators, test data, inspection results, flow diagrams) are 
+ reviewed and software quality metrics (e.g., defect metrics) are
+ collected, analyzed, trended, and documented.} [\acrshort{nasa} STD~8739.8~5.4.1.7] 
+
+\subsubsection{SM\_CM\_1.8}
+
+ Provisions for trending shall be provided by \gls{cm}.  
+
+\subsection{Addditional requirements from \acrshort{osadl}}
+
+\subsubsection{SM\_CM\_1.9}
+ 
+ Provisions for license oversight shall be provided by \gls{cm} 
+
+  As SIL2LinuxMP is using open-source components and these may be
+ combined.modified and analysis/benchmark results published, some
+ precautions to ensure that no unacceptable license dependencies arise
+ are mandatory
+
+  Note: this is not a license analysis in a legal sense but rather \gls{cm} 
+ shall check that there is a license and probably check against a list
+ of known to be acceptable licenses before accepting an item
+
+ TODO: this requirement probably needs some input from \acrshort{osadl} legal
+ advisors.
+
+\subsection{Compliance with \acrshort{iso}~9001~section~4 and 7}
+
+  In this section we address objective respectively clause/sub-clause with 
+ the respective requirements as stated in \gls{iso}~9001~Ed~4~2008.
+
+\subsubsection{Addressing \acrshort{iso}~9001~Ed~4~2008 requirements}
+
+\acrshort{iso}~9001 set forth requirements for Documents as well as requirements for
+ Records. In this section we informally list these requirements, which are
+ covered by the above formal requirements as well as the procedures outlined in
+ \url{doc/working_instructions/*}. The intent is to provide a mapping showing that
+ the \gls{cm} requirements satisfy the objectives of \acrshort{iso}~9001~Ed~4~2008.
+
+\begin{itemize}
+\item Documents:\\
+  Documented procedure of document control shall regulate: 
+  \begin{itemize}
+   \item Approving of documents for their adequacy before releasing
+         for use [SM\_CM\_1.4]
+   \item Review and update of documents as well as re-approval if 
+         needed [SM\_CM\_1.4]
+   \item Provide prominent notice of changes and revision status of the
+         document so they are easy to identify [SM\_CM\_1.5]
+   \item Ensuring availability of current versions of the documents in 
+         a form accessible to all that will need to make use of them 
+         [SM\_CM\_1.2]
+   \item ensuring that the documents stay legible and readily identifiable
+         by selection of suitable encoding (e.g. \gls{ascii}/\gls{utf8}) and 
+         selection of maintainable makeup language (e.g. TeX/xml) so 
+         that documents stay readable even if translation tools or viewer
+         are not available [SM\_CM\_1.5]
+   \item ensuring that the documents of external origin determined as
+         necessary for the organization are identified and their 
+         distribution is legal (with respect to license issues) and 
+         controlled with respect to versions in use [SM\_CM\_1.9]
+   \item preventing an accidental use of incomplete or obsolete documents 
+         or inadequate documents for any of the processes to be executed 
+         within the SIL2LinuxMP project [SM\_CM\_1.5]
+  \end{itemize}
+\item Record Control:\\
+  Documented procedure of records control shall regulate:
+  \begin{itemize}
+   \item identification and integrity of records [SM\_CM\_1.4]
+   \item secure storage of records and meta-data (e.g. \gls{cms} meta-data)
+         [SM\_CM\_1.5]
+   \item well defined methods for lookup and retrial [SM\_CM\_1.7]
+   \item suitable protection [SM\_CM\_1.5]
+   \item retention of records for defined period of time [SM\_CM\_1.5]
+   \item availability of records [SM\_CM\_1.7]
+  \end{itemize}
+\end{itemize}
+
+\subsection{Compliance with \acrshort{iec}~61508~Ed~2}
+
+ Compliance requirements with \acrshort{iec}~61508~Ed~2 parts 1, 2 and 3 
+ expressed in:
+\begin{itemize}
+ \item 61508-1 Ed 2 6.2.5/6.2.10
+ \item 61508-3 Ed 2 6.2.3
+\end{itemize}
+
+ Have been considered during the tailoring and by addition of the
+configuration management requirements.
+

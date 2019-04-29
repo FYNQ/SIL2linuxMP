@@ -1,0 +1,94 @@
+
+General
+
+NOTE 2 Diagnostic tests can provide significant benefits in the achievement of functional safety of an E/E/PE safety-related system. However, care must be exercised not to unnecessarily increase the complexity which, for example, may lead to increased difficulties in verification, validation, functional safety assessment, and maintenance and modification activities. Increased complexity may also make it more difficult to maintain the long- term functional safety of the E/E/PE safety-related system.  
+[61508-2 C.2]
+
+B.1
+Seperation of safety and non-safety functions
+
+61508-2 B.1
+
+Separation of E/E/PE system safety   B.1.3    HR  HR
+functions from non-safety functions          low low
+
+ rigor  -> 61508-2 B.6
+
+Method               Ref   Low
+Separation of E/E/PE B.1.3 Well-defined interfaces between Total separation of E/E/PE safety-related
+system safety              E/E/PE safety-related systems   systems from non-safety-related
+functions from non-        and non-safety-related systems  systems, i.e. no write access of non-
+safety functions                                           safety-related systems to E/E/PE safety-
+                                                           related systems and separate physical
+                                                           locations to avoid common cause
+                                                           influences
+                                                           cgroups + cpu pinning ?
+ method -> 61508-7 B.1.3:
+
+  Aim: To prevent the non-safety-related part of the system from influencing the safety-related
+  part in undesired ways.
+
+  Description: In the specification, it should be decided whether a separation of the safety-
+  related systems and non-safety-related systems is possible. Clear specifications should be
+  written for the interfacing of the two parts. A clear separation reduces the effort for testing the
+  safety-related systems.
+
+Black-box testing
+
+B.3 Integration
+
+Functional testing B.5.1  M    M
+                         high high
+
+
+ method -> 61508-7 B 5.1
+                     `-- C 5.20
+
+Aim: To reveal failures during the specification and design phases. To avoid failures during
+implementation and the integration of software and hardware.
+
+Description: During the functional tests, reviews are carried out to see whether the specified
+characteristics of the system have been achieved. The system is given input data which
+adequately characterises the normally expected operation. The outputs are observed and
+their response is compared with that given by the specification. Deviations from the
+specification and indications of an incomplete specification are documented.
+Functional testing of electronic components designed for a multi-channel architecture usually
+involves the manufactured components being tested with pre-validated partner components.
+In addition to this, it is recommended that the manufactured components be tested in
+combination with other partner components of the same batch, in order to reveal common
+mode faults which would otherwise have remained masked.
+Also, the working capacity of the system has to be sufficient, see guidance in C.5.20.
+
+Black-box testing B.5.2  R   R
+                        low low
+
+ rigor  -> 61508-2 B.6
+
+Black-box testing B.5.2 Equivalence classes and input
+(see Note)              partition testing, boundary value
+                        testing, using pre-written test
+                        cases
+
+ method -> 61508-7 B 6.8
+
+Aim: To check the dynamic behaviour under real functional conditions. To reveal failures to
+meet functional specification, and to assess utility and robustness.
+
+Description: The functions of a system or program are executed in a specified environment
+with specified test data which is derived systematically from the specification according to
+established criteria. This exposes the behaviour of the system and permits a comparison with
+the specification. No knowledge of the internal structure of the system is used to guide the
+testing. The aim is to determine whether the functional unit carries out correctly all the
+functions required by the specification. The technique of forming equivalence classes is an
+example of the criteria for blackbox test data. The input data space is subdivided into specific
+input value ranges (equivalence classes) with the aid of the specification. Test cases are then
+formed from the
+ -  data from permissible ranges;
+ -  data from inadmissible ranges;
+ -  data from the range limits;
+ -  extreme values;
+ -  and combinations of the above classes.
+Other criteria can be effective in order to select test cases in the various test activities
+(module test, integration test and system test). For example, the criterion "extreme
+operational conditions" is relied upon for the system test within the framework of a validation.
+

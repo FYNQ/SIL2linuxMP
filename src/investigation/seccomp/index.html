@@ -1,0 +1,25 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+"http://www.w3.org/TR/html4/strict.dtd">
+
+<HTML>
+<HEAD><TITLE>SIL2LinuxMP Documents</TITLE></HEAD>
+<BODY>
+[<A HREF="../index.html">Parent Directory</A>]
+<CENTER> SIL2LinuxMP seccomp sources </CENTER>
+<UL>
+<LI> <A HREF="scmp_basic.c"> scmp_basic.c </A> just check that seccomp is
+        turned on on this box </LI>
+<LI> <A HREF="scmp_printf_fail.c"> scmp_printf_fail.c </A> STRICT does not
+        even allow printf - even though this mapps to write but it calls 
+        fstat and mmap </LI>
+<LI> <A HREF="scmp_write_fail.c"> scmp_write_fail.c </A> STRICT permits
+        write but this is doing a exit_group after the write - so the message
+        so the Hello World appears but then it is killed in exit_group() </LI>
+<LI> <A HREF="scmp_write_success.c"> scmp_write_success.c </A> Use minimal
+        filter to make simple write work properly - allow exit_group()</LI>
+<LI> <A HREF="scmp_printf_success.c"> scmp_printf_success.c </A> Use minimal
+        filter for printf Hello World </LI>
+</UL>
+<A HREF="mailto:der.herr@hofr.at">hofrat</A>
+</BODY>
+</HTML>

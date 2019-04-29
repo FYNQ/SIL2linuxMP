@@ -1,0 +1,149 @@
+2016-03-14 6h
+
+REFRESHING safety stuff, especially clause 5 and 6
+
+georg@tunix:~/projects.osadl.org/SIL2LinuxMP-doc-standards/IEC61508_ED2$ evince "iec61508-1{ed2.0}b.pdf"
+
+https://en.wikipedia.org/wiki/Functional_safety
+missing bnoelte heidelberg safety product/function talk
+pm/weekreports/georg/2015-09-03-mapping-session-notes
+pm/weekreports/georg/2015-09-23
+http://www.osadl.org/SIL2LinuxMP.sil2-linux-project.0.html
+https://www.osadl.org/uploads/media/OSADL-SIL2LinuxMP-LoI-V11_01.pdf
+
+Objective 5.1.1:
+note1: didnt think about that, glad that we can use non-physical storage. but
+what is meant by physical documents? we use txt, tex and pdf.
+note2 explicitly states: "any data medium to be presented", so pdfs should be fine.
+note3: todo annex A later, note4 reference [7] in the Bibliography later
+
+5.2.1:
+PP -> section 3.1:
+software development plan
+qp, qo, qm
+Software Assurance Management Plan
+Configuration Management Plan
+PP
+-> 1st phase plan: Technology Investigation Plan
+-> 2nd phase plan: Selection & Evaluation Plan
+-> 3rd phase plan: Prototype Implementation Plan Safety Management Plan
+
+5.2.2: CMP SMP SAMP
+TODO: SDP missing? maybe SMP
+
+5.2.3
+
+5.2.4
+
+doc/training/safety6/working.tex
+doc/investigation/TIP_Task3/Mapping/CM/CM_Mapping.txt
+doc/investigation/TIP_Task3/Mapping/IEC_61508-1_tracking/61508-1_Ed2_Documentation
+
+
+annexA:
+more information about necessary documentation. it is up to us on how we split
+documentation into seperate documents, this depends on the size of the project.
+
+concerning ref7: IEC 61506:1997, Industrial-process measurement and control --
+Documentation of application software -- should ask nico if he has it
+
+
+concerning availability of documents and information: we recently started
+seperate new repositories for experimenting and developing subtasks of the project,
+like DB4SIL2, posixtestsuite.git, and ncc. Currently, those repos are located
+on our private opentech.at gitolite server, and other members dont have access
+to those repositories yet. We should think about moving them to projects.osadl.org,
+such that others can access them. Furthermore, we should mention those
+repositories in the documentation, I dont think this is clear from the
+git-howto.txt yet. Especially, using ssh gitolite@projects you get an summary
+of available repositories, at present this is just SIL2LinuxMP and gitolite-admin,
+instead of a bash (for security reasons).
+
+cont with annex:
+TODO once again it it mentioned, that its all about information, not about
+physical documents, unless explicitly stated otherwise. BUT, I did not find any
+explicit references yet, need to ask nico about that.
+
+"document kind" + "activity or object"
+
+BTW: we use our own git structure and templates, documented in
+pm/templates and pm/working_instructions.
+
+for example, for txt documents we use pm/templates/ascii_document.txt
+unlike the example in annexA, we dont have a "document kind".
+concerning "activity or object", which describes the scope of the content,
+we do have a title, phase field, ref field, and keywords
+
+Table A.[123] -- Example of a documentation structure for information related to the
+1) overall safety lifecycle
+2) E/E/PE system safety lifecycle
+3) software safety lifecycle
+
+we have our own structuring, which is described in working_instructions.pdf 2.1 Directory Structure
+
+
+phone call with nico, session wed 1400 in bullendorf
+need to prepare my notes and questions
+
+concerning missing SDP -> I should have another look at CMP, nico suggested
+and indeed, CMP 11.2 Initial CIs includes System Development Plan: SDP-SIL2-OSADL
+
+but since I dont feel familiar enough with CMP, I'm reading it all again, from the very beginning.
+7.4.1: didnt know that CM must approve documents
+also, is it CM's job to setup new Configutation Items (see 7.1.3)
+
+7.1.1 SM CM 1.1
+responsibilities and authority?
+
+
+TODO BTW TEX PROBLEM: CMP doesnt have a pdf index, which makes it difficult to navigate.
+how about the other pdfs? is it just CMP? we really want a nice index, maybe just a tex problem with CMP.
+
+8.1 Addressing SM CM 1.1 bug tracking ?
+8.1: CI related stuff must go into my CM report. ALSO, CM reports must be reviewed by QA.
+again, 8.1 responsibility: thought this was about assigning people to CIs?
+CM must review commit messages: yes, i do review commits, but I am not QA!
+
+some stuff of CMP is explained in working instructions?
+maybe its better to have it all in one place, maybe not?
+CCB Change Control Board
+Change Management: i need to be more familiar with safety, and what other
+people are working on, to determine sth like "significant impact"
+major element changes (most unless stated otherwise) MUST go through CCB (carsten and nico?)
+
+8.5 Addressing SM CM 1.3 seems out of order, why?
+this explicitly mentions CM reports, and what goes into there
+we decided against git hooks, because rejects are painful:
+especially in the early phase of the project, new participants often forgot to "signoff" and similar.
+starting with a REJECT is painful, especially for people not so familiar with git.
+therefore, we decided to be not as strict as with using git-hooks.
+that is: for the first commits, of new people in the project, I manually send them a mail with details
+about whats wrong and why I cannot merge it. concerning the signoff, I tell them to add another commit,
+where they say that they forgot their signoff in the previous messages, and hereby signoff all of them.
+this is way more friendly than immediately rejecting a git newbie with git-hooks, rebase, rewriting history, etc.
+
+nevertheless, since we are pretty far in the project now, we really should consider them again.
+to be honest, this would be really more consistent than my manual checking method.
+maybe even a manual override (by CM master only) would be sufficient to catch git newbies.
+but technically: we need server-side git hooks, since we cannot guarantee any client code.
+but AFAIK server side hooks work by checking the commits, either letting them through (into the user branch)
+OR not letting them through, which means that commits are rejected and the server-side user-branch is not updated.
+but this wont combine with git beginners, since I cannot manually merge them, their tree never reaches server-side.
+one way to work around the problem is by not rejecting bad stuff, but adding a special "git-hook ACKNOWLEDGE" tag
+to all good stuff using server-side git hooks (to the end of each commit message).
+if something's wrong, it's easy to spot it in the commit message, beacuse "ACK by git-hooks" is missing.
+but even then CM can merge it, being more friendly to git newbies.
+
+back to 8.5 Addressing SM CM 1.3:
+Highlights of organization and key personnel changes? that's my job? hm..
+
+8.7 Addressing SM CM 1.6 ## TODO see SAMP about audits
+
+TODO PR Problem Report
+
+10 CCB: PM, CM, QA, SM, OoC + External experts
+
+TODO andi acronym problem:
+Safety Management Plan: Symmetric Multiprocessing (SMP)-SIL2-OSADL
+
+TODO misleading CM: Configuration Manager (the ONE, /me), or Configutation Management (in general, like traceability, ...)

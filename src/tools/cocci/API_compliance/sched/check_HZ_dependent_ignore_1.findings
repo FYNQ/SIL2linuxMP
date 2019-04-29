@@ -1,0 +1,33 @@
+
+arch/m68k/atari/time.c
+#define HWCLK_POLL_INTERVAL     5
+TODO: this probably is 50 milliseconds given that this
+      code predates cofigurable HZ 
+
+sound/pci/mixart/mixart_core.c
+#define MSG_TIMEOUT_JIFFIES         (400 * HZ) / 1000 /* 400 ms */              
+
+drivers/misc/sgi-gru/grutables.h
+#define GRU_ASSIGN_DELAY        ((HZ * 20) / 1000)
+
+drivers/s390/crypto/ap_bus.h
+#define AP_RESET_TIMEOUT (HZ*0.7)       /* Time in ticks for reset timeouts.
+*/ 
+
+drivers/s390/char/sclp_sdias.c
+#define SDIAS_SLEEP_TICKS 50
+
+drivers/char/snsc.c
+#define SCDRV_TIMEOUT   1000                                                    
+
+
+drivers/staging/rts5208/rtsx_chip.h
+1 rtsx_chip.h   66 #define POLLING_INTERVAL 30
+drivers/staging/rts5208/rtsx.c:         schedule_timeout(POLLING_INTERVAL);
+
+drivers/usb/storage/realtek_cr.c
+2 realtek_cr.c  72 #define POLLING_INTERVAL 50
+seems to be unused.
+
+drivers/staging/gdm72xx/gdm_usb.c
+#define K_WAIT_TIME             (2 * HZ / 100)

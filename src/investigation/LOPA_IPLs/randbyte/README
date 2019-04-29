@@ -1,0 +1,215 @@
+The randbyte example is a first shot at showing how our IPLs
+in the software LOPA work and complement each other.
+
+Our IPLs that will come to use are:
+
+1> code review/audit
+2> error handling
+3> seccomp
+4> cgroups device controller
+
+We start out with a naive implemenation, no error handling, just
+functionality. You find this in randbyte.c -- it assumes we have
+an application that reads from one device and writes to another
+device. Since we want an example that can be used everywhere, we
+use /dev/urandom for the reading device and /dev/null for the
+writing device. The byte read from /dev/urandom is simply converted
+to a string and the value written to /dev/null.
+
+Before we can run the example, we need to build it, there is a
+Makefile, so just run make, and it will build all the examples
+that will be described in the following:
+
+andi@livedvd:~/examples/LOPA_ex/read$ make
+gcc -Wall -o randbyte randbyte.c
+gcc -Wall -o randbyte_fail randbyte_fail.c
+gcc -Wall -o randbyte_eh_fail randbyte_eh_fail.c
+gcc -Wall -o randbyte_eh_sanity_fail randbyte_eh_sanity_fail.c
+gcc -Wall -o randbyte_scmp randbyte_scmp.c -lseccomp
+gcc -Wall -o randbyte_scmp_fail randbyte_scmp_fail.c -lseccomp
+
+Now we can execute the naive purely-functional application, but
+it won't show a lot (one byte read from /dev/urandom and a max
+of 3 byte written to /dev/null won't show much on the console), thus
+we run it in strace, so we can follow all the system calls. 
+
+andi@livedvd:~/examples/LOPA_ex/read$ strace ./randbyte
+execve("./randbyte", ["./randbyte"], [/* 18 vars */]) = 0
+brk(NULL)                               = 0x559bc02a6000
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+<SNIP>
+mprotect(0x7f8d3889c000, 4096, PROT_READ) = 0
+munmap(0x7f8d3886d000, 176466)          = 0
+open("/dev/urandom", O_RDONLY)          = 3
+open("/dev/null", O_WRONLY)             = 4
+read(3, "\246", 1)                      = 1
+write(4, "16", 2)                       = 2
+close(3)                                = 0
+close(4)                                = 0
+exit_group(2)                           = ?
++++ exited with 2 +++
+
+so above, we see, that everything went smooth, the two devices were
+successfully opened, 1 byte was read and our random number "16" was written
+to /dev/null. Then both devices were closed again, and the program terminated.
+
+So that worked -- the next step is, that we create a faulty version of this,
+as we want to show how our independent protection layers can (individually and
+as a whole) protect against bugs. If you do are code review of randbyte_fail.c
+you will probably spot the problems as it is a very simple example, but it
+compiles without errors or warnings, and it executes the same as the previous
+example -- with no output at all. Also looking at the seccomp output it
+is possible to overlook the problems:
+
+andi@livedvd:~/examples/LOPA_ex/read$ strace ./randbyte_fail 
+execve("./randbyte_fail", ["./randbyte_fail"], [/* 18 vars */]) = 0
+brk(NULL)                               = 0x55bcf489c000
+<SNIP>
+mprotect(0x7efce20d5000, 4096, PROT_READ) = 0
+munmap(0x7efce20a6000, 176466)          = 0
+open("/dev/urandom", O_RDWR)            = 3
+open("/dev/null", O_RDWR)               = 4
+read(4, "", 1)                          = 0
+write(4, "76", 2)                       = 2
+close(3)                                = 0
+close(4)                                = 0
+exit_group(2)                           = ?
++++ exited with 2 +++
+andi@livedvd:~/examples/LOPA_ex/read$ 
+
+If you just look at the the return values --> no -1's so that's great!
+And also the write seems to have worked because it wrote "76" to /dev/null,
+BUT that is not was read the line above...
+
+Now let's see how our protection layers react to this faulty code. Since
+it's the only one that does not require any alteration of the code, I'll
+start with cgroups. For this, we have to configure the cgroups device
+controller:
+
+root@livedvd:~# cd /sys/fs/cgroup/devices/
+root@livedvd:/sys/fs/cgroup/devices# mkdir randbyte
+root@livedvd:/sys/fs/cgroup/devices# cd randbyte/
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cat devices.list 
+a *:* rwm
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cat tasks
+root@livedvd:/sys/fs/cgroup/devices/randbyte# echo a > devices.deny 
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cat devices.list 
+root@livedvd:/sys/fs/cgroup/devices/randbyte# echo 'c 1:3 w' > devices.allow
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cat devices.list 
+c 1:3 w
+root@livedvd:/sys/fs/cgroup/devices/randbyte# echo 'c 1:9 r' > devices.allow 
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cat devices.list 
+c 1:3 w
+c 1:9 r
+root@livedvd:/sys/fs/cgroup/devices/randbyte# echo $$ > tasks 
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cat tasks 
+11805
+11871
+root@livedvd:/sys/fs/cgroup/devices/randbyte# cd /home/andi/examples/LOPA_ex/read/
+root@livedvd:/home/andi/examples/LOPA_ex/read# strace randbyte_fail
+strace: Can't stat 'randbyte_fail': No such file or directory
+root@livedvd:/home/andi/examples/LOPA_ex/read# strace ./randbyte_fail
+execve("./randbyte_fail", ["./randbyte_fail"], [/* 18 vars */]) = 0
+brk(NULL)                               = 0x55d85347b000
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+<SNIP>
+mprotect(0x7f35cb057000, 4096, PROT_READ) = 0
+munmap(0x7f35cb028000, 176466)          = 0
+open("/dev/urandom", O_RDWR)            = -1 EPERM (Operation not permitted)
+open("/dev/null", O_RDWR)               = -1 EPERM (Operation not permitted)
+read(-1, 0x7ffeee4d91b3, 1)             = -1 EBADF (Bad file descriptor)
+write(-1, "23", 2)                      = -1 EBADF (Bad file descriptor)
+close(-1)                               = -1 EBADF (Bad file descriptor)
+close(-1)                               = -1 EBADF (Bad file descriptor)
+exit_group(-1)                          = ?
++++ exited with 255 +++
+root@livedvd:/home/andi/examples/LOPA_ex/read#
+
+OH! that looks quite different -- now, we added the rules that the processes
+in cgroup randbyte are not allowed to read from /dev/null and write to
+/dev/random -- nevertheless the process tries to open both with O_RDWR,
+making the open fail already. And thus the read/write/close fail as well.
+
+There is only one reason, why there still is no ouput on the console: no error
+handling is done -- not even a simple check for -1 on open/read/write.
+
+That brings us to our next IPL, something that should be done in any
+program: Error handling. The first attempt at this is done in
+randbyte_eh_fail.c -- basically return values are checked for -1 and
+if the call failed, an appropriate error message based on errno is
+printed before the program is terminated. Running this in our
+randbyte cgroup, we can see the difference -- the first error is
+caught, reported and the program terminated:
+
+root@livedvd:/home/andi/examples/LOPA_ex/read# ./randbyte_fail 
+root@livedvd:/home/andi/examples/LOPA_ex/read# ./randbyte_eh_fail 
+Failed to open: /dev/urandom: Operation not permitted
+
+You may however already have spotted the next problem: we looked
+at the strace output of randbyte_fail before using cgroups, and there were no
+-1's returned in that case, because without cgroups it is legitimate to open
+/dev/random for writing and /dev/null for reading (even though it does not make
+any sense at all...) so without using cgroups, our error handling is useless,
+this means we need more checks than just the obligatory check for -1!
+
+Therefore a check if more or less bytes than desired were read is performed.
+This way the error is detected, even in a normal userspace where the cgroups
+device controller was not configured:
+
+andi@livedvd:~/examples/LOPA_ex/read$ ./randbyte_eh_sanity_fail 
+Error Reading: too few bytes! 0 < 1
+andi@livedvd:~/examples/LOPA_ex/read$ strace ./randbyte_eh_sanity_fail 
+execve("./randbyte_eh_sanity_fail", ["./randbyte_eh_sanity_fail"], [/* 18 vars */]) = 0
+brk(NULL)                               = 0x55926dd78000
+<SNIP>
+mprotect(0x7fa265b9a000, 4096, PROT_READ) = 0
+munmap(0x7fa265b6b000, 176466)          = 0
+open("/dev/urandom", O_RDWR)            = 3
+open("/dev/null", O_RDWR)               = 4
+read(4, "", 1)                          = 0
+fstat(1, {st_mode=S_IFCHR|0620, st_rdev=makedev(136, 0), ...}) = 0
+brk(NULL)                               = 0x55926dd78000
+brk(0x55926dd99000)                     = 0x55926dd99000
+write(1, "Error Reading: too few bytes! 0 "..., 36Error Reading: too few bytes! 0 < 1
+) = 36
+exit_group(-1)                          = ?
++++ exited with 255 +++
+
+While the error handling in randbyte_eh_sanity_fail still leaves room for
+improvement, this is already a lot better!
+
+Nevertheless, we now forget about the error handling again, and go back to the
+very basic version randbyte.c, and based on that we create randbyte_scmp.c
+which sets seccomp filters that assure correct read/write operations on the
+devices up. As long as the filters are setup correctly, and no filter rule is
+violated the outputs don't look very spectacular, thus we go on to the seccomp
+version that includes the same old programming errors we already know:
+randbyte_scmp_fail.c
+
+andi@livedvd:~/examples/LOPA_ex/read$ ./randbyte_scmp_fail 
+Bad system call
+andi@livedvd:~/examples/LOPA_ex/read$ strace ./randbyte_scmp_fail 
+execve("./randbyte_scmp_fail", ["./randbyte_scmp_fail"], [/* 18 vars */]) = 0
+brk(NULL)                               = 0x55b2f37ff000
+<SNIP>
+mprotect(0x7f1a1e7c3000, 4096, PROT_READ) = 0
+munmap(0x7f1a1e794000, 176466)          = 0
+open("/dev/urandom", O_RDWR)            = 3
+open("/dev/null", O_RDWR)               = 4
+brk(NULL)                               = 0x55b2f37ff000
+brk(0x55b2f3820000)                     = 0x55b2f3820000
+prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)  = 0
+seccomp(SECCOMP_SET_MODE_STRICT, 1, NULL) = -1 EINVAL (Invalid argument)
+seccomp(SECCOMP_SET_MODE_FILTER, 0, {len=23, filter=0x55b2f3800f20}) = 0
+read(4,  <unfinished ...>
++++ killed by SIGSYS +++
+Bad system call
+
+Now this looks very different -- that's because we told seccomp to kill the
+program for us if it detects a violation of the filter rules. The violation
+is also reported to the audit subsytem which pushes it into userspace where
+it can be observed in the auditd daemons log file:
+
+root@livedvd:/home/andi/examples/LOPA_ex/read# tail -n -1 /var/log/audit/audit.log 
+type=SECCOMP msg=audit(1490885803.620:3508): auid=1000 uid=0 gid=0 ses=277 pid=12603 comm="randbyte_scmp_f" exe="/home/andi/examples/LOPA_ex/read/randbyte_scmp_fail" sig=31 arch=c000003e syscall=0 compat=0 ip=0x7f1b5dc3d5c0 code=0x0
+root@livedvd:/home/andi/examples/LOPA_ex/read# 

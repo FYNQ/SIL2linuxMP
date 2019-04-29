@@ -1,0 +1,118 @@
+{
+    "global": {
+        "modules": {
+        },
+        "logging": {
+           "stdout": {
+               "loglevel": "error"
+           },
+           "tracer": {
+               "loglevel": "debug",
+               "filename": "rmtoo.log"
+           }
+        },
+	"projecttype": {
+		"safetyproject": true
+	}
+    },
+    "processing": {
+        "analytics": {
+            "stop_on_errors": false
+        }
+    }, 
+    "requirements": {
+        "input": {
+            "commit_interval": {
+                "begin": "FILES", 
+                "end": "FILES"
+            }, 
+            "default_language": "en_GB", 
+            "dependency_notation": [
+                "Solved by"
+            ], 
+            "directory": "requirements"
+        }, 
+        "inventors": [
+            "Nicholas Mc Guire",
+            "Andreas Platschek",
+            "Robert Bertossi",
+            "Georg Waibel"
+        ], 
+        "reviewers": [
+            "Nicholas Mc Guire",
+            "Andreas Platschek",
+            "Quirin Gylstorff",
+            "Mandar Pitale",
+            "Matthias Auchmann",
+            "Georg Waibel",
+	    "nobody"
+        ], 
+        "stakeholders": [
+            "GCR", 
+            "MCR", 
+            "GIR", 
+            "TVR", 
+            "DOR", 
+            "FUR", 
+            "SAR", 
+            "IFR", 
+            "TIR",
+	    "TBD"
+        ],
+	"checks": [
+	    "module test",
+	    "system test",
+	    "performance test",
+	    "report",
+	    "review",
+	    "assessment",
+	    "audit",
+	    "external",
+	    "verification",
+	    "validation",
+            "LCA",
+	    "TBD"
+	]
+    }, 
+    "topics": {
+        "ts_common": {
+	    "sources": [
+	        [
+		    "filesystem", {
+		        "requirements_dirs": [ "requirements" ],
+			"topics_dirs": [ "topics" ],
+			"topic_root_node": "Requirements",
+			"constraints_dirs": [ "constraints" ] }
+		] 
+	    ],
+            "output": {
+                "graph": [
+                    {
+                        "output_filename": "artifacts/req-graph1.dot"
+                    }
+                ], 
+                "graph2": [
+                    {
+                        "output_filename": "artifacts/req-graph2.dot"
+                    }
+                ], 
+                "latex2": [
+                    {
+                        "output_filename": "artifacts/reqtopics.tex",
+                        "req_attributes":
+                            ["Id", "Owner", "Checking", "Invented on",
+                             "Invented by", "Status", "Reviewed by"],
+			"level_names":
+			    ["section", "subsection", "subsubsection",
+			     "paragraph", "subparagraph"]
+                    }
+                ], 
+                "version1": [
+                    {
+                        "output_filename": "artifacts/reqs-version.txt"
+                    }
+                ]
+            }
+        }
+    }
+}

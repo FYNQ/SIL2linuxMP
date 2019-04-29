@@ -1,0 +1,114 @@
+
+Writing Requirements:
+
+Author: Nicholas Mc Guire
+Review:
+Date: July 4 2014
+Expires: July 3 2015
+Keywords: requirements, rational, why
+Status: initial draft
+Phase: investigation
+Ref: 61508-1/3 Ed2 Clause 6
+QA: anual review
+Tracking: GIT
+
+ The goal of requirements is to answer what and why. So every
+ requirement shall include a rational and as far as possible
+ relevant references notably to standards (be precise on this)
+ Requirements only are manageable if they are in a hierarchy
+ so if you have requirements you do not know where to put, 
+ write them up cleanly and then discuss where to integrate them!
+
+Wording:
+--------
+
+ Shall - it must be so
+ Should - nice to have and if not give me a reason
+
+ No - maybe, as appropriate, might be
+ No - as fast as possible, high preformance, good
+
+ (lets see how long I manage to stick to this... hofrat)
+
+Sections:
+---------
+
+ A requirement has to have the following sections
+
+ Req          Requirements Number 
+ Origin       Requiremetns Number or TOP
+ Synopsis     A one-line summary "what is this about"
+ Description  A detailed description, what is this and why
+ Comment      Explaining rational or relation
+ Type         what type of requirement is it
+ Checking     How to check the requirement
+
+ Optionally a Note section may be included for anything that
+ did not fit above.
+
+Synopsis:
+---------
+
+ Keep it short and redable
+
+Description:
+------------
+
+ As short as possible, as long as necessary - do not sacrifice precision
+ or clarity for being short. Do not assume that "everyone knows X" terms used
+ should comply to standards, abreviations defined somewhere where 
+ everyone has access to them.
+
+Permissible Types:
+------------------
+
+ Each requirement should be carefully assigned to a type.
+
+  GCR General Constraint Requirement - unspecific constraints
+      could be anything that limits the freedom of design
+      or implementation like "a 32 bit NAND shall be used"
+  MCR Management Constraint Requirement - any constraint related
+      to management of the project, this introduces limitations
+      to make things manageable "The repository must be accessible 
+      by available tools"
+  TVR Test and Validation Requirements - general testing and validation
+      related constraints like "test-facilities shall be available in-house"
+  DOR Documentation Requirement - anything related to documentation
+      it self not the specific content like "documents must be in a 
+      diffable format"
+  FUR Functional Requirement - raw functionality like "Ethernet shall be
+      provided"
+  SAR Safety Requirements - safety and/or dependability requirements like
+      "No single fault shall lead to a system failure"
+  TIR Technical Interface Requirement - constraints on interfaces like
+      "A POSIX complient libc shall be used" note that a TIR need not 
+      contain the word interface but if we are not going to develop component
+      X, like here libc, then we only see it as an interface.
+
+  ...more to follow on demand - lets keep the list short.
+
+
+Checking:
+
+ A requirement that can't be checked for compliance is not a requirement but
+ a wish-list only - make sure it can be checked. 
+
+ module test
+ system test
+ performance test
+ review
+ report
+ assessment
+ validation
+
+ review is generally a bad idea to use - use it as last resort or we get
+ may "review" checking and nobody to do it. validation is generally
+ also just a "do it later" tag - use with care - generally you want to
+ use validation only if the checking is part of a already plance d or
+ mandatory validation effort. assessment basicaly only applies to checking
+ that is very late in the DLC, e.g. completness of documents would probably only
+ be checked during assessment. module vs system test - if the property is
+ a pure module property then test it there, if it has any dependency on a 
+ second component it probably needs to go into a system test - the function
+ of I2C can be module tested, te performance or latency probably only can be
+ checked resonably during sytem tests.

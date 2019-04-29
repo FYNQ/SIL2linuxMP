@@ -1,0 +1,11 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=a3ccf17814970ad359112be7f2ec091a9e15dc1a
+Bug-fix commit:      https://patchwork.kernel.org/patch/10392847/
+
+Assessment: Missing memory barriers and checks caused a use-after-free
+Defect-type: Checking
+Confidence: low
+Locality: interprocedural
+Rationale: The main issue is, that the SB_BORN flag was not checked before calling into a file system, which in terms is not guaranteed to be fully set up. Along with introducing the check, memory barriers are needed to ensure the correct order of execution in the check. But since the original bug was a missing check and not a missing memory barrier, this is defect type checking.
+
+CWE-754: Improper Check for Unusual or Exceptional Conditions
+CWE-362: Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition')

@@ -1,0 +1,422 @@
+07.11:
+
+	longer discussion with markus on gcc-plugins for CFGs we were hopping through
+	ncc produced cfgs / source code and gcc-plugin produced cfgs for a while to
+	find the open issues that need to be addressed before the gcc-plugin cfgs are
+	usable for SIL2LinuxMP.
+
+	review of one of hofrats coccinelle scripts and suggested fixes.
+
+08.11:
+
+	hofrat sent me the following problem:
+
+	Signed-off-by: Mauro Carvalho Chehab <mchehab@osg.samsung.com>
+	Signed-off-by: Mauro Carvalho Chehab <mchehab@s-opensource.com>
+
+	the problem being, that the same developer signed of on the same
+	patch twice, but with different e-mail addresses.
+	The question was how this could be detected using dlcdm.
+
+	attempt1: brute force sql check for that particular case:
+
+	sqlite> select count(*) from allcommits where sob like "%chehab%chehab%";
+	134
+
+	so there is actuall 134 cases for this one developer, although it has
+	to be noted that checkeing some cases, he did not always use different
+	mail addresses, sometimes he just double signed-off-by with the same
+	address.
+
+	attempt2: write a tool to capture those cases. the tool is checked into
+	SIL2LinuxMP/src/investigation/dlcdm/find_duplicated_tags.py, and is
+	easy to use:
+
+andi@SHARK:~/working_git/SIL2/andi/src/investigation/dlcdm$ python3 find_duplicated_tags.py -d /otbackup/dev_DB/linux-stable/test1.db
+4b129ae3b692653de1794ff6a5746691ad77c433:  Raghu Vatsavayi ==  Raghu Vatsavayi
+529435e8188674fa1071235f50e6fbbbe020c93f:  Matias Bjørling ==  Matias Bjørling
+70bf43b57e081da4ddbd28363f68239396857bff:  Jesse Barnes ==  Jesse Barnes
+fc26f6e0e1862e72021232fd693819d5d29f6bd5:  Daniel Vetter ==  Daniel Vetter
+8de98402652c01839ae321be6cb3054cf5735d83:  Greg Kroah-Hartman ==  Greg Kroah-Hartman
+c0a6fd1b45d9fd5ee34bb7884e4af79002893d28:  Greg Kroah-Hartman ==  Greg Kroah-Hartman
+500412699c7cbc1fcda2cc9a146da78760c5386f:  James Bottomley ==  James Bottomley
+927fa1f2a1d683e0c07f184780c50bd1815b8fab:  Greg Kroah-Hartman ==  Greg Kroah-Hartman
+1d1b88dc01e5fd2b3e2abb7aa42d0f1eca4c33ea:  James Bottomley ==  James Bottomley
+5f7ea3b7f81d5e5180647a071998b73a841bdba9:  James Bottomley ==  James Bottomley
+...
+
+	but we have to be careful -- sometimes it might even be ok, I randomly looked
+	at a few of the reported cases, and examples that are ok are, e.g. if the
+	signed-off-by tag referes to different sections of the patch:
+
+commit f11c88af26453aee2823a1fd9120d0cd8dae7b9a
+Author: Andy Adamson <andros@netapp.com>
+Date:   Wed Apr 1 09:22:25 2009 -0400
+
+    nfs41: read sequence setup/done support
+
+    Implement the read rpc_call_prepare method for
+    asynchronuos nfs rpcs, call nfs41_setup_sequence from
+    respective rpc_call_validate_args methods.
+
+    Call nfs4_sequence_done from respective rpc_call_done methods.
+
+    Note that we need to pass a pointer to the nfs_server in calls data
+    for passing on to nfs4_sequence_done.
+
+    Signed-off-by: Andy Adamson <andros@netapp.com>
+    Signed-off-by: Benny Halevy <bhalevy@panasas.com>
+    [pnfs: client data server write validate and release]
+    Signed-off-by: Andy Adamson <andros@umich.edu>
+    Signed-off-by: Benny Halevy <bhalevy@panasas.com>
+    [move the nfs4_sequence_free_slot call in nfs_readpage_retry from]
+    [nfs41: separate free slot from sequence done]
+    [remove nfs_readargs.nfs_server, use calldata->inode instead]
+    Signed-off-by: Andy Adamson <andros@umich.edu>
+    Signed-off-by: Benny Halevy <bhalevy@panasas.com>
+    [nfs41: Support sessions with O_DIRECT]
+    Signed-off-by: Dean Hildebrand <dhildeb@us.ibm.com>
+    Signed-off-by: Benny Halevy <bhalevy@panasas.com>
+    [nfs41: nfs4_sequence_free_slot use nfs_client for data server]
+    Signed-off-by: Andy Adamson <andros@netapp.com>
+    Signed-off-by: Benny Halevy <bhalevy@panasas.com>
+    Signed-off-by: Trond Myklebust <Trond.Myklebust@netapp.com>
+
+
+the mutliple signed-off-by are clarly for parts of the patch... although
+I am not sure why the author is dooing that... cause he should have just
+one general signed-off-by for the whole patch...
+
+Another legitimate example, is when different the patch was reviewed
+for different backports:
+
+commit da02a12066a280b546c71a492f47a7776e2b1d10
+Author: Julius Werner <jwerner@chromium.org>
+Date:   Tue Oct 15 17:45:00 2013 -0700
+
+    usb: hub: Clear Port Reset Change during init/resume
+
+    commit e92aee330837e4911553761490a8fb843f2053a6 upstream.
+
+    This patch adds the Port Reset Change flag to the set of bits that are
+    preemptively cleared on init/resume of a hub. In theory this bit should
+    never be set unexpectedly... in practice it can still happen if BIOS,
+    SMM or ACPI code plays around with USB devices without cleaning up
+    correctly. This is especially dangerous for XHCI root hubs, which don't
+    generate any more Port Status Change Events until all change bits are
+    cleared, so this is a good precaution to have (similar to how it's
+    already done for the Warm Port Reset Change flag).
+
+    Signed-off-by: Julius Werner <jwerner@chromium.org>
+    Acked-by: Alan Stern <stern@rowland.harvard.edu>
+    Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+    [bwh: Backported to 3.2:
+     - Adjust context
+     - s/usb_clear_port_feature/clear_port_feature/]
+    Signed-off-by: Ben Hutchings <ben@decadent.org.uk>
+    [yangyl: Backported to 3.4: Adjust context]
+    Signed-off-by: Yang Yingliang <yangyingliang@huawei.com>
+    Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+
+So getting those false-positives out may be a major problem. Before thinking about
+how this could be done, let's see how big of a problem this really is:
+
+andi@sunnyside:~/working_git/SIL2/andi/src/investigation/dlcdm$ python3 find_duplicated_tags.py | cut -d ":" -f1 | sort | uniq -c | wc -l
+828
+sqlite> select count(*) from allcommits;
+699641
+
+only about 0.118% of the patches are affected, keeping in mind, that
+a big portion still may be legitimate, this probably won't need any
+mitigation, and can just be neglected.
+
+I thought about giving negative points for this, BUT the cases were it is
+actually ok to do this are there, and fromt he random samples I looked at, they
+were the majority ... (multiple sign-offs for different back-port versions,
+partial sign-offs).
+
+	--------------
+
+	DB4SIL2 -- Since I have to rewrite the ftracelexer.py anyways, it thought
+	about using the binary format output of ftrace. Since there seems to be no
+	documentation in the linux kernel source, I endet up in the tracecmd repo,
+	and as it turns out, tracecmd also has python bindings BUT only for
+	python2.6 -- I started porting it to python3 but that is not that trivial,
+	before spending too much time on it, I will install a debian wheezy in a
+	kvm tomorrow and test it with python 2.6 to learn about the capbailities,
+	before attempting to finish the port.
+
+09.11.:
+
+	Installed a wheezy kvm, build and install tracecmd and learn about its
+	capabilities.
+
+	as it turned out later on, the rest that was to do, was not a problem of
+	python2.6 vs. python3, but simply objects not being linked into the library
+	that was used for python.
+
+	Nevertheless it is good to have the kvm ready to check and test against the
+	version that should be workging. Since there is no documentation available,
+	understanding the interface is slow and boring work :-(
+
+10.11:
+
+In [1]: import tracecmd
+
+In [2]: thandle = tracecmd.tracecmd_open("/tmp/trace.dat")
+version = 6
+
+trace-cmd: Resource temporarily unavailable
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_blk.so'
+/usr/local/lib/trace-cmd/plugins/plugin_blk.so: undefined symbol: pevent_data_comm_from_pid
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_kmem.so'
+/usr/local/lib/trace-cmd/plugins/plugin_kmem.so: undefined symbol: pevent_find_field
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_sched_switch.so'
+/usr/local/lib/trace-cmd/plugins/plugin_sched_switch.so: undefined symbol: pevent_unregister_event_handler
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_scsi.so'
+/usr/local/lib/trace-cmd/plugins/plugin_scsi.so: undefined symbol: trace_seq_printf
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_kvm.so'
+/usr/local/lib/trace-cmd/plugins/plugin_kvm.so: undefined symbol: pevent_unregister_event_handler
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_hrtimer.so'
+/usr/local/lib/trace-cmd/plugins/plugin_hrtimer.so: undefined symbol: pevent_print_func_field
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_mac80211.so'
+/usr/local/lib/trace-cmd/plugins/plugin_mac80211.so: undefined symbol: pevent_find_field
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_xen.so'
+/usr/local/lib/trace-cmd/plugins/plugin_xen.so: undefined symbol: trace_seq_printf
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_function.so'
+/usr/local/lib/trace-cmd/plugins/plugin_function.so: undefined symbol: trace_util_remove_options
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_tlb.so'
+/usr/local/lib/trace-cmd/plugins/plugin_tlb.so: undefined symbol: pevent_unregister_event_handler
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_jbd2.so'
+/usr/local/lib/trace-cmd/plugins/plugin_jbd2.so: undefined symbol: trace_seq_printf
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_cfg80211.so'
+/usr/local/lib/trace-cmd/plugins/plugin_cfg80211.so: undefined symbol: pevent_unregister_print_function
+
+  cound not load plugin '/usr/local/lib/trace-cmd/plugins/plugin_python.so'
+/usr/local/lib/trace-cmd/plugins/plugin_python.so: undefined symbol: trace_util_free_plugin_files
+
+overriding event (4) ftrace:kernel_stack with new print handler
+overriding event (1) ftrace:function with new print handler
+overriding event (10) ftrace:funcgraph_exit with new print handler
+overriding event (11) ftrace:funcgraph_entry with new print handler
+trace-cmd: No such file or directory
+  [xen:xen_mmu_set_pud] function sizeof not defined
+  [xen:xen_mmu_set_pte_atomic] function sizeof not defined
+  [xen:xen_mmu_set_pte_at] function sizeof not defined
+  [xen:xen_mmu_set_pte] function sizeof not defined
+  [xen:xen_mmu_set_pmd] function sizeof not defined
+  [xen:xen_mmu_set_pgd] function sizeof not defined
+  [xen:xen_mmu_set_domain_pte] function sizeof not defined
+  [xen:xen_mmu_ptep_modify_prot_start] function sizeof not defined
+  [xen:xen_mmu_ptep_modify_prot_commit] function sizeof not defined
+  [xen:xen_mc_extend_args] function xen_hypercall_name not defined
+  [xen:xen_mc_entry] function xen_hypercall_name not defined
+  [timer:hrtimer_start] unknown op '{'
+  [timer:hrtimer_expire_entry] unknown op '{'
+  [sunrpc:xs_tcp_data_recv] function __builtin_bswap32 not defined
+  [sunrpc:xprt_transmit] function __builtin_bswap32 not defined
+  [sunrpc:xprt_lookup_rqst] function __builtin_bswap32 not defined
+  [sunrpc:xprt_complete_rqst] function __builtin_bswap32 not defined
+  [sunrpc:svc_send] function __builtin_bswap32 not defined
+  [sunrpc:svc_recv] function __builtin_bswap32 not defined
+  [sunrpc:svc_process] function __builtin_bswap32 not defined
+  [scsi:scsi_dispatch_cmd_timeout] function scsi_trace_parse_cdb not defined
+  [scsi:scsi_dispatch_cmd_start] function scsi_trace_parse_cdb not defined
+  [scsi:scsi_dispatch_cmd_error] function scsi_trace_parse_cdb not defined
+  [scsi:scsi_dispatch_cmd_done] function scsi_trace_parse_cdb not defined
+  [ras:mc_event] function mc_event_error_type not defined
+  [ras:extlog_mem_event] function cper_severity_str not defined
+  [libata:ata_qc_issue] function libata_trace_parse_subcmd not defined
+  [libata:ata_qc_complete_internal] function libata_trace_parse_qc_flags not defined
+  [libata:ata_qc_complete_failed] function libata_trace_parse_qc_flags not defined
+  [libata:ata_qc_complete_done] function libata_trace_parse_qc_flags not defined
+  [libata:ata_eh_link_autopsy_qc] function libata_trace_parse_qc_flags not defined
+  [libata:ata_eh_link_autopsy] function libata_trace_parse_eh_action not defined
+  [kvmmmu:kvm_mmu_unsync_page] bad op token {
+  [kvmmmu:kvm_mmu_sync_page] bad op token {
+  [kvmmmu:kvm_mmu_prepare_zap_page] bad op token {
+  [kvmmmu:kvm_mmu_get_page] bad op token {
+  [kvmmmu:fast_page_fault] function is_writable_pte not defined
+  [jbd2:jbd2_run_stats] function jiffies_to_msecs not defined
+  [jbd2:jbd2_checkpoint_stats] function jiffies_to_msecs not defined
+  [i915:i915_va_alloc] unknown op '->'
+  [cfg80211:cfg80211_tx_mlme_mgmt] function __le16_to_cpup not defined
+  [cfg80211:cfg80211_rx_unprot_mlme_mgmt] function __le16_to_cpup not defined
+  [cfg80211:cfg80211_rx_mlme_mgmt] function __le16_to_cpup not defined
+
+In [3]: tracecmd.tracecmd_print_stats(thandle)
+CPU: 0
+entries: 0
+overrun: 18688354
+commit overrun: 0
+bytes: 2572
+oldest event ts: 66767.762658
+now ts: 66767.774885
+dropped events: 0
+read events: 4220585
+
+CPU: 1
+entries: 0
+overrun: 19382277
+commit overrun: 0
+bytes: 2068
+oldest event ts: 66767.762697
+now ts: 66767.774918
+dropped events: 0
+read events: 4275109
+
+CPU: 2
+entries: 0
+overrun: 19971994
+commit overrun: 0
+bytes: 2408
+oldest event ts: 66767.762701
+now ts: 66767.774944
+dropped events: 0
+read events: 4031159
+
+CPU: 3
+entries: 0
+overrun: 19238374
+commit overrun: 0
+bytes: 1016
+oldest event ts: 66767.762706
+now ts: 66767.774969
+dropped events: 0
+read events: 4400183
+
+
+CPU0 data recorded at offset=0x5fb000
+    171847680 bytes in size
+CPU1 data recorded at offset=0xa9de000
+    174235648 bytes in size
+CPU2 data recorded at offset=0x15008000
+    164413440 bytes in size
+CPU3 data recorded at offset=0x1ecd4000
+    179204096 bytes in size
+
+In [4]: f = tracecmd.pevent_func_count_get(pe)
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+<ipython-input-4-81166938d929> in <module>()
+----> 1 f = tracecmd.pevent_func_count_get(pe)
+
+NameError: name 'pe' is not defined
+
+In [5]: pe = tracecmd.tracecmd_get_pevent(thandle)
+
+In [6]: f = tracecmd.pevent_func_count_get(pe)
+
+In [7]: f
+Out[7]: 113814
+
+In [44]: tracecmd.tracecmd_get_tracing_dir()
+Out[44]: '/sys/kernel/debug/tracing'
+
+
+get the cursor to the next tracecmd_read_data command (second param is the
+cpu nr):
+
+In [50]: tracecmd.tracecmd_get_cursor(thandle, 0)
+Out[50]: 6271000
+
+In [51]: tracecmd.tracecmd_get_cursor(thandle, 1)
+Out[51]: 178118680
+
+In [52]: tracecmd.tracecmd_get_cursor(thandle, 4)
+Out[52]: 0
+
+In [53]: tracecmd.tracecmd_get_cursor(thandle, 5)
+Out[53]: 0
+
+In [54]: tracecmd.tracecmd_get_cursor(thandle, 3)
+Out[54]: 516767768
+
+One re-occuring problem over all those funcitons is, that many return swig objects
+fo structs which I can not access (something wrong in swig config!???), thus
+everything takes time to figure out, one example:
+
+In [57]: d = tracecmd.tracecmd_read_data(thandle, 0)
+
+In [58]: d
+Out[58]: <Swig Object of type 'struct pevent_record *' at 0x7fa096ac1ea0>
+
+In [59]: str(d)
+Out[59]: "<Swig Object of type 'struct pevent_record *' at 0x7fa096ac1ea0>"
+
+In [60]: print("{0}".format(d))
+<Swig Object of type 'struct pevent_record *' at 0x7fa096ac1ea0>
+
+In [61]: tracecmd.pevent_record_data_get(d)
+Out[61]: <Swig Object of type 'void *' at 0x7fa096ac1c30>
+
+In [62]: 
+
+In [62]: tmp = tracecmd.pevent_record_data_get(d)
+
+In [63]: str(tmp)
+Out[63]: "<Swig Object of type 'void *' at 0x7fa096ac1d20>"
+
+In [64]: len(tmp)
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+<ipython-input-64-9ebf7dab7cd9> in <module>()
+----> 1 len(tmp)
+
+TypeError: object of type 'SwigPyObject' has no len()
+
+In [65]: tmp??
+Type:        SwigPyObject
+String form: <Swig Object of type 'void *' at 0x7fa096ac1d20>
+Docstring:   Swig object carries a C/C++ instance pointer
+
+In [66]: tracecmd.pevent_record_record_size_get()
+---------------------------------------------------------------------------
+TypeError                                 Traceback (most recent call last)
+<ipython-input-66-e2452755b57a> in <module>()
+----> 1 tracecmd.pevent_record_record_size_get()
+
+TypeError: pevent_record_record_size_get() takes exactly 1 argument (0 given)
+
+
+BUT at least I can get other properties of that data; e.g. length and timestamp:
+
+In [67]: tracecmd.pevent_record_record_size_get(d)
+Out[67]: 52
+
+In [68]: 
+
+n [68]: tracecmd.pevent_record_ts_get(d)
+Out[68]: 66762927796632
+
+
+Nov 11:
+https://docs.python.org/2.6/library/userdict.html
+Starting with Python version 2.6, it is recommended to use collections.MutableMapping instead of DictMixin.
+
+and in python 3.3 they were  moved again:
+https://docs.python.org/3/library/collections.abc.html
+New in version 3.3: Formerly, this module was part of the collections module.
+
+The last open problem was, that the MutableMapping needs implementation of __iter__, __len__, __setitem__ and
+__delitem__ , now the tracecmd.py example works with python3 on debian stretch. a few more tests, and it is
+cleanup-time!
+
+first patch-set to clean-up trace-cmd to the point were the python interface
+is usable for python2 (tested with python2.6.8 and 2.7.9):
+
+https://lkml.org/lkml/2016/11/14/296
+https://lkml.org/lkml/2016/11/14/293
+https://lkml.org/lkml/2016/11/14/295
+

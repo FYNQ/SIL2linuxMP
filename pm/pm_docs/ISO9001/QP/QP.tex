@@ -1,0 +1,86 @@
+\documentclass[headinclude,footinclude,11pt,DIV15,a4paper,final]{scrartcl}
+
+\usepackage{cite}
+\usepackage[noindentafter,pagestyles]{titlesec}
+%\usepackage[margin=2cm]{geometry}
+%\usepackage[xetex]{graphicx}
+
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\input{share/SIL2Linux_Abbreviations.tex}
+\renewcommand\glsgroupskip{}
+
+\usepackage{ifxetex}
+\ifxetex
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman No9 L}
+\else
+\usepackage[utf8]{inputenc}
+\fi
+
+\titleformat*{\section}{\normalfont\bfseries}
+\titleformat*{\subsection}{\normalfont\bfseries}
+\setcounter{page}{0}
+
+%\contentsmargin{2cm}
+%\setlength\sidemargin{0pt}
+%\setlength\textwidth{17cm}
+
+\newcommand{\textline}{\begin{center}\hrulefill\end{center}}
+\newcommand{\quoted}[1]{{``#1''}}
+\usepackage{lastpage}
+\newpagestyle{bodypage}{\sethead{}{OSADL QP \textbf{Draft}}{}
+                        \setfoot{}{\pagemark/\pageref{LastPage}}{}}
+
+\begin{document}
+\begin{titlepage}
+
+\titlehead{\begin{center}OSADL Quality Policy - \textbf{OSADL QP}\\\end{center}\Large \textbf{CI: QP-OSADL}}
+
+\title{OSADL Quality Policy\\\Large OSADL QP}
+
+\date{\vspace{-1cm}\today}
+
+\clearpage\maketitle
+\thispagestyle{empty}
+   
+
+\begin{center}
+\vspace{-.5cm}
+\begin{tabular}{p{4cm}p{10cm}}
+Organisation:     & Open Source Automation Development Lab \\ 
+Working Gruop:    & Safety Critical Linux Working Group \\ 
+Author:           & Nicholas Mc Guire \\[.5cm]
+
+Release:          & 0 \\
+Revision:         & 1 \\
+Revision Number:  & 0.1 \\
+Date:             & August 28 2014 \\
+Expires:          & Feb 27 2015 \\
+Ref:              & ISO 9001 Ed 4 2008 4.2.1.b \\
+Status:           & \textbf{unreviewed Draft} \\
+Format:           & \LaTeX \\
+Tracking:         & GIT \\
+QA:               & anual review \\
+License:          & Creative Commons\\
+\end{tabular}
+\end{center}
+
+\noindent
+\vspace{5.5cm}
+%
+\textline
+\begin{center}
+\begin{center}\textbf{OSADL QP}\\\end{center}
+\end{center}
+\textline
+
+\include{doc-ctrl}
+\end{titlepage}
+
+\pagestyle{bodypage}
+
+\include{OSADL_QP}
+
+\label{LastPage}~
+\end{document}

@@ -1,0 +1,21 @@
+2016-04-25 7h
+
+> faitech touch gpio investigation, gpio-ich
+> georg@tunix:~$ git clone linux-stable.git linux-gpio
+> georg@tunix:~/linux-gpio$ git checkout v4.2
+> georg@tunix:~/linux-gpio/drivers/gpio$ vi gpio-ich.c
+>
+> guess thats the gpio driver we need, because lspci showed a ICH chipset.
+> not enabled with 3.16 and 4.2 debian kernel by default, we'll also need
+> CONFIG_GPIO_SYSFS, which isnt enabled either. furthermore, i noticed
+> ACPI conflicts in dmesg, concerning GPIO and another module, LPC_ICH,
+> which is loaded, but unused. maybe we can/need to disable it.
+>
+> basic outl and inl are used, gpio base? acpi bar?
+> GPIO_ICH selects MFD_CORE and LPC_ICH
+> georg@tunix:~/linux-gpio/drivers/mfd$ vi lpc_ich.c
+> Multifunction device drivers
+> LPC bridge
+> .iTCO_version = 2, .gpio_version = ICH_V7_GPIO,
+> https://en.wikipedia.org/wiki/Low_Pin_Count
+> -2300 > ^ende

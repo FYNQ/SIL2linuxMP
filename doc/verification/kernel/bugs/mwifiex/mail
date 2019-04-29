@@ -1,0 +1,19 @@
+
+
+script: condition_with_no_effect.cocci
+./drivers/net/wireless/mwifiex/sta_cmdresp.c:895 
+        WARNING: condition with no effect (if branch == else)
+
+config: x86_64_defconfig + CONFIG_MWIFIEX =m
+
+file:
+ 0001-mwifiex-drop-condition-with-no-effect.patch
+
+mail: mwifiex:
+ --to="Amitkumar Karwar <akarwar@marvell.com>" --cc="Avinash Patil <patila@marvell.com>" --cc="Kalle Valo <kvalo@codeaurora.org>" --cc="linux-wireless@vger.kernel.org" --cc="netdev@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ July 8 2015
+
+findigns:
+ cleanup invalidated initial intent.

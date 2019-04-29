@@ -1,0 +1,27 @@
+
+script: check_HZ_dependent_ignore_1.cocci
+
+config: s390 defconfig + CONFIG_MARCH_Z10=y (implies CONFIG_CRASH_DUMP=y)
+
+file:
+ 0001-s390-sclp-pass-timeout-as-HZ-independent-value.patch
+ V2: V2_0001-s390-sclp-pass-timeout-as-HZ-independent-value.patch
+
+mail: s390/sclp: 
+ --to="Martin Schwidefsky <schwidefsky@de.ibm.com>" --cc="Heiko Carstens <heiko.carstens@de.ibm.com>" --cc="linux390@de.ibm.com" --cc="linux-s390@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 27 2015
+ V2 May 29 2015
+
+findigns:
+ can't compile s390 with kernel.org toolchain.
+ cc1: error: unrecognized command line option '-mtune=zEC12'
+ Resolution: May 29 Heiko Carstens -> kernel
+Just change processor type to "IBM System z10", or manually edit .config,
+and
+change CONFIG_MARCH_ZEC12 to be disabled and CONFIG_MARCH_Z10 instead to
+yes.
+The same applies to CONFIG_MARCH_ZEC12_TUNE.
+However we will accept the patch also without compile test.
+

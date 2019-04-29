@@ -1,0 +1,236 @@
+\section{Standard Hierarchy} 
+
+ As noted IEC 61508 is a type A standard - this classification puts it into
+relation to the many other functional safety standards. Before we go into an
+overview of domain standards let define the standard types. Note please, that
+the definitions here are our definitions, there do not seem to be general
+type A, B and C definitions available (or we just did not find them - if you
+can point us to a formal specification - let us know!).
+
+\begin{itemize}
+ \item Type A: generic standards - technically could be applied to (almost)
+       any domain.
+ \item Type B: domain standards - are tailored versions of generic standards
+       that take domain specifics (e.g. mass production, fail-safe operations,
+       etc) into account. An example of a type-B standard is IEC 62061 or 
+       ISO 13849 that cover machine tools. Type B standards generally provide 
+       requirements but no defined specific procedures - they may constraint
+       the broad catalogue of options from the generic safety standard though.
+ \item Type C: product sector standards - are further tailored with respect
+       to the specific topic of functional safety, but at the same time extended
+       with respect to including other relevant standards e.g. covering 
+       electric or mechanical safety issues. Example of such type C standards
+       would be DIN EN 13000 for mobile cranes or DIN EN 378 covering heatpumps
+       and refrigerating plant safety and environmental aspects.
+\end{itemize}
+
+ Even if the target standard is a product sector standard it is often very
+helpful to have IEC 61508 on your desk. The sector/product standards often
+do not give much insight in why some measure is being demanded and the
+context is often not as clearly visible as in generic standards (and
+notably IEC 61508 part 5 and 6 are helpful here). Further it is quite 
+common, especially for generic functionalities like a library or an 
+operating system, to target conformance to a generic standard that is then 
+re-used in the specific context by referencing the generic standard for the 
+safety arguments. Note though, that this is not always possible - e.g. IEC 
+61508 explicitly is not directly usable for medical devices conforming to 
+IEC 60601 (it can though be used to argue conformance to 62304 for complex 
+software in medical devices). Or may be economically not sensible as argued
+for EN 54 compliant systems \cite{VDS3166}.
+%andi: the citation one EN54 is missing -- that was alread the case in
+% 	introduction.tex ...
+
+ Working with a sector or product standard directly may be simpler as there
+is less need for interpretation and tailoring, on the other hand these
+constraints may limit re-use of components - the decision thus is more an
+economic issue than a safety related issue in case where a generic, sector
+and product standard would be available.
+
+\subsection{Domain Standards}
+
+ 61508 is a generic standard, as we will see this has some important
+implications notably on some requirements seemingly being vague or
+imprecise. 61508 was developed with the intent to have a common basis for
+the development of sector specific standards. If one were to focus on
+specific requirements from the very outset one would end up with a
+relatively high level of fragmentation both with respect to methodologies
+and processes as well as with respect to know-how growth. 61508 explicitly
+notes this role:
+
+\begin{verbatim} 
+   It is recognized that there is a great variety of 
+   applications using E/E/PE safety-related systems 
+   in a variety of application sectors and covering 
+   a wide range of complexity, hazard and risk poten-
+   tials. In any particular application, the required 
+   safety measures will be dependent on many factors 
+   specific to the application. This International 
+   Standard, by being generic, will enable such mea-
+   sures to be formulated in future product and appli-
+   cation sector international standards and in 
+   revisions of those that already exist.  
+\end{verbatim} 
+
+ Further it is noted that:
+
+\begin{verbatim}
+   This International Standard:
+   ...
+    * enables product and application sector inter-
+      national standards, dealing with E/E/PE safety-
+      related systems, to be developed; the development
+      of product and application sector international 
+      standards, within the framework of this standard, 
+      should lead to a high level of consistency (for 
+      example, of underlying principles, terminology 
+      etc.) both within application sectors and across 
+      application sectors; this will have both safety 
+      and economic benefits;
+\end{verbatim} [IEC 61508-1 Ed 2 Introduction] 
+
+ Some domain standards explicitly note that components developed and
+qualified according to IEC 61508 may be re-used in the context of the
+specific sector. In other cases particular issues, e.g. complex software
+development or communication may be delegated to IEC 61508 all together:
+
+\begin{verbatim}
+   Where digital data communication is used as a part
+   of a SRECS implementation it shall satisfy the 
+   relevant requirements of IEC 61508-2 in accordance 
+   with the SIL target(s) of the SRCF(s).
+\end{verbatim} [IEC 62061 6.6.1.7]
+
+\begin{verbatim}
+   The subsystem shall be realised by either selection 
+   (see 6.7.3) or design (see 6.7.4) in accordance with 
+   its safety requirements specification (see 6.6.2.1.7), 
+   taking into account all the requirements of 6.2. Sub-
+   system(s) incorporating complex components shall 
+   comply with IEC 61508-2 and IEC 61508-3 as appropriate 
+   for the required SIL.  
+\end{verbatim} [IEC 62061 6.7.2.1]
+
+ Direct application of IEC 61508 is of course permitted if there is no
+domain standard, and IEC 61508 itself states that if there is a domain
+standard this should be used, but some standards also explicitly permit
+referencing or re-using IEC 61508"
+
+ For generic components using IEC 61508 directly is also common, some
+standards will explicitly note this (e.g IEC 62061 6.7.3.2 \emph{Subsystems
+incorporating complex components shall comply with IEC 61508-2 and IEC
+61508-3 as appropriate for the required SIL.}) or one needs to argue it in
+the safety case concept/safety case. If the domain standard is a direct
+derivative of IEC 61508 this is generally doable and also is generally
+accepted. Employing IEC 61508 may also be suitable for specific problems
+even for domains that are non-compliant with IEC 61508 e.g. IEC 60601.
+
+ In case of the intent to use a generic component argument based on IEC
+61508 in the context of an existing domain or product standard it is
+advisable to consult with the certification authority and get a principle
+OK for such decisions.
+
+\subsection{61508 derived standards}
+
+\begin{figure}[ht]                                                              
+ \begin{center}
+ \includegraphics[scale=0.4]{share/images/standards_rel.png}
+ \caption{61508 derived standards relevant for SIL2LinuxMP}
+ \label{pict:rel-standard-picture}
+ \end{center}
+\end{figure}
+
+ Note that literature sometimes mentions IEC 60601 and even DO 178 as IEC
+61508 derived standards - we are not able to see such derivation even if it
+is commonly claimed. DO 178 dramatically pre-dates IEC 61508 Ed2 and IEC
+60601 has not only a totally different structure and approach, IEC 61508
+even explicitly notes the non-compliance (see IEC 61508-1 1.3).
+
+ The list of standards covered here is incomplete - but we are not going to
+cover any standards we do not actually have experience with - so the
+selection is based on our limitation not on any limitation of IEC 61508 or
+other domain standards. Consult the domain standard of interest to see if,
+and to what extent it is a derivative of IEC 61508.
+
+\subsubsection{EN 50126/8/9}
+\textbf{Domain:} Rail Signaling
+
+\subsubsection{EN 50159}
+\textbf{Domain:} (Rail) Communication
+
+\subsubsection{IEC 25119}
+\textbf{Domain:} Tractors agricultural and forestry machines
+
+\subsubsection{ISO 26262}
+\textbf{Domain:} Road vehicles -- Functional safety
+
+\begin{itemize}
+ \item mostly a 1:1 mapping of 61508 Ed 1 to Automotive industry with softeners
+       applied
+ \item batch production and its impact on the SLC
+ \item focus shifted somewhat from system to item
+ \item human factor as risk reduction (Controllability) - don't try to deduce the
+       SIL level of a human from ISO 26262... its not realistic.
+ \item SEooC concept and treatment
+ \item Integrity decomposition goes significantly beyond IEC 61508
+\end{itemize}
+
+IEC 61508 though is fully compliant (stricter) than ISO 26262
+
+\subsubsection{IEC 62061}
+\textbf{Domain:} Safety of machinery 
+
+\begin{verbatim}
+This standard is machine sector specific within the 
+framework of IEC 61508. It is intended to facilitate 
+the specification of the performance of safety-
+related electrical control systems in relation to
+the significant hazards (see 3.8 of ISO 12100-1) of 
+machines. 
+\end{verbatim} [IEC 62061 Introduction]
+
+\subsubsection{62304}
+\textbf{Domain:} Medical device software
+
+Largely a 1:1 mapping to 61508-3 with the inputs from 61508-1/2 somewhat
+  being dangling ends.
+
+
+\subsection{Relation to other generic standards}
+
+\subsubsection{12100}
+
+\subsubsection{60300}
+
+\subsubsection{method standards}
+
+\subsection{Relation to capability models}
+ 
+\subsubsection{CMMI/SPICE}
+
+ We are not sufficiently aquainted with CMMI and/or the SPICE process
+(reading books is not sufficient) so we will not give any interpretation of
+the relations of IEC 61508 Ed2 to CMMI or SPICE but we would like to list
+some of the obviously related extensions to these two capability models:
+
+\begin{itemize}
+ \item CMMI
+  \begin{itemize}
+   \item +SAFE a CMMI-DEV extension
+   \item FAA-iCMMI
+  \end{itemize}
+ \item SPICE
+  \begin{itemize}
+   \item ECSS-Q80-02 Safety extension to SPICE
+  \end{itemize}
+\end{itemize}
+
+ Further it should be noted that the Authors of \cite{FSidP} state that
+%andi: another missing citation
+rather than define a separate process set to cover safety, it would be
+required to integrate the respective processes of Safety Management and
+Technical Safety at all levels of the in-house process. Thus the suitability
+of these extensions is questioned. They may never the less be helpful when
+integrating safety aspects into established in-house procedures.
+
+\subsubsection{ISO 9001 and derived standards}
+ %andi: Missing section? Or should the section be removed?

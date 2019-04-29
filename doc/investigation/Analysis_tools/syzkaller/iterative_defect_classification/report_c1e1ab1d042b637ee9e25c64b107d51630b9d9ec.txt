@@ -1,0 +1,12 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=c1e1ab1d042b637ee9e25c64b107d51630b9d9ec
+Bug-fix commit:      https://patchwork.kernel.org/patch/10321005/
+
+Assessment: Too long name caused WARN when used in uevent, which has 'only' 2K Byte buffer.
+Defect-type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: There was no check of the length of a wiphy name. So this is a missing check, which corresponds to defect type 'Checking'
+
+Notes: This is closely related to bcaff554170b1e402c645b3d24be70770b2aa64a, where the 128 Byte length was reduced to 64.
+
+CWE-131: Incorrect Calculation of Buffer Size

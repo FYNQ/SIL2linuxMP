@@ -1,0 +1,40 @@
+\begin{landscape}
+\begin{longtable}[H]{|p{1cm}|p{1.5cm}|p{1.5cm}|p{3cm}|p{3cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+HazopID &Item &Guideword &Cause &Consequence &Indication &Question  \\
+\hline
+\hline
+0 &Take Sample &No & & & &SAC: Average sample is assumed to be available -$>$ See Technology agnostic analysis HAZOPIDs 0-7  \\
+\hline
+1 &Take Sample &More & & & &Not applicable.  \\
+\hline
+2 &Take Sample &Less & & & &Not applicable  \\
+\hline
+3 &Take Sample &As well as & & & &Not applicable  \\
+\hline
+4 &Take Sample &Part of & & & &Not applicable  \\
+\hline
+5 &Take Sample &Other than & & & &Not applicable  \\
+\hline
+6 &Take Sample &Early/Late & & & &Not applicable  \\
+\hline
+7 &Take Sample &Before/After & & & &Not applicable.  \\
+\hline
+8 &Put 5.5ml in clean bottle &No &Pump or Piping failed &no sample -$>$ no measurement possible &level sensor would not trigger; state machine makes no progress &  \\
+\hline
+9 &Put 5.5ml in clean bottle &More &1.) Level sensor broken (triggers too late); 2.) Pump does not stop &Wrong Reading &1.) Sanity checks on Nr. steps of Pump motor 2.) Level Sensor (indication only available after buffer dosage) 1+2.) diluting of sample would result in PH value no longer being stabilized -$>$ trending of PH-Values &  \\
+\hline
+10 &Put 5.5ml in clean bottle &Less &1.) Level sensor broken (triggers too early); 2.) Pump does stops too early 3.) Pump delivers below rating &Wrong Reading &Level Sensor and monitoring of step count of Pump Montor &Note: inhibition is seen as unrealistic as this would require multiple faults.  \\
+\hline
+11 &Put 5.5ml in clean bottle &As well as & & & &Same as Technology agnostic HAZOP ID 11.  \\
+\hline
+12 &Put 5.5ml in clean bottle &Part of & & & &Same as Technology agnostic HAZOP ID 10.  \\
+\hline
+13 &Put 5.5ml in clean bottle &Other than &Incorrect piping; Incorrect Valve Setting; Incorrect Refill &incorrect reading, including underreading (CRITICAL) &trending over measurements; &SAC: calibration against all possible contents needed (done after each refill of substances).  \\
+\hline
+14 &Put 5.5ml in clean bottle &Early/Late &EARLY: no longer applicable in automated system LATE: Sample left in the sun and UV and/or heat kills bacteria. &Under/Overreading &Same as Technology agnositc HAZOP ID 6 AND Trending over MFU; Piping volume between  inlet and measurement chamber needs to be pumped to waste before taking sample &SAC: Activly empty and clean sample tube after each measurement.  \\
+\hline
+15 &Put 5.5ml in clean bottle &Before/After &Before: not applicable (in the automated version, this is the first step) After: process out of order &stirring / heating /... happens before taking 5.5ml and measure much to low enzymatic reaction &After: level sensor and step count of pump are &NOTE: level sensor now also helps to assure order of process; its is not realistic to achieve 5.5ml with substrate and buffer only. If such a high over-dosage of substrate and/or buffer happens, it would be noticed as the coliminder would run out of either one too often.  \\
+\hline
+\end{longtable}
+\end{landscape}

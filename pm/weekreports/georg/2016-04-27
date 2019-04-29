@@ -1,0 +1,1113 @@
+2016-04-27 8h
+
+Wed Apr 27 13:05:53 CEST 2016
+
+sil: merging pending pull requests
+mail nico: changes are in doc/other/2016-02-25_EWC/ only
+
+georg@tunix:~/projects.osadl.org/vwm-gpio$ date
+Wed Apr 27 15:28:19 CEST 2016
+georg@tunix:~/projects.osadl.org/vwm-gpio$ "
+> setting all BIOS DIO1 GPIO from Input to Output Low,
+
+root@quebec:~# uname -a
+Linux quebec 4.2.1-gpio+ #2 SMP Wed Apr 27 00:20:38 CEST 2016 x86_64 GNU/Linux
+root@quebec:~#
+root@quebec:~# cat /proc/cmdline
+BOOT_IMAGE=/boot/vmlinuz-4.2.1-gpio+ root=UUID=cf513b50-2df6-4ce6-a0fb-8c02aa64c6e0 ro initrd=/install/initrd.gz noquiet nosplash loglevel=9 acpi_enforce_resources=lax
+root@quebec:~#
+root@quebec:~# cat /sys/kernel/debug/gpio
+GPIOs 462-511, platform/gpio_ich.1.auto, gpio_ich:
+root@quebec:~#
+root@quebec:~# for i in $(seq 462 511); do echo $i >/sys/class/gpio/export; done
+     20 -su: echo: write error: No such device
+
+[  102.395529] gpio-473 (?): gpiod_request: status -19
+[  102.395653] export_store: status -19
+
+473 478 480 482 484 485 491 492 493 494 502 503 504 505 506 507 508 509 510 511
+strange, last 10 pin 502-511 not available
+in total, 30 of 50 can be exported
+
+root@quebec:~# cat /sys/kernel/debug/gpio
+GPIOs 462-511, platform/gpio_ich.1.auto, gpio_ich:
+ gpio-462 (sysfs               ) in  hi    
+ gpio-463 (sysfs               ) in  hi    
+ gpio-464 (sysfs               ) in  hi    
+ gpio-465 (sysfs               ) in  hi    
+ gpio-466 (sysfs               ) in  hi    
+ gpio-467 (sysfs               ) in  hi    
+ gpio-468 (sysfs               ) in  hi    
+ gpio-469 (sysfs               ) out hi    
+ gpio-470 (sysfs               ) in  hi    
+ gpio-471 (sysfs               ) in  hi    
+ gpio-472 (sysfs               ) in  hi    
+ gpio-474 (sysfs               ) in  hi    
+ gpio-475 (sysfs               ) in  hi    
+ gpio-476 (sysfs               ) in  lo    
+ gpio-477 (sysfs               ) in  hi    
+ gpio-479 (sysfs               ) out lo    
+ gpio-481 (sysfs               ) in  hi    
+ gpio-483 (sysfs               ) in  hi    
+ gpio-486 (sysfs               ) out lo    
+ gpio-487 (sysfs               ) out hi    
+ gpio-488 (sysfs               ) out lo    
+ gpio-489 (sysfs               ) out hi    
+ gpio-490 (sysfs               ) out lo    
+ gpio-495 (sysfs               ) out lo    
+ gpio-496 (sysfs               ) out hi    
+ gpio-497 (sysfs               ) out lo    
+ gpio-498 (sysfs               ) in  hi    
+ gpio-499 (sysfs               ) in  lo    
+ gpio-500 (sysfs               ) in  hi    
+ gpio-501 (sysfs               ) out hi    
+root@quebec:~# 
+
+georg@tunix:/tmp$ diff -u g[23] ## still no gpio changes...
+
+also, why cant i export all of them with acpi=lax?
+
+static int ichx_gpio_request(struct gpio_chip *chip, unsigned nr)
+#define ENXIO            6      /* No such device or address */
+#define ENODEV          19      /* No such device */
+
+static int ichx_read_bit(int reg, unsigned nr)
+        data = ICHX_READ(ichx_priv.desc->regs[reg][reg_nr],
+
+root@quebec:/sys/class/gpio# for i in $(seq 462 511); do test -d gpio$i || continue; (echo $i; cd gpio$i; cat direction active_low value) | paste -s; done
+462	in	0	1
+463	in	0	1
+464	in	0	1
+465	in	0	1
+466	in	0	1
+467	in	0	1
+468	in	0	1
+469	out	0	1
+470	in	0	1
+471	in	0	1
+472	in	0	1
+474	in	0	1
+475	in	0	1
+476	in	0	0
+477	in	0	1
+479	out	0	0
+481	in	0	1
+483	in	0	1
+486	out	0	0
+487	out	0	1
+488	out	0	0
+489	out	0	1
+490	out	0	0
+495	out	0	0
+496	out	0	1
+497	out	0	0
+498	in	0	1
+499	in	0	0
+500	in	0	1
+501	out	0	1
+root@quebec:/sys/class/gpio# 
+
+
+another strange new problem: just wanted to reboot the board, looks like it freezed.
+reboot command didnt return, was able to CTRL-C it?
+
+root@quebec:~# strace -f reboot
+execve("/sbin/reboot", ["reboot"], [/* 14 vars */]) = 0
+brk(0)                                  = 0x55f6c7932000
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e2000
+access("/etc/ld.so.preload", R_OK)      = -1 ENOENT (No such file or directory)
+open("/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=99256, ...}) = 0
+mmap(NULL, 99256, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7f07864c9000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\20o\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0755, st_size=137440, ...}) = 0
+mmap(NULL, 2213008, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f07860a7000
+mprotect(0x7f07860bf000, 2093056, PROT_NONE) = 0
+mmap(0x7f07862be000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x17000) = 0x7f07862be000
+mmap(0x7f07862c0000, 13456, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7f07862c0000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0P\34\2\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0755, st_size=1738176, ...}) = 0
+mmap(NULL, 3844640, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f0785cfc000
+mprotect(0x7f0785e9e000, 2093056, PROT_NONE) = 0
+mmap(0x7f078609d000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1a1000) = 0x7f078609d000
+mmap(0x7f07860a3000, 14880, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7f07860a3000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libselinux.so.1", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\20c\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=142728, ...}) = 0
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864c8000
+mmap(NULL, 2246896, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f0785ad7000
+mprotect(0x7f0785af8000, 2097152, PROT_NONE) = 0
+mmap(0x7f0785cf8000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x21000) = 0x7f0785cf8000
+mmap(0x7f0785cfa000, 6384, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7f0785cfa000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/liblzma.so.5", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0P(\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=141752, ...}) = 0
+mmap(NULL, 2236936, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f07858b4000
+mprotect(0x7f07858d6000, 2093056, PROT_NONE) = 0
+mmap(0x7f0785ad5000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x21000) = 0x7f0785ad5000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libgcrypt.so.20", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\216\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=924096, ...}) = 0
+mmap(NULL, 3020448, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f07855d2000
+mprotect(0x7f07856aa000, 2097152, PROT_NONE) = 0
+mmap(0x7f07858aa000, 40960, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0xd8000) = 0x7f07858aa000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libpcre.so.3", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\20\27\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=448440, ...}) = 0
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864c7000
+mmap(NULL, 2543976, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f0785364000
+mprotect(0x7f07853d0000, 2097152, PROT_NONE) = 0
+mmap(0x7f07855d0000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x6c000) = 0x7f07855d0000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\320\16\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=14664, ...}) = 0
+mmap(NULL, 2109712, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f0785160000
+mprotect(0x7f0785163000, 2093056, PROT_NONE) = 0
+mmap(0x7f0785362000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x2000) = 0x7f0785362000
+close(3)                                = 0
+access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+open("/lib/x86_64-linux-gnu/libgpg-error.so.0", O_RDONLY|O_CLOEXEC) = 3
+read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0@'\0\0\0\0\0\0"..., 832) = 832
+fstat(3, {st_mode=S_IFREG|0644, st_size=72136, ...}) = 0
+mmap(NULL, 2167376, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f0784f4e000
+mprotect(0x7f0784f5f000, 2093056, PROT_NONE) = 0
+mmap(0x7f078515e000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x10000) = 0x7f078515e000
+close(3)                                = 0
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864c6000
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864c5000
+mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864c3000
+arch_prctl(ARCH_SET_FS, 0x7f07864c3840) = 0
+mprotect(0x7f078609d000, 16384, PROT_READ) = 0
+mprotect(0x7f078515e000, 4096, PROT_READ) = 0
+mprotect(0x7f0785362000, 4096, PROT_READ) = 0
+mprotect(0x7f07862be000, 4096, PROT_READ) = 0
+mprotect(0x7f07855d0000, 4096, PROT_READ) = 0
+mprotect(0x7f07858aa000, 4096, PROT_READ) = 0
+mprotect(0x7f0785ad5000, 4096, PROT_READ) = 0
+mprotect(0x7f0785cf8000, 4096, PROT_READ) = 0
+mprotect(0x55f6c6eaf000, 20480, PROT_READ) = 0
+mprotect(0x7f07864e4000, 4096, PROT_READ) = 0
+munmap(0x7f07864c9000, 99256)           = 0
+set_tid_address(0x7f07864c3b10)         = 2066
+set_robust_list(0x7f07864c3b20, 24)     = 0
+rt_sigaction(SIGRTMIN, {0x7f07860ad9f0, [], SA_RESTORER|SA_SIGINFO, 0x7f07860b68d0}, NULL, 8) = 0
+rt_sigaction(SIGRT_1, {0x7f07860ada80, [], SA_RESTORER|SA_RESTART|SA_SIGINFO, 0x7f07860b68d0}, NULL, 8) = 0
+rt_sigprocmask(SIG_UNBLOCK, [RTMIN RT_1], NULL, 8) = 0
+getrlimit(RLIMIT_STACK, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+brk(0)                                  = 0x55f6c7932000
+brk(0x55f6c7953000)                     = 0x55f6c7953000
+statfs("/sys/fs/selinux", 0x7ffc742491d0) = -1 ENOENT (No such file or directory)
+statfs("/selinux", 0x7ffc742491d0)      = -1 ENOENT (No such file or directory)
+open("/proc/filesystems", O_RDONLY)     = 3
+fstat(3, {st_mode=S_IFREG|0444, st_size=0, ...}) = 0
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e1000
+read(3, "nodev\tsysfs\nnodev\trootfs\nnodev\tr"..., 1024) = 352
+read(3, "", 1024)                       = 0
+close(3)                                = 0
+munmap(0x7f07864e1000, 4096)            = 0
+open("/usr/lib/locale/locale-archive", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0644, st_size=1607712, ...}) = 0
+mmap(NULL, 1607712, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7f078633a000
+close(3)                                = 0
+access("/proc/vz", F_OK)                = -1 ENOENT (No such file or directory)
+open("/run/systemd/container", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+open("/proc/cmdline", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0444, st_size=0, ...}) = 0
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e1000
+read(3, "BOOT_IMAGE=/boot/vmlinuz-4.2.1-g"..., 1024) = 168
+close(3)                                = 0
+munmap(0x7f07864e1000, 4096)            = 0
+ioctl(1, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+open("/sys/kernel/kexec_loaded", O_RDONLY|O_CLOEXEC) = 3
+fstat(3, {st_mode=S_IFREG|0444, st_size=4096, ...}) = 0
+mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e1000
+read(3, "0\n", 4096)                    = 2
+close(3)                                = 0
+munmap(0x7f07864e1000, 4096)            = 0
+access("/var/run/utmpx", F_OK)          = -1 ENOENT (No such file or directory)
+open("/var/run/utmp", O_RDONLY|O_CLOEXEC) = 3
+lseek(3, 0, SEEK_SET)                   = 0
+alarm(0)                                = 0
+rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], 0}, 8) = 0
+alarm(10)                               = 0
+fcntl(3, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+read(3, "\2\0\0\0\0\0\0\0~\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+read(3, "\1\0\0\0005\0\0\0~\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+fcntl(3, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+alarm(0)                                = 10
+rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+close(3)                                = 0
+unlink("/run/systemd/reboot-param")     = -1 ENOENT (No such file or directory)
+stat("/proc/1/root", {st_mode=S_IFDIR|0755, st_size=4096, ...}) = 0
+stat("/", {st_mode=S_IFDIR|0755, st_size=4096, ...}) = 0
+stat("/proc/1/root", {st_mode=S_IFDIR|0755, st_size=4096, ...}) = 0
+stat("/", {st_mode=S_IFDIR|0755, st_size=4096, ...}) = 0
+lstat("/run/systemd/system/", {st_mode=S_IFDIR|0755, st_size=120, ...}) = 0
+geteuid()                               = 0
+socket(PF_LOCAL, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 3
+setsockopt(3, SOL_SOCKET, SO_PASSCRED, [1], 4) = 0
+setsockopt(3, SOL_SOCKET, 0x22 /* SO_??? */, [0], 4) = 0
+getsockopt(3, SOL_SOCKET, SO_RCVBUF, [212992], [4]) = 0
+setsockopt(3, SOL_SOCKET, 0x21 /* SO_??? */, [8388608], 4) = 0
+getsockopt(3, SOL_SOCKET, SO_SNDBUF, [212992], [4]) = 0
+setsockopt(3, SOL_SOCKET, 0x20 /* SO_??? */, [8388608], 4) = 0
+connect(3, {sa_family=AF_LOCAL, sun_path="/run/systemd/private"}, 22) = 0
+getsockopt(3, SOL_SOCKET, SO_PEERCRED, {pid=1, uid=0, gid=0}, [12]) = 0
+fstat(3, {st_mode=S_IFSOCK|0777, st_size=0, ...}) = 0
+getsockopt(3, SOL_SOCKET, SO_ACCEPTCONN, [0], [4]) = 0
+getsockname(3, {sa_family=AF_LOCAL, sun_path=@"00061"}, [8]) = 0
+geteuid()                               = 0
+sendmsg(3, {msg_name(0)=NULL, msg_iov(3)=[{"\0AUTH EXTERNAL ", 15}, {"30", 2}, {"\r\nNEGOTIATE_UNIX_FD\r\nBEGIN\r\n", 28}], msg_controllen=0, msg_flags=0}, MSG_DONTWAIT|MSG_NOSIGNAL) = 45
+getsockopt(3, SOL_SOCKET, SO_PEERCRED, {pid=1, uid=0, gid=0}, [12]) = 0
+geteuid()                               = 0
+geteuid()                               = 0
+ioctl(0, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+clone(child_stack=0, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f07864c3b10) = 2067
+Process 2067 attached
+[pid  2066] gettid( <unfinished ...>
+[pid  2067] set_robust_list(0x7f07864c3b20, 24 <unfinished ...>
+[pid  2066] <... gettid resumed> )      = 2066
+[pid  2067] <... set_robust_list resumed> ) = 0
+[pid  2066] open("/dev/urandom", O_RDONLY|O_NOCTTY|O_CLOEXEC <unfinished ...>
+[pid  2067] prctl(PR_SET_PDEATHSIG, 15 <unfinished ...>
+[pid  2066] <... open resumed> )        = 4
+[pid  2067] <... prctl resumed> )       = 0
+[pid  2066] read(4,  <unfinished ...>
+[pid  2067] getppid( <unfinished ...>
+[pid  2066] <... read resumed> "yI\354\260\260\2v\360%\177F\246\231\323\244\223", 16) = 16
+[pid  2067] <... getppid resumed> )     = 2066
+[pid  2066] close(4 <unfinished ...>
+[pid  2067] openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_NONBLOCK|O_DIRECTORY|O_CLOEXEC <unfinished ...>
+[pid  2066] <... close resumed> )       = 0
+[pid  2067] <... openat resumed> )      = 4
+[pid  2066] recvmsg(3,  <unfinished ...>
+[pid  2067] getdents(4,  <unfinished ...>
+[pid  2066] <... recvmsg resumed> 0x7ffc74247b60, MSG_DONTWAIT|MSG_NOSIGNAL|MSG_CMSG_CLOEXEC) = -1 EAGAIN (Resource temporarily unavailable)
+[pid  2067] <... getdents resumed> /* 7 entries */, 32768) = 168
+[pid  2066] ppoll([{fd=3, events=POLLIN}], 1, {24, 996434000}, NULL, 8 <unfinished ...>
+[pid  2067] close(3)                    = 0
+[pid  2067] getdents(4, /* 0 entries */, 32768) = 0
+[pid  2067] close(4)                    = 0
+[pid  2067] ioctl(1, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+[pid  2067] ioctl(2, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+[pid  2067] execve("/bin/systemd-tty-ask-password-agent", ["/bin/systemd-tty-ask-password-ag"..., "--watch"], [/* 14 vars */]) = 0
+[pid  2067] brk(0)                      = 0x55cad096b000
+[pid  2067] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf420000
+[pid  2067] access("/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] fstat(3, {st_mode=S_IFREG|0644, st_size=99256, ...}) = 0
+[pid  2067] mmap(NULL, 99256, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7fb3cf407000
+[pid  2067] close(3)                    = 0
+[pid  2067] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/lib/x86_64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\20o\0\0\0\0\0\0"..., 832) = 832
+[pid  2067] fstat(3, {st_mode=S_IFREG|0755, st_size=137440, ...}) = 0
+[pid  2067] mmap(NULL, 2213008, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7fb3cefe5000
+[pid  2067] mprotect(0x7fb3ceffd000, 2093056, PROT_NONE) = 0
+[pid  2067] mmap(0x7fb3cf1fc000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x17000) = 0x7fb3cf1fc000
+[pid  2067] mmap(0x7fb3cf1fe000, 13456, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf1fe000
+[pid  2067] close(3)                    = 0
+[pid  2067] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0P\34\2\0\0\0\0\0"..., 832) = 832
+[pid  2067] fstat(3, {st_mode=S_IFREG|0755, st_size=1738176, ...}) = 0
+[pid  2067] mmap(NULL, 3844640, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7fb3cec3a000
+[pid  2067] mprotect(0x7fb3ceddc000, 2093056, PROT_NONE) = 0
+[pid  2067] mmap(0x7fb3cefdb000, 24576, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x1a1000) = 0x7fb3cefdb000
+[pid  2067] mmap(0x7fb3cefe1000, 14880, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7fb3cefe1000
+[pid  2067] close(3)                    = 0
+[pid  2067] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/lib/x86_64-linux-gnu/libselinux.so.1", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\20c\0\0\0\0\0\0"..., 832) = 832
+[pid  2067] fstat(3, {st_mode=S_IFREG|0644, st_size=142728, ...}) = 0
+[pid  2067] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf406000
+[pid  2067] mmap(NULL, 2246896, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7fb3cea15000
+[pid  2067] mprotect(0x7fb3cea36000, 2097152, PROT_NONE) = 0
+[pid  2067] mmap(0x7fb3cec36000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x21000) = 0x7fb3cec36000
+[pid  2067] mmap(0x7fb3cec38000, 6384, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7fb3cec38000
+[pid  2067] close(3)                    = 0
+[pid  2067] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/lib/x86_64-linux-gnu/libpcre.so.3", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\20\27\0\0\0\0\0\0"..., 832) = 832
+[pid  2067] fstat(3, {st_mode=S_IFREG|0644, st_size=448440, ...}) = 0
+[pid  2067] mmap(NULL, 2543976, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7fb3ce7a7000
+[pid  2067] mprotect(0x7fb3ce813000, 2097152, PROT_NONE) = 0
+[pid  2067] mmap(0x7fb3cea13000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x6c000) = 0x7fb3cea13000
+[pid  2067] close(3)                    = 0
+[pid  2067] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/lib/x86_64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\320\16\0\0\0\0\0\0"..., 832) = 832
+[pid  2067] fstat(3, {st_mode=S_IFREG|0644, st_size=14664, ...}) = 0
+[pid  2067] mmap(NULL, 2109712, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7fb3ce5a3000
+[pid  2067] mprotect(0x7fb3ce5a6000, 2093056, PROT_NONE) = 0
+[pid  2067] mmap(0x7fb3ce7a5000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x2000) = 0x7fb3ce7a5000
+[pid  2067] close(3)                    = 0
+[pid  2067] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf405000
+[pid  2067] mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf403000
+[pid  2067] arch_prctl(ARCH_SET_FS, 0x7fb3cf403800) = 0
+[pid  2067] mprotect(0x7fb3cefdb000, 16384, PROT_READ) = 0
+[pid  2067] mprotect(0x7fb3ce7a5000, 4096, PROT_READ) = 0
+[pid  2067] mprotect(0x7fb3cf1fc000, 4096, PROT_READ) = 0
+[pid  2067] mprotect(0x7fb3cea13000, 4096, PROT_READ) = 0
+[pid  2067] mprotect(0x7fb3cec36000, 4096, PROT_READ) = 0
+[pid  2067] mprotect(0x55cacf2c4000, 4096, PROT_READ) = 0
+[pid  2067] mprotect(0x7fb3cf422000, 4096, PROT_READ) = 0
+[pid  2067] munmap(0x7fb3cf407000, 99256) = 0
+[pid  2067] set_tid_address(0x7fb3cf403ad0) = 2067
+[pid  2067] set_robust_list(0x7fb3cf403ae0, 24) = 0
+[pid  2067] rt_sigaction(SIGRTMIN, {0x7fb3cefeb9f0, [], SA_RESTORER|SA_SIGINFO, 0x7fb3ceff48d0}, NULL, 8) = 0
+[pid  2067] rt_sigaction(SIGRT_1, {0x7fb3cefeba80, [], SA_RESTORER|SA_RESTART|SA_SIGINFO, 0x7fb3ceff48d0}, NULL, 8) = 0
+[pid  2067] rt_sigprocmask(SIG_UNBLOCK, [RTMIN RT_1], NULL, 8) = 0
+[pid  2067] getrlimit(RLIMIT_STACK, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+[pid  2067] statfs("/sys/fs/selinux", 0x7ffff1dde530) = -1 ENOENT (No such file or directory)
+[pid  2067] statfs("/selinux", 0x7ffff1dde530) = -1 ENOENT (No such file or directory)
+[pid  2067] brk(0)                      = 0x55cad096b000
+[pid  2067] brk(0x55cad098c000)         = 0x55cad098c000
+[pid  2067] open("/proc/filesystems", O_RDONLY) = 3
+[pid  2067] fstat(3, {st_mode=S_IFREG|0444, st_size=0, ...}) = 0
+[pid  2067] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf41f000
+[pid  2067] read(3, "nodev\tsysfs\nnodev\trootfs\nnodev\tr"..., 1024) = 352
+[pid  2067] read(3, "", 1024)           = 0
+[pid  2067] close(3)                    = 0
+[pid  2067] munmap(0x7fb3cf41f000, 4096) = 0
+[pid  2067] access("/proc/vz", F_OK)    = -1 ENOENT (No such file or directory)
+[pid  2067] open("/run/systemd/container", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+[pid  2067] open("/proc/cmdline", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] fstat(3, {st_mode=S_IFREG|0444, st_size=0, ...}) = 0
+[pid  2067] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf41f000
+[pid  2067] read(3, "BOOT_IMAGE=/boot/vmlinuz-4.2.1-g"..., 1024) = 168
+[pid  2067] close(3)                    = 0
+[pid  2067] munmap(0x7fb3cf41f000, 4096) = 0
+[pid  2067] ioctl(2, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+[pid  2067] umask(022)                  = 022
+[pid  2067] open("/proc/self/stat", O_RDONLY|O_CLOEXEC) = 3
+[pid  2067] fstat(3, {st_mode=S_IFREG|0444, st_size=0, ...}) = 0
+[pid  2067] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7fb3cf41f000
+[pid  2067] read(3, "2067 (systemd-tty-ask) R 2066 20"..., 1024) = 344
+[pid  2067] close(3)                    = 0
+[pid  2067] munmap(0x7fb3cf41f000, 4096) = 0
+[pid  2067] stat("/run/systemd/ask-password-block", {st_mode=S_IFDIR|0700, st_size=60, ...}) = 0
+[pid  2067] mknod("/run/systemd/ask-password-block/136:0", S_IFIFO|0600) = -1 EEXIST (File exists)
+[pid  2067] open("/run/systemd/ask-password-block/136:0", O_RDONLY|O_NOCTTY|O_NONBLOCK|O_CLOEXEC) = 3
+[pid  2067] stat("/run/systemd", {st_mode=S_IFDIR|0755, st_size=420, ...}) = 0
+[pid  2067] access("/sys/fs/smackfs/", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2067] mkdir("/run/systemd/ask-password", 0755) = -1 EEXIST (File exists)
+[pid  2067] inotify_init1(O_CLOEXEC)    = 4
+[pid  2067] inotify_add_watch(4, "/run/systemd/ask-password", IN_CLOSE_WRITE|IN_MOVED_TO) = 1
+[pid  2067] rt_sigprocmask(SIG_SETMASK, [INT TERM], NULL, 8) = 0
+[pid  2067] signalfd4(-1, [INT TERM], 8, O_NONBLOCK|O_CLOEXEC) = 5
+[pid  2067] openat(AT_FDCWD, "/run/systemd/ask-password", O_RDONLY|O_NONBLOCK|O_DIRECTORY|O_CLOEXEC) = 6
+[pid  2067] getdents(6, /* 2 entries */, 32768) = 48
+[pid  2067] getdents(6, /* 0 entries */, 32768) = 0
+[pid  2067] close(6)                    = 0
+[pid  2067] poll([{fd=4, events=POLLIN}, {fd=5, events=POLLIN}], 2, 4294967295 <unfinished ...>
+[pid  2066] <... ppoll resumed> )       = 0 (Timeout)
+[pid  2066] open("/usr/share/locale/locale.alias", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=2492, ...}) = 0
+[pid  2066] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e1000
+[pid  2066] read(4, "# Locale name alias data base.\n#"..., 4096) = 2492
+[pid  2066] read(4, "", 4096)           = 0
+[pid  2066] close(4)                    = 0
+[pid  2066] munmap(0x7f07864e1000, 4096) = 0
+[pid  2066] open("/usr/share/locale/en_US/LC_MESSAGES/libc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+[pid  2066] open("/usr/share/locale/en/LC_MESSAGES/libc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+[pid  2066] writev(2, [{"Failed to start reboot.target: C"..., 51}, {"\n", 1}], 2Failed to start reboot.target: Connection timed out
+) = 52
+[pid  2066] open("/run/initctl", O_WRONLY|O_NOCTTY|O_NONBLOCK|O_CLOEXEC) = 4
+[pid  2066] write(4, "i\31\t\3\1\0\0\0006\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+[pid  2066] close(4)                    = 0
+[pid  2066] uname({sys="Linux", node="quebec", ...}) = 0
+[pid  2066] ioctl(0, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+[pid  2066] fstat(0, {st_mode=S_IFCHR|0600, st_rdev=makedev(136, 0), ...}) = 0
+[pid  2066] socket(PF_LOCAL, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 4
+[pid  2066] connect(4, {sa_family=AF_LOCAL, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+[pid  2066] close(4)                    = 0
+[pid  2066] socket(PF_LOCAL, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 4
+[pid  2066] connect(4, {sa_family=AF_LOCAL, sun_path="/var/run/nscd/socket"}, 110) = -1 ENOENT (No such file or directory)
+[pid  2066] close(4)                    = 0
+[pid  2066] open("/etc/nsswitch.conf", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=540, ...}) = 0
+[pid  2066] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e1000
+[pid  2066] read(4, "# /etc/nsswitch.conf\n#\n# Example"..., 4096) = 540
+[pid  2066] read(4, "", 4096)           = 0
+[pid  2066] close(4)                    = 0
+[pid  2066] munmap(0x7f07864e1000, 4096) = 0
+[pid  2066] open("/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=99256, ...}) = 0
+[pid  2066] mmap(NULL, 99256, PROT_READ, MAP_PRIVATE, 4, 0) = 0x7f07864c9000
+[pid  2066] close(4)                    = 0
+[pid  2066] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2066] open("/lib/x86_64-linux-gnu/libnss_compat.so.2", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\260\23\0\0\0\0\0\0"..., 832) = 832
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=31632, ...}) = 0
+[pid  2066] mmap(NULL, 2126976, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 4, 0) = 0x7f0784d46000
+[pid  2066] mprotect(0x7f0784d4d000, 2093056, PROT_NONE) = 0
+[pid  2066] mmap(0x7f0784f4c000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 4, 0x6000) = 0x7f0784f4c000
+[pid  2066] close(4)                    = 0
+[pid  2066] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2066] open("/lib/x86_64-linux-gnu/libnsl.so.1", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0`A\0\0\0\0\0\0"..., 832) = 832
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=89104, ...}) = 0
+[pid  2066] mmap(NULL, 2194072, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 4, 0) = 0x7f0784b2e000
+[pid  2066] mprotect(0x7f0784b43000, 2093056, PROT_NONE) = 0
+[pid  2066] mmap(0x7f0784d42000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 4, 0x14000) = 0x7f0784d42000
+[pid  2066] mmap(0x7f0784d44000, 6808, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x7f0784d44000
+[pid  2066] close(4)                    = 0
+[pid  2066] mprotect(0x7f0784d42000, 4096, PROT_READ) = 0
+[pid  2066] mprotect(0x7f0784f4c000, 4096, PROT_READ) = 0
+[pid  2066] munmap(0x7f07864c9000, 99256) = 0
+[pid  2066] open("/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=99256, ...}) = 0
+[pid  2066] mmap(NULL, 99256, PROT_READ, MAP_PRIVATE, 4, 0) = 0x7f07864c9000
+[pid  2066] close(4)                    = 0
+[pid  2066] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2066] open("/lib/x86_64-linux-gnu/libnss_nis.so.2", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\240!\0\0\0\0\0\0"..., 832) = 832
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=43592, ...}) = 0
+[pid  2066] mmap(NULL, 2139560, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 4, 0) = 0x7f0784923000
+[pid  2066] mprotect(0x7f078492d000, 2093056, PROT_NONE) = 0
+[pid  2066] mmap(0x7f0784b2c000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 4, 0x9000) = 0x7f0784b2c000
+[pid  2066] close(4)                    = 0
+[pid  2066] access("/etc/ld.so.nohwcap", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2066] open("/lib/x86_64-linux-gnu/libnss_files.so.2", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\240\"\0\0\0\0\0\0"..., 832) = 832
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=47712, ...}) = 0
+[pid  2066] mmap(NULL, 2144392, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_DENYWRITE, 4, 0) = 0x7f0784717000
+[pid  2066] mprotect(0x7f0784722000, 2093056, PROT_NONE) = 0
+[pid  2066] mmap(0x7f0784921000, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 4, 0xa000) = 0x7f0784921000
+[pid  2066] close(4)                    = 0
+[pid  2066] mprotect(0x7f0784921000, 4096, PROT_READ) = 0
+[pid  2066] mprotect(0x7f0784b2c000, 4096, PROT_READ) = 0
+[pid  2066] munmap(0x7f07864c9000, 99256) = 0
+[pid  2066] open("/etc/passwd", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] lseek(4, 0, SEEK_CUR)       = 0
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=2238, ...}) = 0
+[pid  2066] mmap(NULL, 2238, PROT_READ, MAP_SHARED, 4, 0) = 0x7f07864e1000
+[pid  2066] lseek(4, 2238, SEEK_SET)    = 2238
+[pid  2066] munmap(0x7f07864e1000, 2238) = 0
+[pid  2066] close(4)                    = 0
+[pid  2066] ioctl(0, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+[pid  2066] fstat(0, {st_mode=S_IFCHR|0600, st_rdev=makedev(136, 0), ...}) = 0
+[pid  2066] readlink("/proc/self/fd/0", "/dev/pts/0", 4095) = 10
+[pid  2066] stat("/dev/pts/0", {st_mode=S_IFCHR|0600, st_rdev=makedev(136, 0), ...}) = 0
+[pid  2066] open("/etc/localtime", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=2211, ...}) = 0
+[pid  2066] fstat(4, {st_mode=S_IFREG|0644, st_size=2211, ...}) = 0
+[pid  2066] mmap(NULL, 4096, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f07864e1000
+[pid  2066] read(4, "TZif2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\6\0\0\0\6\0\0\0\0"..., 4096) = 2211
+[pid  2066] lseek(4, -1410, SEEK_CUR)   = 801
+[pid  2066] read(4, "TZif2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\7\0\0\0\7\0\0\0\0"..., 4096) = 1410
+[pid  2066] close(4)                    = 0
+[pid  2066] munmap(0x7f07864e1000, 4096) = 0
+[pid  2066] access("/var/run/utmpx", F_OK) = -1 ENOENT (No such file or directory)
+[pid  2066] open("/var/run/utmp", O_RDONLY|O_CLOEXEC) = 4
+[pid  2066] lseek(4, 0, SEEK_SET)       = 0
+[pid  2066] alarm(0)                    = 0
+[pid  2066] rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, 8) = 0
+[pid  2066] alarm(10)                   = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] read(4, "\2\0\0\0\0\0\0\0~\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+[pid  2066] fcntl(4, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] alarm(0)                    = 10
+[pid  2066] rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+[pid  2066] alarm(0)                    = 0
+[pid  2066] rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, 8) = 0
+[pid  2066] alarm(10)                   = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] read(4, "\1\0\0\0005\0\0\0~\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+[pid  2066] fcntl(4, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] alarm(0)                    = 10
+[pid  2066] rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+[pid  2066] alarm(0)                    = 0
+[pid  2066] rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, 8) = 0
+[pid  2066] alarm(10)                   = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] read(4, "\6\0\0\0\236\2\0\0tty1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+[pid  2066] fcntl(4, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] alarm(0)                    = 10
+[pid  2066] rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+[pid  2066] alarm(0)                    = 0
+[pid  2066] rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, 8) = 0
+[pid  2066] alarm(10)                   = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] read(4, "\7\0\0\0D\3\0\0:0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+[pid  2066] fcntl(4, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] alarm(0)                    = 10
+[pid  2066] rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+[pid  2066] open("/dev/:0", O_WRONLY|O_NOCTTY|O_NONBLOCK|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+[pid  2066] alarm(0)                    = 0
+[pid  2066] rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, 8) = 0
+[pid  2066] alarm(10)                   = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] read(4, "\7\0\0\0\37\4\0\0pts/0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 384) = 384
+[pid  2066] fcntl(4, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] alarm(0)                    = 10
+[pid  2066] rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+[pid  2066] open("/dev/pts/0", O_WRONLY|O_NOCTTY|O_NONBLOCK|O_CLOEXEC) = 5
+[pid  2066] ioctl(5, SNDCTL_TMR_TIMEBASE or SNDRV_TIMER_IOCTL_NEXT_DEVICE or TCGETS, {B38400 opost isig icanon echo ...}) = 0
+[pid  2066] poll([{fd=5, events=POLLOUT}], 1, 50) = 1 ([{fd=5, revents=POLLOUT}])
+[pid  2066] write(5, "\7\r\nBroadcast message from quebec"..., 128
+Broadcast message from quebec@quebec on pts/0 (Wed 2016-04-27 16:16:12 CEST):
+
+The system is going down for reboot NOW!
+
+) = 128
+[pid  2066] close(5)                    = 0
+[pid  2066] alarm(0)                    = 0
+[pid  2066] rt_sigaction(SIGALRM, {0x7f0785e17af0, [], SA_RESTORER, 0x7f0785d310e0}, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, 8) = 0
+[pid  2066] alarm(10)                   = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_RDLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] read(4, "", 384)            = 0
+[pid  2066] fcntl(4, F_SETLKW, {type=F_UNLCK, whence=SEEK_SET, start=0, len=0}) = 0
+[pid  2066] alarm(0)                    = 10
+[pid  2066] rt_sigaction(SIGALRM, {SIG_DFL, [], SA_RESTORER, 0x7f0785d310e0}, NULL, 8) = 0
+[pid  2066] kill(2067, SIGTERM)         = 0
+[pid  2067] <... poll resumed> )        = 1 ([{fd=5, revents=POLLIN}])
+[pid  2066] kill(2067, SIGCONT <unfinished ...>
+[pid  2067] close(4 <unfinished ...>
+[pid  2066] <... kill resumed> )        = 0
+[pid  2067] <... close resumed> )       = 0
+[pid  2066] waitid(P_PID, 2067,  <unfinished ...>
+[pid  2067] --- SIGCONT {si_signo=SIGCONT, si_code=SI_USER, si_pid=2066, si_uid=0} ---
+[pid  2067] close(5)                    = 0
+[pid  2067] close(3)                    = 0
+[pid  2067] exit_group(0)               = ?
+[pid  2067] +++ exited with 0 +++
+<... waitid resumed> {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2067, si_uid=0, si_status=0, si_utime=0, si_stime=0}, WEXITED, NULL) = 0
+--- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2067, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+close(3)                                = 0
+exit_group(0)                           = ?
++++ exited with 0 +++
+root@quebec:~# 
+root@quebec:~# echo $?
+0
+root@quebec:~# dmesg | tail
+[  102.416748] gpio_ich: drivers/gpio/gpio-ich.c 250 ichx_gpio_request
+[  102.416888] gpio-510 (?): gpiod_request: status -19
+[  102.417040] export_store: status -19
+[  102.417298] gpio_ich: drivers/gpio/gpio-ich.c 250 ichx_gpio_request
+[  102.417436] gpio-511 (?): gpiod_request: status -19
+[  102.417605] export_store: status -19
+[  108.903159] sysrq: SysRq : Emergency Sync
+[  108.912075] Emergency Sync complete
+[ 2564.006890] sysrq: SysRq : Emergency Sync
+[ 2564.018247] Emergency Sync complete
+root@quebec:~# sync
+root@quebec:~# 
+
+strange, tried and canceled reboot twice. then with strace: reboot hang for
+several seconds, unfortunately i dont remember where. then, suddenly, it
+finished, with exit status 0, but it didnt reboot yet (several minutes) ?
+
+again, hanging for several seconds at:
+[pid  2092] openat(AT_FDCWD, "/run/systemd/ask-password", O_RDONLY|O_NONBLOCK|O_DIRECTORY|O_CLOEXEC) = 6
+[pid  2092] getdents(6, /* 2 entries */, 32768) = 48
+[pid  2092] getdents(6, /* 0 entries */, 32768) = 0
+[pid  2092] close(6)                    = 0
+[pid  2092] poll([{fd=4, events=POLLIN}, {fd=5, events=POLLIN}], 2, 4294967295
+
+also, I noticed that I cant login on other tty consoles, strange...
+
+root@quebec:~# vi /var/log/syslog
+Apr 27 15:44:52 quebec systemd[1]: Starting Cleanup of Temporary Directories...
+Apr 27 15:44:52 quebec systemd[1]: Started Cleanup of Temporary Directories.
+Apr 27 16:11:57 quebec systemd[1]: Starting Synchronise Hardware Clock to System Clock...
+
+very strange, didnt systemd finish booting yet???
+
+root@quebec:~# apt-get install smartmontools
+...
+Processing triggers for systemd (215-17+deb8u4) ...
+HANGS, seems like we are pretty messed up now...
+
+Processing triggers for systemd (215-17+deb8u4) ...
+Failed to execute operation: Connection timed out
+dpkg: error processing package systemd (--unpack):
+ subprocess installed post-installation script returned error exit status 1
+Errors were encountered while processing:
+ systemd
+E: Sub-process /usr/bin/dpkg returned an error code (1)
+root@quebec:~# 
+
+root@quebec:~# systemctl status
+Failed to read server status: Connection timed out
+root@quebec:~# 
+quebec@quebec:~$ systemctl
+Failed to list units: Connection timed out
+quebec@quebec:~$
+
+can still ssh login and switch tty consoles (missing login)
+
+root@quebec:~# ps aux
+USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root         1  0.0  0.1 176180  5024 ?        Ss   15:29   0:02 /sbin/init noquiet nosplash
+root         2  0.0  0.0      0     0 ?        S    15:29   0:00 [kthreadd]
+root         3  0.0  0.0      0     0 ?        S    15:29   0:00 [ksoftirqd/0]
+root         5  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/0:0H]
+root         7  0.0  0.0      0     0 ?        S    15:29   0:00 [rcu_sched]
+root         8  0.0  0.0      0     0 ?        S    15:29   0:00 [rcu_bh]
+root         9  0.0  0.0      0     0 ?        S    15:29   0:00 [migration/0]
+root        10  0.0  0.0      0     0 ?        S    15:29   0:00 [watchdog/0]
+root        11  0.0  0.0      0     0 ?        S    15:29   0:00 [watchdog/1]
+root        12  0.0  0.0      0     0 ?        S    15:29   0:00 [migration/1]
+root        13  0.0  0.0      0     0 ?        S    15:29   0:00 [ksoftirqd/1]
+root        15  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/1:0H]
+root        16  0.0  0.0      0     0 ?        S    15:29   0:00 [watchdog/2]
+root        17  0.0  0.0      0     0 ?        S    15:29   0:00 [migration/2]
+root        18  0.0  0.0      0     0 ?        S    15:29   0:00 [ksoftirqd/2]
+root        20  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/2:0H]
+root        21  0.0  0.0      0     0 ?        S    15:29   0:00 [watchdog/3]
+root        22  0.0  0.0      0     0 ?        S    15:29   0:00 [migration/3]
+root        23  0.0  0.0      0     0 ?        S    15:29   0:00 [ksoftirqd/3]
+root        25  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/3:0H]
+root        26  0.0  0.0      0     0 ?        S<   15:29   0:00 [khelper]
+root        27  0.0  0.0      0     0 ?        S    15:29   0:00 [kdevtmpfs]
+root        28  0.0  0.0      0     0 ?        S<   15:29   0:00 [netns]
+root        29  0.0  0.0      0     0 ?        S<   15:29   0:00 [perf]
+root        30  0.0  0.0      0     0 ?        S    15:29   0:00 [khungtaskd]
+root        31  0.0  0.0      0     0 ?        S<   15:29   0:00 [writeback]
+root        33  0.0  0.0      0     0 ?        SN   15:29   0:00 [ksmd]
+root        34  0.0  0.0      0     0 ?        SN   15:29   0:00 [khugepaged]
+root        35  0.0  0.0      0     0 ?        S<   15:29   0:00 [crypto]
+root        36  0.0  0.0      0     0 ?        S<   15:29   0:00 [kintegrityd]
+root        37  0.0  0.0      0     0 ?        S<   15:29   0:00 [bioset]
+root        38  0.0  0.0      0     0 ?        S<   15:29   0:00 [kblockd]
+root        39  0.0  0.0      0     0 ?        S<   15:29   0:00 [devfreq_wq]
+root        40  0.0  0.0      0     0 ?        S    15:29   0:00 [kworker/1:1]
+root        41  0.0  0.0      0     0 ?        S    15:29   0:00 [kswapd0]
+root        42  0.0  0.0      0     0 ?        S    15:29   0:00 [fsnotify_mark]
+root        48  0.0  0.0      0     0 ?        S<   15:29   0:00 [kthrotld]
+root        49  0.0  0.0      0     0 ?        S<   15:29   0:00 [ipv6_addrconf]
+root        51  0.0  0.0      0     0 ?        S<   15:29   0:00 [deferwq]
+root        52  0.0  0.0      0     0 ?        S    15:29   0:00 [kworker/u8:1]
+root        53  0.0  0.0      0     0 ?        S    15:29   0:00 [kworker/3:1]
+root        93  0.0  0.0      0     0 ?        S<   15:29   0:00 [ata_sff]
+root        95  0.0  0.0      0     0 ?        S<   15:29   0:00 [kpsmoused]
+root        96  0.0  0.0      0     0 ?        S    15:29   0:01 [kworker/0:2]
+root        97  0.0  0.0      0     0 ?        S    15:29   0:00 [scsi_eh_0]
+root        98  0.0  0.0      0     0 ?        S<   15:29   0:00 [scsi_tmf_0]
+root        99  0.0  0.0      0     0 ?        S    15:29   0:00 [scsi_eh_1]
+root       100  0.0  0.0      0     0 ?        S<   15:29   0:00 [scsi_tmf_1]
+root       103  0.0  0.0      0     0 ?        S    15:29   0:00 [kworker/3:2]
+root       106  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/1:1H]
+root       107  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/0:1H]
+root       108  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/3:1H]
+root       110  0.0  0.0      0     0 ?        S<   15:29   0:00 [kworker/2:1H]
+root       111  0.0  0.0      0     0 ?        S    15:29   0:00 [kworker/2:2]
+root       133  0.0  0.0      0     0 ?        S    15:29   0:00 [jbd2/sda1-8]
+root       134  0.0  0.0      0     0 ?        S<   15:29   0:00 [ext4-rsv-conver]
+root       171  0.0  0.0      0     0 ?        S    15:29   0:00 [kauditd]
+root       184  0.0  0.1  33068  4628 ?        Ss   15:29   0:01 /lib/systemd/systemd-journald
+root       187  0.0  0.0  41496  3676 ?        Ss   15:29   0:00 /lib/systemd/systemd-udevd
+root       264  0.0  0.0      0     0 ?        S<   15:29   0:00 [cfg80211]
+root       287  0.0  0.0      0     0 ?        S<   15:29   0:00 [led_workqueue]
+root       447  0.0  0.0  37080  2744 ?        Ss   15:29   0:00 /sbin/rpcbind -w
+statd      457  0.0  0.0  37280  2892 ?        Ss   15:29   0:00 /sbin/rpc.statd
+root       464  0.0  0.0      0     0 ?        S<   15:29   0:00 [rpciod]
+root       466  0.0  0.0      0     0 ?        S<   15:29   0:00 [nfsiod]
+root       473  0.0  0.0  23356   208 ?        Ss   15:29   0:00 /usr/sbin/rpc.idmapd
+root       475  0.0  0.2 303600  9140 ?        Ssl  15:29   0:00 /usr/lib/accountsservice/accounts-daemon
+root       476  0.0  0.3 378100 14748 ?        Ssl  15:29   0:00 /usr/sbin/NetworkManager --no-daemon
+root       477  0.0  0.0  27504  2824 ?        Ss   15:29   0:00 /usr/sbin/cron -f
+daemon     483  0.0  0.0  19024  1876 ?        Ss   15:29   0:00 /usr/sbin/atd -f
+root       486  0.0  0.1  55184  5400 ?        Ss   15:29   0:00 /usr/sbin/sshd -D
+root       487  0.0  0.2 336280  8092 ?        Ssl  15:29   0:00 /usr/sbin/ModemManager
+root       490  0.0  0.0  28380  2908 ?        Ss   15:29   0:00 /lib/systemd/systemd-logind
+avahi      505  0.0  0.0  32224  2844 ?        Ss   15:29   0:00 avahi-daemon: running [quebec.local]
+message+   511  0.0  0.1  42956  4036 ?        Ss   15:29   0:00 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+root       525  0.0  0.0  19276  2164 ?        Ss   15:29   0:01 /usr/sbin/irqbalance --pid=/var/run/irqbalance.pid
+avahi      535  0.0  0.0  32100   256 ?        S    15:29   0:00 avahi-daemon: chroot helper
+root       546  0.0  0.0   4236    96 ?        Ss   15:29   0:00 /usr/sbin/minissdpd -i 0.0.0.0
+root       572  0.0  0.0 258672  3668 ?        Ssl  15:29   0:00 /usr/sbin/rsyslogd -n
+root       583  0.0  0.1  86104  6396 ?        Ss   15:29   0:00 /usr/sbin/cupsd -f
+root       591  0.0  0.1  71704  5072 ?        Ss   15:29   0:00 /usr/sbin/cups-browsed
+root       640  0.0  0.2 307648  9468 ?        Ssl  15:29   0:00 /usr/lib/policykit-1/polkitd --no-debug
+root       670  0.0  0.0  14416  2136 tty1     Ss+  15:29   0:00 /sbin/agetty --noclear tty1 linux
+root       677  0.0  0.1 365960  7576 ?        Ssl  15:29   0:00 /usr/sbin/gdm3
+root       717  0.1  0.7 253856 30448 tty7     Ssl+ 15:29   0:07 /usr/bin/Xorg :0 -novtswitch -background none -noreset -verbose 3 -auth /var/run/gdm3/auth-for-Debian-gdm-zGIzjo/database -seat seat0 -nolisten tc
+Debian-+   817  0.0  0.0  53240  3308 ?        Ss   15:29   0:00 /usr/sbin/exim4 -bd -q30m
+root       836  0.0  0.1 236208  6960 ?        Sl   15:29   0:00 gdm-session-worker [pam/gdm-launch-environment]
+Debian-+   839  0.0  0.0  35656  3948 ?        Ss   15:29   0:00 /lib/systemd/systemd --user
+Debian-+   840  0.0  0.0  52088  2008 ?        S    15:29   0:00 (sd-pam)                   
+Debian-+   842  0.0  0.3 546420 12248 ?        Ssl  15:29   0:00 /usr/bin/gnome-session --autostart /usr/share/gdm/greeter/autostart
+Debian-+   845  0.0  0.0  15960  1704 ?        S    15:29   0:00 /usr/bin/dbus-launch --exit-with-session /usr/bin/gnome-session --autostart /usr/share/gdm/greeter/autostart
+Debian-+   846  0.0  0.0  42336  2664 ?        Ss   15:29   0:00 /usr/bin/dbus-daemon --fork --print-pid 4 --print-address 6 --session
+Debian-+   849  0.0  0.1 369748  7936 ?        Sl   15:29   0:00 /usr/lib/at-spi2-core/at-spi-bus-launcher
+Debian-+   853  0.0  0.0  42388  3384 ?        S    15:29   0:00 /usr/bin/dbus-daemon --config-file=/etc/at-spi2/accessibility.conf --nofork --print-address 3
+Debian-+   856  0.0  0.1 125220  5044 ?        Sl   15:29   0:00 /usr/lib/at-spi2-core/at-spi2-registryd --use-gnome-session
+root       857  0.0  0.2  25400 10132 ?        S    15:29   0:00 /sbin/dhclient -d -q -sf /usr/lib/NetworkManager/nm-dhcp-helper -pf /var/run/dhclient-eth0.pid -lf /var/lib/NetworkManager/dhclient-f445600d-73bc-
+Debian-+   882  0.0  0.6 807940 28112 ?        Sl   15:29   0:01 /usr/lib/gnome-settings-daemon/gnome-settings-daemon
+root       932  0.0  0.2 238480  8456 ?        Ssl  15:29   0:00 /usr/lib/upower/upowerd
+Debian-+   984  0.6  3.7 1466384 151148 ?      Sl   15:29   0:29 gnome-shell --mode=gdm
+colord     985  0.0  0.3 331500 13884 ?        Ssl  15:29   0:00 /usr/lib/colord/colord
+Debian-+   992  0.0  0.2 434928  9316 ?        S<l  15:29   0:00 /usr/bin/pulseaudio --start --log-target=syslog
+rtkit      993  0.0  0.0 168780  2340 ?        SNsl 15:29   0:00 /usr/lib/rtkit/rtkit-daemon
+Debian-+  1022  0.0  0.1 178316  4620 ?        Sl   15:29   0:00 /usr/lib/dconf/dconf-service
+root      1033  0.0  0.1  30760  4824 ?        Ss   15:30   0:00 /sbin/wpa_supplicant -u -s -O /run/wpa_supplicant
+root      1034  0.0  0.2 324892 11128 ?        Ssl  15:30   0:00 /usr/lib/packagekit/packagekitd
+Debian-+  1046  0.0  0.0      0     0 ?        Z    15:30   0:01 [caribou] <defunct>
+root      1055  0.0  0.1  99516  6340 ?        Ss   15:30   0:00 sshd: quebec [priv] 
+quebec    1057  0.0  0.0  35660  3860 ?        Ss   15:30   0:00 /lib/systemd/systemd --user
+quebec    1058  0.0  0.0  52088  2024 ?        S    15:30   0:00 (sd-pam)                   
+quebec    1060  0.0  0.1  99516  4132 ?        S    15:30   0:00 sshd: quebec@pts/0  
+quebec    1061  0.0  0.1  23596  5432 pts/0    Ss   15:30   0:00 -bash
+root      1077  0.0  0.0  56936  3348 pts/0    S    15:30   0:00 su -
+root      1078  0.0  0.1  23680  5844 pts/0    S    15:30   0:01 -su
+root      1146  0.0  0.0      0     0 ?        S    15:44   0:00 [kworker/2:0]
+root      1148  0.0  0.0      0     0 ?        S    15:44   0:00 [kworker/1:0]
+root      1450  0.0  0.0      0     0 ?        S    16:11   0:00 [kworker/u8:2]
+root      1453  0.0  0.0      0     0 pts/0    Z    16:11   0:00 [systemd-tty-ask] <defunct>
+root      1455  0.0  0.0      0     0 ?        S    16:12   0:00 [kworker/0:0]
+root      1463  0.0  0.0      0     0 pts/0    Z    16:14   0:00 [systemd-tty-ask] <defunct>
+root      1465  0.0  0.0      0     0 pts/0    Z    16:15   0:00 [systemd-tty-ask] <defunct>
+root      2063  0.0  0.0      0     0 pts/0    Z    16:15   0:00 [strace] <defunct>
+root      2088  0.0  0.0      0     0 pts/0    Z    16:25   0:00 [strace] <defunct>
+root      2554  0.0  0.0      0     0 pts/0    Z    16:46   0:00 [bash] <defunct>
+quebec    2570  0.0  0.0      0     0 ?        Z    16:47   0:00 [sshd] <defunct>
+root      2583  0.0  0.0      0     0 ?        S    16:48   0:00 [kworker/u8:0]
+root      2626  0.0  0.0  19100  2536 pts/0    R+   16:51   0:00 ps aux
+root@quebec:~# 
+
+wtf? why all those <defunct> ?
+
+REBOOT with CTRL-ALT-PRTSCR Sync Unmount Boot
+
+cat5 gnd NOT CONNECTED!
+need to save and exit bios for DIO changes to take affect
+output low 0v, high 5V, input 5V?
+1 brown
+2 white near brown
+3 green
+5 blue
+7 yellow
+
+1 brown		out hi
+3 green		out lo
+5 blue		out lo
+7 yellow	out hi
+all white	input
+
+boot looks good again now, ttys login spawned
+strange, syslog shows that ttys only spawn after switching to the desired tty with ctrl-alt-Fi
+
+root@quebec:~# apt-get remove smartmontools
+root@quebec:~# apt-get install smartmontools
+root@quebec:~# smartctl --all /dev/sda
+smartctl 6.4 2014-10-07 r4002 [x86_64-linux-4.2.1-gpio+] (local build)
+Copyright (C) 2002-14, Bruce Allen, Christian Franke, www.smartmontools.org
+
+=== START OF INFORMATION SECTION ===
+Device Model:     CJ325120JC
+Serial Number:    SNC325120JC17440
+LU WWN Device Id: 5 000000 000000000
+Firmware Version: 1.094.12
+User Capacity:    120,034,123,776 bytes [120 GB]
+Sector Size:      512 bytes logical/physical
+Rotation Rate:    Solid State Device
+Form Factor:      2.5 inches
+Device is:        Not in smartctl database [for details use: -P showall]
+ATA Version is:   ACS-2 T13/2015-D revision 3
+SATA Version is:  SATA 3.2, 6.0 Gb/s (current: 3.0 Gb/s)
+Local Time is:    Wed Apr 27 17:24:02 2016 CEST
+SMART support is: Available - device has SMART capability.
+SMART support is: Enabled
+
+=== START OF READ SMART DATA SECTION ===
+SMART overall-health self-assessment test result: PASSED
+
+General SMART Values:
+Offline data collection status:  (0x00)	Offline data collection activity
+					was never started.
+					Auto Offline Data Collection: Disabled.
+Self-test execution status:      (   0)	The previous self-test routine completed
+					without error or no self-test has ever 
+					been run.
+Total time to complete Offline 
+data collection: 		(   32) seconds.
+Offline data collection
+capabilities: 			 (0x5b) SMART execute Offline immediate.
+					Auto Offline data collection on/off support.
+					Suspend Offline collection upon new
+					command.
+					Offline surface scan supported.
+					Self-test supported.
+					No Conveyance Self-test supported.
+					Selective Self-test supported.
+SMART capabilities:            (0x0003)	Saves SMART data before entering
+					power-saving mode.
+					Supports SMART auto save timer.
+Error logging capability:        (0x01)	Error logging supported.
+					General Purpose Logging supported.
+Short self-test routine 
+recommended polling time: 	 (   1) minutes.
+Extended self-test routine
+recommended polling time: 	 (   1) minutes.
+SCT capabilities: 	       (0x0039)	SCT Status supported.
+					SCT Error Recovery Control supported.
+					SCT Feature Control supported.
+					SCT Data Table supported.
+
+SMART Attributes Data Structure revision number: 0
+Vendor Specific SMART Attributes with Thresholds:
+ID# ATTRIBUTE_NAME          FLAG     VALUE WORST THRESH TYPE      UPDATED  WHEN_FAILED RAW_VALUE
+  1 Raw_Read_Error_Rate     0x000a   100   100   000    Old_age   Always       -       0
+  2 Throughput_Performance  0x0005   100   100   050    Pre-fail  Offline      -       0
+  3 Spin_Up_Time            0x0007   100   100   050    Pre-fail  Always       -       0
+  5 Reallocated_Sector_Ct   0x0013   100   100   050    Pre-fail  Always       -       0
+  7 Unknown_SSD_Attribute   0x000b   100   100   050    Pre-fail  Always       -       0
+  8 Unknown_SSD_Attribute   0x0005   100   100   050    Pre-fail  Offline      -       0
+  9 Power_On_Hours          0x0012   100   100   000    Old_age   Always       -       901
+ 10 Unknown_SSD_Attribute   0x0013   100   100   050    Pre-fail  Always       -       0
+ 12 Power_Cycle_Count       0x0012   100   100   000    Old_age   Always       -       77
+167 Unknown_Attribute       0x0022   100   100   000    Old_age   Always       -       0
+168 Unknown_Attribute       0x0012   100   100   000    Old_age   Always       -       20
+169 Unknown_Attribute       0x0013   100   100   010    Pre-fail  Always       -       3932169
+170 Unknown_Attribute       0x0013   100   100   010    Pre-fail  Always       -       0
+171 Unknown_Attribute       0x0032   000   000   000    Old_age   Always       -       0
+172 Unknown_Attribute       0x0032   000   000   000    Old_age   Always       -       0
+173 Unknown_Attribute       0x0012   001   001   000    Old_age   Always       -       4295098369
+175 Program_Fail_Count_Chip 0x0013   100   100   010    Pre-fail  Always       -       0
+180 Unused_Rsvd_Blk_Cnt_Tot 0x0033   100   100   020    Pre-fail  Always       -       129
+187 Reported_Uncorrect      0x0032   000   000   000    Old_age   Always       -       0
+192 Power-Off_Retract_Count 0x0012   100   100   000    Old_age   Always       -       62
+194 Temperature_Celsius     0x0022   075   075   030    Old_age   Always       -       25 (0 60 0 30 0)
+197 Current_Pending_Sector  0x0012   100   100   000    Old_age   Always       -       0
+231 Temperature_Celsius     0x0033   100   100   005    Pre-fail  Always       -       0
+240 Unknown_SSD_Attribute   0x0013   100   100   050    Pre-fail  Always       -       0
+241 Total_LBAs_Written      0x0032   100   100   000    Old_age   Always       -       39830792
+242 Total_LBAs_Read         0x0032   100   100   000    Old_age   Always       -       10009964
+
+SMART Error Log Version: 1
+No Errors Logged
+
+Warning! SMART Self-Test Log Structure error: invalid SMART checksum.
+SMART Self-test log structure revision number 1
+No self-tests have been logged.  [To run self-tests, use: smartctl -t]
+
+SMART Selective self-test log data structure revision number 1
+ SPAN  MIN_LBA  MAX_LBA  CURRENT_TEST_STATUS
+    1        0        0  Not_testing
+    2        0        0  Not_testing
+    3        0        0  Not_testing
+    4        0        0  Not_testing
+    5        0        0  Not_testing
+Selective self-test flags (0x0):
+  After scanning selected spans, do NOT read-scan remainder of disk.
+If Selective self-test is pending on power-up, resume after 0 minute delay.
+
+root@quebec:~# 
+
+Wed Apr 27 17:37:42 CEST 2016
+testing smart ssd temp readings: const 25 deg?
+=> now inside the case, should get hot pretty quickly...
+
+testing gpio with volt-meter, whether gpio export changes bios settings, pin levels
+
+root@quebec:~# for i in $(seq 462 511); do echo $i >/sys/class/gpio/export; done
+     50 -su: echo: write error: Invalid argument
+root@quebec:~# 
+
+argh, boot command line typo, need acpi=lax
+
+root@quebec:~# for i in $(seq 462 511); do echo $i >/sys/class/gpio/export; done
+     20 -su: echo: write error: No such device
+root@quebec:~# 
+
+root@quebec:~# cat /sys/kernel/debug/gpio 
+GPIOs 462-511, platform/gpio_ich.1.auto, gpio_ich:
+ gpio-462 (sysfs               ) in  hi    
+ gpio-463 (sysfs               ) in  hi    
+ gpio-464 (sysfs               ) in  hi    
+ gpio-465 (sysfs               ) in  hi    
+ gpio-466 (sysfs               ) in  hi    
+ gpio-467 (sysfs               ) in  hi    
+ gpio-468 (sysfs               ) in  hi    
+ gpio-469 (sysfs               ) out hi    
+ gpio-470 (sysfs               ) in  hi    
+ gpio-471 (sysfs               ) in  hi    
+ gpio-472 (sysfs               ) in  hi    
+ gpio-474 (sysfs               ) in  hi    
+ gpio-475 (sysfs               ) in  hi    
+ gpio-476 (sysfs               ) in  lo    
+ gpio-477 (sysfs               ) in  hi    
+ gpio-479 (sysfs               ) out lo    
+ gpio-481 (sysfs               ) in  hi    
+ gpio-483 (sysfs               ) in  hi    
+ gpio-486 (sysfs               ) out lo    
+ gpio-487 (sysfs               ) out hi    
+ gpio-488 (sysfs               ) out lo    
+ gpio-489 (sysfs               ) out hi    
+ gpio-490 (sysfs               ) out lo    
+ gpio-495 (sysfs               ) out lo    
+ gpio-496 (sysfs               ) out hi    
+ gpio-497 (sysfs               ) out lo    
+ gpio-498 (sysfs               ) in  hi    
+ gpio-499 (sysfs               ) in  lo    
+ gpio-500 (sysfs               ) in  hi    
+ gpio-501 (sysfs               ) out hi    
+root@quebec:~# 
+
+still, volt-meter shows same levels as in bios,
+just green and blue are low, rest input or high
+
+usb rs232 gpio
+https://www.sparkfun.com/products/retired/199
+https://www.silabs.com/Support%20Documents/Software/Linux_CP210x_VCP_3.x.x_Release_Notes.txt
+https://github.com/GBert/CP2104_GPIO
+http://www.zoobab.com/pl2303hxd-gpio
+https://github.com/nekromant/pl2303gpio
+
+root@quebec:~# diff -u smart-00[15]
+--- smart-001	2016-04-27 17:35:01.483640455 +0200
++++ smart-005	2016-04-27 18:07:27.877348564 +0200
+@@ -13,7 +13,7 @@
+ Device is:        Not in smartctl database [for details use: -P showall]
+ ATA Version is:   ACS-2 T13/2015-D revision 3
+ SATA Version is:  SATA 3.2, 6.0 Gb/s (current: 3.0 Gb/s)
+-Local Time is:    Wed Apr 27 17:35:01 2016 CEST
++Local Time is:    Wed Apr 27 18:07:27 2016 CEST
+ SMART support is: Available - device has SMART capability.
+ SMART support is: Enabled
+ 
+@@ -61,11 +61,11 @@
+   5 Reallocated_Sector_Ct   0x0013   100   100   050    Pre-fail  Always       -       0
+   7 Unknown_SSD_Attribute   0x000b   100   100   050    Pre-fail  Always       -       0
+   8 Unknown_SSD_Attribute   0x0005   100   100   050    Pre-fail  Offline      -       0
+-  9 Power_On_Hours          0x0012   100   100   000    Old_age   Always       -       901
++  9 Power_On_Hours          0x0012   100   100   000    Old_age   Always       -       902
+  10 Unknown_SSD_Attribute   0x0013   100   100   050    Pre-fail  Always       -       0
+  12 Power_Cycle_Count       0x0012   100   100   000    Old_age   Always       -       77
+ 167 Unknown_Attribute       0x0022   100   100   000    Old_age   Always       -       0
+-168 Unknown_Attribute       0x0012   100   100   000    Old_age   Always       -       20
++168 Unknown_Attribute       0x0012   100   100   000    Old_age   Always       -       21
+ 169 Unknown_Attribute       0x0013   100   100   010    Pre-fail  Always       -       3932169
+ 170 Unknown_Attribute       0x0013   100   100   010    Pre-fail  Always       -       0
+ 171 Unknown_Attribute       0x0032   000   000   000    Old_age   Always       -       0
+@@ -79,8 +79,8 @@
+ 197 Current_Pending_Sector  0x0012   100   100   000    Old_age   Always       -       0
+ 231 Temperature_Celsius     0x0033   100   100   005    Pre-fail  Always       -       0
+ 240 Unknown_SSD_Attribute   0x0013   100   100   050    Pre-fail  Always       -       0
+-241 Total_LBAs_Written      0x0032   100   100   000    Old_age   Always       -       39831072
+-242 Total_LBAs_Read         0x0032   100   100   000    Old_age   Always       -       10011004
++241 Total_LBAs_Written      0x0032   100   100   000    Old_age   Always       -       39841056
++242 Total_LBAs_Read         0x0032   100   100   000    Old_age   Always       -       10484141
+ 
+ SMART Error Log Version: 1
+ No Errors Logged
+root@quebec:~# 
+
+
+TODO: strange usb touch behaviour... just touch the screen (to check temp), got:
+root@quebec:/sys/class/gpio# dmesg | tail
+[ 1907.291891] sysrq: SysRq : Emergency Sync
+[ 1907.301980] Emergency Sync complete
+[ 1928.152089] usb 3-1: USB disconnect, device number 2
+[ 1928.779972] usb 3-1: new full-speed USB device number 3 using uhci_hcd
+[ 1928.955074] usb 3-1: New USB device found, idVendor=0eef, idProduct=c000
+[ 1928.955225] usb 3-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[ 1928.955365] usb 3-1: Product: eGalaxTouch EXC3000-0453-36.00.00
+[ 1928.955498] usb 3-1: Manufacturer: eGalax Inc.
+[ 1928.970272] input: eGalax Inc. eGalaxTouch EXC3000-0453-36.00.00 as /devices/pci0000:00/0000:00:1d.2/usb3/3-1/3-1:1.0/0003:0EEF:C000.0004/input/input16
+[ 1928.971243] hid-multitouch 0003:0EEF:C000.0004: input,hiddev0,hidraw0: USB HID v2.10 Device [eGalax Inc. eGalaxTouch EXC3000-0453-36.00.00] on usb-0000:00:1d.2-1/input0
+root@quebec:/sys/class/gpio# 
+
+http://www.eeti.com.tw/drivers_Linux.html
+http://www.eeti.com.tw/touch_driver/Linux/20151022/eGTouch_v2.5.5814.L-x.tar.gz
+
+
+
+georg@tunix:~/projects.osadl.org/vwm-gpio$ wget http://www.eeti.com.tw/touch_driver/Linux/20151022/eGTouch_v2.5.5814.L-x.tar.gz
+--2016-04-27 18:17:54--  http://www.eeti.com.tw/touch_driver/Linux/20151022/eGTouch_v2.5.5814.L-x.tar.gz
+georg@tunix:~/projects.osadl.org/vwm-gpio/eGTouch_v2.5.5814.L-x$ vi readme.txt 
+
+
+
+
+georg@tunix:~/projects.osadl.org/vwm-gpio/eGTouch_v2.5.5814.L-x$ date
+Wed Apr 27 18:29:58 CEST 2016
+georg@tunix:~/projects.osadl.org/vwm-gpio/eGTouch_v2.5.5814.L-x$ cd
+georg@tunix:~$ date
+Wed Apr 27 18:30:03 CEST 2016
+georg@tunix:~$ break
+bash: break: only meaningful in a `for', `while', or `until' loop
+georg@tunix:~$ 
+
+
+
+
+
+root@quebec:~# smartctl --all /dev/sda > smart-007
+root@quebec:~# diff -u smart-00[17]
+--- smart-001	2016-04-27 17:35:01.483640455 +0200
++++ smart-007	2016-04-28 01:42:04.361088435 +0200
+@@ -13,7 +13,7 @@
+ Device is:        Not in smartctl database [for details use: -P showall]
+ ATA Version is:   ACS-2 T13/2015-D revision 3
+ SATA Version is:  SATA 3.2, 6.0 Gb/s (current: 3.0 Gb/s)
+-Local Time is:    Wed Apr 27 17:35:01 2016 CEST
++Local Time is:    Thu Apr 28 01:42:04 2016 CEST
+ SMART support is: Available - device has SMART capability.
+ SMART support is: Enabled
+ 
+@@ -61,11 +61,11 @@
+   5 Reallocated_Sector_Ct   0x0013   100   100   050    Pre-fail  Always       -       0
+   7 Unknown_SSD_Attribute   0x000b   100   100   050    Pre-fail  Always       -       0
+   8 Unknown_SSD_Attribute   0x0005   100   100   050    Pre-fail  Offline      -       0
+-  9 Power_On_Hours          0x0012   100   100   000    Old_age   Always       -       901
++  9 Power_On_Hours          0x0012   100   100   000    Old_age   Always       -       909
+  10 Unknown_SSD_Attribute   0x0013   100   100   050    Pre-fail  Always       -       0
+  12 Power_Cycle_Count       0x0012   100   100   000    Old_age   Always       -       77
+ 167 Unknown_Attribute       0x0022   100   100   000    Old_age   Always       -       0
+-168 Unknown_Attribute       0x0012   100   100   000    Old_age   Always       -       20
++168 Unknown_Attribute       0x0012   100   100   000    Old_age   Always       -       21
+ 169 Unknown_Attribute       0x0013   100   100   010    Pre-fail  Always       -       3932169
+ 170 Unknown_Attribute       0x0013   100   100   010    Pre-fail  Always       -       0
+ 171 Unknown_Attribute       0x0032   000   000   000    Old_age   Always       -       0
+@@ -79,8 +79,8 @@
+ 197 Current_Pending_Sector  0x0012   100   100   000    Old_age   Always       -       0
+ 231 Temperature_Celsius     0x0033   100   100   005    Pre-fail  Always       -       0
+ 240 Unknown_SSD_Attribute   0x0013   100   100   050    Pre-fail  Always       -       0
+-241 Total_LBAs_Written      0x0032   100   100   000    Old_age   Always       -       39831072
+-242 Total_LBAs_Read         0x0032   100   100   000    Old_age   Always       -       10011004
++241 Total_LBAs_Written      0x0032   100   100   000    Old_age   Always       -       39845184
++242 Total_LBAs_Read         0x0032   100   100   000    Old_age   Always       -       10484381
+ 
+ SMART Error Log Version: 1
+ No Errors Logged
+root@quebec:~# sync
+root@quebec:~# who
+(unknown) :0           2016-04-27 17:41 (:0)
+quebec   pts/0        2016-04-27 17:41 (tunix.opentech.at)
+root@quebec:~# dmesg | tail
+[ 1907.291891] sysrq: SysRq : Emergency Sync
+[ 1907.301980] Emergency Sync complete
+[ 1928.152089] usb 3-1: USB disconnect, device number 2
+[ 1928.779972] usb 3-1: new full-speed USB device number 3 using uhci_hcd
+[ 1928.955074] usb 3-1: New USB device found, idVendor=0eef, idProduct=c000
+[ 1928.955225] usb 3-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[ 1928.955365] usb 3-1: Product: eGalaxTouch EXC3000-0453-36.00.00
+[ 1928.955498] usb 3-1: Manufacturer: eGalax Inc.
+[ 1928.970272] input: eGalax Inc. eGalaxTouch EXC3000-0453-36.00.00 as /devices/pci0000:00/0000:00:1d.2/usb3/3-1/3-1:1.0/0003:0EEF:C000.0004/input/input16
+[ 1928.971243] hid-multitouch 0003:0EEF:C000.0004: input,hiddev0,hidraw0: USB HID v2.10 Device [eGalax Inc. eGalaxTouch EXC3000-0453-36.00.00] on usb-0000:00:1d.2-1/input0
+root@quebec:~# poweroff 
+Connection to 192.168.1.212 closed by remote host.
+Connection to 192.168.1.212 closed.
+georg@tunix:~/projects.osadl.org/vwm-gpio$

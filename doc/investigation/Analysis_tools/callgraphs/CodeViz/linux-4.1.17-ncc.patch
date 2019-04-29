@@ -1,0 +1,181 @@
+diff --git a/.gitignore b/.gitignore
+index 4ad4a98..872f3ac 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -36,6 +36,7 @@
+ modules.builtin
+ Module.symvers
+ *.dwo
++*.nccout
+ 
+ #
+ # Top-level generic files
+diff --git a/Makefile b/Makefile
+index d398dd4..e1847b9 100644
+--- a/Makefile
++++ b/Makefile
+@@ -353,6 +353,7 @@ include scripts/Kbuild.include
+ AS		= $(CROSS_COMPILE)as
+ LD		= $(CROSS_COMPILE)ld
+ CC		= $(CROSS_COMPILE)gcc
++CC = /home/georg/projects.osadl.org/ncc/objdir/ncc -ncfabs -ncgcc -ncld -ncspp
+ CPP		= $(CC) -E
+ AR		= $(CROSS_COMPILE)ar
+ NM		= $(CROSS_COMPILE)nm
+@@ -1435,6 +1436,8 @@ clean: $(clean-dirs)
+ 		-o -name '*.symtypes' -o -name 'modules.order' \
+ 		-o -name modules.builtin -o -name '.tmp_*.o.*' \
+ 		-o -name '*.gcno' \) -type f -print | xargs rm -f
++	find -name '*.i' -delete
++	find -name '*.nccout' -delete
+ 
+ # Generate tags for editors
+ # ---------------------------------------------------------------------------
+diff --git a/fs/isofs/compress.c b/fs/isofs/compress.c
+index f311bf0..e979656 100644
+--- a/fs/isofs/compress.c
++++ b/fs/isofs/compress.c
+@@ -304,7 +304,11 @@ static int zisofs_readpage(struct file *file, struct page *page)
+ 	unsigned int zisofs_pages_per_cblock =
+ 		PAGE_CACHE_SHIFT <= zisofs_block_shift ?
+ 		(1 << (zisofs_block_shift - PAGE_CACHE_SHIFT)) : 0;
++#ifndef __NCC__
+ 	struct page *pages[max_t(unsigned, zisofs_pages_per_cblock, 1)];
++#else
++	struct page *pages[zisofs_pages_per_cblock + 1];
++#endif
+ 	pgoff_t index = page->index, end_index;
+ 
+ 	end_index = (inode->i_size + PAGE_CACHE_SIZE - 1) >> PAGE_CACHE_SHIFT;
+diff --git a/fs/nfs/nfs3acl.c b/fs/nfs/nfs3acl.c
+index 1ebe2fc..9b06442 100644
+--- a/fs/nfs/nfs3acl.c
++++ b/fs/nfs/nfs3acl.c
+@@ -246,11 +246,13 @@ fail:
+ 	return PTR_ERR(alloc);
+ }
+ 
++#ifndef __NCC__
+ const struct xattr_handler *nfs3_xattr_handlers[] = {
+ 	&posix_acl_access_xattr_handler,
+ 	&posix_acl_default_xattr_handler,
+ 	NULL,
+ };
++#endif
+ 
+ static int
+ nfs3_list_one_acl(struct inode *inode, int type, const char *name, void *data,
+diff --git a/include/linux/bug.h b/include/linux/bug.h
+index 7f48186..c29b224 100644
+--- a/include/linux/bug.h
++++ b/include/linux/bug.h
+@@ -30,8 +30,13 @@ struct pt_regs;
+    result (of value 0 and type size_t), so the expression can be used
+    e.g. in a structure initializer (or where-ever else comma expressions
+    aren't permitted). */
++#ifndef __NCC__
+ #define BUILD_BUG_ON_ZERO(e) (sizeof(struct { int:-!!(e); }))
+ #define BUILD_BUG_ON_NULL(e) ((void *)sizeof(struct { int:-!!(e); }))
++#else
++#define BUILD_BUG_ON_ZERO(e) (0)
++#define BUILD_BUG_ON_NULL(e) ((void*)0)
++#endif
+ 
+ /*
+  * BUILD_BUG_ON_INVALID() permits the compiler to check the validity of the
+diff --git a/include/linux/math64.h b/include/linux/math64.h
+index c45c089..32c8e3a 100644
+--- a/include/linux/math64.h
++++ b/include/linux/math64.h
+@@ -138,7 +138,11 @@ __iter_div_u64_rem(u64 dividend, u32 divisor, u64 *remainder)
+ #ifndef mul_u64_u32_shr
+ static inline u64 mul_u64_u32_shr(u64 a, u32 mul, unsigned int shift)
+ {
++#ifndef __NCC__
+ 	return (u64)(((unsigned __int128)a * mul) >> shift);
++#else
++	return 0;
++#endif
+ }
+ #endif /* mul_u64_u32_shr */
+ 
+diff --git a/lib/vsprintf.c b/lib/vsprintf.c
+index da39c60..719f12c 100644
+--- a/lib/vsprintf.c
++++ b/lib/vsprintf.c
+@@ -694,8 +694,12 @@ char *resource_string(char *buf, char *end, struct resource *res,
+ #define FLAG_BUF_SIZE		(2 * sizeof(res->flags))
+ #define DECODED_BUF_SIZE	sizeof("[mem - 64bit pref window disabled]")
+ #define RAW_BUF_SIZE		sizeof("[mem - flags 0x]")
++#ifndef __NCC__
+ 	char sym[max(2*RSRC_BUF_SIZE + DECODED_BUF_SIZE,
+ 		     2*RSRC_BUF_SIZE + FLAG_BUF_SIZE + RAW_BUF_SIZE)];
++#else
++	char sym[1024];
++#endif
+ 
+ 	char *p = sym, *pend = sym + sizeof(sym);
+ 	int decode = (fmt[0] == 'R') ? 1 : 0;
+diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
+index 13fad86..ecdff4bf 100644
+--- a/net/netfilter/nf_conntrack_core.c
++++ b/net/netfilter/nf_conntrack_core.c
+@@ -1721,9 +1721,11 @@ err_expect:
+ 
+ void nf_conntrack_init_end(void)
+ {
++#ifndef __NCC__
+ 	/* For use by REJECT target */
+ 	RCU_INIT_POINTER(ip_ct_attach, nf_conntrack_attach);
+ 	RCU_INIT_POINTER(nf_ct_destroy, destroy_conntrack);
++#endif
+ }
+ 
+ /*
+diff --git a/net/netfilter/nf_nat_core.c b/net/netfilter/nf_nat_core.c
+index 4e0b478..ab7cd08 100644
+--- a/net/netfilter/nf_nat_core.c
++++ b/net/netfilter/nf_nat_core.c
+@@ -864,12 +864,14 @@ static int __init nf_nat_init(void)
+ 	nf_ct_untracked_status_or(IPS_NAT_DONE_MASK);
+ 
+ 	BUG_ON(nfnetlink_parse_nat_setup_hook != NULL);
++#ifndef __NCC__
+ 	RCU_INIT_POINTER(nfnetlink_parse_nat_setup_hook,
+ 			   nfnetlink_parse_nat_setup);
+ #ifdef CONFIG_XFRM
+ 	BUG_ON(nf_nat_decode_session_hook != NULL);
+ 	RCU_INIT_POINTER(nf_nat_decode_session_hook, __nf_nat_decode_session);
+ #endif
++#endif
+ 	return 0;
+ 
+  cleanup_extend:
+diff --git a/net/netfilter/nf_nat_ftp.c b/net/netfilter/nf_nat_ftp.c
+index e84a578..301bbc5 100644
+--- a/net/netfilter/nf_nat_ftp.c
++++ b/net/netfilter/nf_nat_ftp.c
+@@ -129,7 +129,9 @@ static void __exit nf_nat_ftp_fini(void)
+ static int __init nf_nat_ftp_init(void)
+ {
+ 	BUG_ON(nf_nat_ftp_hook != NULL);
++#ifndef __NCC__
+ 	RCU_INIT_POINTER(nf_nat_ftp_hook, nf_nat_ftp);
++#endif
+ 	return 0;
+ }
+ 
+diff --git a/net/netfilter/nf_nat_irc.c b/net/netfilter/nf_nat_irc.c
+index 1fb2258..abaaf38 100644
+--- a/net/netfilter/nf_nat_irc.c
++++ b/net/netfilter/nf_nat_irc.c
+@@ -102,7 +102,9 @@ static void __exit nf_nat_irc_fini(void)
+ static int __init nf_nat_irc_init(void)
+ {
+ 	BUG_ON(nf_nat_irc_hook != NULL);
++#ifndef __NCC__
+ 	RCU_INIT_POINTER(nf_nat_irc_hook, help);
++#endif
+ 	return 0;
+ }
+ 

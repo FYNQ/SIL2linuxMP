@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=0a89809cfb507334688e897217c834793d2e30c8
+Bug fix commit:      https://patchwork.ozlabs.org/patch/916236/
+
+Assessment: call to sock_diag_has_destroy_listeners when sk->sk_net_refcnt is not set causes use after free crash
+Defect-Type: Checking
+Confidence: high
+Locality: interprocedural
+Rationale: The check was changed from (sock_diag_has_destroy_listeners(sk) && sk->sk_net_refcnt)) to (sk->sk_net_refcnt && sock_diag_has_destroy_listeners(sk)), swapping the order of arguments. This makes sure that when the first condition (sk_net_rfcnt not set) fails, the second one does not get evaluated. So this is a defect of type checking.
+
+CWE-824: Access of Uninitialized Pointer

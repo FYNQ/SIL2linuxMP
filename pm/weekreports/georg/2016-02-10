@@ -1,0 +1,102 @@
+georg@tunix:~$ date
+Tue Feb  9 19:06:09 CET 2016
+georg@tunix:~$ "
+> need to run ncc and ftrace locally
+> did andi add our ROADMAP somewhere?
+>
+> found OLD ftrace data:
+> sil4@SIL4DB6:~/project/result$ du -sh trace-4.1.5-1000-preempt-python.1000times/
+>
+> andi's noinline investigation?
+> deb missing ncc?
+>
+> read ncc mailing list stuff again
+>
+> todo add posix-test-suite LIST of test-cases, and scripts
+>
+> matching problem: for each caller, ncc has a SET of callee, not a LIST.
+>
+> WARNING1 line 825171: F: (*virtual)()
+>
+> PROBLEM: ncc FN like __call_rcu/func
+> *check_part[] *__wait_queue.func *____rb_erase_color()__farg2
+>
+> andi's xargs cat nccout makes it difficult to correlate error source,
+> we should also add a comment where the data was coming from, like a line:
+> ### ./init/main.o.nccout
+
+georg@tunix:~/projects.osadl.org/posixtestsuite$ date
+Wed Feb 10 14:04:38 CET 2016
+georg@tunix:~/projects.osadl.org/posixtestsuite$ for i in $(cut -c 35- /home/georg/projects.osadl.org/DB4SIL2/tmp/TODO/posix_tests_list); do test -e $i || echo $i; done
+functional/mqueues/send_rev_1.test
+functional/mqueues/send_rev_2.test
+functional/timers/clocks/invaliddates.test
+functional/timers/clocks/twopsetclock.test
+functional/timers/timers/twoevtimers.test
+functional/timers/timers/twoptimers.test
+functional/threads/schedule/1-1
+functional/threads/schedule/1-2
+functional/threads/condvar/pthread_cond_wait_1
+functional/threads/condvar/pthread_cond_wait_2
+functional/semaphores/sem_conpro.test
+functional/semaphores/sem_lock.test
+functional/semaphores/sem_philosopher.test
+functional/semaphores/sem_readerwriter.test
+functional/semaphores/sem_sleepingbarber.test
+georg@tunix:~/projects.osadl.org/posixtestsuite$
+
+root@SIL4DB6:/home/sil4/DB4SIL2# python test_client.py
+Traceback (most recent call last):
+  File "test_client.py", line 4, in <module>
+    import db4sil2config as cfg
+  File "/home/sil4/DB4SIL2/db4sil2config.py", line 1, in <module>
+    import configparser
+ImportError: No module named configparser
+root@SIL4DB6:/home/sil4/DB4SIL2# ls -latr
+
+root@SIL4DB6:/home/sil4/DB4SIL2# python3 test_client.py
+Run Number 0!
+I'm the parent, my pid is 5684
+I'm the children, my pid is 5685
+Running test: /home/sil4/project/posixtestsuite/conformance/behavior/WIFEXITED/1-1.test.
+Test PASSED
+...
+
+
+georg@tunix:~/projects.osadl.org/posixtestsuite/conformance/interfaces/mq_open$ strace ./1-1.test
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ strace /home/georg/projects.osadl.org/posixtestsuite/conformance/interfaces/mq_open/1-1.test 2>MQST
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ sudo ./ftrace1.sh /home/georg/projects.osadl.org/posixtestsuite/conformance/interfaces/mq_open/1-1.test >MQFT
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ ./analyze.py <MQFT >MQ1
+
+mq_ syscall stuff missing in ncc data ???
+
+georg@tunix:~$ vi /home/georg/linux-stable-test/ipc/mqueue.c
+georg@tunix:~$ ## SYSCALL_DEFINE5(mq_timedsend, mqd_t, mqdes, const char __user *, u_msg_ptr,
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp/ncc-data/nccout-linux-4.1.5/ipc$ ls -la ## ALL EMPTY ??
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ strace uname 2>uname_strace
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ sudo ./ftrace1.sh uname >uname_ftrace
+  0)  uname-10751   |               |  SyS_newuname() {
+  0)  uname-10751   |               |    down_read() {
+  0)  uname-10751   |   0.028 us    |      _cond_resched();
+  0)  uname-10751   |   0.419 us    |    }
+  0)  uname-10751   |   0.029 us    |    up_read();
+  0)  uname-10751   |   1.210 us    |  }
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ ./analyze.py <uname_ftrace | grep newuname
+SyS_newuname_7e83bd056846ee1427d372fde5ef0ade: down_read_52e49fec1caf8ecaac9f112c67cf9f16 up_read
+down_read_52e49fec1caf8ecaac9f112c67cf9f16: _cond_resched
+
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$ zgrep newuname NCC-DB.gz
+      5 *sys_call_table[]: sys_newuname
+      4 SYSC_newuname: down_read copy_to_user utsname up_read override_release
+      4 SyS_newuname: SYSC_newuname
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp$
+
+http://students.ceid.upatras.gr/~sxanth/ncc/ncc-2.8.tar.gz
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp/n/ncc-2.8$ make
+/usr/share/doc/ncc/README.Debian ## ncc -> nccgen
+nccgen -nchelp
+/usr/share/doc/ncc/hacking.LINUX-KERNEL
+reading mails: andi, SIL mailing list
+georg@tunix:~/projects.osadl.org/DB4SIL2/tmp/n/ncc-2.8/doc$ nccgen farg.c

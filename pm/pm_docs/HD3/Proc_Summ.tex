@@ -1,0 +1,104 @@
+
+\section{(informative) Summary of procedures for $HD^3$}
+
+\begin{itemize}
+ \item HAZOP
+ \item Design derivation
+ \item Design decomposition
+ \item Emitting of
+  \begin{itemize}
+   \item Derived items
+   \item Safety Application Conditions 
+   \item Selection Criteria
+  \end{itemize}
+ \item Re-opening of items "from below"
+ \item Re-opening of items "from above"
+\end{itemize}
+
+\subsection{$HD^3$ subprocess specifications}
+
+\subsubsection{$HD^3$ Study session specification}
+
+ Study sessions are team efforts and only can be conducted if
+ a minimum set of study members is available.
+
+\begin{minipage}[t]{0.6\textwidth}
+\scriptsize{
+\begin{verbatim}
+   item
+     origin: higher level item or initial design intent
+     inputs: origin item, item specific documentation and expert opinion
+     precondition: TODOs in origin item closed
+     for keyword in KeyWords record
+         for interpretation of keyword do
+             cause 
+             consequence 
+             for each indication/mitigation do
+                  findings
+                  SACs 
+                  selection criteria
+                  check consistency with origin
+                     cond: item reopening
+                  TODOs
+             done                                                               
+         done 
+     done
+     output: update of design documentation
+\end{verbatim} }
+\end{minipage}
+
+\subsubsection{$HD^3$ Item review specification}
+
+ Item reviews can be triggert by minor findings that do not
+ mandate reopening an item (e.g. typos, or ambiguous wording)
+ Item reviews can be off-line/asynchronous and are not a team
+ effort.
+
+\begin{minipage}{0.6\textwidth}
+\scriptsize{
+\begin{verbatim}
+   item
+     origin: completed study session on item 
+     trigger: findings (in session or during preparation)
+     for finding in findings
+          propose fix patch
+          submit fix patch to list
+     for fix patch do
+          if Acked-by: CM apply
+          if Reviewed-by: review -> CM apply
+          if Nacked-by: discuss in team
+              if accepted -> CM apply
+              else OOPS: no record !
+     output: update of design documentation
+             OOPS: mark dependent items for review
+\end{verbatim}}
+\end{minipage}
+
+\subsubsection{$HD^3$ Study Consolidation specification}
+       
+ This specification refers to the Study Consolidation step outlined 
+ in Section \ref{HD3_process_specification} Item \ref{phase:StudyConsolidation}
+
+ Once a study is considered completed with respect to a particular
+ design intent it will need some consolidation since complex systems
+ descriptions by humans result in some level of inconsistency or 
+ at least ambiguity as well as trivial defects overlooked (e.g. dead 
+ links). Resolution of any such issues in close temporal proximity
+ of the session is necessary to ensure that issues can be resolved
+ (6 month later nobody remembers enough detail for reliable closure)
+
+\begin{minipage}{0.6\textwidth}
+\scriptsize{
+\begin{verbatim}
+   Table
+     origin: completed study session 
+     trigger: unconditional
+     precondition: TODOs in all item closed
+     for items in Table
+       for SAC in SAC_tables
+            review consistency
+       for link in Tables
+            check links
+       output: update of all Table
+\end{verbatim}}
+\end{minipage}

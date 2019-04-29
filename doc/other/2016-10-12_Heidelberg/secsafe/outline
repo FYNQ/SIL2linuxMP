@@ -1,0 +1,240 @@
+
+ * Motivation
+   - traditional safety ignored security
+   - isolated systems -$>$ safety only
+   - functional safety well in sync with respect to principles
+   - safety and security community quite ignorant of each other
+   - little overlap in standards
+   
+ * legal framework 
+   - EU regulations / relation to standards
+        law_reg.fig
+   - Organization involved 
+        org.fig
+   - Legal demand: "State-of-the-(local)-Art"
+     (a) voluntary national standards transposing relevant European
+         standards other than those referred to in paragraph 2;
+     (b) the standards drawn up in the Member State in which the
+         product is marketed;
+     (c) Commission recommendations setting guidelines on
+         product safety assessment;
+     (d) product safety codes of good practice in force in the sector
+         concerned;
+     (e) the state of the art and technology;
+     (f) reasonable consumer expectations concerning safety.
+    [DIRECTIVE 2001/95/EC Article 1(3) ]
+  * Standard Definition
+    DIN 820 Part 1:
+    "Normung ist die planmaessige, durch die interessierten Kreise 
+     gemeinschaftlich durchgefuehrte Vereinheitlichung von materiellen 
+     und immateriellen Gegenst¨nden zum a Nutzen der Allgemeinheit."
+
+    DO 178C Annex B:
+     Standard: A rule or basis of comparison used to provide both guidance 
+     in and assessment of the performance of a given activity or the 
+     content of a specified data item.
+   
+    [IEC 61508-1 Ed 2 Introduction]
+     This International Standard
+     ­ has been conceived with a rapidly developing technology in mind; the 
+       framework is sufficiently robust and comprehensive to cater for
+       future developments;
+%1
+ * Conflicts/Uncertainty
+   - non-alignment of safety and security standards
+         standards_rel.png
+   - standards them selves
+     EN 50128
+      open source software
+      source code available to the general public with relaxed or non-existent
+      copyright restrictions
+      [EN 50128 Ed 2 3.1.18]
+
+     IEC 62304
+     "If the HAZARD could arise from a failure of the SOFTWARE SYSTEM to
+      behave as specified, the probability of such failure shall be
+      assumed to be 100 percent.
+     [IEC 62304 4.3]
+
+  - IEC 61508 Vagueness of terms
+
+     "5.2.1 The documentation shall contain sufficient information,..."o 
+     "7.16.1 ... to ensure that the functional safety for the E/E/PE
+      safety-related systems is appropriate, both during and after the
+      modification ...
+     "8.2.4 ... judge whether adequate functional safety has been achieved..."
+   - scope issues
+     o measures depend on scope
+     o hazard analysis sensitive to scope change
+     o undocumented assumptions - notably when re-using "well known"
+       elements
+     o safety culture issues - awareness (TPMS)
+     o blunt know-how deficits in the safety engineering community
+   - state of the art and innovation
+     o what is the state of the art ?
+     o how to integrate new/novel technologies vs state-of-the-art ?
+     o when is the state-of-the-arg (e.g. UP) no longer justified ?
+     o "never change a running system" fails miserably if the environment
+       changes - and that is precisely what is happening now.
+   - Mitigation
+     o develop set of definitions
+     o justify selection of standards and technologies
+     o mapping interpretation on a per clause basis
+     o limit of claims to mid integrity levels initially
+     I personally do not see GNU/Linux suitable for more than SIL2 in a
+     1oo1D architecture.
+   - Mitigation assurance
+     \item Provide your interpretation
+     \item Get it reviewed by independent authority
+     \item Apply the interpretation in a consistent manner
+
+     The objective of the certification liaison process is to establish
+     communication and understanding between the applicant and the certifi-
+     cation authority throughout the software life cycle to assist the
+     certification process.
+     [ RTCA DO 178B Claus 9.0 ]
+
+%2
+ * Basic definitions 
+   \item tolerable risk:\\
+         risk which is accepted in a given context based on the current 
+         values of society\\
+         [ISO/IEC Guide 51:1999, definition 3.7]
+   \item safety:\\
+         freedom from unacceptable risk\\
+         [ISO/IEC Guide 51:1999, definition 3.7]
+   \item System safety:\\
+         The application of engineering and management principles,
+         criteria, and techniques to achieve acceptable mishap risk, within 
+         the constraints of operational effectiveness and suitability, time, 
+         and cost, throughout all phases of the system life cycle.
+         [DOD MIL-STD 882D Clause 3.2.13]
+   
+ * Security issues in 61508
+   Security has traditionally been excluded from functional safety
+   considerations - this is (finally) changing. The two cases to be
+   distinguished are:
+   · safety function fails dangerously
+   · safety function is not available
+ * Security in Safety Related Systems
+     zombie_in_area.eps, zombies_ahead.eps
+ * Security in Safety Related Systems
+     unfallhaufigkeit.eps
+ * Constraints on fault relevance
+   While security limits it self to responding to failures due to systematic
+   software faults it is not concerned with the class of stochastic faults.
+   Safety is strongly focussed on this class of faults.
+   The underlying assumption is:
+   · Security:
+     repeatable failures - thus based on systematic faults - are dangerous
+     failures
+   · Safety:
+     Any fault - including stochastic faults - is potentially dangerous and
+     must be detected.
+%3
+ * Security in IEC 61508-1 Rev 2
+   · requires malevolent and unauthorized actions to be considered
+     during hazard and risk analysis and provides informative guidance on
+     the security required for the achievement of functional safety. [IEC
+     61508-1 Rev 2 1.2 l)]
+   · 6.2 n) (third item) might need reinterpretation in the security
+     context - "the procedures for preventing unauthorized items from
+     entering service" [IEC 61508-1 Rev 2 6.2 n)]
+   · The first objective of the requirements of this sub-clause is to
+     determine the hazards, and hazardous events and hazardous
+     situations relating to of the EUC and the EUC control system (in all
+     modes of operation) for all reasonably foreseeable circumstances,
+     including fault conditions and misuse. [IEC 61508-1 Rev 2 7.4.1.1]
+   · The hazards, and hazardous events and hazardous situations of the
+     EUC and the EUC control system shall be determined under all
+     reasonably foreseeable circumstances (including fault conditions, and
+     reasonably foreseeable misuse and malevolent or unauthorized
+     action). [IEC 61508-1 Rev 2 7.4.2.3]
+  * Security is to be considered for
+    · operation
+    · maintenance
+    · repair
+    "...EUC control systems and E/E/PE safety-related systems operate in
+     one or more security environments that are physically and logically
+     protected and securely separated from the external environment " 
+     [IEC 61508-1 Ed 2 CD (!) Annex A]
+  * Security policy (61508-1 Ed 2 CD)
+    · physical access control:
+      Any access to physical resources, including spare parts
+    · logical access control:
+      enforcement of security policy on data exchange (firewall) between
+      components of the safety related system (EUC, EUC control, safety
+      related system).
+    · management control:
+   A well defined authority for oversight of the security policy execution
+%4
+ * Technical "conflicts" safety vs security
+   - standards non-alignment
+   - determinism vs randomization
+   - single vs repeatable
+   - functional failure vs exploitability
+ * Difference in focus
+     There are some fundamental differences in approaching corruption of
+     data and code - intentional or not.
+     · Procedural safety focuses on fault avoidance by procedure
+     · Evidence based safety focused on fault probability based on history
+     · Security focuses on fault tolerance and failure detection/response.
+ * Solution patterns
+   - Basis: commonalities
+     o process based assurance
+     o hazard assessment / threat analysis
+     o logical isolation - avoidance of impact
+   - Separation  
+     o partitioning/LOPA
+     o logical separation
+     o physical separation
+   - joint technology
+     o utilizing complexity -$>$ inherent diversity
+     o re-using capabilities (encryption -$>$ integrity)
+     o joining methods (e.g. adjusted HAZOP)
+     Alignment of requirements is a key issues to allow utilizing
+     synergies of safety and security technologies
+   - Remote update (EN 50159)
+       50159_BildC7.png 
+   - Example methods
+       EN_50159_p27_table.png
+   - SIL2LinuxMP context
+       share/images/context.eps 
+   - Abstract security arch (61508-1 Ed 2 CD)
+      Security Model - separate security environments
+       61508_ED2_CD_SecArch.png
+      [IEC 61508-1 CD 2009 Annex B]
+   - ARCH 4
+       arch4.eps
+   - Hypervisor
+       hyperv.png
+   - Logical isolation at ABI level
+       arch4_div_hard.eps
+%5
+ * solution arguments
+   - IEC 61508-1: constraint 1.2 l,k, threat assessment 7.4.2.3
+   - Safety/security are system properties -$>$ dependency
+   - Abstract clarification of impact (corruption == tampering)
+   - Joining methods (e.g. HAZOP keywords)
+   Joining of safety and security needs to be woven into the overall DLC
+ * maintainability of argument -> monitoring
+   - information flow
+   - know-how distribution
+   - capability of reporting
+   Significant change of safety culture needed for connected systems
+ * Conclusions
+   - safety and security in connected systems must be considered together
+   - separate treatment of safety and security must be justified 
+   - standard inconsistencies need to be resolved on a per-project basis
+     (until the committees finally figure it out...)
+   - The next generation(s) of safety related systems are connected and no
+     longer can afford to neglect security without violating the basic 
+     expectations of products
+   - The engineering community is yet to react at the know-how and training
+     level to these needs.
+   We are not claiming that SIL2LinuxMP is in fact considering all needs yet
+   but we are trying to manage it
+
+ * thanks
+
+   SIL2LinuxMP context figure

@@ -1,0 +1,242 @@
+21.03.:
+
+	DB4SIL2 -- also collect data about the respective tests, that is the order
+	of syscalls and the traces (represented as MD5hash) this data will be used
+	to in the path independence analysis.
+
+	Continuing to work on palloc: here are the next few errors:
+
+---<snip>---
+mm/palloc.c:128:16: error: unknown field ‘read’ specified in initializer
+                .read = palloc_file_read,
+                ^
+mm/palloc.c:128:16: warning: initialization makes integer from pointer without a cast
+mm/palloc.c:128:16: warning: (near initialization for ‘files[0].private’)
+mm/palloc.c:128:16: error: initializer element is not computable at load time
+mm/palloc.c:128:16: error: (near initialization for ‘files[0].private’)
+mm/palloc.c:129:16: error: unknown field ‘write_string’ specified in initializer
+                .write_string = palloc_file_write,
+                ^
+---<snap>---
+
+	there are more errors that seem to be related to this. The problem is, that
+	after 3.13 kernfs was split off of sysfs, and thus the struct cftype does not
+	have a "read" and "write_string" field any more.
+
+	A look at current linus tree shows, that with b4a04ab7a a part of 
+	include/linux/cgroups.h (where cftype was located) has now moved to 
+	include/linux/cgroups-def.h -- for 4.1.15 development this is irrelevant, but
+	will be important later.
+
+	451af504df replaces write_string() with write():
+		---<snip>---
+		 cgroup: replace cftype->write_string() with cftype->write()
+    
+		    Convert all cftype->write_string() users to the new cftype->write()
+		    which maps directly to kernfs write operation and has full access to
+		    kernfs and cgroup contexts.  The conversions are mostly mechanical.
+    
+		    * @css and @cft are accessed using of_css() and of_cft() accessors
+		      respectively instead of being specified as arguments.
+    
+		    * Should return @nbytes on success instead of 0.
+    
+		    * @buf is not trimmed automatically.  Trim if necessary.  Note that
+		      blkcg and netprio don't need this as the parsers already handle
+		      whitespaces.
+    
+		    cftype->write_string() has no user left after the conversions and
+		    removed.
+    
+		    While at it, remove unnecessary local variable @p in
+		    cgroup_subtree_control_write() and stale comment about
+		    CGROUP_LOCAL_BUFFER_SIZE in cgroup_freezer.c.
+    
+		    This patch doesn't introduce any visible behavior changes.
+    
+		    v2: netprio was missing from conversion.  Converted.
+		---<snap>---
+
+		looking at this, it seems that most of this transition can be done rather
+		mechanically:
+		   1.) change the argument list, so the prototype looks like this:
+			static ssize_t palloc_file_write(struct kernfs_open_file *of,
+                               char *buf, size_t nbytes, loff_t off)
+
+		   2.) add:
+			 buf = strstrip(buf);
+
+		   3.) we can get cft out of of with of_cft(of) so we get:
+				of_cft(of)->private
+
+		   4.) we can get the css out of of : of_css(of); but careful, we only need
+			this for the first parameter of container_of() (-> the pointer), the
+			third parameter is the name of the member we want, so that stays css:
+
+			struct palloc *ph = container_of(of_css(of), struct palloc, css);
+
+		Those four steps removed the error concerning the write function!
+
+	6e0755b08d removes read() (as well as read_map() and write()):
+		---<snip>---
+		    cgroup: remove cftype->read(), ->read_map() and ->write()
+    
+		    In preparation of conversion to kernfs, cgroup file handling is being
+		    consolidated so that it can be easily mapped to the seq_file based
+		    interface of kernfs.
+    
+		    After recent updates, ->read() and ->read_map() don't have any user
+		    left and ->write() never had any user.  Remove them.
+		---<snap>---
+
+	TODO!! (see below on 23.03.)
+
+	----------
+	next error:
+	   mm/palloc.c:164:8: error: unknown field ‘cgrp_id’ specified in initializer
+           .cgrp_id = palloc_cgrp_id,
+           ^
+
+		Thats partially a problem of my renaming of subsys_id to cgrp_id without
+		looking at it in detail... so cgrp_id still was subsys_id in the original
+		patch, but is renamed to just "id" in struct cgroup_subsys, so:
+
+		.id = palloc_cgrp_id,
+
+		fixes this one
+
+	----------
+	next error:
+
+	   mm/palloc.c:166:8: error: unknown field ‘base_cftypes’ specified in initializer
+           .base_cftypes = files,
+           ^
+
+		... was renamed:
+
+			.legacy_cftypes = files,
+
+	actually, looking at a number of commits, it should probably replaced by using
+	cgroup_add_cftypes():
+
+		de00ffa56ea3  ....	
+		a8ddc8215e1a4cd9dc5d6210811cfc381a489ec2
+	
+	for now I'll use the legacy_cftypes to get the patch compile, and it is still in
+	use as of v4.5 in ./security/device_cgroup.c :
+
+		struct cgroup_subsys devices_cgrp_subsys = {
+	        	.css_alloc = devcgroup_css_alloc,
+	        	.css_free = devcgroup_css_free,
+		        .css_online = devcgroup_online,
+		        .css_offline = devcgroup_offline,
+		        .legacy_cftypes = dev_cgroup_files,
+		};
+
+	----
+
+23.03:
+	first compile test: what I forgot to document before, is the fact that palloc uses
+	the symbol MIGRATE_ISOLATE which is only activated by configuration of
+	CONFIG_MEMORY_ISOLATION.
+	One way to turn this on is to activate CONFIG_MEMORY_FAILURE, which is in :
+
+	-> Processor type and features
+		[*] Enable recovery from hardware memory errors	
+
+	The next problem arises during linking:
+		LD      init/built-in.o
+		kernel/built-in.o:(.rodata+0x3678): undefined reference to `palloc_cgrp_subsys'
+		Makefile:933: recipe for target 'vmlinux' failed
+		make: *** [vmlinux] Error 1
+
+	The reason is that the cgroup_subsys struct was named palloc_subsys ==> rename it.
+	And then linking works as well.
+
+	The TODO from above, concerning the palloc_file_read() function still is open,
+	one possibility is, to solve this via a seq_file (using .seq_show), thus I read:
+	Documentation/filesystems/seq_file.txt
+
+	So I rewrote palloc_file_read() to palloc_seq_show() and use seq_files now. That kernel
+	compiled and booted, and seems to work (at least in the first quick checks:
+
+	---<snip>---
+		root@livedvd:/sys/kernel/debug/palloc# cat control 
+		statistics Color:
+		  min(ns)/max(ns)/avg(ns)/tot_cnt: 2147483647 0 0 0
+		  hit rate: 18483/24808 (74 %)
+		  avg iter: 0 (0/0)
+		  flush cnt: 0
+		  balance: 0 | fail: 0
+		statistics Normal:
+		  min(ns)/max(ns)/avg(ns)/tot_cnt: 2147483647 0 0 0
+		  hit rate: 0/0 (0 %)
+		  avg iter: 0 (0/0)
+		  flush cnt: 0
+		  balance: 0 | fail: 0
+		statistics Fail:
+		  min(ns)/max(ns)/avg(ns)/tot_cnt: 2147483647 0 0 0
+		  hit rate: 0/0 (0 %)
+		  avg iter: 0 (0/0)
+		  flush cnt: 0
+		  balance: 0 | fail: 0
+		mask: 0x0
+		weight: 0  (bins: 1)
+		bits: 
+		XOR bits: disabled
+		Use PALLOC: enabled
+		root@livedvd:/sys/kernel/debug/palloc# cat palloc_mask 
+		0
+		root@livedvd:/sys/kernel/debug/palloc# echo 0x00183000 > palloc_mask 
+		root@livedvd:/sys/kernel/debug/palloc# cat palloc_mask 
+		1585152
+		root@livedvd:/sys/kernel/debug/palloc# cat control 
+		statistics Color:
+		  min(ns)/max(ns)/avg(ns)/tot_cnt: 2147483647 0 0 0
+		  hit rate: 26532/36880 (71 %)
+		  avg iter: 0 (0/0)
+		  flush cnt: 0
+		  balance: 0 | fail: 0
+		statistics Normal:
+		  min(ns)/max(ns)/avg(ns)/tot_cnt: 2147483647 0 0 0
+		  hit rate: 0/0 (0 %)
+		  avg iter: 0 (0/0)
+		  flush cnt: 0
+		  balance: 0 | fail: 0
+		statistics Fail:
+		  min(ns)/max(ns)/avg(ns)/tot_cnt: 2147483647 0 0 0
+		  hit rate: 0/0 (0 %)
+		  avg iter: 0 (00)
+		  flush cnt: 0
+		  balance: 0 | fail: 0
+		mask: 0x183000
+		weight: 4  (bins: 16)
+		bits: 12-13,19-20
+		XOR bits: disabled
+		Use PALLOC: enabled
+		root@livedvd:/sys/kernel/debug/palloc# 
+	---<snap>---
+
+24.03:
+	tried to verify that the palloc patch actually works, BUT I still have
+	problems -- but I also tried to do this on the original 3.13 patch and
+	it did not work so... not sure where the problem is... anyhow, the
+	problem  is:
+
+	on github (https://github.com/heechul/palloc) the palloc guys explain
+	how to test palloc, and amongst others say to:
+
+	    # mkdir /sys/fs/cgroup/part1
+
+	This does not work, due to insufficient permissions, BUT according to
+	Documentation/cgroup-v1/cgroup.txt this should be:
+
+	    # mkdir /sys/fs/cgroup/cpuset/part1
+
+	this then works. BUT this directory should then contain a palloc.bins
+	file -- which it does not (in neither version ...), and thus one
+	of the next steps:
+
+    	    # echo 0-3 > /sys/fs/cgroup/part1/palloc.bins
+
+	is not possible. I tried to find the solution for this... no luck yet.

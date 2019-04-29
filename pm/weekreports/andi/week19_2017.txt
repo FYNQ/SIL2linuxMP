@@ -1,0 +1,82 @@
+08.05:
+	3h HAZOP: "Fill MEASUREMENT_CELL" and "Clean MEASUREMENT_CELL"
+	1h fix up IDs for High-Level HAZOP and SAC summary (add HL_prefix),
+	   also add new SACs to the SAC summary. This resulted in the following
+	   patch set:
+
+	[PATCH 1/4] Highlevel HAZOP: add HL_ Prefix to HAZOP IDs
+	[PATCH 2/4] Highlevel HAZOP: Add HL_ Prefix to HAZOP IDs in SACs summary
+	[PATCH 3/4] Highlevel HAZOP: add HL_ Prefix to SAC IDs
+	[PATCH 4/4] HL HAZOP: add SAC to summary that was missed before
+
+09.05:
+	10h session @Bullendorf
+
+		HAZOP session: "Receive Command"
+
+10.05:
+	4h NCC: redo the huge clean-out patch in smaller ones against v4.9,
+	   I am getting a lot closer to getting a CFG for v4.9 BUT hit another
+	   segfault when building net/ipv4/proc.o .
+
+	2h organsational summary for HL HAZOP documentation
+
+	3h HAZOP: "(Re-)Calibration" and "Stir Probe" 
+
+11.05:
+	1h CM Work: add new user Jing J. Wang (Intel)
+		    review/merge users branches
+
+	2h HAZOP: FILL_MEASUREMENT_CELL
+
+	3h HAZOP: "Heat Probe" and "Measure Probe"
+
+12.05:	
+	2h HAZOP: FILL_MEASUREMENT_CELL
+	3h HAZOP: "Record FR"
+	3h do correctsion on HL_ HAZOP and send out patches for those fixes
+
+13.05:
+	1h add new feature to HAZOPtool -- the table specific configuration is
+	   now in a file called .prjconfig in the projects directory (checked
+	   into git). In this first run, it contains two configuration points:
+	   prefix and offset -- a prefix and offset for the HAZOP IDs. This way
+	   we can keep the incrementing IDs and still have distances between
+	   them (offset) and mark from which level of abstraction it comes from.
+
+14.05:
+
+	2h fix up latest HAZOPTool version -- had some problems with authentication,
+	   that's why we recently used an older version. This is now fixed, we can
+	   now use the latest version that also allows us to have multiple HAZOP
+	   tables at the same time.
+
+        2h apply all patches that were already reviewed and write up a summary on
+	   what is still left to do:
+
+A == Applied
+L == Waiting for Review from Lucas
+H == Waiting for Review from hofrat
+W == Work from my side required (resend new version of the patch)
+
+L  [PATCH 01/11] Use-Case: HL HAZOP: fix wording problem found during UT HAZOP
+LH [PATCH 02/11] Use-Case: HL HAZOP: SACs emitted by indication
+W  [PATCH 03/11] Use-Case: HL HAZOP: add causes to 26
+A  [PATCH 04/11] Use-Case: HL HAZOP: item 28 -- should have emitted a SAC
+A  [PATCH 05/11] Use-Case: HL HAZOP: no interpretation item 29
+W  [PATCH 06/11] Use-Case: HL HAZOP: Interpretation of Early is actually a Before
+W  [PATCH 07/11] Use-Case: HL HAZOP: generalize causes in item 48
+L  [PATCH 08/11] Use-Case: HL HAZOP: fix wrong categorization of causes
+L  [PATCH 09/11] Use-Case: HL HAZOP: item 50: measure turbidity
+A  [PATCH 10/11] Use-Case: HL HAZOP: item 53 -- set not applicable
+A  [PATCH 11/11] Use-Case: HL HAZOP: item 54: mixup of cause/indication
+
+
+A  [PATCH 1/4] Use-Case: HL HAZOP: item 50 -- fix working
+A  [PATCH 2/4] Use-Case: HL HAZOP -- item HL_60: wording
+A  [PATCH 3/4] Use-Case: HL HAZOP: item HL_61: fix causes; transform NOTE to SAC
+L  [PATCH 4/4] Use-Case: HL HAZOP: item 62 add one more SAC
+	--> no response from Lucas (yet)
+	
+	sent this out so hofrat/lucas are aware what i am waiting for from
+	their side.

@@ -1,0 +1,68 @@
+
+Rough estimation of kernel size and functionality impact on size
+recompile for each added config optin - note that this does NOT
+look at dependencies yet - so all config options that
+are turned on by default when selecting some config option
+are assumed on.
+
+Key conclusion - cgroups is an option
+Network base is not that bad - but TCP is !
+
+This needs to be rerun and the dependencies traced in detail - some might 
+still be unnecessary (e.g. VGA)
+                  text    data     bss     dec     hex filename
+allnoconfig     838019  120312 1214024 2172355  2125c3 vmlinux
+Processor Type and Features:
+ + 64bit        968106  527008  314552 1809666  1b9d02 vmlinux
+ + SMP         1130911  534872  316312 1982095  1e3e8f vmlinux
+ + SMT         1130975  534936  316312 1982223  1e3f0f vmlinux
+General set  up:
+ + HRT         1137686  531592  316312 1985590  1e4c36 vmlinux
+ + .config     1143638  539784  318552 2001974  1e8c36 vmlinux
+ + CG base     1178779  543456  324464 2046699  1f3aeb vmlinux
+ + CG cpuse    1196156  547168  324208 2067532  1f8c4c vmlinux
+ + CG memory   1227568  547624  327272 2102464  2014c0 vmlinux
+ + CG dev      1231120  544680  327200 2103000  2016d8 vmlinux
+ + initrd      1235801  545504  326720 2108025  202a79 vmlinux
+ + initd gz    1251322  549224  327400 2127946  20784a vmlinux
+(
+ + optim sz.  1009857  540936  324808 1875601  1c9e91 vmlinux
+ + LTO        1009667  540936  324808 1875411  1c9dd3 vmlinux
+)
+ + SSP Strong - reproducible compile failure - some dep missing !  
+   depend on modules ! but does not set it ?
+<snip>
+This feature requires gcc version 4.9 or above, or a distribution       x  
+   gcc with the feature backported ("-fstack-protector-strong").           x  
+<snip>
+   so thats the problem here...
+Module support:
+ + load        1334298  545960  326632 2206890  21acaa vmlinux
+ + versioning  1351544  545960  326288 2223792  21eeb0 vmlinux
+ + checksum    1351544  545960  326288 2223792  21eeb0 vmlinux
+   (as expected no impact - only will change module sizes) 
+ + unloading   1354239  546024  325960 2226223  21f82f vmlinux
+Executable file formats:
+ + ELF         1360954  554288  325960 2241202  2232b2 vmlinux
+ + #!          1361625  554360  325960 2241945  223599 vmlinux
+Enabel Blick layer:
+ + blk base    1587936  556432  328368 2472736  25bb20 vmlinux
+Bus options:
+ - ISA DMA     1587428  556232  328544 2472204  25b90c vmlinux
+ + PCI         2047643  622120  334664 3004427  2dd80b vmlinux
+Device Drivers:
+ + SCSI(M)     2048027  622120  334280 3004427  2dd80b vmlinux
+   `-DISK(M)   2048027  622120  334280 3004427  2dd80b vmlinux
+ + Chardev
+   + base      2048027  622120  334280 3004427  2dd80b vmlinux
+   + TTY       2102169  618480  336936 3057585  2ea7b1 vmlinux
+   + VT        2330875  644960  340448 3316283  329a3b vmlinux
+   + ctranslat 2336044  643744  340320 3320108  32a92c vmlinux
+   ` con on VT 2337016  643872  340320 3321208  32ad78 vmlinux
+Filesystems
+ + ext3        2471474  640056  342600 3454130  34b4b2 vmlinux
+ ` proc        2600139  652648  342112 3594899  36da93 vmlinux
+Network:
+ + base        2872413  655160  349904 3877477  3b2a65 vmlinux
+ + TCP/IP      3315302  698992  373528 4387822  42f3ee vmlinux
+

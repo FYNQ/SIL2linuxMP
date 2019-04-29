@@ -1,0 +1,385 @@
+Slides: Introduction to 61508 - part I - Terminology
+Date: 25. April 2016
+
+Page 1: Why bother with Terminology ?
+
+- Some are plain wrong or so vague one can only guess
+
+-- Example for plain wrong: 
+
+  EN 50128 Ed 2 2012 / Chapter 3.1.18
+
+	open source software
+       source code available to the general public with
+       relaxed or non-existent copyright restrictions
+
+  In Open Souce Software (OSS) many different types of licences can be found. 
+  The following OSI-approved licenses are popular, widely used, or have strong 
+  communities:
+
+    Apache License 2.0
+    BSD 3-Clause "New" or "Revised" license
+    BSD 2-Clause "Simplified" or "FreeBSD" license
+    GNU General Public License (GPL)
+    GNU Library or "Lesser" General Public License (LGPL)
+    MIT license
+    Mozilla Public License 2.0
+    Common Development and Distribution License
+    Eclipse Public License
+
+  
+  For a closer look the GPLv2 license:
+    http://www.gnu.org/licenses/old-licenses/gpl-2.0.de.html
+
+  The Linux kernel has 16 979 330 lines of code licensed GPLv2. The debian jessie
+  distribution hast about 828,041,687 lines of code.
+
+	https://sources.debian.net/stats/
+
+  and the licenes are listend:
+
+    https://www.debian.org/legal/licenses/
+
+
+-- Example for so vague one can only guess:
+
+  3.8 Confirmation of safety measures
+   3.8.1 verification
+
+    confirmation by examination and provision of objective evidence that the 
+    requirements have been fulfilled
+
+   3.8.2 validation
+
+	confirmation by examination and provision of objective evidence that the 
+    particular requirements for a specific intended use are fulfilled
+
+
+- Naive definitions of safety: no hazards still in the minds
+
+- CS centric definitions: function focus -> Laprie
+
+  According to Laprie: A systematic exposition of  the concepts of
+  dependability consists of three  parts: 
+
+	- the threats
+    - the attributes
+    - the means
+
+  This kind of system thinking tries see systems with sharp boundries. OS systems
+  like linux are not 100% designed in this sharp manner. Sure glibc is a interface 
+  layer to the kernel but there are things like system calls too.
+
+- Systems engineering: system view point -> Leveson
+
+  On the other hand pure system view makes solutions work only for certain problems.
+  This makes it hard to reuse solutions for diferent things (Operating system)
+
+- Standards: very abstract numerical targets -> IEC 61508-1
+
+  The standards recommendes or gives guidelines (organizational/life cycle) to 
+  develop aplications. This ends up in a numbe of a probability of failure on demand.
+
+- Essentially safety means operating in a probabilistic world.  
+
+  Nowadays systems getting very complex. Many different kind of software packages,
+  libraries and tools are part of this systems. To estimate/judge certain tools 
+  or a compiler available statistics can be used as metrics. E.g check in bug
+  tracking of debian how many bugs are caused by gcc in x packages.
+
+A major reason for safety related failures are comunication problems. Certain aspects
+have not be comunicted in the right way and got lost.
+
+
+Slide 7 :Types of Safety
+
+Safety as a system approach must partition the problem to make it manageable.
+This means it makes it easier to follow outlines and work in systematic,
+reproducable way.
+
+  
+Slides 8: Why use computers for functional safety ?
+
+-- Mechanical systems reached their limits in capacities.
+
+-- Systems are growing, e.g. a railway station needs to handle more trains on more 
+   rails in a shorter time. 
+
+-- adaption, 
+
+
+-- Alogrithmic demands, e.g. systems have to handle more inputs in shorter time, 
+   the state space is signicant higher and changes faster.
+
+-- Also there is no way of observe the behaviour of a system over a long time 
+   -> no way of predicting a system failure.
+
+-- cause dedection in case something went wrong.  
+
+
+Slides 9: General Terms Discussion
+
+Slides 10: Safety vs Security
+   Safety goes with correctness of operation, tolerable residual risk
+   Security goes with privacy, integrity and authentication
+    - unsafe systems can be secure and
+    - safe systems can be perfectly secure
+
+    Things are changing when safe systems are remotly acessable for e.g. 
+    software updates.
+
+
+Slides 11: Availability vs Safety
+
+ - non-safety function can be highly-available (e.g. a web-server
+
+ - Low availability can be tolerated from a safety perspective if the system is 
+   in or inherently enters a safe state on failure - e.g. a traffic light with 
+   all lights off is safe !
+  
+ -> Available inrease risk?
+
+
+
+  
+Slide 12: Failures of Safe Systems
+
+-- Fail Safe:
+
+   Fail-safe means that a device will enter a fail safe state without causing danger.
+
+   Fail Operational means the device does not enter a failure state and keeps working 
+   in case of a failure.
+
+-- Degraded modes of operation
+
+   - device keeps mode of operation  (e.g. airplane one turbine breaks, train drives
+     with speed limit in manual mode, traffice light yellow blink)
+
+-- input reads wrong output back, bad service/maintainance 
+
+
+-- Non-safety failures: bootlogo, baudrate, 
+
+Slide 13:  Failure Path
+
+-- Fault : component or event that introduces the possibility of reaching a failure
+
+-- Error : activation of path containing a fault
+
+-- Failure : system state associated with unacceptable risk
+
+-- Hazard : activated path containing a failure(s)
+
+-- Accident: exposure to hazard(s) that results in loss
+
+-- Response: Containment of hazard / limiting hazard impact
+
+Slide 14:  Propagation
+
+  Safe System
+   << 1.0 -> Fault
+     << 1.0 -> Error
+       << 1.0 -> Failure
+         << 1.0 -> Hazard
+           << 1.0 -> Accident
+             >> 0 -> Accident Response
+
+  Means that each failure rate till to the accident musst be a lot smaller than 1. 
+  The later something is happening in the chain the effort to compensate the event 
+  grows in an exponential way.
+
+Slide 15:  Causality 
+
+External consequence: 
+
+- Internal cause : 
+- non-initialized page (contains random garbage vom previous use)
+
+Das auftreten des fehlers ist also eigentlich auf
+der requirements oder design ebene verankert und aeussert sich
+intern - auch wenn es keine auswirkung haette.
+
+- Nuclear Incident: leaking conterminated water
+- Nuclear Accident: loss of civil people
+
+Slide 16: Types of Failures
+
+-- Systematic Failures
+  -- Common Cause Failures: e.g. software of two channel system is developed by
+     the same person.
+
+-- Concurrency relaited failures:
+  Failures caused by concurrency patterns.
+
+-- Aging related failures
+  - Hardware : predictions units, delays 
+  - Software : Running system, changing ethernet adapter 100M -> 1G
+
+-- True stochastic errors:
+  - Transient: electro magnetic, transient talk
+  - Accumulateed errors: stuck at (failing transistor)
+
+Risk: 17 Probaility:
+
+ Two type of interpretation/metigation
+
+
+   - Frequency -> FIT values SSF 
+   - Knowledge -> bayesian probability
+
+
+ Construction side example, you see lights from far, cause can be accident, 
+ cunstruction, demonstration (40,40,20). Coming closer (29,70,1). 
+ Passing by accident in contruction side (98,1,1) 
+
+ -> two important things, posibility off one posibility never goes to 0. 
+ -> based on the information the posibilities are changing.
+
+
+- Severity goes from 
+ - Catastrophic to
+ - Negligable
+
+ --> strongly perception dependend. 
+
+Mainly definition of Risk  = Probability * Severity  
+  Going through tables for Probability and Severity and create product 
+
+But !! 
+ 
+	Risk strongly depenends of the Context -> wher things are happen.
+
+  NASA definition : Risk  = Probability * Severity  * Context 
+
+
+Slide 18: Tollerable Risk
+
+ALARP (As low as reasonable practical) ?? correct definition
+
+ALARP says "AS Low As Resonably Practical" - when is it no longer practical?
+
+When it gets too expensive. 
+
+Would you require people to wear seatbelts in trains? It would improve safety! 
+
+It would be expensive and invconvenient so no.
+
+Would you require people to wear helmets in cars ? 
+
+It would be resonable but only for cases of higher hazard rates (e.g. raley 
+or F1 cars) even though it would improve safety.
+
+But generally the cost is seen to be too high - so no. 
+
+BUT we can not quantify this strincly. 
+
+E.g. We can not say:
+if measure X costs  more than 1M/year and life saved - dont do it! 
+
+we do mandate helmets for motorcycles and biscycles though... so there 
+is a LOT of subjectivity involved here and that is what the second sentence 
+below says - its  subjective and not a quantitative relation - we ALWAYS 
+can invest  infinite amounts of money to improve safety !
+
+
+
+     ----------------
+     \              / Intolerable Risk
+      \____________/
+       \          /                    Sil 0
+        \        /  Tolerable Risk     Sil 1
+         \______/                      Sil2/Sil3/Sil4
+          \    / 
+           \  /  Negligible Risk
+            \/
+
+
+You can take, however, is dependent DRA! AND it sugeriert it up
+But as a quantitative relation there - ONLY this is a graphic Schmaeh
+Because the two y-scales have just no relation and so can
+You the schnittpunkt any move by scaling the two axes.
+This is a problem-heufiges of purely qualitative relations the
+to be> quantified - as long as you do it so really Klarr
+The two y-scales have nothing to do with each other that is already
+Ok (being just due consider DRA must!)
+ 
+
+Slide 19: High Level Errors
+
+IEC 61508 is highly concerned about high-level errors! 
+
+Organisational Errors
+Communication Errors
+Requirements Errors
+Specification Errors
+Design Errors
+...and the rest of the systems life-cycle
+
+Errors in early life-cycle stages are not only the most safety
+critical they are also the hardest to detect in the running
+system.
+
+-->WHY: because you can not uncover them via testing 
+		-> you would never test against them
+
+
+Slide 20: Determinism vs Non-determinism
+
+   We would like to see systems as deterministic but their are strongly 
+   non deterministic. Too many source cause determinisim -> delays, oscillator,
+   system interfaces (ethernet loads are never constant) 
+
+- Divergence of systems: 
+
+   Systems working in the not normal conditions, tend to divergence
+   
+- Limitations of re-synchronizing systems
+
+   Booting a whole train station after a energy break down, takes a couple of hours.
+
+
+Slide 21: Modes of Operation
+
+Continuous mode/High demand mode
+
+ High demand or continuous mode, as defined in 3.5.16 of IEC 61508-4, is where the 
+ frequency of demands for operation made on a safety-related system is greater than 
+ one per year. Continuous is regarded as very high demand.
+
+Low demand mode
+
+ less than 1 a year. e.g. telefon highway, hard to test function
+
+- Modeling
+
+ - Liminting Complexity -> takes away just those cornercase which are important for 
+                           safety 
+
+ - Limitations of Abstractions -> always tend to lower complexity and to create 
+           systems with sharp function boarders (Lavrie) 
+
+ - Hierarchical models of systems -> static view of a problem, no dynamic information
+                                     starts with a clean initial state.
+
+       --> Design Missions -> Car accelerates to 100km/h breaks to 80km/h --> starting        with analysis
+     
+
+- Systematic problems of high-complexity systematic Safety it self
+
+It's absence can introduce hazards
+
+Hard to train requird actions in safety situations.
+--> football statium, --> airplanes in emergency situations --> nuclear reactor
+
+
+Abstraction limits the scope of human response
+
+Acceptance of risk rising due to safety
+
+Order of consequences increasing (high-speed rail, A380...
+Nuclear power-plants...)
+
+
+
+:

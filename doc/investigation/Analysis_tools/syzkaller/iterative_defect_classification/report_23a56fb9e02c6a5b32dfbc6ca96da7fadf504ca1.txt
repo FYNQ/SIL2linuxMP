@@ -1,0 +1,10 @@
+Syzkaller reporting: https://syzkaller.appspot.com/bug?id=23a56fb9e02c6a5b32dfbc6ca96da7fadf504ca1
+Bug fix commit:      https://patchwork.ozlabs.org/patch/917718/
+
+Assessment: Use after free
+Defect-Type: Bad Access (Read)
+Confidence: medium
+Locality: interprocedural
+Rationale: ccid2_hc_tx_sock struct was freed in dccp_disconnect() but accessed in ccid2_hc_tx_rto_expire() which can be called afterwards. Fix is to delay the free-ing until dccp_sk_destruct(). So we have a classical use-after-free bug, which in this case is a bad read access in timer_is_static_object.
+
+CWE-416: Use After Free

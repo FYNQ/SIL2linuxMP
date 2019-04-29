@@ -1,0 +1,86 @@
+\section{Hardware}
+
+The main goal of each certfarm rack is to be as self-contained as possible,
+that means that as few cables should go outside of the rack (currently this is restricted to one power cable as well as the ethernet cables).
+
+In Figure \ref{fig:blockdiagram} a blockdiagram of the first sub-rack is shown. This subrack is currently restricted to 4 test-systems (rpi3-1, rpi3-2, pine64-1 and pine64-2).
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics[width=10cm]{images/setup_blockdiagram.eps}
+\end{center}
+\label{fig:blockdiagram}
+\caption{Block Diagram of the first sub-rack in the certfarm.}
+\end{figure}
+
+As shown in Figure \ref{fig:blockdiagram} each system has 4 connections to
+the environment:
+
+\begin{description}
+\item [Power Supply (blue): ] The sub-rack has a central power-supply that can be used to switch of the whole sub-rack at once (see photo in Figure \ref{fig:redbutton}).
+\item [Reset Line (black): ] It is important that the boards can be controlled remotely. In order to allow the hard-reset of a crashed board, the reset of each board is connected to a relais and can be rebooted via the controlpi.
+\item [Serial Console (green): ] If a board is not available via ethernet, it
+is helpful to have serial connection for debugging.
+\item [Ethernet (red): ] The ethernet connection is used to establish ssh
+connections to the test systems. Furthermore, it is needed to mount the NFS
+ located at the server. This is required, as the test systems have limited
+storage capabilities and the data to be gathered is expected to be extensive.
+\end{description}
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=10cm]{fotos/20160601_145629.jpg}
+\end{center}
+\label{fig:front}
+\caption{Front of the certfarm sub-rack.}
+\end{figure}
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=10cm, angle=-90]{fotos/20160601_145643.jpg}
+\end{center}
+\label{fig:controlpi}
+\caption{The controlpi and the relais board used to trigger board resets.}
+\end{figure}
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=10cm, angle=-90]{fotos/20160601_145701.jpg}
+\end{center}
+\label{fig:oneboard}
+\caption{Testsystem mounted on a base board, cables are fixed in the rear.}
+\end{figure}
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=10cm, angle=-90]{fotos/20160601_145735.jpg}
+\end{center}
+\label{fig:twobards}
+\caption{Smaller boards may be mounted on the same base board.}
+\end{figure}
+
+\begin{figure}
+\begin{center}
+\includegraphics[width=10cm, angle=-90]{fotos/20160601_145748.jpg}
+\end{center}
+\label{fig:redbutton}
+\caption{The switch used to shut-off the sub-racks power supply.}
+\end{figure}
+
+Since all boards in this sub-rack are powered via \gls{usb}, 9 \gls{usb} ports
+that provide power supply for the boards are available. The count of 9 \gls{usb}
+ports stem from the fact that the sub-rack is designed to host 8 test-systems
+and one control system (labled \textit{controlpi} in Figure
+\ref{fig:blockdiagram}. These 9 \gls{usb} connectors in the rear of the sub-rack are shown in Figure \ref{fig:usbsupply}.
+
+In other sub-racks it might be necessary to reduce the nuber of \gls{usb} connectors and instead add other power-jacks required by the boards. 
+
+Currently a standard ATX Power supply is used, allowing us to power boards with 5V and 12V input voltage. If another voltage is required, it might be necessary to use some other power supply.
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=10cm]{fotos/20160606_080259.jpg}
+\end{center}
+\label{fig:usbsupply}
+\caption{USB connectors to the power supply.}
+\end{figure}

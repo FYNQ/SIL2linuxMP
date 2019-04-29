@@ -1,0 +1,318 @@
+
+\section{live-DVD buildenv testing}
+
+
+The development environment for SIL2LInuxMP is provided in the form of a
+installable live-DVD that can be rebuilt (via script provided in
+\texttt{src/tools/live-dvd/build.sh} in the SIL2LinuxMP repostirory.
+
+The testcriteria and procedures for the live-DVD are stated below and shall
+be appropriately confirmed in the respective distribution report.
+
+\subsection{Testing of live-DVD}
+
+ The objectives of the live-DVD testing is to ensure that:
+
+\begin{itemize}
+ \item the build environment is well defined 
+ \item the infrastructure provided to participants is complete and 
+       reproducible and that all participants thus have access to the 
+       same information with respect to the SIL2LinuxMP project.
+ \item the build environment is self-contained with respect to rebuilding 
+       it self from scratch.
+\end{itemize}
+
+\subsection{Acceptance Criteria}
+
+ For each of the test targets the goals and the specific
+ process is specified.
+
+\begin{itemize}
+ \item Documents build (SIL2LinuxMP specific docs)
+ \item Tools install
+ \item Tools execution
+ \item Package rebuild
+ \item live-DVD rebuild
+\end{itemize}
+
+
+\subsubsection{Testing of live-DVD buildenv documents}
+
+ Objective: Verification of document accessibility from source.
+
+\begin{itemize}
+ \item testig of local repository
+  \begin{itemize}
+   \item update SIL2LinuxMP with specific key
+  \end{itemize}
+\end{itemize}
+
+\textbf{Process:}
+
+\begin{itemize}
+ \item add sil2linuxmp key to \$HOME/.ssh/
+ \item update \$HOME/.ssh/config
+\begin{verbatim}
+Host projects.osadl.org
+     User gitolite
+     Port 2200
+     Compression yes
+     IdentityFile ~/.ssh/sil2_dsa
+\end{verbatim}
+ \item cd /usr/local/src/SIL2LinuxMP
+ \item git pull
+ \item cd pm/pm\_docs/PP
+ \item make clean ; make
+ \item cd ../\acrshort{cmp}
+ \item make clean ; make
+ \item cd ../../../doc/other/Network\_Day\_2015/Kernel\_Code
+ \item make clean ; make
+ \item cd ../../ARTECH\_11082015/Intro\_IEC62443
+ \item make clean ; make
+\end{itemize}
+   
+\textbf{TODO: maybe a build\_all.sh in pm/pm\_docs/ would be good}
+ 
+\subsubsection{Testing of live-DVD buildenv tools install}
+
+ Objective: verify the availability and functionality of the basic toolchain
+            including build tools and basic V\&V tools.
+
+\begin{itemize}
+ \item testig of local repository
+  \begin{itemize}
+   \item update linux-stable tree
+   \item clone linux-stable tree locally
+  \end{itemize}
+ \item tools
+  \begin{itemize}
+   \item build sparse
+   \item install sparse as user
+   \item build coccinelle
+   \item install coccinelle as user
+  \end{itemize}
+\end{itemize}
+
+\textbf{Process:}
+
+\begin{itemize}
+ \item local repos:
+  \begin{itemize}
+   \item add SIL2LinuxMP key (manual)
+    \begin{itemize}
+     \item git pull of SIL2LinuxMP works
+    \end{itemize}
+   \item linux-stable local update:
+    \begin{itemize}
+     \item cd /usr/local/src/linux-stable.git
+     \item git fetch
+    \end{itemize}
+   \item linux-stable local cloning:
+    \begin{itemize}
+     \item local cloning 
+     \item cd \$HOME 
+     \item git clone /usr/local/src/linux-stable.git
+     \item cd linux-stable
+     \item git pull (should be up to date)
+    \end{itemize}
+   \item sparse build
+    \begin{itemize}
+     \item cd /usr/local/src/sparse
+     \item make
+\begin{verbatim}
+known warnings - both considered acceptable as features unused
+      Makefile:78: Your system does not have libgtk2, disabling 
+                   test-inspect
+      Makefile:98: Your system does not have llvm, disabling 
+                   sparse-llvm
+\end{verbatim}
+     \item make install
+     \item export PATH=\$PATH:\$HOME/bin (should be covered by default ~/.profile)
+    \end{itemize}
+   \item coccinelle build
+    \begin{itemize}
+     \item cd /usr/local/src/coccinelle/
+     \item mkdir \$HOME/tools
+     \item ./configure --prefix=\$HOME/tools --exec-prefix=\$HOME/tools
+     \item make
+     \item make install
+     \item add to .profile
+\begin{verbatim}
+         export PYTHONPATH=\$PYTHONPATH:\$HOME/tools/lib/coccinelle/python
+         export export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:\$HOME/tools
+\end{verbatim}
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Testing of live-DVD buildenv - rt and kernel build}
+
+ Objective: verify the local repositories and the basic build as well as
+            \gls{vv} tools
+
+\begin{itemize}
+ \item clone of repositories
+  \begin{itemize}
+   \item local 
+   \item remote
+  \end{itemize}
+ \item patch kernel for RT\_PREEMPT
+  \begin{itemize}
+   \item rebuild kernel as debian package
+   \item install and reoob into rt kernel
+   \item clone rt-tests repository
+   \item build rt-tests
+   \item run rt-tests
+   \item record rt-tests for idle and loaded system
+  \end{itemize}
+ \item cross-build check for arm
+  \begin{itemize}
+   \item confirgure for multi\_v7\_defconfig
+   \item build binary for multi\_v7\_defconfig 
+  \end{itemize}
+\end{itemize}
+ 
+\textbf{Process:}
+
+\begin{itemize}
+ \item kernel and rt patches
+  \begin{itemize}
+   \item remote rt-devel repository
+    \begin{itemize}
+     \item git clone git://git.kernel.org/pub/scm/linux/kernel/git/rt/linux-rt-devel.git
+     \item cd linux-rt-devel 
+     \item git checkout v4.1.5-rt5-patches
+    \end{itemize}
+   \item local kernel repository
+    \begin{itemize}
+     \item git clone /usr/local/src/linux-stable 
+     \item cd linux-stable
+     \item git checkout -b 4.1.5rt 4.1.5
+     \item ln -s \~/linux-rt-devel/patches patches
+     \item quilt -a push
+     \item make localmodconfig (default y to all questions)
+     \item su 
+     \item CONCURRENCY\_LEVEL=4 make-kpkg kernel-image 
+     \item cd ..
+     \item dpkg -i linux-image-4.1.5-rt5+\_4.1.5-rt5+-10.00.Custom\_amd64.deb
+     \item reboot 
+    \end{itemize}
+  \end{itemize}
+ \item rt-tests
+  \begin{itemize}
+   \item clone rt-tests
+    \begin{itemize}
+     \item git clone https://git.kernel.org/pub/scm/utils/rt-tests/rt-tests.git
+    \end{itemize}
+   \item build rt-tests
+    \begin{itemize}
+     \item cd rt-tests
+     \item make 
+    \end{itemize}
+   \item run rt-tests
+    \begin{itemize}
+     \item ./cyclictest -n -m -S -p 95 -i 100 -d 0 -A 0 -h 500 -q -l 1000000 | tee idle.dist
+    \end{itemize}
+  \end{itemize}
+ \item cross-build check
+  \begin{itemize}
+   \item cd \$HOME/linux-stable
+   \item make distclean
+   \item make multi\_v7\_defconfig ARCH=arm
+   \item make -j 8 ARCH=arm CROSS\_COMPILE=arm-unknown-linux-gnueabi-
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Testing of live-DVD buildenv - tools execution}
+
+ Objective: verify that core \gls{vv} tools execute on the kernel tree for a 
+            known kernel version. 
+
+\begin{itemize}
+ \item run tools on kernel
+  \begin{itemize}
+   \item coccinelle
+   \item sparse
+  \end{itemize}
+\end{itemize}
+
+\textbf{Process}
+
+\begin{itemize}
+ \item cocci
+  \begin{itemize}
+   \item cd \~/linux-stable 
+   \item make x86\_64\_defconfig
+   \item make coccicheck
+\begin{verbatim}
+<snip known warning in 4.1.3>
+      ./fs/proc/inode.c:60:7-24: WARNING: casting value returned by memory
+      allocation function to (struct proc_inode *) is useless.
+\end{verbatim}
+\textbf{TODO: move up to 4.1.5}
+  \end{itemize}
+ \item sparse
+  \begin{itemize}
+   \item make C=1 kernel/sched/core.o
+\begin{verbatim}
+known warning in 4.1.3
+      kernel/sched/core.c:6752:29: warning: dereference of noderef expression
+      kernel/sched/core.c:6753:17: warning: dereference of noderef expression
+      kernel/sched/core.c:6754:29: warning: dereference of noderef expression
+      kernel/sched/core.c:6755:17: warning: dereference of noderef expression
+\end{verbatim}
+\textbf{TODO: move up to 4.1.5}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{testing of packet-level rebuild}
+
+ Objective: ensure that the individual packages can be rebuilt on the 
+            installed live-DVD reference system.
+
+\begin{itemize}
+ \item rebuild of bash,glibc,gcc
+ \item test-instalation using the rebuilt packages
+\end{itemize}
+
+\textbf{Process:}
+  
+  TODO:
+
+\subsubsection{testing of live-DVD - DVD-rebuild}
+
+ Objective: ensure that the live-DVD based install can regenerate the
+            live-DVD ensuring that all relevant sources to reproduce
+            results are locally available.
+
+\begin{itemize}
+ \item rebuild of live-DVD
+ \item boot into regenerated live-DVD
+\end{itemize}
+
+\textbf{Process:}
+ \begin{itemize}
+  \item apt-get install apt-cacher-ng
+  \item sudo tee /etc/apt/apt.conf.d/000apt-cacher-ng-proxy $<$$<$EOF
+\begin{verbatim}
+# This configuration snipped is intended to be stored in /etc/apt/apt.conf.d/
+# on the client system in order to change a regular setup to use apt-cacher-ng.
+#
+Acquire::http::Proxy "http://127.0.0.1:3142/";
+
+# Little optimization. A value of 10 has been used in earlier version of
+# apt-get but was disabled in the beginning of the second decade because of
+# incompatibilities with certain HTTP proxies. However, it still beneficial
+# with proxy servers that support it good enough (like apt-cacher-ng).
+#
+Acquire::http::Pipeline-Depth "23";
+EOF
+\end{verbatim}
+  \item apt-get update
+  \item export PATH=/usr/local/src/SIL2LinuxMP/src/tools/live-dvd/:\$PATH
+  \item build.sh
+  \item Confirm: generates live-image-amd64.hybrid.iso
+  \item dd live-image-amd64.hybrid.iso /dev/sdb (Note this is assuming the 
+        usb disk plugged in is /dev/sdb)
+  \item reboot from USB disk
+ \end{itemize}

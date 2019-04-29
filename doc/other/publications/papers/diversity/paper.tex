@@ -1,0 +1,439 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% paper.tex = template for Real Time Linux Workshop papers
+%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[10pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage{multicol}
+\usepackage{longtable}
+\usepackage{lscape}
+
+\setlength{\paperheight}{297mm}
+\setlength{\paperwidth}{210mm}
+\setlength{\voffset}{-12mm}
+\setlength{\topmargin}{0mm}
+\setlength{\headsep}{8mm}
+\setlength{\headheight}{10mm}
+\setlength{\textheight}{235mm}
+\setlength{\hoffset}{-4mm}
+\setlength{\textwidth}{166mm}
+\setlength{\oddsidemargin}{0mm}
+\setlength{\evensidemargin}{0mm}
+\setlength{\marginparwidth}{0mm}
+\setlength{\marginparpush}{0mm}
+\setlength{\columnsep}{6mm}
+\setlength{\parindent}{6mm}
+\setlength{\parskip}{2mm}
+
+%% insert eps pictures
+%% use as \epsin{epsfile}{width_in_mm}{label}{caption}
+\usepackage{epsfig}
+\newcounter{figcounter}
+\def\epsin #1#2#3#4{
+\refstepcounter{figcounter} \label{#3}
+\[
+\mbox{
+  \epsfxsize=#2
+  \epsffile{#1.eps}
+}
+\]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf FIGURE \arabic{figcounter}:}\quad {\it #4 } } \\
+\end{center}
+}
+
+%% insert table
+%% use as \tabin{size_in_mm}{label}{caption}{table_data}
+\newcounter{tabcounter}
+\def\tabin #1#2#3#4{
+\refstepcounter{tabcounter} \label{#2}
+\[ \makebox[#1mm][c]{#4} \]
+%\vspace{0mm}
+\begin{center}
+  \parbox{7cm}{{\bf TABLE \arabic{tabcounter}:}\quad {\it #3 } } \\
+\end{center}
+}
+
+\title{\LARGE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% TITLE OF PAPER (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Diversity Approaches Investigated for the SIL2LinuxMP Architecture
+}
+
+\author{\large
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% AUTHOR (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Andreas Platschek, Nicholas Mc Guire}\\ 
+$<$andreas.platschek@opentech.at$>$, $<$der.herr@hofr.at$>$\\
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% AFFILIATION (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+OpenTech EDV Research GmbH\\
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% STREET ADDRESS (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Augasse21, 2193 Bullendorf, Austria\\
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% E-MAIL (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ABSTRACT (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+
+As multi-core COTS (Common Off the Shelf) CPUs find their way into
+safety critical system, there naturally also is a desire to fully use the
+performance provided by these high-end CPUs. Since the FIT (failures in time)
+values of modern CPUs are off-the charts, methods to partition FIT values throuh
+virutal redundancy by means of logical independence of hardware related
+failures and diversity without having to actually use multiple CPUs are of
+great interest.
+
+Therefore, new ways of architectural protection, that allow the argumentation
+of a FIT de-rating have to be found. While virtualization techniques are one
+potential 
+
+
+%hofrat: the term FIT de-rating is very wide so I would prefere
+% "FIT de-rating by partitioning funcitonal units, have to be found"
+
+%andi: hmmm. I thought that I had this in the sentence as I mentioned
+%      the "architectural protection"; so for me the "architectural protection"
+%      here is the equivalent to "partitioning functional units".
+%      do you think that is not explicit enough?
+
+answer for redundancy and a number of approaches for diversity are known
+as well (e.g. Coded Processing). This work gives an introduction to the SIL2LinuxMP
+architecture and reports on the current state of investigation into the
+possible techniques seen fit for providing logical independence based on
+automated and inherent diversity of a generic software stack 
+executed on top of the SIL2LinuxMP platform.
+
+\end{abstract}
+
+\vspace{10mm}
+
+\begin{multicols}{2}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+
+Diversity is a long standing paradigm employed to address systematic faults
+in software. The key idea is relatively simple and actually can 
+be traced back to 1834/1837 (TODO: add cite? Babbage) - rather than "fixing"
+the systematic problem one strives to ensure that the manifestation of any
+residual - yet unknown - systematic faults, have a high probability of
+manifesting themselves in discernible outputs and thus detectable by
+monitoring the difference of the outputs.
+
+The key issue for the work presented in the following is that diversity
+fundamentally is a non-quantified defense against systematic faults,
+as the faults that
+are being protected against are not known (otherwise they could actually
+be analyzed and mitigated before deployment). Thus the question of
+how effective this defense is, primarily rests on metrics of diversity
+and assumptions of the impact of these diverse executions rather than
+a deterministically quantified model. 
+
+This paper addresses diversity based on methods that were initially
+developed for quite a different purpose, namely security. These methods
+provide a defense against security threats which all are systematic
+faults - and also assumed to be unknown at deployment. Thus these methods
+in principle have shown to mitigate unknown systematic faults - as only
+a systematic fault is a relevant exploit target. How far this mitigation
+also can provide coverage of safety related faults is one of the question to
+be addressed here.
+
+The main contribution of this paper is that safety and security effectively
+need to be treated together as core system properties where trade-offs are
+not permissible. Any reasonable contemporary safety related system that is
+connected via communication channels has security demands - any solution to
+the safety problem that can utilize the security mechanisms thus serves
+both purposes without conflict.
+
+%final
+
+\section{SIL2LinuxMP Architecture}\label{sil2arch}
+
+The SIL2LinuxMP project defines multiple possible architectures. Which one
+is used depends on an number of factors, amongst others:
+
+\begin{itemize}
+\item The needed mitigations to achieve the safety goal.
+\item How effective the specific mitigations are in the context of the
+      particular application.
+\item The faults / fault classes which are handled in the application rather 
+      than the platform.
+\item external checking available in connected environments (independent
+      diagnostics)
+\item other mitigations and constraints imposed on the system to reduce the
+      frequencies, consequence or exposures mitigated by the safety related
+      system (avoidance measures).
+\end{itemize}
+
+Figure \ref{fig:sil2arch} shows, what currently is considered the architecture
+which offers the highest protection. A number of protection layers encapsulate
+the safety applications -- ranging from RAM-bank partitioning \cite{PALLOC},
+virtualization/container technology like cgroups to CPU shielding all the
+way to security mechanisms like seccomp. It is noteworthy that 61508-1 Ed 2
+diverts to IEC 62433 in case of credible threats - in this sense security
+threats are effectively hazards.  While all of the just listed 
+mechanisms are used with great confidence outside of the safety world, the 
+suitability for safety-critical applications has to be shown. This question 
+is part of the SIL2LinuxMP project, but the exact argumentation will be 
+neglected in the following. Instead the focus will be on the one protection 
+mechanism displayed in Figure \ref{fig:sil2arch} that was not yet mentioned:
+{\bf diversification and virtual redundancy}.
+
+Diversification is indicated in Figure \ref{fig:sil2arch} by multiple means, first of
+all we have 2 SIL2 containers, both running an application labeled "Safety app.",
+indicating that the same application is run in both containers, giving us a
+redundant execution of our safety application. In addition, the instance of the
+safety application running on CPU1 has a label "32bit FP" (floating-point), while
+the instance on CPU2 has a label "64bit INT" (integer). This is continued
+in the labels of the standard C library (glibC 32 bit vs. glibC 64bit). The labels
+already reveal one of the approaches: ABI diversity (see Section \ref{sec:ABI}
+for details).
+
+%hofrat: In this sense virtual redundancy is a prerequisite to the 
+% diversification here - and on the later is what we will focus here.
+
+In principle the virtual redundancy of a computing entity like the SIL2
+Container here, could be utilized also to have different functions
+imlemented that serve the same safety goal. This decomposition, while in it
+self interesting and permissible according to IEC 61508-3, is not futher
+developed in this paper.
+
+\epsin{share/images/arch4_full}{8cm}{fig:sil2arch}{SIL2LinuxMP Architecture}
+
+
+Figure \ref{fig:sil2arch} shows the most elaborate version of the SIL2LinuxMP
+architecture which provides two safety containers for applications up to safety
+capability 2 (SC2), one container for non-safety applications as well as
+a core dedicated to monitoring and system management. 
+
+%final
+
+\section{Diversification Approaches}
+
+ Diversity is a general strategy in safety related systems as well as in
+security to ensure that the manifestation of a fault is externally
+discernible (externally with respect to the affected software unit at
+fault). Thus the critical case of a developed fault, a failure at the 
+considered application interface, is reduced to the identical false positive
+output. If this case can be reduced to a tolerable level, then the system
+while still harboring potential residual faults, can be deemed safe.
+ 
+ In this section we will elaborate on the diversification options given in 
+complex systems based on the preliminary SIL2LinuxMP architecture.
+
+\subsection{Inherent Diversity}
+
+A key finding of the SIL2LinuxMP project is that diversity is not only a
+matter of intended actions but effectively complex hardware induces a level
+of diversity that is unavoidable -- with other words it is an inherent
+property of complex, physical concurrent, systems. The effect of this
+inherent diversity is quite simply, that for a given complex function -- that
+is one that has multiple possible, system state dependent, execution paths,
+the actually chosen execution path is not predictable. The manifestation of
+this non-predictability is found in the non-correlation of invoked paths on
+consecutive invocations of the intended (triggering) function like a system
+call.
+
+The cause for this inherent diversity is that a majority of system level
+state, which is global, is not read in a strictly sequential manner simply
+because it is technically not necessary to serialize it. E.g. it is not
+important which thread active checks some high-watermark in the memory
+management subsystem as long as it is checked and in case of the
+high-watermark having been reached actions are taken to mitigate an
+impending undesired event like low free memory. From a system view the
+probing of this high-watermark thus exhibits the properties of a race
+condition and effectively which thread of execution is thus task with 
+mitigation (e.g. refilling some buffers) is random.
+
+ Inherent diversity thus allows coverage of those parts of the kernel code
+that is effectively randomized with respect to its task-association and to
+some extent core-association, which results in a virtual 2oo2 execution
+effectively not being exposed to corner-case paths in both channels with a
+high (and quantifiable) probability.
+
+ Inherent diversity is not the main focus of the following work. Thus the
+details are left out. Suffice it to say that the presented automated diversity
+is augmented by additional diversification means which are presented in
+detail in \cite{INHERENT1, INHERENT2, INHERENT3, INHERENT4, INHERENT5, INHERENT6}.
+
+\subsection{ABI Diversification}\label{sec:ABI}
+
+Current 64 bit platforms like ARMv8 and X86\_64 offer backwards compatibility
+with their previously 32 bit predecessor architectures. This backwards
+compatibility of object code has some interesting properties. The most
+noteworthy of these being:
+
+\begin{itemize} 
+\item register usage
+\item size of basic data types notably pointers and the impact on alignment
+\item differences in the assembly instruction sets, notably instruction size
+\item different treatment by compiler
+\end{itemize}                                                                 
+
+At the same time the functionality provided is effectively identical.
+Performance differences exist but those are in general not dramatic aside
+from them only increasing the diversity of the overall setup.
+
+The proposed automated diversity approach here is to have an identical
+source base and diversify these by 32 bit vs 64 bit compilation (e.g. -m32 
+vs. -m64 on x86\_64 systems) to exploit this diversification. The effect 
+of this diversification needs to be analyzed in the context of a specific 
+hazard model - it is no panacea but rather can address some hazards that
+are quite hard to address by other means - most notably hazards related to 
+incomplete isolation.
+
+TODO: FIGURE isolation failure: text modification, data modification
+
+To begin with ABI diversity we start with a naive example: a 32bit hello
+world and a 64bit hello world are exposed to a systematic fault in the
+underlying OS. The question to answer is simply - is there a common false
+output that would be undetected if output validity rests solely on comparing
+outputs for equivalence (i.e. a trivial 2-out-of-2 setup for failure
+detection).
+
+ The model assumes that the OS has a systematic fault that violates
+isolation assumptions and a faulty instruction sequence systematically
+modifies the data or text segment of the applications. Note that there also
+may be internal faults not related to isolation - that is faults that would
+be invoked on behalf of both incarnations of the code - e.g. a write system
+call. This second class is addressed by inherent diversity and not covered
+in this section - we exclusively address isolation violations here.
+
+\begin{verbatim}
+ TABLE
+   Text modified with common data
+   Text modified with common data at common offset
+   Address/pointer modified with common data
+   Data modified with common data
+   Data modified with common data at common offset
+   Binary data is leaked from one channel to the other
+   Binary text is leaked from one channel to the other
+\end{verbatim}
+
+ The goal of this set of categories is to derive wich classes of isolation
+violation can be mitigated generically in the sense that they may occure but
+would not result in a meaningful execution environment - with other words 
+we look at survivability of unitnended modification. In an ideal
+diversification based setup any such modification would result in the
+affected code/data element being invalid/non-functional and thus the
+isolation violation detectable. The ability to correct is not the issue
+here. 
+
+\subsection{Automated Diversity}
+
+ Diversity as defense against most notably design faults, has a long
+standing and controversy. One key issue in the discussion is that it is
+not limited to complex systems - the employment of
+diversity in the context of simple algorithms has well known limitations and
+is not relevant for the safety application class we are targeting in
+SIL2LinuxMP - algorithmically complex and performance hungry protection systems.
+
+ Diversity has many different incarnations and can in principle be applied
+to all phases of the development life cycle, though at significantly varying
+costs. Automation of diversification has been utilized in a number of
+security technologies in the past in a very successful manner. Approaches
+like address space randomization (ASR), which are standard by now, come to mind.
+ASR allows to mitigate systematic implementation and some types of design
+faults in security sensitive applications simply by ensuring, at a
+quantified statistical level, that the internal state of the application is
+diverse with respect to address offsets and thus possible buffer overflows,
+while still possible, will not allow for an effective - that is predictable
+- exploit. In safety related systems the model is quite similar, just that
+the "intelligent" threat-agent is replaced by a "stupid" random-event or
+random input - stupid here in the sense that the input is not tailored to
+trigger the systematic fault but would do so unintentionally. 
+
+Sticking to this example for a moment, the systematic fault in the
+ASR "hardened" system would, with high probability - depending on the ASR
+level -  not manifest it self in the same way in two concurrently executing
+identical applications -- even though it might well be that both fail.
+
+ Precisely this is the intent of the diversification approach taken in the
+following. The re-use of methods as well as novel combinations of available
+potentials is sought to ensure -- in a quantifiable manner -- that the
+manifestation of specific fault classes would be detectable by and external
+observer (e.g. a voter).
+
+ While there are many well known diversification methods from the security
+domain, we focus here on combinations of these and additional methods in the
+context of safety related systems - that is mitigation of residual
+systematic faults in the lower layers of the software stack - the OS.
+
+
+\subsection{Seeding Diversification}
+
+%SIL2LinuxMP/doc/other/2016-03-23\_BMW/slides\_gcc
+%see SIL2LinuxMP/doc/other/2015-09-23\_OSADL/cocci\_div/
+
+ Highly optimized systems are generally frowned on in traditional safety
+related systems development. The reason for this is in part that the
+generated code is hard to understand and some of the optimizations sometimes 
+very hard to assess with respect to corner-case side-effects, but more
+importantly, high levels of optimization have an invalidating effect on test
+results if even minuscule changes are made to the code due to the complex
+and often far reaching dependency chains exploited by optimizers, thus
+inducing significant changes in the object code. 
+
+ In SIL2LinuxMP one of our guiding tenets is to capitalize on complexity.
+In the case of automated diversity we strive to capitalize on the large
+scope of optimizing compilers by deliberately seeding functionally
+irrelevant differences that allow for significantly different optimizations
+at the object code level. The example we will describe in detail here is a
+basically trivial function that is call-by-value and is transformed, through
+a series of semantic transformations into call-by-reference, then we
+evaluate the impact on the binary with respect to diversity at the source
+code and object code level. A second transformation from the security
+domain, Pittsfield. is then applied to the transformed code and finally the
+transformed code is compiled for a different bit-width (32bit vs 64bit).  
+
+ What we have to note here though is that our assessment currently has one
+significant uncertainty and that is that we can not assess if the perceived
+diversity is actually still present at microcode level, thus these results
+must be seen as intermediate only until the question of microcode diversity
+attains an affirmative answer.
+
+
+\section{Conclusion}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% REFERENCES (REQUIRED)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{thebibliography}{9}%use this if you have <=9 bib refs
+%\begin{thebibliography}{99}%use this if you have >9 bib refsa
+\bibitem{sil2linuxmp}{\it SIL2LinuxMP Webpage}, {OSADL}, {https://www.osadl.org/SIL2LinuxMP.sil2-linux-project.0.html}, 2016
+\bibitem{PALLOC}{\it PALLOC: DRAM Bank-Aware Memory Allocator for Performance Isolation on Multicore Platforms}, {Heechul Yun, Renato, Zheng-Pei Wu, Rodolfo Pellizzoni}, {IEEE Intl. Conference on Real-Time and Embedded Technology and Applications Symposium (RTAS)}, 2014
+
+\bibitem{INHERENT1}{\it Analysis of Inherent Randomness of the Linux kernel}, {{Mc Guire}, Nicholas and Okech, Peter and  Schiesser, Georg}, {Proc. of the 11th Real-Time Linux Workshop, Dresden}, 2009
+\bibitem{INHERENT2}{\it Utilizing Inherent Diversity in Complex Software Systems}, {Okech, Peter and {Mc Guire}, Nicholas and Fetzer, Christof}, {Proc. of The Australian System Safety Conference (ASSC2014)}, 2014
+
+\bibitem{INHERENT3}{\it Investigating execution path non-determinism in the Linux kernel}, {Okech, Peter and {Mc Guire}, Nicholas and Fetzer, Christof and Okelo-Odongo, William}, {Proc. 14th Real-Time Linux Workshop, Lugano}, 2013
+
+\bibitem{INHERENT4}{\it Inherent Diversity in Replicated Architectures},{Okech, Peter and {Mc Guire}, Nicholas and Okelo-Odongo, William}, {Proc. of {EDCC15 (Student Forum)}, Paris}, 2015
+
+\bibitem{INHERENT5}{\it Analysis of Execution Path Variability in Kernel Space},{Okech, Peter and {Mc Guire}, Nicholas and Okelo-Odongo, William}, {Proc. of {PACT 2015}, Kampala}, 2015
+
+\bibitem{INHERENT6}{\it Analysis of the Statistical Properties of Inherent Randomness},{Okech, Peter and {Mc Guire}, Nicholas}, {Proc. of the 12th Real-Time Linux Workshop, Nairobi}, 2010
+
+\end{thebibliography}
+
+\end{multicols}
+\end{document}

@@ -1,0 +1,286 @@
+﻿       ID	                  Anforderungen von STW an sicherheitsgerichtete Kernelkomponenten und co.
+    S2L_1	1 Requirements for the SIL2LinixMP Project
+    S2L_6	    Modul: SIL2LinuxMP_Requirements	
+    S2L_7	    Location: DOORS::STW:/y/lisa2/
+    S2L_8	    Baseline: Version xx.yy
+  S2L_190	    Settings for export to SIL2LinuxMP git repository: plain text, layout=table, line lenght=120, insert tabs
+         	    between columns
+   S2L_11	2 SIL2LinuxMP Use Case Overview
+   S2L_12	    The SIL2LinuxMP system shall be the operating system for a PLC (Programmable Logic Controller).
+   S2L_15	    The PLC provides:
+         	    	- Inputs to interface with various sensors.
+         	    	  Input types (configurable via SW): Digital, Frequency, Voltage, Current...
+         	    	- Outputs to control various loads, e.g. magnetic valves, motors, bulbs...
+         	    	  Output types (configurable via SW): Digital, PWM...
+         	    	- Communication interfaces to interact with it’s environment (CAN, Ethernet, …)
+   S2L_13	    The PLC provides a basis software on that a user application can be implemented
+  S2L_145	    The user application is implemented by system integrators or machine manufacturers (OEM).
+         	    A hint regarding STW naming conventions:
+         	    When talking about "user" or "customer" the above mentioned clientele is menat (Persons or companies that
+         	    by STW products to buid their machines around them).
+         	    STW does not deal with persons who actually use a machine that contains STW components.
+   S2L_14	    The basis software provides an interface to access the I/O and Communication interfaces of the PLC
+   S2L_23	    The PLC provides Safe inputs and outputs. Diagnosis is done in user space. (e.g. Dig. Input: compare
+         	    analogue feedback signal to digital feedback)
+   S2L_17	    All Inputs and Outputs can be used either in SIL0 or in SIL2 context (assignment done by system
+         	    integrator as part of the application code).
+   S2L_24	    The safe state of the PLC is “all outputs and safety related communication off".
+   S2L_28	    A separate microcontroller provides watchdog functions:
+         	    	- System voltage monitoring
+         	    	- Window watchdog (triggered via GPIO pin)
+         	    If an error is detected by the watchdog the safe state is entered (system reset)
+   S2L_18	3 SIL2LinuxMP Requirements
+   S2L_19	    The PLC shall be certified according to IEC61508 SIL2.
+   S2L_20	    The PLC shall be certified according to ISO13849 PLd Cat2.
+   S2L_16	    The safety part of a user application shall be implemented in C or CODESYS (IEC 61131-3). C++ would be
+         	    nice to have.
+  S2L_132	    Non-Safety software components can be implemented using any programming language.
+  S2L_134	    Floating Point arithmetic shall be supported for user space programs (SIL0 and SIL2).
+   S2L_21	    It shall be possible to execute SIL0 and SIL2 application tasks concurrently (mixed critical system)
+  S2L_127	    There shall be methods to exchange data between the SIL0 and SIL2 application tasks.
+  S2L_129	    SIL0 tasks shall not be able to have safety critical impact on the SIL2 tasks.
+  S2L_128	    SIL0 and SIL2 tasks shall reside in separate physical memory regions.
+  S2L_130	    The timings of SIL2 tasks shall be independent from any SIL0 task.
+  S2L_131	    There shall be a method to check the integrity of the SIL2 program code before executing it.
+   S2L_22	    On detection of a safety critical hardware or software fault the safe state shall be entered.
+   S2L_25	    The max. fault detection time shall be configurable by the system integrator as part of the application
+         	    code. The minimum value shall be 50ms (typ. 100ms).
+         	    Fault detection time: Time from occurrence of an potential safety critical error until it is detected
+  S2L_133	    The fault reaction time shall be <10ms.
+         	    Fault reaction time: Time from detection of an potential safety critical error until the safe state has
+         	    been entered.
+   S2L_26	    Intermittent operation of up to 240h (10days) shall be allowed. After this time a restart of the PLC
+         	    shall be performed (initiated by user application).
+  S2L_146	3.1 Modes of operation
+  S2L_147	    There shall be two modes of operation, "Operational Mode" and "Maintenance Mode".
+  S2L_148	    The Operational mode shall be the regular mode of operation in which both SIL2 and SIL0 application tasks
+         	    are executing.
+         	    In this mode the PLC may be in operational state or safe state.
+  S2L_150	    The Maintenance mode shall be used for operations that could have influence on the machine operation (e.g
+         	    . software or configuration update).
+         	    In this mode the PLC shall be in safe state.
+  S2L_153	3.2 Security Requirements
+  S2L_154	3.2.1 Scenario 1: WAN connection
+  S2L_156	    The PLC is connected to a public network. The PLC shall provide its own security measures to achieve the
+         	    requested security level.
+  S2L_158	    ??
+  S2L_155	3.2.2 Scenario 2: LAN connection
+  S2L_157	    The PCL is connected to a private network. Access to public networks is done via a router that provides
+         	    the requested security level.
+  S2L_159	    ??
+  S2L_152	4 Component Requirements
+   S2L_27	4.1 System Components
+   S2L_48	    SIL2LinuxMP shall run on the Freescale i.MX6Q (Quad Core) SoC. (TDB, see S2L_137)
+   S2L_49	    SIL2LinuxMP shall optionally run on the Freescale i.MX6D/DL (Dual Core) SoC. (TDB, see S2L_137)
+   S2L_59	    SIL2LinuxMP shall provide a U-Boot bootloader to start-up the SoC and boot the Linux kernel, preferably U
+         	    -Boot.
+   S2L_60	    SIL2LinuxMP shall provide a Linux kernel including all core components and device drivers.
+   S2L_61	    SIL2LinuxMP shall provide a full-featured glibc and busybox for the SIL0 container.
+   S2L_62	    SIL2LinuxMP shall provide a minimum-featured glibc and busybox for the SIL2 container. A shell for
+         	    starting the safety application shall be supported. This is usefull during development but could be
+         	    removed for production systems.
+  S2L_137	4.1.1 Platform alternatives
+  S2L_136	    As investigations showed, the Freescale i.MX6 SoC will not meet the requirements for a SIL2 paltform (e.g
+         	    . inadequate FIT rate, no EEC RAM interface).
+  S2L_141	    The Y_PC1 is the STW hardware for the SIL2LinuxMP project. This hardware is basen on a Freescale i.MX6Q
+         	    SoC.
+         	    For the time beeing we will continue the SIL2LinuxMP project using this platform but keeping in mind that
+         	    a actual certification is not achieveable with it. However, all software related issues can be evaluated
+         	    with this paltform.
+  S2L_142	    In parallel it shall be evaluated what alternativ platforms would be suitable.
+  S2L_139	    An alternaive platform would be the Xilinx Zynq FPGA-SoC. This platform seems to be suitable for a SIL2
+         	    platform.
+  S2L_140	    The Zynq platform integrates the SoC and FPGA into one chip and thus eliminates the need for a separate I
+         	    /O-FPGA and the PCIe interface. Instead it provides direct access from the CPU into the FPGA logic (via
+         	    AXI interface).
+         	    Eleminating the komplex (at least from safety point of view) PCIe interface from the safety data path is
+         	    a pro of this architecture.
+  S2L_143	    All requirements within this document that are directly related to the Freescale i.MX6 platform shall
+         	    proide a hint to the "Platform alternatives" (S2L_137) chapter to indicate that there will be changes
+         	    later in the project or when certifying a actual product shall be done.
+   S2L_36	4.2 Communication Interfaces
+   S2L_29	    SIL2LinuxMP shall support a Ethernet network interface including TCP/IP and UDP protocol stack.
+   S2L_30	    SIL2LinuxMP shall support a CAN-Bus interface including socket-CAN API.
+   S2L_31	    SIL2LinuxMP shall support a RS232 inteface (/dev/tty device).
+   S2L_32	    SIL2LinuxMP shall support a SPI interface.
+         	    The interface may be used for communication with the external watchdog, external CAN interfaces, EEPROM..
+         	    .
+   S2L_33	    SIL2LinuxMP shall support a I2C interface.
+         	    The interface may be used for communication with the Power management IC, Temperature Sensors, EEPROM...
+   S2L_34	    SIL2LinuxMP shall support a SDIO interface.
+         	    The interface may be used for communication with the eMMC-Flash or a SD memory card.
+  S2L_168	    SIL2LinuxMP shall support a USB interface (Host or OTG), at least during development.
+         	    The interface may be used for communication with USB storage devices.
+         	    Having this feature available in the final system (in Maintenance mode) would be desireable.
+   S2L_35	    SIL2LinuxMP shall support a PCIe interface.
+         	    The interface may be used for communication with a FPGA.
+         	    Having PCIe within the safety data chain may cause some hassle. The PCIe device (FPGA) may become the bus
+         	    master and write data to system memory without control from the CPU (no IOMMU on i.MX6). There will be
+         	    safety constraints for the PCIe interface that will propably be hard to argue.
+         	    A alternative platform may provide a better suited interface to the FPGA. (TDB, see S2L_137)
+   S2L_38	4.3 Kernel Components and Device Drivers
+   S2L_46	    The Kernel shall provide basic drivers for running the Linux kernel on the Freescale i.MX6 SoC. (Clock
+         	    Management, Power Management, IOMUX, MMU, ...). (TDB, see S2L_137)
+         	    Dynamic clock and voltage scaling is not feasible due to its impact on timing constraints and FIT rates.
+   S2L_47	    The Kernel shall provide device tree support.
+   S2L_72	    The kernel shall be real time capable (via RT_PREEMPT patch).
+   S2L_63	    The Kernel shall support the EXT4 file system (for eMMC flash).
+   S2L_64	    The kernel shall optionally support the UBIFS file system (for NOR flash).
+  S2L_166	    The kernel shall support the cramfs file system (e.g. for initial RAMdisk or read-only SIL2 rootfs)
+  S2L_169	    The kernel shall optionally support the vfat file system (for USB mass storage devices, only if USB
+         	    support is available, see S2L_168).
+  S2L_170	    The kernel shall provide a driver for the on-chip USB controller (Host/OTG, see S2L_168).
+   S2L_39	    The Kernel shall provide a driver for the on-chip Gigabit Ethernet controller.
+   S2L_40	    The Kernel shall provide a driver for the on-chip FLEX-CAN controller.
+   S2L_41	    The Kernel shall provide a driver for the on-chip UART module.
+   S2L_42	    The Kernel shall provide a driver for the on-chip SPI module.
+   S2L_43	    The Kernel shall provide a driver for the on-chip I2C module.
+   S2L_44	    The Kernel shall provide a driver for the on-chip SDIO module.
+   S2L_45	    The Kernel shall provide a driver for the on-chip PCIe module. (TDB, see S2L_137)
+  S2L_167	    The kernel shall provide a driver for MMC/SD-Card access.
+  S2L_174	    The kernel shall provide a driver for CFI-compatible NOR flash devices.
+   S2L_54	    The Kernel shall provide a driver for LM73 temperature sensors (I2C based).
+   S2L_55	    The Kernel shall provide a driver for 24Cxx series EEPROMs (I2C based).
+   S2L_65	    The Kernel shall provide a driver to service the external Watchdog. The watchdog shall be serviced from
+         	    user space (SIL2 application task).
+   S2L_66	    The Kernel shall provide a driver to control GPIO pins of the SoC from user space (read input value, set
+         	    output state).
+         	    The GPIO pin configuration shall be done via the device tree.
+         	    The response time for the GPIO sahll be <100µs.
+  S2L_171	    The kernel shall provide a driver for a virtual Ethernet interface (veth, for inter container
+         	    communication, see S2L_74).
+  S2L_172	    The kernel shall provide a driver for a virtual CAN interface (vcan, for inter container communication,
+         	    see S2L_173).
+   S2L_51	    The Kernel shall provide the UIO driver framework including the generic PCI UIO driver (for FPGA register
+         	    access and interrupt handling, see S2L_56).
+   S2L_56	4.3.1 I/O-FPGA Driver
+   S2L_57	    Most of the PLC I/O functions are implemented in a FPGA (e.g. measure input signals, generate PWM output
+         	    signals, controll the A/D converter). The FPGA is connected to the SoC via a PCIe interface. (TDB, see
+         	    S2L_137)
+   S2L_52	    The Kernel shall provide a driver for DMA data transfer between the FPGA and the user space application (
+         	    e.g. for cyclic transmission of ADC values from FPGA to system memory).
+         	    UIO-DMA driver is not in mainline kernel and might cause some safety hassle, see S2L_35.
+  S2L_165	    The resources provided by the FPGA (Inputs, Outputs) shall be accessible from all containers (SIL0 and
+         	    SIL2).
+         	    Implementing access management in the FPGA hardware may be rather complex. Doing this in software might
+         	    be simpler. A taks on the management core of the CPU could handle the FPGA access and provide a interface
+         	    to both, the SIL2 and SIL0 container. Access management can be done by this task.
+   S2L_67	4.4 Inter Process Communication
+   S2L_68	    The Linux system shall provide IPC mechanisms for communication between processes inside a container and
+         	    between processes in different containers.
+   S2L_69	    The system shall support Linux signals for IPC inside a container.
+   S2L_70	    The system shall support POSIX Mutexes (pthread mutex) for IPC inside a container.
+   S2L_73	    The system shall support POSIX Semaphores (pthread semaphore) for IPC inside a container.
+   S2L_76	    The system shall provide POSIX Message queues for IPC between processes in the same or different
+         	    containers.
+   S2L_77	    The system shall provide POSIX Shared memory for IPC between processes in the same container.
+   S2L_78	    The system shall provide POSIX Shared memory for IPC between processes in different containers.
+         	    This feature might be dropped if safety critical impacts are not justifiable.
+   S2L_75	    The system shall provide UNIX sockets for IPC between processes in the same or different containers.
+   S2L_74	    The system shall provide INET sockets for network communication and also for IPC between processes in the
+         	    same or different containers.
+         	    A virtual network interface might be used for inter-container communication (veth).
+  S2L_173	    The system shall provide a virtual CAN interface for IPC between processes in the same or different
+         	    containers (vcan).
+  S2L_178	5 Application Programming Interface (API)
+  S2L_179	    The API for the SIL2LinuxMP system shall be POSIX compliant
+  S2L_180	    For the SIL2 conatainer the POSIX PSE51 API subset shall be available
+  S2L_181	    For the SIL0 container ... TBD
+   S2L_81	6 Operating Conditions
+   S2L_82	    The target of the SIL2LinuxMP project for STW is a PLC. STW provides a basis software to allow the
+         	    customers (system integrators) to implement their machine application. Thus the actual operating
+         	    conditions are not known at design time of the PLC and do vary for each customer and each application.
+         	    Based on the experiences with existing applications asumptions are made to define a range of operating
+         	    conditions that should meet the requirements for most applications.
+   S2L_83	6.1 Task System
+   S2L_85	    The minimum task cycle time shall be 0.5ms.
+   S2L_86	    The maximum task jitter for the higherst prior real time task shall be 100us.
+  S2L_124	    Tasks in the SIL2 container are created during the startup phase only. When in operational mode the task
+         	    setup shall remain constat.
+  S2L_125	    Tasks in the SIL0 container may be created and destroyed at any time.
+  S2L_176	    A CPU overload in the SIL0 container shall not have any impact on timing behaviour of the SIL2 container.
+   S2L_84	6.1.1 Application Tasks
+   S2L_87	    Typical application program task requirements:
+   S2L_88	    2..10 Safe Real-time tasks (running in SIL2 container)
+         	    Typical cycle time 10ms...100ms; 1..3 task running at 1ms...5ms
+  S2L_175	    2..10 Safe non-Real-time tasks (running in SIL2 container)
+   S2L_89	    2..10 non-Safe Real-time tasks (running in SIL0 container)
+         	    Typical cycle time 10ms...100ms; 1..3 task running at 1ms...5ms
+   S2L_90	    2..10 non-Safe non-Real-time tasks (e.g. FTP/Web-Server, telnetd..., running in SIL0 container)
+   S2L_91	6.1.2 System tasks
+   S2L_92	    This are user space tasks for management jobs of the PLC, e.g. diagnosis for the Inputs and Outputs, ...)
+         	    . This tasks do not depend on the customers application and can be specified more precisely during the
+         	    development process of the PLC.
+   S2L_93	    1..5 Safe Real-time tasks
+         	    Typical cycle time 10ms...100ms; 1..3 task running at 1ms...5ms
+   S2L_94	    2..5 non-Safe Real-time tasks
+         	    Typical cycle time 10ms...100ms; 1..3 task running at 1ms...5ms
+   S2L_95	6.2 RAM
+   S2L_96	    In the current configuration the PLC is equipped with 1GB DDR3-SDRAM (64bit bus, 4* 128*16*8Banks) =>
+         	    1Bank = 128MB
+   S2L_97	    One RAM bank (128MB) shall be assigned to the SIL2 container.
+   S2L_98	    All other free RAM banks shall be assigned to the SIL0 container.
+   S2L_99	    If required, one RAM bank could be reserved to provide shared memory for IPC between different containers
+         	    (see S2L_78).
+  S2L_100	6.3 File System
+  S2L_101	    All software components (U-Boot, Kernel, Rootfs, Application programs) of the system shall be stored in
+         	    the eMMC flash chip.
+         	    Data retention of eMMC flash (MLC-NAND) is very bad. Alternatives:
+         	      - use NOR flash for all or at least for SIL2 components
+         	      - use SLC NAND flash
+         	    This is an hardware issue. Since the SIL2 components shall be verified before execution (see S2L_131),
+         	    data retention of the flash is not a matter of safety but availability.
+  S2L_102	    The EXT4 file system shall be used on the eMMC flash.
+  S2L_104	    Due to bad data retention of the eMMC flash a parallel NOR flash could be used to store critical
+         	    components (U-Boot, Kernel, SIL2-Rootfs).
+  S2L_105	    The UBIFS file system shall be used on the parallel NOR flash.
+  S2L_103	    A separate partition on the flash shall be used for the Rootfs of each container.
+  S2L_106	    The file system shall be capable to write and read back safety critical data (e.g. configuration
+         	    parameters)
+         	    This could be implemented on user space level by adding a checksum or by using a compressing file system
+         	    on kernel level.
+  S2L_107	    The maximum number of simultaneously open files in the SIL2 container shall be 10 user files.
+  S2L_108	    Large file support (Files >2GB) is not required for the SIL2 container.
+  S2L_109	    Large file support (Files >2GB) shall be supported for the SIL0 container.
+  S2L_110	    Files in the SIL2 container shall be readable from the SIL0 container (e.g. upload log data via FTP).
+         	    This could be achieved by read-only mounting a SIL2 partition into the SIL0 file system.
+  S2L_111	    The SIL0 container shall be able to provide files to the SIL2 container (e.g. download configuration data
+         	    for the SIL2 application via FTP).
+         	    This feature could be restricted to be available only in an maintenance mode where the SIL2 tasks are not
+         	    running.
+  S2L_112	6.4 I/O-FPGA
+   S2L_58	    The registers of the FPGA shall be accessible from all containers (SIL0 and SIL2). Access control could
+         	    be implemented e.g. by having separate PCI device functions for each container. (TDB, see S2L_137)
+  S2L_114	    During operational mode of the application max. 5000 single register access may occur per second.
+         	    	- Outputs: approx. 50 channels, setting each output value every 10ms => 5k register access.
+  S2L_116	    Doing a single register access via PCIe has the lowest efficiency due to worst case protocol overhead on
+         	    the PCIe bus.
+         	    The number of single register accesses could be reduced by using DMA to transfer the data from system
+         	    memory to FPGA.
+         	    	- Outputs: approx. 50 channels, 32bit values, 1ms cycle time => 0.2MB/s
+  S2L_115	    ADC values and other input values (e.g. frequency value of a digital input) shall be transfered from FPGA
+         	    to system memory by a DMA transfer.
+         	    	- ADC raw values: 120 channels, 16bit values, 0.25ms sample rate => 1MB/s.
+         	    	- Filtered analog values: 120 channels, 16bit values, 0.25ms sample rate => 1MB/s.
+         	    	- Inputs: approx. 50 channels, 32bit values, 0.25ms sample rate => 0.8MB/s
+         	    	- Total data traffic from FPGA to system memory: ~3MB/s
+  S2L_182	6.5 I2C
+  S2L_184	    The I2C interface is used for communication with low priority devices (e.g. Temperature sensors) or
+         	    during configuration/startup (e.g. EEPROM). There are no strict performance or real time requirements to
+         	    this interface.
+  S2L_185	    Typical utilisation: 50..100 I/O operations/s, <32 Byte/operation
+  S2L_187	    Maximum I/O jitter: 2ms
+  S2L_183	6.6 SPI
+  S2L_186	    The SPI interface is used for connunication with low data throughput. However, there may be real time
+         	    constrains (e.g. servicing the external watchdog).
+  S2L_188	    Typical utilisation: 100...200 I/O operations/s, <32 Byte/operation
+  S2L_189	    Maximum I/O jitter: 500µs
+  S2L_117	6.7 CAN-Bus Interface
+  S2L_118	    Typical bit rates on the CAN-Bus are 125kBit/s, 250kBit/s, 500kBit/s. 1MBit/s is quite rare but shall be
+         	    supported.
+  S2L_119	    The bus load of a CAN-Bus in operational mode shall be 10...50%.
+  S2L_120	6.8 Network Interface
+  S2L_164	    Reduction of the transfer rate to 100MBit might be acceptable if this helps to avoid safety critical
+         	    impacts (e.g. IRQ flooding caused by a bubbling idiot).
+  S2L_121	    Maintenance Mode TBD
+  S2L_144	    Operational Mode TBD

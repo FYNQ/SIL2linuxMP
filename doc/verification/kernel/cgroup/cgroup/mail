@@ -1,0 +1,27 @@
+
+script: check_for_signature_return_match2.cocci
+
+config: x86_64_defconfig + CONFIG_CGROUPS=y 
+file:
+ 0001-cgroup-add-explicit-cast-and-comment-for-return-type.patch
+
+mail: cgroup:
+ --to="Tejun Heo <tj@kernel.org>" --cc="Li Zefan <lizefan@huawei.com>" --cc="cgroups@vger.kernel.org" --cc="linux-kernel@vger.kernel.org"
+
+sent:
+ May 24 2015
+
+finding:
+
+S ssize_t != size_t, ./kernel/cgroup.c:2525 WARNING: return of wrong type
+  __kernel_size_t. size_t == unsigned long
+  __kernel_ssize_t, ssize_t == signed long
+  but:
+  - release_agent: the path to use for release notifications (this file
+    exists in the top cgroup only)
+  so as this is a path it will not exceeed ULONG_MAX/2 even on 32bit systems
+  include/uapi/linux/limits.h: 
+  #define PATH_MAX        4096    /* # chars in a path name including nul */
+  Conclusion ==> safe to convert.
+
+Ref: https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux/6/html/Resource_Management_Guide/sec-common_tunable_parameters.html

@@ -1,0 +1,121 @@
+
+Document Review Notes 
+
+File: selse7_submission_4.pdf
+Title: Neutron Beam Testing of Triblades
+Author: Sarah E. Michalak, Andrew J. DuBois, Curtis B. Storlie, William N.  Rust, David H. DuBois, David G. Modl, Heather M. Quinn, Andrea Manuzzato, and Sean P.  Blanchard 
+Date: probably 2010
+Copyright statement: see below
+Keywords: Neutron tests, SEE,SDC
+Summary: 
+
+Abstract
+ Cell blade + AMD Opteron (Roadrunner HW)
+ the Cells were of primary interest though
+
+I. INTRODUCTION
+  Basic mechanism:
+  "Cosmic-rays interact with the earth's atmosphere and generate
+   a flux of neutrons that reaches the terrestrial surface."
+  results: Crash (good case) SDC (bad case)
+
+II. TEST SETUP AND EXPERIMENTAL PROTOCOL
+  "The energy spectra of the neutron flux provided by the 
+   (Irradiation of Chips and Electronics) ICE House is similar 
+   to the terrestrial one, but is many times more intense [5]."
+
+  * A. Test Setup 
+     The Opteron 2210 HE is a 1.8 GHz 90nm SOI dual-core microprocessor. 
+     - ECC-protected 64 KB L1 dcache
+     - parity-protected 64 KB L1 icache
+     - ECC-protected 1MB L2 cache.
+     LS21 65nm SOI microprocessor 
+     - 1 3.2GHz PPE
+     - 16 GB of ECC DDR-2 DRAM (8GB/blade)
+     - parity-protected 32 KB L1 dcache/icache
+     - ECC-protected 512 KB L2 cache (parity on directory tags)
+     - 8 3.2GHz SPU
+     - dedicated ECC 256 KB local store.
+     2 FPGAs used as SEE detectors.
+     Most of the computational tasks ran on the SPUs
+     PPUs and Opteron more or less idle.
+     tests generated known outputs within a minute -> correctness/timeout
+
+   * B. Experimental Procedure
+     - 2 beams - one "trough all" and one per-processor
+     - applications launched until first (valid I guess) output produced
+       then the beam is turned on until the application crashes or sufficient
+       time had elappsed (what ever sufficient is...)
+     - rebooted between tests (hot/cold ??)
+     - repeating experiments -> aging/dose-related effects
+     - "Functionality of the Opteron while it was idling or running the top
+        command was assessed by ascertaining whether it would return a new
+        command prompt." - kind of crude ?
+
+III. RESULTS
+   * A. Hardware Tested and Calculation of Neutron Fluence Exposures
+     - Opteron tested after Cell - so may have been inpacted
+     - 112 experiments were performed. 
+     - FPGA rad-monitor:
+       "Since the effect of neutrons on Virtex-IIs devices is well-
+        characterized [14], measurements from the Virtex-IIs were
+        used to calculate the corrected neutron fluence to which the
+        hardware under test was exposed."
+   * B. Longevity of Hardware in the Beam, Post-Beam Testing
+        and Root Cause Analysis of Permanently Failed Hardware
+     - some failed almost emadiately some sufrvivd
+       not directly dose related it seems.
+     - looks like the voltage regulator failure due to SEBU/SEGR
+       was the dominant death-cause
+   * C. Silent Data Corruption
+     - 2 on CELL, 2 on opteron during tests (total)
+     - determined by SHA1/CRC calculations.
+   * D. Failure Data
+     - Cell:  79 of the 95 tests resulted in a failure (application no
+              longer running at tend of ttest time)
+     - Opteron: all 14 tests ended in a failure
+     (see note on Opteron being exposed during Cell tests though !)
+   * E. Modeling the Data
+     - detailed model and confirmation of unknonwn param by bayesian analysis
+     ...dont get the model...
+   * F. Study Results
+     - "These results suggest that the additional hardware in the
+        beampath when the beam has a two-inch diameter versus one-
+        inch diameter has little effect on the hazard rate."
+       So the CPUs are the main issue (kind of expected)
+     - idel/load seems to have no effect (not a big suprise I guess)  
+               FIT  SDC FIT
+       Cell    166     9
+       Opteron 2058   110
+       ...thats depressing... Why did they kill the CELL BE ?
+
+Copyright statement:
+<snip>
+This work has been authored by an employee of the Los Alamos National
+Security, LLC (LANS), operator of the Los Alamos National Laboratory under
+Contract No. DE-AC52-06NA25396 with the U.S.  Department of Energy. The U.S.
+Government has rights to use, reproduce, and distribute this information.
+The public may copy and use this information without charge, provided that
+this Notice and any statement of authorship are reproduced on all copies.
+Neither the Government nor LANS makes any warranty, express or implied, or
+assumes any liability or responsibility for the use of this information. The
+Los Alamos National Laboratory strongly supports academic freedom and a
+researcher's right to publish; therefore, the Laboratory as an institution
+does not endorse the viewpoint of a publication or guarantee its technical
+correctness. This paper is published under LA-UR-11-01662.  Corresponding
+author S. E. Michalak is with the Statistical Sciences Group, Los Alamos
+National Laboratory, Los Alamos, NM 87544 USA (505-667-2625; fax:
+505-667-4470; e-mail: michalak@lanl.gov). A. J.  DuBois, D. H. DuBois, D. G.
+Modl, and S. P. Blanchard are with the System Integration Group, Los Alamos
+National Laboratory (e-mails: ajd@lanl.gov, dhd@lanl.gov, digem@lanl.goc,
+seanb@lanl.gov). C.B.  Storlie and W. N. Rust are with the Statistical
+Sciences Group, Los Alamos National Laboratory (e-mails: storlie@lanl.gov,
+wnr@lanl.gov).  H. M. Quinn is with the Space Data Systems Group, Los Alamos
+National Laboratory (e-mail: hquinn@lanl.gov). A. Manuzzato was with
+Universita degli Studi di Padova  Italy (e-mail: andrea.manuzzato@ieee.org).
+<snip>
+
+Comments: interesting with respect to testing method
+          results are in line with the expectation of MP COTS not being too
+          useful (even though these where SOI !)
+Reviewer: Nicholas Mc Gurie <der.herr@hofr.at>

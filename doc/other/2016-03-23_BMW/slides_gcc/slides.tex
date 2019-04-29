@@ -1,0 +1,417 @@
+\documentclass{beamer}
+%\documentclass{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenx}
+%\usepackage[utf8x]{inputenx}
+\usepackage{epsfig}
+\usepackage[absolute]{textpos}
+
+% AMSLaTeX packages
+%\usepackage{amsthm}
+%\usepackage{amsmath}
+%\usepackage{amsfonts}
+
+% we want to use images
+\usepackage{graphicx}
+
+% custom theme
+\usetheme[right,hideallsubsections]{Berkeley}
+%\useoutertheme{smoothbars}
+%\useoutertheme[right,hideallsubsections]{sidebar}
+\useinnertheme[shadow=true]{rounded}
+\usefonttheme{structurebold}
+%\usefonttheme{professionalfonts}
+
+% Logo
+\pgfdeclareimage[height=0.5cm]{logo}{share/images/OSADL-small}
+\logo{\pgfuseimage{logo}}
+
+\usepackage{share/beamercolorthemeot}
+
+% PDF settings
+\hypersetup{%
+	pdftitle={Linux Qualification - Status},
+	pdfauthor={Nicholas Mc Guire},%
+	pdfsubject={SIL2LinuxMP},%
+	pdfkeywords={FLOSS, Safety, Status report}%
+}
+
+% define some colors these colors can later be used 
+%\definecolor{ZurichBlue}{rgb}{.255,.41,.884} % RoyalBlue of svgnames
+%\definecolor{ZurichRed}{rgb}{1, 0, 0} % Red of svgnames
+%\definecolor{ZurichGreen}{rgb}{.196,.804,.196} % LimeGreen of svgnames
+%\definecolor{lblue}{rgb}{.006,.096,.196} % LimeGreen of svgnames
+%\definecolor{ublue}{rgb}{.225,.41,.884} % LimeGreen of svgnames
+%\definecolor{ZurichYellow}{rgb}{1,.648,0} % Orange of svgnames
+
+\setbeamercolor{uppercol}{fg=white,bg=black!80!white}%
+\setbeamercolor{lowercol}{fg=black,bg=black!20!white}%
+
+% deactivate naviagation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%%%%%textpos
+\setlength{\TPHorizModule}{30mm}
+\setlength{\TPVertModule}{\TPHorizModule}
+\textblockorigin{10mm}{10mm} % start everything near the top-left corner
+\setlength{\parindent}{0pt}
+
+\setbeamerfont{subsection in head/foot}{size=\small}
+\setbeamerfont{subsection in sidebar}{size=\small}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  content  %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Compliler based diversity}
+\author{
+Nicholas Mc Guire
+$<$safety@osadl.org$>$
+}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+
+\begin{center}
+\includegraphics[width=2.5cm]{share/images/OSADL-logo}
+\end{center}
+
+\end{frame}
+
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Background
+\item Examples
+\item Conclusions
+\end{itemize}
+
+}
+
+\section{Background}
+
+\begin{frame}[fragile]
+\frametitle{Compiler optimization}
+
+\begin{itemize}
+ \item interating over different notions of fragment
+  \begin{enumerate}
+   \item determining if a code fragment can be transformed
+   \item estimating (often heuristics) if the transformation is profitable
+   \item applying the transformation.
+  \end{enumerate}
+ \item Transformations are generally \textbf{not} independent
+ \item All transformations are equivalent transformation for \textbf{some
+       particular} property
+\end{itemize}
+
+Every optimization that is applied - by definition - is a transformation and
+thus a (local) diversification.
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Comiler Optimization intent}
+
+\begin{itemize}
+ \item Improve \textbf{some specific} performance attribute
+ \item Tune the system for a particular use-case/profile
+ \item Modify robustness properties
+ \item Modify general constraints (indirect optimization)
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Grouping of optimizations in gcc}
+
+
+Optimization lags total in gcc 4.7.2 x86\_64: 177                         
+
+\begin{verbatim}
+Flags shared between levels:
+       -O0 -O1 -Os -O2 -O3
+    -O0 49  49  49  49  49
+    -O1     76  76  76  76
+    -Os         105 104 105
+    -O2             105 105
+    -O3                 112
+
+Flags default off off:
+       -O0 -O1 -Os -O2 -O3
+        128 101 72  72  65
+\end{verbatim}
+
+ In addition there are about another 400 flags, though a large number of them 
+ar architecture specific and not gererally applicable.
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Optimzation flag impact}
+
+\begin{itemize}
+ \item flag impact are code dependent
+ \item -O\# is not usable for diversification directly - notably not with
+       simple code
+ \item flags are technically indepenent transformations but effectively can
+       influence each other -$>$ flag order matters
+ \item determininng diversification flag-sets is still work in progress
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Example - hello.c}
+
+\begin{verbatim}
+#include <stdio.h>                                                                   
+
+int main(int argc, char **argv) {
+        printf("hello, world\n");
+        return 0;
+}
+\end{verbatim}
+\begin{itemize}
+ \item start with a trivial example
+ \item no control-flow variability options
+ \item no real variables
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{hello.o -fomit-frame-pointer}
+
+{\tiny
+\begin{verbatim}
+0000000000000000 <main>:               | 0000000000000000 <main>:
+ 0: 55         push   %rbp             |  0: 4883ec18   sub   $0x18,%rsp
+ 1: 4889e5     mov    %rsp,%rbp        |  4: 897c240c   mov   %edi,0xc(%rsp)
+ 4: 4883ec10   sub    $0x10,%rsp       |  8: 48893424   mov   %rsi,(%rsp)
+ 8: 897dfc     mov    %edi,-0x4(%rbp)  #  c: bf00000000 mov   $0x0,%edi
+ b: bf00000000 mov    $0x0,%edi        # 11: e800000000 callq 16 <main+0x16>
+10: 488975f0   mov    %rsi,-0x10(%rbp) # 16: b800000000 mov   $0x0,%eax
+14: e800000000 callq  19 <main+0x19>   # 1b: 4883c418   add   $0x18,%rsp
+19: b800000000 mov    $0x0,%eax        # 1f: c3         retq  
+1e: c9         leaveq                  |
+1f: c3         retq                    #
+\end{verbatim}}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{hello.o -fomit-frame-pointe/schedule-insns}
+{\tiny
+\begin{verbatim}
+0000000000000000 <main>:            | 0000000000000000 <main>:
+ 0: 4883ec18   sub   $0x18,%rsp     |  0: 4883ec18   sub   $0x18,%rsp
+ 4: 897c240c   mov   %edi,0xc(%rsp) |  4: 897c240c   mov   %edi,0xc(%rsp)
+ 8: 48893424   mov   %rsi,(%rsp)    #  8: bf00000000 mov   $0x0,%edi
+ c: bf00000000 mov   $0x0,%edi      #  d: 48893424   mov   %rsi,(%rsp)
+11: e800000000 callq 16 <main+0x16> | 11: e800000000 callq 16 <main+0x16>
+16: b800000000 mov   $0x0,%eax      | 16: b800000000 mov   $0x0,%eax
+1b: 4883c418   add   $0x18,%rsp     | 1b: 4883c418   add   $0x18,%rsp
+1f: c3         retq                 | 1f: c3         retq  
+\end{verbatim}}
+
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{gcc flag hierarchy for hello.c}
+
+\begin{verbatim}
+ -fomit-frame-pointer -fschedule-insns 
+\end{verbatim}
+
+\begin{itemize}
+ \item -fomit-frame-pointer shows some impact
+ \item -fschedule-insns adds little
+ \item no further impact of adding flags to the compiler commandline.
+ \item overall moderate diversification (pending analysis at microcode level)
+\end{itemize}
+
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Example 2 call.c - simple call}
+
+\begin{verbatim}
+#include <stdio.h>                                                              
+int foo(int var){
+    var = var + 3;
+    printf("var %d\n",var);
+    return var;
+}
+int main(int argc, char **argv){
+    int a=42;
+    int b=0;
+    b=foo(a);
+    printf("%d %d\n",a,b);
+    return 0;
+}
+\end{verbatim}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{call.c:foo -fomit-frame-pointer}
+
+{\tiny
+\begin{verbatim}
+0000000000000000 <foo>:              | 0000000000000000 <foo>:
+ 0: 55         push  %rbp            |  0: 4883ec18   sub   $0x18,%rsp
+ 1: 4889e5     mov   %rsp,%rbp       |  4: 897c240c   mov   %edi,0xc(%rsp)
+ 4: 4883ec10   sub   $0x10,%rsp      |  8: 8344240c03 addl  $0x3,0xc(%rsp)
+ 8: 897dfc     mov   %edi,-0x4(%rbp) |  d: 8b44240c   mov   0xc(%rsp),%eax
+ b: 8345fc03   addl  $0x3,-0x4(%rbp) | 11: 89c6       mov   %eax,%esi
+ f: 8b45fc     mov   -0x4(%rbp),%eax | 13: bf00000000 mov   $0x0,%edi
+12: 89c6       mov   %eax,%esi       | 18: b800000000 mov   $0x0,%eax
+14: bf00000000 mov   $0x0,%edi       | 1d: e800000000 callq 22 <foo+0x22>
+19: b800000000 mov   $0x0,%eax       | 22: 8b44240c   mov   0xc(%rsp),%eax
+1e: e800000000 callq 23 <foo+0x23>   | 26: 4883c418   add   $0x18,%rsp
+23: 8b45fc     mov   -0x4(%rbp),%eax | 2a: c3         retq
+26: c9         leaveq                |
+27: c3         retq                  |
+\end{verbatim}}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{call.c:main -fomit-frame-pointer}
+
+{\tiny
+\begin{verbatim}
+0000000000000028 <main>:                  |000000000000002b <main>: 
+28: 55             push   %rbp            |2b: 4883ec28       sub $0x28,%rsp
+29: 4889e5         mov    %rsp,%rbp       |2f: 897c240c       mov %edi,0xc(%rsp)
+2c: 4883ec20       sub    $0x20,%rsp      |33: 48893424       mov %rsi,(%rsp)
+30: 897dec         mov    %edi,-0x14(%rbp)|37: c744241c2a0000 movl $0x2a,0x1c(%rsp)
+33: 488975e0       mov    %rsi,-0x20(%rbp)|3e: 00
+37: c745fc2a000000 movl   $0x2a,-0x4(%rbp)|3f: c7442418000000 movl $0x0,0x18(%rsp)
+3e: c745f800000000 movl   $0x0,-0x8(%rbp) |46: 00
+45: 8b45fc         mov    -0x4(%rbp),%eax |47: 8b44241c       mov 0x1c(%rsp),%eax
+48: 89c7           mov    %eax,%edi       |4b: 89c7           mov %eax,%edi
+4a: e800000000     callq  4f <main+0x27>  |4d: e800000000     callq 52 <main+0x27>
+4f: 8945f8         mov    %eax,-0x8(%rbp) |52: 89442418       mov %eax,0x18(%rsp)
+52: 8b55f8         mov    -0x8(%rbp),%edx |56: 8b542418       mov 0x18(%rsp),%edx
+55: 8b45fc         mov    -0x4(%rbp),%eax |5a: 8b44241c       mov 0x1c(%rsp),%eax
+58: 89c6           mov    %eax,%esi       |5e: 89c6           mov %eax,%esi
+5a: bf00000000     mov    $0x0,%edi       |60: bf00000000     mov $0x0,%edi
+5f: b800000000     mov    $0x0,%eax       |65: b800000000     mov $0x0,%eax
+64: e800000000     callq  69 <main+0x41>  |6a: e800000000     callq 6f <main+0x44>
+69: b800000000     mov    $0x0,%eax       |6f: b800000000     mov $0x0,%eax
+6e: c9             leaveq                 |74: 4883c428       add $0x28,%rsp
+6f: c3             retq                   |78: c3             retq 
+\end{verbatim}}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{gcc flag hierarchy for call.c}
+
+\begin{verbatim}
+                          .- -fschedule-insns            
+    .- -falign-functions -+- -ftrapv
+    |                     `- -fwhole-progra 
+-fomit-frame-pointer
+    |                     .- -falign-functions           
+    |                     |- -ftrapv                     
+    `- -fschedule-insns --+- -fselective-scheduling      
+                          |- -fsched-pressure            
+                          `- -fwhole-program             
+\end{verbatim}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{call.c:foo ofp+schedule-insns+align-func}
+
+{\tiny
+\begin{verbatim}
+0000000000000000 <foo>:                   | 0000000000000000 <foo>:                  
+ 0: 55         push   %rbp                |  0: 4883ec18   sub   $0x18,%rsp
+ 1: 4889e5     mov    %rsp,%rbp           |  4: 897c240c   mov   %edi,0xc(%rsp)
+ 4: 4883ec10   sub    $0x10,%rsp          |  8: 8344240c03 addl  $0x3,0xc(%rsp)
+ 8: 897dfc     mov    %edi,-0x4(%rbp)     |  d: bf00000000 mov   $0x0,%edi
+ b: 8345fc03   addl   $0x3,-0x4(%rbp)     | 12: 8b54240c   mov   0xc(%rsp),%edx
+ f: 8b45fc     mov    -0x4(%rbp),%eax     | 16: b800000000 mov   $0x0,%eax
+12: 89c6       mov    %eax,%esi           | 1b: 89d6       mov   %edx,%esi
+14: bf00000000 mov    $0x0,%edi           | 1d: e800000000 callq 22 <foo+0x22>
+19: b800000000 mov    $0x0,%eax           | 22: 8b44240c   mov   0xc(%rsp),%eax
+1e: e800000000 callq  23 <foo+0x23>       | 26: 4883c418   add   $0x18,%rsp
+23: 8b45fc     mov    -0x4(%rbp),%eax     | 2a: c3         retq
+26: c9         leaveq                     | 2b: 0f1f440000 nopl  0x0(%rax,%rax,1)
+27: c3         retq                       |
+\end{verbatim}}
+
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{call.c:main ofp schedule-insns align-func}
+
+{\tiny
+\begin{verbatim}
+0000000000000028 <main>:                  | 0000000000000030 <main>: 
+28: 55             push   %rbp            | 30: 4883ec28       sub $0x28,%rsp
+29: 4889e5         mov    %rsp,%rbp       | 34: c744241c2a0000 movl $0x2a,0x1c(%rsp)
+2c: 4883ec20       sub    $0x20,%rsp      | 3b: 00
+30: 897dec         mov    %edi,-0x14(%rbp)| 3c: 8b44241c       mov 0x1c(%rsp),%eax
+33: 488975e0       mov    %rsi,-0x20(%rbp)| 40: 897c240c       mov %edi,0xc(%rsp)
+37: c745fc2a000000 movl   $0x2a,-0x4(%rbp)| 44: 48893424       mov %rsi,(%rsp)
+3e: c745f800000000 movl   $0x0,-0x8(%rbp) | 48: c7442418000000 movl $0x0,0x18(%rsp)
+45: 8b45fc         mov    -0x4(%rbp),%eax | 4f: 00
+48: 89c7           mov    %eax,%edi       | 50: 89c7           mov %eax,%edi
+4a: e800000000     callq  4f <main+0x27>  | 52: e800000000     callq 57 <main+0x27>
+4f: 8945f8         mov    %eax,-0x8(%rbp) | 57: 89c2           mov %eax,%edx
+52: 8b55f8         mov    -0x8(%rbp),%edx | 59: b800000000     mov $0x0,%eax
+55: 8b45fc         mov    -0x4(%rbp),%eax | 5e: 89542418       mov %edx,0x18(%rsp)
+58: 89c6           mov    %eax,%esi       | 62: 8b4c241c       mov 0x1c(%rsp),%ecx
+5a: bf00000000     mov    $0x0,%edi       | 66: bf00000000     mov $0x0,%edi
+5f: b800000000     mov    $0x0,%eax       | 6b: 8b542418       mov 0x18(%rsp),%edx
+64: e800000000     callq  69 <main+0x41>  | 6f: 89ce           mov %ecx,%esi
+69: b800000000     mov    $0x0,%eax       | 71: e800000000     callq 76 <main+0x46>
+6e: c9             leaveq                 | 76: b800000000     mov $0x0,%eax
+6f: c3             retq                   | 7b: 4883c428       add $0x28,%rsp
+                                          | 7f: c3             retq                  
+\end{verbatim}}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{gcc flag hierarchy impact call.c}
+
+\begin{verbatim}
+ -fomit-frame-pointer
+ -fomit-frame-pointer 
+     -fschedule-insns 
+         -falign-functions
+\end{verbatim}
+
+\begin{itemize}
+ \item -fomit-frame-pointer shows some impact
+ \item -fschedule-insns adds a little
+ \item -falign-functions adds a little
+ \item further options do add a few bits but not much
+ \item overall moderate diversification if we look at the longest common
+       sequence
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Conclusions}
+
+\begin{itemize}
+\item for really simple function
+single compiler options on their own have only
+limited impact (with the exception of -fomit-frame-pointer)
+
+\item for sets of well chosen compiler options a significant diversification is
+possible - though its not a single set that can be used
+
+\item Selection of compiler flags would need to be run trough a feedback driven
+automated selection (we think this is doable - though non-trivial)
+
+\item With initial diversification/obfuscation the compiler
+"magnifies" this initial distortions. in this sense small brute-force
+changes are "seeding diversity" - the tool-based transformations do
+the rest.
+\end{itemize}
+
+\end{frame}
+\end{document}

@@ -1,0 +1,199 @@
+Mon.21th Mar.2016 khashimoto
+
+I was interested in quantifying how much complexity could get reduced by the Code Minimization Technique.
+For C source complexity measurement, "complexity" seems a good tool.
+  homepage: https://www.gnu.org/software/complexity/manual/complexity.html
+  source  : http://ftp.gnu.org/gnu/complexity/
+
+Unlike other scoring tools(ex. McCabe), it scores how much effort may be required to understand/test that code.
+"Complexity" program attempts to take into account factors that affect a human’s ability to understand.
+So it could quantify a kind of code readability.
+
+I've tried seeing "Complexity Statistics" of original/minimized Linux kernel tree and BusyBox.
+The Complexity Statistics is explained in these pages.
+  https://www.gnu.org/software/complexity/manual/complexity.html#stats
+  http://www.gnu.org/software/complexity/manual/complexity.html#Example-Output
+
+
+Quick result:
+As expected, the representative complexity value "Average line score" became like this.
+  - Linux Kernel(4.4.1)
+    allnoconfig minimized:5 < x86_defconfig minimized:7 < original:23
+  - BusyBox(1.24.1)
+    allnoconfig minimized:19 < x86_defconfig minimized:21 < original:22
+
+
+-------- Complexity Statistics of the original linux kernel tree --------
+$ find linux-4.4.1 -name "*.c" | xargs complexity -h
+Complexity Histogram
+Score-Range  Lin-Ct
+    0-9      277794 ************************************************************
+   10-19      49923 ***********
+   20-29      17566 ****
+   30-39       7189 **
+   40-49       2148
+   50-59       1961
+   60-69        630
+   70-79        563
+   80-89        633
+   90-99       1381
+
+  100-199      5332 *
+  200-299      2765 *
+  300-399         0
+  400-499         0
+  500-599         0
+  600-699         0
+  700-799         0
+  800-899         0
+  900-999         0
+
+ 1000-1999     2345 *
+
+Scored procedure ct:    18176
+Non-comment line ct:   370230
+Average line score:        23
+25%-ile score:              2 (75% in higher score procs)
+50%-ile score:              4 (half in higher score procs)
+75%-ile score:              9 (25% in higher score procs)
+Highest score:           1846 (setgamma() in linux-4.4.1/drivers/media/usb/gspca/topro.c)
+----------------
+
+-------- Complexity Statistics of the minimized linux kernel tree(allnoconfig) --------
+$ find minimized-tree -name "*.c" | xargs complexity -h
+Complexity Histogram
+Score-Range  Lin-Ct
+    0-9       85190 ************************************************************
+   10-19       7640 *****
+   20-29       1004 *
+   30-39        944 *
+   40-49        102
+   50-59        109
+   60-69         96
+   70-79          0
+   80-89          0
+   90-99          0
+
+  100-199       396
+
+Scored procedure ct:     7870
+Non-comment line ct:    95481
+Average line score:         5
+25%-ile score:              1 (75% in higher score procs)
+50%-ile score:              2 (half in higher score procs)
+75%-ile score:              5 (25% in higher score procs)
+Highest score:            158 (zlib_inflate() in minikern/lib/zlib_inflate/inflate.c)
+Unscored procedures:        4
+----------------
+
+-------- Complexity Statistics of the minimized linux kernel tree(x86 defconfig) --------
+$ find minimized-tree -name "*.c" | xargs complexity -h
+Complexity Histogram
+Score-Range  Lin-Ct
+    0-9      675258 ************************************************************
+   10-19      86562 ********
+   20-29      27818 **
+   30-39      12037 *
+   40-49       5734 *
+   50-59       2583
+   60-69       3124
+   70-79       3047
+   80-89        281
+   90-99       1051
+
+  100-199      2135
+
+Scored procedure ct:    50155
+Non-comment line ct:   819630
+Average line score:         7
+25%-ile score:              2 (75% in higher score procs)
+50%-ile score:              3 (half in higher score procs)
+75%-ile score:              7 (25% in higher score procs)
+Highest score:            194 (inflate_fast() in minikern/lib/zlib_inflate/inffast.c)
+----------------
+
+
+
+
+-------- Complexity Statistics of the original BusyBox tree --------
+$ find busybox-1.24.1 -name "*.c" | xargs complexity -h
+Complexity Histogram
+Score-Range  Lin-Ct
+    0-9       57820 ************************************************************
+   10-19      20104 *********************
+   20-29      10551 ***********
+   30-39       6068 ******
+   40-49       5173 *****
+   50-59       2162 **
+   60-69       1634 **
+   70-79       1866 **
+   80-89       1090 *
+   90-99       1772 **
+
+  100-199      4093 ****
+  200-299       503 *
+
+Scored procedure ct:     4500
+Non-comment line ct:   112836
+Average line score:        22
+25%-ile score:              3 (75% in higher score procs)
+50%-ile score:              9 (half in higher score procs)
+75%-ile score:             25 (25% in higher score procs)
+Highest score:            283 (display() in busybox-1.24.1/libbb/dump.c)
+Unscored procedures:       10
+----------------
+
+-------- Complexity Statistics of the minimized BusyBox tree(x86 defconfig) --------
+$ find minimized-tree -name "*.c" | xargs complexity -h
+Complexity Histogram
+Score-Range  Lin-Ct
+    0-9       45528 ************************************************************
+   10-19      14653 *******************
+   20-29       9203 ************
+   30-39       4833 ******
+   40-49       4382 ******
+   50-59       1475 **
+   60-69       1089 *
+   70-79        842 *
+   80-89        185
+   90-99       1111 *
+
+  100-199      3325 ****
+  200-299       298
+
+Scored procedure ct:     3550
+Non-comment line ct:    86924
+Average line score:        21
+25%-ile score:              3 (75% in higher score procs)
+50%-ile score:              9 (half in higher score procs)
+75%-ile score:             24 (25% in higher score procs)
+Highest score:            283 (display() in minibox/libbb/dump.c)
+Unscored procedures:        5
+----------------
+
+-------- Complexity Statistics of the minimized BusyBox tree(allnoconfig) --------
+$ find minimized-tree -name "*.c" | xargs complexity -h
+Complexity Histogram
+Score-Range  Lin-Ct
+    0-9        3127 ************************************************************
+   10-19        741 **************
+   20-29        414 ********
+   30-39        316 ******
+   40-49        326 ******
+   50-59          0
+   60-69        158 ***
+   70-79          0
+   80-89          0
+   90-99          0
+
+  100-199         0
+  200-299       131 ***
+
+Scored procedure ct:      391
+Non-comment line ct:     5213
+Average line score:        19
+25%-ile score:              2 (75% in higher score procs)
+50%-ile score:              5 (half in higher score procs)
+75%-ile score:             21 (25% in higher score procs)
+Highest score:            283 (display() in minibox/libbb/dump.c)
+----------------

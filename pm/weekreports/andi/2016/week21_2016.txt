@@ -1,0 +1,95 @@
+23.05.:
+
+	Finish up first round of code-cleanups (pylint).
+
+	built posix-testsuite and ltp on the embedded boards (raspberry pi3 + pine 64)
+	and running them as testexecutables of DB4SIL2. After building posix-testsuite
+	and LTP, I filtered out the test excutables with the following commands:	
+
+find /nfsshare/tests_arm32/ltp-full-20160510/testcases/ -type f -executable | grep -v "\.sh$" | grep -v "do-plot" | grep -v "config" | grep -v "\.awk$"> ltp_tests_list
+
+
+	Next I just let the tests run an remove those tests that fail -- later we
+	can have a closer look at those.
+
+	-----
+
+	One "Problem" of DB4SIL2 is the amount of storage it needs. Thus I started
+	to look into some optimizations. First of all, the majority of data is
+	meta data, e.g. :
+
+	rpi3-1:
+		trace data:   2.8M
+		meta data:  377.0M
+
+	rp3-2:
+		trace data:   1.1M
+		meta data:  392.0M
+
+
+	The simplest way to reduce Meta Data is to abbreviate output as much as
+        possible, thus the abbreviations are used from now on:
+
+	S -- Callstart
+	E -- Callend
+	AS -- Async Start
+	AE -- Async End
+	IS -- Interrupt Start
+	IE -- Interrupt End
+	T -- Task Switch
+
+	Unfortunately the gain here is less than I hoped for:
+
+root@SHARK:/home/andi/working_git/DB4SIL2/src/syscalls/meta# du -sh
+294M	.
+root@SHARK:/home/andi/working_git/DB4SIL2/src/syscalls/meta# egrep -ho -R "CALLSTART|CALLEND|ASYNCSTART|ASYNCEND|INTSTART|INTEND|TASKSWITCH"  > /tmp/overhead
+root@SHARK:/home/andi/working_git/DB4SIL2/src/syscalls/meta# ls -hla /tmp/overhead 
+-rw-r--r-- 1 root root 1.8M May 23 14:00 /tmp/overhead
+
+	A reduction of < 1.8M that is just ~0.6% less ...
+
+	It seems that compression is *REALLY* efficient for long-term storage:
+
+root@SHARK:/home/andi/working_git/DB4SIL2/src/syscalls# tar -Rcjf meta.tar.bz2 meta/
+root@SHARK:/home/andi/working_git/DB4SIL2/src/syscalls# ls -hla meta.tar.bz2 
+-rw-r--r-- 1 root root 1.6M May 23 14:03 meta.tar.bz2
+
+	But that does not help us a lot with the data during runtime.
+
+	One important observation is, that the disk most disk-space is used for the raw traces,
+	which are deleted eventually anyways. So what is needed is some kind of flow control
+	that assures that the backlog is not getting too big, or a machine fast enough
+	so post-processing only creates small temporary backlogs. Currently the machine on
+	which the test_server is run is only a quad-core Intel atom... so it might look very
+	different on one of the i7s -- We will see this soon.
+
+24.05.:
+	DB4SIL2 munin plugin to monitor the number of unique traces for each
+	systemcall. To make it possible to continuously monitor the progress of
+	DB4SIL2 from munin.
+
+	Followed to approaches, first I tried to put all syscalls into one graph.
+	That works in principle but has the problem that too graphs with very
+	different values end up showing very little. Thus I split it up into one
+	graph for each syscall. That is a lot of graphs but is still much better.
+
+25.05.: Took the day off
+
+26.05.: Added a "flow-control" into the test_client. Basically the test_client
+	is now waiting for the test_server to post-process the raw traces. Since
+	traces may also be post-processed I don't wait until all traces are
+	handled but until a only a (configurable) number of raw traces is left.
+
+	If there is too many raw traces the test_client just checks every 10
+	seconds if it should proceed.
+
+	This is important for long-term runs in the cert-farm, as it mitigates one
+	problem I observed more closely this week. If the tests procduce raw traces
+	faster than they are post-processed (in my case due to a server), then the
+	number of raw traces accumulates and this may fill up the disk rather fast.
+	With this mechanism the disk-space used for raw traces is limited. This
+	will be especeially important once the harddisk usage gets higher (otherwise
+	the test_client could no longer store raw-traces.
+
+27.05.: Started another round of code-cleanup.
+

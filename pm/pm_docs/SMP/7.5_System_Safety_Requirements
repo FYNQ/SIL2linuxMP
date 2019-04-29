@@ -1,0 +1,224 @@
+\subsection{7.5 Overall safety requirements}
+
+ In this phase the global safety targets of the system are claimed. In the
+case of a generic platform this is a set of functional claims and bounds on
+the integrity made for these functionality conditioned on a set of
+assumptions and constraints. 
+
+\subsubsection{7.5.1 - objective:
+
+\emph{The objective of the requirements of this subclause is to develop the
+      specification for the overall safety requirements, in terms of the overall
+      safety functions requirements and overall safety integrity requirements, 
+      for the E/E/PE safety-related systems and other risk reduction measures, 
+      in order to achieve the required functional safety.}  
+
+\textbf{TODO: clarify what the intent of the NOTE in 7.5.1 is - this seems
+        like it should be in 7.4 but not here - don't get it}
+
+\textbf{Interpretation:}\\
+ The overall generic functions requirements are to be developed under the
+assumption of a bounded overall safety integrity requirements/systematic
+capability in order to achieve the required functional safety at system
+level.
+
+NOTE:Other risk reduction measures are not in scope here though they may
+     be invoked in any of the specific deployment cases, resulting in some
+     level of relaxation of constraints/assumptions imposed.
+
+\textbf{Strategy:}\\
+ The overall safety-related requirements at system level are derived from a set
+of Use-Case/DRMs and then consolidated to a common reduced (minimal) set.
+This set is then mapped against applicable standards to provide a well
+defined and consistent subset at the functional level - this implies that 
+functions could be included that are not directly derived from any of the
+Use-Case/DRMs if it is found that the reduced combination would be "unusual".
+
+ Constraints and assumptions are recorded in a structured manner so as to
+allow for the generic platform argument (effectively some sort of CAE) to
+be evaluated in the specific context of the deployment case later.
+
+\subsubsection{7.5.2.1 - define set of overall safety functions}
+
+\emph{A set of all necessary overall safety functions shall be developed
+      based on the hazardous events derived from the hazard and risk analysis.
+      This shall constitute the specification for the overall safety functions
+      requirements.}
+
+\textbf{Interpretation:}\\
+ as is
+
+ "Overall" refers here to technology independence and this also is the
+ guide for the level of abstraction/detail - see NOTE2.
+
+ An example for a generic hazard and its associate safety function might be
+ "prevent loss of logical isolation of unrelated functions" (see EXAMPLE in
+ 7.5.1)
+
+ on NOTE1 does not seem consistent with practice of joining hazard mitigations
+       where possible (e.g. at the ET/ESD level) there is no reason why each
+       hazard would have to have a separate mitigation (e.g. NooM can cover
+       sets of hazards in many systems).
+
+\textbf{Mitigation:}\\
+ The identified overall safety functions and the derived overall safety
+functional requirements shall be established in the context of the
+individual Use-Case/DRMs. In a second step these safety functional
+requirements shall be consolidated (ideally to a coherent Use-case
+independent set and the Use-Case/DRM specific sets). Depending on the level
+of achievable consolidation the safety functional requirements specification
+for SIL2LinuxMP may be a single generic specification or may need
+differentiation into specific profiles.
+
+NOTE: The respective domain specific IEC~61508 derivations may help in the
+      definition of profiles respectively the common cut set.
+
+\subsubsection{7.5.2.2 - system security requirements specification}
+
+\emph{If security threats have been identified, then a vulnerability
+      analysis should be undertaken in order to specify security requirements.}
+
+\textbf{Interpretation:}\\
+ 7.4.2.3 mandates a security risks analysis is to be done if a security
+threat is identified, given that it is asking for risk a vulnerability
+analysis would have to have been done in the context of 7.4.2.3 not here.
+
+\textbf{Mitigation:}\\
+ A suitable PP for the respective domain and/or some of the generic PPs
+(e.g. generic SKPP, or specific CAPP/LSPP/RBACPP) might be suitable
+targets as SIL2LinuxMP is a generic component and thus, just like with
+SIL/SC rather than assessing the specific capabilities we need to bound the
+capabilities to a specific level (EAL in this case).
+
+ Note though that a full treatment of security is out of scope of
+SIL2LinuxMP and at this point we are treating it more as "try not to create
+a conflict with security methods" than a stringent security policy.
+
+\textbf{TODO: treatment of security really needs to be discussed with CA}
+
+\subusbsection{7.5.2.3 - 
+
+\emph{For each overall safety function, a target safety integrity
+      requirement shall be determined that will result in the tolerable risk 
+      being met. Each requirement may be determined in a quantitative and/or
+      qualitative manner. This shall constitute the specification for the 
+      overall safety integrity requirements.}.  
+
+\textbf{Interpretation:}\\
+ As SIL2LinuxMP is a generic platform the integrity targets/systematic
+capability claimed is not directly derived from the system hazards rather
+the maximum upper bounds of the integrity/systematic capability that can be
+claimed for any safety-related dependent function is defined to be SIL2/SC3.
+
+\textbf{Mitigation:}\\
+ All generic functions that are designated for use in safety-related
+dependent functions and/or configuration of safety related system
+functionality are bounded by SIL2/SC2.
+
+ The question of other risk reductions respectively of reducing the
+consequence of hazards identified is out of scope of SIL2LinuxMP and thus we
+can only focus on the reduction of frequency/probability but not directly
+impact the severity consequence. Further the question of any other sources of
+hazards is not addressed as the specific context is not known, this is
+delegated to the actual deployment case where the effective overall hazard
+exposure would need to be addressed in the specific system context.
+
+\textbf{TODO: This needs an ack by CA}
+
+\subsubsection{7.5.2.4 - Overall bounds on SIL/SC}
+
+\emph{The overall safety integrity requirements shall be specified in terms
+      of either}
+\begin{itemize}
+ \item \emph{the risk reduction required to achieve the tolerable risk, or}
+ \item \emph{the tolerable hazardous event rate so as to meet the tolerable
+             risk.}
+\end{itemize}
+
+\textbf{Interpretation:}\\
+ SIL2LinuxMP is a generic platform so the question of tollerable hazardous
+event rate can not be answered without knowing the specific context and the
+specific severity of the hazard. Liekwise the risk reductions needed to
+achieve tollerable risk in a system are not generic. For SIL2LinuxMP this
+requirement is completely rewritten to:
+
+The overall upper bounds of safety integrity requirements/systematic
+capability that can e claimed for any safety-related dependent function
+shall be less than or euqual to the target integrity/systematic capability
+of SIL2LinuxMP - SIL2/SC2.
+
+\textbf{Mitigation:}\\
+ Defined upper bounds of integrity/systematic capability that can be claimed
+for the overall safety related system utilizing SIL2LinuxMP shall be bounded
+to SIL2/SC2.
+
+NOTE: For the software elements of SIL2Linux and asessment of non-compliant
+development (61508-3 Ed 2 7.4.2.12 Route $3_S$) is used as primary
+mitigation approach - for details see the compliance route mapping for part
+3. For any bspoke elements a conformant development is proposed. The use of
+any proven-in-use type arguments, that is, based on field data only is not
+intended as a main source of assurance. For hardware elements a conformance
+to SIL2 is assumed as a prerequeiste \footnote{For any practical hardare
+SIL2 demands will also emit some dependent requirements on the software e.g.
+to achieve suitable diagnostic coverage}.
+
+\textbf{TODO: this needs an ack by CA}
+
+\subsubsetion{7.5.2.5 - Risk threshold for SIL/SC requirement}
+
+\emph{If, in assessing the EUC risk, the average frequency of dangerous
+      failures of a single EUC control system function is claimed as being 
+      lower than $10^{-5}$ dangerous failures per hour then the EUC control
+      system shall be considered to be a safety-related control system subject 
+      to the requirements of this standard.}  
+
+\textbf{Interpretation:}\\
+If the average frequency of dangerous failures of a single dependent 
+function is claimed as being lower than $10^{-5}$ dangerous failures per 
+hour then the system providing the generic function shall be considered 
+to be a safety-related control system subject to the requirements of this 
+standard.}  
+
+\textbf{Mitigation:}\\
+ SIL2LinuxMP based systems are considered to be safety-related and are to
+conform to the requirements of IEC 61508 Ed 2.
+
+\subusbsection{7.5.2.6 - NA - non-safety related control/protection system}
+
+\emph{Where failures of the EUC control system place a demand on one or more
+      E/E/PE safety-related systems and/or other risk reduction measures, and
+      where the intention is not to designate the EUC control system as a
+      safety-related system, the following requirements shall apply:...}
+
+\textbf{Interpretation:}\\
+ This does not apply to SIL2LinuxMP which is considered to be a safety
+related sysetm - see 7.5.2.5}
+
+\textbf{Mitigation:}\\
+ descope for SIL2LinuxMP
+
+\textbf{TODO: request formal descoping of 7.5.2.6 for SIL2LinuxMP}
+
+\subsubsection{7.5.2.7 - safety related control/protection system}
+
+\textbf{If the requirements of 7.5.2.6 a) to d) inclusive cannot be met,
+        then the EUC control system shall be designated as a safety-related
+        system. The safety integrity level of functions of the EUC control
+        system shall be determined by the rate of dangerous failure that 
+        is claimed for the EUC control system in accordance with Table 3 
+        (see Note 3 of 7.6.2.9). In such cases, the requirements in this 
+        standard, relevant to the allocated safety integrity level, shall 
+        apply to the EUC control system.}
+
+Note that they only refer to the "the rate of dangerous failure" but not the
+systematic capabilties \textbf{cut\&past bug from Ed 1 ?}.
+
+\textbf{Interpretation:}\\
+ as is
+
+\textbf{Mitigation:}\\
+ Any system utilizing SIL2LinuxMP is designated as a safety-related system
+with a maximum upport bounds of SIL/SC that can be claimed of SIL2/SC2
+provided that all the constraints/assumptions are met.
+
+ 

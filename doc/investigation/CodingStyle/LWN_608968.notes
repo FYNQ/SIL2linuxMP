@@ -1,0 +1,41 @@
+
+Document Review Notes 
+Title: Kernel Summit 2014 - session notes - LWN 608968
+Author: Jonathan Corbet, LWN
+Date:  August 20, 2014
+Keywords: review and metrics, Linux DLC
+Summary: 
+  More review needed most notably for the long-term stable parts like ABI
+ABI changes:
+  "whenever he gets around to testing a new system call, he finds a bug
+   50% of the time"
+==> 61508-7 Annex D !
+  Example: timeout in the initial recvmmsg() release.
+  see net/socket.c:SYSCALL_DEFINE3(recvmsg...)
+  commit: a2e2725541fa "net: Introduce recvmmsg socket syscall"
+  "There is, he said, no specification for new ABIs, a fact which makes them 
+   hard to review and test."
+==> subset system calls - anything that is new -> needs review.
+  "Ted Ts'o observed that developers must have tests for the new features
+   they have. Otherwise they would not be exercising the expected level of
+   diligence in their work." Lack of man pages also was cited as an issue
+   but: "all four new system calls added in 3.17 came with manual pages."
+  Proces: "any patch changing the kernelABI should be copied to the
+           linux-api mailing list"
+  lots of suggestions - "but no true solution to the
+  problem was found at this session."
+TODO: ping Jonathan and see if anything did actually change.
+
+Getting more reviewers (patch review):
+  bugus eviewed-by often other developers working for the same company
+  "ignores Reviewed-by tags unless they are offered in an email that has
+   substantive comments"
+  Linus: "in the end, the Reviewed-by, Acked-by, and Cc tags all mean the
+   same thing: the person named in the tag will be copied on the report if the
+   patch turns out to be buggy."
+TODO: kernel metric ?
+      reviewed-by != same company
+      reviewed-by with N-lines 
+
+Comments: worth reading with respect to DLC analysis
+Reviewer: hofrat <der.herr@hofr.at>

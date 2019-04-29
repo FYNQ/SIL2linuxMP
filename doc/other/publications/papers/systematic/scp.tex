@@ -1,0 +1,101 @@
+\subsubsection{Total Diversity}
+
+ The second extreme option to resolve the systematic fault issue of software
+ would be to develop a system that provides a common interface to
+ the application level but shared no common elements at the 
+ generic functionality level. With other wrods a "total-diversity" appraoch
+ at the requirements, design and implementation level. 
+ The above statement may seem contradictory as sharing a common interface
+ with the target application implies that there can not be complete diversity
+ at the requirements level. Thus total diversity is more precisely 
+ defined as:
+
+\begin{itemize}
+  \item Common interface specification to safety applications
+  \item Otherwse Independent requirements, design and implementation of
+    generic functionality.
+\end{itemize}
+ 
+ Open-Source does have offerings that could satisfy these demands in an
+ almost complete way. A possible system could be:
+\begin{table}
+\begin{center}
+\begin{tabular}{l|l|l}
+             &Software Stack A    &Software Stack B \\
+\hline
+ Bootloader & u-boot              &grub\\
+ OS         & GNU/Linux           &FreeBSD\\
+ Interface  & POSIX PSE51:2003    &POSIX PSE51:2003\\
+\end{tabular}
+\caption{Example for a Possible System}
+\label{tab:possible_system}
+\end{center}
+\end{table}
+
+ Limitations here are that both kernels are written in C and use the same
+ compiler (gcc), also both kernels are monolitic kernels.
+
+ Other diverse stacks would also be conceivable extending diversity into
+ Language, design concepts. and tools-selection
+
+\begin{table}
+\begin{center}
+\begin{tabular}{l|l|l}
+	&    Software Stack A    & Software Stack B\\
+\hline
+	Bootloader &u-boot             & grub\\
+	OS         &GNU/Linux          & Fiasco\\
+	Deisgn     &Monolitic          & Microkernel\\
+	Language   &C                  & C++\\
+	Interface  &POSIX PSE51:2003   & POSIX PSE51:2003\\
+\end{tabular}
+\caption{Extending the Diversity into language and design concepts.}
+\label{tab:extending_diversity}
+\end{center}
+\end{table}
+
+ If the second "solution" has significant benefits over the first is hard
+ to say in general, in some cases it may, in other cases the increased
+ technologica complexity of the overall diverse 2oo2 system may be
+ counterproductive. At the same time the two solutions outlined above also
+ make it clear that the "total" in total diversity has its inherent limits
+ and one will always need to do some level of CCF analysis to exclude that
+ there are no common issues that carry unacceptable risks. An example
+ of this could be well established concepts like budy-allocators, tree
+ data-structures or defered work handling, but at the high-level design and
+ software architecture level it seems feasible to reach close to total
+ diversity based on FLOSS components.
+
+ The basic argument would be that while all noted components are assumed to
+ carry residual faults in them, the manifestation of these residual faults
+ would be discerneable with a high probability for any common (assumed 
+ correct by compliant development process) safety-related application
+ operating on the common interface.
+
+ Further differenciation is possible by not using a common interface but
+ rather using a common base-line and then differenciating the actual use at
+ the interface level. A concrete example for a small API subset might be
+ 
+\begin{table}
+\begin{center}
+\begin{tabular}{l|l|l}
+	Functionality    &  channel A & channel B \\
+\hline
+	allocate memory &   mmap     &   sbrk\\
+	sychronisation  &   semop    &   sem\_post/sem\_wait\\
+	IPC             &   msgsnd   &   mq\_send\\
+\end{tabular}
+\caption{Extending the Diversity into language and design concepts.}
+\label{tab:extending_diversity}
+\end{center}
+\end{table}
+  
+ Any such differenciation of the lower-level (generic) API would most likely
+ only be suitable if abstracted by a set of wrappers or a wrapper library.
+
+ While "total" diversity is an option, it comes at the pric eof drriving
+ the overall system complexity up. This also limits the understandability of
+ the overall system behavior and may thus actually adversely impact safety
+ at the system level. For a very small and functionally constraint API subset
+ we think this may be an option but the overall effort should not be
+ underestimated.

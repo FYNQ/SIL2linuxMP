@@ -1,0 +1,171 @@
+25.07.:
+	Meeting @Bullendorf -- mostly discussed the developer score current
+	status and next steps. Also tried to verify the correctness of our
+	approaches by comparing numbers from hofrat and my databases. Most
+	numbers were the same, but we found some off-by-one errors, the source
+	of which was found to be that "--all --no-merges" does not work (not
+	too surprisingly). This is why my approach of detecting merges by
+	checking if either lines were added or removed seems to be the better
+	approach here.
+
+	NOTE: if the changes that were made during a merge (to resolve commits
+	(and add/remove additional data)) should be viewed, the -c or --cc
+	option shall be used (detailed info in 'man git show'). which results
+	in git presenting the changes of the merge in a COMBINED DIFF FORMAT
+	where multiple columns are prepended -- one for each parent and the
+	change (+/-/ ) are show between each parent and the version after the
+	merge.
+
+26.07.:
+	One of the next steps decided upon yesterday was to decide on a common
+	database layout for both approaches. Thus I'll document my current
+	tables in the following and add the tables/fields we decided would be
+	helpful yesterday. Here the .schema of the current tables, where the
+	first two tables are only created once, the table "<DEVELOPER_NAME>" is
+	created once for each developer (with the developers name as table name):
+
+	CREATE TABLE allcommits (chash TEXT PRIMARY KEY, author TEXT, month TEXT, sob TEXT, rb TEXT, ladd INT, lrm INT);
+
+	CREATE TABLE developers (name TEXT PRIMARY KEY, allcommits INT, commits INT, sob INT, ssob INT, rb INT, ladd INT, lrm INT, score INT);
+
+	CREATE TABLE <DEVELOPER_NAME> (month TEXT PRIMARY KEY, allcommits INT, commits INT, sob INT, ssob INT, rb INT, ladd INT, lrm INT, score INT);
+
+
+	The changes to these tables shall be, that more information should be
+	added to these tables, this includes the counting of all relevant tags
+	(e.g. those mentioned in linux/stable/SubmittingPatches) :
+
+		-> number of Acked-by
+		-> number of Reported-by
+		-> number of Tested-by
+		-> number of Suggested-by
+		-> number of Fixes
+
+	these counts are added to tables and developers and <DEVELOPER_NAME>.
+
+	Furthermore, the developer score shall also be presented in 4 parts,
+	the management score (based on nr. of merges), the review score (based
+	on reviewed-by, tested-by, etc. tags), the contribution score (based
+	on lines added, bugs fixed, etc.) and the over all score (sum of the
+	other 3 scores). Thus the above 3 tables shall in the end look as
+        follows:
+
+	CREATE TABLE allcommits (chash TEXT PRIMARY KEY, author TEXT, month TEXT, sob TEXT, rb TEXT, ladd INT, lrm INT);
+
+	CREATE TABLE developers (name TEXT PRIMARY KEY, allcommits INT, commits INT, sob INT, ssob INT, revb INT, tb INT, ab INT, repb INT, sugb INT, bf INT, ladd INT, lrm INT, mscore INT, cscore INT, rscore INT, score INT);
+
+	CREATE TABLE developers (month TEXT PRIMARY KEY, allcommits INT, commits INT, sob INT, ssob INT, revb INT, tb INT, ab INT, repb INT, sugb INT, bf INT, ladd INT, lrm INT, mscore INT, cscore INT, rscore INT, score INT);
+
+	In addition to that, I would like to add the following tables:
+
+	CREATE TABLE runconfig (confname TEXT PRIMARY KEY, value TEXT);
+
+		The intention of this table is to store configuration data of
+		run that lead to this database. Currently the only thing I can
+		think of that should go in here is the parameters git log is
+		called with, so the basic call in my build_commits_db.py is
+		
+		git log --format="%H"
+
+		this is used, if the script is called with no parameters. If
+		you however run 
+
+		python3 build_commits_db.py -g "--all"
+
+		the git log command becomes:
+
+		git log --format="%H" --all
+
+		and in this case, the runconfig table shall have an entry
+
+		git_params == "--all"
+
+		So later on, we have a chance to find out what git parameters
+		this database was created with. This can then also be used to
+		assure that it won't be updated with a different set of
+		parameters.
+
+	
+	CREATE TABLE bugtofix (hashbugfix TEXT PRIMARY KEY, hashbugintro TEXT, fix_string(TEXT), dtfix STRFTIME);
+		... not sure if STRFTIME is our best option here -- this needs
+		more investigation.
+		
+		The intention of this table is map the hashes of commits that
+		contain a "Fixes:" tag (hashbugfix) to hashes of the commits
+		that introduced the bug (the hash specified by the "Fixes:"
+		tag -- hashbugintro), and the duration of how long it took to
+		fix this bug (dtfix).
+
+27.07.:
+	Mostly working on the git datamining stuff (build_commits_db.py and
+        build_developers_db.py).
+
+
+	Looking at the regex used to find tags, e.g. the Signed_Off-By tag:
+
+andi@SHARK:~/working_git/linux-stable$ git log --all | egrep -o "[Ss][Ii][Gg][Nn][Ee][Dd][-]*[Oo][Ff]*[-]*[Bb][Yy]:" | sort | uniq -c | sort -n
+      1 signed-of-by:
+      1 Signed-of--by:
+      1 Signed-off--by:
+      2 Signed-Of-By:
+      8 SIgned-off-by:
+     54 Signed-off-By:
+     59 signed-off-by:
+    165 Signed-of-by:
+    390 Signed-Off-by:
+    541 Signed-Off-By:
+1346690 Signed-off-by:
+
+
+ndi@SHARK:~/working_git/linux-stable$ git log --all | egrep -o "[Aa][Cc][Kk][Ee][Dd][-]*[Bb][Yy]:" | sort | uniq -c | sort -n      1 Ackedby:
+     39 ACKed-by:
+     84 acked-by:
+    505 Acked-By:
+ 106941 Acked-by:
+
+andi@SHARK:~/working_git/linux-stable$ git log --all | egrep -o "[Rr][Ee][Vv][Ii][Ee][Ww][Ee][Dd][-]*[Bb][Yy]:" | sort | uniq -c | sort -n      1 Reviewed--by:
+     19 reviewed-by:
+    211 Reviewed-By:
+  70132 Reviewed-by:
+
+andi@SHARK:~/working_git/linux-stable$ git log --all | egrep -o "[Tt][Ee][Ss][Tt][Ee][Dd][-]*[Bb][Yy]:" | sort | uniq -c | sort -n
+      1 Tested--by:
+      2 tested-By:
+    443 Tested-By:
+   3549 tested-by:
+  30981 Tested-by:
+
+
+It seems though, that typos were letters are typed twice happen very rarely:
+
+andi@SHARK:~/working_git/linux-stable$ git log --all | egrep -o "[Tt]+[Ee]+[Ss]+[Tt]+[Ee]+[Dd]+[-]*[Bb]+[Yy]+:" | sort | uniq -c | sort -n
+      1 Tested--by:
+      2 tested-By:
+      2 Testted-by:
+    443 Tested-By:
+   3549 tested-by:
+  30981 Tested-by:
+
+andi@SHARK:~/working_git/linux-stable$ git log --all | egrep -o "[Aa][Cc]*[Kk]*[Ee][Dd][-]*[Bb][Yy]:" | sort | uniq -c | sort -n      1 Accked-by:
+      1 Ackedby:
+      1 Ackked-by:
+      1 AKed-by:
+      2 Aked-by:
+      3 Aced-by:
+     39 ACKed-by:
+     84 acked-by:
+    505 Acked-By:
+ 106941 Acked-by:
+
+29.07.:
+
+	First thing I'd like to do today, is to make the develoepr scoring
+	systems scripts able to just update after a git pull (or equivalent).
+
+	The build_commit_db.py already can do this. In addition, it will from now on
+	start to write a from_hash and a to_hash to the runconfig table in the
+	database. These two hashes can then be used by the build_developers_db.py to
+	retrieve a list of hashes for the commits that have not yet been handled, and
+	only consider those instead of running on all commits in the db.
+
+	

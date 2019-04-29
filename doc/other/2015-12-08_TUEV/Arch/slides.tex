@@ -1,0 +1,455 @@
+\section{Outline}
+\frame{
+\frametitle{Outline}
+
+\begin{itemize}
+\item Approach
+\item Main elements
+\item High-Level arch
+\item Conclusion
+\end{itemize}
+
+}
+
+\section{Approach}
+
+\begin{frame}[fragile]
+\frametitle{Approach}
+
+\begin{itemize}
+ \item Design for qualification - not functionality
+  \begin{itemize}
+   \item Anything we do goes through a mapping \textbf{first}
+   \item If it can't be mapped then it's the wrong path nomater how nice it is functionally.
+   \item If the mapping is sound - exchange the selected technology if need be - but don't change the mapping
+   \item FLOSS is a highly diverse pool of solutions - no point in comming from the \#define side.
+  \end{itemize}
+ \item Select for verification
+  \begin{itemize}
+   \item If we can't verify property X it is useless - select a different element
+   \item Early assessment of floss-components needs to pin-point sources of evidence and gaps -$>$ DLC
+   \item Identify "fixable" gaps -$>$ realistic amendments of evidence/processes and procedures.
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Managing this approach}
+
+\begin{itemize}
+ \item Phase model
+  \begin{itemize}
+   \item PP 3 primary phases + milestones
+   \item PP -$>$ TIP
+   \item TIP -$>$ Major Tasks
+   \item Major Tasks -$>$ SubTasks
+   \item Execute/Trace subtasks -$>$ Monitoring
+  \end{itemize}
+ \item Gathering Evidence -$>$ WHY at all levels
+  \begin{itemize}
+   \item Working instructions
+   \item Templates
+   \item Continuous reporting
+   \item Continuous Prototyping/experimenting -$>$ record it all in git
+  \end{itemize}
+ \item Consolidation -$>$ Formal CIs
+\end{itemize}
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Top Level Goal}
+
+\begin{itemize}
+ \item \textbf{As much as needed as little as possible} IEC 61508-3 7.4.2.6 vs NASA NPR 8719.13B 1.2
+ \item \textbf{Non-interference:} get SIL0 services isolated by a well-defined, narow and testable interface, so that non-interference can be established. 
+ \item \textbf{Addressing CCF:} Eliminate CCF by independent replication of critical minimal software stack. 
+ \item \textbf{Generic Process:} Any process/method/tool should be long-term reusable and generic - we want to qualify GNU/Linux process not some special version for a special purpose
+ \item \textbf{Considering HW:} options for FIT derating - concepts
+ \item \textbf{SW mitigation of HW issues:} as specification (WDT) and
+               constraints (configuration of elements).
+ \item \textbf{SIL decomposition:} architectural design support.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Hardware assumptions (incomplete)}
+
+\begin{itemize}
+ \item HW documentation available/sufficient (HAZOP input)
+ \item Hardware limits monitored (thermal, voltage)
+ \item SoC FIT known, CCFs known
+ \item Operation atleast within spec (frequency,vibration,radiation)
+ \item Robust priviledge level enforcement (2-levels)
+ \item Multicore assumptions:
+  \begin{itemize}
+   \item Shared units are known
+   \item HW isolation support sufficiently reliable
+         (MMU/TLB,Cache-sets,MESI,...) an limitations known
+   \item Per-cpu timers/timer-interrupt
+   \item Cache colloring in SW possible 
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Software support assumptons}
+
+
+\begin{itemize}
+ \item Mainline support for hardware features in use
+ \item Priviledged operations limited to core-system 
+ \item Isolation:
+  \begin{itemize}
+   \item RAM-bank/Cache colloring/Cache partitioning -$>$ PALLOC
+   \item User-space independence -$>$ replication of core libs per container
+   \item ASR -$>$ side-effect freedom on shared resources (Core-0, kernel)
+   \item Control groups available (cgroups)
+   \item Namespace support (PID,IPC,Mount,UTS,network)
+   \item seccomp based enforcement of system call subset
+   \item Virtualized device support -$>$ veth for IPC
+   \item Process isolation utilizes HW support (MMU)
+  \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\section{Mapping 7.4.2}
+
+\begin{frame}[fragile]
+\frametitle{-3 7.4.2 Design and development}
+7.4.2 General requirements
+
+\begin{itemize}
+ \item 7.4.2.1 Depending on the nature of the software development, responsibility for conformance with 7.4 can rest with the supplier of a safety related programming environment (e.g. PLC supplier) alone, or with the user of that environment (e.g. the application software developer) alone, or with both. The division of responsibility shall be determined during safety planning (see Clause 6) -$>$ \textbf{Roles definition in CMP}
+
+ \item 7.4.2.2 In accordance with the required safety integrity level and
+the specific technical requirements of the safety function, the design
+method chosen shall possess features that facilitate: ...\\
+ \begin{itemize}
+  \item \textbf{TODO: design representation in GSN}
+  \item \textbf{TODO: design analysis for pre-existing SW}
+ \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4.2 cont.}
+
+\begin{itemize}
+ \item 7.4.2.4 The design method chosen shall possess features that facilitate software modification. Such features include modularity, information hiding and encapsulation. \textbf{ layered safety case -$>$ GSN/SASD patterns}
+
+ \item 7.4.2.5 The design representations shall be based on a notation which is unambiguously defined or restricted to unambiguously defined features.
+\textbf{ -$>$ GSN/SASD}
+
+\item 7.4.2.6 As far as practicable the design shall keep the safety-related part of the software simple. \textbf{ -$>$ HLA - containers for complex GPOS}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Layered Safety Case}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/layered_GSN.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4.2 cont.}
+
+\begin{itemize}
+ \item 7.4.2.7 The software design shall include, commensurate with the required safety integrity level, self-monitoring of control flow and data flow. On failure detection, appropriate actions shall be taken. \textbf{ -$>$ defined FCUs and monitoring}
+
+ \item 7.4.2.8 Where the software is to implement both safety and non-safety functions, then all of the software shall be treated as safety-related, unless adequate design measures ensure that the failures of non-safety functions cannot adversely affect safety functions. \textbf{ -$>$ Containers and dedicated hardware}
+ 
+ \item 7.4.2.9 Where the software is to implement safety functions of different safety integrity levels, then all of the software shall be treated as belonging to the highest safety integrity level, unless adequate independence between the safety functions of the different safety integrity levels can be shown in the design. It shall be demonstrated either (1) that independence is achieved by both in the spatial and temporal domains, or (2) that any violation of independence is controlled. The justification for independence shall be documented. \textbf{ -$>$ Evidence of non-interference / Fault-containment}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{7.4.2 cont.}
+
+\begin{itemize}
+ \item 7.4.2.10 Where the systematic capability of a software element is lower than the safety integrity level of the safety function which the software element supports, the element shall be used in combination with other elements such that the systematic capability of the combination equals the safety integrity level of the safety function. \textbf{ -$>$ Monitoring, architectural protection }
+
+ \item 7.4.2.11 Where a safety function is implemented using a combination of software elements of known systematic capability, the systematic capability requirements of 7.4.3 of IEC 61508- 2, shall apply to the combination of elements. \textbf{ -$>$ SIL-"decomponsition"/BH-safety}
+
+ \item 7.4.2.12 \textbf{ -$>$ Route 3\_S}
+ \item 7.4.2.13 \textbf{ -$>$ ...SIL2LinuxMP...}
+\end{itemize}
+
+\end{frame}
+
+\section{Technical approach}
+
+\begin{frame}[fragile]
+\frametitle{Basic constraints:}
+
+\begin{itemize}
+ \item minimize kernel
+ \item minimize safety related runtime env
+  \begin{itemize}
+   \item glibc
+   \item busybox runtime environment
+   \item Handle cgroups "manuall" -$>$ static minimal scripts / "launcher"
+   \item Core system services: Config + Monitoring
+  \end{itemize}
+ \item Push the full-featured OS into a independent HW unit (e.g. hard-drive)
+ \item Mount QM/SIL0 OS on non-/ FS
+ \item Statically configure cgroups (cpuset,memory,dev)
+ \item Launch full-featured OS in container
+ \item Start safety related application after container verification
+ \item Connect via veth or comparable virtual devices.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Core Map}
+
+\begin{center}
+\includegraphics[width=9cm]{share/images/sil2_min_map.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Technologies}
+
+\begin{itemize}
+ \item CPU pinning/cpu shielding - tasks, IRQs, handlers
+ \item Bank isolation - PALLOC
+ \item PREEMPT\_RT - determinism and response time
+ \item Container based isolation:
+  \begin{itemize}
+   \item Control Groups
+   \item Namespaces
+   \item seccomp
+   \item replicated user-space SW components
+   \item Virtual devices (via netlink)
+  \end{itemize}
+\end{itemize}
+
+TIP Task 6 is focussed on selecting software elements.
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Initial Architecture Approach}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/arch2.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Some Guidelines}
+
+\begin{itemize}
+ \item No shared rambank between SIL2 and SIL0 container 
+ \item No shared memory, CPU, network, fs (cgroups)
+ \item Seperated namespaces for all containers
+ \item No sharing of libs between core and safety-applications
+ \item No sharing of libs between safe and non-safe applications
+ \item No KSM across container boundaries (probably simply disabled)
+ \item Well defined (and limited) interfaces (via netlink).
+ \item No direct device access for SIL0 container
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Reduced SIL2 Container}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/arch3.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Hardened SIL2 Container}
+
+\begin{center}
+\includegraphics[width=5cm]{share/images/arch3_derate.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{NooM Container}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/arch4.png}
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Diverse NooM Container}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/arch4_div.png}
+\end{center}
+
+ Addressing residual HW/kernel faults by diversity of the safety container
+
+\end{frame}
+\begin{frame}[fragile]
+\frametitle{Hardened NooM Container}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/arch4_div_hard.png}
+\end{center}
+
+At present this is the strongest multi-layer approach we are looking at.
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Power-Computing Container}
+
+\begin{center}
+\includegraphics[width=10cm]{share/images/arch5.png}
+\end{center}
+
+Note the implied limitation of isolation within the MP-container this may
+limit SIL decomposition and fit-derating !
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Container launcher}
+
+\begin{itemize}
+ \item static configuration (compile time)
+ \item only depends on glibc
+ \item launched by init 
+ \item goal: launcher generator
+  \begin{itemize}
+   \item semi-formal specification
+   \item bespoke (SIL2) component (config, launcher)
+   \item statically verifiable
+   \item extensive testing for a constraint config space
+   \item if helpful raw (validated) syscalls (bypass glibc)
+  \end{itemize}
+\end{itemize}
+
+Brute force prototype available which will serve for the arch/design refinment 
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Admission Control}
+
+\begin{itemize}
+ \item Prevent launch of container
+ \item Prevent launch of application inside containers (e.g. limit namespaces 
+       TBD)
+ \item Limit devices within container (e.g. via seccomp)
+ \item Pre-launch verification of resources
+ \item Pre-launch verification of "signatures" (not yet clear what this could 
+       be - review of security mechanism needed)
+ \item 2 phase:
+  \begin{itemize}
+   \item Setup/config -$>$ verify against static constraints
+   \item Launch using hard-coded container parameters
+  \end{itemize}
+\end{itemize}
+
+Open issues: boot-time constraints - this ain't fast
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Monitoring}
+
+\begin{itemize}
+ \item Monitoring of tasks (e.g. via CR techniques/subset)
+ \item Output comparing of tasks (between SIL2 containers/voting)
+ \item Temporal,Deadline,Logical monitoring (AUTOSAR WDM)
+ \item System-call monitoring (seccomp)
+ \item Protection of Monitoring by wrapper library (CCF)
+ \item Hardware iWDT in the chain with reset capability
+  \begin{itemize}
+   \item What is managed in HW (voltage,thermal,...)
+   \item Depends on fail-safe model!
+   \item HW SIL/ASIL with independent WDT ?
+  \end{itemize}
+ \item SIL0 container monitoring via dedicated LSM/SELinux
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Safety Container}
+
+\begin{itemize}
+ \item Basically no real RTE (glibc + app)
+ \item Independent media (if any)
+ \item Top-level safety application as init
+ \item Device I/O initialization/constraints
+  \begin{itemize}
+   \item IOMMU proctection of dedicated devices or
+   \item Virtual devices (netlink) manged by core
+   \item Static devices files in isolation namespace 
+   \item Device creation sactioned (seccomp)
+  \end{itemize}
+ \item Monitoring: external (core-OS/RTE)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Status}
+
+\begin{itemize}
+ \item Minimal kernel config - some testing - 3\textbf{X}0kLoC doable
+ \item Minimal container (busybox) working - shell script + statically
+       linked util-linux tools
+ \item Setup of debian in a container working (veth + ttyS)
+ \item C-code wrapper or BB-extensions still open
+ \item Test with PREEMPT\_RT+PALLOC on host system only
+ \item No tests on minimal boot system (early integration with HW)
+ \item Incomplete assessment of cg/ns bug-reports/code-maturity/code-stability
+ \item Interface compliance tests started (coccinelle/posixtestsuit)
+ \item Test-case specification for cg/ns/launcher pending
+ \item seccomp investigation in an early phase
+ \item CPU-shielding resonably doable - unproblematic
+\end{itemize}
+
+\end{frame}
+
+\section{Conclusion}
+
+\begin{frame}[fragile]
+\frametitle{Conclusion}
+
+\begin{itemize}
+ \item The design follows the route for bespoke software (direct mapping)
+ \item Mapping basically completed - Annex D missing
+ \item Containment also facilitates 
+  \begin{itemize}
+   \item Security  
+   \item Updates (notably in the non-safe part)
+   \item Architectural protection (4-core++)
+   \item Monitoring
+  \end{itemize}
+ \item The safety related elements involved seem to be suitable for
+       asessment and analyze/test to a level addressing SIL2/SC2
+\end{itemize}
+
+Its still no cast in stone yet - pending USE-Case infos from full partners
+which actually are comming in now... - but we think the direction we are 
+moving in is corect - multiple layers of protection.
+
+\end{frame}

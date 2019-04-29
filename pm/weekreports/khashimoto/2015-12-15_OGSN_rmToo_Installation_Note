@@ -1,0 +1,47 @@
+Fri.15 Dec. 2015
+  Tried installing and running Andreas' OGSN. Looks like the OGSN README is a bit outdated.
+  Here're my workarounds I took to try out OGSN, until building rmToo-migrated SRS.
+
+  OGSN installation:
+    Location:
+    $ cd SIL2LinuxMP/src/investigation/ogsn
+
+    OGSN dependencies:
+    The README says OGSN requires "python-pygraphviz". But it's no longer supported since OGSN has migrated to python3.
+    I was able to run ogsn3.py by installing graphviz via pip3.    
+    $ sudo apt-get install graphviz python3-pip
+    $ sudo pip3 install graphviz
+
+    ogsn3.py options:
+    There has been a refinement that allows OGSN to take multiple input gsn files.
+    -g <gsn filepath> has been deprecated, it's -i <gsn directory path> now.
+
+    If -i option is missing, ogsn3.py aborts at "os.walk(opts.inputdir)".
+    Argument existance check should be implemented.
+
+    deb package install:
+    I needed to install "dh-make" first.
+    $ sudo apt-get install dh-make
+
+    build & install
+    $ sh build_deb.sh 1
+    $ sudo dpkg -i ogsn_1_all.deb 
+
+    Now I can call ogsn script from anywhere in my machine.
+    This ogsn installation is mandatory to build the rmToo-migrated SRS.
+
+  In order to build the rmToo-migrated SRS, I also needed to install rmtoo package developed by Andreas.
+  rmToo installation:
+    Location:
+    $ cd SIL2LinuxMP/src/tools/rmtoo-deb
+    $ sh build_rmtoo_deb.sh 1
+    $ sudo dpkg -i rmtoo_1_all.deb
+
+
+  For SRS make:
+    One workaround in the Makefile was needed.
+    PYTHONPATH is declared in the Makefile, but it still has to be exported so it becomes visible from rmtoo.
+
+    $ sudo apt-get install texlive-full
+    $ cd SIL2LinuxMP/pm/pm_docs/SRS
+    $ make

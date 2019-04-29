@@ -1,0 +1,198 @@
+02.11.2015:
+
+	-> IRC Meeting from last week (30.10.2015) moved up to today.
+
+	-> RTMOO
+		make tests problem: all tests that fail seem to be in the xml
+		parts that are not used by us -- we do not intend to export
+		the project in to xml files.
+
+		Email Conversation with hofrat on the tags that are used and/or
+		have to be added for SIL2Linux:
+
+---<snip>---
+Date: Mon, 2 Nov 2015 12:11:53 +0000
+From: Nicholas Mc Guire <der.herr@hofr.at>
+To: Andreas Platschek <andreas.platschek@opentech.at>
+Subject: Re: RMTOO Synopsis
+User-Agent: Mutt/1.5.23 (2014-03-12)
+
+On Mon, Nov 02, 2015 at 12:08:18PM +0000, Andreas Platschek wrote:
+> On Mon, 02 Nov 2015, Nicholas Mc Guire wrote:
+>
+> > On Mon, Nov 02, 2015 at 11:24:09AM +0000, Andreas Platschek wrote:
+> > > On Mon, 02 Nov 2015, Nicholas Mc Guire wrote:
+> > >
+> > > > On Mon, Nov 02, 2015 at 10:36:04AM +0000, Andreas Platschek wrote:
+> > > > > Hi,
+> > > > >
+> > > > > Bei unserem rmtoo meeting haben wir ja über das fehlende Synopsis tag gequatscht
+> > > > > und dann hab ichs implementiert (als example war das eh perfekt). Die Frage die
+> > > > > ich mir seit ein paar Tagen stelle ist, ob wir die synopsis wirklich brauchen.
+> > > > >
+> > > > > In rmtoo gibts den Name der ist definiert als:
+> > > > >
+> > > > > "Rationale: This is a short string (headline) for the requirment."
+> > > > >
+> > > > > Das ist ja im Prinzip genau das was die Synopsis auch sein sollt -- d.h. eigentlich brauchen wir keine Synopsis, oder willst die 3 Abstufungen Name -- Synopsis -- Description haben?
+> > > > >
+> > > > naja ansich schon Name sollte ja sowas wie
+> > > > FLOSS_Pkt_Mon sein denke ich - aber wirklich sicher bin ich mir auch nicht.
+> > >
+> > > "FLOSS_Pkt_Mon" wäre in rmtoo die ID und nicht der name :-)
+> > >
+> > > >
+> > > > allerdings warum Rationale "a short string (headline) for the requirment"
+> > > > sein soll ist mir nicht klarr - das ist zumindest ein unglueckliche wort wahl.
+> > >
+> > > ja, das sollte wohl eher die description sein und nicht der rationale.
+> > >
+> > > Ich denk mir nur wenn ich ein neues Tag Synopsis einführen will und dem Typen den Pull-Request schicke, dann muß da eine gute Erklärung dafür sein, warum wir das braucehn damit er es merged.
+> > > und "weil wir unsere requirements früher immer mit so geschrieben haben" würd ich selber jetzt mal nicht gelten lassen :-)
+> > >
+> > ok - wie du siehst bin ich nicht tief genug in RMTOO drinn
+> > also wenn man das remapping macht scheint alles da zu sein
+> > dann werden wir den Synopsis patch unter technology investigation
+> > verbuchen und in den rmtooAR einbauen - erledigt.
+>
+> ok, also hier ist wie ich die Geschichte aus SIL2Linux Sicht als ausreichend sehen würde, als example nehm ich as folgende Requirement (bei dem wir den typen mal fragen sollten wie es mit einhalten aussieht :-) )
+>
+> btw. RMTOO sieht ja sowieso vor dass man die requiremetns schreibt und eincheckt bevor man die features schreibt (was ja auch sinn macht). darum bin ich jetzt dabei den diff zwischen dem was rmtoo kann und wir brauchen festzunageln,
++dann würd ich die requirements dafür schreiben und mal dem typen schicken -- wenn ich alles implementier bevor ich ihm das schick un dann will er das feature nicht drin haben, dann haben wir ein problem, darum würd ich ihm erst mal die
++requiremetns schicken.
+>
+> ---<snip>---
+> andi@SHARK:~/working_git/rmtoo/doc/requirements$ cat PackDebian.req
+> Name: Debian Package
+> Type: design decision
+> Invented on: 2010-03-06
+> Invented by: flonatel
+> Description: \textsl{rmtoo} \textbf{must} be distributed as a
+>  Debian package.
+> Rationale: This is the main development platform --- and currently the
+>  most used platform for \textsl{rmtoo}.
+> Owner: development
+> Status: finished
+> Priority: management:8
+> Class: implementable
+> Effort estimation: 8
+> Topic: Deployment
+> ---<snap>---
+>
+> Aus dem Filename PackDebian.req wir die ID "PackDebian" rausgeholt,
+> das würde dem entsprechen was du vorhin als Name haben wolltest?
+> (in den OGSN requiremetns hab ich das als echte ID verwendet die aber
+> sehr wenig über den Inhalt aussagt -- aber das muß man halt definieren).
+>
+> Das Name tag im Beispiel wäre das was du als Synopsis siehst? d.h. ein
+> kurzer aussagekräftiger String (eine Phrase).
+>
+> die Description ist eh genau so wie bei uns die Description.
+>
+> Das Rationale ist das was bei uns der Comment ist.
+>
+> Note: es gibt auch ein Note tag das ist aber voluntary -- was uns nichts macht, ist ja bei uns auch so.
+>
+> Der Type ist nicht auf das mappbar was du in den SRS definierst, da kennt rmtoo
+> nur "design decision", "requirement", "master requirement" und "initial requirement"
+> um die Types die du vorsiehst könnte man aber über die "stakeholders"definieren (das geht über das config file),
+> dann würden die DOR, GCR, MCR, etc. in den Requiremetns unter "Owner" aufscheinen"
+> das würd imho ganz gut passen, weil der stakeholder bzw. owner is definiert als:
+>
+> "The ower is the stakeholder who defines the requirment (sometimes different from
+> the one, who writes it down ??? which is the ???Invented by??? person)."
+>
+> Die restlichen Felder die es gibt haben wir eh schon bequatscht, da ist imho nix neues.
+>
+> damit brauchen wir imho kein extra synopsis feld.
+> Was wir brauchen beschränkt sich imho erst mal auf
+>       -> eine Feld für die hyperrefs auf die GSN trees.
+>       -> eines für das Checking
+>
+> d.h. meine erster Schritt ist mal ein requiremetn für das Checking
+> zu schreiben, das kann man gut argumentieren warum man sowas braucht,
+> der Patch sollte ähnlich komplex zu dem von Synopsis sein, und dann
+> schick das mal dem Typen und schau wie er reagiert.
+>
+> thoughts?
+
+finde das macht sinn so - BTW beim checking wuerde ich die zulaessigen tags
+nicht im RMTOO slebst definieren sondern ein project spezifisches scriptchen kann
+das dann checken - somit sollte das einfach ein string sein.
+
+thx!
+hofrat
+---<snap>---
+
+03.11:
+	-> rewrite some of the SRS in RMTOO, these will be used as examples until to
+		develop missing features.
+
+	-> Since the "Depends On" and "Sovled By" tags have as values a
+	komma-separated list of hyperreferences, these lists tend to get rather
+	confusing, if the nametag is rather long, I thus wrote a small patch for
+	rmtoo v23, that formats those hyperreferences properly.
+
+	-> attributes to be incldued into the latex code for each requirement (and their order!)
+	   may be confiured in the .json file, in example:
+
+---<snip>---
+                "latex2": [
+                    {
+                        "output_filename": "artifacts/reqtopics.tex",
+                        "req_attributes":
+                            ["Id", "Owner", "Checking", "Invented on",
+                             "Invented by", "Status", "Class", "Type"]
+
+                    }
+                ],
+---<snap>---
+
+
+	-> patch for the Checking tag added, patch based no rmtoo v23
+
+	-> add new configuration item to the .json config file, that makes the
+		project a safety project. In a safety project, items that are
+		optional in standard (non-safety) projects become mandatory.
+		The configruation in the .json project is added into the
+		global section and looks in example like this:
+
+---<snip>---
+"global": {
+        "modules": {
+        },
+        "logging": {
+           "stdout": {
+               "loglevel": "error"
+           },
+           "tracer": {
+               "loglevel": "debug",
+               "filename": "rmtoo.log"
+           }
+        },
+        "projecttype": {
+                "safetyproject": true
+        }
+    },
+---<snip>---
+
+04.11.:
+	-> write feature Checking tag for rmtoo
+
+	-> Move SRS requirements from latex to rmtoo
+
+05.11.:
+	-> cleanup current patches for rmtoo, for now they are checked into github
+		https://github.com/andipla/rmtoo/tree/v23_SIL2_features
+
+	-> more work on SRS requirements migration from latex to rmtoo
+
+06.11.: working on the migration from rmtoo and ogsn -- from the rmtoo side
+	everything should be clean, but ogsn is still a bit dirty.
+
+	regarding distribution -- I discussed with Georg and Nicholas what would
+	be the best way to distribute this combination of rmtoo and ogsn and
+	we agreed that it would be best, to have debian packages that include
+	both tools. That way also integration becomes easier as the paths to
+	those tools are known an can thus be set in the Makefile instead of
+	having the user configure them.

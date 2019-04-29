@@ -1,0 +1,97 @@
+18.09:
+
+	2h API Summary table: finish up and send out calls for basic I/O:
+		-> open
+		-> read
+		-> write
+		-> close
+		-> mmap
+		-> munmap
+		-> lseek
+		-> stat
+
+	2h preparation and HAZOP session on asynchronous guidewords
+	   (interrupted/terminate), applying it on the following items:
+		-> Stir Probe
+		-> Heat Probe
+		-> Measure FR
+
+	2h CM -- review + merge patches
+
+	2h dlcdm -- got a bug-report from Nicholas on saturday:
+
+		Downloads that use the from/to-version URLs don't work, and
+		just return an empty file.
+
+		I started to look into this.
+
+19.09:
+	2h preparation and HAZOP session on asynchronous guidewords
+	   (interrupted/terminate), applying it on the following items:
+		-> Record FR
+		-> Empty MC
+		-> Re-Calibration
+
+	3h dlcdm -bug hunt -- still not sure what the problem actually is
+		I am leaning towards blaming it on the newer django version
+		on the server, so I'll try to install on a jessie (server
+		is stretch) and test there. I am sure this worked, as I
+		showed it off at FOSDEM and there were no chagnes in git.
+		Also there is very little code that is not used in other
+		download URLS (e.g. from-/to-date range) and those other
+		URLs work just fine. 
+
+		It really seems, that the filtering does not work any more,
+		and I have not idea why -- except it being a bug/change in the
+		newer django version.
+
+	2h HAZOPtool: builtex.py:
+		-> refactor the code that adds latex hyperrefs
+		-> extend hyperrefs to descriptions (before only tables were
+		   supported)
+		-> fix a stupid copy&paste bug
+
+	1h workshop prep. playing with coccinelle examples
+
+20.09:
+
+	8h session @Bullendorf
+		-> mostly preparation for the workshop next week
+		-> quickly kicked up the CI40 board to see if it is quad-core
+		   and usable in principle.
+
+21.09:
+
+	3h Alexey sent out a few links about ovler core tests -- I have not heard
+	   about those before, so i had a quick look at them to see if they are
+	   relevant for next weeks workshop. The links that alexey sent:
+
+http://bzr.linuxfoundation.org/loggerhead/lsb/devel/olver-core-tests/files
+http://bzr.linuxfoundation.org/loggerhead/lsb/devel/olver-core-tests/annotate/head:/tools/reportgen/ids.xml
+
+	The result summary of hte build system:
+
+Agent attributes changed
+
+Build status for handbook .............. FAILED
+Build status for configuration files ... FAILED
+Build status for test data ............. PASSED
+Build status for olverterm ............. PASSED
+Build status for agent ................. PASSED
+Build status for CTesk launcher ........ PASSED
+Build status for CTesk library ......... PASSED
+Build status for model ................. FAILED
+Setting agent permissions .............. PASSED
+
+Build status for OLVER ................. FAILED
+
+
+	I was actually hoping, that the handbook would build, but unfortunately...
+	that did not work out. I had some of the test execute and looked at the
+	test + test-harness.
+
+	3h preparation of workshop
+		-> playing with klee examples
+
+24.09:
+	1h -> finish up on LTP test-investigation template

@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Readme</title><style></style></head><body id="preview">
+<h1><a id="Readme_0"></a>Readme</h1>
+<h2><a id="Linux_kernel_2"></a>Linux kernel</h2>
+<h3><a id="Modification_4"></a>Modification</h3>
+<p>Depending on the compiler and the Kernel version the Makefile needs to be adapted:</p>
+<h2><a id="Makefile_9"></a>Makefile</h2>
+<pre><code>KBUILD_CFLAGS  += $(call cc-option,-ffunction-sections,)
+</code></pre>
+<p>to:</p>
+<pre><code>KBUILD_CFLAGS  += $(call cc-option,-ffunction-sections,-no-pie)
+</code></pre>
+<p>The following files</p>
+<pre><code>./init/do_mounts_md.c
+./init/initramfs.c
+./init/do_mounts_initrd.c
+./init/do_mounts.c
+</code></pre>
+<p>disable the CHECKER function by:</p>
+<pre><code>#ifdef __CHECKER__
+#undef __CHECKER__
+#warning &quot;Sparse checking disabled for this file&quot;
+#endif
+</code></pre>
+<p>Those section are commented by the run_checker.py tool automaticaly!</p>
+<h2><a id="Run_checker_36"></a>Run checker</h2>
+<h3><a id="Paramters_37"></a>Paramters</h3>
+<p>-k … kernel config<br>
+-p … patch which impact shall be checked<br>
+-c … kernel commit to check against<br>
+-t … kernel tag to check against<br>
+-s … kernel tag range end</p>
+<ul>
+<li>Only one option -c or -t can be used at the same time.</li>
+</ul>
+<p>If the t or c option is missing the checked out version will be used. So you have to know what version is checked out!</p>
+<ul>
+<li>Only one option -s or -p can be used at the same time.</li>
+</ul>
+<p>The -s option generates a patch series like git format-patch v4.4…v4.5</p>
+<h3><a id="Examples_53"></a>Examples</h3>
+<p>E.g. Create series patch -t v4.4 -s v4.5 (git format-patch style)</p>
+<p>a) Example I: Check against range of based git tags</p>
+<p>Check how many patches affect a certain range . E.g. v4.3 … v4.4</p>
+<pre><code>patch_impact_checker $ python3 run_checker.py -t v4.3 -s v4.4 -k tinyconfig &gt; v4.4_v4.5_check.log
+
+patch_impact_checker $ python3 cross.py -k tinyconfig -p patch_series_output_directory -s v4.4 -k tinyconfig -p patch_file_name
+</code></pre>
+<p>b) Example II: Check against a certain patch</p>
+<pre><code>patch_impact_checker $ python3 run_checker.py -t v4.3 -p patch_file_name -k tinyconfig &gt; v4.4_v4.5_check.log
+</code></pre>
+<h1><a id="Debug_72"></a>Debug</h1>
+<ol>
+<li>run checker with:</li>
+</ol>
+<pre><code> python3 run_checker.py -k tinyconfig -p tests/insn_struct.diff
+</code></pre>
+<ol start="2">
+<li>Edit <a href="http://conf.py">conf.py</a></li>
+</ol>
+<pre><code>DEBUG = False
+</code></pre>
+<p>to</p>
+<pre><code>DEBUG = True
+</code></pre>
+<p>In run_checker.py at the bottom change the:</p>
+<ul>
+<li>
+<p>path to path you want to debug. Available versions are located in the local build directory.</p>
+</li>
+<li>
+<p>patch to the patch you want to analyse. Test diffs are located in the tests directory.</p>
+</li>
+</ul>
+<h1><a id="Limitations_95"></a>Limitations</h1>
+<ul>
+<li>
+<p>In case a function declaration has been changed the tool would not detect this case directly. Though if a declaration or a type of the declararation<br>
+has been changed the following source has modifications too, which the tool would detect.</p>
+</li>
+<li>
+<p>As only executed instructions are taken and at the moment the length of a function can not be determined properly - cocci takes too much time and the<br>
+python plugin only detects the first and the last statement - a change after the last statement would not be catched.</p>
+</li>
+</ul>
+
+</body></html>
